@@ -232,7 +232,7 @@ class InjectionTest(unittest.TestCase):
 
     def test_the_catalogue_is_closed_and_typed(self):
         banned = re.compile(r"(?i)^(command|cmd|shell|script|path|file|folder|dir|url|uri|address|host|ip|exec|code|query_string|body|header)s?$")
-        for name, _title, _desc, _scope, schema, out_schema, _fn in mcp.TOOLS:
+        for name, _title, _desc, _scope, schema, _out_schema, _fn in mcp.TOOLS:
             self.assertIs(schema.get("additionalProperties"), False, name)
             for prop, spec in schema["properties"].items():
                 self.assertFalse(banned.match(prop), f"{name} takes a {prop}")
