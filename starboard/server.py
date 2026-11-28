@@ -3148,7 +3148,7 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/api/backup/schedule/forget" and method == "POST":
                     self.check_password(self.body())
                     full_backup.forget_key(app.data_dir)
-                    logs.event("info", "backup", "The key for scheduled full backups was removed")
+                    logs.event("info", "backup", "Starboard removed the key for scheduled full backups")
                     return self.json(200, app.backup_schedule.status())
             if path.startswith("/api/backup/copies"):  # Copies off this computer (DASH-380)
                 from . import backup_copies, full_backup
