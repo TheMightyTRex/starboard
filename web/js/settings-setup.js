@@ -301,7 +301,7 @@ async function stepContent(id, root, step = {}) {
     let read = { found: [], missing: [] };
     try { read = await api("/api/services/read-keys", { method: "POST", body: {} }); config = read.config; } catch { /* the boxes below still work */ }
     const rows = types(Object.keys(KEY_PLACE)).filter((s) => !s.has_api_key).map((s) => {
-      const input = el("input", { class: "input", type: "password", autocomplete: "off", "aria-label": `${s.name} API key` });
+      const input = el("input", { class: "input", type: "password", autocomplete: "off" });  // named by its label, which says (optional) in a wizard
       return { s, input, node: field(`${s.name} API key`, input, { hint: `In ${s.name}: ${KEY_PLACE[s.type]}.`, span: true }) };
     });
     const got = read.found.length ? notice("success", `Starboard has ${read.found.length === 1 ? "the key" : "the keys"} for ${read.found.join(", ")}`,
@@ -633,6 +633,11 @@ async function startGuide() {
   // when no key is missing), and counting on by one would skip the next step (VM test).
   const after = (id, at) => {
     const list = build();
+    if (wizardReturn.to && id !== wizardReturn.to) {  // Change on Check your answers: back to the answers, not on through the steps
+      const to = list.findIndex((x) => x.id === wizardReturn.to);
+      wizardReturn.to = "";
+      if (to >= 0) return go(to);
+    }
     const here = list.findIndex((x) => x.id === id);
     return go(here >= 0 ? here + 1 : at);
   };
@@ -1298,7 +1303,7 @@ async function startYourInstall() {
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     setError(password, "");
-    if (!password.value) { setError(password, "Enter your password"); password.focus(); return; }
+    if (!password.value) { wizardProblem(password, "Enter your password"); password.focus(); return; }
     button.disabled = true;
     status.replaceChildren(el("p", { class: "muted", text: "Writing the new set-up…" }));
     let r;
@@ -1307,7 +1312,7 @@ async function startYourInstall() {
         usenet: want.usenet !== cur.usenet ? want.usenet : null, reelix_edition: want.reelix_edition !== cur.reelix_edition ? want.reelix_edition : null } });
     } catch (err) {
       button.disabled = false; status.replaceChildren();
-      if (err.status === 401 || err.status === 429) { setError(password, err.message); password.focus(); }
+      if (err.status === 401 || err.status === 429) { wizardProblem(password, err.message); password.focus(); }
       else status.replaceChildren(notice("danger", "Nothing was changed", err.message));
       return;
     }
@@ -1374,11 +1379,11 @@ function takeoverSection() {
   // Each step says what happens under its own buttons (owner, 8 November 2026). A new try clears what the last one
   // said, so an earlier wrong password never stays beside the right one (DASH-254).
   const failed = (input, err, title, out) => {
-    if (err.status === 401 || err.status === 429) { setError(input, err.message); input.focus(); }
+    if (err.status === 401 || err.status === 429) { wizardProblem(input, err.message); input.focus(); }
     else { out.replaceChildren(notice("danger", title, err.message)); out.scrollIntoView({ block: "nearest" }); }
   };
   const fresh = (...things) => things.forEach((t) => (t.matches?.("input") ? setError(t, "") : t.replaceChildren()));
-  const needPassword = (input) => { if (input.value) return true; setError(input, "Enter your password"); input.focus(); return false; };
+  const needPassword = (input) => { if (input.value) return true; wizardProblem(input, "Enter your password"); input.focus(); return false; };
 
   // The three jobs, each with its dialog. A job already running when the page opens shows its line and dialog too.
   const moveJob = () => taskJob({ title: "Moving your apps into Reelix", url: "/api/reelix/move/job", failedWord: "Not moved", returnTo: "tk-review-h",
@@ -1566,7 +1571,7 @@ function takeoverSection() {
         try { await api("/api/reelix/move/run", { method: "POST", body: body() }); }
         catch (err) {
           run.disabled = preview.disabled = false; said.replaceChildren();
-          if (err.data?.field === "qbittorrent") { setError(qbit, err.message); qbit.focus(); return; }
+          if (err.data?.field === "qbittorrent") { wizardProblem(qbit, err.message); qbit.focus(); return; }
           failed(p2, err, "Nothing was moved", said); return;
         }
         p2.value = ""; qbit.value = ""; keyInputs.forEach(({ input }) => { input.value = ""; });
