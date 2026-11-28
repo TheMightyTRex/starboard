@@ -1612,7 +1612,7 @@ check("MCP-03", "Space turns it on, focus stays on the switch and the address sh
   await mcpOn.isChecked() && await page.evaluate(() => document.activeElement?.id === "mcp-on")
   && /\/api\/v1\/mcp$/.test(await page.locator("section[aria-labelledby='sc-mcp-h'] dd code").first().textContent()));
 const mcpList = await mcpCall({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-check("MCP-04", "then a Read only key gets the read-only tools", mcpList.status === 200 && mcpList.body?.result?.tools?.length === 9
+check("MCP-04", "then a Read only key gets the read-only tools", mcpList.status === 200 && mcpList.body?.result?.tools?.length === 11
   && mcpList.body.result.tools.every((t) => t.annotations.readOnlyHint), JSON.stringify(mcpList.body).slice(0, 120));
 await page.keyboard.press("Space");
 await page.waitForFunction(() => /Inactive:/.test(document.querySelector("#mcp-result")?.textContent || ""), null, { timeout: 5000 }).catch(() => {});
