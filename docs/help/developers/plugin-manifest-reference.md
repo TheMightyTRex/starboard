@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.24.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.26.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -50,7 +50,7 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `adopt` | no | An app the main install may already run, which Starboard can copy into the plug-in | Read [App plug-ins](#app-plug-ins). API 1.13 |
 | `logo` | no | A small logo, shown in **Settings**, **Plug-ins** and on its dashboard cards | Read [Logo](#logo). API 1.14 |
 | `update` | no | How it updates safely: a step before and after, the health wait and settings migrations | Read [Updates](#updates). API 1.14 |
-| `jellyfin_libraries` | no | Jellyfin libraries for folders it fills, which Starboard adds with real-time monitoring deactivated | Read [Jellyfin libraries](#jellyfin-libraries). API 1.15 |
+| `jellyfin_libraries` | no | Jellyfin libraries for folders it fills, which Starboard adds with real-time monitoring turned off | Read [Jellyfin libraries](#jellyfin-libraries). API 1.15 |
 
 ## What it needs (requires)
 
@@ -92,12 +92,18 @@ Some plug-ins only make sense while another is on, such as an app that signs in 
 - **`needs_plugins`** lists the ids of the plug-ins this one needs, up to 10. It cannot list itself.
 - **`switch`** names one of the plug-in's own `switch` settings as its main switch, such as `enabled`.
 
-Starboard checks both when someone **deactivates** a plug-in or saves its switch as off. If other plug-ins that are active list it in
+Starboard checks both when someone **turns off** a plug-in or saves its switch as off. If other plug-ins that are active list it in
 `needs_plugins`, Starboard stops, names them in plain English and asks for a yes. Nothing changes until the answer is yes. On yes it
-deactivates those plug-ins first, then the one asked about. Nothing is deleted, and each can be activated again. The route answers
+turns those plug-ins off first, then the one asked about. 
+
+Nothing is deleted, and each can be turned on again. The route answers
 `409` with `error` (the words to show) and `dependents` (`id` and `name` of each), and the same request with `"confirm_dependents": true`
-does it. Activating the switch, saving other settings and deactivating a plug-in that nothing needs never ask. Starboard does not
-activate a needed plug-in for you, and a plug-in that needs another still starts when that one is off: it should say so on its card.
+does it.
+
+Turning on the switch, saving other settings and turning off a plug-in that nothing needs never ask.
+
+Starboard does not
+turn on a needed plug-in for you. A plug-in that needs another still starts when that one is off, so it should say so on its card.
 A plug-in that does not use these fields works as before. Name `>=1.21` in `starboard_api` to use them.
 
 ## A first sign-in shown once (first_sign_in)
@@ -152,6 +158,9 @@ people read every one, and the plug-in's API key gets only the read permissions 
 | `library:holding` | Move films and series from your library into the holding folder in your media folder, and put them back (API 1.15) | high | none |
 | `alerts:send` | Send alerts through Starboard, to where it sends its own (ntfy, Gotify, a webhook, and plug-ins that pass them on) (API 1.17). The one thing the plug-in's read-only key may change: read [Sending alerts](plugin-api-reference.md#sending-alerts-api-117) | low | none |
 | `power:hold` | Ask Starboard to hold its heavy jobs and downloads, for example while the computer runs on battery (API 1.24) | low | none |
+| `fetch` | Fetch from the sites named in its `fetch` list, through Starboard, and nowhere else (API 1.25). Read [Fetching from named sites](plugin-api-reference.md#fetching-from-named-sites-api-125) | medium | none |
+| `handoff:send` | Put files in a shared hand-off folder, for another plug-in to use (API 1.25) | low | none |
+| `handoff:receive` | Read and remove the files another plug-in put in a shared hand-off folder (API 1.25) | low | none |
 | `slot:media-server` | Be Starboard's media server: answer for the dashboard panel, Library, Activity and System, using the address and key kept in Settings, Apps. Reserved for plug-ins that come with Starboard (Jellyfin first); any other plug-in that asks for it is refused for now | high | none |
 
 The plug-in's risk is its highest permission's risk. Read [What a plug-in can change](../basics/what-plugins-can-change.md)
@@ -258,7 +267,7 @@ climb out with `..` or start with `/`, no backslashes, no two files with the sam
 minutes. The build can reach the internet to fetch what the Dockerfile names, never the server's own network, folders,
 Docker or other apps. No build arguments or secrets are passed. An image over 3 GB is refused. The image is tagged
 `local/<id>:<version>`, so **Roll back** finds the version before without a download, and Starboard keeps the zips of
-the current and the previous version beside the plug-in, so an image that has gone is built again on **Activate**.
+the current and the previous version beside the plug-in, so an image that has gone is built again on **Turn on**.
 
 People read before they add it: "Starboard builds its image, local/on-demand:0.9.2, from the Dockerfile in the zip",
 with the limits and the image it starts from. Make the zip from your committed files, as On demand's
@@ -391,9 +400,9 @@ Starboard shows it under the plug-in in the catalogue, so people with a small se
 
 ## Jellyfin libraries
 
-From API 1.15, a plug-in that fills folders for Jellyfin, such as On demand's films and series, names its libraries
-in `jellyfin_libraries` and asks for `jellyfin:libraries`. Starboard adds each one Jellyfin does not have when the
-plug-in is activated, and checks them again on every activation, so after each install, update and **Roll back**.
+From API 1.15, a plug-in that fills folders for Jellyfin, such as On demand's films and series, names its libraries in
+`jellyfin_libraries`. It asks for `jellyfin:libraries`. Starboard adds each one Jellyfin does not have when the
+plug-in is turned on. It checks them again each time, so after each install, update and **Roll back**.
 
 ```json
 "permissions": ["jellyfin:libraries"],
@@ -410,11 +419,11 @@ plug-in is activated, and checks them again on every activation, so after each i
 | `folder` | yes | Its folder | Inside a media folder one of its containers mounts, such as `media/on-demand/films`, up to 3 folders deep |
 | `realtime_monitor` | no | Whether Jellyfin watches the folder for new files | `true` or `false`; `false` when left out |
 
-- **Real-time monitoring is deactivated unless you set it.** Jellyfin watching a folder costs one of the computer's
+- **Real-time monitoring is off unless you set it.** Jellyfin watching a folder costs one of the computer's
   folder watches for every folder in it, and a large library can use them all up before the person's own Films and
   TV. A plug-in that adds files itself tells Jellyfin to check (a library refresh) instead.
-- **Starboard keeps it as you set it.** Someone who activates monitoring in Jellyfin finds it deactivated again on the
-  next activation of the plug-in. Nothing else about the library is changed.
+- **Starboard keeps it as you set it.** Someone who turns on monitoring in Jellyfin finds it turned off again on the
+  next time the plug-in is turned on. Nothing else about the library is changed.
 - **Found by its folder, then by its name.** A library Jellyfin already has, from an older version or made by hand,
   is used, not added twice.
 - **The folders are made first,** owned by the container's user, because Jellyfin will not add a folder that is not
@@ -424,7 +433,7 @@ plug-in is activated, and checks them again on every activation, so after each i
   what went wrong.
 
 People read before they add it: "Jellyfin: Starboard adds 2 libraries On demand Films and On demand TV, for folders it
-fills in your media folder. Real-time monitoring is deactivated for On demand Films and On demand TV, as the plug-in
+fills in your media folder. Real-time monitoring is off for On demand Films and On demand TV, as the plug-in
 refreshes them itself."
 
 ## Settings
@@ -449,7 +458,7 @@ them in the plug-in's `settings.json`. Read [Settings and key files](plugin-api-
 |---|---|---|
 | `text` | A text box | Up to 500 characters |
 | `number` | A number box | A number from `min` to `max` |
-| `switch` | Activate or deactivate | Saved as `true` or `false` |
+| `switch` | Turn on or off | Saved as `true` or `false` |
 | `choice` | A list | One of `choices` |
 | `address` | An address box | An address Starboard is allowed to call |
 | `secret` | A password box | Never sent back to the browser; shown as set or not set. Up to 2000 characters |
@@ -458,6 +467,22 @@ them in the plug-in's `settings.json`. Read [Settings and key files](plugin-api-
 | `custom` | A list the plug-in describes, drawn by Starboard | `choices` is a path on the plug-in. Read [Custom pages](plugin-api-reference.md#custom-pages) |
 | `schedule` | How often (every day, every week or every month), the day or the date, and a time, side by side | Every day, week or month; a day of the week for a week; a date from 1 to 31 for a month; a time such as `03:30`. A month without the date runs on its last day. API 1.14. Read [A job on a schedule from its settings](#a-job-on-a-schedule-from-its-settings) |
 | `time` | A time box | One time of day such as `22:00`, kept as that text. `default` may be one. Saved when you leave the box. API 1.24 |
+
+### `fetch`: the sites Starboard fetches from (API 1.25)
+
+`"fetch": ["api.openverse.org", "api.pexels.com"]`. One to 12 different site names: lower case, letters, numbers, dots and
+hyphens, with a real ending such as `.org`. No address, no port, no `*`, and no name for a computer at home (`.local`,
+`.lan`, `.internal`, `.home.arpa`).
+
+It needs the permission `fetch`, and the permission needs the list. The install warning names every site. A plug-in with `fetch` can
+stay on the `default` network, which has no way out: Starboard does the fetching.
+
+### Hand-off volumes (API 1.25)
+
+`handoff/<kind>:send` and `handoff/<kind>:receive` in a container's `volumes`. `<kind>` is 2 to 30 lower case letters, numbers and
+hyphens, such as `tv-pack`. Both mount the same folder, `data/handoff/<kind>`, at `/handoff/<kind>`, read and write.
+
+`:send` needs the permission `handoff:send` and `:receive` needs `handoff:receive`. Starboard makes the folder.
 
 ### Setting up before it starts
 
@@ -867,13 +892,15 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.13 | 13 November 2026 | App plug-ins: `network:port` and `publish` on `lan` with `host_port`, `{secret:...}` and `{jellyfin:...}` in `env`, `tmpfs`, `data:<path>` and `media/<one folder>:ro`, `pids`, and `adopt` |
 | 1.14 | 14 November 2026 | A card's own refresh time, `refresh_seconds`, in the manifest and in its answer, 10 seconds at the quickest; `recommended` on a catalogue entry; `logo` (and `logo`, `logo_alt` on a catalogue entry); every card drawn with a grey band holding the logo, the name, a status chip and when it last updated (`status`, `status_label` and `updated` in its answer); a `schedule` setting and a job's `schedule`; the `jellyfin:metadata` permission with the `jellyfin-metadata` volume; `update` (a `before` and an `after` step, `health_wait_seconds` and settings `migrations`), with the health wait and an automatic Roll back after every update, and **What is new** shown before an update too |
 | 1.20 | 26 November 2026 | `first_sign_in`: a password Starboard makes for an app plug-in, set by the app before it first starts and shown once on the plug-in's page |
+| 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 | 1.24 | 27 November 2026 | The `power:hold` permission, with `POST /api/v1/plugin/hold`, so a plug-in holds Starboard's heavy automatic jobs and downloads on battery; the `time` setting type |
+| 1.25 | 28 November 2026 | The `fetch` permission and manifest field (named sites Starboard fetches from, `POST /api/v1/plugin/fetch`, a record under What it fetched); `handoff:send`, `handoff:receive` and the `handoff/<kind>:send` and `handoff/<kind>:receive` volumes |
 | 1.23 | 27 November 2026 | `replaces_or_adds`: one line on what a plug-in replaces or adds to, shown on the Catalogue card, before install, on its page and in Manage; `icon`: one icon from Starboard's set for its tab in Settings, Plug-ins |
 | 1.22 | 27 November 2026 | `starboard_tested` and `capabilities`: named optional parts a plug-in needs or uses, listed by `GET /api/v1/`; the plug-in tester checks the range a plug-in names |
-| 1.21 | 27 November 2026 | `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs and name its own main switch; deactivating a plug-in or saving its switch as inactive a plug-in that others need asks first and deactivates them too |
+| 1.21 | 27 November 2026 | `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs and name its own main switch; turning off a plug-in or saving its switch as inactive a plug-in that others need asks first and turns them off too |
 | 1.19 | 25 November 2026 | `requires`: the system a plug-in needs, shown as a tag (Jellyfin only, Plex or Emby, Needs Reelix), worked out from the permissions of older manifests; 1.18 is DASH-572's |
 | 1.17 | 20 November 2026 | The `sparkline` card: a small line for each series, with the latest, lowest and highest value in words; the `alerts:send` permission, with `POST /api/v1/plugin/alerts` to raise and clear alerts through Starboard's own |
-| 1.16 | 19 November 2026 | The `disk.changed` event; a plug-in is activated when installed; a custom setting's `add` box and an item's `attach` form take plain text; `STARBOARD_HOME_ADDRESS` for a container with `publish` on the `lan` network |
+| 1.16 | 19 November 2026 | The `disk.changed` event; a plug-in is turned on when installed; a custom setting's `add` box and an item's `attach` form take plain text; `STARBOARD_HOME_ADDRESS` for a container with `publish` on the `lan` network |
 | 1.15 | 15 November 2026 | `build` on a container, for an image Starboard builds from the `Dockerfile` in the plug-in's zip file, installed with **Upload a zip file** and updated with **Update from a zip file**; `jellyfin_libraries` with the `jellyfin:libraries` permission; the `library:holding` permission with the `media:holding` volume (the media folder, read and write, for its holding folder `media/.holding/<id>`), and `restore` on a custom setting's item, drawn as **Put back**; `titles` on a card, a title for each card size that fits on one line in that size |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
