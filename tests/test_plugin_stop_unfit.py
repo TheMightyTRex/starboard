@@ -36,7 +36,7 @@ class StopUnfit(unittest.TestCase):
         self.assertTrue(any(c.args[2] == "stop" for c in self.compose.call_args_list))
         self.assertEqual((s["state"], s["button"]), ("not-supported", "Check for an update"))
         self.assertIn("2.0.0", s["sentence"])
-        self.assertIn("settings and data are kept", s["sentence"])
+        self.assertIn("keeps its settings and data", s["sentence"])
         self.assertIn("stopped", pa._read(os.path.join(self.where, "state.json"), {})["message"].lower())
 
     def test_it_stays_installed_with_its_settings_and_key(self):
