@@ -43,7 +43,7 @@ class SettingsMenusTest(unittest.TestCase):
         "General": ["General", "Appearance", "Lists", "Hours", "Alerts", "Performance", "Backup/Logs"],
         "Downloads": ["VPN", "Usenet", "Download hours", "Speed limits"],
         "Radio": ["Sources", "Add a show from a link", "Your podcast library", "Station logos"],
-        "Security": ["Who can open the dashboard", "Password", "Sign-in methods", "API keys", "Sign out everywhere"],
+        "Security": ["Who can open the dashboard", "Password", "Sign-in methods", "API keys", "Connect an AI tool", "Sign out everywhere"],
     }
 
     BEFORE = {
@@ -51,7 +51,7 @@ class SettingsMenusTest(unittest.TestCase):
                     "pf-now", "pf-preset", "pf-bg", "pf-pages", "pf-pictures", "pf-danger"],  # Performance's parts moved in (DASH-584)
         "Downloads": ["dl-vpn", "dl-usenet", "dl-hours"],
         "Radio": ["radio-sources", "radio-link", "radio-library", "radio-logos"],
-        "Security": ["sc-who", "sc-pw", "sc-ses", "sc-keys", "sc-danger"],
+        "Security": ["sc-who", "sc-pw", "sc-ses", "sc-keys", "ai-keys", "sc-danger"],
     }
 
     def test_each_group_has_its_pages_on_the_level_2_menu(self):

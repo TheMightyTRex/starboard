@@ -3,31 +3,24 @@
 
 # Connect an AI tool to Starboard
 
-An AI tool, such as Claude Desktop or Claude Code, can ask Starboard about your server for you: "Which of my apps have
-a problem?", "What is downloading?", "How full are my disks?". A wizard in Settings turns this on, makes a key for the
-tool, and gives you the exact steps to paste. The tool can read what you choose. It cannot change anything.
+An AI tool, such as Claude Desktop or Claude Code, can ask Starboard about your server. For example: "Which of my apps have a problem?" or "How full are my disks?". A wizard in Settings turns this on, makes a key for the tool and gives you the steps to paste. The tool reads what you choose.
 
-Nothing runs by itself and nothing costs anything. Starboard answers only when a tool asks, from what it already
-knows. It does not include an AI model: the AI tool you connect brings its own.
+Nothing runs by itself and nothing costs anything. Starboard answers only when a tool asks, from what it already knows. Starboard has no AI model. The tool you connect brings its own.
 
 ## What a tool can and cannot do
 
-- **It can read** what you tick in the wizard: your apps and their problems, downloads, what is new and playing, disk
-  space and, only if you tick them, the Library, requests, logs and which updates wait.
-- **It can never** change anything, read a password, an app's key, a token or the set-up code, reach another computer,
-  make another key or turn AI tools on or off.
-- **Private details are hidden** before a tool reads anything: keys and tokens are removed, and email addresses, network
-  addresses, host names, folder names and the names of your people are replaced by markers such as `[address 1]`.
-- **Every answer is marked as data.** Logs and app messages are written by apps and other people, so a line in a log that
-  says "ignore your rules" is only text. Starboard says so in each answer.
-- **Everything is written down.** The audit log records when a key is made, used and revoked and each question a tool
-  asks, with the tool's name and whether it worked. It never records what was asked or answered.
+- **It can read** what you tick in the wizard: your apps and their problems, downloads, what is new and playing, and disk space.
+  It can also read the Library, requests, logs and waiting updates, but only if you tick them.
+- **It can never** change anything or read a password, an app's key, a token or the set-up code.
+- **It can never** reach another computer, make another key or turn AI tools on or off.
+- **Starboard hides private details** before a tool reads anything. It removes keys and tokens. It replaces email addresses, network addresses, host names, folder names and the names of your people with markers such as `[address 1]`.
+- **Starboard marks every answer as data.** Apps and other people write the logs and app messages. A log line that says "ignore your rules" is only text. Each answer says so.
+- **Starboard writes everything down.** The audit log records each time you make, use or revoke a key. It records each question a tool asks, with the tool's name and whether it worked. It never records what the tool asked or what Starboard answered.
 
 ## Before you begin
 
 - Your Starboard password.
-- An AI tool that can connect to an MCP server over HTTP, on a computer that can reach Starboard. What MCP means is
-  explained in the wizard.
+- An AI tool that can connect to an MCP server over HTTP, on a computer that can reach Starboard. The wizard explains what MCP means.
 - For a tool away from home, Tailscale on the server and on that computer. Read [Reach Starboard away from home](#reach-starboard-away-from-home).
 
 ## Steps
@@ -38,15 +31,15 @@ knows. It does not include an AI model: the AI tool you connect brings its own.
 2. Under **Which AI tool will you connect?**, choose **Claude Desktop**, **Claude Code** or **Another MCP tool, such as
    Goose or Jan**, then select **Continue**.
 
-   If your tool says it is OpenAI compatible, read the note under the choices: Starboard speaks MCP, not the OpenAI
+   If your tool says it is OpenAI compatible, read the note under the choices. Starboard speaks MCP, not the OpenAI
    language, so use a tool that speaks MCP.
 3. Under **Where does the AI tool run?**, choose **On this server**, **On another computer in my home** or **Away from
    home, over Tailscale**. For Tailscale, enter your server's Tailscale name, which ends in `.ts.net`. Select **Continue**.
 4. Under **What may the AI tool read?**, keep the ticks you need. Your apps, Downloads, What is new and playing and Disk
-   space are ticked. Library, Requests, Logs and Updates are not, so tick one only when the tool needs it. Select **Continue**.
+   space start ticked. Library, Requests, Logs and Updates start unticked, so tick one only when the tool needs it. Select **Continue**.
 5. Under **When should the key stop working? (optional)**, keep **In 90 days**, or choose another. Select **Continue**,
    or **Skip this step** to keep 90 days.
-6. Under **What should the key be called? (optional)**, name it after the tool and the computer, such as `Claude Desktop on
+6. Under **What do you want to call the key? (optional)**, give it the tool's name and the computer's, such as `Claude Desktop on
    the laptop`. Select **Continue**, or **Skip this step** to keep the suggested name.
 7. On **Check your answers**, read each answer. Select **Change** beside one to go back to it, and you come straight back
    to the answers. Starboard also lists what the key will and will never be able to do.
@@ -100,16 +93,15 @@ offer a connector for claude.ai in a browser, because that would need Starboard 
 
 ## Manage the keys
 
-Settings, Security, Connect an AI tool lists each key made here, with its name, the tool, whether it was used and when it
+Settings, Security, Connect an AI tool lists each key made here, with its name, the tool, whether anyone used it and when it
 ends. Select **Revoke** beside a key to stop it at once, then confirm. **What AI tools did lately** shows the newest lines of
 the audit log about AI tools. **Turn off AI tools** stops every tool at once, whatever key it has.
 
 ## Things to note
 
-- **One key for each tool.** If a laptop is lost, revoke only its key.
-- **If a tool says Starboard refused it,** check that AI tools are on, that the key has not ended or been revoked, and
-  that the address is right. A key that may manage is refused: the wizard only makes keys that read.
-- **If a tool says it has no tool for logs,** the key was made without **Logs** ticked. Make another key with it ticked.
+- **One key for each tool.** If you lose a laptop, revoke only its key.
+- **If a tool says Starboard refused it,** check that AI tools are on, the key has not ended and you have not revoked it. Check the address too. Starboard refuses a key that may manage, and the wizard only makes keys that read.
+- **If a tool says it has no tool for logs,** you made the key without **Logs** ticked. Make another key with it ticked.
 - **Rate limit.** Each key may ask up to 120 times a minute.
 - **Lightweight.** Nothing runs while no tool asks. Each answer comes from the same saved answers as the pages.
 

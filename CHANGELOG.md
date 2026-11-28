@@ -8,8 +8,11 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **Connect an AI tool (DASH-655, Starboard API 1.14.0), release 1 of the AI assistant family.** Settings, Security, Connect an AI tool is a short wizard that turns AI tools on, makes one named key that only reads, shows the address and the key once, and gives set-up for Claude Desktop, Claude Code, Goose and Jan, and any other tool that speaks MCP, with how to reach Starboard away from home over Tailscale Serve and never Funnel. Check your answers lists what the key may do in plain words, and one list below says what it can never do. It adds nothing that runs while it is idle, and no model, plug-in or cost.
-- **Named keys for AI tools:** each key from the wizard has a name, Read only, the end date you choose (30 days, 90 days, a year or never), its last use and Revoke, and Starboard keeps only its hash. Settings, Security, Connect an AI tool lists them and what the AI tools did lately.
+- **Connect an AI tool (DASH-655, Starboard API 1.14.0), release 1 of the AI assistant family.** Settings, Security, Connect an AI tool is a short wizard. It turns AI tools on and makes one named key that only reads. It shows the address and the key once.
+- The wizard gives set-up for Claude Desktop, Claude Code, Goose and Jan, and any other MCP tool. It explains how to reach Starboard away from home over Tailscale Serve, and never Funnel.
+- Check your answers lists what the key can do in plain words. Nothing runs while it is idle, and it needs no model, plug-in or money.
+- **Named keys for AI tools:** each key from the wizard has a name and is Read only. You choose its end date: 30 days, 90 days, a year or never.
+- The page lists each key with its last use and Revoke. Starboard keeps only the key's hash. The page also lists what AI tools did lately.
 - **Three more read-only AI tools:** `read_logs`, `list_apps_and_updates` and `explain_error`.
 - `read_logs` reads Starboard's log or an app's log, newest first, up to 200 lines.
 - `explain_error` takes one problem and gives its log lines and help topic, with no model. Read [MCP tools](docs/help/developers/mcp-tools.md).

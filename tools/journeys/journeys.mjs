@@ -1089,8 +1089,8 @@ check("MENU2-05", "Sources shows only the sources", (await headings()) === "Sour
 check("MENU2-05", "General has seven tabs: Discover is part of Lists and Pictures is part of Performance", (await level2("settings-general-performance.html")) === "General|Appearance|Lists|Hours|Alerts|Performance|Backup/Logs");
 await open("settings-general-performance.html#pf-pictures-h");
 check("MENU2-05", "Performance has the picture cache and its Clear", (await page.locator("#pf-pictures-h").isVisible()) && (await page.locator("#pf-danger-h").count()) === 1, await headings());
-check("MENU2-05", "Security has Who can open the dashboard, Password, Sign-in methods, API keys, Sign out everywhere",
-  (await level2("settings-security.html")) === "Who can open the dashboard|Password|Sign-in methods|API keys|Sign out everywhere", await level2("settings-security.html"));
+check("MENU2-05", "Security has Who can open the dashboard, Password, Sign-in methods, API keys, Connect an AI tool, Sign out everywhere",
+  (await level2("settings-security.html")) === "Who can open the dashboard|Password|Sign-in methods|API keys|Connect an AI tool|Sign out everywhere", await level2("settings-security.html"));
 for (const [from, to] of [["settings-general-pictures.html", "/settings-general-performance.html"], ["settings-general-discover.html", "/settings-general-lists.html"]]) {
   await open("index.html");
   await open(from);

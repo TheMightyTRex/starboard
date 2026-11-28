@@ -38,7 +38,7 @@ async function drawAiTools(root, d) {
 function drawAiStatus(box, d) {
   box.replaceChildren(d.enabled
     ? notice("success", "AI tools are on", "A tool with a key from this page can read what the key allows. Nothing can change.")
-    : notice("info", "AI tools are off", "No AI tool can connect, whatever key it has. Nothing is turned on, and no key is made, until the last step of this wizard."));
+    : notice("info", "AI tools are off", "No AI tool can connect, whatever key it has. The last step of this wizard turns them on and makes the key. Until then Starboard changes nothing."));
 }
 
 // The wizard ----------------------------------------------------------------------------------------------------------
@@ -122,7 +122,7 @@ function aiWizard(d, redraw, holder) {
   s4.querySelector("input[value='90']").dataset.recommended = "";
 
   // 5. Its name
-  const s5 = aiStep("name", "Name", "What should the key be called?", [
+  const s5 = aiStep("name", "Name", "What do you want to call the key?", [
     field("Name", nameInput, { hint: "It shows in the list of keys and in the audit log. Name it after the tool and the computer, such as Claude Desktop on the laptop." }),
   ], { optional: true });
   s1.querySelectorAll("input[name=tool]").forEach((r) => r.addEventListener("change", () => {
@@ -158,9 +158,9 @@ function aiWizard(d, redraw, holder) {
   const tsProblem = (a) => (a.where !== "tailscale" ? "" : !a.tailscale ? "Enter your server's Tailscale name" : !TS_NAME.test(a.tailscale) ? "Enter the whole name, such as <your-server>.<your-tailnet>.ts.net" : "");
   const sayCan = () => {
     const a = answers();
-    can.replaceChildren(el("h4", { text: "What this key will be able to do" }),
+    can.replaceChildren(el("h4", { text: "What this key can do" }),
       el("ul", { class: "plain-list" }, d.scopes.filter((s) => a.scopes.includes(s.id)).map((s) => el("li", { text: s.what }))),
-      el("h4", { text: "What it will never be able to do" }), el("ul", { class: "plain-list" }, d.cannot.map((t) => el("li", { text: t }))),
+      el("h4", { text: "What it can never do" }), el("ul", { class: "plain-list" }, d.cannot.map((t) => el("li", { text: t }))),
       el("p", { class: "small muted", text: `Address it will use: ${aiAddress(d, a)}` }));
   };
   // A name typed for Tailscale is checked when the answers are shown. A wrong one sends the person back to that question,
@@ -242,7 +242,7 @@ function aiResult(holder, d, r, a, redraw, client) {
   const again = el("button", { type: "button", class: "btn", text: "Connect another AI tool" });
   again.addEventListener("click", () => { holder.replaceChildren(aiWizard(d, redraw, holder)); SharedComponents.setupWizards(holder); });
   holder.replaceChildren(el("section", { class: "panel stack-3", "aria-labelledby": "ai-done-h" }, head,
-    notice("success", r.turned_on_now ? "AI tools are on, and the key is made" : "The key is made", "Starboard shows the key only now. Copy it before you leave this page: it cannot be shown again."),
+    notice("success", r.turned_on_now ? "You turned on AI tools and made the key" : "You made the key", "Starboard shows the key only now. Copy it before you leave this page, because Starboard cannot show it again."),
     el("dl", { class: "facts facts--addresses" }, el("dt", { text: "Address" }), el("dd", {}, addr), el("dt", { text: "Key" }), el("dd", {}, secret),
       el("dt", { text: "Name" }), el("dd", { text: r.item.name }), el("dt", { text: "Ends" }), el("dd", { text: ends }),
       el("dt", { text: "May" }), el("dd", { text: "Read only" })),
@@ -277,7 +277,7 @@ function drawAiRest(box, d, redraw) {
     try { await saveGeneral({ mcp_enabled: false }, true); await redraw(); } catch (e) { problem(e.message, off); }
   });
   const activity = d.activity.length ? el("ul", { class: "rows" }, d.activity.map((a) => el("li", { class: "row row--no-lead" },
-    el("div", {}, el("div", { class: "row__title", text: a.what }), el("div", { class: "row__meta", text: `${a.who} · ${a.time ? new Date(a.time).toLocaleString("en-GB") : ""}` }))))) : emptyState("Nothing yet", "What AI tools do, and when keys are made or revoked, shows here. Starboard never writes what was asked or answered.");
+    el("div", {}, el("div", { class: "row__title", text: a.what }), el("div", { class: "row__meta", text: `${a.who} · ${a.time ? new Date(a.time).toLocaleString("en-GB") : ""}` }))))) : emptyState("Nothing yet", "This list shows what AI tools do and when you make or revoke keys. Starboard never writes what a tool asked or what it answered.");
   box.replaceChildren(
     section("ai-keys", "Keys for AI tools", "One key for each tool. A key never shows again after the wizard, and Starboard keeps only a scrambled copy of it.", list, el("div", { class: "actions" }, savedNote("ai-keys-saved")),
       el("p", { class: "small muted" }, "Keys you made yourself are on ", el("a", { href: "/settings-security-keys.html", text: "API keys" }), ".")),
