@@ -20,7 +20,9 @@ function field(label, wrapper, { hint, span, short, required } = {}) {
   control.fieldError = error;
   control.fieldHint = hintNode;
   return el("div", { class: short ? "field field--short" : "field", "data-span": span ? "all" : null },
-    el("label", { for: control.id }, label, control.required ? requiredMark() : null), hintNode, wrapper, error);
+    // In a wizard (docs/WIZARD.md section 3, after GOV.UK) a field that may be left says "(optional)" and no field has an asterisk.
+    el("label", { for: control.id }, label, document.body.hasAttribute("data-wizard") ? (control.required ? null : el("span", { class: "muted", text: " (optional)" }))
+      : control.required ? requiredMark() : null), hintNode, wrapper, error);
 }
 
 function setError(control, message) {
@@ -53,6 +55,14 @@ function formErrors(form, errors) {
   // and adds it to aria-describedby after the hint.
   SharedComponents.showErrors(form, errors.map(([c, message]) => ({ field: c.id, message })));
   errors.forEach(([c]) => { c.fieldError.hidden = false; });
+}
+
+// A step of a wizard that is wrong (docs/WIZARD.md, section 11, after GOV.UK): the error summary "There is a problem" at the top of the
+// step, focused, with a link to the field, as well as the field's own words. Clear it with setError(control, "") as before.
+function wizardProblem(control, message) {
+  const step = control.closest(".panel") || control.closest("main");
+  if (step && control.id && control.fieldError && window.SharedComponents?.showErrors) formErrors(step, [[control, message]]);
+  else setError(control, message);
 }
 
 function switchRow(label, hint, input) {
@@ -215,24 +225,24 @@ function downloadHoursSection(id) {
 const COSTS = {
   hours: "Costs about: one small check a minute, under 0.01% of the processor, no extra memory.",
   upcoming: "Costs about: one request to each app when Coming up opens, kept for 10 minutes. Further ahead means a bigger answer, still well under a second.",
-  watch: "Costs about: 0.02 seconds of processor per check (every 5 minutes, under 0.01% overall) and under 1 MB of memory for the history. Deactivating it saves that, and keeps nothing running in the background.",
+  watch: "Costs about: 0.02 seconds of processor per check (every 5 minutes, under 0.01% overall) and under 1 MB of memory for the history. Turning it off saves that, and keeps nothing running in the background.",
   every: "Every minute costs five times as much as every 5 minutes; every hour, a twelfth.",
-  host: "Costs about: 2 milliseconds of processor a minute (0.003% overall) for all the readings together, measured with every one on, and no extra memory. Nothing runs while every one is deactivated.",
+  host: "Costs about: 2 milliseconds of processor a minute (0.003% overall) for all the readings together, measured with every one on, and no extra memory. Nothing runs while every one is off.",
   weekly: "Costs about: one message a week. Nothing noticeable.",
-  livetv: "Costs about: under 2 seconds of processor a day to refresh the guides. Testing every stream takes about a minute once a week, or when a channel list changes. It uses up to 35 MB more memory while it runs. Nothing in between. Deactivating it saves all of that.",
-  importKeep: "Costs about: 1 second of processor and up to 40 MB more memory for about 20 seconds an hour, while it reads your Jellyfin library. Deactivating it saves that; Apply now still works.",
+  livetv: "Costs about: under 2 seconds of processor a day to refresh the guides. Testing every stream takes about a minute once a week, or when a channel list changes. It uses up to 35 MB more memory while it runs. Nothing in between. Turning it off saves all of that.",
+  importKeep: "Costs about: 1 second of processor and up to 40 MB more memory for about 20 seconds an hour, while it reads your Jellyfin library. Turning it off saves that; Apply now still works.",
   defaults: "Costs about: two small requests per Jellyfin user an hour. Nothing noticeable.",
-  listeningKeep: "Costs about: one reading of your Audiobookshelf library and users an hour. Each reading uses under a second of processor and a few MB more memory while it runs. Deactivating it saves that; Apply now still works.",
+  listeningKeep: "Costs about: one reading of your Audiobookshelf library and users an hour. Each reading uses under a second of processor and a few MB more memory while it runs. Turning it off saves that; Apply now still works.",
   history: "Costs about: one reading of the server's own counters each time, under 0.01% of the processor. A day of readings takes up to 1.5 MB of memory. Inactive: the System charts have no history.",
   scheduleEvery: "Every minute catches a new download straight away; every 5 minutes uses a fifth of the requests.",
   downloadsRefresh: "Each update asks each download app once (shared for 10 seconds). Slower, or off, means fewer requests while Downloads is open.",
   monitorRefresh: "Each reading takes under a thousandth of a second on the server. Slower means fewer readings while Monitor is open.",
-  cardNumbers: "Costs about: one small request per app when Apps opens, shared for a minute. Deactivating it saves that.",
+  cardNumbers: "Costs about: one small request per app when Apps opens, shared for a minute. Turning it off saves that.",
   usage: "Costs about: each run reads every file name in your folders (a few minutes for 30 TB, mostly disk reading, under 20 MB of memory). It costs nothing between runs. Starboard skips the disks inside a pool, so a pool is read once. Every night or every week keeps one sleeping thread; the other choices keep none.",
   spaceLog: "Costs about: one size check of each folder a day, taken when a page or the history asks anyway, and a few kilobytes a year. Nothing noticeable.",
   logKeep: "Costs about: a few kilobytes a day on disk (about 100 KB a month for a quiet server). Nothing in memory.",
   logSize: "Costs about: nothing between days. Starboard counts what it writes as it writes it, so the size is only checked when the count passes the limit.",
-  logDetail: "Costs about: one short line per page request and per call to your apps, about 1 to 5 MB a day on a busy dashboard. For 24 hours deactivates itself, so it cannot fill the disk.",
+  logDetail: "Costs about: one short line per page request and per call to your apps, about 1 to 5 MB a day on a busy dashboard. For 24 hours turns off itself, so it cannot fill the disk.",
   storageRefresh: "Each update checks the size of each folder, under a thousandth of a second. Inactive means only when you open the page or press Check now.",
   posters: "Costs about: a small download per new poster, kept for a week (a few megabytes on disk).",
   icons: "Costs about: one download per app, once.",
@@ -312,10 +322,35 @@ function stepNamed(table, id) {
   return { title: x.title || id, question: x.question || "", help: x.help || "" };
 }
 
+// The shared wizard's rules (docs/WIZARD.md, 28 November 2026, after GOV.UK's question pages): the browser's Back button goes
+// step to step, in the state last seen (each step is a history entry); a question that can be skipped says "(optional)"; and
+// Change on Check your answers goes to that step and then back to the answers (wizardReturn.to is the step to come back to).
+// Back stays in the foot and the progress is always shown: owner decisions of 28 November 2026.
+const wizardReturn = { to: "" };
+const wizardTrail = { stack: [], pop: false, back: null, key: "", index: -1, bound: false };
+function wizardHistory(index, onBack) {
+  const key = location.pathname;
+  const t = wizardTrail;
+  t.back = onBack;
+  t.index = index;
+  try {
+    if (t.pop) { t.pop = false; history.replaceState({ wiz: key, i: index }, ""); }
+    else if (history.state?.wiz !== key) { t.stack = [index]; history.replaceState({ wiz: key, i: index }, ""); }
+    else if (history.state.i !== index) { t.stack.push(index); history.pushState({ wiz: key, i: index }, ""); }
+  } catch { /* no history here: the buttons in the page still work */ }
+  if (!t.bound) {
+    t.bound = true;
+    window.addEventListener("popstate", (e) => {
+      if (e.state?.wiz === location.pathname && e.state.i < t.index && t.back) { t.stack.pop(); t.pop = true; wizardReturn.to = ""; t.back(); }
+    });
+  }
+}
+
 // continuePlain: the step's own main action in its body is the one primary in view (DASH-309, R9), so the foot's
 // button is plain, as on Install apps' last step.
 function wizardFrame({ root, steps, index, onBack, onSkip, onContinue, continueText = "Continue", busy = false, continuePlain = false }) {
   const step = steps[index];
+  wizardHistory(index, onBack);
   const list = el("ol", { class: "steps steps--collapse", "aria-label": "Steps" }, steps.map((st, i) => el("li", {
     "data-done": i < index ? "" : null, "aria-current": i === index ? "step" : null }, st.title,
     i < index ? el("span", { class: "visually-hidden", text: ", done" }) : i === index ? el("span", { class: "visually-hidden", text: ", current step" }) : null)));
@@ -324,11 +359,20 @@ function wizardFrame({ root, steps, index, onBack, onSkip, onContinue, continueT
   const sub = step.group ? el("ol", { class: "steps steps--sub", "aria-label": `${step.groupTitle}, in ${step.parts.length} parts` }, step.parts.map((name, i) => el("li", {
     "data-done": i < step.part ? "" : null, "aria-current": i === step.part ? "step" : null }, name,
     i < step.part ? el("span", { class: "visually-hidden", text: ", done" }) : i === step.part ? el("span", { class: "visually-hidden", text: ", current part" }) : null))) : null;
-  const cont = el("button", { type: "button", class: continuePlain ? "btn" : "btn btn--primary", disabled: busy, onclick: onContinue }, continueText);
+  // Change on Check your answers came here: Continue goes back to the answers, and says so.
+  const returning = wizardReturn.to && step.id !== wizardReturn.to;
+  const cont = el("button", { type: "button", class: continuePlain ? "btn" : "btn btn--primary", disabled: busy, onclick: onContinue }, returning ? "Check your answers" : continueText);
+  const t = wizardTrail;
+  const goBack = () => {
+    wizardReturn.to = "";
+    // The step before is the history entry before this one: the browser's Back does it, so the history stays in step.
+    if (t.stack.length > 1 && t.stack[t.stack.length - 2] === index - 1 && history.state?.wiz === location.pathname) history.back();
+    else onBack();
+  };
   const foot = el("div", { class: "wizard__foot" }, cont,
-    index > 0 ? el("button", { type: "button", class: "btn", onclick: onBack }, "Back") : null,
-    step.skippable === false ? null : el("button", { type: "button", class: "btn btn--quiet", onclick: onSkip }, "Skip this step"));
-  const heading = el("h2", { id: "wiz-h", tabindex: "-1", text: step.question });
+    index > 0 ? el("button", { type: "button", class: "btn", onclick: goBack }, "Back") : null,
+    step.skippable === false || returning ? null : el("button", { type: "button", class: "btn btn--quiet", onclick: onSkip }, "Skip this step"));
+  const heading = el("h2", { id: "wiz-h", tabindex: "-1", text: step.question }, step.skippable === false ? null : el("span", { class: "muted", text: " (optional)" }));
   root.replaceChildren(list, short, ...(sub ? [sub] : []), el("section", { class: "panel", "aria-labelledby": "wiz-h" },
     el("div", { class: "stack-1" }, heading, step.intro ? el("p", { class: "muted", text: step.intro }) : null),
     ...step.nodes.filter((n) => !n?.classList?.contains("help-links")), stepHelp(step), foot));
