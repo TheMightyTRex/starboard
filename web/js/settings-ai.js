@@ -72,7 +72,7 @@ function aiWizard(d, redraw, holder) {
   const tsInput = el("input", { class: "input", id: "ai-ts", autocomplete: "off", spellcheck: "false", inputmode: "url" });
   const tsField = field("Your server's Tailscale name", tsInput, { hint: "Run tailscale serve status on the server. The name ends in .ts.net." });
   tsField.hidden = true;
-  const password = el("input", { class: "input", id: "ai-password", type: "password", autocomplete: "current-password" });
+  const password = passwordInput("ai-password");
 
   // 1. Which tool
   const openai = clientsById["openai-compatible"];
@@ -132,7 +132,7 @@ function aiWizard(d, redraw, holder) {
 
   // 6. Check your answers
   const can = el("div", { class: "stack-2", id: "ai-can" });
-  const pwField = field("Your Starboard password", password, { hint: "Starboard asks again, because this turns something on and makes a key." });
+  const pwField = passwordField(password, { hint: "Starboard asks again, because this turns something on and makes a key." });
   const check = el("section", { class: "wizard__step wizard__check", "data-step": "check" }, el("h3", { class: "wizard__q", text: "Check your answers" }), can, pwField);
 
   const progress = el("div", { class: "meter wizard-progress" }, el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
@@ -178,7 +178,7 @@ function aiWizard(d, redraw, holder) {
   box.addEventListener("wizard-finish", async () => {
     const a = answers();
     SharedComponents.clearErrors(check);
-    if (!password.value) { SharedComponents.showErrors(check, [{ field: "ai-password", message: "Enter your Starboard password" }]); return; }
+    if (!password.value) { SharedComponents.showErrors(check, [{ field: "ai-password", message: NEED_PASSWORD }]); return; }
     const go = box.querySelector("[data-wizard-act=finish]");
     go.disabled = true;
     try {
