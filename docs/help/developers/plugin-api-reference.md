@@ -220,10 +220,10 @@ A list without `menus` is drawn as before, so an older Starboard shows every ite
 
 ### Sections that fold, with a table each (API 1.8)
 
-Send `"layout": "folds"` with `columns` to show each `group` as a section that folds: one line with its name, how many
-of its items are active, and its own switch, which opens to a table of its items. Starboard adds a search, the All,
-Active and Inactive filter, filter chips and a tick box on each row, so several items from any section can be
-activated or deactivated at once. Only open sections draw their rows.
+Send `"layout": "folds"` with `columns` to show each `group` as a section that folds. A section has one line with its name,
+how many of its items are active and its own switch. It opens to a table of its items.
+
+Starboard adds a search, the All, Active and Inactive filter, filter chips and a tick box on each row. Use them to turn several items on or off at once. Only open sections draw their rows.
 
 | Field | Rules |
 |---|---|
@@ -237,7 +237,7 @@ Ticked items are sent as `{"action": "bulk_ids", "ids": ["news-1", "news-2"], "v
 ### Tables to read only (API 1.11)
 
 Send `"readonly": true` with `"layout": "folds"` for figures people read but do not change, such as watch statistics.
-Each section opens to a table with only your `columns`: no tick boxes, no **State** column, no **Activate** buttons
+Each section opens to a table with only your `columns`: no tick boxes, no **State** column, no **Turn on** buttons
 and no All, Active and Inactive filter. Its line says how many rows it has. The first column is each row's header, so
 a screen reader names the row by it. Search, sorting by any column and the filter chips still work. Use a custom
 setting for each table, so each has its own columns and its own tab. An older Starboard ignores `readonly` and draws
@@ -259,8 +259,8 @@ the table as before.
 
 `action` is one of `add`, `test`, `test_all`, `toggle`, `remove`, `up`, `down`, `choose`, `bulk` and, from API 1.8,
 `bulk_ids`, `attach`, `detach` and `dismiss`, from API 1.15 `restore`, and from API 1.16 `browse` and `pick`. `id` is the row,
-and `value` is what the person entered or chose. For `bulk`, `id` is the set and `value` is `on` to activate every item
-in it or `off` to deactivate them. Answer with the whole list again, in the same shape, with `said`
+and `value` is what the person entered or chose. For `bulk`, `id` is the set and `value` is `on` to turn on every item
+in it or `off` to turn them off. Answer with the whole list again, in the same shape, with `said`
 added: one sentence, up to 200 characters, that Starboard shows. To refuse, answer with an HTTP error status and
 `{"error": "A sentence saying why"}`; Starboard shows the sentence.
 
@@ -288,6 +288,85 @@ Use these only when the header names them; an older Starboard sends no header, a
 A link on an item that goes to the plug-in's own published port, such as a page on its own web server, opens at the
 address the person opened Starboard with, at that port, as **Its web page** does. The plug-in only knows the
 server's home network address (`STARBOARD_HOME_ADDRESS`), which a browser that reaches Starboard another way may not.
+
+## Pages made of the shared parts (API 1.26)
+
+Starboard sends `X-Starboard-Can: partial,picker,cards,wizard,sentence,media,more,desktop` with every call to a custom page. Use the parts the header
+names. They are the design system's one wizard and its parts, so your page is drawn and behaves as Starboard's own set-up, upgrade and restore.
+
+### The wizard
+
+Answer a GET with `{"type": "wizard"}`:
+
+```json
+{
+  "type": "wizard",
+  "title": "What plays between programmes",
+  "mode": "new",
+  "finish": "Start the breaks",
+  "preview": {"title": "What a break plays like"},
+  "steps": [
+    {"id": "style", "title": "Style", "question": "What should play between programmes?", "hint": "Pick the style that fits.",
+     "options": [
+       {"id": "quiet", "label": "Quiet", "hint": "A short title clip and straight on.",
+        "preview": {"lines": ["Next: Comedy hour"], "corner": "Example TV", "strip": [{"label": "Title clip", "seconds": 5, "kind": "title"}],
+                    "caption": "Quiet: a short title clip, then the next programme.", "total": "About 10 seconds"}},
+       {"id": "classic", "label": "Classic TV", "recommended": true, "checked": true}]},
+    {"id": "clips", "title": "Clips", "question": "Which clips should play?", "kind": "media", "optional": true,
+     "options": [{"id": "c1", "label": "Station title", "hint": "Short title clip", "media": {"kind": "audio", "length": "0:12", "preview": true, "thumb_path": true}}]}
+  ]
+}
+```
+
+| Field | Rules |
+|---|---|
+| `mode` | `new`, or `again` for a set-up run a second time. `mode_label`, up to 80 characters, says which ("Run again for the Comedy channel") |
+| `finish` | The words on the last button, up to 40 characters. Name the action ("Start the breaks"), never "Submit" |
+| `steps` | Up to 30. Each has an `id` (lower case letters, numbers, `-` and `_`), `title` (up to 40, the name in the step list and on Check your answers), `question` (up to 160, the heading), `hint` (up to 300) and `kind`: `choice` (one, the default), `multi` (several), `media` (several, as media cards), `select`, `text` or `number`. A step with no options (other than `text` and `number`) is left out |
+| `optional` | `true`: the heading says **(optional)** and the step has **Skip this step**. Without it the step has no Skip. Never ask with an asterisk |
+| `required` | `true`: an empty answer shows the error summary "There is a problem", with `error` (up to 160) as the words |
+| `options` | Up to 200, each `id` (up to 120), `label` (120), `hint` (200), and: `checked` (what is chosen), `current` (how it is now: a **Current** tag, and what Run again compares), `recommended` (a **Recommended** tag, chosen by **Use the recommended choices**), `preview` and, for a `media` step, `media` |
+| `preview` (top level) | `{"title"}`: shows the preview pane beside the step. Each option's `preview` fills it when the option is chosen |
+| `value`, `label`, `unit` | For `text`, `number` and `select`: the starting value, the label and the unit |
+
+**The preview** is a picture or a drawing made of styles, never video. It has these parts:
+
+- `lines`: up to 3 lines of text.
+- `corner`: a label for the corner.
+- `image`: `{"src", "alt"}`, a PNG or JPEG data address of up to 64 KB.
+- `strip`: up to 12 parts, each with a `label`, `seconds` and a `kind` of `title`, `clip`, `music` or `other`.
+- `caption`: up to 200 characters. Screen readers hear it once after a change.
+- `total`: the length in words.
+
+**A media card** has `kind` (`video` or `audio`), `length` ("0:12"), `thumb` (a small PNG or JPEG data address) or `thumb_path: true`, and `preview: true`.
+
+Starboard asks for a thumbnail with **GET** `<choices>/media?step=<step id>&id=<option id>&kind=thumb`. The browser keeps it. Starboard asks for a preview
+with `kind=preview`, and only when the person presses **Play preview**. Both calls carry your key in `X-Api-Key`.
+
+Answer with a picture, a short video or a sound. The types are `image/png`, `image/jpeg`, `image/webp`, `video/mp4`, `video/webm`, `audio/mpeg`,
+`audio/mp4`, `audio/ogg` and `audio/wav`, up to 8 MB. Starboard refuses anything else. Make each thumbnail once and keep it.
+
+**POST** `{"action": "wizard", "answers": {"style": "quiet", "clips": ["c1"], "name": "Comedy"}}`: a text for a single answer, a list of option ids for
+`multi` and `media`. Answer with any page, usually the wizard again, with `said`. Starboard shows `said` and **Run it again**.
+
+### A sentence
+
+`{"type": "sentence", "title", "intro", "parts": ["Between programmes, play ", {"id": "idents", "label": "Short title clips", "options": [["one", "a short title clip"], ["none", "no title clip"]], "value": "one"}, "."]}`.
+Words are text. A gap has an `id`, a `label` (what a screen reader names the select) and up to 12 `options`, each `[value, words]`.
+
+Starboard sends a change as `{"action": "choose", "id": "idents", "value": "none"}`. You answer with the sentence again and `said`.
+Starboard reads the whole sentence aloud, in plain words, after a change.
+
+### Media cards, rows behind Show more settings, a preview and the desktop notice, on a list
+
+| Field | Rules |
+|---|---|
+| `layout: "media"` | The items are media cards in option cards. An item has a `media` object, described in the section on the wizard, and `actions` of `toggle` (the **Use** tick) |
+| `more_switch` | `{"label", "hint"}`: the switch **Show more settings** (the default label), which shows the items marked `"more": true`. Starboard keeps the choice for the session |
+| `preview` | The same preview object as in the wizard, shown first on the page |
+| `desktop_only` | `true` on any answer: a plain notice that the page is not made for phones, on windows narrower than 768 pixels. Use it only for a page that cannot work on a phone |
+
+Starboard draws a page that uses none of these as before.
 
 ## Health
 
@@ -380,7 +459,7 @@ the path from `STARBOARD_API`, any `Host` and the plug-in's own key. The socket 
 that plug-in's key: another key is refused with `401`. A plug-in with no container on the `lan` network can reach no other address, so its key works on the socket alone, and the port refuses it. A plug-in on the `lan` network may use either. The helper
 `sbplugin.py` in the example plug-ins uses the socket whenever `STARBOARD_API_SOCKET` names one that is there.
 
-Starboard writes `reelix.json` and `usenet.json` again each time it starts and each time the plug-in is activated,
+Starboard writes `reelix.json` and `usenet.json` again each time it starts and each time the plug-in is turned on,
 so a changed password reaches the plug-in without a reinstall.
 
 Starboard does not restart a plug-in when its settings change, but the new `settings.json` is there at once:
@@ -495,6 +574,70 @@ print(json.load(c.getresponse()))  # {"ok": true, "sent": true}
 
 When the router answers again, send `{"key": "check-router", "state": "cleared", "title": "Router is answering again"}`.
 
+## Fetching from named sites (API 1.25)
+
+A plug-in with the permission `fetch` lists its sites in the manifest (`"fetch": ["api.openverse.org"]`). It keeps its own network, which
+has no way out. To fetch, it asks Starboard:
+
+```
+POST /api/v1/plugin/fetch
+{"url": "https://api.openverse.org/v1/audio/?q=rain", "what": "Search for music", "headers": {"Accept": "application/json"}}
+```
+
+It answers `{"ok": true, "status": 200, "host": "api.openverse.org", "content_type": "...", "size": 123, "body_base64": "..."}`.
+For a large file, send `save_as` (a file name). Starboard keeps the file in the plug-in's own folder, which the plug-in reaches as
+`/data/fetched/<name>`, and answers `saved` instead of `body_base64`.
+
+The rules Starboard enforces, which a plug-in cannot change:
+
+- https only, port 443, a site on the list. No user name, no `#`, no `..` in the path. Anything else is `400 bad_request`.
+- Starboard checks the name and refuses the call unless every address is on the internet. It refuses this computer and home networks
+  (10.x, 172.16 to 31, 192.168.x). It refuses link-local (169.254.x), shared (100.64.x), multicast and reserved ranges.
+  Starboard connects to the address it checked.
+- Starboard follows a redirect only to another site on the list, at most 3 times. It sends a key header to no other site.
+- Starboard sends only the headers `Accept`, `Authorization` and `X-Api-Key`, and asks for no compression.
+- The limits are 25 MB (2 MB without `save_as`) and 30 seconds (up to 120 with `seconds`). Over a limit is `502 fetch_failed`.
+- **One fetch at a time for every plug-in together.** A second call waits up to 10 seconds, then gets `429 rate_limited`
+  with `Retry-After`. A plug-in may fetch 60 times a minute. Fetch in one thread and one job at a time.
+- Starboard keeps the last 200 fetches for the person: time, site, `what`, size and result. Keep `what` to 60 characters and never put
+  a key in it. Starboard keeps no path, query, header or answer, and writes none to its log.
+- People read the record on the plug-in's page, **What it fetched**.
+- Keep an API key in a `secret` setting and send it in `headers`. Never put it in `url` or `what`.
+- Nothing runs while no plug-in asks: no thread, timer or open connection.
+
+A small example in Python (the example plug-in Online sources, in the starboard-plugins collection, uses it for Openverse and Pexels):
+
+```python
+import base64, json, os, socket, http.client
+
+class Socket(http.client.HTTPConnection):
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX)
+        self.sock.connect(os.environ["STARBOARD_API_SOCKET"])
+
+key = open("/run/starboard/key").read().strip()
+c = Socket("localhost")
+c.request("POST", "/api/v1/plugin/fetch", json.dumps({"url": "https://api.openverse.org/v1/audio/?q=rain", "what": "Search for music"}),
+          {"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+answer = json.loads(c.getresponse().read())
+results = json.loads(base64.b64decode(answer["body_base64"]))
+```
+
+The plug-in's key must belong to a plug-in that is active and was approved `fetch`; any other key gets `404 not_found`.
+
+## Handing files to another plug-in (API 1.25)
+
+A plug-in that makes something another plug-in can use drops it in a shared folder. The sender has the permission `handoff:send`
+and the volume `handoff/<kind>:send`. The receiver has `handoff:receive` and `handoff/<kind>:receive`.
+
+Both reach the same folder, at `/handoff/<kind>`, read and write, so the receiver can remove what it used. The folder is mode 0777,
+so a sender running as any user can write to it. Nothing else reaches it.
+
+Any plug-in with the permission can read and change what is in it. Treat what arrives like an upload and check it.
+
+Write a file under a temporary name and rename it when it is whole, so the receiver never reads half a file. The kind names the
+format: `tv-pack` is a TV channel broadcast pack, a zip with a `pack.json`.
+
 ## Holding heavy jobs (API 1.24)
 
 A plug-in with the `power:hold` permission may ask Starboard to hold its heavy automatic work, for example while the UPS and
@@ -553,17 +696,17 @@ Starboard keeps one state for each plug-in, and shows each with one sentence and
 
 | State | What it means | The button |
 |---|---|---|
-| `installed` | Added, not started yet. From Starboard 0.23.0 a plug-in is activated as soon as it is installed, so it stays `installed` only when it needs setting up first or did not start | **Activate** |
-| `enabled` | Active and running | **Deactivate** |
-| `disabled` | Deactivated: stopped, with its settings and data kept | **Activate** |
+| `installed` | Added, not started yet. From Starboard 0.23.0 a plug-in is turned on as soon as it is installed, so it stays `installed` only when it needs setting up first or did not start | **Turn on** |
+| `enabled` | Active and running | **Turn off** |
+| `disabled` | Inactive: stopped, with its settings and data kept | **Turn on** |
 | `failed` | It did not start, or stopped answering. The message says why | **Try again**, or **Roll back** to the version before within 10 minutes of an update |
 | `needs-setup` | A required setting is empty, or `setup_required` and it has never been set up | **Finish setting up** |
 | `not-supported` | Shown as **Needs an update**. This Starboard cannot run the plug-in: its `starboard_api` leaves out this Starboard's plug-in API, or it uses something this Starboard no longer has. Starboard stops it, keeps its settings and data, and says why | **Check for an update** |
 
 The first four are stored in the plug-in's `state.json`. Starboard works out `needs-setup` and `not-supported` each
-time, and a plug-in in either cannot be activated. When Starboard starts, it stops every active plug-in that is
+time, and a plug-in in either cannot be turned on. When Starboard starts, it stops every active plug-in that is
 **Needs an update**. It stops the containers, never removes them, and keeps the settings, data and key. Docker does not
-start a stopped container again, whatever its restart policy says. **Deactivate all plug-ins** stops every active plug-in at once.
+start a stopped container again, whatever its restart policy says. **Turn off all plug-ins** stops every active plug-in at once.
 
 ## Updates and Roll back
 
@@ -650,7 +793,7 @@ catalogues besides its own.
 | `name` | The catalogue's name, up to 60 characters. Its address's host name when left out |
 | `plugins` | Required. Up to 200 are read |
 | `id` | The plug-in's `id`. An entry with a wrong id is left out |
-| `name`, `description`, `kind`, `author` | Up to 40, 240, 30 and 60 characters. `kind` groups the plug-ins, `Other` when left out |
+| `name`, `description`, `kind`, `author` | Up to 40, 240, 30 and 60 characters. `kind` groups the plug-ins, `Other` when left out. The collection's own groups are Appearance, Accessibility, Jellyfin, Downloads, Network, Home, System, Books, Photos, AI assistants and Apps you can add; write one of these exactly when it fits, as plain text in sentence case. A group with no plug-in is not shown |
 | `permissions`, `notices` | Shown before anyone opens the plug-in. Unknown ones are left out |
 | `published` | `false` shows it as **Not published**, with no way to add it |
 | `versions` | Up to 50, in any order |

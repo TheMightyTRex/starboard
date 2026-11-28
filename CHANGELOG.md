@@ -8,12 +8,34 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **Plug-in API 1.26: pages made of the shared parts (28 November 2026).** A plug-in's own page may now use these parts:
+  - The design system's one wizard. It has steps with Current and Recommended tags.
+  - A Run again that lists only what changes.
+  - Check your answers, with a Change link for each answer and a button that names its action.
+  - A sentence with a select in each gap.
+  - Media cards in option cards. A short preview plays only when pressed.
+  - Rows behind **Show more settings**.
+  - A preview pane, which shows a picture or a drawing made of styles and never video.
+  - A plain notice for a page that cannot work on a phone.
+- Plug-in API 1.26: the picture and preview of a media card come from the plug-in's `media` path through Starboard. They are a picture, a short video or a sound of up to 8 MB.
+- Plug-in API 1.26: Starboard sends `wizard,sentence,media,more,desktop` in `X-Starboard-Can`, and draws a plug-in that does not use them as before.
+- Plug-in API 1.26: the parts load only when a plug-in answers with one, so no other page is heavier.
+- Plug-in API 1.26: the example server has a Page parts example plug-in. Nothing was taken away.
+- **Plug-ins can fetch from named sites (DASH-620, plug-in API 1.25, Starboard API 1.13.0):** a plug-in with the new `fetch` permission lists up to 12 sites. It keeps a network with no way out and asks Starboard to fetch, with `POST /api/v1/plugin/fetch`. Starboard refuses other sites, addresses on your computer or home network, and redirects to other sites. It limits size to 25 MB and time to 30 seconds, and runs one fetch at a time.
+- **What a plug-in fetched (DASH-620):** the plug-in's page lists each fetch under **What it fetched**: when, site, what for and size. It never shows a key or an answer.
+- **Hand-off folders (DASH-620):** the permissions `handoff:send` and `handoff:receive` give two plug-ins one shared folder, such as for a TV channel pack. Nothing runs while no plug-in asks.
+- **A group for AI assistants in the Catalogue (DASH-626):** Plug-ins of this kind have their own heading before Apps you can add. They let you ask an assistant about your server, or let an AI tool manage Starboard, with your own model or key. No plug-in is in it yet, so the heading stays hidden until the first one is listed. The plug-in reference names the groups to choose from.
 - **OneDrive, Google Drive and Dropbox sign-ins no longer need the address pasted back on the server's own computer.** Under Copies off this computer and Bring in media, Complete in this browser moves on by itself when you open Starboard as `localhost` or `127.0.0.1`. The helper listens for the answer on this computer only, never on the network. It stops when the sign-in ends, fails, times out or is closed. The tab shows Starboard's own Go back to Starboard page. If another program already uses port 53682, Starboard says so and you paste the address as before.
 - **Paste from the clipboard.** When you must paste, a button reads the address from the clipboard and signs in with one press if it belongs to this sign-in. Pasting the right address into the box does the same. Anything else stays in the box to change. Starboard does not keep the address or log it.
 - **Your own Google and Microsoft sign-ins can reach Starboard from `.env`.** `compose.yaml` and `example.env` carry the three IDs. Fill them in to turn on Complete on the phone.
 
+### Changed
+- **Turn on and turn off, not activate and deactivate (DASH-624).** Pages, messages, the terminal and the help now say turn on and turn off, such as **Turn on** and **Turn off all plug-ins**. The words check and the help check fail on the old words. The API addresses and field names, the help topic address `activate-alerts` and the notes of earlier versions do not change.
+
+
 ### Fixed
 - **The pull request accessibility check no longer fails pull requests that did nothing wrong (DASH-636):** it named the sign-in and set-up pages as findings because the example server sends a signed-in visitor on to the dashboard, which is right; and it could not open the full backups panel because the check's computer did not have the library that encrypts backups, so any pull request that touched that page failed. The check now installs the library the image has, leaves the redirect out, and says what a failed page waited for. A new problem still fails it; findings already on main still do not.
+
 
 ## [0.40.0] (28 November 2026)
 
