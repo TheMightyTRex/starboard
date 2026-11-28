@@ -1135,8 +1135,11 @@ def handoff_kinds(manifest):
 def ensure_handoff(data_dir, manifest):
     """Makes data/handoff/<kind> for each kind a plug-in sends or receives. The mode is 0777 with no sticky bit, so any
     container user may add files and the receiver may remove them. Nothing else lives there."""
+    base = os.path.normpath(os.path.join(data_dir, "handoff"))
     for kind in handoff_kinds(manifest):
-        where = os.path.join(data_dir, "handoff", kind)
+        where = os.path.normpath(os.path.join(base, kind))
+        if not re.fullmatch(r"[a-z][a-z0-9-]{1,29}", kind) or not where.startswith(base + os.sep):
+            continue  # check() already refused anything else; this keeps a folder inside data/handoff whatever it is given
         os.makedirs(where, exist_ok=True)
         os.chmod(where, 0o777)  # nosec B103: see above; the folder holds only what plug-ins hand to each other
 
