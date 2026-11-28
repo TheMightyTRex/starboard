@@ -7,6 +7,21 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Plug-in API 1.26: pages made of the shared parts (28 November 2026).** A plug-in's own page may now use these parts:
+  - The design system's one wizard. It has steps with Current and Recommended tags.
+  - A Run again that lists only what changes.
+  - Check your answers, with a Change link for each answer and a button that names its action.
+  - A sentence with a select in each gap.
+  - Media cards in option cards. A short preview plays only when pressed.
+  - Rows behind **Show more settings**.
+  - A preview pane, which shows a picture or a drawing made of styles and never video.
+  - A plain notice for a page that cannot work on a phone.
+
+- Plug-in API 1.26: the picture and preview of a media card come from the plug-in's `media` path through Starboard. They are a picture, a short video or a sound of up to 8 MB.
+- Plug-in API 1.26: Starboard sends `wizard,sentence,media,more,desktop` in `X-Starboard-Can`, and draws a plug-in that does not use them as before.
+- Plug-in API 1.26: the parts load only when a plug-in answers with one, so no other page is heavier.
+- Plug-in API 1.26: the example server has a Page parts example plug-in. Nothing was taken away.
 - **Plug-ins can fetch from named sites (DASH-620, plug-in API 1.25, Starboard API 1.13.0):** a plug-in with the new `fetch` permission lists up to 12 sites. It keeps a network with no way out and asks Starboard to fetch, with `POST /api/v1/plugin/fetch`. Starboard refuses other sites, addresses on your computer or home network, and redirects to other sites. It limits size to 25 MB and time to 30 seconds, and runs one fetch at a time.
 - **What a plug-in fetched (DASH-620):** the plug-in's page lists each fetch under **What it fetched**: when, site, what for and size. It never shows a key or an answer.
 - **Hand-off folders (DASH-620):** the permissions `handoff:send` and `handoff:receive` give two plug-ins one shared folder, such as for a TV channel pack. Nothing runs while no plug-in asks.

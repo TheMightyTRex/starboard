@@ -15,6 +15,24 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.26.0 (not released yet), 28 November 2026
+
+- **Added:** a custom page may answer with the one shared wizard, `{"type": "wizard"}`.
+  - It has steps with one question each and a preview on each option.
+  - It has **Current** and **Recommended** tags, and `mode: "again"` for a set-up run a second time. The summary then lists only what changes.
+  - A step marked `optional` says **(optional)** and has **Skip this step**. A step marked `required` shows the error summary.
+  - The end is **Check your answers**. Starboard sends the answers as `{"action": "wizard", "answers": {...}}`.
+- **Added:** `{"type": "sentence"}`, a setting read as one sentence with a select in each gap. Starboard saves a change at once with
+  `{"action": "choose", "id", "value"}`.
+- **Added:** on a list, `layout: "media"` with `media` on an item draws media cards. A card has a picture, its length and a short preview.
+  Starboard fetches both from your `<choices>/media` path, and plays the preview only when pressed.
+- **Added:** on a list, `more_switch` with `more` on items adds **Show more settings**.
+- **Added:** on a list, `preview` shows a picture or a drawing made of styles, never video.
+- **Added:** on a list, `desktop_only` shows a plain notice on narrow screens.
+- Starboard names what it draws in `X-Starboard-Can`: `wizard`, `sentence`, `media`, `more` and `desktop`. An older plug-in sends none of these,
+  and Starboard draws its page as before.
+- Nothing was taken away. Name `>=1.26` in `starboard_api` to use any of them. Read
+  [Pages made of the shared parts](plugin-api-reference.md#pages-made-of-the-shared-parts-api-126).
 ## Plug-in API 1.25.0 and Starboard API 1.13.0 (not released yet), 28 November 2026
 
 - **Added:** the permission `fetch` and the manifest field `fetch`, up to 12 site names such as `api.openverse.org`. A plug-in on its own

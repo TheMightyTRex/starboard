@@ -3174,6 +3174,24 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
+## Plug-in API 1.26.0 (not released yet), 28 November 2026
+
+- **Added:** a custom page may answer with the one shared wizard, `{"type": "wizard"}`.
+  - It has steps with one question each and a preview on each option.
+  - It has **Current** and **Recommended** tags, and `mode: "again"` for a set-up run a second time. The summary then lists only what changes.
+  - A step marked `optional` says **(optional)** and has **Skip this step**. A step marked `required` shows the error summary.
+  - The end is **Check your answers**. Starboard sends the answers as `{"action": "wizard", "answers": {...}}`.
+- **Added:** `{"type": "sentence"}`, a setting read as one sentence with a select in each gap. Starboard saves a change at once with
+  `{"action": "choose", "id", "value"}`.
+- **Added:** on a list, `layout: "media"` with `media` on an item draws media cards. A card has a picture, its length and a short preview.
+  Starboard fetches both from your `<choices>/media` path, and plays the preview only when pressed.
+- **Added:** on a list, `more_switch` with `more` on items adds **Show more settings**.
+- **Added:** on a list, `preview` shows a picture or a drawing made of styles, never video.
+- **Added:** on a list, `desktop_only` shows a plain notice on narrow screens.
+- Starboard names what it draws in `X-Starboard-Can`: `wizard`, `sentence`, `media`, `more` and `desktop`. An older plug-in sends none of these,
+  and Starboard draws its page as before.
+- Nothing was taken away. Name `>=1.26` in `starboard_api` to use any of them. Read
+  [Pages made of the shared parts].
 ## Plug-in API 1.25.0 and Starboard API 1.13.0 (not released yet), 28 November 2026
 
 - **Added:** the permission `fetch` and the manifest field `fetch`, up to 12 site names such as `api.openverse.org`. A plug-in on its own
@@ -3903,7 +3921,7 @@ Source: docs/help/developers/plugin-manifest-reference.md
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.25.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.26.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -4785,6 +4803,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.13 | 13 November 2026 | App plug-ins: `network:port` and `publish` on `lan` with `host_port`, `{secret:...}` and `{jellyfin:...}` in `env`, `tmpfs`, `data:<path>` and `media/<one folder>:ro`, `pids`, and `adopt` |
 | 1.14 | 14 November 2026 | A card's own refresh time, `refresh_seconds`, in the manifest and in its answer, 10 seconds at the quickest; `recommended` on a catalogue entry; `logo` (and `logo`, `logo_alt` on a catalogue entry); every card drawn with a grey band holding the logo, the name, a status chip and when it last updated (`status`, `status_label` and `updated` in its answer); a `schedule` setting and a job's `schedule`; the `jellyfin:metadata` permission with the `jellyfin-metadata` volume; `update` (a `before` and an `after` step, `health_wait_seconds` and settings `migrations`), with the health wait and an automatic Roll back after every update, and **What is new** shown before an update too |
 | 1.20 | 26 November 2026 | `first_sign_in`: a password Starboard makes for an app plug-in, set by the app before it first starts and shown once on the plug-in's page |
+| 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 | 1.24 | 27 November 2026 | The `power:hold` permission, with `POST /api/v1/plugin/hold`, so a plug-in holds Starboard's heavy automatic jobs and downloads on battery; the `time` setting type |
 | 1.25 | 28 November 2026 | The `fetch` permission and manifest field (named sites Starboard fetches from, `POST /api/v1/plugin/fetch`, a record under What it fetched); `handoff:send`, `handoff:receive` and the `handoff/<kind>:send` and `handoff/<kind>:receive` volumes |
 | 1.23 | 27 November 2026 | `replaces_or_adds`: one line on what a plug-in replaces or adds to, shown on the Catalogue card, before install, on its page and in Manage; `icon`: one icon from Starboard's set for its tab in Settings, Plug-ins |
@@ -5098,6 +5117,85 @@ Use these only when the header names them; an older Starboard sends no header, a
 A link on an item that goes to the plug-in's own published port, such as a page on its own web server, opens at the
 address the person opened Starboard with, at that port, as **Its web page** does. The plug-in only knows the
 server's home network address (`STARBOARD_HOME_ADDRESS`), which a browser that reaches Starboard another way may not.
+
+## Pages made of the shared parts (API 1.26)
+
+Starboard sends `X-Starboard-Can: partial,picker,cards,wizard,sentence,media,more,desktop` with every call to a custom page. Use the parts the header
+names. They are the design system's one wizard and its parts, so your page is drawn and behaves as Starboard's own set-up, upgrade and restore.
+
+### The wizard
+
+Answer a GET with `{"type": "wizard"}`:
+
+```json
+{
+  "type": "wizard",
+  "title": "What plays between programmes",
+  "mode": "new",
+  "finish": "Start the breaks",
+  "preview": {"title": "What a break plays like"},
+  "steps": [
+    {"id": "style", "title": "Style", "question": "What should play between programmes?", "hint": "Pick the style that fits.",
+     "options": [
+       {"id": "quiet", "label": "Quiet", "hint": "A short title clip and straight on.",
+        "preview": {"lines": ["Next: Comedy hour"], "corner": "Example TV", "strip": [{"label": "Title clip", "seconds": 5, "kind": "title"}],
+                    "caption": "Quiet: a short title clip, then the next programme.", "total": "About 10 seconds"}},
+       {"id": "classic", "label": "Classic TV", "recommended": true, "checked": true}]},
+    {"id": "clips", "title": "Clips", "question": "Which clips should play?", "kind": "media", "optional": true,
+     "options": [{"id": "c1", "label": "Station title", "hint": "Short title clip", "media": {"kind": "audio", "length": "0:12", "preview": true, "thumb_path": true}}]}
+  ]
+}
+```
+
+| Field | Rules |
+|---|---|
+| `mode` | `new`, or `again` for a set-up run a second time. `mode_label`, up to 80 characters, says which ("Run again for the Comedy channel") |
+| `finish` | The words on the last button, up to 40 characters. Name the action ("Start the breaks"), never "Submit" |
+| `steps` | Up to 30. Each has an `id` (lower case letters, numbers, `-` and `_`), `title` (up to 40, the name in the step list and on Check your answers), `question` (up to 160, the heading), `hint` (up to 300) and `kind`: `choice` (one, the default), `multi` (several), `media` (several, as media cards), `select`, `text` or `number`. A step with no options (other than `text` and `number`) is left out |
+| `optional` | `true`: the heading says **(optional)** and the step has **Skip this step**. Without it the step has no Skip. Never ask with an asterisk |
+| `required` | `true`: an empty answer shows the error summary "There is a problem", with `error` (up to 160) as the words |
+| `options` | Up to 200, each `id` (up to 120), `label` (120), `hint` (200), and: `checked` (what is chosen), `current` (how it is now: a **Current** tag, and what Run again compares), `recommended` (a **Recommended** tag, chosen by **Use the recommended choices**), `preview` and, for a `media` step, `media` |
+| `preview` (top level) | `{"title"}`: shows the preview pane beside the step. Each option's `preview` fills it when the option is chosen |
+| `value`, `label`, `unit` | For `text`, `number` and `select`: the starting value, the label and the unit |
+
+**The preview** is a picture or a drawing made of styles, never video. It has these parts:
+
+- `lines`: up to 3 lines of text.
+- `corner`: a label for the corner.
+- `image`: `{"src", "alt"}`, a PNG or JPEG data address of up to 64 KB.
+- `strip`: up to 12 parts, each with a `label`, `seconds` and a `kind` of `title`, `clip`, `music` or `other`.
+- `caption`: up to 200 characters. Screen readers hear it once after a change.
+- `total`: the length in words.
+
+**A media card** has `kind` (`video` or `audio`), `length` ("0:12"), `thumb` (a small PNG or JPEG data address) or `thumb_path: true`, and `preview: true`.
+
+Starboard asks for a thumbnail with **GET** `<choices>/media?step=<step id>&id=<option id>&kind=thumb`. The browser keeps it. Starboard asks for a preview
+with `kind=preview`, and only when the person presses **Play preview**. Both calls carry your key in `X-Api-Key`.
+
+Answer with a picture, a short video or a sound. The types are `image/png`, `image/jpeg`, `image/webp`, `video/mp4`, `video/webm`, `audio/mpeg`,
+`audio/mp4`, `audio/ogg` and `audio/wav`, up to 8 MB. Starboard refuses anything else. Make each thumbnail once and keep it.
+
+**POST** `{"action": "wizard", "answers": {"style": "quiet", "clips": ["c1"], "name": "Comedy"}}`: a text for a single answer, a list of option ids for
+`multi` and `media`. Answer with any page, usually the wizard again, with `said`. Starboard shows `said` and **Run it again**.
+
+### A sentence
+
+`{"type": "sentence", "title", "intro", "parts": ["Between programmes, play ", {"id": "idents", "label": "Short title clips", "options": [["one", "a short title clip"], ["none", "no title clip"]], "value": "one"}, "."]}`.
+Words are text. A gap has an `id`, a `label` (what a screen reader names the select) and up to 12 `options`, each `[value, words]`.
+
+Starboard sends a change as `{"action": "choose", "id": "idents", "value": "none"}`. You answer with the sentence again and `said`.
+Starboard reads the whole sentence aloud, in plain words, after a change.
+
+### Media cards, rows behind Show more settings, a preview and the desktop notice, on a list
+
+| Field | Rules |
+|---|---|
+| `layout: "media"` | The items are media cards in option cards. An item has a `media` object, described in the section on the wizard, and `actions` of `toggle` (the **Use** tick) |
+| `more_switch` | `{"label", "hint"}`: the switch **Show more settings** (the default label), which shows the items marked `"more": true`. Starboard keeps the choice for the session |
+| `preview` | The same preview object as in the wizard, shown first on the page |
+| `desktop_only` | `true` on any answer: a plain notice that the page is not made for phones, on windows narrower than 768 pixels. Use it only for a page that cannot work on a phone |
+
+Starboard draws a page that uses none of these as before.
 
 ## Health
 
