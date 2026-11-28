@@ -4,6 +4,7 @@
 // Space act, focus lands on the new step's heading after each step, Escape closes a slide-out or dialog and returns focus to
 // its opener, an error moves focus to the error. After each step: axe and the voice-control name check on that step.
 // Waits are for a heading or a focus, never a fixed sleep. tools/a11y.sh runs it with TASKS=1 (after tasks.mjs) or WIZARDS=1.
+import fs from "fs";
 import { start } from "./kit.mjs";
 
 const { base, page, check, focus, settle, tabTo, signIn, open, focusOn, tabOrder, scan, finish } = await start();
@@ -222,12 +223,12 @@ const aiQHeading = () => focusOn((e) => e?.classList?.contains("wizard__q") || e
 const aiRadio = async (name, value) => { await page.locator(`input[name=${name}][value=${value}]`).focus(); await page.keyboard.press("Space"); };
 const aiGoOn = async () => { const b = await tabTo((f) => f.tag === "BUTTON" && /^(Continue|Check your answers)$/.test(f.text), 60); if (b) await page.keyboard.press("Enter"); return b; };
 await scan("T-AITOOL", "Connect an AI tool, step 1");
-check("T-AITOOL", "nothing has focus on the wizard when the page opens", await page.evaluate(() => !document.querySelector(".wizard")?.contains(document.activeElement)), "");
+check("T-AITOOL", "nothing has focus on the wizard when the page opens", await page.evaluate(() => !document.querySelector(".wizard")?.contains(document.activeElement)), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)));
 await aiRadio("tool", "claude-code");
 check("T-AITOOL", "Continue is reached by Tab", !!(await aiGoOn()), "");
 const h2 = await aiQHeading();
 check("T-AITOOL", "focus lands on the next question's heading", /Where does the AI tool run/.test(h2.text), JSON.stringify(h2));
-await page.keyboard.press("Alt+ArrowLeft");
+await page.goBack(); await settle();
 const h1 = await aiQHeading();
 check("T-AITOOL", "the browser's Back button goes to the step before", /Which AI tool/.test(h1.text) && (await page.locator("input[name=tool][value=claude-code]").isChecked()), JSON.stringify(h1));
 await aiGoOn(); await aiQHeading();
@@ -256,7 +257,7 @@ if (change) {
   const again = await aiQHeading();
   check("T-AITOOL", "and then straight back to Check your answers", /Check your answers/.test(again.text), JSON.stringify(again));
 }
-await page.locator("#ai-password").fill(password);
+await page.locator("#ai-password").fill(fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim());
 const make = await tabTo((f) => f.tag === "BUTTON" && /^Turn on AI tools and make the key|^Make the key/.test(f.text), 60);
 check("T-AITOOL", "Tab reaches the button that makes the key", !!make, make ? make.text : "");
 if (make) {
@@ -272,9 +273,6 @@ if (make) {
 // T-PAGEWIZ A plug-in's page made of the shared wizard (plug-in API 1.26, the example plug-in Page parts example): Continue, the
 // preview beside the step, Play preview (only when pressed), Skip, Check your answers, Change that comes back to the answers, the
 // browser's Back button, and the confirm button that names its action. All by keyboard.
-// The task before this one signed out and stubbed the sign-in answer: sign in again.
-await page.unroute("**/api/login").catch(() => {});
-await signIn();
 await open("settings-plugin.html?id=page-parts");
 await page.getByRole("tab", { name: /Set up the breaks/ }).focus();
 await page.keyboard.press("Enter");

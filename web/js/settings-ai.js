@@ -33,6 +33,8 @@ async function drawAiTools(root, d) {
   drawAiRest(rest, d, redraw);
   holder.append(aiWizard(d, redraw, holder));
   SharedComponents.setupWizards(holder);
+  // The shared wizard puts focus on its first question when it opens; a page that has only just loaded keeps focus where it was.
+  if (holder.contains(document.activeElement)) document.activeElement.blur();
 }
 
 function drawAiStatus(box, d) {
@@ -212,7 +214,7 @@ function aiCommand(label, snippet, address, key) {
 function aiResult(holder, d, r, a, redraw, client) {
   const address = aiAddress(d, a);
   const head = el("h2", { id: "ai-done-h", tabindex: "-1", text: "Your AI tool is ready to connect" });
-  const value = el("input", { class: "input secret-field__input", id: "ai-key-made", type: "password", readonly: true, autocomplete: "off", spellcheck: "false" });
+  const value = el("input", { class: "input secret-field__input", id: "ai-key-made", type: "password", "aria-label": "Your API key", readonly: true, autocomplete: "off", spellcheck: "false" });
   value.value = r.key;
   const copyKey = el("button", { type: "button", class: "btn btn--primary", "data-secret-copy": "" }, icon("copy"), "Copy", el("span", { class: "visually-hidden", text: " the key" }));
   const secret = el("div", { class: "secret-field", "data-secret": "", "data-name": "API key" }, value,
