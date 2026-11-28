@@ -15,6 +15,20 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Starboard API 1.14.0 (not released yet), 28 November 2026
+
+- **Added:** the MCP tool `read_logs` reads Starboard's log or one app's log, newest first, up to 200 lines, masked. It needs the `logs` scope.
+- **Added:** the MCP tools `list_apps_and_updates` and `explain_error`. `explain_error` takes one problem from `app_health` by its `id`. It gives the log lines about the app and the help topic. Read [MCP tools](mcp-tools.md).
+- **Added:** every MCP answer starts with `untrusted: true`, a `source` and a `notice`. Starboard hides private values before an answer leaves: keys, tokens, emails, addresses, host names, folders and private names. `hidden` counts what it hid.
+- **Added:** the three marks sit at the top of an answer. The fields an answer had before stay as they were. An app name or title that held an address or a folder now shows `[address 1]` or `[path 1]`.
+- **Added:** each problem in `app_health` has an `id`. `explain_error` takes it.
+- **Added:** audit log lines `key_used`, `mcp_error`, `mcp_refused`, `mcp_turned_on` and `mcp_turned_off`.
+- **Added:** `mcp_call` adds the key's name, the outcome, a count of hidden values and the answer's size.
+- **Added:** `key_created` adds the scopes, the end date and its source. `key_revoked` adds the key's name. No line holds a key, a password, a question or an answer.
+- **Changed, not breaking:** a tool that does not exist, or that the key may not use, answers the same `-32602` as before. The words no longer repeat the name you sent.
+- **Changed, not breaking:** a pattern in a tool's arguments now ends at the end of the text. `0123456789ab\n` no longer fits `^[0-9a-f]{12}$`.
+- Starboard took away or changed no route, route field or scope. A key with no scopes still lists every tool that needs no explicit scope.
+  Starboard API 1.13.0 is plug-in API 1.25 (`fetch`).
 ## Plug-in API 1.26.0 (not released yet), 28 November 2026
 
 - **Added:** a custom page may answer with the one shared wizard, `{"type": "wizard"}`.

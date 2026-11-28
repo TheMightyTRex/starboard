@@ -7,6 +7,16 @@ add features.
 
 ## [Unreleased]
 
+- **Three more read-only AI tools:** `read_logs`, `list_apps_and_updates` and `explain_error`.
+- `read_logs` reads Starboard's log or an app's log, newest first, up to 200 lines.
+- `explain_error` takes one problem and gives its log lines and help topic, with no model. Read [MCP tools](docs/help/developers/mcp-tools.md).
+- **The masker hides private details.** One core masker hides keys, tokens, emails, addresses, host names, folders and private names in every answer. Each answer starts with `untrusted: true`. A log line that says "ignore your rules" stays data.
+- **More audit lines:** `key_used`, `mcp_error`, `mcp_refused`, `mcp_turned_on` and `mcp_turned_off`. `mcp_call`, `key_created` and `key_revoked` hold more detail. No line holds a key, a question or an answer.
+- **Tests that plant instructions:** fake logs, titles, app names and error text go through every tool. They hold commands, canary keys, addresses and folders. The tests prove that none of it changes a call, appears unmasked or breaks the marked answer. Fuzzing covers every kind of value the masker hides.
+
+### Fixed
+- A tool argument pattern such as `^[0-9a-f]{12}$` now ends at the end of the text, so a trailing line break no longer fits it.
+
 - **Plug-in API 1.26: pages made of the shared parts (28 November 2026).** A plug-in's own page may now use these parts:
   - The design system's one wizard. It has steps with Current and Recommended tags.
   - A Run again that lists only what changes.
