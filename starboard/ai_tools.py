@@ -24,7 +24,7 @@ PATH = "/api/ai-tools"
 SCOPE_WORDS = {
     "apps": ("Your apps", "Check whether each app answers, which problems it reports, what version it runs and which updates it says wait.", True),
     "downloads": ("Downloads", "Read what is downloading now, and which downloads failed or need attention.", True),
-    "media": ("What is new and playing", "Read what was added lately, what is coming up, and what people are watching or listening to now.", True),
+    "media": ("What is new and playing", "Read what arrived lately, what is coming up, and what people are watching or listening to now.", True),
     "system": ("Disk space", "Read how big each disk is and how full.", True),
     "library": ("Your Library", "Search your films, series, music and books by title. Titles are text that anyone can write, so leave this off unless you need it.", False),
     "requests": ("Requests", "Read the requests people made for films and series.", False),
@@ -66,7 +66,7 @@ CLIENTS = [
      "line": "Any tool that can connect to an MCP server over HTTP (Streamable HTTP).",
      "needs": "A tool that lists MCP servers or extensions in its settings.",
      "steps": ["Open the tool's settings and find where it adds an MCP server or extension.",
-               "Choose the HTTP kind. It may be called Streamable HTTP or Remote.",
+               "Choose the HTTP kind. Tools also call it Streamable HTTP or Remote.",
                "Enter the address, then add one header: Authorization, with Bearer, a space and the key.",
                "In Goose, you can instead add the Goose extension block to its config file, or run goose configure and choose Add Extension, then Remote Extension.",
                "Ask it: Which of my apps have a problem?"],

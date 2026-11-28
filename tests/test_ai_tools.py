@@ -102,7 +102,7 @@ class AiToolsTest(unittest.TestCase):
             blob = json.dumps(c)
             for banned in (" See ", " see ", " Look ", " look ", "Activate", "activate", "click ", "Click "):
                 self.assertNotIn(banned, blob, c["id"])
-            self.assertNotIn("—", blob)
+            self.assertNotIn("\u2014", blob)
 
     def test_claude_code_asks_for_the_key_without_showing_it(self):
         snip = next(c for c in ai_tools.CLIENTS if c["id"] == "claude-code")["snippets"][0]["text"]
@@ -175,7 +175,7 @@ class AiToolsTest(unittest.TestCase):
         conn.close()
 
     def test_the_expiry_choices(self):
-        for choice, days in (("30", 30), ("90", 90), ("365", 365)):
+        for choice in ("30", "90", "365"):
             _, d = self.connect(name=f"Ends {choice}", expires_days=choice)
             self.assertTrue(d["item"]["expires_at"], choice)
         _, d = self.connect(name="Never", expires_days="never")
