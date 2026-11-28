@@ -23,6 +23,7 @@
     { "id": "find-all-wanted", "name": "Find all wanted (count, confirm, progress, stop)", "files": ["web/js/find-wanted.js"], "tasks": ["T-FINDALL", "T36"] },
     { "id": "pool-jobs", "name": "Pool: Add a disk, Balance the files, Take out of the pool", "files": ["web/js/system-pool.js", "web/system-pool.html"], "tasks": ["T-POOL"] },
     { "id": "connect-ai-tool", "name": "Connect an AI tool: tool, where it runs, what it may read, when the key ends, name, Check your answers, then the key shown once", "files": ["web/settings-security-ai.html", "web/js/settings-ai.js"], "tasks": ["T-AITOOL"] },
+    { "id": "plugin-page-parts", "name": "A plug-in's page made of the shared wizard, a sentence and more rows (plug-in API 1.26)", "files": ["web/js/plugin-pages.js", "web/js/plugins.js", "tools/screenshots/example_page_parts.py"], "tasks": ["T-PAGEWIZ", "T-PAGESENT", "T-PAGEMORE"] },
     { "id": "terminal-setup", "name": "The terminal installer and set-up (install.sh, run-first.sh, terminal set-up)", "browser": false, "files": ["install.sh", "run-first.sh", "starboard/terminal_setup.py"], "covered_by": ["tests/test_terminal_setup.py", "tests/test_terminal_frame.py", "tests/test_terminal_bring_in.py"] }
   ]
 }

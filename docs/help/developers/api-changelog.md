@@ -33,6 +33,38 @@ the next major version.
   fits `^[0-9a-f]{12}$`.
 - No route, route field or scope was taken away or changed. A key with no scopes still lists every tool that needs no explicit scope.
   Starboard API 1.13.0 is plug-in API 1.25 (`fetch`).
+## Plug-in API 1.26.0 (not released yet), 28 November 2026
+
+- **Added:** a custom page may answer with the one shared wizard, `{"type": "wizard"}`.
+  - It has steps with one question each and a preview on each option.
+  - It has **Current** and **Recommended** tags, and `mode: "again"` for a set-up run a second time. The summary then lists only what changes.
+  - A step marked `optional` says **(optional)** and has **Skip this step**. A step marked `required` shows the error summary.
+  - The end is **Check your answers**. Starboard sends the answers as `{"action": "wizard", "answers": {...}}`.
+- **Added:** `{"type": "sentence"}`, a setting read as one sentence with a select in each gap. Starboard saves a change at once with
+  `{"action": "choose", "id", "value"}`.
+- **Added:** on a list, `layout: "media"` with `media` on an item draws media cards. A card has a picture, its length and a short preview.
+  Starboard fetches both from your `<choices>/media` path, and plays the preview only when pressed.
+- **Added:** on a list, `more_switch` with `more` on items adds **Show more settings**.
+- **Added:** on a list, `preview` shows a picture or a drawing made of styles, never video.
+- **Added:** on a list, `desktop_only` shows a plain notice on narrow screens.
+- Starboard names what it draws in `X-Starboard-Can`: `wizard`, `sentence`, `media`, `more` and `desktop`. An older plug-in sends none of these,
+  and Starboard draws its page as before.
+- Nothing was taken away. Name `>=1.26` in `starboard_api` to use any of them. Read
+  [Pages made of the shared parts](plugin-api-reference.md#pages-made-of-the-shared-parts-api-126).
+## Plug-in API 1.25.0 and Starboard API 1.13.0 (not released yet), 28 November 2026
+
+- **Added:** the permission `fetch` and the manifest field `fetch`, up to 12 site names such as `api.openverse.org`. A plug-in on its own
+  network (no way out) asks Starboard to fetch an https address from one of its sites with `POST /api/v1/plugin/fetch`. Read
+  [Fetching from named sites](plugin-api-reference.md#fetching-from-named-sites-api-125).
+- **Added:** limits Starboard enforces on a fetch. It refuses other sites and non-public addresses. It follows at most 3 redirects to
+  listed sites and stops at 25 MB and 30 seconds. It runs one fetch at a time.
+- **Added:** a record of every fetch, shown under **What it fetched** on the plug-in's page: time, site, what for, size and result.
+  It keeps the last 200 and never a path, a key or an answer.
+- **Added:** the permissions `handoff:send` and `handoff:receive` and the volumes `handoff/<kind>:send` and `handoff/<kind>:receive`.
+  They give one shared folder for one kind of thing, such as `tv-pack`. One plug-in puts files in it and another uses them. Read
+  [Handing files to another plug-in](plugin-api-reference.md#handing-files-to-another-plug-in-api-125).
+- **Added:** the capabilities `fetch` and `handoff` in `GET /api/v1/`.
+- Nothing was taken away. Name `>=1.25` in `starboard_api` to use any of these.
 
 ## Plug-in API 1.24.0 and Starboard API 1.12.0 (not released yet), 27 November 2026
 
@@ -58,9 +90,9 @@ the next major version.
 
 ## Plug-in API 1.21.0 (not released yet), 27 November 2026
 
-- **Added:** `needs_plugins`, the plug-ins a plug-in needs, and `switch`, the setting that is a plug-in's main switch. Deactivating a
+- **Added:** `needs_plugins`, the plug-ins a plug-in needs, and `switch`, the setting that is a plug-in's main switch. Turning off a
   plug-in, or saving its switch as inactive, asks first when other active plug-ins need it: the route answers `409` with the words to
-  show and the plug-ins' names, and the same request with `confirm_dependents` set to `true` deactivates them too. Read
+  show and the plug-ins' names, and the same request with `confirm_dependents` set to `true` turns them off too. Read
   [Plug-ins that need another plug-in](plugin-manifest-reference.md#plug-ins-that-need-another-plug-in-needs_plugins-and-switch).
 - **Changed:** nothing a plug-in relies on. `POST /api/plugins/<id>/disable` and `PUT /api/plugins/<id>/settings` may now answer `409`
   for a plug-in that others list in `needs_plugins`; none does today. A plug-in that does not use the new fields is drawn as before.
@@ -151,7 +183,7 @@ the next major version.
 
 - **Added:** `POST /mcp`, for AI assistants that speak the Model Context Protocol (MCP), over its Streamable HTTP
   transport: one JSON-RPC 2.0 message in, one JSON answer back, never a stream. It takes `initialize`, `ping`,
-  `tools/list` and `tools/call`; a notification gets `202`. Off until the owner activates **AI assistants** in
+  `tools/list` and `tools/call`; a notification gets `202`. Off until the owner turns on **AI assistants** in
   Settings, Security, API keys (`403 mcp_off`), and only with a **Read only** key (`403 read_key_needed`). Its tools
   only read, each through the same route and scope as the address it is named after, and each call is written to
   the audit log. Read [MCP tools](mcp-tools.md).
@@ -192,7 +224,7 @@ the next major version.
   home network, such as `http://192.168.1.20:8790`. Create your own TV channel gives it to Jellyfin's Live TV.
 - **Changed:** a custom page's `add` box and an item's `attach` form take plain text, not only a web address, so a
   plug-in can ask for a name or a number. Check what you are sent: the browser no longer checks it is an address.
-- **Changed:** Starboard activates a plug-in once it is installed, from a catalogue, an address or a zip file. One
+- **Changed:** Starboard turns on a plug-in once it is installed, from a catalogue, an address or a zip file. One
   with `setup_required` or required settings stays waiting until they are saved, as before. Plan for your first
   start to come straight after the install.
 - Nothing was taken away: every 1.15 plug-in works as before, and `STARBOARD_API` is as before.
@@ -293,8 +325,8 @@ the next major version.
   build runs with limits (2 GB of memory, 2 processor cores, 20 minutes, an image of up to 3 GB). Read
   [Built from a zip file](plugin-manifest-reference.md#built-from-a-zip-file).
 - **Added:** `jellyfin_libraries` and the permission `jellyfin:libraries` (medium risk, DASH-430): Jellyfin libraries
-  for folders the plug-in fills, which Starboard adds on each activation with real-time monitoring deactivated unless
-  the plug-in sets `realtime_monitor`, and keeps that way. Read
+  for folders the plug-in fills. Starboard adds them each time the plug-in is turned on. Real-time monitoring stays off unless
+  the plug-in sets `realtime_monitor`. Read
   [Jellyfin libraries](plugin-manifest-reference.md#jellyfin-libraries).
 - **Changed:** a manifest with `build` from an address or a catalogue is refused, with words that point to the zip.
 - **Added:** the permission `library:holding` (high risk) with the volume `media:holding`: the media folder, read and
@@ -466,7 +498,7 @@ the next major version.
 ## Plug-in API 1.4.0, 12 November 2026
 
 - **Added:** settings may be `required`, and a plug-in may set `setup_required`. Until it is set up, it is in the
-  `needs-setup` state and cannot be activated.
+  `needs-setup` state and cannot be turned on.
 - **Added:** `notices`, `p2p` and `adult`, shown with the install warning.
 - **Added:** `events`: `item.added`, `download.finished`, `app.down`, `app.up` and `playback.started`, sent as a
   POST to `/events`. Each needs the read permission that covers what it tells.

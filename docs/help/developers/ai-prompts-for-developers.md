@@ -1,12 +1,12 @@
 [Help centre](../README.md) · Developers
 <!-- help: dev / plugins -->
-<!-- plugin-api: 1.24 -->
+<!-- plugin-api: 1.26 -->
 
 # AI prompts for developers
 
 An AI assistant, such as Claude, can write a Starboard plug-in or a script that reads Starboard's API, if you give
 it the rules. Copy one of the prompts on this page, fill in the parts in square brackets, and paste in the pages it
-names. The prompts are written for plug-in API 1.24, in the Starboard release after 0.24.0 and later.
+names. The prompts are written for plug-in API 1.26, in the Starboard release after 0.24.0 and later.
 
 ## Before you begin
 
@@ -40,7 +40,7 @@ The three plug-in prompts end with the same checklist. The assistant must follow
 - **Card refresh times:** cards answer from a small file the plug-in keeps, never by doing the work when asked;
   `refresh_seconds` (10 to 3600) only for a card that shows progress, and the slowest one that still feels current.
 - **The content rules:** British English, sentence case, no em dashes, no contractions, no exclamation marks; settings
-  are activated or deactivated.
+  are turned on or off.
 
 ### A card plug-in
 
@@ -49,7 +49,7 @@ For a plug-in that shows something on the dashboard, such as Watching now or Dis
 [Make your first plug-in](make-a-plugin.md).
 
 ```text
-Write a Starboard plug-in for plug-in API 1.24 that [say what it should do, and what its card shows].
+Write a Starboard plug-in for plug-in API 1.26 that [say what it should do, and what its card shows].
 Starboard is a lightweight home-server dashboard (https://github.com/TheMightyTRex/starboard). I have
 pasted three pages from its help centre below: the plug-in manifest reference, the plug-in API reference
 and the "Make your first plug-in" tutorial. Use only what they describe.
@@ -100,7 +100,7 @@ Rules:
 - If it fills folders that Jellyfin shows as libraries, ask for "jellyfin:libraries" and name each library
   in "jellyfin_libraries" (name, type and a folder inside a media folder it mounts). Leave out
   "realtime_monitor" unless Jellyfin must notice files the plug-in does not tell it about: Starboard keeps
-  real-time monitoring deactivated, so the plug-in must ask Jellyfin to refresh the library after it adds
+  real-time monitoring turned off, so the plug-in must ask Jellyfin to refresh the library after it adds
   files.
 - If I will share it only as a zip file (a private plug-in), mark the container "build": true with the
   image "local/<id>:<version>", and keep the Dockerfile to the rules in "Built from a zip file" in the
@@ -120,7 +120,7 @@ Then follow this checklist and say, for each line, what you did:
    health path that answers 200 only when it can work.
 5. Card refresh times: the card reads a file; refresh_seconds only for progress.
 6. Content rules: British English, sentence case, no em dashes, no contractions, no exclamation marks;
-   settings are activated or deactivated.
+   settings are turned on or off.
 Use an image tag for now (unless it is a zip file), and tell me how to pin it by digest before I share it.
 After the files, list each permission, network and folder it asks for, in plain words.
 
@@ -135,7 +135,7 @@ Paste in [Plug-in manifest reference](plugin-manifest-reference.md) (in particul
 and [Resources](plugin-manifest-reference.md#resources)) and [Test and publish a plug-in](test-and-publish-a-plugin.md).
 
 ```text
-Write a Starboard app plug-in for plug-in API 1.24 that runs [the app, with its image name and the
+Write a Starboard app plug-in for plug-in API 1.26 that runs [the app, with its image name and the
 version I want] so people on my home network can use it. Starboard is a lightweight home-server
 dashboard (https://github.com/TheMightyTRex/starboard). I have pasted its manifest reference and its page
 on testing and publishing below. Use only what they describe.
@@ -164,7 +164,7 @@ Then follow this checklist and say, for each line, what you did:
 5. Card refresh times: an app plug-in needs no card; if you add one, it reads a file and has no
    refresh_seconds.
 6. Content rules: British English, sentence case, no em dashes, no contractions, no exclamation marks;
-   settings are activated or deactivated.
+   settings are turned on or off.
 
 The pages:
 [paste the pages here]
@@ -173,13 +173,16 @@ The pages:
 ### A plug-in that converts files
 
 For a plug-in that changes files in the media folder or Jellyfin's pictures, one at a time, such as Direct play or
-Picture shrinker. Paste in [Plug-in manifest reference](plugin-manifest-reference.md) (in particular
-[Adding files to the media folder](plugin-manifest-reference.md#adding-files-to-the-media-folder),
-[Jellyfin's metadata folder](plugin-manifest-reference.md#jellyfins-metadata-folder) and [Updates](plugin-manifest-reference.md#updates)),
-[Plug-in API reference](plugin-api-reference.md) and [Write a plug-in that updates safely](update-a-plugin-safely.md).
+Picture shrinker. Paste in these pages:
+
+- [Plug-in manifest reference](plugin-manifest-reference.md), in particular
+  [Adding files to the media folder](plugin-manifest-reference.md#adding-files-to-the-media-folder),
+  [Jellyfin's metadata folder](plugin-manifest-reference.md#jellyfins-metadata-folder) and [Updates](plugin-manifest-reference.md#updates).
+- [Plug-in API reference](plugin-api-reference.md).
+- [Write a plug-in that updates safely](update-a-plugin-safely.md).
 
 ```text
-Write a Starboard plug-in for plug-in API 1.24 that [say what it converts, and why], one file at a time.
+Write a Starboard plug-in for plug-in API 1.26 that [say what it converts, and why], one file at a time.
 Starboard is a lightweight home-server dashboard (https://github.com/TheMightyTRex/starboard). I have
 pasted its manifest reference, its plug-in API reference and its page on updating a plug-in safely
 below. Use only what they describe. Direct play, in the starboard-plugins collection, is the model:
@@ -222,7 +225,7 @@ Then follow this checklist and say, for each line, what you did:
 5. Card refresh times: refresh_seconds only on the progress card, from the setting; the stat card asked
    every 10 minutes ("refresh_minutes": 10).
 6. Content rules: British English, sentence case, no em dashes, no contractions, no exclamation marks;
-   settings are activated or deactivated.
+   settings are turned on or off.
 
 The pages:
 [paste the pages here]

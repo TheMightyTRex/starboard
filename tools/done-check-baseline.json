@@ -18,7 +18,6 @@
     "Ruff (Python)|tests/test_shadows.py": 1,
     "Ruff (Python)|tests/test_signin.py": 2,
     "Ruff (Python)|tools/api_compat.py": 4,
-    "Ruff (Python)|tools/verbose-check.py": 3,
     "Vale (writing rules)|docs/help/plugins/checkrr/problems.md": 1,
     "typos (spelling)|starboard/containers.py": 3,
     "typos (spelling)|starboard/totp.py": 1,

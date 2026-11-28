@@ -30,11 +30,11 @@ async function startSecurity() {
     if (!want) {
       access.checked = true;
       const ok = await confirmDialog({
-        title: "Deactivate access from your home network?",
+        title: "Turn off access from your home network?",
         message: network.you_are_on_this_computer
           ? el("p", { text: "Phones and other computers lose access straight away. Only this computer, the server, can open Starboard after this." })
           : notice("warning", "You are using another device", "This phone or computer loses access straight away. Only the server itself can open Starboard after this."),
-        confirm: "Deactivate network access", danger: true,
+        confirm: "Turn off network access", danger: true,
       });
       if (!ok) { access.focus(); return; }
       access.checked = false;
@@ -141,7 +141,7 @@ async function startSecurity() {
               el("div", { class: "input-group days-group" }, days, el("span", { class: "input-group__unit", text: "days" })),
               el("button", { type: "submit", class: "btn" }, "Save", el("span", { class: "visually-hidden", text: " how long" }))),
             daysError))),
-        settingRow("Only send the sign-in cookie over HTTPS", el("span", { id: "secure-h", text: "Activate when every address you use starts with https. This applies at once." }), el("label", { class: "switch" }, secure), "secure-l"),
+        settingRow("Only send the sign-in cookie over HTTPS", el("span", { id: "secure-h", text: "Turn on when every address you use starts with https. This applies at once." }), el("label", { class: "switch" }, secure), "secure-l"),
         settingRow("Sign out", "This browser only.", el("div", { class: "actions session-actions" }, signOut), "signout-l")));
   if (wants(holder, "sc-ses")) holder.append(dangerSection("sc-danger", "Sign out everywhere", "Every browser and phone signed in to Starboard, this one too. It asks for your password first.",
     el("div", { class: "actions" }, everywhere)));
