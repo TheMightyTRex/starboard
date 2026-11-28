@@ -62,7 +62,12 @@ function chooseBox(row) {
   if (!row.update || jobItem(row)) { chosen.delete(row.id); return null; }
   const box = el("input", { type: "checkbox", id: `choose-${row.id}`, class: "updates-choose", "aria-label": `Choose ${row.name}`,
     checked: chosen.has(row.id), disabled: busy() });
-  box.addEventListener("change", () => { if (box.checked) chosen.add(row.id); else chosen.delete(row.id); selectionBar(); });
+  box.addEventListener("change", () => {
+    if (box.checked) chosen.add(row.id); else chosen.delete(row.id);
+    const tr = box.closest("tr");
+    if (tr) { if (box.checked) tr.setAttribute("aria-selected", "true"); else tr.removeAttribute("aria-selected"); }
+    selectionBar();
+  });
   return box;
 }
 
@@ -78,12 +83,11 @@ function tableFor(rows, caption) {
   return updateTable({ caption, nameLabel: "App", extra: [{ key: "image", label: "Image" }], rows: rows.map((r) => {
     const c = r.container;
     return { id: r.id, thId: `update-${r.id}`,
-      name: el("div", { class: "updates-app" }, chooseBox(r), appIcon(r, "app-icon updates-app__icon"),
-        el("div", {}, el("strong", { text: r.name }),
-          el("div", { class: "small muted", text: c ? `${c.name} · ${c.status || c.state}` : "Choose its container in Manage apps" }))),
+      name: updateName({ tick: chooseBox(r), spacer: rows.some((x) => x.update && !jobItem(x)), picture: appIcon(r, "app-icon app-icon--compact"), name: r.name,
+        sub: c ? `${c.name} · ${c.status || c.state}` : "Choose its container in Manage apps" }),
       extra: { image: c ? el("code", { text: c.image }) : "None" },
       installed: c ? (c.version || (c.created ? `Built ${formatDate(c.created)}` : "Not known")) : "",
-      latest: r.latest || (r.update ? "Newer build" : ""), status: statusCell(r), actions: actionCell(r) };
+      latest: r.latest || "", latestWords: !r.latest && r.update ? "A newer build is waiting" : "", status: statusCell(r), actions: actionCell(r) };
   }) });
 }
 

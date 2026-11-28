@@ -1356,7 +1356,12 @@ check("AP-06", "with no such app, it says so plainly in a live region", /found n
 await open("settings-plugins-catalogue.html");
 const apGroup = page.locator('section[aria-label="Apps you can add"]');
 check("NOTE-01", "every plug-in in the catalogue says what it replaces or adds to (plug-in API 1.23, DASH-585)",
-  (await page.locator("#plugins-catalogue li.row").count()) > 0 && (await page.locator("#plugins-catalogue li.row").evaluateAll((rows) => rows.filter((r) => !r.closest("[aria-labelledby=pl-sources-h]") && !/^(Adds to|Replaces|Stands alone)/.test(r.querySelector(".row__meta strong")?.textContent || "")).length)) === 0);
+  (await page.locator("#plugins-catalogue table.table--list tbody tr").count()) > 0 && (await page.locator("#plugins-catalogue table.table--list tbody tr").evaluateAll((rows) => rows.filter((r) => !/^(Adds to|Replaces|Stands alone)/.test(r.querySelector("td[data-label='What it adds']")?.textContent.trim() || "")).length)) === 0);
+check("LIST-01", "the catalogue is data lists: every group has the same columns, equal-height buttons and no sideways scroll",
+  await page.evaluate(() => { const t = [...document.querySelectorAll("#plugins-catalogue table.table--list")]; const heads = new Set(t.map((x) => [...x.querySelectorAll("thead th")].map((h) => h.textContent.trim()).join("|")));
+    const widths = new Set(t.filter((x) => x.querySelector("colgroup col.col-add")).map((x) => [...x.querySelectorAll("col")].map((c) => Math.round(c.getBoundingClientRect().width)).join(",")));
+    const h = new Set([...document.querySelectorAll("#plugins-catalogue table.table--list .btn")].map((b) => Math.round(b.getBoundingClientRect().height)));
+    return t.length > 3 && heads.size <= 2 && widths.size === 1 && h.size === 1 && document.documentElement.scrollWidth <= innerWidth; }));
 check("AP-08", "the catalogue groups the apps together, each with what it uses at rest",
   (await apGroup.count()) === 1 && /At rest: about \d+ MB of memory/.test(await apGroup.innerText()));
 await open("settings-plugin.html?id=tdarr");
@@ -1364,8 +1369,8 @@ check("AP-07", "an app plug-in that is not active says a port is chosen when it 
 // Check for updates now and the plug-in update list (owner, 26 November 2026).
 await open("settings-updates-plugins.html");
 const pu = page.locator("#plugin-updates");
-check("PU-01", "Updates, Plug-ins lists each plug-in in a table with the version you have beside the new one, and a check button, Update all and When they update",
-  (await pu.locator("table.updates-table th", { hasText: "Installed" }).count()) === 1 && (await pu.locator("table.updates-table th", { hasText: "Latest" }).count()) === 1
+check("PU-01", "Updates, Plug-ins lists each plug-in in a data list with the version you have and the new one under it, and a check button, Update all and When they update",
+  (await pu.locator("table.table--list th", { hasText: "Version" }).count()) === 1 && (await pu.locator("table.table--list th", { hasText: "Status" }).count()) === 1 && (await pu.locator("table.table--list th", { hasText: /^(Installed|Latest)$/ }).count()) === 0
   && (await page.locator("#plu-check").count()) === 1 && (await page.locator("#plu-update-all").count()) === 1);
 await page.locator("#plu-check").focus();
 await page.keyboard.press("Enter");
@@ -1385,7 +1390,25 @@ check("PU-06", "Update by themselves and History are on the page, and the menu h
   (await page.locator("#plu-auto").count()) === 1 && (await page.locator("#plu-history-h").count()) === 1
   && (await page.locator('nav a[href="/settings-updates-plugins.html"]').count()) >= 1);
 await open("settings-plugins.html");
-check("PU-07", "Manage has the same update list and check button above the plug-ins", (await page.locator("#plugin-updates table.updates-table").count()) === 1 && (await page.locator("#plu-check").count()) === 1);
+check("PU-07", "Manage is one list: a row for each plug-in with its update in the row, no second group, and the check button above it",
+  (await page.locator("#plugin-updates table.table--list").count()) === 1 && (await page.locator("#pl-yours-h").count()) === 1 && (await page.locator("#plu-h").count()) === 0
+  && (await page.locator("#plu-check").count()) === 1 && (await page.locator("#plugins-sections li.row").count()) === 0);
+const psRow = page.locator("#plugin-updates tbody tr", { hasText: "Picture shrinker" });
+check("PU-10", "a plug-in with an update shows its state, Update available, both versions and Settings and Turn off in the one row",
+  /Active/.test(await psRow.innerText()) && /Update available/.test(await psRow.innerText()) && /Latest \d/.test(await psRow.innerText())
+  && (await psRow.getByRole("link", { name: /Settings/ }).count()) === 1 && (await psRow.getByRole("button", { name: /Turn off/ }).count()) === 1);
+const allRows = await page.locator("#plugin-updates tbody tr").count();
+await page.locator("#plu-show-update").click();
+const needRows = await page.locator("#plugin-updates tbody tr").count();
+check("PU-11", "Needs an update is a filter on the same list: fewer rows, every one has an update, pressed state set, count said politely",
+  needRows >= 1 && needRows < allRows && (await page.locator("#plugin-updates tbody tr", { hasText: "Update available" }).count()) === needRows
+  && (await page.locator("#plu-show-update").getAttribute("aria-pressed")) === "true" && (await page.evaluate(() => document.activeElement?.id)) === "plu-show-update");
+await page.locator("#plu-show-all").click();
+check("PU-12", "All plug-ins shows every row again", (await page.locator("#plugin-updates tbody tr").count()) === allRows);
+check("LIST-02", "in the plug-in list every button is the compact height, and every row is at least the row minimum",
+  await page.evaluate(() => { const h = new Set([...document.querySelectorAll("#plugin-updates table.table--list .btn")].map((b) => Math.round(b.getBoundingClientRect().height)));
+    const rows = [...document.querySelectorAll("#plugin-updates tbody tr")].every((r) => r.getBoundingClientRect().height >= 55);
+    return h.size === 1 && [...h][0] === 32 && rows; }));
 await open("settings-plugins-catalogue.html");
 check("PU-08", "the Catalogue has Check now and says when the catalogues were read", (await page.locator("#pl-check-now").count()) === 1 && /catalogues/.test(await page.locator("#pl-check-now-when").innerText()));
 await open("settings-plugin.html?id=picture-shrinker");
@@ -1787,12 +1810,12 @@ if (await every.count()) {
 // with the band (logo, name as the heading, a status chip and when it last updated); a job on a schedule from settings.
 console.log("\n== API 1.14 Logos, the card band and job schedules");
 await open("settings-plugins.html");
-const dpRow = page.locator("section[aria-labelledby=pl-yours-h] li", { hasText: "Direct play" });
+const dpRow = page.locator("section[aria-labelledby=pl-yours-h] tbody tr", { hasText: "Direct play" });
 check("LOGO-01", "Manage shows Direct play's logo, served by Starboard, beside its name and hidden from screen readers",
   (await dpRow.locator(".app-icon.has-image img[src^='/api/plugins/direct-play/logo']").count()) === 1
   && (await dpRow.locator(".app-icon").getAttribute("aria-hidden")) === "true");
 check("LOGO-01", "a plug-in without a logo shows its initials on the tile",
-  (await page.locator("section[aria-labelledby=pl-yours-h] li", { hasText: "Watch statistics" }).locator(".app-icon[data-initials]").innerText()) === "WS");
+  (await page.locator("section[aria-labelledby=pl-yours-h] tbody tr", { hasText: "Watch statistics" }).locator(".app-icon[data-initials]").innerText()) === "WS");
 const logoAnswer = await page.evaluate(async () => { const r = await fetch("/api/plugins/direct-play/logo"); return { type: r.headers.get("content-type"), csp: r.headers.get("content-security-policy"), text: await r.text() }; });
 check("LOGO-02", "the logo is the cleaned SVG, sent with a policy that runs nothing",
   logoAnswer.type === "image/svg+xml" && /sandbox/.test(logoAnswer.csp) && /default-src 'none'/.test(logoAnswer.csp) && !/script/i.test(logoAnswer.text), JSON.stringify(logoAnswer).slice(0, 200));

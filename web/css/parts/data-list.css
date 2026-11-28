@@ -1,0 +1,267 @@
+/* data-list: a part of the shared components. Load it after components.css, on the pages that use it.
+ * Made by tools/parts.py from components.css in github.com/TheMightyTRex/design-system: change it there, not here. */
+@layer shared {
+  .table--list {
+    --list-pad-y: var(--space-3);
+    --list-pad-x: var(--space-3);
+  }
+  .table--list thead th {
+    background: var(--list-head-bg);
+    border-bottom: 1px solid var(--list-rule);
+  }
+  .table--list :is(th, td) {
+    padding: var(--list-pad-y) var(--list-pad-x);
+    vertical-align: middle;
+  }
+  .table--list tbody :is(th, td) {
+    border-top: 1px solid var(--list-rule);
+    border-bottom: 0;
+    height: var(--list-row-min);
+  }
+  .table--list tbody tr:first-child :is(th, td) {
+    border-top: 0;
+  }
+  .table--list tbody tr:hover {
+    background: var(--list-hover-bg);
+  }
+  .table--list tbody tr[aria-selected="true"] {
+    background: var(--list-selected-bg);
+  }
+  .table--list tbody tr[aria-selected="true"]:hover {
+    background: var(--list-selected-bg);
+    box-shadow: inset 0 0 0 1px var(--list-edge);
+  }
+  .table--list tbody tr:focus-within {
+    outline: var(--focus-w) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-w));
+  }
+  .table--list tbody tr.list-detail:hover {
+    background: none;
+  }
+  .table--fixed .col-tick {
+    width: 3rem;
+  }
+  .table--fixed .col-version {
+    width: 6rem;
+  }
+  .table--fixed .col-action {
+    width: 9rem;
+  }
+  .table--fixed .col-actions {
+    width: 13rem;
+  }
+  .table--fixed .col-image {
+    width: 22%;
+  }
+  .table--fixed .col-add {
+    width: 28%;
+  }
+  .table--fixed .col-actions--wide {
+    width: 19rem;
+  }
+  .table--fixed .col-label {
+    width: 14rem;
+  }
+  .table--list .btn {
+    min-height: var(--control-h-compact);
+    padding: 0 var(--space-3);
+    white-space: nowrap;
+  }
+  .table--list .chip {
+    white-space: nowrap;
+  }
+  /* A chip under a name may wrap inside the name column (Jellyfin only, needs Reelix); a status chip never does. */
+  .table--list .list-name__text .chip {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .list-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .list-name > :is(.app-icon, .app-icon--compact, input, svg) {
+    flex: none;
+  }
+  /* The width of a tick, kept empty on a row that has none, so every row's picture lines up. */
+  .list-name__tick {
+    flex: none;
+    inline-size: 1.375rem;
+  }
+  .list-name > input[type="checkbox"] {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+  .list-name__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    font-weight: var(--weight-regular);
+  }
+  .list-name__main {
+    overflow-wrap: anywhere;
+    font-weight: var(--weight-strong);
+  }
+  /* The second line is one line, cut with an ellipsis and its whole text in the title. Text a person needs to decide
+     by (a warning, what a plug-in may do) is not cut: use --wrap, or put it in the status cell. */
+  .list-name__sub {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .list-name__sub--wrap {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .list-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .list-status__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .list-version {
+    display: grid;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .list-version__new {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .table--list td.list-actions {
+    text-align: right;
+  }
+  .list-actions__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .table--list [data-list-expand] svg {
+    transition: transform var(--motion-fast, 120ms);
+  }
+  .table--list [data-list-expand][aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .table--list tr.list-detail > td {
+    background: var(--list-head-bg);
+    height: auto;
+  }
+  .table--list tr.list-empty td {
+    height: auto;
+    padding: var(--space-6) var(--space-4);
+  }
+  .table--list tr.list-empty:hover {
+    background: none;
+  }
+  .table--list tbody[aria-busy="true"] td {
+    height: var(--list-row-min);
+  }
+  .table--summary thead {
+    display: none;
+  }
+  .table--summary tbody th {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+  }
+  .table--summary tbody tr:hover {
+    background: none;
+  }
+  .table-wrap--scroll {
+    max-height: 70vh;
+    overflow: auto;
+  }
+  /* Stacks into cards when the list's own box is narrow (a phone, or a wide screen with large text), not by the screen. */
+  .table-wrap:has(.table--list) {
+    container-type: inline-size;
+  }
+  @container (max-width: 50rem) {
+    .table--list {
+      table-layout: auto;
+    }
+    .table--list thead {
+      display: none;
+    }
+    .table--list tbody tr {
+      display: grid;
+      padding: var(--space-3) 0;
+      border-top: 1px solid var(--list-rule);
+    }
+    .table--list tbody tr:first-child {
+      border-top: 0;
+    }
+    .table--list tbody :is(th, td) {
+      height: auto;
+      padding: 2px var(--space-3);
+      border: 0;
+    }
+    .table--list tbody th {
+      padding-bottom: var(--space-2);
+    }
+    .table--list td[data-label]::before {
+      content: attr(data-label) ": ";
+      color: var(--color-text-muted);
+    }
+    .table--list td.list-actions {
+      text-align: left;
+      padding-top: var(--space-2);
+    }
+    .table--list .list-actions__row {
+      justify-content: flex-start;
+    }
+    .table--list td:empty {
+      display: none;
+    }
+    .table--list tr.list-detail > td {
+      padding: var(--space-2) var(--space-3);
+    }
+    .table--list .btn {
+      min-height: var(--control-h);
+      white-space: normal;
+    }
+    .table--list .list-version {
+      white-space: normal;
+    }
+    .table--list .list-name__sub {
+      white-space: normal;
+    }
+    .table--list .list-name__tick {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .table--list tbody tr:hover,
+    .table--list tbody tr[aria-selected="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+      background: none;
+    }
+    .table--list tbody tr[aria-selected="true"] {
+      outline-width: 2px;
+    }
+    .table--list .skeleton {
+      background: GrayText;
+      animation: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .table--list [data-list-expand] svg {
+      transition: none;
+    }
+    .table--list .skeleton {
+      animation: none;
+    }
+  }
+}
