@@ -13,11 +13,15 @@ add features.
   - A Run again that lists only what changes.
   - Check your answers, with a Change link for each answer and a button that names its action.
   - A sentence with a select in each gap.
-  - Media cards in option cards. A short preview plays only when pressed. The picture and the preview come through Starboard from the plug-in's own `media` path, as a picture, a short video or a sound of up to 8 MB.
+  - Media cards in option cards. A short preview plays only when pressed.
   - Rows behind **Show more settings**.
   - A preview pane, which shows a picture or a drawing made of styles and never video.
   - A plain notice for a page that cannot work on a phone.
-  Starboard sends `wizard,sentence,media,more,desktop` in `X-Starboard-Can`. A plug-in that does not use them is drawn as before. The parts load only when a plug-in answers with one, so no other page is heavier. The example server has a Page parts example plug-in. Nothing was taken away. Read the plug-in API reference, Pages made of the shared parts.
+
+- Plug-in API 1.26: the picture and preview of a media card come from the plug-in's `media` path through Starboard. They are a picture, a short video or a sound of up to 8 MB.
+- Plug-in API 1.26: Starboard sends `wizard,sentence,media,more,desktop` in `X-Starboard-Can`, and draws a plug-in that does not use them as before.
+- Plug-in API 1.26: the parts load only when a plug-in answers with one, so no other page is heavier.
+- Plug-in API 1.26: the example server has a Page parts example plug-in. Nothing was taken away.
 
 ## [0.40.0] (28 November 2026)
 
