@@ -103,6 +103,12 @@
     overflow-wrap: anywhere;
     font-weight: var(--weight-strong);
   }
+  /* A name that is a link is at least 24px tall (WCAG 2.5.8). */
+  a.list-name__main {
+    display: inline-block;
+    min-block-size: 24px;
+    line-height: 24px;
+  }
   /* The second line is one line, cut with an ellipsis and its whole text in the title. Text a person needs to decide
      by (a warning, what a plug-in may do) is not cut: use --wrap, or put it in the status cell. */
   .list-name__sub {
