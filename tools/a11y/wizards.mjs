@@ -213,6 +213,9 @@ check("T-LOGIN2", "Enter with no code keeps focus on the code field", err.id ===
 // tool and where it runs with the arrow keys, leave each step with Continue, land on the next question's heading, go back
 // with the browser's Back, change an answer from Check your answers and come back to it, enter the password, make the key,
 // and land on the result's heading with the key hidden and Copy ready. axe scans each step.
+// The task before this one signed out and stubbed the sign-in answer: sign in again.
+await page.unroute("**/api/login").catch(() => {});
+await signIn();
 await open("settings-security-ai.html");
 await page.waitForSelector(".wizard[data-wizard=connect-ai-tool] .wizard__q");
 const aiQHeading = () => focusOn((e) => e?.classList?.contains("wizard__q") || e?.id === "ai-done-h");
