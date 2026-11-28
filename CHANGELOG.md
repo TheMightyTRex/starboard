@@ -38,12 +38,14 @@ add features.
 ### Changed
 - **Turn on and turn off, not activate and deactivate (DASH-624).** Pages, messages, the terminal and the help now say turn on and turn off, such as **Turn on** and **Turn off all plug-ins**. The words check and the help check fail on the old words. The API addresses and field names, the help topic address `activate-alerts` and the notes of earlier versions do not change.
 - **Settings tabs replace the "On this page" lists (DASH-635).** The owner asked for separate tabs as standard.
-  - Backup/Logs has one tab for each topic, in the order people do things: When backups are made, Where backups go, Settings only, The whole server, Reelix's backups, Logs and Send feedback.
+  - Backup/Logs has one tab for each topic, in the order people do things.
+  - The tabs are When backups are made, Where backups go, Settings only, The whole server, Reelix's backups, Logs and Send feedback.
   - Delete all logs is a button inside Logs, because it needs a confirmation.
   - Performance has Preset and Pictures tabs, and Clear is inside Pictures. Lists and Discover no longer has a list of links.
   - A tab's address is in the page's address (`#gn-logs`). A link or a reload opens the same tab. The old anchors (`#logs`, `#testing`, `#delete-logs`, `#bk-full-h`) open the right tab.
   - A tab that is closed asks for nothing and polls nothing.
-  - The help, the keyboard tasks, the journeys and the test plan are updated. `tests/test_on_this_page.py` fails a page that has an "On this page" list (the design system's rule, DASH-633).
+  - The help, the keyboard tasks, the journeys and the test plan are updated.
+  - `tests/test_on_this_page.py` fails a page that has an "On this page" list (the design system's rule, DASH-633).
 
 ### Fixed
 - **The pull request accessibility check no longer fails pull requests that did nothing wrong (DASH-636):** it named the sign-in and set-up pages as findings because the example server sends a signed-in visitor on to the dashboard, which is right; and it could not open the full backups panel because the check's computer did not have the library that encrypts backups, so any pull request that touched that page failed. The check now installs the library the image has, leaves the redirect out, and says what a failed page waited for. A new problem still fails it; findings already on main still do not.

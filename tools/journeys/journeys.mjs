@@ -1187,6 +1187,7 @@ if (plexApp) await api(`/api/services/${plexApp.id}`, { method: "DELETE" });
 // action inside Logs; the old addresses answer 301 and open it, and the old anchors open the right tab; the General tab names fit.
 console.log("\n== BKL Settings, General, Backup/Logs");
 await page.setViewportSize({ width: 1280, height: 800 });
+await page.evaluate(() => localStorage.removeItem("starboard.topic-tabs"));  // this page is tested with its tabs on
 await open("settings-general-backup.html");
 await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});
 const genHeads = await page.locator("main h2, main h3").evaluateAll((hs) => hs.map((h) => h.textContent.trim()));
@@ -1213,6 +1214,7 @@ for (const [old, want] of [["logs", "Logs"], ["delete-logs", "Logs"], ["testing"
   await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});
   check("BKL-03", `the old anchor #${old} opens the ${want} tab`, (await page.locator("#topic-tabs [role=tab][aria-selected=true]").textContent()).trim() === want);
 }
+await page.evaluate(() => localStorage.setItem("starboard.topic-tabs", "off"));
 for (const [from, to] of [["system-backup.html", "/settings-general-backup.html"], ["settings-general-logs.html#logs", "/settings-general-backup.html"],
   ["settings-general-logs.html?x=1", "/settings-general-backup.html"], ["wanted.html", "/wanted-films.html"], ["wanted-quality.html", "/wanted-films.html?list=cutoff"],
   ["discover-trending.html", "/discover-films.html"], ["settings-alerts.html", "/settings-general-alerts.html"], ["settings-performance.html", "/settings-general-performance.html"],

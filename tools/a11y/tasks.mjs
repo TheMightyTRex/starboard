@@ -1657,7 +1657,7 @@ check("T-GEN1", "Left on the first tab wraps to the last", /^Send feedback/.test
 await page.keyboard.press("Home");
 await page.keyboard.press("Tab");
 check("T-GEN1", "Tab from the tab goes into its panel", await page.evaluate(() => !!document.activeElement.closest("#backup-when")), (await focus()).text);
-check("T-GEN1", "the page has one h1 and every tab has a heading", await page.locator("main h1").count() === 1 && await page.locator("#topic-tabs [role=tab]").count() === await page.locator("main > .page > .settings-sections > section > .settings-section__head > h2").count());
+check("T-GEN1", "the page has one h1 and every tab has a heading", await page.locator("main h1").count() === 1 && await page.evaluate(() => { const t = [...document.querySelectorAll("#topic-tabs [role=tab]")]; return t.length > 0 && t.every((x) => document.getElementById(x.getAttribute("aria-controls"))?.querySelector("h2")); }));
 for (const [old, want] of [["logs", "Logs"], ["delete-logs", "Logs"], ["testing", "Send feedback"], ["bk-full-h", "The whole server"], ["bk-sb-h", "Settings only"]]) {
   await page.goto(`${base}/settings-general-backup.html#${old}`);
   await settle();
