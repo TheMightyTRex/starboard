@@ -7,12 +7,12 @@ add features.
 
 ## [Unreleased]
 
-### Added
 - **Connect an AI tool (DASH-655, Starboard API 1.14.0), release 1 of the AI assistant family.** Settings, Security, Connect an AI tool is a short wizard. It turns AI tools on and makes one named key that only reads. It shows the address and the key once.
 - The wizard gives set-up for Claude Desktop, Claude Code, Goose and Jan, and any other MCP tool. It explains how to reach Starboard away from home over Tailscale Serve, and never Funnel.
 - Check your answers lists what the key can do in plain words. Nothing runs while it is idle, and it needs no model, plug-in or money.
 - **Named keys for AI tools:** each key from the wizard has a name and is Read only. You choose its end date: 30 days, 90 days, a year or never.
 - The page lists each key with its last use and Revoke. Starboard keeps only the key's hash. The page also lists what AI tools did lately.
+
 - **Three more read-only AI tools:** `read_logs`, `list_apps_and_updates` and `explain_error`.
 - `read_logs` reads Starboard's log or an app's log, newest first, up to 200 lines.
 - `explain_error` takes one problem and gives its log lines and help topic, with no model. Read [MCP tools](docs/help/developers/mcp-tools.md).
@@ -22,6 +22,7 @@ add features.
 
 ### Fixed
 - A tool argument pattern such as `^[0-9a-f]{12}$` now ends at the end of the text, so a trailing line break no longer fits it.
+
 - **Plug-in API 1.26: pages made of the shared parts (28 November 2026).** A plug-in's own page may now use these parts:
   - The design system's one wizard. It has steps with Current and Recommended tags.
   - A Run again that lists only what changes.
@@ -52,6 +53,15 @@ add features.
 
 ### Changed
 - **Turn on and turn off, not activate and deactivate (DASH-624).** Pages, messages, the terminal and the help now say turn on and turn off, such as **Turn on** and **Turn off all plug-ins**. The words check and the help check fail on the old words. The API addresses and field names, the help topic address `activate-alerts` and the notes of earlier versions do not change.
+- **Settings tabs replace the "On this page" lists (DASH-635).** The owner asked for separate tabs as standard.
+  - Backup/Logs has one tab for each topic, in the order people do things.
+  - The tabs are When backups are made, Where backups go, Settings only, The whole server, Reelix's backups, Logs and Send feedback.
+  - Delete all logs is a button inside Logs, because it needs a confirmation.
+  - Performance has Preset and Pictures tabs, and Clear is inside Pictures. Lists and Discover no longer has a list of links.
+  - A tab's address is in the page's address (`#gn-logs`). A link or a reload opens the same tab. The old anchors (`#logs`, `#testing`, `#delete-logs`, `#bk-full-h`) open the right tab.
+  - A tab that is closed asks for nothing and polls nothing.
+  - The help, the keyboard tasks, the journeys and the test plan are updated.
+  - `tests/test_on_this_page.py` fails a page that has an "On this page" list (the design system's rule, DASH-633).
 
 
 ### Fixed
