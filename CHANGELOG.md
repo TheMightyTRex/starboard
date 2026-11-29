@@ -67,7 +67,11 @@ add features.
 
 ### Fixed
 - A tool argument pattern such as `^[0-9a-f]{12}$` now ends at the end of the text, so a trailing line break no longer fits it.
-- **The pull request accessibility check no longer fails pull requests that did nothing wrong (DASH-636):** it named the sign-in and set-up pages as findings because the example server sends a signed-in visitor on to the dashboard, which is right; and it could not open the full backups panel because the check's computer did not have the library that encrypts backups, so any pull request that touched that page failed. The check now installs the library the image has, leaves the redirect out, and says what a failed page waited for. A new problem still fails it; findings already on main still do not.
+- **The pull request accessibility check no longer fails pull requests that did nothing wrong (DASH-636).**
+  - It named the sign-in and set-up pages as findings because the example server sends a signed-in visitor on to the dashboard, which is right.
+  - It could not open the full backups panel, because its computer lacked the library that encrypts backups. Any pull request that touched that page failed.
+  - The check now installs the library the image has, leaves the redirect out, and says what a failed page waited for.
+  - A new problem still fails it, and findings already on main still do not.
 
 ### Security
 - **The full security scan found nothing to fix in Starboard.** Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and ZAP (baseline 59 passed, signed-in active scan 112 passed) all pass.
