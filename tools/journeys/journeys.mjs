@@ -1967,6 +1967,57 @@ check("BAND-10", "Move later moves a banded card and keeps focus in it",
   healthAfter === healthBefore + 1 && await page.evaluate(() => !!document.activeElement?.closest("[data-card='health']")), `${healthBefore} to ${healthAfter}`);
 await page.getByRole("button", { name: "Cancel" }).click();
 
+// DASH-679: System load showed "0 B" for the memory in use (the card read a figure the server never sends), and is now a
+// graphs card by default with the text version as a separate card. A saved layout that holds the text card keeps it.
+console.log("\n== LOAD System load as graphs, and as text");
+const loadBefore = (await api("/api/config")).dashboard;
+const loadSys = await api("/api/system");
+check("LOAD-01", "the server sends the memory total and what is available, never a used figure (why the card said 0 B)",
+  loadSys.memory.total > 0 && loadSys.memory.available >= 0 && loadSys.memory.used === undefined, JSON.stringify(loadSys.memory));
+await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: [{ id: "load", size: "small" }, { id: "loadgraphs", size: "half" }] } } });
+await open("dashboard.html");
+await page.locator('[data-card="load"] dl').waitFor({ timeout: 8000 }).catch(() => {});
+await page.locator('[data-card="loadgraphs"] .stat').first().waitFor({ timeout: 8000 }).catch(() => {});
+const loadText = await page.locator('[data-card="load"]').innerText();
+check("LOAD-02", "System load as text shows the memory in use, not 0 B", /Memory\s*\n?\s*[1-9][\d.]* (KB|MB|GB|TB) of [1-9][\d.]* (MB|GB|TB)/.test(loadText) && !/(^|\s)0 B of/.test(loadText), loadText);
+const loadWords = await page.locator('[data-card="loadgraphs"]').innerText();
+check("LOAD-03", "System load as graphs names the processor and the memory with the same figures, and no 0 B",
+  /Processor load, \d+ cores?/.test(loadWords) && /Memory, [1-9][\d.]* (KB|MB|GB|TB) used of [1-9][\d.]* (MB|GB|TB)/.test(loadWords) && !/\b0 B\b/.test(loadWords), loadWords);
+check("LOAD-04", "the graphs card says it is collecting readings before it has two, and has no Tab stop",
+  /Collecting readings/.test(loadWords) && (await page.locator('[data-card="loadgraphs"] a, [data-card="loadgraphs"] button, [data-card="loadgraphs"] [tabindex]').count()) === 0);
+// Two readings a minute apart: the graph is drawn, hidden from screen readers, with the numbers in words that they read.
+await page.evaluate(() => {
+  const now = Date.now();
+  loadReadings.length = 0;
+  for (let i = 6; i >= 1; i--) loadReadings.push({ t: now - i * 60000 - 1000, load: 0.5 + i / 10, mem: 40 + i });
+  draw();
+});
+await page.locator('[data-card="loadgraphs"] svg.sparkline').first().waitFor({ timeout: 8000 }).catch(() => {});
+const graphs = await page.evaluate(() => [...document.querySelectorAll('[data-card="loadgraphs"] .stat')].map((t) => ({
+  hidden: t.querySelector("svg.sparkline")?.getAttribute("aria-hidden"), line: !!t.querySelector("svg .sparkline__line"),
+  words: t.querySelector(".stat__trend")?.textContent || "",
+  motion: [t.querySelector("svg.sparkline"), t.querySelector(".sparkline__line"), t.querySelector(".sparkline__area")].map((n) => n && getComputedStyle(n)).filter(Boolean)
+    .every((c) => c.animationName === "none" && c.transitionDuration.split(",").every((d) => parseFloat(d) === 0)) })));
+check("LOAD-05", "each graph is hidden from screen readers and its numbers are in words (first, last, lowest, highest)",
+  graphs.length === 2 && graphs.every((g) => g.hidden === "true" && g.line && /^Last \d+ minutes?: .* to .*, lowest .*, highest /.test(g.words)), JSON.stringify(graphs));
+check("LOAD-06", "the graphs have no animation or transition, so there is nothing to turn off", graphs.every((g) => g.motion), JSON.stringify(graphs));
+await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: null } } });
+await open("dashboard.html");
+await page.locator('[data-card="loadgraphs"]').waitFor({ timeout: 8000 }).catch(() => {});
+check("LOAD-07", "a layout's own cards hold the graphs card and not the text card",
+  (await page.locator('[data-card="loadgraphs"]').count()) === 1 && (await page.locator('[data-card="load"]').count()) === 0);
+await page.getByRole("button", { name: "Edit dashboard" }).click();
+const loadAdd = await page.locator("#dash-add").locator("option").allInnerTexts();
+check("LOAD-08", "Add a card offers the text card, by its own name, once the graphs card is on the dashboard", loadAdd.includes("Load as text") && !loadAdd.includes("System load"), loadAdd.join("|"));
+await page.locator("#dash-add").selectOption({ label: "Load as text" });
+await page.locator('[data-card="load"]').waitFor({ timeout: 5000 }).catch(() => {});
+check("LOAD-09", "the text card can be turned on beside the graphs card, and the list says so", (await page.locator('[data-card="load"]').count()) === 1
+  && /Load as text added/.test(await page.locator("#announcer").innerText()));
+check("LOAD-10", "focus stays in Add a card after a card is added", await page.evaluate(() => document.activeElement?.id === "dash-add"), await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
+await page.getByRole("button", { name: "Cancel" }).click();
+check("LOAD-11", "Cancel gives focus back to Edit dashboard", await page.evaluate(() => document.activeElement?.textContent.trim() === "Edit dashboard"));
+await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: loadBefore.layout, cards: loadBefore.cards || null } } });
+
 // DASH-443 (owner, 15 November 2026): Still to set up's Go through them sits at the right of its band, and focus comes
 // back to it when the slide-out closes; a plug-in card shows its own title for its size (plug-in API 1.15), on one
 // line, also after its size is changed in Edit dashboard; a small card shows only its chip's icon, the words kept for

@@ -7,7 +7,7 @@ import unittest
 
 WEB = pathlib.Path(__file__).resolve().parents[1] / "web"
 # page script -> the parts it needs on the page (what it draws or calls from the design system)
-NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": ["charts"],
+NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": ["charts"], "dashboard.js": ["charts"],
          "settings-apps.js": ["error-summary"], "dispatcharr-settings.js": ["error-summary"],
          "settings-security.js": ["error-summary", "secret-field"], "settings-people.js": ["secret-field"], "reelix-settings.js": ["tag-input"],
          # the wizards show the error summary "There is a problem" on a step with errors (wizardProblem, 28 November 2026)

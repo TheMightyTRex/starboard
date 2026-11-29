@@ -697,8 +697,8 @@ def same_server(a, b):
 
 
 DASHBOARD_LAYOUTS = ("glance", "watch", "downloads", "compact")
-DASHBOARD_CARDS = ("setup", "playing", "downloads", "coming", "recent", "disk", "load", "vpn", "speed", "health", "requests",
-                   "alerts", "links")
+DASHBOARD_CARDS = ("setup", "playing", "downloads", "coming", "recent", "disk", "load", "loadgraphs", "vpn", "speed", "health",
+                   "requests", "alerts", "links")
 DASHBOARD_SIZES = ("small", "medium", "half", "wide", "full")
 
 

@@ -48,6 +48,27 @@ Some plug-ins add a card, such as Live TV. The plug-in must be added and active.
    **Live TV (Live TV)**.
 3. Select **Save**.
 
+### Show system load as graphs or as text
+
+**System load** shows graphs and **Load as text** shows words. You can have either one, both or neither.
+
+1. Select **Edit dashboard**.
+2. To turn on a card, choose it in **Add a card**. A card that is already on the dashboard is not in the list.
+3. To turn off a card, select **Remove** on that card.
+4. Select **Save**.
+
+Each graph is a line for the last few minutes. Under it, the numbers are written out: where it started, where it is
+now, the lowest and the highest. A screen reader reads those words, so nothing depends on the picture. The line
+does not move on its own.
+
+The graphs card keeps the last 30 minutes of readings in the page, in memory only. It asks for nothing extra: it
+uses the answer the card already asks for once a minute. For the first minute after you open the dashboard it says
+**Collecting readings**, because a line needs two readings. When Starboard keeps a reading every minute in
+**Settings**, **General**, **Performance**, the graph starts with the last half hour at once.
+
+Dashboards you saved before keep the cards they had. If yours had **System load** as text, it is now called
+**Load as text** and stays where it was. To get the graphs, add **System load** and, if you like, remove **Load as text**.
+
 ## The cards
 
 - **Still to set up:** what is left to set up. Read [Finish what is still to set up](finish-setting-up.md).
@@ -55,7 +76,9 @@ Some plug-ins add a card, such as Live TV. The plug-in must be added and active.
 - **Downloads:** the first few downloads, with how far along they are.
 - **Coming up:** what is due in the next days. Read [Find out what is coming up](coming-up.md).
 - **Recently added:** what came into your library this week.
-- **Disk space**, **System load** and **Transfer speed:** free space, processor and memory, and download speeds.
+- **Disk space** and **Transfer speed:** free space, and download speeds.
+- **System load:** the processor and the memory as two small graphs of the last few minutes, with the numbers in words under each. This is the card you get unless you choose otherwise.
+- **Load as text:** the same processor and memory as plain words, with no graph.
 - **VPN:** whether your VPN is connected, and its country. Without one, it says **No VPN**, with **Add a VPN**.
 - **Service health:** how many apps are running, and which are not responding.
 - **Requests:** what is waiting for approval. Read [Approve or decline requests](approve-requests.md).

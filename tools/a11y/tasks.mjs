@@ -1887,6 +1887,51 @@ if (await page.locator("#keep-key").count()) {
   check("T-KEYSETUP", "Escape closes it with focus back on the button that opened it", k2.id === "keep-key", `${k2.id} ${k2.text}`);
 } else check("T-KEYSETUP", "the example server shows the set-up button", false, "no #keep-key");
 
+// T-LOAD System load as graphs (DASH-679), by keyboard: the graphs card adds no Tab stop and reads as its heading, the
+// values and the numbers in words; in Edit dashboard, Add a card takes the text card by keys, says so in the status
+// region and keeps focus in the list; Save gives focus back to Edit dashboard.
+await page.goto(`${base}/dashboard.html`);
+await settle();
+await page.evaluate(async () => {
+  const cfg = await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: [{ id: "loadgraphs", size: "half" }] } } });
+  dash = cfg.dashboard;
+  const now = Date.now();
+  loadReadings.length = 0;
+  for (let i = 5; i >= 1; i--) loadReadings.push({ t: now - i * 60000 - 1000, load: 0.5 + i / 10, mem: 40 + i });
+  draw();
+});
+await page.locator('[data-card="loadgraphs"] svg.sparkline').first().waitFor({ timeout: 8000 }).catch(() => {});
+const read = await page.evaluate(() => {
+  const c = document.querySelector('[data-card="loadgraphs"]');
+  const body = c.querySelector(".dash-card__body");
+  return { tabStops: c.querySelectorAll("a, button, [tabindex]").length, headingFirst: !!c.querySelector("h2") && c.compareDocumentPosition(body) !== 0,
+    order: [...body.querySelectorAll(".stat__value, .stat__label, .stat__trend")].map((n) => n.className.replace("stat__", "")).join(" "),
+    hiddenLines: [...body.querySelectorAll("svg")].every((v) => v.getAttribute("aria-hidden") === "true") };
+});
+check("T-LOAD", "the graphs card adds no Tab stop, and its lines are hidden from screen readers", read.tabStops === 0 && read.hiddenLines, JSON.stringify(read));
+check("T-LOAD", "it reads value, name, then the numbers in words, for the processor and then the memory", read.order === "value label trend value label trend", read.order);
+await page.locator("h1").first().focus().catch(() => {});
+const editBtn = await tabTo((f) => f.tag === "BUTTON" && f.text === "Edit dashboard", 20);
+check("T-LOAD", "Tab reaches Edit dashboard past no stop inside the graphs card", !!editBtn);
+if (editBtn) {
+  await page.keyboard.press("Enter");
+  await settle();
+  await page.locator("#dash-add").focus();
+  await page.locator("#dash-add").selectOption({ label: "Load as text" });
+  await settle();
+  const added = await focus();
+  check("T-LOAD", "Add a card takes the text card, says so in a status region and keeps focus in the list", added.id === "dash-add" && /Load as text added/.test(await said()), `${added.id} ${await said()}`);
+  await page.locator('[data-card="load"] dl').waitFor({ timeout: 8000 }).catch(() => {});
+  const textCard = await page.locator('[data-card="load"]').innerText().catch(() => "");
+  check("T-LOAD", "the text card shows the memory in use", /[1-9][\d.]* (KB|MB|GB|TB) of [1-9][\d.]* (MB|GB|TB)/.test(textCard) && !/(^|\s)0 B of/.test(textCard), textCard);
+  await page.getByRole("button", { name: "Cancel" }).focus();
+  await page.keyboard.press("Enter");
+  await settle();
+  const after = await focus();
+  check("T-LOAD", "Cancel closes the editor, drops the added card and gives focus back to Edit dashboard", (await page.locator('[data-card="load"]').count()) === 0 && (await page.locator('[data-card="loadgraphs"]').count()) === 1 && after.text === "Edit dashboard", JSON.stringify(after));
+}
+await page.evaluate(async () => { await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: null } } }); });
+
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
