@@ -599,7 +599,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
   try {
     // Where backups go (several places, 26 November 2026): the list, a form in a slide-out, the wizard opened from a
     // service in Add a place, each step, and Test beside a place.
-    await page.goto(`${base}/settings-general-backup.html`);
+    await page.goto(`${base}/settings-general-backup.html#bk-copies-h`);
     await settle();
     await page.locator("#place-on-main").waitFor();
     await themes("settings-general-backup.html, Where backups go");
@@ -643,7 +643,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
   // it runs and when it ends (DASH-381, DASH-387); Reelix's backup settings and the folder choice (DASH-385, DASH-386).
   // The example server restores and moves nothing.
   try {
-    await page.goto(`${base}/settings-general-backup.html`);
+    await page.goto(`${base}/settings-general-backup.html#bk-full-h`);
     await settle();
     await page.locator("#full-list li[data-key]").first().waitFor();
     await page.locator("#full-list").scrollIntoViewIfNeeded();
@@ -663,6 +663,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
     await axe("Restore a full backup, restoring", "light");
     await page.locator("#full-restore-state .notice[data-tone=success]").waitFor({ timeout: 20000 });
     await themes("Restore a full backup, restored");
+    await page.getByRole("tab", { name: "Reelix's backups" }).click();  // its own tab
     await page.getByRole("button", { name: "Show Reelix's backups" }).click();
     await page.locator("#rs-password").fill("made-up");
     await page.keyboard.press("Enter");
@@ -673,7 +674,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
     await page.locator("#rs-place").selectOption("media");
     await page.locator("[data-restart-notice]").waitFor();
     await themes("Reelix's backups, the new folder waits for a restart");
-    await page.locator("section[aria-labelledby=rs-backups-h] li.row button").first().click();
+    await page.locator("#rs-backups li.row button").first().click();
     await page.getByRole("dialog", { name: "Restore this Reelix backup?" }).waitFor();
     await themes("Reelix's backups, the restore dialog");
     await page.keyboard.press("Escape");
