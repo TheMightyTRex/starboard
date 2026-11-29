@@ -2011,8 +2011,9 @@ const loadAdd = await page.locator("#dash-add").locator("option").allInnerTexts(
 check("LOAD-08", "Add a card offers the text card, by its own name, once the graphs card is on the dashboard", loadAdd.includes("Load as text") && !loadAdd.includes("System load"), loadAdd.join("|"));
 await page.locator("#dash-add").selectOption({ label: "Load as text" });
 await page.locator('[data-card="load"]').waitFor({ timeout: 5000 }).catch(() => {});
+await page.waitForFunction(() => /Load as text added/.test(document.querySelector("#announcer")?.textContent || ""), null, { timeout: 3000 }).catch(() => {});  // announce() speaks after 50 ms
 check("LOAD-09", "the text card can be turned on beside the graphs card, and the list says so", (await page.locator('[data-card="load"]').count()) === 1
-  && /Load as text added/.test(await page.locator("#announcer").innerText()));
+  && /Load as text added/.test(await page.locator("#announcer").textContent()), await page.locator("#announcer").textContent());
 check("LOAD-10", "focus stays in Add a card after a card is added", await page.evaluate(() => document.activeElement?.id === "dash-add"), await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
 await page.getByRole("button", { name: "Cancel" }).click();
 check("LOAD-11", "Cancel gives focus back to Edit dashboard", await page.evaluate(() => document.activeElement?.textContent.trim() === "Edit dashboard"));

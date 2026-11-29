@@ -8,7 +8,10 @@ add features.
 ## [Unreleased]
 
 ### Changed
-- **System load is now graphs, and the text version is its own card (29 November 2026, DASH-679).** **System load** draws the processor and the memory as two small graphs of the last few minutes, with the numbers in words under each, from the design system's sparkline. It is the card the dashboard layouts start with. **Load as text** is the old card with words only. In **Edit dashboard**, **Add a card** turns either on, and **Remove** turns either off. A dashboard you saved before keeps its cards: a saved **System load** is now called **Load as text** and stays where it was. The graphs keep the last 30 minutes in the page, in memory only, and ask for nothing new. They have no animation. The public API and the plug-in API are unchanged.
+- **System load is now graphs, and the text version is its own card (29 November 2026, DASH-679).** **System load** draws the processor and the memory as two small graphs of the last few minutes. The numbers are in words under each. It is the card the layouts start with.
+- **Load as text** is the old card, with words only. In **Edit dashboard**, **Add a card** turns either on and **Remove** turns either off.
+- A dashboard you saved before keeps its cards. A saved **System load** is now called **Load as text** and stays where it was.
+- The graphs keep 30 minutes in the page, in memory only, and ask for nothing new. They have no animation. The public API and the plug-in API are unchanged.
 - **Edit dashboard keeps focus.** After **Add a card** adds a card, focus stays in the list. **Cancel** gives focus back to **Edit dashboard**.
 - **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
 - **One layout for every list that is a table.** The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list. It has even columns, one row height and equal-height buttons at the right. Status chips stay on one line, versions line up, and each row becomes a card on a phone.
@@ -29,7 +32,7 @@ add features.
 - **Tests that plant instructions:** fake logs, titles, app names and error text go through every tool. They hold commands, canary keys, addresses and folders. The tests prove that none of it changes a call, appears unmasked or breaks the marked answer. Fuzzing covers every kind of value the masker hides.
 
 ### Fixed
-- **System load showed "0 B" for the memory in use (DASH-679).** The card read a "used" figure that Starboard never sends (it sends the total and what is available), so it wrote "0 B of 31.0 GB". It now works the memory in use out from the two, and says **Not reported** when Starboard cannot read them.
+- **System load showed "0 B" for the memory in use (DASH-679).** The card read a "used" figure that Starboard never sends. Starboard sends the total and what is available, so the card wrote "0 B of 31.0 GB". It now works the figure out from the two, and says **Not reported** when it cannot.
 - A tool argument pattern such as `^[0-9a-f]{12}$` now ends at the end of the text, so a trailing line break no longer fits it.
 
 - **Plug-in API 1.26: pages made of the shared parts (28 November 2026).** A plug-in's own page may now use these parts:
