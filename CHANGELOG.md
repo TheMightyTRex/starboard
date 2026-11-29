@@ -46,6 +46,16 @@ add features.
 - **What a plug-in fetched (DASH-620):** the plug-in's page lists each fetch under **What it fetched**: when, site, what for and size. It never shows a key or an answer.
 - **Hand-off folders (DASH-620):** the permissions `handoff:send` and `handoff:receive` give two plug-ins one shared folder, such as for a TV channel pack. Nothing runs while no plug-in asks.
 - **A group for AI assistants in the Catalogue (DASH-626):** Plug-ins of this kind have their own heading before Apps you can add. They let you ask an assistant about your server, or let an AI tool manage Starboard, with your own model or key. No plug-in is in it yet, so the heading stays hidden until the first one is listed. The plug-in reference names the groups to choose from.
+- **OneDrive, Google Drive and Dropbox sign-ins no longer need the address pasted back on the server's own computer.** Under Copies off this computer and Bring in media, Complete in this browser moves on by itself when you open Starboard as `localhost` or `127.0.0.1`.
+  - The helper listens for the answer on this computer only, never on the network.
+  - It stops when the sign-in ends, fails, times out or is closed.
+  - The tab shows Starboard's own Go back to Starboard page.
+  - If another program already uses port 53682, Starboard says so and you paste the address as before.
+- **Paste from the clipboard.** When you must paste, a button reads the address from the clipboard and signs in with one press if it belongs to this sign-in.
+  - Pasting the right address into the box does the same.
+  - Anything else stays in the box to change.
+  - Starboard does not keep the address or log it.
+- **Your own Google and Microsoft sign-ins can reach Starboard from `.env`.** `compose.yaml` and `example.env` carry the three IDs. Fill them in to turn on Complete on the phone.
 
 ### Changed
 - **Turn on and turn off, not activate and deactivate (DASH-624).** Pages, messages, the terminal and the help now say turn on and turn off, such as **Turn on** and **Turn off all plug-ins**. The words check and the help check fail on the old words. The API addresses and field names, the help topic address `activate-alerts` and the notes of earlier versions do not change.
@@ -58,6 +68,7 @@ add features.
   - A tab that is closed asks for nothing and polls nothing.
   - The help, the keyboard tasks, the journeys and the test plan are updated.
   - `tests/test_on_this_page.py` fails a page that has an "On this page" list (the design system's rule, DASH-633).
+
 
 ### Fixed
 - **The pull request accessibility check no longer fails pull requests that did nothing wrong (DASH-636):** it named the sign-in and set-up pages as findings because the example server sends a signed-in visitor on to the dashboard, which is right; and it could not open the full backups panel because the check's computer did not have the library that encrypts backups, so any pull request that touched that page failed. The check now installs the library the image has, leaves the redirect out, and says what a failed page waited for. A new problem still fails it; findings already on main still do not.
