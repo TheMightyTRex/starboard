@@ -166,7 +166,6 @@ def status(all_services):
 
 KIND_FIELDS = {"tv": "series", "movie": "film", "music": "music", "book": "book", "audiobook": "book"}
 ARR_KIND = {"sonarr": "series", "radarr": "film", "lidarr": "music", "readarr": "book"}
-CLIENT_WORDS = {"torrent": "qbittorrent", "nzb": ("nzbget", "sabnzbd")}
 
 
 def _categories_in(client, arr_type):
@@ -188,9 +187,8 @@ def _categories_in(client, arr_type):
 
 def categories(kind, all_services):
     """The categories your apps already use for the download app that takes this kind of file, read from each app's own
-    download app settings: [{name, kind}], and the one to choose first when only one fits."""
+    download app settings: [{name, kind}]."""
     found = apps_for(kind, all_services)
-    wanted = CLIENT_WORDS[kind] if isinstance(CLIENT_WORDS[kind], tuple) else (CLIENT_WORDS[kind],)
     mine = found[0]["type"] if found else ""
     seen, out = set(), []
     for arr in all_services:
