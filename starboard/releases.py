@@ -2181,6 +2181,9 @@ RELEASES = [
         "fixed": [
             ["A tool argument pattern ends at the end of the text", "A pattern such as ^[0-9a-f]{12}$ no longer fits text that ends in a line break."],
         ],
+        "security": [
+            ["The full security scan found nothing to fix in Starboard", "Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and ZAP all pass. One reviewed line in the masker is marked for Bandit, and a made-up canary key in the AI tool tests is listed for Gitleaks."],
+        ],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.40.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
