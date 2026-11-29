@@ -92,8 +92,10 @@ function pluginStatus(t, { extraChips = [] } = {}) {
   return [el("div", { class: "chips" }, parts), words ? el("div", { class: "small muted", text: words }) : null];
 }
 
-function pluginUpdatesArea({ mount, full = false }) {
-  let data = null, batch = null;
+function pluginUpdatesArea({ mount, full = false, manage = false }) {
+  // manage: Settings, Plug-ins, Manage (owner, 28 November 2026: "Plugin updates and your plugins don't need to be in 2 groups"):
+  // one list with a row for each plug-in you added, its update in the same row, and Needs an update as a filter.
+  let data = null, batch = null, plugins = null, filter = "all";
   const chosen = new Set();
   const summaryId = "plu-summary", live = el("div", { class: "visually-hidden", role: "status", "aria-live": "polite", id: "plu-live" });
   const result = el("div", { class: "stack-2", id: "plu-result" });
@@ -101,26 +103,63 @@ function pluginUpdatesArea({ mount, full = false }) {
   const ready = () => data.items.filter((t) => t.update_available);
   const goes = (t) => t.update_available && !t.held;  // what Update all takes: not a plug-in that waits for you
 
+  const entries = () => {
+    if (!manage) return data.items.map((t) => ({ t }));
+    const byId = new Map(data.items.map((t) => [t.id, t]));
+    return plugins.plugins.map((p) => ({ p, t: byId.get(`plugin:${p.id}`) || null }))
+      .sort((x, y) => Number(!!y.t?.update_available) - Number(!!x.t?.update_available) || x.p.name.localeCompare(y.p.name));
+  };
+  const rowOf = ({ p, t }, anyTick) => {
+    const id = p?.id || t.id.split(":")[1], name = p?.name || t.name;
+    const page = `/settings-plugin.html?id=${encodeURIComponent(id)}`;
+    const acts = [];
+    if (t?.update_available) {
+      const b = el("button", { type: "button", class: "btn btn--compact" }, "What is new", el("span", { class: "visually-hidden", text: ` in ${name}` }));
+      b.addEventListener("click", () => pluginWhatsNew(t, b));
+      acts.push(b);
+      if (t.held) acts.push(el("a", { class: "btn btn--compact btn--primary", href: page }, "Update on its page", el("span", { class: "visually-hidden", text: `: ${name}` })));
+    }
+    if (full && t?.can_roll_back) {
+      const r = el("button", { type: "button", class: "btn btn--compact" }, icon("undo-2"), `Roll back to ${t.roll_back_to}`, el("span", { class: "visually-hidden", text: `: ${name}` }));
+      r.addEventListener("click", () => rollBack(t, r));
+      acts.push(r);
+    }
+    const sys = p?.system || t?.system;
+    let status;
+    if (manage) {  // the state first, then the update: Active, Update available, New permissions, Waits for you
+      const note = t?.update_available ? pluginStatus(t) : [el("div", { class: "list-status__note", text: t?.can_roll_back ? `Up to date. Version ${t.roll_back_to} is kept for Roll back` : "Up to date" })];
+      status = [el("div", { class: "chips" }, chip(...chipOf(p)), slotChip(p, plugins.media_server)), ...[].concat(note)];
+      for (const w of webLinks(p, true) || []) acts.push(w);
+      acts.push(el("a", { class: "btn btn--compact", href: page }, "Settings", el("span", { class: "visually-hidden", text: ` for ${name}` })));
+      acts.push(stateButton(p, reload, false, plugins.media_server));
+    } else status = t ? pluginStatus(t) : "";
+    const by = manage ? (p.builtin ? "Built into Starboard" : p.author ? `By ${p.author}` : "") : "";
+    const more = manage ? [p.note ? el("div", {}, el("strong", { text: p.note })) : null, systemChip(sys) ? el("div", {}, systemChip(sys)) : null, systemLine(sys, true)].filter(Boolean)
+      : systemChip(sys) ? [el("div", {}, systemChip(sys))] : [];
+    const ticked = t && goes(t);
+    return { id: t?.id || `plugin:${id}`, selected: ticked && chosen.has(t.id), name: updateName({ tick: ticked ? updateTick(t.id, name, chosen, bar, !!batch?.running()) : null, spacer: anyTick,
+      picture: pluginLogo({ name, logo: p?.logo || t?.logo }, { compact: true }), name, href: page, sub: by || null, more: more.length ? more : null }),
+      installed: t?.current || p?.version || "Not known", latest: t?.update_available ? t.latest : "", status, actions: acts };
+  };
   const table = () => {
-    if (!data.items.length) return emptyState("No plug-ins to update", "Plug-ins you add from the catalogue are listed here.", el("a", { class: "btn", href: "/settings-plugins-catalogue.html" }, "Open the catalogue"));
-    return updateTable({ caption: "Updates for your plug-ins", nameLabel: "Plug-in", rows: data.items.map((t) => {
-      const page = `/settings-plugin.html?id=${encodeURIComponent(t.id.split(":")[1])}`;
-      const acts = [];
-      if (t.update_available) {
-        const b = el("button", { type: "button", class: "btn btn--compact" }, "What is new", el("span", { class: "visually-hidden", text: ` in ${t.name}` }));
-        b.addEventListener("click", () => pluginWhatsNew(t, b));
-        acts.push(b);
-        if (t.held) acts.push(el("a", { class: "btn btn--compact btn--primary", href: page }, "Update on its page", el("span", { class: "visually-hidden", text: `: ${t.name}` })));
-      }
-      if (full && t.can_roll_back) {
-        const r = el("button", { type: "button", class: "btn btn--compact" }, icon("undo-2"), `Roll back to ${t.roll_back_to}`, el("span", { class: "visually-hidden", text: `: ${t.name}` }));
-        r.addEventListener("click", () => rollBack(t, r));
-        acts.push(r);
-      }
-      return { id: t.id, name: updateName({ tick: goes(t) ? updateTick(t.id, t.name, chosen, bar, !!batch?.running()) : null,
-        picture: pluginLogo({ name: t.name, logo: t.logo }, { compact: true }), name: t.name, href: page, sub: systemChip(t.system) ? el("div", {}, systemChip(t.system)) : null }),
-        installed: t.current || "Not known", latest: t.update_available ? t.latest : "", status: pluginStatus(t), actions: acts };
-    }) });
+    const all = entries();
+    if (!all.length && manage) return emptyState("No plug-ins yet", "Add one from the catalogue.", el("a", { class: "btn btn--primary", href: "/settings-plugins-catalogue.html" }, icon("layout-grid"), "Open the catalogue"));
+    if (!all.length) return emptyState("No plug-ins to update", "Plug-ins you add from the catalogue are listed here.", el("a", { class: "btn", href: "/settings-plugins-catalogue.html" }, "Open the catalogue"));
+    const shown = filter === "update" ? all.filter((e) => e.t?.update_available) : all;
+    if (!shown.length) return emptyState("No plug-in needs an update", "Every plug-in is up to date.");
+    const anyTick = shown.some((e) => e.t && goes(e.t));
+    return updateTable({ caption: manage ? "Your plug-ins, with their updates" : "Updates for your plug-ins", nameLabel: "Plug-in", wide: manage, rows: shown.map((e) => rowOf(e, anyTick)) });
+  };
+
+  // Show: All plug-ins or Needs an update, on the one list. The count is in each name; the new count is said politely.
+  const filters = () => {
+    const n = ready().length, all = entries().length;
+    const mk = (key, words) => {
+      const b = el("button", { type: "button", class: "filter-chip", id: `plu-show-${key}`, "aria-pressed": String(filter === key), text: words });
+      b.addEventListener("click", () => { filter = key; draw(); announce(`${key === "update" ? "Needs an update" : "All plug-ins"}: showing ${key === "update" ? n : all}`); document.getElementById(`plu-show-${key}`)?.focus(); });
+      return b;
+    };
+    return el("div", { class: "filter-chips", role: "group", "aria-label": "Show" }, mk("all", `All plug-ins (${all})`), mk("update", `Needs an update (${n})`));
   };
 
   const rollBack = async (t, opener) => {
@@ -150,8 +189,12 @@ function pluginUpdatesArea({ mount, full = false }) {
     const all = el("button", { type: "button", class: "btn btn--primary", id: "plu-update-all", "aria-haspopup": "dialog", disabled: !n || !!batch?.running() },
       icon("circle-arrow-up"), n ? `Update all (${n})` : "Update all");
     all.addEventListener("click", () => batch.install(all));
-    return [el("div", { class: "actions" }, catalogueCheck({ read: data.read, onDone: reload, id: "plu-check", whenId: summaryId }), all),
-      el("p", { class: "small muted", id: summaryId, text: summaryText() })];
+    // Check now and Update all sit side by side in one row, whatever the check said: what it said goes under them.
+    const check = catalogueCheck({ read: data.read, onDone: reload, id: "plu-check", whenId: summaryId });
+    const button = check.querySelector("#plu-check");
+    const said = [...check.children].filter((n) => !n.contains(button));
+    return [el("div", { class: "actions" }, button, all), ...said,
+      el("p", { class: "small muted", id: summaryId, text: summaryText() }), manage ? filters() : null].filter(Boolean);
   };
 
   const autoSection = () => {
@@ -184,14 +227,22 @@ function pluginUpdatesArea({ mount, full = false }) {
         r.said ? el("span", { class: "setting__hint", text: r.said }) : null));
     })));
 
-  const load = async () => { data = await api("/api/plugins/updates"); };
+  const load = async () => {
+    [data, plugins] = await Promise.all([api("/api/plugins/updates"), manage ? api("/api/plugins") : null]);
+  };
   const draw = () => {
     const had = document.activeElement?.id;
-    const sections = [el("section", { class: "settings-section", "aria-labelledby": "plu-h" },
-      el("div", { class: "settings-section__head" }, el("h2", { id: "plu-h", tabindex: "-1", text: full ? "Ready to update" : "Plug-in updates" }),
-        el("p", { class: "small muted", text: "Each update keeps a copy of the plug-in first, checks the new version afterwards and goes back by itself if it does not answer. Nothing changes without your Starboard password." })),
+    const act = document.activeElement, inRow = act?.closest?.("tr[data-key]");  // a button in a row: focus goes to the same place after a redraw
+    const mark = inRow && !act.id ? { key: inRow.dataset.key, i: [...inRow.querySelectorAll("button, a[href], input")].indexOf(act) } : null;
+    const heading = manage ? "pl-yours-h" : "plu-h";
+    const active = manage ? plugins.plugins.filter((p) => p.state === "enabled").length : 0;
+    const sections = [el("section", { class: "settings-section", id: manage ? "pl-yours" : "plu", "aria-labelledby": heading },
+      el("div", { class: "settings-section__head" }, el("h2", { id: heading, tabindex: "-1", text: manage ? "Your plug-ins" : full ? "Ready to update" : "Plug-in updates" }),
+        el("p", { class: "small muted", text: manage ? `${plugins.plugins.length} added, ${active} active. Turn each on or off, open its settings or update it. Each update keeps a copy of the plug-in first, checks the new version afterwards and goes back by itself if it does not answer. Nothing changes without your Starboard password.`
+          : "Each update keeps a copy of the plug-in first, checks the new version afterwards and goes back by itself if it does not answer. Nothing changes without your Starboard password." })),
       ...head(), result, batchBox, table(),
       chosenBar.node,
+      manage ? el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-plugins-catalogue.html" }, icon("plus"), "Add a plug-in")) : null,
       live)];
     if (full) sections.push(autoSection(), historySection());
     else sections.push(el("p", { class: "small muted" }, "The setting for updating by themselves, and the history of updates, are in ", el("a", { href: "/settings-updates-plugins.html", text: "Updates, Plug-ins" }), "."));
@@ -200,17 +251,24 @@ function pluginUpdatesArea({ mount, full = false }) {
     if (b) batchBox.replaceChildren(b);
     bar();
     if (had && document.getElementById(had)) document.getElementById(had).focus();
+    else if (mark) {
+      const row = [...mount.querySelectorAll("tr[data-key]")].find((r) => r.dataset.key === mark.key);
+      const spots = row ? [...row.querySelectorAll("button, a[href], input")] : [];
+      (spots[mark.i] || spots[spots.length - 1])?.focus();
+    }
   };
   const reload = async () => { try { await load(); } catch { return; } draw(); };
   batch = updateBatchPanel({ mount: batchBox, result, kinds: ["plugin"], ready: () => ready().filter(goes).length,
     onSettled: async () => { chosen.clear(); await reload(); },
     onClosed: () => { batchBox.replaceChildren(); draw(); const h = document.getElementById("plu-h"); h?.focus(); announce("Install all updates closed."); } });
-  return load().then(async () => {
-    if (!full && !data.items.length) { mount.replaceChildren(); return; }  // Manage with no plug-ins says so itself
+  const started = load().then(async () => {
+    if (!full && !manage && !data.items.length) { mount.replaceChildren(); return; }  // Manage with no plug-ins says so itself
     draw();
     const latest = (await api("/api/updates").catch(() => null))?.batch;  // a batch that began earlier is shown again
     if (latest) batch.show(latest);
   }).catch((e) => { mount.replaceChildren(notice("danger", "Could not list the plug-in updates", e.message)); });
+  started.reload = reload;
+  return started;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
