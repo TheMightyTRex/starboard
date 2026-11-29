@@ -13,6 +13,8 @@ add features.
 - **One hover colour.** Every table row and every row that opens something now has the same hover colour. The plug-in API and the public API are unchanged.
 
 ### Added
+- **Send a torrent file or a newsgroup file (DASH-677).** **Activity**, **Downloads**, **From a link** has a new section. Choose a .torrent or .nzb file, or drop it on the section, and Starboard sends it to the download app on your server: qBittorrent for a torrent file, NZBGet (or SABnzbd) for a newsgroup file. It checks that the file is real (up to 5 MB for a torrent file, 25 MB for a newsgroup file), says which app took it, and does not keep the file. With no app for that kind of file, it says so and offers **Add a download app**. It works with either version of Reelix and is not on the public API.
+- **Recently finished has three filters (DASH-676).** Choose when it finished (**Today**, **Last 7 days**, **Last 30 days** or **All**), the type of download (films, series, music or books) and the app. The list changes at once, with a count beside each choice.
 - **Connect an AI tool (DASH-655, Starboard API 1.14.0), release 1 of the AI assistant family.** Settings, Security, Connect an AI tool is a short wizard. It turns AI tools on and makes one named key that only reads. It shows the address and the key once.
 - The wizard gives set-up for Claude Desktop, Claude Code, Goose and Jan, and any other MCP tool. It explains how to reach Starboard away from home over Tailscale Serve, and never Funnel.
 - Check your answers lists what the key can do in plain words. Nothing runs while it is idle, and it needs no model, plug-in or money.
@@ -27,6 +29,7 @@ add features.
 - **Tests that plant instructions:** fake logs, titles, app names and error text go through every tool. They hold commands, canary keys, addresses and folders. The tests prove that none of it changes a call, appears unmasked or breaks the marked answer. Fuzzing covers every kind of value the masker hides.
 
 ### Fixed
+- **Recently finished was empty (DASH-676).** The menu page held only a "Coming with Reelix" note, while the Queue page listed the same finished downloads under **Finished this week**. **Recently finished** now lists them, and **Finished this week** is gone from the Queue. The public API and the dashboard list are unchanged.
 - A tool argument pattern such as `^[0-9a-f]{12}$` now ends at the end of the text, so a trailing line break no longer fits it.
 
 - **Plug-in API 1.26: pages made of the shared parts (28 November 2026).** A plug-in's own page may now use these parts:

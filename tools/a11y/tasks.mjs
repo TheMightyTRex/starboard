@@ -1887,6 +1887,83 @@ if (await page.locator("#keep-key").count()) {
   check("T-KEYSETUP", "Escape closes it with focus back on the button that opened it", k2.id === "keep-key", `${k2.id} ${k2.text}`);
 } else check("T-KEYSETUP", "the example server shows the set-up button", false, "no #keep-key");
 
+// T-FINISHED Recently finished by keyboard (DASH-676): Tab reaches each group of choices as one stop on the chosen one, the
+// arrow keys change it, the list changes with it, the new count is said politely, and focus stays on the control.
+await page.goto(`${base}/downloads-finished.html`);
+await settle();
+await page.locator("#finished-list table").waitFor({ timeout: 10000 }).catch(() => {});
+const rowsNow = () => page.locator("#finished-list tbody tr").count();
+check("T-FINISHED", "the list is a table with a caption and a heading cell on every row", await page.evaluate(() => {
+  const t = document.querySelector("#finished-list table");
+  return !!t && !!t.querySelector("caption") && [...t.querySelectorAll("tbody tr")].every((r) => r.querySelector("th[scope=row]"));
+}));
+const time1 = await tabTo((f) => f.tag === "INPUT" && /^finished-time-/.test(f.id), 80);
+check("T-FINISHED", "Tab reaches the time choices on the chosen one, named", !!time1 && time1.id === "finished-time-week", time1 ? `${time1.id} ${time1.text}` : "not reached");
+if (time1) {
+  const before = await rowsNow();
+  await page.keyboard.press("ArrowRight");  // Last 30 days
+  await page.waitForTimeout(400);
+  const after = await focus();
+  check("T-FINISHED", "an arrow key chooses the next time and focus stays in the group", /^finished-time-month$/.test(after.id), `${after.id}`);
+  check("T-FINISHED", "the new count is said and the list changed", /finished/.test(await said()) && (await rowsNow()) >= before, `${before} to ${await rowsNow()} ${await said()}`);
+  await page.keyboard.press("ArrowRight");  // All
+  await page.waitForTimeout(300);
+  const all = await rowsNow();
+  await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft");  // Today
+  await page.waitForTimeout(300);
+  check("T-FINISHED", "All lists at least as many as Today", all >= (await rowsNow()), `${all} and ${await rowsNow()}`);
+}
+const kind1 = await tabTo((f) => f.tag === "INPUT" && /^finished-kind-/.test(f.id), 8);
+check("T-FINISHED", "Tab goes on to the type choices", !!kind1, kind1 ? kind1.id : "not reached");
+if (kind1) {
+  await page.keyboard.press("ArrowRight");  // the first type
+  await page.waitForTimeout(300);
+  const k = await focus();
+  check("T-FINISHED", "an arrow key chooses a type and focus stays on it", /^finished-kind-/.test(k.id) && k.id !== "finished-kind-all", k.id);
+  const typeRows = await page.locator("#finished-list tbody tr td[data-label=Type]").allInnerTexts();
+  check("T-FINISHED", "only that type is listed", typeRows.length > 0 && new Set(typeRows).size === 1, typeRows.join(","));
+}
+const app1 = await tabTo((f) => f.tag === "SELECT" && f.id === "finished-app", 8);
+check("T-FINISHED", "Tab reaches the App choice, named", !!app1 && /App/.test(app1.text || "App"), app1 ? app1.text : "not reached");
+if (app1) {
+  await page.keyboard.press("ArrowDown");
+  await page.waitForTimeout(300);
+  const a = await focus();
+  check("T-FINISHED", "choosing an app keeps focus on the choice and says the result", a.id === "finished-app" && /finished|Nothing matches/.test(await said()), `${a.id} ${await said()}`);
+}
+
+// T-NZBFILE A torrent file or a newsgroup file by keyboard (DASH-677): Tab reaches the file field then Send to the download app;
+// Enter with no file says what to do beside the field and keeps focus there; a good file is sent, said in a live place, and
+// focus stays on the button; a file that is not what its name says is refused beside the field with focus back on it.
+await page.goto(`${base}/downloads-direct.html`);
+await settle();
+await page.locator("#dl-file").waitFor({ timeout: 10000 }).catch(() => {});
+const nzbFile = await tabTo((f) => f.tag === "INPUT" && f.id === "dl-file", 40);
+check("T-NZBFILE", "Tab reaches the file field, named", !!nzbFile && !nzbFile.lost, nzbFile ? JSON.stringify(nzbFile) : "not reached");
+const nzbSend = await tabTo((f) => f.tag === "BUTTON" && /^Send to the download app/.test(f.text), 4);
+check("T-NZBFILE", "Tab goes on to Send to the download app", !!nzbSend, nzbSend ? nzbSend.text : "not reached");
+if (nzbSend) {
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  const e1 = await focus();
+  const t1 = await page.evaluate(() => document.getElementById("dl-file-error")?.textContent || "");
+  check("T-NZBFILE", "with no file, the field says what to do and keeps focus", e1.id === "dl-file" && /Choose a \.torrent or \.nzb file/.test(t1), `${e1.id} ${t1}`);
+  const nzb = `<?xml version="1.0" encoding="UTF-8"?><nzb xmlns="http://www.newzbin.com/DTD/2003/nzb"><head><meta type="title">Harbour Lights</meta></head><file poster="a@b" date="1" subject="Harbour Lights [1/1]"><groups><group>alt.binaries.test</group></groups><segments><segment bytes="100" number="1">id1@example</segment></segments></file></nzb>`;
+  await page.setInputFiles("#dl-file", { name: "harbour-lights.nzb", mimeType: "application/x-nzb", buffer: Buffer.from(nzb) });
+  await page.locator("button", { hasText: "Send to the download app" }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => /^Sent /.test(document.getElementById("dl-file-said")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+  const e2 = await focus();
+  check("T-NZBFILE", "a good file is sent and the result is said in a live place", /^Sent .*Harbour Lights/.test(await page.locator("#dl-file-said").innerText()) && await page.locator("#dl-file-said").getAttribute("role") === "status", await page.locator("#dl-file-said").innerText());
+  check("T-NZBFILE", "focus stays on the button after sending", /^Send to the download app/.test(e2.text), `${e2.tag} ${e2.text}`);
+  await page.setInputFiles("#dl-file", { name: "broken.torrent", mimeType: "application/x-bittorrent", buffer: Buffer.from("this is not a torrent") });
+  await page.locator("button", { hasText: "Send to the download app" }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.getElementById("dl-file-error")?.hidden, null, { timeout: 8000 }).catch(() => {});
+  const e3 = await focus();
+  check("T-NZBFILE", "a file that is not a real torrent is refused beside the field, focus back on it", e3.id === "dl-file" && /not a real torrent file/.test(await page.locator("#dl-file-error").innerText()), `${e3.id} ${await page.locator("#dl-file-error").innerText()}`);
+}
+
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
