@@ -1058,7 +1058,7 @@ if (hasClip30) {
   await page.waitForFunction(() => document.activeElement?.id === "cloud-answer", null, { timeout: 5000 }).catch(() => {});
   const status30 = await page.evaluate(() => ({ role: document.querySelector("#cloud-paste-status")?.getAttribute("role"), text: document.querySelector("#cloud-paste-status")?.textContent || "" }));
   check("T30", "an empty or refused clipboard is said in a status, and focus goes to the box", status30.role === "status" && status30.text.length > 10 && (await focus()).id === "cloud-answer", `${status30.role} ${status30.text}`);
-} else await tabTo((f) => f.id === "cloud-answer", 2);
+} else if (!clip30 || clip30.id !== "cloud-answer") await tabTo((f) => f.id === "cloud-answer", 2);
 await page.keyboard.press("Enter");
 await page.waitForTimeout(300);
 const empty30 = await page.evaluate(() => ({ invalid: document.querySelector("#cloud-answer")?.getAttribute("aria-invalid"), words: document.querySelector("#cloud-answer-error")?.textContent || "", id: document.activeElement?.id }));

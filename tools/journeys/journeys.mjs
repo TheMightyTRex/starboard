@@ -2675,7 +2675,7 @@ check("CLD-18", "something else on the clipboard is put in the box to read and c
 await page.locator("#cloud-answer-go").click();
 await page.waitForTimeout(400);
 check("CLD-18", "Continue by hand still says what is wrong beside the box", (await page.locator("#cloud-answer").getAttribute("aria-invalid")) === "true"
-  && /not the address the sign-in ends on/.test(await page.locator("#cloud-answer-error").innerText()));
+  && /Paste the whole address/.test(await page.locator("#cloud-answer-error").innerText()));
 await page.evaluate(() => { delete navigator.clipboard.readText; });
 await page.evaluate((a) => navigator.clipboard.writeText(a), signinAddress(state15));
 await page.locator("#cloud-answer-clipboard").click();

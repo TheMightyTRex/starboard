@@ -39,8 +39,15 @@ add features.
 - **What a plug-in fetched (DASH-620):** the plug-in's page lists each fetch under **What it fetched**: when, site, what for and size. It never shows a key or an answer.
 - **Hand-off folders (DASH-620):** the permissions `handoff:send` and `handoff:receive` give two plug-ins one shared folder, such as for a TV channel pack. Nothing runs while no plug-in asks.
 - **A group for AI assistants in the Catalogue (DASH-626):** Plug-ins of this kind have their own heading before Apps you can add. They let you ask an assistant about your server, or let an AI tool manage Starboard, with your own model or key. No plug-in is in it yet, so the heading stays hidden until the first one is listed. The plug-in reference names the groups to choose from.
-- **OneDrive, Google Drive and Dropbox sign-ins no longer need the address pasted back on the server's own computer.** Under Copies off this computer and Bring in media, Complete in this browser moves on by itself when you open Starboard as `localhost` or `127.0.0.1`. The helper listens for the answer on this computer only, never on the network. It stops when the sign-in ends, fails, times out or is closed. The tab shows Starboard's own Go back to Starboard page. If another program already uses port 53682, Starboard says so and you paste the address as before.
-- **Paste from the clipboard.** When you must paste, a button reads the address from the clipboard and signs in with one press if it belongs to this sign-in. Pasting the right address into the box does the same. Anything else stays in the box to change. Starboard does not keep the address or log it.
+- **OneDrive, Google Drive and Dropbox sign-ins no longer need the address pasted back on the server's own computer.** Under Copies off this computer and Bring in media, Complete in this browser moves on by itself when you open Starboard as `localhost` or `127.0.0.1`.
+  - The helper listens for the answer on this computer only, never on the network.
+  - It stops when the sign-in ends, fails, times out or is closed.
+  - The tab shows Starboard's own Go back to Starboard page.
+  - If another program already uses port 53682, Starboard says so and you paste the address as before.
+- **Paste from the clipboard.** When you must paste, a button reads the address from the clipboard and signs in with one press if it belongs to this sign-in.
+  - Pasting the right address into the box does the same.
+  - Anything else stays in the box to change.
+  - Starboard does not keep the address or log it.
 - **Your own Google and Microsoft sign-ins can reach Starboard from `.env`.** `compose.yaml` and `example.env` carry the three IDs. Fill them in to turn on Complete on the phone.
 
 ### Changed
