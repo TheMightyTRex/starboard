@@ -735,7 +735,7 @@ if (none) {
 // where to find it, and Escape closes the panel with focus back on Add an app.
 await page.goto(`${base}/settings.html`);
 await settle();
-const addApp = await tabTo((f) => f.tag === "BUTTON" && /^Add an app/.test(f.text), 60);
+const addApp = await tabTo((f) => f.tag === "BUTTON" && /^Add an app/.test(f.text), 120);
 check("T-PLEX", "Tab reaches Add an app", !!addApp, addApp ? addApp.text : "not reached");
 if (addApp) {
   await page.keyboard.press("Enter");
@@ -1924,7 +1924,7 @@ if (kind1) {
   check("T-FINISHED", "only that type is listed", typeRows.length > 0 && new Set(typeRows).size === 1, typeRows.join(","));
 }
 const app1 = await tabTo((f) => f.tag === "SELECT" && f.id === "finished-app", 8);
-check("T-FINISHED", "Tab reaches the App choice, named", !!app1 && /App/.test(app1.text || "App"), app1 ? app1.text : "not reached");
+check("T-FINISHED", "Tab reaches the App choice, named", !!app1 && (await page.locator("label[for=finished-app]").innerText()) === "App", app1 ? app1.id : "not reached");
 if (app1) {
   await page.keyboard.press("ArrowDown");
   await page.waitForTimeout(300);

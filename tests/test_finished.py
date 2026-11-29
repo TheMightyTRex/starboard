@@ -3,15 +3,12 @@ the Queue page held the finished items under "Finished this week". Now Recently 
 Finished this week is gone."""
 import datetime as dt
 import json
-import os
 import pathlib
-import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from starboard import auth, services
-from starboard.server import make_server
+from starboard import services
 from tests.test_download_file import OverHttp
 
 WEB = pathlib.Path(__file__).resolve().parents[1] / "web"

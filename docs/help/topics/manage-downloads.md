@@ -206,8 +206,10 @@ If you have no app for that kind of file, the section says so and offers **Add a
 - **Download hours says Off, with no buttons:** turn on download hours first. Read
   [Download only at certain hours](set-download-hours.md#steps).
 - **The VPN tile says Not connected:** downloads may stop. Check Gluetun on the **Apps** page.
-- **Choose a torrent file (.torrent) or a newsgroup file (.nzb)**, **That is not a real torrent file** or **That is not a
-  real newsgroup file**: the file is the wrong kind or is damaged. Download it again.
+- **That is not a real torrent file** or **That is not a real newsgroup file**: the file is damaged or is the wrong
+  kind. Download it again.
+- **Choose a torrent file (.torrent) or a newsgroup file (.nzb)**: the file name ends in something else. Choose
+  another file.
 - **No download app is installed for a torrent file**: add qBittorrent from **Install apps**. For a newsgroup file add
   NZBGet or SABnzbd.
 - **This needs the full version of Reelix** on From a link: switch to the full version in **Settings**, then
