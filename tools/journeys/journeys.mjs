@@ -1743,7 +1743,7 @@ check("REC-01", "the collection starts with a Recommended group, with Direct pla
   && await page.evaluate(() => { const g = document.querySelector("[data-recommended]"); return !!g && !g.previousElementSibling?.matches("section[aria-label]"); }));
 check("REC-02", "each recommended entry has a Recommended chip, and is listed once",
   (await recGroup.locator(".chip", { hasText: "Recommended" }).count()) === 2
-  && (await page.locator(".row__title", { hasText: "Disk forecast" }).count()) === 1);
+  && (await page.locator("#plugins-catalogue tbody tr", { hasText: "Disk forecast" }).count()) === 1);
 const recInstall = recGroup.getByRole("button", { name: /Install… Disk forecast/ });
 check("REC-03", "a recommended plug-in is not added by itself: it still has Install", (await recInstall.count()) === 1
   && !(await api("/api/plugins")).plugins.some((p) => p.id === "disk-forecast"));
@@ -1822,7 +1822,7 @@ check("LOGO-02", "the logo is the cleaned SVG, sent with a policy that runs noth
 check("LOGO-02", "a plug-in without a logo has nothing to serve", (await page.evaluate(async () => (await fetch("/api/plugins/watch-stats/logo")).status)) === 404);
 await open("settings-plugins-catalogue.html");
 check("LOGO-03", "a catalogue entry shows the logo catalogue.json carries, cleaned, as a data address",
-  (await page.locator(".row", { hasText: "Disk forecast" }).first().locator(".app-icon img[src^='data:image/svg+xml;base64,']").count()) === 1);
+  (await page.locator("#plugins-catalogue tbody tr", { hasText: "Disk forecast" }).first().locator(".app-icon img[src^='data:image/svg+xml;base64,']").count()) === 1);
 await open("settings-plugin.html?id=direct-play");
 check("LOGO-04", "the plug-in's page shows its logo beside the name, with its text alternative",
   (await page.locator(".plugin-head img").getAttribute("alt")) === "A play symbol on a screen" && (await page.locator(".plugin-head h1").innerText()) === "Direct play");
