@@ -215,17 +215,24 @@
           "tail": 60
         },
         {
-          "t": "Send to the download app",
+          "t": "$#dl-category",
           "step": 3,
+          "side": "bottom",
+          "tail": 60
+        },
+        {
+          "t": "Send to the download app",
+          "step": 4,
           "side": "bottom",
           "tail": 60
         }
       ],
       "steps": [
         2,
-        3
+        3,
+        4
       ],
-      "alt": "From a link with example data, with Choose a file (step 2) and Send to the download app (step 3) outlined"
+      "alt": "From a link with example data, with Choose a file (step 2), Category (step 3) and Send to the download app (step 4) outlined"
     }
   ]
 }

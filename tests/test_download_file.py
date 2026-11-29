@@ -133,6 +133,54 @@ class HandOver(unittest.TestCase):
         f.assert_not_called()
 
 
+class Categories(unittest.TestCase):
+    ARR = [{"id": "a", "type": "sonarr", "name": "Sonarr", "url": "http://s", "api_key": "k", "enabled": True},
+           {"id": "b", "type": "radarr", "name": "Radarr", "url": "http://r", "api_key": "k", "enabled": True},
+           {"id": "c", "type": "lidarr", "name": "Lidarr", "url": "http://l", "api_key": "k", "enabled": True}]
+
+    @staticmethod
+    def answer(service, path, *a, **k):
+        field = {"sonarr": "tvCategory", "radarr": "movieCategory", "lidarr": "category"}[service["type"]]
+        return [{"implementation": "QBittorrent", "fields": [{"name": field, "value": service["type"] + "-cat"}]},
+                {"implementation": "Sabnzbd", "fields": [{"name": "tvCategory", "value": "sab-tv"}]},
+                {"implementation": "Nzbget", "fields": [{"name": "tvCategory", "value": "sab-tv"}]}]
+
+    def test_categories_come_from_the_apps_for_that_download_app(self):
+        with mock.patch("starboard.services._api", side_effect=self.answer):
+            got = download_file.categories("torrent", SERVICES + self.ARR)
+            nzb = download_file.categories("nzb", [s for s in SERVICES if s["type"] != "nzbget"] + self.ARR)
+        self.assertEqual([(c["name"], c["kind"]) for c in got["categories"]], [("sonarr-cat", "series"), ("radarr-cat", "film"), ("lidarr-cat", "music")])
+        self.assertEqual(got["default"], "")
+        self.assertEqual([c["name"] for c in nzb["categories"]], ["sab-tv"])
+        self.assertEqual(nzb["default"], "sab-tv")  # only one fits
+
+    def test_none_set_up_and_reelix_settings(self):
+        with mock.patch("starboard.services._api", return_value=[]):
+            self.assertEqual(download_file.categories("torrent", SERVICES + self.ARR), {"categories": [], "default": ""})
+        reelix = [{"implementation": "qbittorrent", "settings": {"tv_category": "rx-tv", "music_category": "", "host": "x"}}]
+        with mock.patch("starboard.services._api", return_value=reelix):
+            got = download_file.categories("torrent", SERVICES + self.ARR[:1])
+        self.assertEqual(got["categories"], [{"name": "rx-tv", "kind": "series"}])
+
+    def test_the_chosen_category_is_sent_and_an_unknown_one_is_refused(self):
+        seen = []
+        with mock.patch("starboard.services._api", side_effect=self.answer), \
+                mock.patch("starboard.services._fetch", side_effect=lambda svc, req, t: seen.append(req) or "Ok."):
+            out = download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, "radarr-cat")
+            with self.assertRaises(download_file.FileProblem):
+                download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, "made-up")
+        self.assertIn('name="category"\r\n\r\nradarr-cat', seen[0].data.decode("latin-1"))
+        self.assertIn("radarr-cat", out["said"])
+        with mock.patch("starboard.services._api", side_effect=self.answer), mock.patch("starboard.services.nzbget", return_value=3) as nz:
+            download_file.hand_over("nzb", "h.nzb", NZB, SERVICES + self.ARR, "sab-tv")
+        self.assertEqual(nz.call_args[0][2][2], "sab-tv")
+        seen.clear()
+        with mock.patch("starboard.services._api", side_effect=self.answer), \
+                mock.patch("starboard.services._fetch", side_effect=lambda svc, req, t: seen.append(req) or {"status": True}):
+            download_file.hand_over("nzb", "h.nzb", NZB, [s for s in SERVICES if s["type"] != "nzbget"] + self.ARR, "sab-tv")
+        self.assertIn("cat=sab-tv", seen[0].full_url)
+
+
 class FakeQbit(BaseHTTPRequestHandler):
     got = []
 

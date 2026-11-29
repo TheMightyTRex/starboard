@@ -1835,7 +1835,8 @@ class FakeArr(BaseHTTPRequestHandler):
         if p.endswith("/customformat"):
             return self.send_json([] if new else [{"id": 1, "name": "x265", "specifications": []}, {"id": 2, "name": "Remux", "specifications": []}])
         if p.endswith("/downloadclient"):
-            return self.send_json([] if new else [{"id": 1, "name": "qBittorrent", "implementationName": "qBittorrent", "fields": [{"name": "password", "label": "Password", "value": "********"}]},
+            return self.send_json([] if new else [{"id": 1, "name": "qBittorrent", "implementationName": "qBittorrent", "fields": [{"name": "password", "label": "Password", "value": "********"},
+                                                                                                                  {"name": "movieCategory" if "/films" in p else "tvCategory", "label": "Category", "value": "movies" if "/films" in p else "tv"}]},
                                                   {"id": 2, "name": "SABnzbd", "implementationName": "SABnzbd", "fields": [{"name": "apiKey", "label": "API Key", "value": "********"}]}])
         if p.endswith("/remotepathmapping"):
             return self.send_json([])

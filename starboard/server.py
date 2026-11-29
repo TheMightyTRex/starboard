@@ -1932,7 +1932,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.close_connection = True
                     return self.error(400, "The upload stopped before the end. Try again")
                 try:
-                    out = download_file.hand_over(kind, name, data, cfg.data["services"])
+                    out = download_file.hand_over(kind, name, data, cfg.data["services"], (q.get("category") or [""])[0])
                 except download_file.FileProblem as e:
                     return self.error(400, str(e))
                 except LookupError as e:

@@ -167,10 +167,16 @@ version of Reelix.
 1. Go to **Activity**, then **Downloads**, then **From a link**.
 2. In **A torrent file or a newsgroup file**, select **Choose a file** and choose the file. You can also drop the
    file on that section.
-3. Select **Send to the download app**.
+3. In **Category**, choose the category your apps use for this download, such as the one for films. If only one is set
+   up, it is already chosen.
+4. Select **Send to the download app**.
 
 A .torrent file goes to qBittorrent. An .nzb file goes to NZBGet, or to SABnzbd if you do not have NZBGet. Starboard
 says which app took it. Open that app to follow the download.
+
+The categories come from the download settings of Sonarr, Radarr, Lidarr, Readarr and Reelix. The download app files
+the download under the category you choose, so the app that uses it can import it. When it does, the download is
+listed in **Recently finished**. With no category set up, Starboard says so and sends the file without one.
 
 Starboard checks the file first. It must be a real torrent file of up to 5 MB or a real newsgroup file of up to
 25 MB. Starboard does not save the file: it passes it on and forgets it.

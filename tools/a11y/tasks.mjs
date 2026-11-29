@@ -1940,6 +1940,8 @@ await settle();
 await page.locator("#dl-file").waitFor({ timeout: 10000 }).catch(() => {});
 const nzbFile = await tabTo((f) => f.tag === "INPUT" && f.id === "dl-file", 40);
 check("T-NZBFILE", "Tab reaches the file field, named", !!nzbFile && !nzbFile.lost, nzbFile ? JSON.stringify(nzbFile) : "not reached");
+const nzbCat = await tabTo((f) => f.tag === "SELECT" && f.id === "dl-category", 3);
+check("T-NZBFILE", "Tab goes on to Category, named, with the categories your apps use", !!nzbCat && (await page.locator("#dl-category option").count()) >= 2, nzbCat ? nzbCat.id : "not reached");
 const nzbSend = await tabTo((f) => f.tag === "BUTTON" && /^Send to the download app/.test(f.text), 4);
 check("T-NZBFILE", "Tab goes on to Send to the download app", !!nzbSend, nzbSend ? nzbSend.text : "not reached");
 if (nzbSend) {

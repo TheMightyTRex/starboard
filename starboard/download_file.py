@@ -159,19 +159,66 @@ def status(all_services):
     out = {}
     for kind in LIMITS:
         found = apps_for(kind, all_services)
-        out[kind] = {"app": found[0]["name"] if found else "", "max_mb": LIMITS[kind] // 1048576}
+        out[kind] = {"app": found[0]["name"] if found else "", "max_mb": LIMITS[kind] // 1048576, **categories(kind, all_services)}
     return out
 
 
-def _multipart(field, filename, data, content_type):
+KIND_FIELDS = {"tv": "series", "movie": "film", "music": "music", "book": "book", "audiobook": "book"}
+ARR_KIND = {"sonarr": "series", "radarr": "film", "lidarr": "music", "readarr": "book"}
+CLIENT_WORDS = {"torrent": "qbittorrent", "nzb": ("nzbget", "sabnzbd")}
+
+
+def _categories_in(client, arr_type):
+    """(name, kind) pairs from one download client entry: Sonarr, Radarr, Lidarr and Readarr list them as fields such as
+    tvCategory, Reelix as settings such as tv_category."""
+    pairs = []
+    fields = {f.get("name"): f.get("value") for f in client.get("fields") or [] if isinstance(f, dict)}
+    fields.update({k: v for k, v in (client.get("settings") or {}).items()})
+    for key, value in fields.items():
+        low = re.sub(r"[^a-z]", "", str(key).lower())
+        if not low.endswith("category") or not isinstance(value, str) or not value.strip():
+            continue
+        lead = low[: -len("category")]
+        kind = KIND_FIELDS.get(lead) or (ARR_KIND.get(arr_type) if lead == "" else None)
+        if kind:
+            pairs.append((value.strip()[:80], kind))
+    return pairs
+
+
+def categories(kind, all_services):
+    """The categories your apps already use for the download app that takes this kind of file, read from each app's own
+    download app settings: [{name, kind}], and the one to choose first when only one fits."""
+    found = apps_for(kind, all_services)
+    wanted = CLIENT_WORDS[kind] if isinstance(CLIENT_WORDS[kind], tuple) else (CLIENT_WORDS[kind],)
+    mine = found[0]["type"] if found else ""
+    seen, out = set(), []
+    for arr in all_services:
+        if not arr.get("enabled", True) or arr["type"] not in ARR_KIND or not found:
+            continue
+        try:
+            clients = services._api(arr, "/downloadclient", timeout=8) or []
+        except services.ServiceError:
+            continue
+        for c in clients if isinstance(clients, list) else []:
+            if not isinstance(c, dict) or mine not in re.sub(r"[^a-z]", "", str(c.get("implementation") or c.get("implementationName") or "").lower()):
+                continue
+            for name, k in _categories_in(c, arr["type"]):
+                if name not in seen:
+                    seen.add(name)
+                    out.append({"name": name, "kind": k})
+    return {"categories": out, "default": out[0]["name"] if len(out) == 1 else ""}
+
+
+def _multipart(field, filename, data, content_type, extra=None):
     boundary = "starboard" + base64.b16encode(os.urandom(12)).decode().lower()
+    text = b"".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in (extra or {}).items())
     head = (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'
             f"Content-Type: {content_type}\r\n\r\n").encode()
-    return boundary, head + data + f"\r\n--{boundary}--\r\n".encode()
+    return boundary, text + head + data + f"\r\n--{boundary}--\r\n".encode()
 
 
-def _qbit_add(service, filename, data):
-    boundary, body = _multipart("torrents", filename, data, "application/x-bittorrent")
+def _qbit_add(service, filename, data, category=""):
+    boundary, body = _multipart("torrents", filename, data, "application/x-bittorrent", {"category": category} if category else None)
     req = urllib.request.Request(service["url"].rstrip("/") + "/api/v2/torrents/add", data=body, method="POST",
                                  headers={"Authorization": f"Bearer {service.get('api_key', '')}", "User-Agent": services.USER_AGENT,
                                           "Content-Type": f"multipart/form-data; boundary={boundary}"})
@@ -180,16 +227,16 @@ def _qbit_add(service, filename, data):
         raise services.ServiceError(f"{service['name']} did not take it. It may already be in the list, or the file is not one it can use")
 
 
-def _nzbget_add(service, filename, data):
+def _nzbget_add(service, filename, data, category=""):
     # append(NZBFilename, NZBContent, Category, Priority, AddToTop, AddPaused, DupeKey, DupeScore, DupeMode, PPParameters)
-    made = services.nzbget(service, "append", [filename, base64.b64encode(data).decode(), "", 0, False, False, "", 0, "SCORE", []], timeout=30)
+    made = services.nzbget(service, "append", [filename, base64.b64encode(data).decode(), category, 0, False, False, "", 0, "SCORE", []], timeout=30)
     if not isinstance(made, int) or made <= 0:
         raise services.ServiceError(f"{service['name']} did not take it. It may already be in the queue, or the file is not one it can use")
 
 
-def _sab_add(service, filename, data):
+def _sab_add(service, filename, data, category=""):
     boundary, body = _multipart("name", filename, data, "application/x-nzb")
-    query = urllib.parse.urlencode({"apikey": service.get("api_key", ""), "output": "json", "mode": "addfile"})
+    query = urllib.parse.urlencode({"apikey": service.get("api_key", ""), "output": "json", "mode": "addfile", **({"cat": category} if category else {})})
     base = service["url"].rstrip("/")
     error = None
     for path in ("/api", "/sabnzbd/api"):  # as services.sab: SABnzbd 4 answers on /api, an older one or a URL base on /sabnzbd/api
@@ -212,7 +259,7 @@ def _sab_add(service, filename, data):
 ADD = {"qbittorrent": _qbit_add, "nzbget": _nzbget_add, "sabnzbd": _sab_add}
 
 
-def hand_over(kind, filename, data, all_services):
+def hand_over(kind, filename, data, all_services, category=""):
     """Checks the file and sends it to the app. Returns {"said", "app", "title", "files"} or raises FileProblem (the file is
     wrong), LookupError (no app is installed for it) or services.ServiceError (the app did not take it)."""
     info = check(kind, data)
@@ -220,7 +267,11 @@ def hand_over(kind, filename, data, all_services):
     if not found:
         raise LookupError(f"No download app is installed for {WORDS[kind]}. Add {NAMES[kind]} to send it")
     app = found[0]
-    ADD[app["type"]](app, clean_name(filename), data)
+    category = str(category or "")
+    if category and category not in {c["name"] for c in categories(kind, all_services)["categories"]}:
+        raise FileProblem("Choose one of the categories your apps use, or none")
+    ADD[app["type"]](app, clean_name(filename), data, category)
     what = f"“{info['title']}”" if info["title"] else "the file"
     return {"app": app["name"], "title": info["title"], "files": info["files"],
-            "said": f"Sent {what} to {app['name']}. Follow it in {app['name']}"}
+            "category": category,
+            "said": f"Sent {what} to {app['name']}{f' in the category {category}' if category else ''}. Follow it in {app['name']}"}
