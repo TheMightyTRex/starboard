@@ -1893,6 +1893,7 @@ if (await page.locator("#keep-key").count()) {
 // Cancel, Escape gives focus back to Change location; confirming says each step in the live region until it is connected.
 await page.goto(`${base}/settings-downloads.html`);
 await settle();
+check("T-VPNLOC", "there is no box to type a country in, and the block shows where the VPN connects now as plain text", !(await page.locator("#dl-vpn-countries").count()) && /Location now: |No location chosen/.test(await page.locator("#dl-vpn-now").innerText()));
 const locOpen = await tabTo((f) => f.tag === "BUTTON" && f.text === "Choose a location", 90);
 check("T-VPNLOC", "Tab reaches Choose a location", !!locOpen);
 check("T-VPNLOC", "it says it is collapsed", (await page.evaluate(() => document.activeElement?.getAttribute("aria-expanded"))) === "false");

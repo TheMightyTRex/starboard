@@ -76,6 +76,7 @@ if os.environ.get("EXAMPLE_VPN_LOCATION") == "1":
                                                     "options": sorted([{"group": g, "city": ""} for g in {x[0] for x in _PLACES}] + [{"group": g, "city": c} for g, c, _ in _PLACES],
                                                                       key=lambda o: (o["group"], o["city"]))}
     vpn_location.rtt = lambda ip, timeout=1.0: {"198.51.100.3": 14.2, "198.51.100.4": 12.8, "198.51.100.1": 21.0, "198.51.100.6": 9.6, "198.51.100.7": 11.1}.get(ip)
+    vpn_location.possible = lambda provider, **k: True
     containers.available = lambda: True
 
     _real_start = _server.Handler.start_stack

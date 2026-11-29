@@ -2241,7 +2241,7 @@ class Handler(BaseHTTPRequestHandler):
                     servers = []
                 return self.json(200, {"vpn": {"on": "gluetun" in keys, "provider": vpn.get("provider", ""), "type": vpn.get("type", "wireguard"),
                                                "countries": vpn.get("countries", ""), "cities": vpn.get("cities", ""), "regions": vpn.get("regions", ""),
-                                               "place": vpn_location.describe(vpn), "has_secret": bool(vpn.get("wireguard_private_key") or vpn.get("openvpn_password")),
+                                               "place": vpn_location.describe(vpn), "location": "gluetun" in keys and vpn_location.possible(vpn.get("provider", "")), "has_secret": bool(vpn.get("wireguard_private_key") or vpn.get("openvpn_password")),
                                                "state": stack.vpn_state(app.data_dir)},
                                        "usenet": {"app": {"nzbget": "NZBGet", "sabnzbd": "SABnzbd"}.get(usenet, ""), "servers": servers},
                                        "docker": containers.available()})

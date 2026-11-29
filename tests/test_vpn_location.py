@@ -127,6 +127,21 @@ class List(unittest.TestCase):
         self.assertEqual(vpn_location.describe({"countries": "Netherlands", "cities": "Amsterdam"}), "Amsterdam, Netherlands")
 
 
+class Possible(unittest.TestCase):
+    def test_only_a_provider_with_a_list_docker_and_a_running_gluetun(self):
+        run = {"State": {"Running": True}}
+        with mock.patch.object(containers, "available", return_value=True), mock.patch.object(containers, "docker", return_value=run):
+            self.assertTrue(vpn_location.possible("privado"))
+            self.assertFalse(vpn_location.possible("custom"))
+            self.assertFalse(vpn_location.possible(""))
+        with mock.patch.object(containers, "available", return_value=True), mock.patch.object(containers, "docker", return_value={"State": {"Running": False}}):
+            self.assertFalse(vpn_location.possible("privado"))
+        with mock.patch.object(containers, "available", return_value=True), mock.patch.object(containers, "docker", side_effect=containers.DockerError("no")):
+            self.assertFalse(vpn_location.possible("privado"))
+        with mock.patch.object(containers, "available", return_value=False):
+            self.assertFalse(vpn_location.possible("privado"))
+
+
 class Best(unittest.TestCase):
     def test_the_quickest_cities_of_the_quickest_countries(self):
         v = vpn_location._distil(LIST, "openvpn")
@@ -196,6 +211,12 @@ class Routes(unittest.TestCase):
         self.assertNotIn("openvpn_password", json.dumps(r))
         self.assertNotIn("made-up-pass", json.dumps(r))
         self.assertIn("SERVER_CITIES=Amsterdam", self.env())
+
+    def test_the_settings_say_whether_to_draw_the_block(self):
+        with mock.patch("starboard.vpn_location.possible", return_value=True):
+            self.assertTrue(self.api.call("GET", "/api/downloads/settings")["vpn"]["location"])
+        with mock.patch("starboard.vpn_location.possible", return_value=False):
+            self.assertFalse(self.api.call("GET", "/api/downloads/settings")["vpn"]["location"])
 
     def test_without_docker_the_reason_is_said(self):
         with mock.patch("starboard.server.containers.available", return_value=False):

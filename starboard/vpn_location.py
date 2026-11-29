@@ -44,6 +44,18 @@ def flag(provider):
     return name if name and name.replace("-", "").isalnum() else ""
 
 
+def possible(provider, container=CONTAINER):
+    """Whether the Location block is worth drawing: a provider with a list, Docker reachable and Gluetun running.
+    Cheap (one small Docker answer), so Settings can ask when it opens. The list itself is asked for later."""
+    option = flag(provider)
+    if not option or option == "custom" or not containers.available():
+        return False
+    try:
+        return bool(((containers.docker("GET", f"/containers/{container}/json", timeout=5) or {}).get("State") or {}).get("Running"))
+    except containers.DockerError:
+        return False
+
+
 def _records(text):
     """The server records one at a time, so a long list (NordVPN's is 3.6 MB) is never all in memory as objects."""
     decoder, i, n = json.JSONDecoder(), text.index("[") + 1, len(text)
@@ -100,7 +112,7 @@ def load(provider, kind, now=None, container=CONTAINER, run=None):
             return _cache["value"]
     option = flag(provider)
     if not option or option == "custom":
-        raise LocationError("Starboard has no list of servers for this VPN provider, so the location is set by hand in Countries")
+        raise LocationError("Starboard has no list of servers for this VPN provider")
     run = run or containers.exec_output
     try:
         text = run(container, ["/gluetun-entrypoint", "format-servers", f"-{option}", "-format", "json"])

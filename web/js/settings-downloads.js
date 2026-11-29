@@ -1,6 +1,6 @@
 // Settings, Downloads: the VPN, Usenet and download hours.
 
-// Settings, Downloads (DASH-226): the VPN (provider, connection, countries, key), the Usenet provider's server with
+// Settings, Downloads (DASH-226): the VPN (provider, connection, key; the location has its own block), the Usenet provider's server with
 // Test, and download hours. The same words as the set-ups (web/setup-answers.json). Each is its own level 2 page
 // (DASH-390); Download hours is the same field as Settings, General, Hours (downloadHoursSection), so it
 // asks the server for nothing more.
@@ -19,7 +19,6 @@ async function startDownloadsSettings() {
   if (d.vpn.on) {
     const provider = el("input", { class: "input", value: d.vpn.provider, spellcheck: "false", autocomplete: "off", id: "dl-vpn-provider" });
     const type = el("select", { class: "select", id: "dl-vpn-type" }, [["wireguard", "WireGuard"], ["openvpn", "OpenVPN"]].map(([v, t]) => el("option", { value: v, text: t, selected: d.vpn.type === v })));
-    const countries = el("input", { class: "input", value: d.vpn.countries, placeholder: "such as Netherlands", id: "dl-vpn-countries" });
     const key = el("input", { class: "input", type: "password", autocomplete: "off", id: "dl-vpn-key" });
     const address = el("input", { class: "input", autocomplete: "off", placeholder: "ends with /32", id: "dl-vpn-address" });
     const user = el("input", { class: "input", autocomplete: "off", id: "dl-vpn-user" });
@@ -35,7 +34,7 @@ async function startDownloadsSettings() {
     save.addEventListener("click", async () => {
       if (!password.value) { setError(password, NEED_PASSWORD); password.focus(); return; }
       save.disabled = true;
-      const vpn = { provider: provider.value.trim().toLowerCase(), type: type.value, countries: countries.value.trim() };
+      const vpn = { provider: provider.value.trim().toLowerCase(), type: type.value };
       if (type.value === "wireguard") Object.assign(vpn, { wireguard_private_key: key.value.trim(), wireguard_addresses: address.value.trim() });
       else Object.assign(vpn, { openvpn_user: user.value.trim(), openvpn_password: key.value.trim() });
       try {
@@ -48,11 +47,10 @@ async function startDownloadsSettings() {
     parts.push(section("dl-vpn", "VPN", "Downloads go through your VPN, so your internet provider can tell only that you use a VPN.",
       el("div", { class: "form-stack" },
         field("VPN provider", provider, { hint: "As Gluetun's list writes it, such as surfshark or protonvpn." }), field("Connection", type),
-        field("Countries", countries, { hint: "Optional. A nearby country is fastest. To choose a city, or to find the quickest place, use Location on this page." }),
         field(d.vpn.has_secret ? "New WireGuard key or OpenVPN password" : "WireGuard key or OpenVPN password", key, { hint: d.vpn.has_secret ? "Leave it empty to keep the one there is." : "" }),
         addressField, userField,
         field("Your Starboard password", password, { required: true, hint: "Saving restarts the VPN, and the apps that go through it, for a moment." })),
-      el("div", { class: "actions" }, save), said, vpnLocationBlock(d), vpnRemoveBlock()));
+      el("div", { class: "actions" }, save), said, d.vpn.location ? vpnLocationBlock(d) : null, vpnRemoveBlock()));
   } else if (wants(root, "dl-vpn") && d.vpn.state?.installed && d.vpn.state?.downloads) {
     parts.push(await vpnAddSection(d));
   }
@@ -187,7 +185,7 @@ function vpnLocationBlock(d) {
     let r;
     try { r = await api("/api/downloads/vpn/locations"); } catch (e) { loaded = false; status.replaceChildren(notice("danger", "Could not get the list", e.message)); return; }
     status.replaceChildren();
-    if (!r.supported) { body.replaceChildren(notice("info", "The location is set in Countries", `${r.reason}.`)); return; }
+    if (!r.supported) { body.replaceChildren(el("p", { class: "small muted", text: `The location cannot be changed here. ${r.reason}.` })); return; }
     body.replaceChildren(...vpnLocationForm(r, { status, showNow }));
   });
   return el("div", { class: "stack-2 vpn-location", role: "group", "aria-labelledby": "dl-vpn-loc-h" }, heading,
