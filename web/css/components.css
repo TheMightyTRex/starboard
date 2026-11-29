@@ -188,7 +188,7 @@
   :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .menu-tabs a, .top-links a, .side-tree summary,
          .side-tree li a, .side-tree__home, .phone-menu__section > button, .phone-menu a, .folder-list [role="option"],
          .folder-place):hover {
-    background-color: var(--color-hover);
+    background-color: var(--list-hover-bg);
     box-shadow: inset 0 0 0 1px var(--color-hover-edge);
   }
   /* Focus not obscured (WCAG 2.2, 2.4.11): the sticky header and save bar never cover what has focus or
@@ -1944,7 +1944,7 @@
     cursor: pointer;
   }
   .row--opens:hover {
-    background: var(--color-control-active);
+    background: var(--list-hover-bg);
   }
   .row--opens .row__title button,
   .row--opens .row__title a {
@@ -2020,7 +2020,7 @@
     font-weight: inherit;
   }
   .table tbody tr:hover {
-    background: var(--color-hover);
+    background: var(--list-hover-bg);
   }
   .table .numeric {
     text-align: right;
@@ -2044,7 +2044,7 @@
     width: 11rem;
   }
   .table--fixed .col-state {
-    width: 13rem;
+    width: 12rem;
   }
   .table--fixed .col-number {
     width: 7rem;
@@ -3527,7 +3527,7 @@
   /* The chosen row in a list. */
   .row[aria-current="true"],
   .row[aria-current="page"] {
-    background: var(--color-control-active);
+    background: var(--list-selected-bg);
     box-shadow: inset var(--current-bar-w) 0 0 var(--color-accent);
   }
   /* A row with a checkbox, a cover, the text and the actions (bulk selection). */
@@ -4838,8 +4838,8 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
 .folder-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .folder-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); max-block-size: 60vh; overflow: auto; }
 .folder-list [role="option"] { display: flex; gap: var(--space-2); align-items: center; min-block-size: var(--control-h); padding-inline: var(--space-3); cursor: pointer; overflow-wrap: anywhere; }
-.folder-list [role="option"][aria-selected="true"] { background: var(--color-control-active); outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.folder-list [role="option"]:hover { background: var(--color-hover); }
+.folder-list [role="option"][aria-selected="true"] { background: var(--list-selected-bg); outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.folder-list [role="option"]:hover { background: var(--list-hover-bg); }
 @media (max-width: 560px) { .folder-field { flex-wrap: wrap; } .folder-field .btn { inline-size: 100%; } }
 
 /* The folder picker, Idea A (TheMightyTRexUK, 16 November 2026; Starboard DASH-455): a first screen of places, then one
@@ -4849,7 +4849,7 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
 .folder-place { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 56px;
   padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); background: var(--color-surface);
   color: var(--color-text); font: inherit; text-align: start; cursor: pointer; border-radius: var(--radius); }
-.folder-place:hover { background: var(--color-hover); }
+.folder-place:hover { background: var(--list-hover-bg); }
 .folder-place:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .folder-place__icon { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none;
   background: var(--color-accent-soft); color: var(--color-accent); }
@@ -5424,10 +5424,20 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
   /* Folding sections with a table in each (a plug-in's screen): .fold-tools (search and filters) above .folds, each
      .fold a button that opens .fold__panel. The switch on the right of a head turns the whole section on or off. */
 
-  /* The update list: one table for each category, each with the same column widths so the columns line up down the page.
-     Below 721px the library stacks each row, so the widths apply only above that. Markup: .table-wrap > table.table.updates-table
-     with a colgroup (col.updates-table__app, __image, __installed, __latest, __status, __actions), a first cell .updates-app
-     (a tick, .app-icon.updates-app__icon, the name and the container line), and a Check now button in the page head. */
+  /* Data lists (28 November 2026, owner: plug-in tables and the catalogue looked uneven, with a different hover to the rest).
+     ONE layout for every list that is a table: plug-ins, updates, the catalogue, backups, keys, people, queues. It is
+     .table.table--fixed.table--list in .table-wrap[data-stack], with the same <colgroup> from the documented set
+     (col-name takes the rest; col-tick, col-state, col-version, col-date, col-number, col-actions, col-actions--wide).
+     Rows are one height (--list-row-min), every cell sits on the middle line, the actions are right-aligned and every
+     button in the table has the compact control height. Variants, all on the one class:
+       list with actions         .list-actions > .list-actions__row (buttons), right-aligned, one height
+       status and version        .list-status (chips, one under another, never wrapped), .list-version (+ .list-version__new)
+       summary (key and value)   .table--summary: the row heading is the key, no header, no hover
+       selectable rows           a checkbox in .list-name, tr[aria-selected="true"] takes --list-selected-bg
+       expandable rows           button[data-list-expand][aria-expanded][aria-controls], the detail in tr.list-detail[hidden]
+       empty and loading         tbody tr.list-empty (.empty inside), tbody[aria-busy="true"] with .skeleton cells
+     The hover, selected, focus, divider and header colours are the --list-* tokens in tokens.css, the same in every theme.
+     Checked by tools/check_lists.py: a page may not set its own row colours or use a table class outside this set. */
 
   /* Places: where something goes (several places for backups). Each .place is a box with a logo, the name, a switch and the
      last copy; .place-adds is a grid of .place-add buttons, one for each kind of place that can be added. The logo is one colour

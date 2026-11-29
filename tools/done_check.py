@@ -229,6 +229,7 @@ def steps(ch):
     if (ROOT / "tools/check-wizard-coverage.py").exists():
         steps.append(("wizards", "Every wizard has a keyboard task", {"cmds": [[sys.executable, "tools/check-wizard-coverage.py"]]}, parse_none))
     steps += [
+        ("lists", "Tables and lists use the data list (no own row colours, no table class outside the standard)", {"cmds": [[sys.executable, "tools/check_lists.py", "web"]]}, parse_none),
         ("words", "Banned words", {"cmds": [[sys.executable, "tools/check_words.py"]]}, parse_words),
         ("verbose", "Long sentences on the lines this change adds", {"cmds": [[sys.executable, "tools/verbose-check.py", "ci", "--base", BASE, "--fail"]]}, parse_verbose),
         ("help", "Help centre", {"cmds": [[sys.executable, "tools/check-help.py"]]}, parse_help),

@@ -937,7 +937,7 @@ async function startUpdatesPlace() {
     const picture = t.kind === "plugin" ? pluginLogo({ name: t.name, logo: t.logo }, { compact: true })
       : t.icon ? appIcon({ id: t.icon.service, icon: t.icon.v, name: t.name }, "app-icon app-icon--compact") : null;
     const sub = t.kind === "plugin" && systemChip(t.system) ? el("div", {}, systemChip(t.system), systemLine(t.system, true)) : null;
-    return { id: t.id, key: t.id, name: updateName({ tick: canChoose(t) ? updateTick(t.id, t.name, chosen, ticks, batch.running()) : null, picture,
+    return { id: t.id, key: t.id, name: updateName({ tick: canChoose(t) ? updateTick(t.id, t.name, chosen, ticks, batch.running()) : null, spacer: true, picture,
       name: t.name, id: `up-${t.id}-l`, sub, href: t.kind === "plugin" ? `/settings-plugin.html?id=${encodeURIComponent(t.id.split(":")[1])}` : "" }),
       installed: t.current || "Not known", latest: ready ? t.latest : "", status, actions: action(t) };
   };
@@ -961,7 +961,7 @@ async function startUpdatesPlace() {
     const restarting = jellyRestart && (jelly.restart || jellyRestart.dataset.state) ? jellyRestart : null;
     if (!restarting) jellyRestart = null;
     const chips = [found.length ? chip(...STATUS.updateAvailable) : chip(...STATUS.notChecked), jelly.restart ? chip(...STATUS.restartNeeded) : null].filter(Boolean);
-    return { id: t.id, key: t.id, name: updateName({ name: t.name, id: "up-jellyfin-plugins-l" }), installed: `${jelly.count} installed`,
+    return { id: t.id, key: t.id, name: updateName({ name: t.name, id: "up-jellyfin-plugins-l", spacer: true }), installed: `${jelly.count} installed`,
       latest: found.map((j) => `${j.name} ${j.latest}`).join(", "),
       status: [el("div", { class: "chips" }, chips), el("div", { class: "small muted", text: `${jelly.restart ? `${hint} New versions start when Jellyfin restarts.` : hint}${own}` }), restarting], actions: [b] };
   };
@@ -973,7 +973,7 @@ async function startUpdatesPlace() {
     if (!checking) summary.textContent = summaryText(ready);
     list.removeAttribute("aria-busy");
     for (const id of [...chosen]) if (!items.some((t) => t.id === id && canChoose(t))) chosen.delete(id);  // an update that is no longer waiting
-    list.replaceChildren(updateTable({ caption: "Everything Starboard can update", nameLabel: "Name", rows: [...items.map(row), jellyRow()].filter(Boolean) }), bar.node,
+    list.replaceChildren(updateTable({ caption: "Everything Starboard can update", nameLabel: "Name", wide: true, rows: [...items.map(row), jellyRow()].filter(Boolean) }), bar.node,
       // The place is said in the words as well as the link (DASH-474: read as text it said "Each app's image is on .").
       el("p", { class: "small muted", "data-key": "look" }, "Check for updates, in Ready to update, checks every part again. Each app's image and its versions are in Apps, Updates. ",
         el("a", { href: "/apps-updates.html", text: "Open Apps, Updates" }), "."));

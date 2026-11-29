@@ -119,6 +119,14 @@
      so the edge is at least 3:1 against whatever the item sits on, in every theme and with every accent. */
   --color-hover: color-mix(in srgb, var(--color-text) 7%, transparent);
   --color-hover-edge: var(--color-border);
+  /* Table and list rows (28 November 2026, owner: one hover for every list): hover, chosen, the edge on a chosen row that
+     is hovered, the header band, the rule between rows and the least row height. Every table and list row uses these. */
+  --list-hover-bg: var(--color-hover);
+  --list-selected-bg: var(--color-control-active);
+  --list-edge: var(--color-hover-edge);
+  --list-head-bg: var(--color-surface-sunken);
+  --list-rule: var(--color-divider);
+  --list-row-min: 3.5rem;
   /* Glass (owner, 18 November 2026: "keep some of the transparency effects and a bit more glass effect"): the header,
      side menu, menus, slide-outs and dialogs are frosted layers. --glass-alpha is how much of the surface colour
      shows: the least that still gives secondary text 4.5:1 with black (or, in dark, white) right behind the glass,

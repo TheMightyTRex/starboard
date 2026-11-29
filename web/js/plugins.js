@@ -1510,20 +1510,19 @@ function testerSection() {
 function builtinSection(list, redraw) {
   const rows = list.filter((b) => !b.added && !b.media_server);  // media servers have their own section
   if (!rows.length) return null;
-  return section("pl-builtin", "Built into Starboard", "Plug-ins that come with Starboard. Add one only if you want it.",
-    el("ul", { class: "rows" }, rows.map((b) => {
-      const add = el("button", { type: "button", class: "btn", disabled: !!b.why_not }, `Add ${b.name}`);
+  const table = dataListTable({ caption: "Plug-ins built into Starboard", nameLabel: "Plug-in", columns: [{ key: "adds", label: "What it adds", col: "col-add" }],
+    rows: rows.map((b) => {
+      const add = el("button", { type: "button", class: "btn btn--compact", disabled: !!b.why_not }, `Add ${b.name}`);
       add.addEventListener("click", async () => {
         const password = await installWarning(b, { builtin: true, opener: add });
         if (password === null) return;
         try { await api("/api/plugins/add-builtin", { method: "POST", body: { id: b.id, password } }); announce(`${b.name} installed and active`); redraw(); }
         catch (err) { problem(err.message, add); }
       });
-      return el("li", { class: "row" }, pluginLogo(b), el("div", {}, el("div", { class: "row__title", text: b.name }),
-        el("div", { class: "row__meta", text: b.why_not ? `${b.description} Not here: ${b.why_not}.` : b.description }),
-        b.note ? el("div", { class: "row__meta" }, el("strong", { text: b.note })) : null),
-        el("div", { class: "row__side" }, add));
-    })));
+      return { key: b.id, name: listName({ picture: pluginLogo(b, { compact: true }), name: b.name, sub: el("span", {}, b.why_not ? `${b.description} Not here: ${b.why_not}.` : b.description) }),
+        cells: { adds: b.note || "" }, actions: [add] };
+    }) });
+  return section("pl-builtin", "Built into Starboard", "Plug-ins that come with Starboard. Add one only if you want it.", table);
 }
 
 // What a media server plug-in does for Starboard, and where its own settings are (DASH-565).
@@ -1777,39 +1776,25 @@ async function startPlugins() {
   // Plug-in installers open this page with #manifest=...: adding is on the Catalogue page now.
   if (location.hash.startsWith("#manifest=")) { location.replace(`/settings-plugins-catalogue.html${location.hash}`); return; }
   const holder = $("#plugins-sections");
+  // One list for every plug-in you added, with its update in the same row (owner, 28 November 2026): plugin-updates.js draws it.
+  const listMount = el("div", { class: "settings-sections", id: "plugin-updates", "aria-busy": "true" });
+  let area = null;
   const draw = async () => {
     let r;
     try { r = await api("/api/plugins"); } catch (e) { holder.replaceChildren(notice("danger", "Could not load the plug-ins", e.message)); return; }
     holder.removeAttribute("aria-busy");
-    if (!r.plugins.length) {
-      holder.replaceChildren(...setupOffers(r, null, draw), section("pl-yours", "Your plug-ins", "Plug-ins add pages and settings to Starboard.",
-        emptyState("No plug-ins yet", "Add one from the catalogue.", el("a", { class: "btn btn--primary", href: "/settings-plugins-catalogue.html" }, icon("layout-grid"), "Open the catalogue"))));
-      return;
-    }
     const stopAll = el("button", { type: "button", class: "btn btn--danger", text: "Turn off all plug-ins" });
     stopAll.addEventListener("click", async () => {
       if (!await confirmDialog({ title: "Turn off all plug-ins?", message: "Every active plug-in is turned off. Their settings stay; turn on each again here.", confirm: "Turn off all", danger: true })) return;
-      try { const o = await api("/api/plugins/stop-all", { method: "POST" }); toast(o.stopped.length ? `Turned off ${o.stopped.join(", ")}` : "No plug-in was active"); draw(); }
+      try { const o = await api("/api/plugins/stop-all", { method: "POST" }); toast(o.stopped.length ? `Turned off ${o.stopped.join(", ")}` : "No plug-in was active"); area?.reload?.(); }
       catch (err) { problem(err.message, stopAll); }
     });
-    const active = r.plugins.filter((p) => p.state === "enabled").length;
-    holder.replaceChildren(...setupOffers(r, null, draw),
-      section("pl-yours", "Your plug-ins", `${r.plugins.length} added, ${active} active. Each one's settings are in its own tab.`,
-        el("ul", { class: "rows" }, r.plugins.map((p) => el("li", { class: "row" }, pluginLogo(p),  // its logo or initials (API 1.14)
-          el("div", {}, el("h3", { class: "row__title" }, el("a", { href: `/settings-plugin.html?id=${encodeURIComponent(p.id)}`, text: p.name })),
-            el("div", { class: "row__meta", text: [`Version ${p.version}`, p.builtin ? "Built into Starboard" : p.author && `By ${p.author}`, p.message].filter(Boolean).join(" · ") }),
-            p.note ? el("div", { class: "row__meta" }, el("strong", { text: p.note })) : null,  // what it replaces or adds to (API 1.23, DASH-585)
-            systemChip(p.system) ? el("div", { class: "row__meta" }, systemChip(p.system)) : null, systemLine(p.system, true)),
-          // Four fixed columns, so the chips, Open, Settings and the state button line up from row to row (issue #10;
-          // owner, 13 November 2026: a plug-in with its own page, such as Jellystat, pushed its row out of line). The
-          // Open column is there, empty, for a plug-in without a page of its own.
-          el("div", { class: "row__side plugin-row__side" }, el("span", { class: "plugin-row__chips" }, chip(...chipOf(p)), slotChip(p, r.media_server), p.update ? chip("Update", "info") : null),
-            el("span", { class: "plugin-row__open" }, ...(p.state === "enabled" ? webLinks(p, true) || [] : [])),
-            el("a", { class: "btn btn--quiet btn--compact", href: `/settings-plugin.html?id=${encodeURIComponent(p.id)}` }, icon("settings"), "Settings",
-              el("span", { class: "visually-hidden", text: ` for ${p.name}` })),
-            stateButton(p, draw, false, r.media_server))))),
-        el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-plugins-catalogue.html" }, icon("plus"), "Add a plug-in"))),
-      dangerSection("pl-all", "All plug-ins at once", "Stops every plug-in, for example while you find the cause of a problem.", el("div", { class: "actions" }, stopAll)));
+    holder.replaceChildren(...setupOffers(r, null, draw), listMount,
+      r.plugins.length ? dangerSection("pl-all", "All plug-ins at once", "Stops every plug-in, for example while you find the cause of a problem.", el("div", { class: "actions" }, stopAll)) : null);
+    if (!area) {
+      area = pluginUpdatesArea({ mount: listMount, manage: true });
+      area.then(() => listMount.removeAttribute("aria-busy"));
+    }
   };
   draw();
 }
@@ -1832,7 +1817,7 @@ async function startCatalogue() {
         if (!kinds.has(e.kind)) kinds.set(e.kind, []);
         kinds.get(e.kind).push(e);
       }
-      return [...kinds].map(([k, rows]) => el("section", { class: "stack-2", "aria-label": k }, el("h3", { text: k }), el("ul", { class: "rows" }, rows.map(entry))));
+      return [...kinds].map(([k, rows]) => el("section", { class: "stack-2", "aria-label": k }, el("h3", { text: k }), catalogueTable(`${k} plug-ins`, rows)));
     };
     // Recommended (DASH-425, owner 14 November 2026: "its recommended in the catalogue"): the collection's own
     // recommendations first, each with a chip. Adding one is still a choice, with What it may do and the password.
@@ -1841,7 +1826,7 @@ async function startCatalogue() {
       return picks.length ? [el("section", { class: "stack-2", "aria-labelledby": "pl-recommended-h", "data-recommended": "" },
         el("h3", { id: "pl-recommended-h", text: "Recommended" }),
         el("p", { class: "small muted", text: "Plug-ins the collection suggests for most servers. None is added until you choose it." }),
-        el("ul", { class: "rows" }, picks.map(entry)))] : [];
+        catalogueTable("Recommended plug-ins", picks))] : [];
     };
     const entry = (e) => {
       let side;
@@ -1865,17 +1850,22 @@ async function startCatalogue() {
           }
         });
       }
-      return el("li", { class: "row" }, pluginLogo(e),  // the catalogue's logo, cleaned by Starboard, or its initials (API 1.14)
-        el("div", {}, el("h4", { class: "row__title" }, e.name, e.recommended ? " " : null, e.recommended ? chip("Recommended", "info") : null),
-          el("div", { class: "row__meta", text: e.description }),
-          e.note ? el("div", { class: "row__meta" }, el("strong", { text: e.note })) : null,  // what it replaces or adds to (API 1.23, DASH-585)
-          // Versions for this Starboard only (DASH-330): newer ones that need a newer Starboard are said, not offered.
-          // An app plug-in (DASH-411): what it uses when nobody is using it, measured, so a small server can choose.
-          systemChip(e.system) ? el("div", { class: "row__meta" }, systemChip(e.system)) : null, systemLine(e.system),
-          e.rest ? el("div", { class: "row__meta", text: `At rest: about ${e.rest.memory_mb} MB of memory and ${e.rest.cpu_percent}% of a processor` }) : null,
-          e.version || e.hidden ? el("div", { class: "row__meta", text: [e.version ? `Version ${e.version}` : "",
-            e.hidden ? `${e.hidden} newer ${e.hidden === 1 ? "version needs" : "versions need"} Starboard's API ${e.hidden_needs}` : ""].filter(Boolean).join(" · ") }) : null),
-        el("div", { class: "row__side" }, side));
+      // One row of the data list: the name with what it is, what it adds (and for this server), its version and the one action.
+      const adds = el("div", { class: "stack-1" }, e.note ? el("div", {}, e.note) : null,  // what it replaces or adds to (API 1.23, DASH-585)
+        // Versions for this Starboard only (DASH-330): newer ones that need a newer Starboard are said, not offered.
+        // An app plug-in (DASH-411): what it uses when nobody is using it, measured, so a small server can choose.
+        systemChip(e.system) ? el("div", {}, systemChip(e.system)) : null, systemLine(e.system),
+        e.rest ? el("div", { class: "list-status__note", text: `At rest: about ${e.rest.memory_mb} MB of memory and ${e.rest.cpu_percent}% of a processor` }) : null);
+      return { key: e.id, name: listName({ picture: pluginLogo(e, { compact: true }),  // the catalogue's logo, cleaned by Starboard, or its initials (API 1.14)
+        name: e.name, sub: el("span", {}, e.description || "")  }), recommended: e.recommended,
+        cells: { adds, version: el("div", { class: "list-version" }, el("span", { text: e.version || "" }),
+          e.hidden ? el("span", { class: "list-version__new", text: `${e.hidden} newer ${e.hidden === 1 ? "version needs" : "versions need"} Starboard's API ${e.hidden_needs}` }) : null) },
+        actions: side };
+    };
+    const catalogueTable = (caption, list) => {
+      const rows = list.map(entry);
+      for (const r of rows) if (r.recommended) r.name.querySelector(".list-name__main").append(" ", chip("Recommended", "info"));
+      return dataListTable({ caption, nameLabel: "Plug-in", columns: [{ key: "adds", label: "What it adds", col: "col-add" }, { key: "version", label: "Version", col: "col-version" }], rows, single: true });
     };
     holder.replaceChildren(...[
       ...setupOffers(r, c, draw),
@@ -1991,7 +1981,6 @@ async function startPluginPage() {
 
 document.addEventListener("DOMContentLoaded", () => {
   if ($("#plugins-sections")) startPlugins();
-  if ($("#plugin-updates")) pluginUpdatesArea({ mount: $("#plugin-updates") });
   if ($("#plugins-catalogue")) startCatalogue();
   if ($("#plugin-page")) startPluginPage();
 });

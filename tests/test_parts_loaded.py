@@ -11,7 +11,8 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
          "settings-apps.js": ["error-summary"], "dispatcharr-settings.js": ["error-summary"],
          "settings-security.js": ["error-summary", "secret-field"], "settings-people.js": ["secret-field"], "reelix-settings.js": ["tag-input"],
          # the wizards show the error summary "There is a problem" on a step with errors (wizardProblem, 28 November 2026)
-         "settings-ai.js": ["error-summary", "secret-field", "wizard-steps"], "install.js": ["error-summary"], "settings-setup.js": ["error-summary"], "bring-in.js": ["error-summary"]}
+         "settings-ai.js": ["error-summary", "secret-field", "wizard-steps"], "install.js": ["error-summary"], "list-table.js": ["data-list"],
+         "settings-setup.js": ["error-summary"], "bring-in.js": ["error-summary"]}
 # Loaded by plugin-pages.js only when a plug-in answers with them (plug-in API 1.26), never by a page's own tags
 LAZY = {"wizard-steps", "wizard-preview", "option-media", "sentence", "more-rows", "desktop-notice"}
 CSS_ONLY = {"desktop-notice"}

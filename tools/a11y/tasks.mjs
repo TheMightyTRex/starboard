@@ -1769,6 +1769,31 @@ if (chk) {
   check("T-PLU", "Escape closes it and focus returns to Update all", backP.id === "plu-update-all", `${backP.id} ${backP.text}`);
 }
 
+// T-PLU (Manage) One list for every plug-in (owner, 28 November 2026): Tab reaches the Show filter and Space presses it,
+// the list says its new count politely and focus stays on the filter; Turn off on a row keeps focus in that row.
+await page.goto(`${base}/settings-plugins.html`);
+await settle();
+const showAll = await tabTo((f) => f.id === "plu-show-all", 80);
+check("T-PLU", "Manage: Tab reaches the Show filter (All plug-ins)", !!showAll, "not reached");
+if (showAll) {
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(300);
+  const f1 = await focus();
+  check("T-PLU", "Manage: Space on Needs an update filters the list and focus stays on it", f1.id === "plu-show-update" && (await page.locator("#plu-show-update").getAttribute("aria-pressed")) === "true", `${f1.id}`);
+  await page.locator("#plu-show-all").focus();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(300);
+  const rowBtn = page.locator("#plugin-updates tbody tr", { hasText: "Network check" }).getByRole("button", { name: /Turn off/ });
+  await rowBtn.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1200);
+  const f2 = await page.evaluate(() => { const a = document.activeElement; return { row: a?.closest("tr")?.dataset.key || "", text: a?.textContent?.trim() || "" }; });
+  check("T-PLU", "Manage: after Turn off, focus stays on that plug-in's row (its button now says Turn on)", f2.row === "plugin:network-check" && /Turn on/.test(f2.text), JSON.stringify(f2));
+  await page.locator("#plugin-updates tbody tr", { hasText: "Network check" }).getByRole("button", { name: /Turn on/ }).click();  // put it back
+  await page.waitForTimeout(800);
+}
+
 // T-SPEED Speed limits by keyboard alone (DASH-578): Tab reaches Download limit with its label, a figure typed and left is
 // saved with "Saved" said beside it and focus stays, a wrong figure is refused in words tied to the box with the old figure
 // back, the alternative limits switch has a name and Space turns it on, and Enter on nothing is needed (no save button).
