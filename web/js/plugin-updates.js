@@ -189,7 +189,11 @@ function pluginUpdatesArea({ mount, full = false, manage = false }) {
     const all = el("button", { type: "button", class: "btn btn--primary", id: "plu-update-all", "aria-haspopup": "dialog", disabled: !n || !!batch?.running() },
       icon("circle-arrow-up"), n ? `Update all (${n})` : "Update all");
     all.addEventListener("click", () => batch.install(all));
-    return [el("div", { class: "actions" }, catalogueCheck({ read: data.read, onDone: reload, id: "plu-check", whenId: summaryId }), all),
+    // Check now and Update all sit side by side in one row, whatever the check said: what it said goes under them.
+    const check = catalogueCheck({ read: data.read, onDone: reload, id: "plu-check", whenId: summaryId });
+    const button = check.querySelector("#plu-check");
+    const said = [...check.children].filter((n) => !n.contains(button));
+    return [el("div", { class: "actions" }, button, all), ...said,
       el("p", { class: "small muted", id: summaryId, text: summaryText() }), manage ? filters() : null].filter(Boolean);
   };
 
