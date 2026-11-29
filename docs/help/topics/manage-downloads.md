@@ -153,10 +153,10 @@ This needs the full version of Reelix. Read [Switch between the two versions of 
 
 1. Go to **Activity**, then **Downloads**, then **Recently finished**.
 2. Choose when it finished: **Today**, **Last 7 days**, **Last 30 days** or **All**.
-3. Optional: choose a type, such as **Films** or **Music**, and an app. The list changes at once, and the count after each
-   choice says how many you would get.
+3. Optional: choose a category (**Films**, **Series**, **Music**, **Books** or **Other**) and an app. The list changes at
+   once, and the count after each choice says how many you would get. The Queue has the same **Category** choices.
 
-Each row names the download, its type, the app that finished it and when. **History** opens that app's own history in
+Each row names the download, its category, the app that finished it and when. **History** opens that app's own history in
 a new tab.
 
 ### Send a torrent file or a newsgroup file
@@ -167,16 +167,17 @@ version of Reelix.
 1. Go to **Activity**, then **Downloads**, then **From a link**.
 2. In **A torrent file or a newsgroup file**, select **Choose a file** and choose the file. You can also drop the
    file on that section.
-3. In **Category**, choose the category your apps use for this download, such as the one for films. If only one is set
-   up, it is already chosen.
+3. In **Category**, choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the
+   download category that your apps already use for it. **Other** sends it with none.
 4. Select **Send to the download app**.
 
 A .torrent file goes to qBittorrent. An .nzb file goes to NZBGet, or to SABnzbd if you do not have NZBGet. Starboard
 says which app took it. Open that app to follow the download.
 
-The categories come from the download settings of Sonarr, Radarr, Lidarr, Readarr and Reelix. The download app files
-the download under the category you choose, so the app that uses it can import it. When it does, the download is
-listed in **Recently finished**. With no category set up, Starboard says so and sends the file without one.
+Starboard reads the download categories from the download settings of Sonarr, Radarr, Lidarr, Readarr and Reelix. The
+download app files the download under that category, so the app can import it. When it does, the download is listed in
+**Recently finished**. If your apps have no category for what you chose, Starboard says so and sends the file without
+one.
 
 Starboard checks the file first. It must be a real torrent file of up to 5 MB or a real newsgroup file of up to
 25 MB. Starboard does not save the file: it passes it on and forgets it.

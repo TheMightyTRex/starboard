@@ -148,36 +148,48 @@ class Categories(unittest.TestCase):
     def test_categories_come_from_the_apps_for_that_download_app(self):
         with mock.patch("starboard.services._api", side_effect=self.answer):
             got = download_file.categories("torrent", SERVICES + self.ARR)
-            nzb = download_file.categories("nzb", [s for s in SERVICES if s["type"] != "nzbget"] + self.ARR)
+            mapped = download_file.category_map("nzb", [s for s in SERVICES if s["type"] != "nzbget"] + self.ARR)
         self.assertEqual([(c["name"], c["kind"]) for c in got["categories"]], [("sonarr-cat", "series"), ("radarr-cat", "film"), ("lidarr-cat", "music")])
-        self.assertEqual(got["default"], "")
-        self.assertEqual([c["name"] for c in nzb["categories"]], ["sab-tv"])
-        self.assertEqual(nzb["default"], "sab-tv")  # only one fits
+        self.assertEqual(mapped, {"series": "sab-tv"})
 
     def test_none_set_up_and_reelix_settings(self):
         with mock.patch("starboard.services._api", return_value=[]):
-            self.assertEqual(download_file.categories("torrent", SERVICES + self.ARR), {"categories": [], "default": ""})
+            self.assertEqual(download_file.categories("torrent", SERVICES + self.ARR), {"categories": []})
         reelix = [{"implementation": "qbittorrent", "settings": {"tv_category": "rx-tv", "music_category": "", "host": "x"}}]
         with mock.patch("starboard.services._api", return_value=reelix):
             got = download_file.categories("torrent", SERVICES + self.ARR[:1])
         self.assertEqual(got["categories"], [{"name": "rx-tv", "kind": "series"}])
 
-    def test_the_chosen_category_is_sent_and_an_unknown_one_is_refused(self):
+    def test_the_page_gets_the_general_set_and_what_each_maps_to(self):
+        with mock.patch("starboard.services._api", side_effect=self.answer):
+            st = download_file.status(SERVICES + self.ARR)
+        self.assertEqual([c["name"] for c in st["categories"]], ["Films", "Series", "Music", "Books", "Other"])
+        self.assertEqual(st["torrent"]["map"], {"series": "sonarr-cat", "film": "radarr-cat", "music": "lidarr-cat"})
+
+    def test_a_general_category_is_mapped_and_nothing_else_is_sent(self):
         seen = []
-        with mock.patch("starboard.services._api", side_effect=self.answer), \
-                mock.patch("starboard.services._fetch", side_effect=lambda svc, req, t: seen.append(req) or "Ok."):
-            out = download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, "radarr-cat")
-            with self.assertRaises(download_file.FileProblem):
-                download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, "made-up")
-        self.assertIn('name="category"\r\n\r\nradarr-cat', seen[0].data.decode("latin-1"))
-        self.assertIn("radarr-cat", out["said"])
+        fetch = mock.patch("starboard.services._fetch", side_effect=lambda svc, req, t: seen.append(req) or "Ok.")
+        with mock.patch("starboard.services._api", side_effect=self.answer), fetch:
+            out = download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, "film")
+            self.assertIn('name="category"\r\n\r\nradarr-cat', seen[0].data.decode("latin-1"))
+            self.assertEqual((out["category"], out["sent_category"]), ("film", "radarr-cat"))
+            self.assertIn("in the category radarr-cat", out["said"])
+            for bad in ("radarr-cat", "made-up", "FILM"):  # free text, or a name from an app, is refused
+                with self.assertRaises(download_file.FileProblem):
+                    download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, bad)
+            seen.clear()
+            other = download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, "other")
+            self.assertNotIn(b'name="category"', seen[0].data)
+            self.assertIn("with no category", other["said"])
+            books = download_file.hand_over("torrent", "m.torrent", TORRENT, SERVICES + self.ARR, "book")  # nothing set up for books
+            self.assertIn("none set up for books".replace("none set up", "have none set up"), books["said"])
         with mock.patch("starboard.services._api", side_effect=self.answer), mock.patch("starboard.services.nzbget", return_value=3) as nz:
-            download_file.hand_over("nzb", "h.nzb", NZB, SERVICES + self.ARR, "sab-tv")
+            download_file.hand_over("nzb", "h.nzb", NZB, SERVICES + self.ARR, "series")
         self.assertEqual(nz.call_args[0][2][2], "sab-tv")
         seen.clear()
         with mock.patch("starboard.services._api", side_effect=self.answer), \
                 mock.patch("starboard.services._fetch", side_effect=lambda svc, req, t: seen.append(req) or {"status": True}):
-            download_file.hand_over("nzb", "h.nzb", NZB, [s for s in SERVICES if s["type"] != "nzbget"] + self.ARR, "sab-tv")
+            download_file.hand_over("nzb", "h.nzb", NZB, [s for s in SERVICES if s["type"] != "nzbget"] + self.ARR, "series")
         self.assertIn("cat=sab-tv", seen[0].full_url)
 
 

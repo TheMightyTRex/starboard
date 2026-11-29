@@ -1013,7 +1013,14 @@ IMPORTED = {"sonarr": (3, {"includeSeries": "true", "includeEpisode": "true"}), 
             "lidarr": (8, {"includeArtist": "true", "includeAlbum": "true"}), "readarr": (8, {"includeAuthor": "true", "includeBook": "true"})}
 
 
-KIND_OF_APP = {"sonarr": "series", "radarr": "film", "lidarr": "music", "readarr": "book"}  # the type of download each app handles
+# The one general set of categories, in the order shown, used by Recently finished, the Queue and From a link (DASH-677):
+# the page words are these names. Other is last and is what an app without a category of its own (such as radio) gets.
+CATEGORIES = [("film", "Films"), ("series", "Series"), ("music", "Music"), ("book", "Books"), ("other", "Other")]
+KIND_OF_APP = {"sonarr": "series", "radarr": "film", "lidarr": "music", "readarr": "book"}  # the category each app handles
+
+
+def category_list():
+    return [{"id": i, "name": n} for i, n in CATEGORIES]
 
 
 def _recent_one(service, cutoff, size=25, with_kind=False):
@@ -1039,7 +1046,7 @@ def _recent_one(service, cutoff, size=25, with_kind=False):
         row = {"service_name": service["name"], "title": title or r.get("sourceTitle", ""), "detail": detail,
                "when": when, "quality": ((r.get("quality") or {}).get("quality") or {}).get("name", "")}
         if with_kind:  # only Recently finished asks for it: the public API's items stay as they were
-            row["kind"] = KIND_OF_APP[kind]
+            row["category"] = KIND_OF_APP[kind]
         out.append(row)
     return out
 
@@ -1060,7 +1067,7 @@ def finished(services):
     cutoff = (dt.date.today() - dt.timedelta(days=FINISHED_DAYS)).isoformat()
     rows, errors = _gather(_arrs(services), lambda s: _recent_one(s, cutoff, FINISHED_PAGE, with_kind=True))
     rows.sort(key=lambda r: r["when"], reverse=True)
-    return {"items": rows[:FINISHED_CAP], "errors": errors, "days": FINISHED_DAYS, "per_app": FINISHED_PAGE,
+    return {"items": rows[:FINISHED_CAP], "errors": errors, "days": FINISHED_DAYS, "per_app": FINISHED_PAGE, "categories": category_list(),
             "apps": sorted({s["name"] for s in _arrs(services)})}
 
 

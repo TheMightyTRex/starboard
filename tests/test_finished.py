@@ -59,18 +59,19 @@ class FinishedSource(unittest.TestCase):
 
     def test_recently_finished_lists_what_finished_this_week_with_its_type(self):
         out = services.finished(self.apps)
-        titles = [(i["title"], i["kind"], i["service_name"]) for i in out["items"]]
+        titles = [(i["title"], i["category"], i["service_name"]) for i in out["items"]]
         self.assertIn(("Example Show", "series", "Sonarr"), titles)
         self.assertIn(("Another Show", "series", "Sonarr"), titles)  # three days ago: this week
         self.assertIn(("Harbour Lights", "film", "Radarr"), titles)
         self.assertNotIn("Far Too Old", [t[0] for t in titles])  # forty days ago: outside the 31 days
         self.assertEqual([i["when"] for i in out["items"]], sorted((i["when"] for i in out["items"]), reverse=True))
         self.assertEqual(out["apps"], ["Radarr", "Sonarr"])
+        self.assertEqual([c["name"] for c in out["categories"]], ["Films", "Series", "Music", "Books", "Other"])
 
     def test_the_dashboard_and_public_api_list_is_unchanged(self):
         out = services.recent(self.apps)
         self.assertTrue(out["items"])
-        self.assertTrue(all("kind" not in i for i in out["items"]))
+        self.assertTrue(all("category" not in i for i in out["items"]))
 
     def test_an_app_that_does_not_answer_is_named_and_the_rest_still_list(self):
         down = [dict(self.apps[0], url="http://127.0.0.1:9/sonarr"), self.apps[1]]
@@ -94,6 +95,8 @@ class FinishedPages(unittest.TestCase):
         self.assertIn('api("/api/finished")', script)
         for words in ("Today", "Last 7 days", "Last 30 days", "All"):
             self.assertIn(words, script)
+        self.assertNotIn("Type of download", script)  # one Category filter, from the shared list, here and on the Queue
+        self.assertIn("queue-category", (WEB / "js" / "downloads.js").read_text())
 
 
 class FinishedOverHttp(OverHttp):
@@ -110,7 +113,7 @@ class FinishedOverHttp(OverHttp):
         self.assertEqual(resp.status, 200)
         week = [i for i in data["items"] if i["when"] >= iso(days=7)]
         self.assertEqual(sorted(i["title"] for i in week), ["Another Show", "Example Show"])
-        self.assertEqual({i["kind"] for i in week}, {"series"})
+        self.assertEqual({i["category"] for i in week}, {"series"})
         resp, data = self.call("GET", "/api/v1/recent")  # the public list keeps its fields
         self.assertNotIn("/api/finished", json.dumps(data))
 

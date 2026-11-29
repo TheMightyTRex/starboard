@@ -159,7 +159,8 @@ def status(all_services):
     out = {}
     for kind in LIMITS:
         found = apps_for(kind, all_services)
-        out[kind] = {"app": found[0]["name"] if found else "", "max_mb": LIMITS[kind] // 1048576, **categories(kind, all_services)}
+        out[kind] = {"app": found[0]["name"] if found else "", "max_mb": LIMITS[kind] // 1048576, "map": category_map(kind, all_services)}
+    out["categories"] = services.category_list()  # the general set, the same words as Recently finished and the Queue
     return out
 
 
@@ -206,7 +207,16 @@ def categories(kind, all_services):
                 if name not in seen:
                     seen.add(name)
                     out.append({"name": name, "kind": k})
-    return {"categories": out, "default": out[0]["name"] if len(out) == 1 else ""}
+    return {"categories": out}
+
+
+def category_map(kind, all_services):
+    """The download category your apps use for each general category (services.CATEGORIES), for the app that takes this kind
+    of file: {"film": "movies", "series": "tv"}. A general category with no entry has none set up."""
+    found = {}
+    for c in categories(kind, all_services)["categories"]:
+        found.setdefault(c["kind"], c["name"])
+    return found
 
 
 def _multipart(field, filename, data, content_type, extra=None):
@@ -267,11 +277,17 @@ def hand_over(kind, filename, data, all_services, category=""):
     if not found:
         raise LookupError(f"No download app is installed for {WORDS[kind]}. Add {NAMES[kind]} to send it")
     app = found[0]
-    category = str(category or "")
-    if category and category not in {c["name"] for c in categories(kind, all_services)["categories"]}:
-        raise FileProblem("Choose one of the categories your apps use, or none")
+    # The person chooses one of the general categories; the name sent to the app is the one worked out here from the
+    # apps' own settings, never text from the page.
+    general = str(category or "other")
+    words = dict(services.CATEGORIES)
+    if general not in words:
+        raise FileProblem("Choose Films, Series, Music, Books or Other")
+    category = category_map(kind, all_services).get(general, "") if general != "other" else ""
     ADD[app["type"]](app, clean_name(filename), data, category)
     what = f"“{info['title']}”" if info["title"] else "the file"
     return {"app": app["name"], "title": info["title"], "files": info["files"],
-            "category": category,
-            "said": f"Sent {what} to {app['name']}{f' in the category {category}' if category else ''}. Follow it in {app['name']}"}
+            "category": general, "sent_category": category,
+            "said": f"Sent {what} to {app['name']}"
+                    + (f" in the category {category}" if category else " with no category" + (f", because your apps have none set up for {words[general].lower()}" if general != "other" else ""))
+                    + f". Follow it in {app['name']}"}

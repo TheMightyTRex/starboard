@@ -189,7 +189,7 @@
           "tail": 60
         },
         {
-          "t": "$[data-filter=finished-kind]",
+          "t": "$[data-filter=finished-category]",
           "step": 3,
           "side": "bottom",
           "tail": 60
@@ -199,7 +199,7 @@
         2,
         3
       ],
-      "alt": "Activity, Downloads, Recently finished with example data, with the time choices (step 2) and the type choices (step 3) outlined"
+      "alt": "Activity, Downloads, Recently finished with example data, with the time choices (step 2) and the Category choices (step 3) outlined"
     },
     {
       "topic": "manage-downloads",

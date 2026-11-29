@@ -1913,15 +1913,15 @@ if (time1) {
   await page.waitForTimeout(300);
   check("T-FINISHED", "All lists at least as many as Today", all >= (await rowsNow()), `${all} and ${await rowsNow()}`);
 }
-const kind1 = await tabTo((f) => f.tag === "INPUT" && /^finished-kind-/.test(f.id), 8);
-check("T-FINISHED", "Tab goes on to the type choices", !!kind1, kind1 ? kind1.id : "not reached");
+const kind1 = await tabTo((f) => f.tag === "INPUT" && /^finished-category-/.test(f.id), 8);
+check("T-FINISHED", "Tab goes on to the Category choices", !!kind1, kind1 ? kind1.id : "not reached");
 if (kind1) {
   await page.keyboard.press("ArrowRight");  // the first type
   await page.waitForTimeout(300);
   const k = await focus();
-  check("T-FINISHED", "an arrow key chooses a type and focus stays on it", /^finished-kind-/.test(k.id) && k.id !== "finished-kind-all", k.id);
-  const typeRows = await page.locator("#finished-list tbody tr td[data-label=Type]").allInnerTexts();
-  check("T-FINISHED", "only that type is listed", typeRows.length > 0 && new Set(typeRows).size === 1, typeRows.join(","));
+  check("T-FINISHED", "an arrow key chooses a category and focus stays on it", /^finished-category-/.test(k.id) && k.id !== "finished-category-all", k.id);
+  const typeRows = await page.locator("#finished-list tbody tr td[data-label=Category]").allInnerTexts();
+  check("T-FINISHED", "only that category is listed", typeRows.length > 0 && new Set(typeRows).size === 1, typeRows.join(","));
 }
 const app1 = await tabTo((f) => f.tag === "SELECT" && f.id === "finished-app", 8);
 check("T-FINISHED", "Tab reaches the App choice, named", !!app1 && (await page.locator("label[for=finished-app]").innerText()) === "App", app1 ? app1.id : "not reached");
@@ -1930,6 +1930,20 @@ if (app1) {
   await page.waitForTimeout(300);
   const a = await focus();
   check("T-FINISHED", "choosing an app keeps focus on the choice and says the result", a.id === "finished-app" && /finished|Nothing matches/.test(await said()), `${a.id} ${await said()}`);
+}
+
+// T-QUEUECAT The Queue's Category filter by keyboard (DASH-676): one Tab stop on the chosen one, an arrow key changes it and
+// the count of downloads says how many are shown, with focus staying on the choice.
+await page.goto(`${base}/downloads.html`);
+await settle();
+await page.locator("#queue-category input").first().waitFor({ timeout: 10000 }).catch(() => {});
+const qcat = await tabTo((f) => f.tag === "INPUT" && /^queue-category-/.test(f.id), 80);
+check("T-QUEUECAT", "Tab reaches the Category choices on the chosen one", !!qcat && qcat.id === "queue-category-all", qcat ? qcat.id : "not reached");
+if (qcat) {
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(400);
+  const qa = await focus();
+  check("T-QUEUECAT", "an arrow key chooses a category, focus stays and the count says how many are shown", /^queue-category-/.test(qa.id) && qa.id !== "queue-category-all" && /\d+ of \d+ downloads/.test(await page.locator("#queue-count").innerText()), `${qa.id} ${await page.locator("#queue-count").innerText()}`);
 }
 
 // T-NZBFILE A torrent file or a newsgroup file by keyboard (DASH-677): Tab reaches the file field then Send to the download app;

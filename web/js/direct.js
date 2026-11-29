@@ -8,23 +8,26 @@ function fileSection(status) {
   const torrent = status.torrent?.app, nzb = status.nzb?.app;
   const file = el("input", { type: "file", id: "dl-file", accept: ".torrent,.nzb,application/x-bittorrent,application/x-nzb" });
   const send = el("button", { type: "submit", class: "btn btn--primary" }, icon("upload"), "Send to the download app");
-  // The categories your apps already use for their downloads (read from Sonarr, Radarr, Lidarr, Readarr and Reelix), so the
-  // download app files the download where they will import it. One category is chosen for you; with none set up it says so.
-  const KIND_WORDS = { series: "series", film: "films", music: "music", book: "books" };
-  const cats = (k) => status[k]?.categories || [];
-  const category = el("select", { class: "select", id: "dl-category" });
-  const fillCategories = (k) => {
-    const list = cats(k);
-    category.replaceChildren(el("option", { value: "", text: "No category" }),
-      ...list.map((c) => el("option", { value: c.name, text: `${c.name} (${KIND_WORDS[c.kind] || c.kind})`, selected: c.name === status[k]?.default })));
-    category.disabled = !list.length;
-    categoryHint.textContent = !(status[k]?.app) ? ""
-      : !list.length ? "No category is set up in your apps, so the file is sent without one. An app may not import it until you choose a category in the download app's settings."
-      : list.length === 1 ? "Your apps use this one, so it is chosen."
-      : "Choose the category of the apps that should import it.";
-  };
+  // One general category, the same set as Recently finished and the Queue. Starboard works out the download category your apps
+  // use for it (read from Sonarr, Radarr, Lidarr, Readarr and Reelix); Other, or none set up, sends the file without one.
+  const general = status.categories || [{ id: "film", name: "Films" }, { id: "series", name: "Series" }, { id: "music", name: "Music" }, { id: "book", name: "Books" }, { id: "other", name: "Other" }];
+  const category = el("select", { class: "select", id: "dl-category" }, general.map((c) => el("option", { value: c.id, text: c.name })));
   const categoryHint = el("p", { class: "small muted", id: "dl-category-hint", "aria-live": "polite" });
   category.setAttribute("aria-describedby", "dl-category-hint");
+  const kindOf = () => (/\.nzb$/i.test(file.files[0]?.name || "") ? "nzb" : "torrent");
+  const sayCategory = () => {
+    const k = kindOf(), name = status[k]?.map?.[category.value], label = general.find((c) => c.id === category.value)?.name || "";
+    categoryHint.textContent = !status[k]?.app ? ""
+      : category.value === "other" ? "The file is sent without a category."
+      : name ? `Your apps use the category ${name} for ${label.toLowerCase()}.`
+      : `No category is set up in your apps for ${label.toLowerCase()}, so the file is sent without one. An app may not import it.`;
+  };
+  const chooseFirst = (k) => {  // when your apps use categories for only one kind, that kind is chosen
+    const set = Object.keys(status[k]?.map || {});
+    category.value = set.length === 1 ? set[0] : "other";
+    sayCategory();
+  };
+  category.addEventListener("change", sayCategory);
   const said = el("p", { id: "dl-file-said", class: "small", role: "status" });
   const hint = `A .torrent file goes to ${torrent || "qBittorrent"} and an .nzb file goes to ${nzb || "NZBGet or SABnzbd"}. `
     + `Up to ${status.torrent?.max_mb || 5} MB for a torrent file and ${status.nzb?.max_mb || 25} MB for a newsgroup file. Starboard checks the file and does not keep it.`;
@@ -35,9 +38,8 @@ function fileSection(status) {
     el("div", { class: "field" }, el("label", { for: "dl-category", text: "Category" }), category, categoryHint),
     el("p", { class: "small muted", text: "You can also drop a file on this section." }),
     el("div", { class: "actions" }, send), said);
-  const kindOf = () => (/\.nzb$/i.test(file.files[0]?.name || "") ? "nzb" : "torrent");
-  fillCategories("torrent");
-  file.addEventListener("change", () => fillCategories(kindOf()));
+  chooseFirst("torrent");
+  file.addEventListener("change", () => chooseFirst(kindOf()));
   const over = (on) => form.classList.toggle("is-dropping", on);
   for (const name of ["dragenter", "dragover"]) form.addEventListener(name, (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); over(true); } });
   form.addEventListener("dragleave", (e) => { if (!form.contains(e.relatedTarget)) over(false); });
@@ -66,7 +68,7 @@ function fileSection(status) {
       if (!res.ok) throw new Error(out.error || `Something went wrong (error ${res.status})`);
       said.textContent = `${out.said}.`;
       form.reset();
-      fillCategories("torrent");
+      chooseFirst("torrent");
     } catch (err) { setError(file, err.message); file.focus(); }
     finally { send.disabled = false; if (!document.activeElement || document.activeElement === document.body) send.focus(); }
   });

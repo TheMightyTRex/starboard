@@ -1945,7 +1945,11 @@ class Handler(BaseHTTPRequestHandler):
                 services.forget()
                 return self.json(200, out)
             if path == "/api/queue" and method == "GET":
-                return self.json(200, services.cached("queue", 10, lambda: services.queue(cfg.data["services"]), fresh))
+                out = services.cached("queue", 10, lambda: services.queue(cfg.data["services"]), fresh)
+                kinds = {s["id"]: services.KIND_OF_APP.get(s["type"], "other") for s in cfg.data["services"]}
+                # the general category of each download, for the Queue's Category filter (internal: the public list is unchanged)
+                return self.json(200, {**out, "items": [{**i, "category": kinds.get(i.get("service"), "other")} for i in out.get("items") or []],
+                                       "categories": services.category_list()})
             if path == "/api/queue/issues" and method == "GET":  # Copy issues for an AI helper (DASH-434): only when asked
                 from . import queue_issues
                 return self.json(200, queue_issues.export(app, fresh))

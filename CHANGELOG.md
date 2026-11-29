@@ -14,10 +14,10 @@ add features.
 
 ### Added
 - **Send a torrent file or a newsgroup file (DASH-677).** **Activity**, **Downloads**, **From a link** has a new section. Choose a .torrent or .nzb file, or drop it there. Starboard sends it to qBittorrent (torrent) or NZBGet or SABnzbd (newsgroup).
-  - **Category** lists the categories your apps already use for their downloads, so the app that owns the category can import the file. One category is chosen for you.
+  - Choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the download category your apps already use for it, so the app can import it.
   - It checks the file first: up to 5 MB for a torrent file and 25 MB for a newsgroup file. It says which app took it and does not keep the file.
   - With no app for that kind of file, it says so and offers **Add a download app**. It works with either version of Reelix and is not on the public API.
-- **Recently finished has three filters (DASH-676).** Choose when it finished (**Today**, **Last 7 days**, **Last 30 days** or **All**), the type of download (films, series, music or books) and the app. The list changes at once, with a count beside each choice.
+- **Recently finished has three filters (DASH-676).** Choose when it finished (**Today**, **Last 7 days**, **Last 30 days** or **All**), the category (**Films**, **Series**, **Music**, **Books** or **Other**) and the app. The list changes at once, with a count beside each choice. The Queue has the same **Category** choices, and **Send a torrent file or a newsgroup file** uses the same set.
 - **Connect an AI tool (DASH-655, Starboard API 1.14.0), release 1 of the AI assistant family.** Settings, Security, Connect an AI tool is a short wizard. It turns AI tools on and makes one named key that only reads. It shows the address and the key once.
 - The wizard gives set-up for Claude Desktop, Claude Code, Goose and Jan, and any other MCP tool. It explains how to reach Starboard away from home over Tailscale Serve, and never Funnel.
 - Check your answers lists what the key can do in plain words. Nothing runs while it is idle, and it needs no model, plug-in or money.
