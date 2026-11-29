@@ -8,7 +8,9 @@ add features.
 ## [Unreleased]
 
 ### Fixed
-- **The fade on Discover's rows is on the edge of the row (29 November 2026, DASH-680, Snaglist report).** On a row that scrolls sideways, such as Sci-fi and fantasy in **Discover**, **TV**, the fade at each end started 12px inside the row, so part of the first and last visible cover showed without it, and the arrows sat 12px in and a little above the middle of the covers. The fade and the arrows now sit on the row's edge, halfway down the covers (square covers on Radio and Music too). On a page read from right to left, the fade now shows at the end the row can still scroll to, and the arrows point the right way.
+- **The fade on Discover's rows is on the edge of the row (29 November 2026, DASH-680, Snaglist report).** On a row that scrolls sideways, such as Sci-fi and fantasy in **Discover**, **TV**, the fade started 12px inside the row. Part of the first and last cover showed without it.
+- The arrows now sit on the row's edge, halfway down the covers, square covers on Radio and Music too.
+- On a page read from right to left, the fade shows at the end the row can still scroll to. The arrows point the right way.
 
 ### Changed
 - **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
