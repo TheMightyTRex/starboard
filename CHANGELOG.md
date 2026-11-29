@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
+- **The plug-in smoke test in the done-check no longer fails by chance (29 November 2026, DASH-685).** `tools/check-api.sh` runs it on its own clean copy of the starboard-plugins main (a temporary worktree, removed afterwards) instead of the shared checkout, and the test itself (starboard-plugins) now gives each run its own container names, free ports and a 60 second readiness wait, and says which container and port it was waiting for when it fails.
 - **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
 - **One layout for every list that is a table.** The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list. It has even columns, one row height and equal-height buttons at the right. Status chips stay on one line, versions line up, and each row becomes a card on a phone.
 - **One hover colour.** Every table row and every row that opens something now has the same hover colour. The plug-in API and the public API are unchanged.
