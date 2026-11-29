@@ -2731,8 +2731,8 @@ await open("settings-general-backup.html#rs-backups-h");
 await page.getByRole("button", { name: "Show Reelix's backups" }).click();
 await page.waitForTimeout(300);
 if (await page.locator("#rs-password").count()) { await page.fill("#rs-password", "made-up"); await page.keyboard.press("Enter"); }
-await page.waitForSelector("section[aria-labelledby=rs-backups-h] [data-restart] button", { timeout: 10000 }).catch(() => {});
-const restartRx = page.locator("section[aria-labelledby=rs-backups-h]").getByRole("button", { name: "Restart Reelix" });
+await page.waitForSelector("#rs-backups [data-restart] button", { timeout: 10000 }).catch(() => {});
+const restartRx = page.locator("#rs-backups").getByRole("button", { name: "Restart Reelix" });
 check("RESTART-01", "Backup: Restart Reelix beside a restore that waits", await restartRx.count() === 1);
 if (await restartRx.count()) {
   await restartRx.focus();
@@ -2740,7 +2740,7 @@ if (await restartRx.count()) {
   await page.getByRole("dialog", { name: "Restart Reelix?" }).getByRole("button", { name: "Restart Reelix", exact: true }).click();
   await page.waitForSelector("#rs-restored", { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(300);
-  check("RESTART-01", "the backups show no stray word null", !/\bnull\b/.test(await page.locator("section[aria-labelledby=rs-backups-h]").innerText()));
+  check("RESTART-01", "the backups show no stray word null", !/\bnull\b/.test(await page.locator("#rs-backups").innerText()));
   check("RESTART-01", "after Reelix answers, the backups are drawn again and focus is on the result",
     await page.evaluate(() => document.activeElement?.id === "rs-restored") && await restartRx.count() === 0);
 }
@@ -2816,12 +2816,13 @@ const rxPlace = async (route) => {
 await page.route(/\/api\/reelix\/admin\/system\/(backups|backup-place|backup-settings)$/, rxPlace);
 await page.route(/\/api\/services\/[a-z0-9-]+\/restart$/, (route) => { rxMoved = true; return route.fulfill({ contentType: "application/json", body: JSON.stringify({ said: "Reelix restarted" }) }); });
 await page.route(/\/api\/status\?id=/, rxStatus);
+await open("index.html");  // a fresh page: the Reelix section asks for its password again
 await open("settings-general-backup.html#rs-backups-h");
 await page.getByRole("button", { name: "Show Reelix's backups" }).click();
 await page.waitForTimeout(300);
 if (await page.locator("#rs-password").count()) { await page.fill("#rs-password", "made-up"); await page.keyboard.press("Enter"); }
 await page.waitForSelector("#rs-every", { timeout: 10000 }).catch(() => {});
-const rxSection = page.locator("section[aria-labelledby=rs-backups-h]");
+const rxSection = page.locator("#rs-backups");
 check("RXB-01", "how often and how many are selects with a label and a hint, and there is no Save button",
   await page.evaluate(() => ["rs-every", "rs-keep"].every((id) => { const s = document.getElementById(id); return s?.tagName === "SELECT" && document.getElementById(s.getAttribute("aria-labelledby"))?.textContent && document.getElementById(s.getAttribute("aria-describedby"))?.textContent; }))
   && await rxSection.getByRole("button", { name: /Save/ }).count() === 0);
@@ -2841,7 +2842,7 @@ check("RXB-03", "where Reelix keeps them names both places and their disks",
   rxOptions.length === 2 && /Next to its settings, on the system disk/.test(rxOptions[0]) && /In the media folder, on WDC WD40EFRX/.test(rxOptions[1]), rxOptions.join(" | "));
 await page.locator("#rs-place").focus();
 await page.locator("#rs-place").selectOption("media");
-await page.waitForSelector("section[aria-labelledby=rs-backups-h] [data-restart-notice]", { timeout: 10000 }).catch(() => {});
+await page.waitForSelector("#rs-backups [data-restart-notice]", { timeout: 10000 }).catch(() => {});
 await page.waitForTimeout(300);
 check("RXB-03", "choosing the media folder saves at once, keeps focus on the select and says Reelix must restart",
   await activeId() === "rs-place" && await page.locator("#rs-place").inputValue() === "media"

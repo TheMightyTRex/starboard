@@ -674,7 +674,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
     await page.locator("#rs-place").selectOption("media");
     await page.locator("[data-restart-notice]").waitFor();
     await themes("Reelix's backups, the new folder waits for a restart");
-    await page.locator("section[aria-labelledby=rs-backups-h] li.row button").first().click();
+    await page.locator("#rs-backups li.row button").first().click();
     await page.getByRole("dialog", { name: "Restore this Reelix backup?" }).waitFor();
     await themes("Reelix's backups, the restore dialog");
     await page.keyboard.press("Escape");
