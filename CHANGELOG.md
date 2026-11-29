@@ -8,7 +8,9 @@ add features.
 ## [Unreleased]
 
 ### Changed
-- **One list for your plug-ins, and one layout for every list that is a table (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is now one list with a row for each plug-in, its state, version, new version and buttons in the row, and **Needs an update** as a filter, in place of a separate Plug-in updates group beside Your plug-ins. The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list: even columns, one row height, status chips that stay on one line, versions that line up, equal-height buttons at the right and cards on a phone. Rows have the same hover colour as every other table. The plug-in API and the public API are unchanged.
+- **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
+- **One layout for every list that is a table.** The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list. It has even columns, one row height and equal-height buttons at the right. Status chips stay on one line, versions line up, and each row becomes a card on a phone.
+- **One hover colour.** Every table row and every row that opens something now has the same hover colour. The plug-in API and the public API are unchanged.
 
 ### Added
 - **Three more read-only AI tools:** `read_logs`, `list_apps_and_updates` and `explain_error`.

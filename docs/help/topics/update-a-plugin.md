@@ -17,11 +17,9 @@ work. You can roll back to the version you had at any time.
 
 ## Check for new versions and update several at once
 
-**Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in you added. Each row shows whether the
-plug-in is active, the version you have, the newer version when there is one, and the buttons for that plug-in. To
-show only the plug-ins with a new version, select **Needs an update**, and select **All plug-ins** to show every row
-again. **Settings**, **Updates**, **Plug-ins** lists the same plug-ins with their update history. Both work like
-**System**, **Apps**, **Updates**.
+**Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in you added. A row shows whether the plug-in is active, its version and any newer version, with its buttons. To show only the plug-ins with a new version, select **Needs an update**. Select **All plug-ins** to show every row again.
+
+**Settings**, **Updates**, **Plug-ins** lists the same plug-ins with their update history. Both lists work like **System**, **Apps**, **Updates**.
 
 1. Select **Check now**. Starboard reads every catalogue again and says when it did, how many plug-ins
    have a new version, and which catalogue did not answer and why. You can select it again after 30 seconds.
@@ -48,7 +46,7 @@ On **Settings**, **Updates**, **Plug-ins**, **Update by themselves** turns on au
 
 ## Update a plug-in
 
-1. Go to **Settings**, then **Plug-ins**. A plug-in with a newer version has an **Update available** chip and the new version in its row in **Your plug-ins**.
+1. Go to **Settings**, then **Plug-ins**. In **Your plug-ins**, a plug-in with a newer version shows an **Update available** chip and the new version in its row.
 
    ![Settings, Plug-ins, Manage with example data, with the Update available chip in Picture shrinker's row (step 1) outlined](../images/update-a-plugin-1-manage.png)
 
