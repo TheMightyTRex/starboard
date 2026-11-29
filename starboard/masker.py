@@ -164,7 +164,7 @@ class Masker:
 
     def _ip(self, m, whole):
         value = m.group(0)
-        if value.split(":")[0] in ("127.0.0.1", "0.0.0.0"):
+        if value.split(":")[0] in ("127.0.0.1", "0.0.0.0"):  # nosec B104: compares a text with the two local addresses, binds nothing
             return value
         before = whole[max(0, m.start() - 9):m.start()].lower()
         if before.endswith(("v", "version ", "ver ", "ver. ")):  # 3.0.8.1 after "version" is a version, not an address
