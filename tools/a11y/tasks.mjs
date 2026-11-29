@@ -1040,7 +1040,7 @@ check("T30", "and says nothing was saved", /nothing was saved/.test(await page.l
 // slide-out opens at the sign-in with focus on its heading; Tab reaches the sign-in page link, Paste from the clipboard (when
 // the browser can read it), the box and Continue, all inside the slide-out; the clipboard being refused or empty is said in a status and
 // puts focus in the box; Enter on an empty box says what to do beside the box and keeps focus there; Escape closes it.
-await page.goto(`${base}/settings-general-backup.html`);
+await page.goto(`${base}/settings-general-backup.html#bk-copies-h`);
 await settle();
 await page.evaluate(() => { const h = document.querySelector("#places-add"); h.focus(); });
 const dropbox30 = await tabTo((f) => f.id === "place-add-dropbox", 14);
