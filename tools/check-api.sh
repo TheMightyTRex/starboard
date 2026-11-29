@@ -14,6 +14,10 @@
 # 6. The example plug-ins' smoke test, from the starboard-plugins repository, against this copy of Starboard.
 #    It needs Docker and that repository (STARBOARD_PLUGINS, by default ../starboard-plugins or
 #    ~/src/starboard-plugins). Without them it says it was not run; SMOKE=required makes that a failure.
+#    (DASH-685) It runs on its own clean copy of the repository's main (a temporary git worktree, removed afterwards;
+#    STARBOARD_PLUGINS_REF picks another ref), never on the shared checkout, which may be on someone's feature branch.
+#    Setting STARBOARD_PLUGINS yourself uses that folder as it is. The test picks its own free ports and container
+#    names, so runs at the same time do not clash; SMOKE_STUB_PORT and SMOKE_FIRST_PORT set them by hand.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$here"
@@ -49,7 +53,25 @@ if [ -z "$plugins" ]; then
   done
 fi
 if [ -n "$plugins" ] && [ -f "$plugins/tools/smoke_test.py" ] && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-  (cd "$plugins" && STARBOARD_SRC="$here" python3 tools/smoke_test.py)
+  clean=""; shared="$plugins"
+  if [ -z "${STARBOARD_PLUGINS:-}" ]; then
+    base="/mnt/pool/build-cache"; [ -d "$base" ] || base="${TMPDIR:-/tmp}"
+    clean="$(mktemp -d "$base/smoke-plugins-XXXXXX")"
+    git -C "$plugins" fetch -q origin 2>/dev/null || echo "Could not fetch starboard-plugins; using the main it already has."
+    if git -C "$plugins" worktree add -q --detach "$clean/plugins" "${STARBOARD_PLUGINS_REF:-origin/main}"; then
+      echo "Plug-in smoke test runs on a clean copy of starboard-plugins ${STARBOARD_PLUGINS_REF:-origin/main} ($(git -C "$clean/plugins" rev-parse --short HEAD))."
+      plugins="$clean/plugins"
+    else
+      echo "Could not make a clean copy of starboard-plugins; using $plugins as it is." >&2
+    fi
+  fi
+  rc=0
+  (cd "$plugins" && STARBOARD_SRC="$here" python3 tools/smoke_test.py) || rc=$?
+  if [ -n "$clean" ]; then
+    git -C "$shared" worktree remove --force "$clean/plugins" 2>/dev/null || true
+    rmdir "$clean" 2>/dev/null || true
+  fi
+  [ "$rc" -eq 0 ] || exit "$rc"
 elif [ "${SMOKE:-}" = "required" ]; then
   echo "The smoke test could not run: it needs Docker and the starboard-plugins repository (STARBOARD_PLUGINS)." >&2
   exit 1

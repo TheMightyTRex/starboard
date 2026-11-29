@@ -50,6 +50,7 @@ add features.
 - **Your own Google and Microsoft sign-ins can reach Starboard from `.env`.** `compose.yaml` and `example.env` carry the three IDs. Fill them in to turn on Complete on the phone.
 
 ### Changed
+- **The plug-in smoke test in the done-check no longer fails by chance (29 November 2026, DASH-685).** It runs on its own clean copy of the starboard-plugins main, not the shared checkout. Each run has its own container names and free ports, and a failure says which container and port it waited for.
 - **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
 - **One layout for every list that is a table.** The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list. It has even columns, one row height and equal-height buttons at the right. Status chips stay on one line, versions line up, and each row becomes a card on a phone.
 - **One hover colour.** Every table row and every row that opens something now has the same hover colour. The plug-in API and the public API are unchanged.

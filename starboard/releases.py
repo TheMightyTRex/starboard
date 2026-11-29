@@ -2173,6 +2173,7 @@ RELEASES = [
             ["Your own Google and Microsoft sign-ins can come from .env", "compose.yaml and example.env carry the three IDs, so Complete on the phone can be turned on."],
         ],
         "changed": [
+            ["The done check's plug-in smoke test no longer fails by chance", "It runs on its own clean copy of the starboard-plugins main, not the shared checkout."],
             ["Turn on and turn off", "Pages, messages, the terminal and the help now say turn on and turn off, not activate and deactivate."],
             ["Tabs in place of On this page lists", "Settings, General, Backup/Logs has one tab for each topic, Performance has Preset and Pictures, and a tab's address opens the same tab again."],
             ["One list for your plug-ins", "Settings, Plug-ins, Manage is one list with a row for each plug-in, and Needs an update is a filter on it."],
