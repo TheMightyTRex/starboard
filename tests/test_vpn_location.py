@@ -8,7 +8,7 @@ import threading
 import unittest
 from unittest import mock
 
-from starboard import auth, containers, server, services, stack, terminal_setup, vpn_location
+from starboard import auth, containers, services, stack, terminal_setup, vpn_location
 from starboard.server import make_server
 
 WORDS = "correct horse battery"

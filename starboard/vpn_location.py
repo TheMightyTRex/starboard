@@ -15,7 +15,6 @@ What Gluetun really offers (version 3.41, read from its own image on 29 November
 """
 import ipaddress
 import json
-import os
 import select
 import socket
 import struct
