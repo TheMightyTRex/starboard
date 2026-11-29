@@ -44,7 +44,7 @@ function rsSection(id, title, about, open, label, tab) {
   const show = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it first." }),
     el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: () => open(body, show) }, icon("lock"), label)));
   show();
-  return el("section", { class: tab ? "settings-section rs-section" : "stack-4 rs-section", "aria-labelledby": `${id}-h` },
+  return el("section", { id: tab ? id : null, class: tab ? "settings-section rs-section" : "stack-4 rs-section", "aria-labelledby": `${id}-h` },
     el("div", { class: tab ? "settings-section__head" : null }, el("h2", { id: `${id}-h`, text: title }), el("p", { class: "small muted", text: about })), body);
 }
 
