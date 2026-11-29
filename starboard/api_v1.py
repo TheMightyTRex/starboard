@@ -534,7 +534,8 @@ def routes():
     def transfer(h, m, q):
         cfg = h.app.config
         out = services.cached("transfer", 5, lambda: services.transfer(cfg.data["services"]))
-        vpn = [{k: v for k, v in r.items() if k != "ip"} for r in scrub(out.get("vpn") or [])]  # not the address
+        # not the address; and not `state` or `region`, which are Starboard's own words for its pages (DASH-678), so the public answer is as it was
+        vpn = [{k: v for k, v in r.items() if k not in ("ip", "state", "region")} for r in scrub(out.get("vpn") or [])]
         return {"clients": scrub(out.get("clients") or []), "vpn": vpn, "errors": scrub(out.get("errors") or [])}
 
     def download_hours(h, m, q):
