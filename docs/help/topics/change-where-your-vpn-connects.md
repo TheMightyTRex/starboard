@@ -45,15 +45,16 @@ Select **Choose this** beside a place to put it in the **Location** list, then c
 ## When there is no list
 
 The list comes from the VPN app (Gluetun), which has its own list of servers for each provider. **Location** does not
-show at all when Starboard cannot offer a list:
+show when Starboard cannot offer a list:
 
 - your provider is not one Gluetun knows (a custom VPN set-up);
 - Docker is not reachable from Starboard, or Gluetun is not running, so it cannot be asked.
 
-If the list turns out to have no countries, regions or cities for your provider, **Choose a location** says **The
-location cannot be changed here**, with the reason. Starboard offers only places that are in the list, because a
-place Gluetun does not know stops the VPN starting. With a custom provider, change the location in your own VPN
-settings.
+Sometimes the list has no countries, regions or cities for your provider. Then **Choose a location** says **The
+location cannot be changed here**, and gives the reason.
+
+Starboard offers only places in the list. Gluetun cannot start the VPN in a place it does not know. With a custom
+provider, change the location in your own VPN settings.
 
 ## Port forwarding
 
