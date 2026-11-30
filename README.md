@@ -6,6 +6,7 @@ Starboard installs and runs a home media server from one accessible dashboard. I
 download and sort your films, series, music, books and audiobooks. It also sets up the apps that play them, and the
 server underneath.
 The **[help centre](https://themightytrex.github.io/starboard/help/index.html)** explains everything in plain steps and has a search.
+The **[Stallboard plug-in store](https://themightytrex.github.io/stallboard/)** lists every plug-in, with what it does, what it needs and what it may change.
 
 - [Quick start](#quick-start)
 - [What Starboard does](#what-starboard-does)
