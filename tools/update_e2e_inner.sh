@@ -53,7 +53,11 @@ started=$SECONDS
 as "cd $H && ./update.sh --to v0.40.90" > /e2e/update-a.log 2>&1; code=$?
 grep -q '^== Using the update steps from v0.40.90' /e2e/update-a.log && pass "the new release's own update.sh took over (DASH-429)" || echo "note: no hand-over (the same update.sh)"
 if [ "$code" = 0 ] && grep -q '^== Updated to v0.40.90' /e2e/update-a.log; then pass "updated in $((SECONDS - started)) s"; else fail "update.sh ended with $code"; tail -30 /e2e/update-a.log; fi
-grep -q '^== This update cannot be undone' /e2e/update-a.log && pass "it said the update cannot be undone (DASH-596)" || fail "no 'cannot be undone' warning in the update log"
+if [ "$(printf '%s\n' "${FROM#v}" 0.40.0 | sort -V | head -n1)" = "${FROM#v}" ] && [ "${FROM#v}" != 0.40.0 ]; then  # only an update from before 0.40.0 crosses the clean break
+  grep -q '^== This update cannot be undone' /e2e/update-a.log && pass "it said the update cannot be undone (DASH-596)" || fail "no 'cannot be undone' warning in the update log"
+else
+  pass "no 'cannot be undone' warning is due from ${FROM#v} (it is 0.40.0 or later)"
+fi
 grep -q '^== Backing up your settings' /e2e/update-a.log && pass "it backed up the settings first (DASH-596)" || fail "no settings backup step in the update log"
 sign_in
 [ "$(version)" = "0.40.90" ] && pass "it answers as 0.40.90" || fail "it answers as $(version)"
