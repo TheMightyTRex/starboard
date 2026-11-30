@@ -146,7 +146,7 @@ function renderUsage(u) {
     ? "Working out what uses the space is inactive in Settings, General, Performance, so the charts show used and free space only."
     : `Starboard reads every folder to sort the space by type: ${USAGE_WORDS[u.every] || USAGE_WORDS.ask} A file shared by a download and the library counts once, for the library.`;
   clearTimeout(usageTimer);
-  if (u.running) usageTimer = setTimeout(() => whenVisible(loadUsage), 5000);
+  if (u.running) usageTimer = setTimeout(loadUsage, 5000);
   const plain = (u.folders || []).filter((f) => !["tv", "movies", "audiobooks", "music", "books"].some((k) => (f.types || {})[k] > 0));
   $("#usage").replaceChildren(...plain.map((f) => {
     const total = f.items.reduce((t, i) => t + i.bytes, 0) || 1;
@@ -213,6 +213,7 @@ function renderGrowth(disk) {
 }
 
 async function loadUsage() {
+  await visible();  // a hidden tab waits (DASH-694)
   try { renderUsage(await api("/api/usage")); } catch { /* the folders above still show */ }
 }
 

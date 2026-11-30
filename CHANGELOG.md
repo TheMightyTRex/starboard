@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
-- **A hidden tab stops asking Starboard (DASH-694).** Most screens already waited while their browser tab was hidden. About thirty waits did not. They were the waits that follow a running job, the plug-in notice wait, the connection check and the install and set-up steps. They now wait, then ask once when you come back. Nothing changes while the tab is showing. Two new checks keep it so. One reads every timer in the scripts. The other hides a tab on 32 pages and counts the requests.
+- **A hidden tab stops asking Starboard (DASH-694).** About thirty waits now stop while your browser tab is hidden and ask once when you come back. They were the waits that follow a running job, the plug-in notice wait, the connection check and the install and set-up steps. Nothing changes while the tab is showing. Two new checks keep it so: one reads every timer in the scripts, and one hides a tab on 32 pages and counts the requests.
 
 ## [0.42.0] (30 November 2026)
 
