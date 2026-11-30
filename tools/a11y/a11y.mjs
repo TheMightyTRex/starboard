@@ -280,6 +280,38 @@ if (!pages.length || pages.some((p) => p.includes("dashboard"))) {
   } catch (e) { add("dashboard.html, custom card", "page", "error", why(e)); }
 }
 
+// System load as graphs and as text (DASH-679): both cards on the dashboard, the graphs drawn from readings a minute apart,
+// in Light, Dark and High contrast.
+if (!pages.length || pages.some((p) => p.includes("dashboard"))) {
+  try {
+    await page.goto(`${base}/dashboard.html`);
+    await settle();
+    await page.evaluate(async () => {
+      const cfg = await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: [{ id: "loadgraphs", size: "small" }, { id: "load", size: "small" }, { id: "loadnetwork", size: "small" }, { id: "loaddisk", size: "small" }] } } });
+      dash = cfg.dashboard;
+      const now = Date.now();
+      loadReadings.length = 0;
+      for (let i = 8; i >= 1; i--) loadReadings.push({ t: now - i * 60000 - 1000, load: 0.4 + i / 10, mem: 40 + i });
+      draw();
+    });
+    await page.waitForSelector('[data-card="loadgraphs"] svg.sparkline', { timeout: 8000 });
+    await page.waitForSelector('[data-card="load"] dl', { timeout: 8000 });
+    await page.waitForTimeout(500);
+    const name = "dashboard.html, system load graphs and text";
+    await axe(name, "light");
+    await structure(name);
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe(name, "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe(name, "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    await page.evaluate(async () => { await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: null } } }); });
+    console.log("checked the system load cards on the dashboard");
+  } catch (e) { add("dashboard.html, system load cards", "page", "error", why(e)); }
+}
+
 // The media server plug-in (DASH-565): Jellyfin's own plug-in page, with its Media server card and the state chip with its
 // shape, and the catalogue's Media servers tab, in Light, Dark and High contrast.
 if (!pages.length || pages.some((p) => p.includes("settings-plugin"))) {

@@ -93,6 +93,22 @@
       "steps": [],
       "alt": "The small cards at the foot of the dashboard with example data, each with its grey band, the VPN card's band outlined",
       "topic": "use-the-dashboard"
+    },
+    {
+      "file": "use-the-dashboard-5-load-graphs.png",
+      "page": "dashboard.html",
+      "height": 800,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; await until(() => document.querySelector('[data-card=loadgraphs] .stat')); const now = Date.now(); loadReadings.length = 0; for (let i = 12; i >= 1; i--) loadReadings.push({ t: now - i * 60000 - 1000, load: 1.2 + Math.sin(i / 2) * 0.8 + i / 40, mem: 48 + i / 3 }); draw(); await until(() => document.querySelector('[data-card=loadgraphs] svg.sparkline')); const c = document.querySelector('[data-card=loadgraphs]'); c.dataset.shot = 'load'; c.scrollIntoView({ block: 'center' }); await wait(400);",
+      "marks": [
+        {
+          "t": "$[data-card=loadgraphs] .stat__trend",
+          "side": "right",
+          "tail": 60
+        }
+      ],
+      "steps": [],
+      "alt": "The System load card with example data: the processor and the memory each as a small line for the last 13 minutes, with the numbers in words under each line, the first line's words outlined",
+      "topic": "use-the-dashboard"
     }
   ]
 }

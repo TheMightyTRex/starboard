@@ -290,3 +290,6 @@ body > .loading-bar--top { position: fixed; top: 0; bottom: auto; z-index: 100; 
   .bring-sources .bring-source__actions { grid-column: 2; grid-row: 2; }
   .bring-sources .sortable__moves { grid-column: 3; grid-row: 2; }
 }
+/* A torrent file or newsgroup file dropped on From a link (DASH-677): a dashed edge while a file is over it. */
+.drop-target { padding: var(--space-3); border: 2px dashed transparent; border-radius: var(--radius-md); }
+.drop-target.is-dropping { border-color: var(--color-accent); background: var(--color-accent-soft); }

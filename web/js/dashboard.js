@@ -6,7 +6,7 @@
 
 const CARD_TITLES = {
   setup: "Still to set up", playing: "Now playing", downloads: "Downloads", coming: "Coming up", recent: "Recently added",
-  disk: "Disk space", load: "System load", vpn: "VPN", speed: "Transfer speed", health: "Service health",
+  disk: "Disk space", loadgraphs: "System load", load: "Load as text", loadnetwork: "Network traffic", loaddisk: "Disk activity", vpn: "VPN", speed: "Transfer speed", health: "Service health",
   requests: "Requests", alerts: "Alerts", links: "Quick links",
 };
 // A built-in card's shorter name for a size where its own does not fit on one line in the band (DASH-443, measured
@@ -29,6 +29,9 @@ const CARD_BAND = {
   recent: { apps: ARR_APPS, byType: true, own: "sparkles" },
   disk: { own: "hard-drive", time: true },
   load: { own: "cpu", time: true },
+  loadgraphs: { own: "activity", time: true },
+  loadnetwork: { own: "network", time: true },
+  loaddisk: { own: "hard-drive", time: true },
   vpn: { apps: ["gluetun"], own: "shield-check", time: true },
   speed: { apps: ["qbittorrent", "nzbget", "sabnzbd"], own: "gauge", time: true },
   health: { own: "heart-pulse", time: true },
@@ -40,10 +43,10 @@ const JSON_BAND = { own: "list", time: true };  // a custom card for any service
 let services = [];  // the apps set up, from /api/config, for the logos
 const LAYOUTS = {
   glance: { name: "At a glance", cards: [["playing", "half"], ["health", "half"], ["downloads", "half"], ["coming", "half"], ["recent", "full"],
-    ["disk", "small"], ["load", "small"], ["vpn", "small"], ["alerts", "small"]] },
+    ["disk", "small"], ["loadgraphs", "small"], ["vpn", "small"], ["alerts", "small"]] },
   watch: { name: "Watch and listen", cards: [["playing", "full"], ["recent", "full"], ["coming", "half"], ["requests", "half"]] },
   downloads: { name: "Downloads and storage", cards: [["downloads", "wide"], ["vpn", "small"], ["speed", "small"], ["disk", "small"],
-    ["alerts", "half"], ["load", "half"], ["health", "half"]] },
+    ["alerts", "half"], ["loadgraphs", "half"], ["health", "half"]] },
   compact: { name: "Compact", cards: [["health", "small"], ["downloads", "small"], ["vpn", "small"], ["disk", "small"], ["links", "full"]] },
 };
 const SIZES = { small: "Small", medium: "Medium", half: "Half", wide: "Wide", full: "Full width" };
@@ -56,6 +59,107 @@ const ago = (iso) => (iso ? new Date(iso).toLocaleString("en-GB", { weekday: "sh
 const line = (title, meta, href) => el("li", { class: "row row--no-lead" }, el("div", {},
   el("div", { class: "row__title" }, href ? el("a", { href, text: title }) : title), meta ? el("div", { class: "row__meta", text: meta }) : null));
 const empty = (text, href, label) => el("p", { class: "small muted" }, text, href ? [" ", el("a", { href, text: label })] : null);
+
+// Memory in use, from what /api/system gives: the total and what is available (MemTotal and MemAvailable). Null when
+// the server could not read them, so a card says "Not reported" and never "0 B".
+function memoryUsed(mem) {
+  if (!mem?.total || mem.available == null) return null;
+  return Math.max(0, mem.total - mem.available);
+}
+
+// The readings behind System load as graphs. Nothing new is asked: the card takes the answer it already asked for
+// once a minute and keeps the last 30 minutes of it in this page, in memory only (a reload starts again, or from the
+// server's own once-a-minute history when that is on). A reading is the one-minute load average and the memory in use.
+const LOAD_KEEP = 30 * 60 * 1000;
+const loadReadings = [];
+let loadSeeded = false;
+async function seedLoadReadings() {
+  if (loadSeeded) return;
+  loadSeeded = true;
+  try {
+    const h = await ask("/api/history?hours=1");
+    if (!(h.interval <= 60)) return;  // readings every 5 or 15 minutes would bend the line; this page's own are kept instead
+    const cutoff = Date.now() - LOAD_KEEP;
+    loadReadings.push(...(h.points || []).map((p) => ({ t: p.t * 1000, load: p.load, mem: p.mem })).filter((p) => p.t > cutoff && Number.isFinite(p.load) && Number.isFinite(p.mem)));
+  } catch { /* the page's own readings */ }
+}
+function addLoadReading(r) {
+  const now = Date.now();
+  const used = memoryUsed(r.memory);
+  if (loadReadings.length && now - loadReadings[loadReadings.length - 1].t < 30000) return;  // a redraw, not a new minute
+  loadReadings.push({ t: now, load: r.load?.length ? Number(r.load[0]) : null, mem: used != null ? (100 * used) / r.memory.total : null });
+  while (loadReadings.length && now - loadReadings[0].t > LOAD_KEEP) loadReadings.shift();
+}
+// One tile: the value now, its name, the line and the words for the line. The line is hidden from screen readers; the
+// words ("Last 12 minutes: 0.3 to 0.5, lowest 0.2, highest 0.9") are what they read. No animation.
+function loadTile(label, value, key, { unit = "", max = 0, tone, readings = loadReadings, scale = 1 } = {}) {
+  const series = readings.filter((p) => p[key] != null).map((p) => ({ t: p.t, [key]: p[key] / scale }));
+  const svg = document.createElementNS(SPARK_NS, "svg");
+  svg.setAttribute("class", "sparkline");
+  const trend = el("span", { class: "stat__trend" });
+  const tile = el("div", { class: "stat", "data-tone": tone || null }, el("span", { class: "stat__value", text: value }), el("span", { class: "stat__label", text: label }), svg, trend);
+  const minutes = series.length > 1 ? Math.max(1, Math.round((series[series.length - 1].t - series[0].t) / 60000)) : 0;
+  const said = minutes ? SharedComponents.sparkline(svg, series.map((p) => p[key]), { unit, min: 0, max: Math.max(max, ...series.map((p) => p[key])), period: `Last ${plural(minutes, "minute", "minutes")}` }) : "";
+  if (!said) { svg.remove(); trend.textContent = "Collecting readings. The graph appears after a minute."; }
+  return tile;
+}
+function loadGraphs(r) {
+  const load = r.load?.length ? Number(r.load[0]) : null;
+  const used = memoryUsed(r.memory);
+  const pct = used != null ? (100 * used) / r.memory.total : null;
+  const cores = r.cpus || 1;
+  const busy = load != null && load > cores ? ["Busy", "warning"] : null;
+  const full = pct != null && pct >= 90 ? ["Nearly full", "warning"] : null;
+  const node = el("div", { class: "stack-2" },
+    load != null ? loadTile(`Processor load, ${plural(r.cpus, "core", "cores")}`, load.toFixed(2), "load", { max: cores, tone: busy?.[1] })
+      : el("p", { class: "small muted", text: "Processor: not reported." }),
+    pct != null ? loadTile(`Memory, ${formatBytes(used)} used of ${formatBytes(r.memory.total)}`, `${Math.round(pct)}%`, "mem", { unit: "%", max: 100, tone: full?.[1] })
+      : el("p", { class: "small muted", text: "Memory: not reported." }));
+  return band(busy || full, node);
+}
+
+// Network traffic and Disk activity (DASH-679, owner, 30 November 2026): two more graph cards, off by default, added in
+// Edit dashboard like any card. A rate needs two counter readings, so the card works it out between the one-minute
+// readings it takes of /api/monitor?apps=0 (the server's counters without the per-app figures), keeping 30 minutes in
+// the page, in memory only; no new polling: nothing asks while the card is off. Seeded from the server's history when
+// that records every minute.
+const IO = {
+  net: { readings: [], last: null, seeded: false, keys: ["rx", "tx"] },
+  disk: { readings: [], last: null, seeded: false, keys: ["read", "write"] },
+};
+const sumPair = (o, i) => Object.values(o || {}).reduce((a, v) => a + (Number(v[i]) || 0), 0);
+async function addIoReading(kind, group) {
+  const io = IO[kind];
+  if (!io.seeded) {
+    io.seeded = true;
+    try {
+      const h = await ask("/api/history?hours=1");
+      if (h.interval <= 60) io.readings.push(...(h.points || []).map((p) => ({ t: p.t * 1000, a: p[io.keys[0]], b: p[io.keys[1]] }))
+        .filter((p) => p.t > Date.now() - LOAD_KEEP && Number.isFinite(p.a) && Number.isFinite(p.b)));
+    } catch { /* the page's own readings */ }
+  }
+  const m = await ask("/api/monitor?apps=0");
+  const now = Date.now();
+  const cur = { t: now, a: sumPair(m[group], 0), b: sumPair(m[group], 1) };
+  const last = io.last;
+  io.last = cur;
+  const gap = last ? (cur.t - last.t) / 1000 : 0;
+  if (!last || gap < 30 || cur.a < last.a || cur.b < last.b) return;  // the first reading, a redraw, or counters that started again
+  io.readings.push({ t: now, a: (cur.a - last.a) / gap, b: (cur.b - last.b) / gap });
+  while (io.readings.length && now - io.readings[0].t > LOAD_KEEP) io.readings.shift();
+}
+function ioTile(kind, label, key) {
+  const readings = IO[kind].readings;
+  const now = readings.length ? readings[readings.length - 1][key] : null;
+  const peak = Math.max(0, ...readings.map((p) => p[key]));
+  const scale = peak >= 1024 ** 3 ? 1024 ** 3 : peak >= 1024 ** 2 ? 1024 ** 2 : 1024;
+  const unit = ` ${scale === 1024 ** 3 ? "GB" : scale === 1024 ** 2 ? "MB" : "KB"}/s`;
+  return loadTile(label, now == null ? "Not yet" : `${formatBytes(now)}/s`, key, { unit, readings, scale });
+}
+async function ioCard(kind, group, a, b) {
+  await addIoReading(kind, group);
+  return el("div", { class: "stack-2" }, ioTile(kind, a, "a"), ioTile(kind, b, "b"));
+}
 
 // Each card: what it asks for, and what it shows. One answer can serve several cards on the page (shared).
 const SOURCES = {};
@@ -110,12 +214,24 @@ const CARDS = {
       el("ul", { class: "rows" }, disks.slice(0, 4).map((d) => line(d.label || d.path || "Disk",
         d.total ? `${formatBytes(d.free)} free of ${formatBytes(d.total)}` : "", "/system-storage.html"))));
   },
+  // System load as text (DASH-679): the server gives the memory total and what is available, never what is used, so the
+  // used figure is worked out here. The card once read a "used" that did not exist and said "0 B of 31.0 GB".
   async load() {
     const r = await ask("/api/system");
-    const mem = r.memory || {};
-    return el("dl", { class: "facts" }, el("dt", { text: "Processor" }), el("dd", { text: r.load ? `${Number(r.load[0] ?? r.load).toFixed(2)} (${r.cpus} cores)` : "Not reported" }),
-      el("dt", { text: "Memory" }), el("dd", { text: mem.total ? `${formatBytes(mem.used)} of ${formatBytes(mem.total)}` : "Not reported" }));
+    const used = memoryUsed(r.memory);
+    return el("dl", { class: "facts" }, el("dt", { text: "Processor" }), el("dd", { text: r.load?.length ? `${Number(r.load[0]).toFixed(2)} (${r.cpus} cores)` : "Not reported" }),
+      el("dt", { text: "Memory" }), el("dd", { text: used != null ? `${formatBytes(used)} of ${formatBytes(r.memory.total)}` : "Not reported" }));
   },
+  // System load as graphs (DASH-679, the default): processor load and memory over the last minutes, as the design
+  // system's sparkline with the numbers in words under each. See loadGraphs below for where the readings come from.
+  async loadgraphs() {
+    const r = await ask("/api/system");
+    await seedLoadReadings();
+    addLoadReading(r);
+    return loadGraphs(r);
+  },
+  async loadnetwork() { return ioCard("net", "net", "Network in", "Network out"); },
+  async loaddisk() { return ioCard("disk", "disks", "Disk reads", "Disk writes"); },
   async vpn() {
     const r = await ask("/api/transfer");
     if (!r.vpn?.length) {
@@ -461,7 +577,7 @@ function drawEditBar() {
   layout.addEventListener("change", () => { editing.layout = layout.value; editing.splice(0, editing.length, { id: "setup", size: "full" }, ...LAYOUTS[layout.value].cards.map(([id, size]) => ({ id, size }))); draw(); });
   const missing = Object.keys(CARD_TITLES).filter((k) => !editing.some((c) => c.id === k));
   const add = el("select", { class: "select", id: "dash-add" }, el("option", { value: "", text: "Add a card…" }), missing.map((k) => el("option", { value: k, text: CARD_TITLES[k] })));
-  add.addEventListener("change", () => { if (add.value) { editing.push({ id: add.value, size: "half" }); draw(); announce(`${CARD_TITLES[add.value]} added at the end`); } });
+  add.addEventListener("change", () => { if (add.value) { editing.push({ id: add.value, size: "half" }); const name = CARD_TITLES[add.value]; draw(); announce(`${name} added at the end`); $("#dash-add")?.focus(); } });  // focus stays in the list, which is drawn again (DASH-679)
   const reset = el("button", { type: "button", class: "btn btn--quiet" }, "Back to the layout's own");
   reset.addEventListener("click", () => { editing.splice(0, editing.length, { id: "setup", size: "full" }, ...LAYOUTS[editing.layout].cards.map(([id, size]) => ({ id, size }))); editing.own = true; draw(); });
   const save = el("button", { type: "button", class: "btn btn--primary" }, "Save");
@@ -481,7 +597,7 @@ function drawEditBar() {
     } catch (e) { problem(e.message, save); }
   });
   const cancel = el("button", { type: "button", class: "btn" }, "Cancel");
-  cancel.addEventListener("click", () => { editing = null; draw(); });
+  cancel.addEventListener("click", () => { editing = null; draw(); $("#dash-actions button")?.focus(); });  // focus goes back to Edit dashboard, as Save does (DASH-679)
   bar.hidden = false;
   bar.replaceChildren(el("div", { class: "dash-edit stack-2" },
     el("p", { class: "small", text: "Change the layout, add cards, or size and move each one. Nothing changes until you save." }),

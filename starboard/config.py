@@ -262,6 +262,7 @@ class Config:
             # DASH-238: a new Starboard shows only the set-up wizard until the first set-up has finished. A settings
             # file from before has no such mark, so an existing server is never shut in the wizard.
             data["first_setup_pending"] = True
+            data["dashboard_load_graphs"] = True  # a new install starts with the graphs card (DASH-679)
             data["network_access"] = os.environ.get("STARBOARD_NETWORK", "1") != "0"
             name = os.environ.get("STARBOARD_NAME", "").strip()[:60]
             if name:
@@ -292,6 +293,9 @@ class Config:
             self._write(data)
         if data["network_access"] is None:
             data["network_access"] = os.environ.get("STARBOARD_NETWORK", "1") != "0"
+            self._write(data)
+        if not data.get("dashboard_load_graphs"):  # DASH-679, once: a saved text System load becomes the graphs card
+            move_load_to_graphs(data)
             self._write(data)
         return data
 
@@ -697,9 +701,24 @@ def same_server(a, b):
 
 
 DASHBOARD_LAYOUTS = ("glance", "watch", "downloads", "compact")
-DASHBOARD_CARDS = ("setup", "playing", "downloads", "coming", "recent", "disk", "load", "vpn", "speed", "health", "requests",
-                   "alerts", "links")
+DASHBOARD_CARDS = ("setup", "playing", "downloads", "coming", "recent", "disk", "load", "loadgraphs", "loadnetwork", "loaddisk", "vpn", "speed", "health",
+                   "requests", "alerts", "links")
 DASHBOARD_SIZES = ("small", "medium", "half", "wide", "full")
+
+
+def move_load_to_graphs(data):
+    """DASH-679 (owner, 30 November 2026): a saved dashboard that holds the text System load card (id "load") gets the
+    graphs card (id "loadgraphs") in its place and at its size; the text card stays available in Add a card. Done once, so
+    a person who later adds Load as text keeps it. A layout that already holds both is left as it is."""
+    cards = (data.get("dashboard") or {}).get("cards")
+    if isinstance(cards, list):
+        ids = [c.get("id") for c in cards if isinstance(c, dict)]
+        if "load" in ids and "loadgraphs" not in ids:
+            for c in cards:
+                if isinstance(c, dict) and c.get("id") == "load":
+                    c["id"] = "loadgraphs"
+    data["dashboard_load_graphs"] = True
+    return data
 
 
 def clean_dashboard(incoming):

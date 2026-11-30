@@ -12,21 +12,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/parts/data-list.css">
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/designs.css">
 <script src="/js/components.js" data-manual></script>
+<script src="/js/parts/data-list.js"></script>
 <script src="/js/common.js"></script>
-<script src="/js/placeholder.js" defer></script>
+<script src="/js/list-table.js" defer></script>
+<script src="/js/downloads-finished.js" defer></script>
 </head>
-<body class="page-placeholder with-rail">
+<body class="page-downloads media with-rail">
 <!-- shell:start (filled in by starboard/shell.py; edit the menus there) -->
 <!-- shell:end -->
 <main id="main" tabindex="-1">
 <div class="page">
   <div class="page-head">
-    <div class="page-head__text"><h1>Recently finished</h1><p class="page-head__summary">Downloads that finished, and where each one went in the library.</p></div>
+    <div class="page-head__text"><h1>Recently finished</h1><p class="page-head__summary summary" id="finished-summary">Reading what your apps finished…</p></div>
   </div>
-  <div class="notice" role="note" data-tone="muted"><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-hourglass"/></svg><div class="notice__body"><span class="notice__title">Coming with Reelix</span><p>This page fills in once Starboard reads Reelix. Until then it holds its place in the menu.</p></div></div>
+  <div class="toolbar" id="finished-toolbar" hidden>
+    <div class="toolbar__row" id="finished-filters"></div>
+  </div>
+  <div id="finished-errors"></div>
+  <div id="finished-list" aria-busy="true"></div>
 </div>
 </main>
 </body>
