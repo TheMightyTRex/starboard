@@ -7,17 +7,19 @@ add features.
 
 ## [Unreleased]
 
+## [0.42.0] (30 November 2026)
+
 ### Added
 - **Where your VPN connects (29 November 2026, DASH-678).** The **VPN** card on the dashboard has an icon for each state and says where the VPN is connected, such as **Amsterdam, Netherlands**. It says **Connecting**, **Not connected** or **Not known** in plain words. It never shows your public address.
 - If Starboard cannot ask the VPN app, it reads the place from the app's own log, at most once a minute.
 - **Change location and Find best connection.** **Settings**, **Downloads**, **VPN**, **Location** lists the countries and cities your provider has in Gluetun. **Find best connection** shows which answer soonest from your server.
 - Starboard warns before it changes the location, asks for your password, then restarts the VPN and the apps behind it. A live message says each step.
 - Starboard asks for the list and runs the search only when you select the button. Read [Change where your VPN connects](docs/help/topics/change-where-your-vpn-connects.md). Help pictures come at the release. The plug-in API and the public API are unchanged.
-
-### Fixed
-- **The fade on Discover's rows is on the edge of the row (29 November 2026, DASH-680, Snaglist report).** On a row that scrolls sideways, such as Sci-fi and fantasy in **Discover**, **TV**, the fade started 12px inside the row. Part of the first and last cover showed without it.
-- The arrows now sit on the row's edge, halfway down the covers, square covers on Radio and Music too.
-- On a page read from right to left, the fade shows at the end the row can still scroll to. The arrows point the right way.
+- **Send a torrent file or a newsgroup file (DASH-677).** **Activity**, **Downloads**, **From a link** has a new section. Choose a .torrent or .nzb file, or drop it there. Starboard sends it to qBittorrent (torrent) or NZBGet or SABnzbd (newsgroup).
+  - Choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the download category your apps already use for it, so the app can import it.
+  - It checks the file first: up to 5 MB for a torrent file and 25 MB for a newsgroup file. It says which app took it and does not keep the file.
+  - With no app for that kind of file, it says so and offers **Add a download app**. It works with either version of Reelix and is not on the public API.
+- **Recently finished has three filters (DASH-676).** Choose when it finished (**Today**, **Last 7 days**, **Last 30 days** or **All**), the category (**Films**, **Series**, **Music**, **Books** or **Other**) and the app. The list changes at once, with a count beside each choice. The Queue has the same **Category** choices, and **Send a torrent file or a newsgroup file** uses the same set.
 
 ### Changed
 - **System load is now graphs, and the text version is its own card (29 November 2026, DASH-679).** **System load** draws the processor and the memory as two small graphs of the last few minutes. The numbers are in words under each. It is the card the layouts start with.
@@ -26,22 +28,15 @@ add features.
 - **Network traffic** and **Disk activity** are two more graph cards, off until you add them. Starboard works out network in and out and disk reads and writes between the minute's readings, so it polls nothing new.
 - The graphs keep 30 minutes in the page, in memory only, and ask for nothing new. They have no animation. The public API and the plug-in API are unchanged.
 - **Edit dashboard keeps focus.** After **Add a card** adds a card, focus stays in the list. **Cancel** gives focus back to **Edit dashboard**.
-- **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
-- **One layout for every list that is a table.** The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list. It has even columns, one row height and equal-height buttons at the right. Status chips stay on one line, versions line up, and each row becomes a card on a phone.
-- **One hover colour.** Every table row and every row that opens something now has the same hover colour. The plug-in API and the public API are unchanged.
-
-### Added
-- **Send a torrent file or a newsgroup file (DASH-677).** **Activity**, **Downloads**, **From a link** has a new section. Choose a .torrent or .nzb file, or drop it there. Starboard sends it to qBittorrent (torrent) or NZBGet or SABnzbd (newsgroup).
-  - Choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the download category your apps already use for it, so the app can import it.
-  - It checks the file first: up to 5 MB for a torrent file and 25 MB for a newsgroup file. It says which app took it and does not keep the file.
-  - With no app for that kind of file, it says so and offers **Add a download app**. It works with either version of Reelix and is not on the public API.
-- **Recently finished has three filters (DASH-676).** Choose when it finished (**Today**, **Last 7 days**, **Last 30 days** or **All**), the category (**Films**, **Series**, **Music**, **Books** or **Other**) and the app. The list changes at once, with a count beside each choice. The Queue has the same **Category** choices, and **Send a torrent file or a newsgroup file** uses the same set.
 
 ### Fixed
+- **The fade on Discover's rows is on the edge of the row (29 November 2026, DASH-680, Snaglist report).** On a row that scrolls sideways, such as Sci-fi and fantasy in **Discover**, **TV**, the fade started 12px inside the row. Part of the first and last cover showed without it.
+- The arrows now sit on the row's edge, halfway down the covers, square covers on Radio and Music too.
+- On a page read from right to left, the fade shows at the end the row can still scroll to. The arrows point the right way.
 - **Recently finished was empty (DASH-676).** The menu page held only a "Coming with Reelix" note, while the Queue page listed the same finished downloads under **Finished this week**. **Recently finished** now lists them, and **Finished this week** is gone from the Queue. The public API and the dashboard list are unchanged.
 
 ### Security
-- **Newsgroup files are read without XML entities.** Starboard refuses a newsgroup (.nzb) file that has a DOCTYPE, an entity or far too many elements, and says so in plain words. It stops before it expands anything, so a crafted file cannot use up memory or read another file.
+- **Newsgroup files are read without XML entities (CodeQL high alert, DASH-677).** Starboard refuses a newsgroup (.nzb) file that has a DOCTYPE, an entity or far too many elements, and says so in plain words. It stops before it expands anything, so a crafted file cannot use up memory or read another file. The new newsgroup file start in 0.42.0 had this flaw on main for a short time, so no earlier release is affected.
 
 ## [0.41.0] (29 November 2026)
 
@@ -1874,7 +1869,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.41.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.42.0...HEAD
+[0.42.0]: https://github.com/TheMightyTRex/starboard/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/TheMightyTRex/starboard/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/TheMightyTRex/starboard/compare/v0.31.1...v0.40.0
 [0.31.1]: https://github.com/TheMightyTRex/starboard/compare/v0.31.0...v0.31.1
