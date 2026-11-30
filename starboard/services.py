@@ -1006,15 +1006,26 @@ def health(services, installed=None, data_dir=None):
 
 
 # Finished downloads --------------------------------------------------------------
-# The newest imports from each app's history (one small page each), for Downloads, Finished this week.
+# The newest imports from each app's history (one small page each), for Downloads, Recently finished (and the dashboard's
+# Recently added band). One read serves the filters on the page: Starboard keeps the answer for 5 minutes.
 
 IMPORTED = {"sonarr": (3, {"includeSeries": "true", "includeEpisode": "true"}), "radarr": (3, {"includeMovie": "true"}),
             "lidarr": (8, {"includeArtist": "true", "includeAlbum": "true"}), "readarr": (8, {"includeAuthor": "true", "includeBook": "true"})}
 
 
-def _recent_one(service, cutoff):
+# The one general set of categories, in the order shown, used by Recently finished, the Queue and From a link (DASH-677):
+# the page words are these names. Other is last and is what an app without a category of its own (such as radio) gets.
+CATEGORIES = [("film", "Films"), ("series", "Series"), ("music", "Music"), ("book", "Books"), ("other", "Other")]
+KIND_OF_APP = {"sonarr": "series", "radarr": "film", "lidarr": "music", "readarr": "book"}  # the category each app handles
+
+
+def category_list():
+    return [{"id": i, "name": n} for i, n in CATEGORIES]
+
+
+def _recent_one(service, cutoff, size=25, with_kind=False):
     event, extra = IMPORTED[service["type"]]
-    page = _api(service, "/history", {"page": 1, "pageSize": 25, "sortKey": "date", "sortDirection": "descending",
+    page = _api(service, "/history", {"page": 1, "pageSize": size, "sortKey": "date", "sortDirection": "descending",
                                       "eventType": event, **extra}) or {}
     out = []
     for r in page.get("records") or []:
@@ -1032,8 +1043,11 @@ def _recent_one(service, cutoff):
             title, detail = (r.get("artist") or {}).get("artistName", ""), (r.get("album") or {}).get("title", "")
         else:
             title, detail = (r.get("book") or {}).get("title", ""), (r.get("author") or {}).get("authorName", "")
-        out.append({"service_name": service["name"], "title": title or r.get("sourceTitle", ""), "detail": detail,
-                    "when": when, "quality": ((r.get("quality") or {}).get("quality") or {}).get("name", "")})
+        row = {"service_name": service["name"], "title": title or r.get("sourceTitle", ""), "detail": detail,
+               "when": when, "quality": ((r.get("quality") or {}).get("quality") or {}).get("name", "")}
+        if with_kind:  # only Recently finished asks for it: the public API's items stay as they were
+            row["category"] = KIND_OF_APP[kind]
+        out.append(row)
     return out
 
 
@@ -1042,6 +1056,19 @@ def recent(services, days=7):
     rows, errors = _gather(_arrs(services), lambda s: _recent_one(s, cutoff))
     rows.sort(key=lambda r: r["when"], reverse=True)
     return {"items": rows[:60], "errors": errors}
+
+
+FINISHED_DAYS, FINISHED_PAGE, FINISHED_CAP = 31, 100, 400
+
+
+def finished(services):
+    """Downloads, Recently finished (DASH-676): what each app imported in the last 31 days, newest first, with the type of
+    download (film, series, music or book). The page filters by time, type and app itself, so one read serves them all."""
+    cutoff = (dt.date.today() - dt.timedelta(days=FINISHED_DAYS)).isoformat()
+    rows, errors = _gather(_arrs(services), lambda s: _recent_one(s, cutoff, FINISHED_PAGE, with_kind=True))
+    rows.sort(key=lambda r: r["when"], reverse=True)
+    return {"items": rows[:FINISHED_CAP], "errors": errors, "days": FINISHED_DAYS, "per_app": FINISHED_PAGE, "categories": category_list(),
+            "apps": sorted({s["name"] for s in _arrs(services)})}
 
 
 # Jellyfin ---------------------------------------------------------------------------
