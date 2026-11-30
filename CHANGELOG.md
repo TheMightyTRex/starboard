@@ -17,6 +17,9 @@ add features.
 ### Fixed
 - **Recently finished was empty (DASH-676).** The menu page held only a "Coming with Reelix" note, while the Queue page listed the same finished downloads under **Finished this week**. **Recently finished** now lists them, and **Finished this week** is gone from the Queue. The public API and the dashboard list are unchanged.
 
+### Security
+- **Newsgroup files are read without XML entities.** A newsgroup (.nzb) file with a DOCTYPE, an entity or an unusually large number of elements is refused with a plain message before anything is expanded, so a crafted file cannot use up memory or read another file.
+
 ## [0.41.0] (29 November 2026)
 
 ### Added
