@@ -30,9 +30,9 @@ printf '\n######## A. Starboard %s, installed with its own installer\n' "$FROM"
 # The releases' origin sits inside the Starboard folder (untracked), so Update now's helper, which sees only that
 # folder, can fetch from it as it would from GitHub.
 # A release from 0.31.0 on installs the newest release it can see (DASH-416), so the first install sees an origin
-# without the made-up releases and any release after FROM that is already published (v0.40.0 from 29 November 2026), and the full one is put back as soon as it has answered.
+# without the made-up releases and any release after FROM that is already published (the v0.4* tags other than FROM), and the full one is put back as soon as it has answered.
 cp -r /e2e/origin.git /e2e/origin-old.git && chown -R tester /e2e/origin-old.git
-as "for t in \$(git -C /e2e/origin-old.git tag -l 'v0.4*'); do git -C /e2e/origin-old.git tag -d \$t >/dev/null; done"
+as "for t in \$(git -C /e2e/origin-old.git tag -l 'v0.4*'); do [ \$t = $FROM ] || git -C /e2e/origin-old.git tag -d \$t >/dev/null; done"
 as "git clone -q /e2e/origin-old.git $H && cp -r /e2e/origin-old.git $H/.e2e-origin.git && cd $H && git remote set-url origin $H/.e2e-origin.git && git -c advice.detachedHead=false checkout -q $FROM"
 started=$SECONDS
 as "cd $H && ./install.sh --yes --port $PORT --docker --no-starter --local-only" > /e2e/install.log 2>&1
