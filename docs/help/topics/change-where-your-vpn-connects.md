@@ -17,6 +17,8 @@ answers quickest from your server.
 
 The card never shows your public internet address. It can be on a screen other people can read.
 
+![The VPN card on the dashboard, with the place it is connected to (step 1) outlined](../images/change-where-your-vpn-connects-1-card.png)
+
 ## Choose another place
 
 1. Go to **Settings**, then **Downloads**, then **VPN**.
@@ -24,9 +26,14 @@ The card never shows your public internet address. It can be on a screen other p
    second or two, and happens only when you select the button.
 3. Choose a place in the **Location** list. Each country is a group: **All of** the country lets the provider pick
    a server there, and a city picks that city.
+
+   ![Settings, Downloads, VPN, Location, with the Location list (step 3) and Find best connection (step 1) outlined and the quickest places listed](../images/change-where-your-vpn-connects-2-location.png)
+
 4. Enter **Your Starboard password**, then select **Change location**.
 5. Read the warning, **Restart the VPN to change its location?**, then select **Restart and change location**.
    Select **Cancel** to keep things as they are.
+
+   ![The warning Restart the VPN to change its location?, with Restart and change location (step 5) outlined](../images/change-where-your-vpn-connects-3-warning.png)
 
 The VPN restarts, and so do the apps that download through it. Downloads stop for about a minute, then carry on.
 A message under the button says each step: restarting, waiting to connect, then where it connected.

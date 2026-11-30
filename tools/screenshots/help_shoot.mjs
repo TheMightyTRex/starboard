@@ -21,7 +21,7 @@ const extra = new URL("./help_shots.d/", import.meta.url);
 const files = [new URL("./help_shots.json", import.meta.url),
   ...(fs.existsSync(extra) ? fs.readdirSync(extra).filter((f) => f.endsWith(".json")).sort().map((f) => new URL(f, extra)) : [])];
 const shots = files.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")).shots)
-  .filter((s) => !only || only.split(",").includes(s.topic));
+  .filter((s) => !only || only.split(",").includes(s.topic) || only.split(",").includes(s.file));
 
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();

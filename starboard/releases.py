@@ -2187,6 +2187,30 @@ RELEASES = [
         ],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.40.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "0.42.0", "date": "30 November 2026",
+        "added": [
+            ["Send a torrent file or a newsgroup file", "Activity, Downloads, From a link has a new section. Choose a .torrent or .nzb file, or drop it there, and Starboard sends it to qBittorrent, NZBGet or SABnzbd with the category your apps already use. It checks the size first and does not keep the file."],
+            ["Recently finished has three filters", "Choose when it finished, the category (Films, Series, Music, Books or Other) and the app. The Queue has the same Category choices, and Finished this week is gone from the Queue."],
+            ["Where your VPN connects", "The VPN card has an icon for each state and says where the VPN is connected, such as Amsterdam, Netherlands. It never shows your public address."],
+            ["Change location and Find best connection", "Settings, Downloads, VPN, Location lists the places your provider has in Gluetun, and Find best connection shows which answer soonest from your server, not which is fastest. Changing the location asks for your password and restarts the VPN and the apps behind it."],
+        ],
+        "changed": [
+            ["System load is now graphs", "System load draws the processor and the memory as two small graphs of the last few minutes, with the numbers in words. Load as text is the old card, and a text card you saved becomes the graphs once."],
+            ["Network traffic and Disk activity cards", "Two more graph cards are off until you add them in Edit dashboard, Add a card. They ask for nothing new."],
+            ["Edit dashboard keeps focus", "After Add a card adds a card, focus stays in the list, and Cancel gives focus back to Edit dashboard."],
+        ],
+        "fixed": [
+            ["System load no longer says 0 B", "The memory figure is now worked out from the total and what is available, and says Not reported when Starboard cannot read it."],
+            ["Recently finished was empty", "It now lists what finished, the same downloads the Queue showed under Finished this week."],
+            ["The fade and arrows on Discover's rows", "The fade now starts at the edge of the row, the arrows sit halfway down the covers, and on a page read from right to left both are on the correct side."],
+        ],
+        "security": [
+            ["Newsgroup files are read without XML entities", "Starboard refuses a newsgroup (.nzb) file with a DOCTYPE, an entity or far too many elements, so a crafted file cannot use up memory or read another file. CodeQL found this in the new newsgroup file start on main, so no earlier release had it."],
+        ],
+        "review": [],
+        "settings": "Your settings are not changed, except that a System load text card you saved becomes the graphs card once (Load as text is still in Add a card). To go back, run ./update.sh --to v0.41.0.",
     }
 ]
 
