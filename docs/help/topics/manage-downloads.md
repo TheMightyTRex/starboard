@@ -149,6 +149,41 @@ This needs the full version of Reelix. Read [Switch between the two versions of 
 
 **Downloads from links** lists each one, newest first, with **Cancel** or **Try again**.
 
+### Find what finished
+
+1. Go to **Activity**, then **Downloads**, then **Recently finished**.
+2. Choose when it finished: **Today**, **Last 7 days**, **Last 30 days** or **All**.
+3. Optional: choose a category (**Films**, **Series**, **Music**, **Books** or **Other**) and an app. The list changes at
+   once, and the count after each choice says how many you would get. The Queue has the same **Category** choices.
+
+Each row names the download, its category, the app that finished it and when. **History** opens that app's own history in
+a new tab.
+
+### Send a torrent file or a newsgroup file
+
+Use this when you have a .torrent file or an .nzb file and want your server to download it. It works with either
+version of Reelix.
+
+1. Go to **Activity**, then **Downloads**, then **From a link**.
+2. In **A torrent file or a newsgroup file**, select **Choose a file** and choose the file. You can also drop the
+   file on that section.
+3. In **Category**, choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the
+   download category that your apps already use for it. **Other** sends it with none.
+4. Select **Send to the download app**.
+
+A .torrent file goes to qBittorrent. An .nzb file goes to NZBGet, or to SABnzbd if you do not have NZBGet. Starboard
+says which app took it. Open that app to follow the download.
+
+Starboard reads the download categories from the download settings of Sonarr, Radarr, Lidarr, Readarr and Reelix. The
+download app files the download under that category, so the app can import it. When it does, the download is listed in
+**Recently finished**. If your apps have no category for what you chose, Starboard says so and sends the file without
+one.
+
+Starboard checks the file first. It must be a real torrent file of up to 5 MB or a real newsgroup file of up to
+25 MB. Starboard does not save the file: it passes it on and forgets it.
+
+If you have no app for that kind of file, the section says so and offers **Add a download app**.
+
 ## Things to note
 
 - The page updates itself while it is open. Select **Pause updates** to stop that while you read, and select it
@@ -159,8 +194,8 @@ This needs the full version of Reelix. Read [Switch between the two versions of 
 - The tiles show each download app's speed. With a VPN (Gluetun), a tile shows whether it is connected. Without
   one, **Downloading without a VPN** appears on the Downloads page, with **Add a VPN**. Select **Hide for 90 days** to hide
   it. Read [Download without a VPN](download-without-a-vpn.md).
-- **Finished this week** on the Queue page lists what your apps imported in the last 7 days.
-  **Recently finished** in the menu does not list anything yet.
+- **Recently finished** lists what your apps imported in the last 31 days. Starboard asks each app for its newest 100,
+  so on a very busy server the oldest ones may be missing, and the page says so.
 - Pausing all downloads pauses qBittorrent, NZBGet, SABnzbd and Soulseek. Seeding is left alone.
 
 ## If it does not work
@@ -178,6 +213,12 @@ This needs the full version of Reelix. Read [Switch between the two versions of 
 - **Download hours says Off, with no buttons:** turn on download hours first. Read
   [Download only at certain hours](set-download-hours.md#steps).
 - **The VPN tile says Not connected:** downloads may stop. Check Gluetun on the **Apps** page.
+- **That is not a real torrent file** or **That is not a real newsgroup file**: the file is damaged or is the wrong
+  kind. Download it again.
+- **Choose a torrent file (.torrent) or a newsgroup file (.nzb)**: the file name ends in something else. Choose
+  another file.
+- **No download app is installed for a torrent file**: add qBittorrent from **Install apps**. For a newsgroup file add
+  NZBGet or SABnzbd.
 - **This needs the full version of Reelix** on From a link: switch to the full version in **Settings**, then
   **Apps**, then **Your install**.
 

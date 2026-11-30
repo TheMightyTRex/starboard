@@ -2014,6 +2014,17 @@ await page.locator('[data-card="load"]').waitFor({ timeout: 5000 }).catch(() => 
 await page.waitForFunction(() => /Load as text added/.test(document.querySelector("#announcer")?.textContent || ""), null, { timeout: 3000 }).catch(() => {});  // announce() speaks after 50 ms
 check("LOAD-09", "the text card can be turned on beside the graphs card, and the list says so", (await page.locator('[data-card="load"]').count()) === 1
   && /Load as text added/.test(await page.locator("#announcer").textContent()), await page.locator("#announcer").textContent());
+check("LOAD-12", "Network traffic and Disk activity are in Add a card and off by default (the layout's own cards hold neither)",
+  loadAdd.includes("Network traffic") && loadAdd.includes("Disk activity") && (await page.locator('[data-card="loadnetwork"], [data-card="loaddisk"]').count()) === 0, loadAdd.join("|"));
+await page.locator("#dash-add").selectOption({ label: "Network traffic" });
+await page.locator('[data-card="loadnetwork"] .stat').first().waitFor({ timeout: 8000 }).catch(() => {});
+await page.locator("#dash-add").selectOption({ label: "Disk activity" });
+await page.locator('[data-card="loaddisk"] .stat').first().waitFor({ timeout: 8000 }).catch(() => {});
+const ioWords = await page.evaluate(() => ["loadnetwork", "loaddisk"].map((id) => document.querySelector(`[data-card="${id}"]`)?.innerText.replace(/\n+/g, " | ") || ""));
+check("LOAD-13", "the two optional cards name their two figures and say they are collecting readings, with no Tab stop",
+  /Network in/.test(ioWords[0]) && /Network out/.test(ioWords[0]) && /Disk reads/.test(ioWords[1]) && /Disk writes/.test(ioWords[1]) && /Collecting readings|Last \d+ minutes?/.test(ioWords.join(" "))
+  && (await page.locator('[data-card="loadnetwork"] a, [data-card="loadnetwork"] button, [data-card="loaddisk"] a, [data-card="loaddisk"] button').count()) === 0, ioWords.join(" ## "));
+check("LOAD-14", "the optional cards ask for the counters only (apps=0)", (await api("/api/monitor?apps=0")).apps === null);
 check("LOAD-10", "focus stays in Add a card after a card is added", await page.evaluate(() => document.activeElement?.id === "dash-add"), await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
 await page.getByRole("button", { name: "Cancel" }).click();
 check("LOAD-11", "Cancel gives focus back to Edit dashboard", await page.evaluate(() => document.activeElement?.textContent.trim() === "Edit dashboard"));

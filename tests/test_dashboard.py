@@ -74,6 +74,45 @@ class Dashboard(unittest.TestCase):
         titles = dict(re.findall(r"(\w+): \"([^\"]+)\"", js.split("const CARD_TITLES = {")[1].split("};")[0]))
         self.assertNotEqual(titles["load"], titles["loadgraphs"])  # two cards, two names in Add a card
 
+    def test_a_saved_text_system_load_becomes_the_graphs_card_once(self):
+        """DASH-679 (owner, 30 November 2026): saved layouts with the text card get the graphs card in its place, once;
+        a layout with both is left alone; the text card is still a card people can add afterwards."""
+        import json
+        import os
+        import tempfile
+        from starboard.config import Config, move_load_to_graphs
+        data = {"dashboard": {"layout": "glance", "cards": [{"id": "disk", "size": "small"}, {"id": "load", "size": "half"}]}}
+        out = move_load_to_graphs(data)
+        self.assertEqual(out["dashboard"]["cards"], [{"id": "disk", "size": "small"}, {"id": "loadgraphs", "size": "half"}])
+        both = {"dashboard": {"cards": [{"id": "load", "size": "small"}, {"id": "loadgraphs", "size": "small"}]}}
+        self.assertEqual([c["id"] for c in move_load_to_graphs(both)["dashboard"]["cards"]], ["load", "loadgraphs"])
+        self.assertEqual(move_load_to_graphs({"dashboard": {"layout": "glance", "cards": None}})["dashboard"]["cards"], None)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "config.json")
+            Config(d)  # a new install
+            with open(path, encoding="utf-8") as f:
+                saved = json.load(f)
+            self.assertTrue(saved["dashboard_load_graphs"])
+            saved["dashboard"] = {"layout": "glance", "cards": [{"id": "load", "size": "small"}]}
+            del saved["dashboard_load_graphs"]  # a settings file from before this change
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(saved, f)
+            self.assertEqual(Config(d).data["dashboard"]["cards"], [{"id": "loadgraphs", "size": "small"}])
+            with open(path, encoding="utf-8") as f:
+                saved = json.load(f)
+            saved["dashboard"]["cards"] = [{"id": "load", "size": "small"}]  # added again by hand afterwards
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(saved, f)
+            self.assertEqual(Config(d).data["dashboard"]["cards"], [{"id": "load", "size": "small"}])
+
+    def test_network_and_disk_graph_cards_are_optional(self):
+        import pathlib
+        js = (pathlib.Path(__file__).resolve().parent.parent / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
+        own = js.split("const LAYOUTS = {")[1].split("};\nconst SIZES")[0]
+        for card in ("loadnetwork", "loaddisk"):
+            self.assertIn(card, config.DASHBOARD_CARDS)
+            self.assertNotIn(f'"{card}"', own)  # off by default
+
 
 if __name__ == "__main__":
     unittest.main()

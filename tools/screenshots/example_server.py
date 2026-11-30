@@ -1653,6 +1653,25 @@ def example_default_app(path):
     return None
 
 
+RECEIVED = []  # what the made-up download apps were handed (DASH-677)
+
+
+def finished_records(film):
+    """Imported items in an app's history, newest first: some today, some this week, one older than a week."""
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    when = lambda hours: (now - dt.timedelta(hours=hours)).isoformat().replace("+00:00", "Z")
+    if film:
+        return [{"date": when(2), "movie": {"title": "Harbour Lights"}, "quality": {"quality": {"name": "Bluray-1080p"}}},
+                {"date": when(30), "movie": {"title": "The Lighthouse Keepers"}, "quality": {"quality": {"name": "WEBDL-2160p"}}},
+                {"date": when(24 * 12), "movie": {"title": "Night Shift"}, "quality": {"quality": {"name": "WEBDL-1080p"}}}]
+    return [{"date": when(1), "series": {"title": "Example Show"}, "episode": {"seasonNumber": 2, "episodeNumber": 3, "title": "Harbour Lights"},
+             "quality": {"quality": {"name": "WEBDL-1080p"}}},
+            {"date": when(50), "series": {"title": "Another Show"}, "episode": {"seasonNumber": 1, "episodeNumber": 7, "title": "The Long Way Round"},
+             "quality": {"quality": {"name": "HDTV-720p"}}},
+            {"date": when(24 * 20), "series": {"title": "Old Show"}, "episode": {"seasonNumber": 5, "episodeNumber": 1, "title": "Last Orders"},
+             "quality": {"quality": {"name": "WEBDL-1080p"}}}]
+
+
 class FakeArr(BaseHTTPRequestHandler):
     def jellyfin(self, method):
         length = int(self.headers.get("Content-Length") or 0)
@@ -1763,6 +1782,8 @@ class FakeArr(BaseHTTPRequestHandler):
                 return self.send_json({"error": "validation", "message": "no radio source recognises that link"}, 400)
             return self.send_json(answer)
         film = "/films" in p
+        if "/history" in p and "eventType=" in p:  # Recently finished (DASH-676): made-up imports over the last weeks, one app of each kind
+            return self.send_json({"records": finished_records("/films" in p), "totalRecords": 4})
         if "/system/status" in p:
             return self.send_json({"version": "6.0.4" if film else "4.0.16"})
         if "/queue" in p:
@@ -1814,7 +1835,8 @@ class FakeArr(BaseHTTPRequestHandler):
         if p.endswith("/customformat"):
             return self.send_json([] if new else [{"id": 1, "name": "x265", "specifications": []}, {"id": 2, "name": "Remux", "specifications": []}])
         if p.endswith("/downloadclient"):
-            return self.send_json([] if new else [{"id": 1, "name": "qBittorrent", "implementationName": "qBittorrent", "fields": [{"name": "password", "label": "Password", "value": "********"}]},
+            return self.send_json([] if new else [{"id": 1, "name": "qBittorrent", "implementationName": "qBittorrent", "fields": [{"name": "password", "label": "Password", "value": "********"},
+                                                                                                                  {"name": "movieCategory" if "/films" in p else "tvCategory", "label": "Category", "value": "movies" if "/films" in p else "tv"}]},
                                                   {"id": 2, "name": "SABnzbd", "implementationName": "SABnzbd", "fields": [{"name": "apiKey", "label": "API Key", "value": "********"}]}])
         if p.endswith("/remotepathmapping"):
             return self.send_json([])
@@ -1832,9 +1854,19 @@ def _post(self):
     if self.path.startswith("/nzbget/jsonrpc"):  # the made-up NZBGet of the default install
         length = int(self.headers.get("Content-Length") or 0)
         method = (json.loads(self.rfile.read(length) or b"{}") or {}).get("method")
-        result = {"version": "24.3", "listgroups": [],
+        RECEIVED.append(("nzb", method))
+        result = {"version": "24.3", "listgroups": [], "append": 17,
                   "status": {"DownloadRate": 0, "RemainingSizeMB": 0, "DownloadPaused": False, "PostPaused": False, "ScanPaused": False}}.get(method)
         return self.send_json({"id": 1, "result": result})
+    if self.path.startswith("/qbit/api/v2/torrents/add"):  # a torrent file handed over from From a link (DASH-677): read and thrown away
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        RECEIVED.append(("torrent", "add"))
+        body = b"Ok."
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        return self.wfile.write(body)
     if not self.headers.get("X-Api-Key"):  # Reelix's admin routes, signed in with a cookie (Settings, Reelix)
         return self.reelix_admin("POST")
     length = int(self.headers.get("Content-Length") or 0)
@@ -2390,6 +2422,10 @@ def main():
                     more.update(url=os.environ["EXAMPLE_JELLYFIN_URL"], api_key=os.environ.get("EXAMPLE_JELLYFIN_KEY", ""))
             call("POST", "/api/services", {"name": name, "type": kind, "group": group, "url": f"http://127.0.0.1:{FAKE_PORT}/{path}",
                                            "api_key": key, "icon": icon, **more}, cookie)
+        if os.environ.get("EXAMPLE_FINISHED") == "1":  # DASH-676: two apps with a history, so Recently finished has rows to filter
+            for name, kind, path in (("Example TV", "sonarr", "tv"), ("Example films", "radarr", "films")):
+                call("POST", "/api/services", {"name": name, "type": kind, "group": FIND, "url": f"http://127.0.0.1:{FAKE_PORT}/{path}",
+                                               "api_key": KEY, "icon": ""}, cookie)
         # Settings, People (DASH-589): made-up people with accounts in the two apps people use, so the page and its slide-out show
         # every state (no account, a password made, a password set in the app) and a removed person.
         def person(name, role, email=""):

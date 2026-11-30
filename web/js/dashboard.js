@@ -6,7 +6,7 @@
 
 const CARD_TITLES = {
   setup: "Still to set up", playing: "Now playing", downloads: "Downloads", coming: "Coming up", recent: "Recently added",
-  disk: "Disk space", loadgraphs: "System load", load: "Load as text", vpn: "VPN", speed: "Transfer speed", health: "Service health",
+  disk: "Disk space", loadgraphs: "System load", load: "Load as text", loadnetwork: "Network traffic", loaddisk: "Disk activity", vpn: "VPN", speed: "Transfer speed", health: "Service health",
   requests: "Requests", alerts: "Alerts", links: "Quick links",
 };
 // A built-in card's shorter name for a size where its own does not fit on one line in the band (DASH-443, measured
@@ -30,6 +30,8 @@ const CARD_BAND = {
   disk: { own: "hard-drive", time: true },
   load: { own: "cpu", time: true },
   loadgraphs: { own: "activity", time: true },
+  loadnetwork: { own: "network", time: true },
+  loaddisk: { own: "hard-drive", time: true },
   vpn: { apps: ["gluetun"], own: "shield-check", time: true },
   speed: { apps: ["qbittorrent", "nzbget", "sabnzbd"], own: "gauge", time: true },
   health: { own: "heart-pulse", time: true },
@@ -90,8 +92,8 @@ function addLoadReading(r) {
 }
 // One tile: the value now, its name, the line and the words for the line. The line is hidden from screen readers; the
 // words ("Last 12 minutes: 0.3 to 0.5, lowest 0.2, highest 0.9") are what they read. No animation.
-function loadTile(label, value, key, { unit = "", max, tone } = {}) {
-  const series = loadReadings.filter((p) => p[key] != null);
+function loadTile(label, value, key, { unit = "", max = 0, tone, readings = loadReadings, scale = 1 } = {}) {
+  const series = readings.filter((p) => p[key] != null).map((p) => ({ t: p.t, [key]: p[key] / scale }));
   const svg = document.createElementNS(SPARK_NS, "svg");
   svg.setAttribute("class", "sparkline");
   const trend = el("span", { class: "stat__trend" });
@@ -114,6 +116,49 @@ function loadGraphs(r) {
     pct != null ? loadTile(`Memory, ${formatBytes(used)} used of ${formatBytes(r.memory.total)}`, `${Math.round(pct)}%`, "mem", { unit: "%", max: 100, tone: full?.[1] })
       : el("p", { class: "small muted", text: "Memory: not reported." }));
   return band(busy || full, node);
+}
+
+// Network traffic and Disk activity (DASH-679, owner, 30 November 2026): two more graph cards, off by default, added in
+// Edit dashboard like any card. A rate needs two counter readings, so the card works it out between the one-minute
+// readings it takes of /api/monitor?apps=0 (the server's counters without the per-app figures), keeping 30 minutes in
+// the page, in memory only; no new polling: nothing asks while the card is off. Seeded from the server's history when
+// that records every minute.
+const IO = {
+  net: { readings: [], last: null, seeded: false, keys: ["rx", "tx"] },
+  disk: { readings: [], last: null, seeded: false, keys: ["read", "write"] },
+};
+const sumPair = (o, i) => Object.values(o || {}).reduce((a, v) => a + (Number(v[i]) || 0), 0);
+async function addIoReading(kind, group) {
+  const io = IO[kind];
+  if (!io.seeded) {
+    io.seeded = true;
+    try {
+      const h = await ask("/api/history?hours=1");
+      if (h.interval <= 60) io.readings.push(...(h.points || []).map((p) => ({ t: p.t * 1000, a: p[io.keys[0]], b: p[io.keys[1]] }))
+        .filter((p) => p.t > Date.now() - LOAD_KEEP && Number.isFinite(p.a) && Number.isFinite(p.b)));
+    } catch { /* the page's own readings */ }
+  }
+  const m = await ask("/api/monitor?apps=0");
+  const now = Date.now();
+  const cur = { t: now, a: sumPair(m[group], 0), b: sumPair(m[group], 1) };
+  const last = io.last;
+  io.last = cur;
+  const gap = last ? (cur.t - last.t) / 1000 : 0;
+  if (!last || gap < 30 || cur.a < last.a || cur.b < last.b) return;  // the first reading, a redraw, or counters that started again
+  io.readings.push({ t: now, a: (cur.a - last.a) / gap, b: (cur.b - last.b) / gap });
+  while (io.readings.length && now - io.readings[0].t > LOAD_KEEP) io.readings.shift();
+}
+function ioTile(kind, label, key) {
+  const readings = IO[kind].readings;
+  const now = readings.length ? readings[readings.length - 1][key] : null;
+  const peak = Math.max(0, ...readings.map((p) => p[key]));
+  const scale = peak >= 1024 ** 3 ? 1024 ** 3 : peak >= 1024 ** 2 ? 1024 ** 2 : 1024;
+  const unit = ` ${scale === 1024 ** 3 ? "GB" : scale === 1024 ** 2 ? "MB" : "KB"}/s`;
+  return loadTile(label, now == null ? "Not yet" : `${formatBytes(now)}/s`, key, { unit, readings, scale });
+}
+async function ioCard(kind, group, a, b) {
+  await addIoReading(kind, group);
+  return el("div", { class: "stack-2" }, ioTile(kind, a, "a"), ioTile(kind, b, "b"));
 }
 
 // Each card: what it asks for, and what it shows. One answer can serve several cards on the page (shared).
@@ -185,6 +230,8 @@ const CARDS = {
     addLoadReading(r);
     return loadGraphs(r);
   },
+  async loadnetwork() { return ioCard("net", "net", "Network in", "Network out"); },
+  async loaddisk() { return ioCard("disk", "disks", "Disk reads", "Disk writes"); },
   async vpn() {
     const r = await ask("/api/transfer");
     if (!r.vpn?.length) {

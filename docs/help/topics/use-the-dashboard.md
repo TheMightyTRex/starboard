@@ -50,7 +50,7 @@ Some plug-ins add a card, such as Live TV. The plug-in must be added and active.
 
 ### Show system load as graphs or as text
 
-**System load** shows graphs and **Load as text** shows words. You can have either one, both or neither.
+**System load** shows graphs and **Load as text** shows words. You can have either one, both or neither. You add **Network traffic** and **Disk activity** the same way.
 
 1. Select **Edit dashboard**.
 2. To turn on a card, choose it in **Add a card**. A card that is already on the dashboard is not in the list.
@@ -61,13 +61,12 @@ Each graph is a line for the last few minutes. Under it, the numbers are written
 now, the lowest and the highest. A screen reader reads those words, so nothing depends on the picture. The line
 does not move on its own.
 
-The graphs card keeps the last 30 minutes of readings in the page, in memory only. It asks for nothing extra: it
+The graph cards keep the last 30 minutes of readings in the page, in memory only. It asks for nothing extra: it
 uses the answer the card already asks for once a minute. For the first minute after you open the dashboard it says
 **Collecting readings**, because a line needs two readings. When Starboard keeps a reading every minute in
 **Settings**, **General**, **Performance**, the graph starts with the last half hour at once.
 
-Dashboards you saved before keep the cards they had. If yours had **System load** as text, it is now called
-**Load as text** and stays where it was. To get the graphs, add **System load** and, if you like, remove **Load as text**.
+A dashboard you saved before that had the text **System load** now has the graphs in its place. The text version is still there: choose **Load as text** in **Add a card**.
 
 ## The cards
 
@@ -79,6 +78,7 @@ Dashboards you saved before keep the cards they had. If yours had **System load*
 - **Disk space** and **Transfer speed:** free space, and download speeds.
 - **System load:** the processor and the memory as two small graphs of the last few minutes, with the numbers in words under each. This is the card you get unless you choose otherwise.
 - **Load as text:** the same processor and memory as plain words, with no graph.
+- **Network traffic** and **Disk activity:** two more graph cards, off until you add them. Each has two graphs: network in and out, and disk reads and writes.
 - **VPN:** whether your VPN is connected, and its country. Without one, it says **No VPN**, with **Add a VPN**.
 - **Service health:** how many apps are running, and which are not responding.
 - **Requests:** what is waiting for approval. Read [Approve or decline requests](approve-requests.md).

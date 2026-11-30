@@ -287,7 +287,7 @@ if (!pages.length || pages.some((p) => p.includes("dashboard"))) {
     await page.goto(`${base}/dashboard.html`);
     await settle();
     await page.evaluate(async () => {
-      const cfg = await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: [{ id: "loadgraphs", size: "small" }, { id: "load", size: "small" }] } } });
+      const cfg = await api("/api/config/general", { method: "PUT", body: { dashboard: { layout: "glance", cards: [{ id: "loadgraphs", size: "small" }, { id: "load", size: "small" }, { id: "loadnetwork", size: "small" }, { id: "loaddisk", size: "small" }] } } });
       dash = cfg.dashboard;
       const now = Date.now();
       loadReadings.length = 0;
