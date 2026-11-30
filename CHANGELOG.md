@@ -7,6 +7,16 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Send a torrent file or a newsgroup file (DASH-677).** **Activity**, **Downloads**, **From a link** has a new section. Choose a .torrent or .nzb file, or drop it there. Starboard sends it to qBittorrent (torrent) or NZBGet or SABnzbd (newsgroup).
+  - Choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the download category your apps already use for it, so the app can import it.
+  - It checks the file first: up to 5 MB for a torrent file and 25 MB for a newsgroup file. It says which app took it and does not keep the file.
+  - With no app for that kind of file, it says so and offers **Add a download app**. It works with either version of Reelix and is not on the public API.
+- **Recently finished has three filters (DASH-676).** Choose when it finished (**Today**, **Last 7 days**, **Last 30 days** or **All**), the category (**Films**, **Series**, **Music**, **Books** or **Other**) and the app. The list changes at once, with a count beside each choice. The Queue has the same **Category** choices, and **Send a torrent file or a newsgroup file** uses the same set.
+
+### Fixed
+- **Recently finished was empty (DASH-676).** The menu page held only a "Coming with Reelix" note, while the Queue page listed the same finished downloads under **Finished this week**. **Recently finished** now lists them, and **Finished this week** is gone from the Queue. The public API and the dashboard list are unchanged.
+
 ## [0.41.0] (29 November 2026)
 
 ### Added

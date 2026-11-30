@@ -3,6 +3,8 @@
 
 let items = [];
 let byKey = new Map();
+let categoryFilter = ""; // a general category id, or "" for all (the same set as Recently finished)
+let categories = [];
 let filter = null; // a state word, or null for everything
 let sort = "attention";
 let grouped = false;
@@ -132,7 +134,7 @@ function buildGroup(name) {
 }
 
 function renderRows() {
-  const shown = sorted(items.filter((i) => !filter || words(i)[0] === filter));
+  const shown = shownItems();
   let groups;
   if (grouped) {
     const names = [...new Set(shown.map((i) => i.service_name))].sort((a, b) => a.localeCompare(b, "en-GB"));
@@ -150,7 +152,7 @@ function renderRows() {
   });
   let empty = $("#queue-empty");
   if (!shown.length) {
-    const text = items.length ? `Nothing in the queue is "${filter}" right now.` : "Nothing is downloading. New downloads from your apps appear here.";
+    const text = items.length ? `Nothing in the queue matches these choices right now.` : "Nothing is downloading. New downloads from your apps appear here.";
     if (!empty) { empty = el("p", { id: "queue-empty", class: "empty", tabindex: "-1" }); box.after(empty); }
     empty.textContent = text;
   } else {
@@ -160,7 +162,7 @@ function renderRows() {
   const keys = new Set(shown.filter(canAct).map((i) => i.key));
   for (const k of chosen) if (!keys.has(k)) chosen.delete(k);
   renderSelection(shown);
-  $("#queue-count").textContent = filter
+  $("#queue-count").textContent = filter || categoryFilter
     ? `${shown.length} of ${items.length} downloads`
     : `${items.length} ${items.length === 1 ? "download" : "downloads"}`;
 }
@@ -172,7 +174,7 @@ function renderRows() {
 
 function canAct(item) { return item.id != null && !!item.service; }
 function stuckItem(item) { return item.reelix && ["importPending", "importBlocked", "failedPending"].includes(item.status); }
-function shownItems() { return sorted(items.filter((i) => !filter || words(i)[0] === filter)); }
+function shownItems() { return sorted(items.filter((i) => (!filter || words(i)[0] === filter) && (!categoryFilter || i.category === categoryFilter))); }
 
 function pickRow(key, on, range) {
   const list = shownItems().filter(canAct).map((i) => i.key);
@@ -313,6 +315,25 @@ function renderFilters() {
   box.hidden = !names.length;
   box.replaceChildren(names.length ? segmentedFilter({ name: "queue-show", label: "Show only", value: filter || "", options,
     onChange: (v) => { filter = v || null; renderFilters(); renderRows(); } }) : "");
+}
+
+// The Category filter: the general set (Films, Series, Music, Books, Other), only the ones in the queue, with counts.
+let categoryKeys = "";
+function renderCategories() {
+  const counts = new Map();
+  for (const i of items) counts.set(i.category, (counts.get(i.category) || 0) + 1);
+  const present = categories.filter((c) => counts.has(c.id) || c.id === categoryFilter);
+  const box = $("#queue-category");
+  const keys = present.map((c) => c.id).join("|");
+  const options = [["", "All", items.length], ...present.map((c) => [c.id, c.name, counts.get(c.id) || 0])];
+  if (keys === categoryKeys && box.firstElementChild) {
+    options.forEach(([, w, n], at) => { const span = box.querySelectorAll(".segmented label span")[at]; if (span) span.textContent = `${w} ${n.toLocaleString("en-GB")}`; });
+    return;
+  }
+  categoryKeys = keys;
+  box.hidden = present.length < 2;
+  box.replaceChildren(present.length < 2 ? "" : segmentedFilter({ name: "queue-category", label: "Category", value: categoryFilter, options,
+    onChange: (v) => { categoryFilter = v; renderCategories(); renderRows(); } }));
 }
 
 function renderSummary() {
@@ -810,6 +831,7 @@ async function load({ announceIt = false } = {}) {
       seen.set(base, n);
       return { ...i, messages: i.messages || [], order, key: n > 1 ? `${base}#${n}` : base };
     });
+    categories = data.categories || [];
     byKey = new Map(items.map((i) => [i.key, i]));
     checkedAt = new Date();
     renderSummary();
@@ -818,6 +840,7 @@ async function load({ announceIt = false } = {}) {
     $("#queue-errors").replaceChildren(...(n ? [notice("warning", n === 1 ? "A download app did not answer" : `${n} download apps did not answer`,
       `${data.errors.map((e) => e.message.replace(/\.?$/, ".")).join(" ")} What ${n === 1 ? "it is" : "they are"} downloading is missing from this list until ${n === 1 ? "it answers" : "they answer"}.`)] : []));
     renderFilters();
+    renderCategories();
     renderRows();
     refreshDetails();
     if (announceIt) announce(`Queue checked: ${items.length} ${items.length === 1 ? "download" : "downloads"}`);
@@ -1035,25 +1058,6 @@ async function loadTransfer(fresh = false) {
   }
 }
 
-// Finished this week: the newest imports from each app's history. Loaded once when the page opens.
-
-async function loadRecent() {
-  try {
-    const data = await api("/api/recent");
-    const box = $("#recent-section");
-    box.hidden = false;
-    const byApp = {};
-    for (const r of data.items) byApp[r.service_name] = (byApp[r.service_name] || 0) + 1;
-    $("#recent-summary").textContent = data.items.length
-      ? `The newest ${data.items.length}: ${Object.entries(byApp).map(([a, n]) => `${n} from ${a}`).join(", ")}.`
-      : "Nothing finished in the last 7 days.";
-    $("#recent").replaceChildren(...data.items.map((r) => el("li", { class: "row row--no-lead" },
-      el("div", {}, el("div", { class: "row__title", text: r.title }),
-        el("div", { class: "row__meta", text: [r.detail, r.quality, r.service_name].filter(Boolean).join(" · ") })),
-      el("div", { class: "row__side small muted", text: new Date(r.when).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) }))));
-  } catch { /* the queue works without it */ }
-}
-
 // Download hours ---------------------------------------------------------------
 
 const hourText = (h) => `${String(h).padStart(2, "0")}:00`;
@@ -1158,7 +1162,6 @@ startPage().then(async () => {
   await Promise.all([load(), loadSchedule(), loadTransfer()]);
   loadHeld();
   loadVpnReminder();
-  loadRecent();
   setPaused(false);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !paused) { load(); loadSchedule(); loadTransfer(); loadHeld(); } });
 });

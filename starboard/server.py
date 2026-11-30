@@ -1908,8 +1908,48 @@ class Handler(BaseHTTPRequestHandler):
                     return self.error(400, str(e))
                 except services.ServiceError as e:
                     return self.error(502, f"Reelix said no: {e}")
+            if path == "/api/finished" and method == "GET":  # Downloads, Recently finished (DASH-676): not on the public API
+                return self.json(200, services.cached("finished", 300, lambda: services.finished(cfg.data["services"]), fresh))
+            if path == "/api/downloads/file" and method == "GET":  # which app takes a torrent file and a newsgroup file (DASH-677)
+                from . import download_file
+                return self.json(200, download_file.status(cfg.data["services"]))
+            if path == "/api/downloads/file" and method == "POST":  # a .torrent or .nzb file, held in memory and handed over (DASH-677)
+                from . import download_file
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                name = (q.get("name") or [""])[0]
+                length = self.content_length()
+                try:
+                    kind = download_file.kind_of(name)
+                    if not 0 < length <= download_file.LIMITS[kind]:  # refused before the file is read
+                        raise download_file.FileProblem("That file is empty" if not length else
+                                                        f"{download_file.limit_words(kind)}. This one is {download_file.size_words(length)}")
+                except download_file.FileProblem as e:
+                    self.close_connection = True
+                    return self.error(400, str(e))
+                data = self.rfile.read(length)
+                self._body_read = True
+                if len(data) != length:
+                    self.close_connection = True
+                    return self.error(400, "The upload stopped before the end. Try again")
+                try:
+                    out = download_file.hand_over(kind, name, data, cfg.data["services"], (q.get("category") or [""])[0])
+                except download_file.FileProblem as e:
+                    return self.error(400, str(e))
+                except LookupError as e:
+                    return self.error(404, str(e), missing=True)
+                except services.ServiceError as e:
+                    return self.error(502, str(e))
+                finally:
+                    del data  # the file is not kept anywhere
+                logs.event("info", "downloads", f"Sent a {kind} file to {out['app']}")
+                services.forget()
+                return self.json(200, out)
             if path == "/api/queue" and method == "GET":
-                return self.json(200, services.cached("queue", 10, lambda: services.queue(cfg.data["services"]), fresh))
+                out = services.cached("queue", 10, lambda: services.queue(cfg.data["services"]), fresh)
+                kinds = {s["id"]: services.KIND_OF_APP.get(s["type"], "other") for s in cfg.data["services"]}
+                # the general category of each download, for the Queue's Category filter (internal: the public list is unchanged)
+                return self.json(200, {**out, "items": [{**i, "category": kinds.get(i.get("service"), "other")} for i in out.get("items") or []],
+                                       "categories": services.category_list()})
             if path == "/api/queue/issues" and method == "GET":  # Copy issues for an AI helper (DASH-434): only when asked
                 from . import queue_issues
                 return self.json(200, queue_issues.export(app, fresh))
