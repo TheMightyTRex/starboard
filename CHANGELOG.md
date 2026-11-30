@@ -7,34 +7,30 @@ add features.
 
 ## [Unreleased]
 
-### Changed
-- **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
-- **One layout for every list that is a table.** The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list. It has even columns, one row height and equal-height buttons at the right. Status chips stay on one line, versions line up, and each row becomes a card on a phone.
-- **One hover colour.** Every table row and every row that opens something now has the same hover colour. The plug-in API and the public API are unchanged.
-
 ### Added
 - **Send a torrent file or a newsgroup file (DASH-677).** **Activity**, **Downloads**, **From a link** has a new section. Choose a .torrent or .nzb file, or drop it there. Starboard sends it to qBittorrent (torrent) or NZBGet or SABnzbd (newsgroup).
   - Choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the download category your apps already use for it, so the app can import it.
   - It checks the file first: up to 5 MB for a torrent file and 25 MB for a newsgroup file. It says which app took it and does not keep the file.
   - With no app for that kind of file, it says so and offers **Add a download app**. It works with either version of Reelix and is not on the public API.
 - **Recently finished has three filters (DASH-676).** Choose when it finished (**Today**, **Last 7 days**, **Last 30 days** or **All**), the category (**Films**, **Series**, **Music**, **Books** or **Other**) and the app. The list changes at once, with a count beside each choice. The Queue has the same **Category** choices, and **Send a torrent file or a newsgroup file** uses the same set.
+
+### Fixed
+- **Recently finished was empty (DASH-676).** The menu page held only a "Coming with Reelix" note, while the Queue page listed the same finished downloads under **Finished this week**. **Recently finished** now lists them, and **Finished this week** is gone from the Queue. The public API and the dashboard list are unchanged.
+
+## [0.41.0] (29 November 2026)
+
+### Added
 - **Connect an AI tool (DASH-655, Starboard API 1.14.0), release 1 of the AI assistant family.** Settings, Security, Connect an AI tool is a short wizard. It turns AI tools on and makes one named key that only reads. It shows the address and the key once.
 - The wizard gives set-up for Claude Desktop, Claude Code, Goose and Jan, and any other MCP tool. It explains how to reach Starboard away from home over Tailscale Serve, and never Funnel.
 - Check your answers lists what the key can do in plain words. Nothing runs while it is idle, and it needs no model, plug-in or money.
 - **Named keys for AI tools:** each key from the wizard has a name and is Read only. You choose its end date: 30 days, 90 days, a year or never.
 - The page lists each key with its last use and Revoke. Starboard keeps only the key's hash. The page also lists what AI tools did lately.
-
 - **Three more read-only AI tools:** `read_logs`, `list_apps_and_updates` and `explain_error`.
 - `read_logs` reads Starboard's log or an app's log, newest first, up to 200 lines.
 - `explain_error` takes one problem and gives its log lines and help topic, with no model. Read [MCP tools](docs/help/developers/mcp-tools.md).
 - **The masker hides private details.** One core masker hides keys, tokens, emails, addresses, host names, folders and private names in every answer. Each answer starts with `untrusted: true`. A log line that says "ignore your rules" stays data.
 - **More audit lines:** `key_used`, `mcp_error`, `mcp_refused`, `mcp_turned_on` and `mcp_turned_off`. `mcp_call`, `key_created` and `key_revoked` hold more detail. No line holds a key, a question or an answer.
 - **Tests that plant instructions:** fake logs, titles, app names and error text go through every tool. They hold commands, canary keys, addresses and folders. The tests prove that none of it changes a call, appears unmasked or breaks the marked answer. Fuzzing covers every kind of value the masker hides.
-
-### Fixed
-- **Recently finished was empty (DASH-676).** The menu page held only a "Coming with Reelix" note, while the Queue page listed the same finished downloads under **Finished this week**. **Recently finished** now lists them, and **Finished this week** is gone from the Queue. The public API and the dashboard list are unchanged.
-- A tool argument pattern such as `^[0-9a-f]{12}$` now ends at the end of the text, so a trailing line break no longer fits it.
-
 - **Plug-in API 1.26: pages made of the shared parts (28 November 2026).** A plug-in's own page may now use these parts:
   - The design system's one wizard. It has steps with Current and Recommended tags.
   - A Run again that lists only what changes.
@@ -64,6 +60,10 @@ add features.
 - **Your own Google and Microsoft sign-ins can reach Starboard from `.env`.** `compose.yaml` and `example.env` carry the three IDs. Fill them in to turn on Complete on the phone.
 
 ### Changed
+- **The plug-in smoke test in the done-check no longer fails by chance (29 November 2026, DASH-685).** It runs on its own clean copy of the starboard-plugins main, not the shared checkout. Each run has its own container names and free ports, and a failure says which container and port it waited for.
+- **One list for your plug-ins (28 November 2026, DASH-669).** **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in. Each row shows its state, its version, the new version and its buttons. **Needs an update** is a filter on the list, so there is no separate Plug-in updates group.
+- **One layout for every list that is a table.** The Catalogue, the built-in plug-ins, **Updates** and **Apps**, **Updates** use the design system's data list. It has even columns, one row height and equal-height buttons at the right. Status chips stay on one line, versions line up, and each row becomes a card on a phone.
+- **One hover colour.** Every table row and every row that opens something now has the same hover colour. The plug-in API and the public API are unchanged.
 - **Turn on and turn off, not activate and deactivate (DASH-624).** Pages, messages, the terminal and the help now say turn on and turn off, such as **Turn on** and **Turn off all plug-ins**. The words check and the help check fail on the old words. The API addresses and field names, the help topic address `activate-alerts` and the notes of earlier versions do not change.
 - **Settings tabs replace the "On this page" lists (DASH-635).** The owner asked for separate tabs as standard.
   - Backup/Logs has one tab for each topic, in the order people do things.
@@ -75,10 +75,18 @@ add features.
   - The help, the keyboard tasks, the journeys and the test plan are updated.
   - `tests/test_on_this_page.py` fails a page that has an "On this page" list (the design system's rule, DASH-633).
 
-
 ### Fixed
-- **The pull request accessibility check no longer fails pull requests that did nothing wrong (DASH-636):** it named the sign-in and set-up pages as findings because the example server sends a signed-in visitor on to the dashboard, which is right; and it could not open the full backups panel because the check's computer did not have the library that encrypts backups, so any pull request that touched that page failed. The check now installs the library the image has, leaves the redirect out, and says what a failed page waited for. A new problem still fails it; findings already on main still do not.
+- A tool argument pattern such as `^[0-9a-f]{12}$` now ends at the end of the text, so a trailing line break no longer fits it.
+- **The pull request accessibility check no longer fails pull requests that did nothing wrong (DASH-636).**
+  - It named the sign-in and set-up pages as findings because the example server sends a signed-in visitor on to the dashboard, which is right.
+  - It could not open the full backups panel, because its computer lacked the library that encrypts backups. Any pull request that touched that page failed.
+  - The check now installs the library the image has, leaves the redirect out, and says what a failed page waited for.
+  - A new problem still fails it, and findings already on main still do not.
 
+### Security
+- **The full security scan found nothing to fix in Starboard.** Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and ZAP (baseline 59 passed, signed-in active scan 112 passed) all pass.
+  - Bandit asked for a reason on one line in the new masker, which only compares a text with two local addresses. The line is marked with that reason.
+  - Gitleaks listed a made-up canary key in the AI tool injection tests, and it is now on the list of made-up test keys.
 
 ## [0.40.0] (28 November 2026)
 
@@ -1835,7 +1843,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.40.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.41.0...HEAD
+[0.41.0]: https://github.com/TheMightyTRex/starboard/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/TheMightyTRex/starboard/compare/v0.31.1...v0.40.0
 [0.31.1]: https://github.com/TheMightyTRex/starboard/compare/v0.31.0...v0.31.1
 [0.31.0]: https://github.com/TheMightyTRex/starboard/compare/v0.30.0...v0.31.0
