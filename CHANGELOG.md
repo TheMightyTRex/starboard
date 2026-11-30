@@ -7,6 +7,13 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Where your VPN connects (29 November 2026, DASH-678).** The **VPN** card on the dashboard has an icon for each state and says where the VPN is connected, such as **Amsterdam, Netherlands**. It says **Connecting**, **Not connected** or **Not known** in plain words. It never shows your public address.
+- If Starboard cannot ask the VPN app, it reads the place from the app's own log, at most once a minute.
+- **Change location and Find best connection.** **Settings**, **Downloads**, **VPN**, **Location** lists the countries and cities your provider has in Gluetun. **Find best connection** shows which answer soonest from your server.
+- Starboard warns before it changes the location, asks for your password, then restarts the VPN and the apps behind it. A live message says each step.
+- Starboard asks for the list and runs the search only when you select the button. Read [Change where your VPN connects](docs/help/topics/change-where-your-vpn-connects.md). Help pictures come at the release. The plug-in API and the public API are unchanged.
+
 ### Changed
 - **System load is now graphs, and the text version is its own card (29 November 2026, DASH-679).** **System load** draws the processor and the memory as two small graphs of the last few minutes. The numbers are in words under each. It is the card the layouts start with.
 - **Load as text** is the old card, with words only. In **Edit dashboard**, **Add a card** turns either on and **Remove** turns either off.
