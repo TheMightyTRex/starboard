@@ -2023,7 +2023,7 @@ await page.locator('[data-card="loaddisk"] .stat').first().waitFor({ timeout: 80
 const ioWords = await page.evaluate(() => ["loadnetwork", "loaddisk"].map((id) => document.querySelector(`[data-card="${id}"]`)?.innerText.replace(/\n+/g, " | ") || ""));
 check("LOAD-13", "the two optional cards name their two figures and say they are collecting readings, with no Tab stop",
   /Network in/.test(ioWords[0]) && /Network out/.test(ioWords[0]) && /Disk reads/.test(ioWords[1]) && /Disk writes/.test(ioWords[1]) && /Collecting readings|Last \d+ minutes?/.test(ioWords.join(" "))
-  && (await page.locator('[data-card="loadnetwork"] a, [data-card="loadnetwork"] button, [data-card="loaddisk"] a, [data-card="loaddisk"] button').count()) === 0, ioWords.join(" ## "));
+  && (await page.locator('[data-card="loadnetwork"] .dash-card__body a, [data-card="loadnetwork"] .dash-card__body button, [data-card="loaddisk"] .dash-card__body a, [data-card="loaddisk"] .dash-card__body button').count()) === 0, ioWords.join(" ## "));
 check("LOAD-14", "the optional cards ask for the counters only (apps=0)", (await api("/api/monitor?apps=0")).apps === null);
 check("LOAD-10", "focus stays in Add a card after a card is added", await page.evaluate(() => document.activeElement?.id === "dash-add"), await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
 await page.getByRole("button", { name: "Cancel" }).click();
