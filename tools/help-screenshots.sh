@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Takes the help centre's screenshots from made-up data, marked up with annotate.js, into docs/help/images:
-#   tools/help-screenshots.sh [topic,topic...]     (all of tools/screenshots/help_shots.json and help_shots.d/*.json
+#   tools/help-screenshots.sh [topic,topic,picture.png...]     (all of tools/screenshots/help_shots.json and help_shots.d/*.json
 #                                                   when none is given)
+# manage-downloads-8-finished.png needs two apps with a history: EXAMPLE_FINISHED=1 tools/help-screenshots.sh manage-downloads-8-finished.png
 # Look at every picture before committing (docs/help/HOW-THIS-HELP-IS-WRITTEN.md, Screenshots).
 # KEEP_FAILED=1 keeps the pictures that fail the mark-up check, to look at, in KEEP_FAILED_DIR (default /tmp/help-shots-failed).
 set -euo pipefail
@@ -13,7 +14,7 @@ cache="${PLAYWRIGHT_NPM_CACHE:-/mnt/pool/build-cache/npm-playwright-1.63}"
 [ -d "$cache/node_modules/playwright" ] || cache=""
 work="$(mktemp -d)"
 trap 'kill "$server" 2>/dev/null || true; rm -rf "$work"' EXIT
-EXAMPLE_CONTAINERS=1 EXAMPLE_VPN_LOCATION=1 EXAMPLE_PLUGIN_PERMISSIONS=1 python3 tools/screenshots/example_server.py "$work/data" "$PORT" > "$work/server.log" 2>&1 &
+EXAMPLE_CONTAINERS=1 EXAMPLE_FINISHED="${EXAMPLE_FINISHED:-}" EXAMPLE_VPN_LOCATION=1 EXAMPLE_PLUGIN_PERMISSIONS=1 python3 tools/screenshots/example_server.py "$work/data" "$PORT" > "$work/server.log" 2>&1 &
 server=$!
 for _ in $(seq 1 30); do grep -q READY "$work/server.log" 2>/dev/null && break; sleep 1; done
 grep -q READY "$work/server.log" || { cat "$work/server.log"; echo "The example server did not start" >&2; exit 1; }

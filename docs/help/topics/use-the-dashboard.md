@@ -61,6 +61,8 @@ Each graph is a line for the last few minutes. Under it, the numbers are written
 now, the lowest and the highest. A screen reader reads those words, so nothing depends on the picture. The line
 does not move on its own.
 
+![The System load card with example data: the processor and the memory each as a small line for the last 13 minutes, with the numbers in words under each line, the first line's words outlined](../images/use-the-dashboard-5-load-graphs.png)
+
 The graph cards keep the last 30 minutes of readings in the page, in memory only. It asks for nothing extra: it
 uses the answer the card already asks for once a minute. For the first minute after you open the dashboard it says
 **Collecting readings**, because a line needs two readings. When Starboard keeps a reading every minute in

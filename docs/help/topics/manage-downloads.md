@@ -156,6 +156,8 @@ This needs the full version of Reelix. Read [Switch between the two versions of 
 3. Optional: choose a category (**Films**, **Series**, **Music**, **Books** or **Other**) and an app. The list changes at
    once, and the count after each choice says how many you would get. The Queue has the same **Category** choices.
 
+   ![Activity, Downloads, Recently finished with example data, with the time choices (step 2) and the Category choices (step 3) outlined](../images/manage-downloads-8-finished.png)
+
 Each row names the download, its category, the app that finished it and when. **History** opens that app's own history in
 a new tab.
 
@@ -170,6 +172,8 @@ version of Reelix.
 3. In **Category**, choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the
    download category that your apps already use for it. **Other** sends it with none.
 4. Select **Send to the download app**.
+
+   ![From a link with example data, with Choose a file (step 2), Category (step 3) and Send to the download app (step 4) outlined](../images/manage-downloads-9-file.png)
 
 A .torrent file goes to qBittorrent. An .nzb file goes to NZBGet, or to SABnzbd if you do not have NZBGet. Starboard
 says which app took it. Open that app to follow the download.

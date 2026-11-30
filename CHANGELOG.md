@@ -14,7 +14,7 @@ add features.
 - If Starboard cannot ask the VPN app, it reads the place from the app's own log, at most once a minute.
 - **Change location and Find best connection.** **Settings**, **Downloads**, **VPN**, **Location** lists the countries and cities your provider has in Gluetun. **Find best connection** shows which answer soonest from your server.
 - Starboard warns before it changes the location, asks for your password, then restarts the VPN and the apps behind it. A live message says each step.
-- Starboard asks for the list and runs the search only when you select the button. Read [Change where your VPN connects](docs/help/topics/change-where-your-vpn-connects.md). Help pictures come at the release. The plug-in API and the public API are unchanged.
+- Starboard asks for the list and runs the search only when you select the button. Read [Change where your VPN connects](docs/help/topics/change-where-your-vpn-connects.md). The plug-in API and the public API are unchanged.
 - **Send a torrent file or a newsgroup file (DASH-677).** **Activity**, **Downloads**, **From a link** has a new section. Choose a .torrent or .nzb file, or drop it there. Starboard sends it to qBittorrent (torrent) or NZBGet or SABnzbd (newsgroup).
   - Choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the download category your apps already use for it, so the app can import it.
   - It checks the file first: up to 5 MB for a torrent file and 25 MB for a newsgroup file. It says which app took it and does not keep the file.
