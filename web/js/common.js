@@ -438,6 +438,16 @@ let leavingPage = false;
 addEventListener("pagehide", () => { leavingPage = true; });
 addEventListener("beforeunload", () => { leavingPage = true; });
 addEventListener("pageshow", () => { leavingPage = false; });
+// A tab that is hidden asks for nothing (DASH-694). whenVisible(fn) runs fn now when the tab shows, or once when it next shows;
+// `await visible()` does the same inside a loop. A timer that polls ends with whenVisible, so the poll waits instead of asking.
+function visible() {
+  if (!document.hidden) return Promise.resolve();
+  return new Promise((done) => {
+    const back = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", back); done(); };
+    document.addEventListener("visibilitychange", back);
+  });
+}
+function whenVisible(fn) { return document.hidden ? visible().then(fn) : fn(); }
 const starboardAnswers = () => fetch("/healthz", { cache: "no-store", credentials: "same-origin" }).then((r) => r.ok, () => false);
 function connectionLost() {
   if (lostBanner || leavingPage || !window.SharedComponents?.pageBanner) return;
@@ -449,9 +459,9 @@ function connectionLost() {
       text: "Starboard is not answering. This page asks again every 10 seconds and says when it is back. What you changed since may not be saved." });
     const again = async () => {
       if (!lostBanner) return;
-      if (await starboardAnswers()) connectionBack(); else setTimeout(again, 10000);
+      if (await starboardAnswers()) connectionBack(); else setTimeout(() => whenVisible(again), 10000);
     };
-    setTimeout(again, 10000);
+    setTimeout(() => whenVisible(again), 10000);
   }, 2000);
 }
 function connectionBack() {

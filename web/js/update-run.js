@@ -169,13 +169,13 @@ function updateBatchPanel({ mount, result, ready, kinds, onSettled, onClosed }) 
       try { v = await api(`/api/updates/all/${b.id}`); misses = 0; } catch { misses += 1; }
       if (v) { draw(v); if (v.finished) { end(v); return; } }
       else if (misses === 1) { now.hidden = false; now.textContent = "Starboard is restarting. This reconnects by itself."; }
-      setTimeout(look, v ? 2000 : 3000);
+      setTimeout(() => whenVisible(look), v ? 2000 : 3000);
     };
     draw(b);
     shown = { id: b.id, node, running: () => running };
     mount.replaceChildren(node);
     if (focus) head.focus();
-    if (b.finished) end(b, false); else setTimeout(look, 2000);
+    if (b.finished) end(b, false); else setTimeout(() => whenVisible(look), 2000);
   };
 
   // Close on the finished panel: Starboard is told, so the panel does not come back when the page opens again; it

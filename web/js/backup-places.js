@@ -323,10 +323,10 @@ async function loadCopies(focusId) {
     el("div", { class: "actions" }, now), state, addSection, zipPart(z, reload) || "", detailedRow);
   if (focusId) $(`#${focusId}`)?.focus();
   if (running) {
-    setTimeout(async () => {
+    setTimeout(() => whenVisible(async () => {
       if (!document.body.contains(summary)) return;
       const was = body.contains(document.activeElement) ? document.activeElement.id : null;
       whenOpen(body, () => loadCopies(was));
-    }, 3000);
+    }), 3000);
   }
 }

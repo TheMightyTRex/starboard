@@ -489,7 +489,7 @@ function taskJob({ title, url, failedWord = STATUS.failed[0], intro = "", return
       const j = await api(url).catch(() => null);
       if (j) draw(j);
       if (j && j.finished) { end(j, onResult); resolve(j); return; }
-      setTimeout(look, 2000);
+      setTimeout(() => whenVisible(look), 2000);
     };
     look();
   });

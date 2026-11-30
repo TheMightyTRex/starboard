@@ -33,7 +33,7 @@ async function drawStart() {
   box.replaceChildren(...[recent, kinds].filter(Boolean));
   box.hidden = false;
   // Kinds still being read fill in a few seconds later.
-  if (data.tabs.some((t) => t.count === null) && !$("#q").value.trim()) setTimeout(() => drawStart().catch(() => {}), 4000);
+  if (data.tabs.some((t) => t.count === null) && !$("#q").value.trim()) setTimeout(() => whenVisible(() => drawStart().catch(() => {})), 4000);
 }
 
 // Results, kept so the filters can draw them again without asking anything (DASH-301, lightweight rule).

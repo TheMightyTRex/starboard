@@ -54,6 +54,7 @@ async function startReelix() {
       }
       for (;;) {
         await new Promise((res) => setTimeout(res, 3000));
+        await visible();
         const j = await api("/api/stack/job").catch(() => ({}));
         if (!j.finished) continue;
         status.replaceChildren(j.ok ? notice("success", `${names[want]} is running`, "Your library, users and settings are as they were.")

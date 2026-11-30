@@ -154,6 +154,7 @@ function openSwitchWizard(ms, opener, done) {
     render(last);
     for (let i = 0; i < 4000 && last.state === "running"; i++) {
       await new Promise((r) => setTimeout(r, 1500));
+      await visible();
       try { last = await api("/api/media-server/migrate"); } catch { continue; }
       if (render(last)) break;
     }

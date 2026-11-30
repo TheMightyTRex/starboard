@@ -19,6 +19,8 @@ tools/checks.sh                                # likely bugs, the writing rules,
 python3 tools/apply_shell.py                   # after adding a page to the menu (starboard/shell.py)
 tools/screenshots.sh                           # retake the README screenshots from example data
 tools/journeys.sh                              # browser journeys against example data
+tools/hidden-polls.sh                          # a hidden tab makes no request (about 4 minutes); HIDDEN_PAGES=a.html retests one page
+python3 tools/check_polls.py --report          # every timer in web/js and whether it stops while the tab is hidden
 python3 tools/check-help.py                    # the help centre's links, layout and writing rules
 tools/vm/vm.sh test ubuntu                     # a fresh install on a clean system (also debian, fedora, arm64)
 ```

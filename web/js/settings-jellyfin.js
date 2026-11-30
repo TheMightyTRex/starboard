@@ -132,7 +132,7 @@ async function startJellyfin() {
         await api("/api/import", { method: "POST", body: { kind: kind.value, url: url.value, token: token.value } });
       }
       toast("Reading the history. This can take a few minutes.");
-      const wait = setInterval(async () => { const now = await api("/api/extras"); if (!now.importing) { clearInterval(wait); startJellyfin(); } }, 3000);
+      const wait = setInterval(async () => { if (document.hidden) return; const now = await api("/api/extras"); if (!now.importing) { clearInterval(wait); startJellyfin(); } }, 3000);
     } catch (err) { importError.replaceChildren(notice("danger", "Not started", err.message)); }
   });
   const users = h.jellyfin_users;
@@ -337,7 +337,7 @@ async function startListening() {
     el("div", { class: "form-grid" }, field("Read from", kind, { span: true }), field("Server address", url, { span: true }),
       field("Token or API key", token, { span: true, hint: tokenHint })),
     el("div", { class: "actions" }, readButton), readError);
-  const waitForRead = () => { const wait = setInterval(async () => { const now = await api("/api/listening").catch(() => null); if (now && !now.reading) { clearInterval(wait); redraw(); } }, 3000); };
+  const waitForRead = () => { const wait = setInterval(async () => { if (document.hidden) return; const now = await api("/api/listening").catch(() => null); if (now && !now.reading) { clearInterval(wait); redraw(); } }, 3000); };
   readForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     readError.replaceChildren();
@@ -379,7 +379,7 @@ async function startListening() {
     try {
       await api("/api/extras/listening/run", { method: "POST" });
       toast("Applying listening progress");
-      const wait = setInterval(async () => { const now = await api("/api/listening").catch(() => null); if (now && now.job.state !== "running") { clearInterval(wait); redraw(); } }, 3000);
+      const wait = setInterval(async () => { if (document.hidden) return; const now = await api("/api/listening").catch(() => null); if (now && now.job.state !== "running") { clearInterval(wait); redraw(); } }, 3000);
     } catch (err) { problem(err.message); }
   } }, icon("play"), "Apply now") : null;
   // DASH-578: Audiobookshelf's own scan, from here, so nobody has to open its pages to find new books.
