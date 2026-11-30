@@ -14,6 +14,11 @@ add features.
 - Starboard warns before it changes the location, asks for your password, then restarts the VPN and the apps behind it. A live message says each step.
 - Starboard asks for the list and runs the search only when you select the button. Read [Change where your VPN connects](docs/help/topics/change-where-your-vpn-connects.md). Help pictures come at the release. The plug-in API and the public API are unchanged.
 
+### Fixed
+- **The fade on Discover's rows is on the edge of the row (29 November 2026, DASH-680, Snaglist report).** On a row that scrolls sideways, such as Sci-fi and fantasy in **Discover**, **TV**, the fade started 12px inside the row. Part of the first and last cover showed without it.
+- The arrows now sit on the row's edge, halfway down the covers, square covers on Radio and Music too.
+- On a page read from right to left, the fade shows at the end the row can still scroll to. The arrows point the right way.
+
 ### Changed
 - **System load is now graphs, and the text version is its own card (29 November 2026, DASH-679).** **System load** draws the processor and the memory as two small graphs of the last few minutes. The numbers are in words under each. It is the card the layouts start with.
 - **Load as text** is the old card, with words only. In **Edit dashboard**, **Add a card** turns either on and **Remove** turns either off.

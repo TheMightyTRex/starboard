@@ -558,8 +558,9 @@
       const start = box.querySelector(".shelf-edge--start");
       const end = box.querySelector(".shelf-edge--end");
       const update = () => {
-        start.hidden = track.scrollLeft <= 2;
-        end.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+        const from = Math.abs(track.scrollLeft);  // from the start edge: scrollLeft counts back from 0 when the row reads right to left
+        start.hidden = from <= 2;
+        end.hidden = from + track.clientWidth >= track.scrollWidth - 2;
       };
       box.addEventListener("click", (event) => {
         const arrow = event.target.closest(".shelf-arrow");
@@ -568,7 +569,8 @@
         const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
         const step = Math.max(track.clientWidth - (first ? first.getBoundingClientRect().width + gap : 0), 100);
         const still = motionStill();
-        track.scrollBy({ left: (arrow.closest(".shelf-edge--start") ? -1 : 1) * step, behavior: still ? "instant" : "smooth" });
+        const way = getComputedStyle(track).direction === "rtl" ? -1 : 1;
+        track.scrollBy({ left: way * (arrow.closest(".shelf-edge--start") ? -1 : 1) * step, behavior: still ? "instant" : "smooth" });
       });
       track.addEventListener("focusin", (event) => event.target.closest(".shelf-track > *")?.scrollIntoView({ block: "nearest", inline: "nearest" }));
       track.addEventListener("scroll", update, { passive: true });

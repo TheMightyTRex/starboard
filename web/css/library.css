@@ -216,6 +216,9 @@
 .shelf-scroller .group-complete__strip { grid-auto-columns: 96px; }
 .shelf-scroller:has(.group-complete__strip) { --shelf-cover-w: 96px; }
 .shelf-scroller:has(.discover-shelf) { --shelf-cover-w: 140px; }
+/* The track grows past the scroller by its own negative margin (above), so the fade, the arrows and the arrow's height follow it. */
+.shelf-scroller:has(.discover-shelf, .group-complete__strip) { --shelf-bleed: var(--space-3); --shelf-lead: var(--space-3); }
+[data-discover="radio"] .shelf-scroller, [data-discover="music"] .shelf-scroller { --shelf-cover-ratio: 1; }
 /* Discover: Wanted and In your library sit where the Add button does, centred on its height (owner, 12 November 2026). */
 .discover-card__action { min-height: var(--control-h-compact, 32px); display: flex; align-items: center; }
 /* Play in Jellyfin (DASH-480): above the card's stretched title link, so it is its own target; 44px, never compact. */

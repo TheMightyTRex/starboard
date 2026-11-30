@@ -1581,6 +1581,45 @@ check("DR-06", "Books has Trending and Reelix's nine subjects, all standard rows
   books.rows.length === 10 && books.rows.every((r) => r.shown && !r.genre), books.rows.map((r) => r.id).join(","));
 check("DR-06", "Music has no genre rows (Reelix has no music genres)", (await api("/api/library/discover-layout?tab=music")).rows.every((r) => !r.genre));
 
+console.log("\n== Discover shelf: the fade and the arrows sit on the row's visible edge (DASH-680)");
+// The fade was drawn on the scroller, 12px inside the track that the covers scroll in, so covers showed unfaded in that
+// gap; and in a right to left page it stayed on the left and never followed the scroll. The ends are measured, at the
+// start, the middle and the end of the row, in both reading directions, against the track (the visible edge of the row).
+await open("discover-tv.html");
+await page.waitForFunction(() => document.querySelector(".shelf-scroller[data-ready]"), null, { timeout: 10000 }).catch(() => {});
+const shelfAt = (dir, where) => page.evaluate(([dir, where]) => {
+  document.documentElement.dir = dir;
+  const box = [...document.querySelectorAll(".shelf-scroller")].find((b) => b.querySelector(".shelf-track").scrollWidth > b.querySelector(".shelf-track").clientWidth + 40);
+  if (!box) return null;
+  const track = box.querySelector(".shelf-track");
+  const room = track.scrollWidth - track.clientWidth, sign = dir === "rtl" ? -1 : 1;
+  track.style.scrollBehavior = "auto";
+  track.scrollLeft = sign * (where === "start" ? 0 : where === "end" ? room : Math.round(room / 2));
+  track.dispatchEvent(new Event("scroll"));  // the position may not change, and the ends are drawn on a scroll
+  return new Promise((done) => setTimeout(() => {
+    const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+    const edge = (n) => { const e = box.querySelector(`.shelf-edge--${n}`); return e.hidden ? null : { ...r(e), arrow: r(e.querySelector(".shelf-arrow")), bg: getComputedStyle(e).backgroundImage, flip: getComputedStyle(e.querySelector(".shelf-arrow svg")).transform }; };
+    done({ track: r(track), start: edge("start"), end: edge("end"), cover: r(track.querySelector("li .cover, li [class*=cover]") || track.firstElementChild) });
+  }, 150));
+}, [dir, where]);
+const near = (a, b) => Math.abs(a - b) <= 1.5;
+for (const dir of ["ltr", "rtl"]) {
+  const s = await shelfAt(dir, "start"), m = await shelfAt(dir, "mid"), e = await shelfAt(dir, "end");
+  check("DS-01", `${dir}: the example Discover, TV has a row that goes past the edge`, !!(s && m && e));
+  if (!(s && m && e)) continue;
+  check("DS-01", `${dir}: at the start only the end fade shows, and at the end only the start fade`, !s.start && !!s.end && !!m.start && !!m.end && !!e.start && !e.end,
+    JSON.stringify([!!s.start, !!s.end, !!m.start, !!m.end, !!e.start, !!e.end]));
+  const startEdge = m.start, endEdge = m.end;
+  const physicalLeft = dir === "ltr" ? startEdge : endEdge, physicalRight = dir === "ltr" ? endEdge : startEdge;
+  check("DS-01", `${dir}: the fade at the left of the row starts at the row's visible left edge, not inside it`, near(physicalLeft.l, m.track.l), `${physicalLeft.l} against ${m.track.l}`);
+  check("DS-01", `${dir}: the fade at the right of the row ends at the row's visible right edge`, near(physicalRight.r, m.track.r), `${physicalRight.r} against ${m.track.r}`);
+  check("DS-01", `${dir}: each fade runs from the edge to clear, towards the middle`, /to left/.test(physicalRight.bg) && /to right/.test(physicalLeft.bg), `${physicalLeft.bg} | ${physicalRight.bg}`);
+  const mid = (x) => (x.t + x.b) / 2;
+  check("DS-01", `${dir}: the arrows sit halfway down the covers`, near(mid(m.start.arrow), mid(m.cover)) && near(mid(m.end.arrow), mid(m.cover)), `${mid(m.start.arrow)} and ${mid(m.end.arrow)} against ${mid(m.cover)}`);
+  check("DS-01", `${dir}: the arrow that goes towards the start points to the start (flipped in a right to left page)`, (dir === "rtl") === /-1/.test(m.start.flip), m.start.flip);
+}
+await page.evaluate(() => { document.documentElement.dir = "ltr"; });
+
 console.log("\n== Full without media: which disk (DASH-260)");
 await open("settings-general-backup.html#bk-full-h");
 await page.locator("#full-disk p").first().waitFor({ timeout: 10000 }).catch(() => {});

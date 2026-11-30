@@ -2879,9 +2879,18 @@
      alone shows there is more.
      Markup: .shelf-scroller > ul.shelf-track, .shelf-edge.shelf-edge--start > button.shelf-arrow
      ("Earlier books in <shelf>"), .shelf-edge.shelf-edge--end > button.shelf-arrow ("More books in
-     <shelf>"). Set --shelf-cover-w to the cover width and --shelf-fade-bg to the colour behind. */
+     <shelf>"). Set --shelf-cover-w to the cover width and --shelf-fade-bg to the colour behind.
+     The fade and the arrows sit on the row's visible edge, which is the track's, so a track that grows past
+     the scroller with a negative margin (to give each cover's card shadow room) says so with --shelf-bleed (how
+     far, each side; the fade then covers that too, and the arrow stays over the first cover) and --shelf-lead
+     (the space above the covers in the track), and a row of square covers sets --shelf-cover-ratio: 1 (height
+     over width, 1.5 by default), so the arrow is halfway down the covers. Both ends follow the reading direction
+     and the scroll position, from left to right and from right to left. */
   .shelf-scroller {
     --shelf-cover-w: var(--cover-w, 148px);
+    --shelf-cover-ratio: 1.5;
+    --shelf-lead: var(--space-1);
+    --shelf-bleed: 0px;
     --shelf-fade: 96px;
     --shelf-fade-bg: var(--color-bg);
     position: relative;
@@ -2918,17 +2927,23 @@
     pointer-events: none;
   }
   .shelf-edge--start {
-    left: 0;
+    inset-inline-start: calc(-1 * var(--shelf-bleed));
     background: linear-gradient(to right, var(--shelf-fade-bg) 20%, transparent);
   }
   .shelf-edge--end {
-    right: 0;
+    inset-inline-end: calc(-1 * var(--shelf-bleed));
     background: linear-gradient(to left, var(--shelf-fade-bg) 20%, transparent);
+  }
+  .shelf-edge--start:dir(rtl) {
+    background: linear-gradient(to left, var(--shelf-fade-bg) 20%, transparent);
+  }
+  .shelf-edge--end:dir(rtl) {
+    background: linear-gradient(to right, var(--shelf-fade-bg) 20%, transparent);
   }
   .shelf-arrow {
     position: absolute;
     /* The middle of the covers; an app can measure it and set --shelf-arrow-top. */
-    top: var(--shelf-arrow-top, calc(var(--space-1) + var(--shelf-cover-w) * 0.75));
+    top: var(--shelf-arrow-top, calc(var(--shelf-lead) + var(--shelf-cover-w) * var(--shelf-cover-ratio) / 2));
     display: grid;
     place-items: center;
     width: var(--control-h);
@@ -2944,10 +2959,10 @@
     pointer-events: auto;
   }
   .shelf-edge--start .shelf-arrow {
-    left: 0;
+    inset-inline-start: var(--shelf-bleed);
   }
   .shelf-edge--end .shelf-arrow {
-    right: 0;
+    inset-inline-end: var(--shelf-bleed);
   }
   .shelf-arrow:hover {
     background: var(--color-surface-sunken);
@@ -2955,6 +2970,9 @@
   .shelf-arrow > svg {
     width: 20px;
     height: 20px;
+  }
+  .shelf-arrow:dir(rtl) > svg {
+    transform: scaleX(-1);
   }
   @media (max-width: 720px) {
     .shelf-scroller {
