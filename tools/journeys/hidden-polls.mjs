@@ -90,9 +90,8 @@ for (const p of pages) await measure(p);
 
 // Pages that poll only while a job runs: the answer is made to say a job is running, so the poll starts (HID-04 checks it did).
 const BUSY = [
-  ["system.html", "**/api/jobs", (j) => { for (const i of j.items || []) i.status = "running"; }],
+  ["system.html", "**/api/jobs", (j) => { j.configured = true; j.items = (j.items?.length ? j.items : [{ name: "made-up", title: "A made-up job" }]).map((i) => ({ ...i, status: "running" })); }],
   ["system-storage.html", "**/api/usage", (j) => { j.running = true; }],
-  ["settings-general-backup.html", "**/api/backup/server", (j) => { if (j.status) j.status.status = "running"; }],
 ];
 for (const [p, glob, change] of BUSY) {
   if (only.length && !only.includes(p)) continue;

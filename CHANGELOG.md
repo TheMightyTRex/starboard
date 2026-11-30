@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
-- **A hidden tab stops asking Starboard (DASH-694).** Most screens already waited while their browser tab was hidden. Twenty more did not: the waits that follow a running job (a system job, a backup, a pool change, an update, finding wanted items, reading the Jellyfin history, moving apps, the install and set-up steps) and the connection check. They now wait and ask once when you come back. Nothing changes while the tab is showing. Two new checks keep it so: one reads every timer in the scripts, and one hides a tab on 32 pages and counts the requests.
+- **A hidden tab stops asking Starboard (DASH-694).** Most screens already waited while their browser tab was hidden. About thirty waits did not: the waits that follow a running job (a system job, a backup, a pool change, an update, finding wanted items, reading the Jellyfin history, moving apps, the install and set-up steps) and the connection check. They now wait and ask once when you come back. Nothing changes while the tab is showing. Two new checks keep it so: one reads every timer in the scripts, and one hides a tab on 32 pages and counts the requests.
 
 ## [0.42.0] (30 November 2026)
 
