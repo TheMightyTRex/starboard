@@ -28,3 +28,5 @@ d26b25b3b09322a733a032bc994e65d76188fe77:tests/test_api_v1.py:generic-api-key:31
 20bfa7b0ed3534643055e3297f255eace37e6c56:tests/test_signin.py:generic-api-key:21
 # A made-up Plex token in the test that reads it from Preferences.xml (tests/test_media_server_types.py), not a real one.
 3f62527c693fe11f2184b4f38a336239b744b56e:tests/test_media_server_types.py:generic-api-key:126
+# A made-up canary key planted in the AI tool injection tests (tests/test_mcp_injection.py): it checks the masker hides it, and opens nothing.
+454a6be7f73b9a08752a2ff35d52a87dc1b506cc:tests/test_mcp_injection.py:generic-api-key:19

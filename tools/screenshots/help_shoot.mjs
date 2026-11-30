@@ -60,7 +60,15 @@ async function take(shot, page) {
   if (shot.run) { await page.evaluate(`(async () => { ${shot.run} })()`); await page.waitForTimeout(1500); }
   await page.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace(/\/tmp\/tmp\.[A-Za-z0-9]+\/data\/example-computer/g, ""); });  // the example server's folder is not part of what a picture shows
   await page.evaluate(annotate);
-  const result = await page.evaluate(({ marks, steps }) => {
+  // Lists and tabs that are still drawing (a slow computer draws them late) move everything below them: wait until the page has
+  // kept the same height for three seconds before putting the outlines on.
+  { let last = -1, still = 0;
+    for (let i = 0; i < 60 && still < 6; i++) {
+      const h = await page.evaluate(() => document.documentElement.scrollHeight);
+      still = h === last ? still + 1 : 0; last = h;
+      await page.waitForTimeout(500);
+    } }
+  const markAll = () => page.evaluate(({ marks, steps }) => {
     const target = (t) => {
       if (t.startsWith("field:")) {
         const input = document.querySelector(`[name="${t.slice(6)}"]`);
@@ -76,7 +84,10 @@ async function take(shot, page) {
     for (const m of marks) {
       const el = target(m.t);
       if (!el) { missing.push(m.t); continue; }
-      (Array.isArray(el) ? el[0] : el).scrollIntoView({ block: "nearest" });
+      const first = Array.isArray(el) ? el[0] : el;
+      const box = first.getBoundingClientRect();
+      // Nearly at an edge: bring it to the middle, so its outline and arrow have room.
+      if (box.top < 0 || box.bottom > innerHeight) first.scrollIntoView({ block: "center", behavior: "instant" }); else first.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
     // side "auto", or a side with no room for its arrow: the first side that has room (the chosen one first, then right,
     // left, bottom, top), so a control at the edge of the page never sends its arrow off the screen.
@@ -92,9 +103,21 @@ async function take(shot, page) {
       if (el) window.Annotate.mark(el, { step: m.step ?? null, side: auto(el, tail, m.side === "auto" ? null : m.side), tail });
     }
     const v = window.Annotate.verify({ steps });
+    v.rects = JSON.stringify(marks.map((m) => { const e = target(m.t); const r = e && (Array.isArray(e) ? e[0] : e).getBoundingClientRect(); return r && [r.x, r.y, r.width, r.height].map(Math.round); }));
     if (missing.length) v.problems.unshift(`not on the page: ${missing.join(", ")}`), v.pass = false;
     return v;
   }, { marks: shot.marks, steps: shot.steps });
+  // A page that is still drawing (a list, a tab) moves what the outlines were put round. Put them again after it has had time
+  // to settle, so the picture shows them where they now are.
+  let result = await markAll();
+  // Until two passes find every target in the same place.
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(900);
+    const next = await markAll();
+    const same = next.rects === result.rects;
+    result = next;
+    if (same) break;
+  }
   await page.waitForTimeout(400);
   if (!result.pass) {
     problems.push(`${shot.file}: ${result.problems.join("; ")}`); console.log(shot.file, "NOT TAKEN");
