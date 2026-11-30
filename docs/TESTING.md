@@ -64,14 +64,14 @@ needed. By file:
 
 ### Hidden tabs (DASH-694)
 
-A tab that is hidden asks for nothing. A timer that polls checks `document.hidden`, or goes through `whenVisible()` or
+A hidden tab asks for nothing. A timer that polls checks `document.hidden`, or goes through `whenVisible()` or
 `await visible()` in `web/js/common.js`, which wait for the tab and then run once. Two checks keep it so:
 
 - `python3 tools/check_polls.py` (also in `tests/test_check_polls.py`) fails any `setInterval`, and any `setTimeout` of one
-  second or more, in `web/js` that has no guard. A timer that makes no request, or a short wait after a click that stops
-  within a bounded time, is named in `tools/polls-allowed.txt` with its reason. `--report` lists every timer and its state.
-- `tools/hidden-polls.sh` opens 32 pages in a real browser with a fake clock, hides the tab for a minute and fails a page that
-  makes a request to Starboard. It also checks that the dashboard, Downloads and System monitor refresh once when the tab shows.
+  second or more, in `web/js` that has no guard. Two kinds of timer go in `tools/polls-allowed.txt` with a reason: a timer
+  that makes no request, and a short wait after a click that stops soon. `--report` lists every timer and its state.
+- `tools/hidden-polls.sh` opens 32 pages in a real browser with a fake clock and hides the tab for a minute. A page that
+  asks Starboard for anything fails. The dashboard, Downloads and System monitor must refresh once when the tab shows.
 
 ### Browser journeys
 
