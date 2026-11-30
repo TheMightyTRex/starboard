@@ -9,12 +9,13 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 from . import services
 
 MAX_TORRENT = 5 * 1024 * 1024      # real torrent files are a few hundred kilobytes; a very large one is a few megabytes
 MAX_NZB = 25 * 1024 * 1024         # a big NZB is a few megabytes of text
+MAX_NZB_ELEMENTS = 500_000          # a 25 MB NZB holds well under this many elements
 LIMITS = {"torrent": MAX_TORRENT, "nzb": MAX_NZB}
 WORDS = {"torrent": "a torrent file (.torrent)", "nzb": "a newsgroup file (.nzb)"}
 APPS = {"torrent": ("qbittorrent",), "nzb": ("nzbget", "sabnzbd")}  # the order is the order Starboard prefers
@@ -121,23 +122,63 @@ def check_nzb(data):
     head = data[:4096].lstrip(b"\xef\xbb\xbf \t\r\n")
     if not head.startswith(b"<"):
         raise FileProblem("That is not a real newsgroup file")
-    if re.search(rb"<!(DOCTYPE|ENTITY)", data, re.I):
-        raise FileProblem("That newsgroup file uses features that are not allowed")
-    try:
-        root = ET.fromstring(data)  # nosec B314: no DOCTYPE or ENTITY, checked above
-    except ET.ParseError:
-        raise FileProblem("That is not a real newsgroup file") from None
-    if root.tag.rsplit("}", 1)[-1].lower() != "nzb":
-        raise FileProblem("That is not a real newsgroup file")
-    files = [f for f in root if f.tag.rsplit("}", 1)[-1] == "file"]
-    segments = sum(1 for f in files for g in f.iter() if g.tag.rsplit("}", 1)[-1] == "segment")
+    files, titles, segments = _read_nzb(data)
     if not files or not segments:
         raise FileProblem("That newsgroup file does not name anything to download")
-    title = ""
-    for m in root.iter():
-        if m.tag.rsplit("}", 1)[-1] == "meta" and (m.get("type") or "").lower() == "title" and (m.text or "").strip():
-            title = m.text.strip()
-    return {"title": (title or (files[0].get("subject") or ""))[:120], "files": len(files)}
+    return {"title": (titles[0] if titles else files[0])[:120], "files": len(files)}
+
+
+def _read_nzb(data):
+    """Reads the NZB with the expat parser directly, so nothing is built from the XML and a DOCTYPE, an entity or too
+    many elements stops the read at once. Returns the file subjects, the title meta values and the segment count."""
+    files, titles, state = [], [], {"elements": 0, "segments": 0, "depth": 0, "root": None, "meta": None}
+
+    def refuse(*_):
+        raise FileProblem("That newsgroup file uses features that are not allowed")
+
+    def start(name, attrs):
+        name = name.rsplit("}", 1)[-1] if "}" in name else name
+        state["elements"] += 1
+        if state["elements"] > MAX_NZB_ELEMENTS:
+            raise FileProblem("That newsgroup file is too big to read")
+        if state["root"] is None:
+            state["root"] = name.lower()
+            if state["root"] != "nzb":
+                raise FileProblem("That is not a real newsgroup file")
+        state["depth"] += 1
+        if name == "file" and state["depth"] == 2:
+            files.append(attrs.get("subject") or "")
+        elif name == "segment":
+            state["segments"] += 1
+        elif name == "meta" and (attrs.get("type") or "").lower() == "title":
+            state["meta"] = []
+
+    def end(name):
+        state["depth"] -= 1
+        if state["meta"] is not None:
+            text = "".join(state["meta"]).strip()
+            if text:
+                titles[:] = [text]  # the last title wins
+            state["meta"] = None
+
+    def chars(text):
+        if state["meta"] is not None:
+            state["meta"].append(text)
+
+    parser = expat.ParserCreate(namespace_separator="}")
+    parser.StartDoctypeDeclHandler = refuse
+    parser.EntityDeclHandler = refuse
+    parser.ExternalEntityRefHandler = refuse
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.CharacterDataHandler = chars
+    try:
+        parser.Parse(data, True)
+    except expat.ExpatError:
+        raise FileProblem("That is not a real newsgroup file") from None
+    if state["root"] is None:
+        raise FileProblem("That is not a real newsgroup file")
+    return files, titles, state["segments"]
 
 
 def check(kind, data):

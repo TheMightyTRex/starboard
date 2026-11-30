@@ -5,6 +5,7 @@ import os
 import tempfile
 import threading
 import unittest
+import unittest.mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
@@ -57,6 +58,21 @@ class CheckNzb(unittest.TestCase):
                      b'<?xml version="1.0"?><!DOCTYPE nzb [<!ENTITY a "aaaa">]><nzb><file><segments><segment>&a;</segment></segments></file></nzb>'):
             with self.assertRaises(download_file.FileProblem, msg=data[:30]):
                 download_file.check("nzb", data)
+
+    def test_billion_laughs_and_external_entities_are_refused_plainly(self):
+        laughs = (b'<?xml version="1.0"?><!DOCTYPE nzb [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
+                  b'<!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]><nzb><file subject="x"><segments><segment>&c;</segment></segments></file></nzb>')
+        external = (b'<?xml version="1.0"?><!DOCTYPE nzb [<!ENTITY x SYSTEM "file:///etc/passwd">]>'
+                    b'<nzb><file subject="&x;"><segments><segment>1</segment></segments></file></nzb>')
+        for data in (laughs, external, b"<!DOCTYPE nzb>" + NZB, NZB.replace(b"<nzb", b"<!DOCTYPE nzb SYSTEM 'x.dtd'><nzb", 1)):
+            with self.assertRaises(download_file.FileProblem) as e:
+                download_file.check("nzb", data)
+            self.assertEqual(str(e.exception), "That newsgroup file uses features that are not allowed")
+
+    def test_too_many_elements_are_refused(self):
+        with unittest.mock.patch.object(download_file, "MAX_NZB_ELEMENTS", 5):
+            with self.assertRaises(download_file.FileProblem):
+                download_file.check("nzb", b"<nzb><file subject='x'>" + b"<segment/>" * 6 + b"</file></nzb>")
 
     def test_size_caps(self):
         with self.assertRaises(download_file.FileProblem) as e:
