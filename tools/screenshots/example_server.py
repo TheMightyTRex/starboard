@@ -2412,7 +2412,7 @@ def main():
             {"id": "plugin:watch-stats:week", "size": "half"}, {"id": "playing", "size": "half"}, {"id": "health", "size": "half"},
             {"id": "downloads", "size": "half"}, {"id": "coming", "size": "half"}, {"id": "plugin:network-check:times", "size": "half"},
             {"id": "recent", "size": "full"},
-            {"id": "disk", "size": "small"}, {"id": "load", "size": "small"}, {"id": "vpn", "size": "small"}, {"id": "alerts", "size": "small"}]}}, cookie)
+            {"id": "disk", "size": "small"}, {"id": "load", "size": "small"}, {"id": "loadgraphs", "size": "small"}, {"id": "vpn", "size": "small"}, {"id": "alerts", "size": "small"}]}}, cookie)
         for name, kind, group, path, icon in APPS:
             key = {"nzbget": "starboard:made-up", "gluetun": ""}.get(kind, KEY)
             more = {}

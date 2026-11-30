@@ -2960,7 +2960,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, {"hours": hours, "interval": interval,
                                        "points": app.history.get(hours) if app.history else []})
             if path == "/api/monitor" and method == "GET":
-                return self.json(200, sysinfo.monitor())
+                return self.json(200, sysinfo.monitor(apps=urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("apps", ["1"])[0] != "0"))  # apps=0: the counters only (DASH-679)
             if path == "/api/interfaces" and method == "GET":
                 return self.json(200, {"items": sysinfo.interfaces()})
             if path == "/api/disk-health/report" and method == "GET":
