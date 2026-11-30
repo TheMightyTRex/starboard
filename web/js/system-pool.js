@@ -151,7 +151,7 @@ function render() {
     $("#job-when").textContent = formatDate((job.finished || job.started) * 1000, true);
   }
   clearTimeout(watching);
-  if (job?.state === "running") watching = setTimeout(load, 3000);
+  if (job?.state === "running") watching = setTimeout(() => whenVisible(load), 3000);
 }
 
 async function load() {
@@ -306,10 +306,10 @@ function doneView() {
     try {
       state = await api("/api/pool");
       const job = state.job;
-      if (!job || job.id !== flow.plan.id) return setTimeout(follow, 1500);
+      if (!job || job.id !== flow.plan.id) return setTimeout(() => whenVisible(follow), 1500);
       $("#done-job").replaceChildren(...jobView(job));
       const h = $("#wizard-body h2");
-      if (job.state === "running") return setTimeout(follow, 2500);
+      if (job.state === "running") return setTimeout(() => whenVisible(follow), 2500);
       h.textContent = job.state === "done" ? "Finished" : job.state === "stopped" ? "Stopped" : "It did not finish";
       announce(h.textContent);
       const pool = state.drives.filter((d) => d.use === "pool");
@@ -318,7 +318,7 @@ function doneView() {
         $("#done-job").append(notice("info", "The disks are uneven", "New files go to the emptiest disk, so this evens out over time. To even it out now, balance the files."));
         $("#wizard-foot").prepend(btn("Balance the files", startBalance, "btn btn--primary"));
       }
-    } catch { setTimeout(follow, 3000); }
+    } catch { setTimeout(() => whenVisible(follow), 3000); }
   };
   setTimeout(follow, 500);
   return [body, [btn("Back to Pool", close, "btn")]];

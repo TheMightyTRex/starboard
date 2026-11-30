@@ -223,7 +223,7 @@ function cloudSignIn(place, opener, then) {
   const follow = () => {
     clearTimeout(st.timer);
     if (st.closed || !st.sess || !["starting", "link", "checking", "phone"].includes(st.sess.state)) return;
-    st.timer = setTimeout(async () => {
+    st.timer = setTimeout(() => whenVisible(async () => {
       const was = st.sess.state;
       try { st.sess = await api("/api/bring-in/cloud/session"); } catch { /* ask again */ }
       if (st.closed) return;
@@ -238,7 +238,7 @@ function cloudSignIn(place, opener, then) {
       }
       if (st.sess.state !== was) draw(true); else { const n = body.querySelector("#bring-cloud-left"); if (n) n.textContent = left(st.sess.seconds_left); }
       follow();
-    }, st.sess.state === "phone" ? 2000 : 1500);
+    }), st.sess.state === "phone" ? 2000 : 1500);
   };
   const begin = async () => {
     st.sess = { state: "starting" };

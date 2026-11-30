@@ -181,7 +181,7 @@ async function loadServer() {
 
   // While a backup runs, look again every 5 seconds.
   clearTimeout(serverTimer);
-  if (busy) serverTimer = setTimeout(() => whenOpen(box, loadServer), 5000);
+  if (busy) serverTimer = setTimeout(() => whenVisible(() => whenOpen(box, loadServer)), 5000);
 }
 
 function localPrompt() {
@@ -397,6 +397,7 @@ async function loadFull() {
   const poll = setInterval(async () => {
     if (!document.body.contains(state)) { clearInterval(poll); return; }
     if (!making && !restoring) return;
+    if (document.hidden) return;  // a hidden tab waits (DASH-694)
     if (state.closest(".topic-off")) return;  // another tab is open: nothing is asked until this one is
     try {
       const now = await api("/api/backup/full");

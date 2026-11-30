@@ -213,6 +213,7 @@ function renderGrowth(disk) {
 }
 
 async function loadUsage() {
+  await visible();  // a hidden tab waits (DASH-694)
   try { renderUsage(await api("/api/usage")); } catch { /* the folders above still show */ }
 }
 

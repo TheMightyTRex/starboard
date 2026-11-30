@@ -1168,7 +1168,7 @@ function customScreen(p, s) {
     clearTimeout(poll);
     const list = data.notices || [];
     if (list.some((n) => n.progress !== null && n.progress !== undefined)) {
-      poll = setTimeout(() => { if (box.isConnected) api(path).then(draw).catch(() => {}); }, 3000);
+      poll = setTimeout(() => whenVisible(() => { if (box.isConnected) api(path).then(draw).catch(() => {}); }), 3000);
     }
     return list.map((n) => {
       const close = n.dismiss ? el("button", { type: "button", class: "btn btn--quiet btn--compact", "data-key": `notice:${n.id}` }, "Close",

@@ -244,7 +244,7 @@ function renderJobs(d) {
   });
   const busy = d.items.some((j) => j.status === "running" || j.status === "waiting");
   clearTimeout(jobTimer);
-  if (busy) jobTimer = setTimeout(loadJobs, 5000);  // only while a job runs
+  if (busy) jobTimer = setTimeout(() => whenVisible(loadJobs), 5000);  // only while a job runs
 }
 
 // Backups (27 November 2026): the answer to "can I get back?" on System, read once when the page opens (three small reads, no

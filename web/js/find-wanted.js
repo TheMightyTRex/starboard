@@ -110,6 +110,7 @@ function findShow(tab, button, first) {
     return true;
   };
   const tick = async () => {
+    if (document.hidden) return;  // a hidden tab waits (DASH-694)
     try { const r = await api("/api/find-wanted"); if (r.run?.state && draw(r.run)) clearInterval(timer); } catch { /* try again at the next tick */ }
   };
   if (!draw(first)) timer = setInterval(tick, 5000);

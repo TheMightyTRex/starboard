@@ -452,7 +452,7 @@
       let lastPath = location.pathname;
       const moved = () => { if (location.pathname !== lastPath) { lastPath = location.pathname; push(buffers.trail, `Went to ${cleanPath(lastPath)}`, lim.trail * 2); } };
       on(window, "popstate", moved);
-      const timer = setInterval(moved, 1000); // single-page apps change the address without an event
+      const timer = setInterval(() => { if (!document.hidden) moved(); }, 1000); // single-page apps change the address without an event
       undo.push(() => clearInterval(timer));
     }
     if (wanted("performance") && "PerformanceObserver" in window) {
@@ -1671,7 +1671,7 @@
     const handler = (e) => { const s = stepFor(e); if (s) recNote(s); };
     for (const type of ["click", "change", "submit"]) on(window, type, handler);
     let lastPath = location.pathname;
-    const timer = setInterval(() => { if (location.pathname !== lastPath) { lastPath = location.pathname; recNote(`Went to ${cleanPath(lastPath)}`); } }, 500);
+    const timer = setInterval(() => { if (!document.hidden && location.pathname !== lastPath) { lastPath = location.pathname; recNote(`Went to ${cleanPath(lastPath)}`); } }, 500);
     undo.push(() => clearInterval(timer));
   }
 
