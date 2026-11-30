@@ -113,6 +113,7 @@ Each guide is a journey through several topics, in order.
 - [Download only at certain hours](topics/set-download-hours.md)
 - [Limit how fast your downloads go](topics/set-speed-limits.md)
 - [Download without a VPN](topics/download-without-a-vpn.md)
+- [Change where your VPN connects](topics/change-where-your-vpn-connects.md)
 - [Approve or decline requests](topics/approve-requests.md)
 - [Find out what is coming up](topics/coming-up.md)
 - [Follow radio shows and podcasts](topics/follow-radio-shows.md)

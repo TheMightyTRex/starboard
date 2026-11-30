@@ -246,8 +246,24 @@ const CARDS = {
         el("p", { class: "small" }, el("a", { href: "/settings-downloads.html", text: "Add a VPN" }))));
     }
     const v = r.vpn[0];
-    return band(v.running ? ["Connected", "success"] : ["Not connected", "danger"],  // in the band (DASH-442; DASH-309's title line)
-      el("div", { class: "stack-2" }, v.country ? el("p", { class: "small", text: [v.country, v.ip].filter(Boolean).join(" · ") }) : null));
+    // DASH-678: where the VPN is connected to, with an icon for each state, in plain words. The public address is
+    // not shown here: this card can be on a screen other people see, and the public API leaves it out too. The
+    // place (city and country) is what the VPN app reports; it is only named when it is connected.
+    const state = v.state || (v.running ? "connected" : "disconnected");
+    const where = [v.city, v.country].filter(Boolean).join(", ");
+    const SAY = {
+      connected: { chip: ["Connected", "success"], icon: "shield-check", title: where || "Connected",
+        meta: where ? "Your downloads leave from here." : "The VPN does not say where it is." },
+      connecting: { chip: ["Connecting", "info"], icon: "refresh-cw", title: "Connecting", meta: "Downloads wait until it is connected." },
+      disconnected: { chip: ["Not connected", "danger"], icon: "triangle-alert", title: "Not connected", meta: "Downloads may stop until it is back." },
+      unknown: { chip: ["Not known", "muted"], icon: "circle-help", title: "Not known", meta: "Starboard could not read the VPN's state." },
+    }[state] || null;
+    if (!SAY) return band(["Not known", "muted"], el("p", { class: "small muted", text: "Starboard could not read the VPN's state." }));
+    return band(SAY.chip, el("div", { class: "stack-2" },
+      el("ul", { class: "rows" }, el("li", { class: "row row--lead", "data-vpn-state": state },
+        el("span", { class: "app-icon", "aria-hidden": "true" }, icon(SAY.icon, 20)),
+        el("div", {}, el("div", { class: "row__title", text: SAY.title }), el("div", { class: "row__meta", text: SAY.meta })))),
+      el("p", { class: "small" }, el("a", { href: "/settings-downloads.html", text: state === "connected" ? "Change where it connects" : "Open the VPN settings" }))));
   },
   async speed() {
     const r = await ask("/api/transfer");

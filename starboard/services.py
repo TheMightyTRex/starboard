@@ -1143,12 +1143,16 @@ def vpn_one(service):
         status = _gluetun(service, "/v1/vpn/status")
     except ServiceError:
         status = _gluetun(service, "/v1/openvpn/status")  # Gluetun before 3.40
-    out = {"name": service["name"], "running": (status or {}).get("status") == "running", "status": (status or {}).get("status", "")}
-    try:
-        ip = _gluetun(service, "/v1/publicip/ip") or {}
-        out.update(ip=ip.get("public_ip", ""), country=ip.get("country", ""), city=ip.get("city", ""))
-    except ServiceError:
-        pass
+    word = (status or {}).get("status", "")
+    out = {"name": service["name"], "running": word == "running", "status": word,
+           # DASH-678: in plain words for the dashboard card (Gluetun says running, starting, stopping, stopped or crashed)
+           "state": {"running": "connected", "starting": "connecting"}.get(word, "disconnected" if word else "unknown")}
+    if out["running"]:
+        try:
+            ip = _gluetun(service, "/v1/publicip/ip") or {}
+            out.update(ip=ip.get("public_ip", ""), country=ip.get("country", ""), region=ip.get("region", ""), city=ip.get("city", ""))
+        except ServiceError:
+            pass
     for path in ("/v1/portforward", "/v1/openvpn/portforwarded"):
         try:
             out["port"] = (_gluetun(service, path) or {}).get("port") or None

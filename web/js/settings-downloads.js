@@ -1,6 +1,6 @@
 // Settings, Downloads: the VPN, Usenet and download hours.
 
-// Settings, Downloads (DASH-226): the VPN (provider, connection, countries, key), the Usenet provider's server with
+// Settings, Downloads (DASH-226): the VPN (provider, connection, key; the location has its own block), the Usenet provider's server with
 // Test, and download hours. The same words as the set-ups (web/setup-answers.json). Each is its own level 2 page
 // (DASH-390); Download hours is the same field as Settings, General, Hours (downloadHoursSection), so it
 // asks the server for nothing more.
@@ -19,7 +19,6 @@ async function startDownloadsSettings() {
   if (d.vpn.on) {
     const provider = el("input", { class: "input", value: d.vpn.provider, spellcheck: "false", autocomplete: "off", id: "dl-vpn-provider" });
     const type = el("select", { class: "select", id: "dl-vpn-type" }, [["wireguard", "WireGuard"], ["openvpn", "OpenVPN"]].map(([v, t]) => el("option", { value: v, text: t, selected: d.vpn.type === v })));
-    const countries = el("input", { class: "input", value: d.vpn.countries, placeholder: "such as Netherlands", id: "dl-vpn-countries" });
     const key = el("input", { class: "input", type: "password", autocomplete: "off", id: "dl-vpn-key" });
     const address = el("input", { class: "input", autocomplete: "off", placeholder: "ends with /32", id: "dl-vpn-address" });
     const user = el("input", { class: "input", autocomplete: "off", id: "dl-vpn-user" });
@@ -35,7 +34,7 @@ async function startDownloadsSettings() {
     save.addEventListener("click", async () => {
       if (!password.value) { setError(password, NEED_PASSWORD); password.focus(); return; }
       save.disabled = true;
-      const vpn = { provider: provider.value.trim().toLowerCase(), type: type.value, countries: countries.value.trim() };
+      const vpn = { provider: provider.value.trim().toLowerCase(), type: type.value };
       if (type.value === "wireguard") Object.assign(vpn, { wireguard_private_key: key.value.trim(), wireguard_addresses: address.value.trim() });
       else Object.assign(vpn, { openvpn_user: user.value.trim(), openvpn_password: key.value.trim() });
       try {
@@ -48,11 +47,10 @@ async function startDownloadsSettings() {
     parts.push(section("dl-vpn", "VPN", "Downloads go through your VPN, so your internet provider can tell only that you use a VPN.",
       el("div", { class: "form-stack" },
         field("VPN provider", provider, { hint: "As Gluetun's list writes it, such as surfshark or protonvpn." }), field("Connection", type),
-        field("Countries", countries, { hint: "Optional. A nearby country is fastest." }),
         field(d.vpn.has_secret ? "New WireGuard key or OpenVPN password" : "WireGuard key or OpenVPN password", key, { hint: d.vpn.has_secret ? "Leave it empty to keep the one there is." : "" }),
         addressField, userField,
         field("Your Starboard password", password, { required: true, hint: "Saving restarts the VPN, and the apps that go through it, for a moment." })),
-      el("div", { class: "actions" }, save), said, vpnRemoveBlock()));
+      el("div", { class: "actions" }, save), said, d.vpn.location ? vpnLocationBlock(d) : null, vpnRemoveBlock()));
   } else if (wants(root, "dl-vpn") && d.vpn.state?.installed && d.vpn.state?.downloads) {
     parts.push(await vpnAddSection(d));
   }
@@ -160,6 +158,137 @@ async function vpnAddSection(d) {
     el("p", { class: "small", text: w.reminder }),
     el("p", { class: "small muted", text: "Adding one installs Gluetun, sends qBittorrent and the Usenet app through it, and points Reelix at them. The VPN is recommended." }),
     form, el("div", { class: "actions" }, add), said);
+}
+
+// Location (DASH-678): where the VPN connects to. Gluetun picks a server from the country, city or region it is told,
+// out of the list built into it; it has no way to change that while it runs, so a change starts it again, and the apps
+// behind it. The list and the search for the quickest place are asked for only when Choose a location is pressed, never
+// when this page opens. Progress is said in one polite status, asked every 3 seconds only while the change happens.
+const sleepFor = (ms) => new Promise((res) => setTimeout(res, ms));
+
+function vpnLocationBlock(d) {
+  const heading = el("h3", { id: "dl-vpn-loc-h", text: "Location" });
+  const nowText = el("span", { id: "dl-vpn-now" });
+  const showNow = (place) => { nowText.textContent = place ? `Location now: ${place}.` : "No location chosen: your VPN provider picks the server."; };
+  showNow(d.vpn.place);
+  const status = el("div", { class: "stack-2", id: "dl-vpn-loc-status", role: "status", "aria-live": "polite" });
+  const body = el("div", { class: "form-stack", id: "dl-vpn-loc-body", hidden: true });
+  const open = el("button", { type: "button", class: "btn", "aria-expanded": "false", "aria-controls": "dl-vpn-loc-body" }, icon("globe"), "Choose a location");
+  let loaded = false;
+  open.addEventListener("click", async () => {
+    const show = body.hidden;
+    body.hidden = !show;
+    open.setAttribute("aria-expanded", String(show));
+    if (!show || loaded) return;
+    loaded = true;
+    status.replaceChildren(el("p", { class: "small muted", text: "Getting the list of places from the VPN app…" }));
+    let r;
+    try { r = await api("/api/downloads/vpn/locations"); } catch (e) { loaded = false; status.replaceChildren(notice("danger", "Could not get the list", e.message)); return; }
+    status.replaceChildren();
+    if (!r.supported) { body.replaceChildren(el("p", { class: "small muted", text: `The location cannot be changed here. ${r.reason}.` })); return; }
+    body.replaceChildren(...vpnLocationForm(r, { status, showNow }));
+  });
+  return el("div", { class: "stack-2 vpn-location", role: "group", "aria-labelledby": "dl-vpn-loc-h" }, heading,
+    el("p", { class: "small muted" }, nowText), el("div", { class: "actions" }, open), body, status);
+}
+
+function vpnLocationForm(r, { status, showNow }) {
+  const label = (o) => (o.city ? `${o.city}${o.group ? `, ${o.group}` : ""}` : o.group);
+  const select = el("select", { class: "select", id: "dl-vpn-loc" });
+  const named = r.selected && (r.selected.group || r.selected.city) ? label(r.selected) : r.now;
+  select.append(el("option", { value: "keep", text: `${named || "No place chosen"} (now)` }));
+  if (named) select.append(el("option", { value: "any", text: "Any place: the provider picks" }));
+  const groups = new Map();
+  for (const o of r.options) { if (!groups.has(o.group)) groups.set(o.group, []); groups.get(o.group).push(o); }
+  for (const [group, list] of groups) {
+    const host = group ? select.appendChild(el("optgroup", { label: group })) : select;
+    for (const o of list) host.append(el("option", { value: JSON.stringify([o.group, o.city]), text: o.city ? o.city : `All of ${group}` }));
+  }
+  const best = el("button", { type: "button", class: "btn", id: "dl-vpn-best" }, icon("zap"), "Find best connection");
+  const found = el("div", { class: "stack-2", id: "dl-vpn-best-out" });
+  const password = el("input", { class: "input", type: "password", autocomplete: "current-password", id: "dl-vpn-loc-pw" });
+  const apply = el("button", { type: "button", class: "btn btn--primary", id: "dl-vpn-loc-apply" }, "Change location");
+  const pick = (g, c) => {
+    select.value = JSON.stringify([g, c]);
+    select.focus();
+    say(`${label({ group: g, city: c })} is chosen in the list. Change location applies it.`);
+  };
+  const say = (text) => status.replaceChildren(el("p", { class: "small", text }));
+
+  best.addEventListener("click", async () => {
+    best.setAttribute("aria-disabled", "true");
+    found.replaceChildren();
+    say("Finding the quickest place. This takes up to 20 seconds.");
+    try {
+      const b = await api("/api/downloads/vpn/best", { method: "POST", body: {} });
+      if (!b.measured) { status.replaceChildren(notice("info", "Could not measure", `${b.reason}. Choose a place from the list.`)); return; }
+      if (!b.best.length) { status.replaceChildren(notice("info", "No answers", `None of ${b.asked} servers answered, so none is quicker than another. Many providers ignore these checks. Choose a place from the list.`)); return; }
+      const top = b.best[0];
+      say(`Quickest to reach: ${label(top)}, ${top.ms} milliseconds. ${b.answered} of ${b.asked} servers answered.`);
+      found.replaceChildren(el("p", { class: "small muted", text: "This is how quickly each VPN server answers from this server. It is not how fast downloads will be, and your provider may have a better server that does not answer." }),
+        el("ol", { class: "rows" }, b.best.map((o) => {
+          const use = el("button", { type: "button", class: "btn btn--compact" }, "Choose this", el("span", { class: "visually-hidden", text: ` place: ${label(o)}` }));
+          use.addEventListener("click", () => pick(o.group, o.city));
+          return el("li", { class: "row row--no-lead" }, el("div", {}, el("div", { class: "row__title", text: label(o) }), el("div", { class: "row__meta num", text: `${o.ms} ms` })), el("div", { class: "row__side" }, use));
+        })));
+    } catch (e) { status.replaceChildren(notice("danger", "Could not find the quickest place", e.message)); }
+    finally { best.removeAttribute("aria-disabled"); }
+  });
+
+  apply.addEventListener("click", async () => {
+    setError(select, ""); setError(password, "");
+    if (select.value === "keep") { setError(select, "Choose a different place from the one now"); select.focus(); return; }
+    if (!password.value) { setError(password, NEED_PASSWORD); password.focus(); return; }
+    const [group, city] = select.value === "any" ? ["", ""] : JSON.parse(select.value);
+    const where = select.value === "any" ? "any place" : label({ group, city });
+    const words = [`The VPN will connect to ${where}.`,
+      "To do this the VPN restarts, and so do the apps that download through it. Downloads stop for about a minute, then carry on.",
+      ...(r.port_forwarding ? ["Not every server supports port forwarding, so the forwarded port may change."] : [])];
+    if (!(await confirmDialog({ title: "Restart the VPN to change its location?", alert: true, confirm: "Restart and change location", cancel: "Cancel",
+      message: words.map((t) => el("p", { text: t })) }))) return;
+    apply.setAttribute("aria-disabled", "true");
+    try {
+      const out = await api("/api/downloads/vpn/location", { method: "POST", body: { password: password.value, understood: true, group, city } });
+      password.value = "";
+      showNow(select.value === "any" ? "" : label({ group, city }));
+      if (out.command) { status.replaceChildren(notice("success", "Saved", out.said), el("pre", { class: "code-block", text: out.command })); return; }
+      await vpnFollowChange(status, where);
+    } catch (e) { status.replaceChildren(notice("danger", "Not changed", e.message)); }
+    finally { apply.removeAttribute("aria-disabled"); }
+  });
+  return [field("Location", select, { hint: "From the list your VPN app has for your provider." }),
+    el("div", { class: "actions" }, best), found,
+    field("Your Starboard password", password, { required: true, hint: "Changing the location restarts the VPN and the apps behind it." }),
+    el("div", { class: "actions" }, apply)];
+}
+
+// After a location change: first the apps start again (the job Starboard keeps), then wait until the VPN says it is
+// connected. One small request every 3 seconds, for up to 4 minutes, and only now. Each step is said in the polite status.
+async function vpnFollowChange(status, where) {
+  const say = (text) => status.replaceChildren(el("p", { class: "small", text }));
+  const until = Date.now() + 240000;
+  say("Saved. Restarting the VPN and the apps behind it. Downloads wait until it is back.");
+  for (;;) {
+    await sleepFor(3000);
+    const j = await api("/api/stack/job").catch(() => ({}));
+    if (j.finished) {
+      if (j.ok === false) { status.replaceChildren(notice("danger", "The apps did not all start", "The details follow. Your old place is not restored: choose one again, or start the apps from the dashboard."), el("pre", { class: "code-block", text: j.log || "" })); return; }
+      break;
+    }
+    if (Date.now() > until) { status.replaceChildren(notice("warning", "Still restarting", "This is taking longer than usual. The dashboard shows when the VPN is connected.")); return; }
+  }
+  say("The VPN has restarted. Waiting for it to connect.");
+  while (Date.now() < until) {
+    await sleepFor(3000);
+    const t = await api("/api/transfer?fresh=1").catch(() => null);
+    const v = t?.vpn?.[0];
+    if (v?.state === "connected" || (v?.running && !v.state)) {
+      const at = [v.city, v.country].filter(Boolean).join(", ");
+      status.replaceChildren(notice("success", "Connected", at ? `The VPN is connected to ${at}.` : `The VPN is connected. It does not say where, but you asked for ${where}.`));
+      return;
+    }
+  }
+  status.replaceChildren(notice("warning", "Not connected yet", "The VPN has not connected after four minutes. Check the VPN card on the dashboard, and System, Logs for Gluetun."));
 }
 
 // Remove the VPN (DASH-440): the same warning as the set-ups, then Gluetun goes and the download apps run on their

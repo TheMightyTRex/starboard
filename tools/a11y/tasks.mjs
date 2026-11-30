@@ -1887,6 +1887,62 @@ if (await page.locator("#keep-key").count()) {
   check("T-KEYSETUP", "Escape closes it with focus back on the button that opened it", k2.id === "keep-key", `${k2.id} ${k2.text}`);
 } else check("T-KEYSETUP", "the example server shows the set-up button", false, "no #keep-key");
 
+// T-VPNLOC Change where the VPN connects (DASH-678) by keyboard alone: Tab reaches Choose a location, which opens the list
+// and keeps focus; the list changes with the arrow keys; Find best connection says its answer in a live region and a
+// Choose this button puts the place in the list with focus on the list; the warning is an alert dialog with focus on
+// Cancel, Escape gives focus back to Change location; confirming says each step in the live region until it is connected.
+await page.goto(`${base}/settings-downloads.html`);
+await settle();
+check("T-VPNLOC", "there is no box to type a country in, and the block shows where the VPN connects now as plain text", !(await page.locator("#dl-vpn-countries").count()) && /Location now: |No location chosen/.test(await page.locator("#dl-vpn-now").innerText()));
+const locOpen = await tabTo((f) => f.tag === "BUTTON" && f.text === "Choose a location", 90);
+check("T-VPNLOC", "Tab reaches Choose a location", !!locOpen);
+check("T-VPNLOC", "it says it is collapsed", (await page.evaluate(() => document.activeElement?.getAttribute("aria-expanded"))) === "false");
+await page.keyboard.press("Enter");
+await page.locator("#dl-vpn-loc").waitFor({ timeout: 8000 }).catch(() => {});
+const afterOpen = await focus();
+check("T-VPNLOC", "Enter opens the list and focus stays on the button, now expanded", afterOpen.text === "Choose a location" && (await page.evaluate(() => document.activeElement?.getAttribute("aria-expanded"))) === "true", `${afterOpen.text}`);
+const locSel = await tabTo((f) => f.id === "dl-vpn-loc", 3);
+check("T-VPNLOC", "Tab reaches the Location list, named Location", !!locSel && (await page.evaluate(() => document.querySelector("label[for=dl-vpn-loc]")?.textContent.trim())) === "Location");
+await page.keyboard.press("ArrowDown");
+await page.keyboard.press("ArrowDown");
+check("T-VPNLOC", "the arrow keys change the place", (await page.locator("#dl-vpn-loc").inputValue()) !== "keep");
+const bestBtn = await tabTo((f) => f.id === "dl-vpn-best", 3);
+check("T-VPNLOC", "Tab reaches Find best connection", !!bestBtn, bestBtn ? bestBtn.text : "not reached");
+await page.keyboard.press("Enter");
+await page.locator("#dl-vpn-best-out li").first().waitFor({ timeout: 15000 }).catch(() => {});
+check("T-VPNLOC", "the quickest place is said in the live region", /Quickest to reach: .+ milliseconds/.test(await page.locator("#dl-vpn-loc-status").innerText()), await page.locator("#dl-vpn-loc-status").innerText());
+const choose = await tabTo((f) => f.tag === "BUTTON" && /^Choose this place: /.test(f.text), 4);
+check("T-VPNLOC", "Tab reaches Choose this, named with the place", !!choose, choose ? choose.text : "not reached");
+await page.keyboard.press("Enter");
+const afterChoose = await focus();
+check("T-VPNLOC", "Choose this puts the place in the list, moves focus to the list and says so", afterChoose.id === "dl-vpn-loc" && /is chosen in the list/.test(await page.locator("#dl-vpn-loc-status").innerText()), `${afterChoose.id}`);
+const pwLoc = await tabTo((f) => f.id === "dl-vpn-loc-pw", 6);
+check("T-VPNLOC", "Tab reaches the password", !!pwLoc);
+await page.keyboard.type(password);
+const applyLoc = await tabTo((f) => f.id === "dl-vpn-loc-apply", 3);
+check("T-VPNLOC", "and then Change location", !!applyLoc);
+await page.keyboard.press("Enter");
+await page.waitForTimeout(800);
+const warnLoc = await focus();
+const warnRole = await page.evaluate(() => document.activeElement?.closest("dialog")?.getAttribute("role"));
+check("T-VPNLOC", "the warning opens as an alert dialog with focus on Cancel", warnLoc.inPanel && warnLoc.text === "Cancel" && warnRole === "alertdialog", `${warnRole} ${warnLoc.text}`);
+await page.keyboard.press("Escape");
+await page.waitForTimeout(500);
+const backLoc = await focus();
+check("T-VPNLOC", "Escape cancels, nothing changes and focus goes back to Change location", backLoc.id === "dl-vpn-loc-apply" && !(await page.locator("dialog[open]").count()), `${backLoc.id}`);
+await page.keyboard.press("Enter");
+await page.waitForTimeout(800);
+await page.keyboard.press("Shift+Tab");
+const okLoc = await focus();
+check("T-VPNLOC", "in the warning, Shift and Tab reaches Restart and change location", okLoc.text === "Restart and change location", okLoc.text);
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => /Restarting the VPN/.test(document.querySelector("#dl-vpn-loc-status")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+check("T-VPNLOC", "the live region says the VPN is restarting", /Restarting the VPN/.test(await page.locator("#dl-vpn-loc-status").innerText()), await page.locator("#dl-vpn-loc-status").innerText());
+await page.waitForFunction(() => /connected to/i.test(document.querySelector("#dl-vpn-loc-status")?.textContent || ""), null, { timeout: 40000 }).catch(() => {});
+check("T-VPNLOC", "and then where it connected", /connected to/i.test(await page.locator("#dl-vpn-loc-status").innerText()), await page.locator("#dl-vpn-loc-status").innerText());
+const afterLoc = await focus();
+check("T-VPNLOC", "focus stays on Change location while it works", afterLoc.id === "dl-vpn-loc-apply", `${afterLoc.id} ${afterLoc.text}`);
+
 // T-LOAD System load as graphs (DASH-679), by keyboard: the graphs card adds no Tab stop and reads as its heading, the
 // values and the numbers in words; in Edit dashboard, Add a card takes the text card by keys, says so in the status
 // region and keeps focus in the list; Save gives focus back to Edit dashboard.

@@ -7,6 +7,13 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Where your VPN connects (29 November 2026, DASH-678).** The **VPN** card on the dashboard has an icon for each state and says where the VPN is connected, such as **Amsterdam, Netherlands**. It says **Connecting**, **Not connected** or **Not known** in plain words. It never shows your public address.
+- If Starboard cannot ask the VPN app, it reads the place from the app's own log, at most once a minute.
+- **Change location and Find best connection.** **Settings**, **Downloads**, **VPN**, **Location** lists the countries and cities your provider has in Gluetun. **Find best connection** shows which answer soonest from your server.
+- Starboard warns before it changes the location, asks for your password, then restarts the VPN and the apps behind it. A live message says each step.
+- Starboard asks for the list and runs the search only when you select the button. Read [Change where your VPN connects](docs/help/topics/change-where-your-vpn-connects.md). Help pictures come at the release. The plug-in API and the public API are unchanged.
+
 ### Fixed
 - **The fade on Discover's rows is on the edge of the row (29 November 2026, DASH-680, Snaglist report).** On a row that scrolls sideways, such as Sci-fi and fantasy in **Discover**, **TV**, the fade started 12px inside the row. Part of the first and last cover showed without it.
 - The arrows now sit on the row's edge, halfway down the covers, square covers on Radio and Music too.

@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import start as how_to_start
 from . import places  # location and keyboard, both set-ups' first questions (DASH-259)
 from . import library  # the Library and Search from Reelix (DASH-163, DASH-162)
+from . import vpn_location  # where the VPN connects to (DASH-678)
 from . import shadows, access, activity_log, auth, backup, oidc, signin, helpdocs, setup_left, reelix_admin, reelix_move, reelix_setup, reelix_version, reelix_waiting, requests_route, tasklist, takeover, usenet_move, changes, containers, copyset, discovery, icons, jobs, listening, livetv, logs, migrate, pool, posters, releases, schedule, services, stack, sysinfo, uxnotes, watch
 from .config import GENERAL_RIGHTS, Config, ConfigError, general_right, new_setup_token, same_server, validate_service
 
@@ -1389,7 +1390,7 @@ class Handler(BaseHTTPRequestHandler):
             Handler._upgrade = {"key": key, "value": {"from": p["from"], "to": p["to"], "wizard": p["wizard"], "count": len(p["review"])}}
         return Handler._upgrade["value"]
 
-    CHANGES_STACK = {"/api/install/change", "/api/downloads/vpn", "/api/downloads/vpn/remove", "/api/noip", "/api/stack/write", "/api/stack/start", "/api/reelix/edition",
+    CHANGES_STACK = {"/api/install/change", "/api/downloads/vpn", "/api/downloads/vpn/location", "/api/downloads/vpn/remove", "/api/noip", "/api/stack/write", "/api/stack/start", "/api/reelix/edition",
                      "/api/takeover/start", "/api/takeover/rollback", "/api/takeover/clear", "/api/takeover/clear-away"}
 
     def api(self, method, path):
@@ -2279,7 +2280,8 @@ class Handler(BaseHTTPRequestHandler):
                 except (reelix_setup.ReelixError, OSError, ValueError):
                     servers = []
                 return self.json(200, {"vpn": {"on": "gluetun" in keys, "provider": vpn.get("provider", ""), "type": vpn.get("type", "wireguard"),
-                                               "countries": vpn.get("countries", ""), "has_secret": bool(vpn.get("wireguard_private_key") or vpn.get("openvpn_password")),
+                                               "countries": vpn.get("countries", ""), "cities": vpn.get("cities", ""), "regions": vpn.get("regions", ""),
+                                               "place": vpn_location.describe(vpn), "location": "gluetun" in keys and vpn_location.possible(vpn.get("provider", "")), "has_secret": bool(vpn.get("wireguard_private_key") or vpn.get("openvpn_password")),
                                                "state": stack.vpn_state(app.data_dir)},
                                        "usenet": {"app": {"nzbget": "NZBGet", "sabnzbd": "SABnzbd"}.get(usenet, ""), "servers": servers},
                                        "docker": containers.available()})
@@ -2338,18 +2340,41 @@ class Handler(BaseHTTPRequestHandler):
                 old = choice.get("vpn") or {}
                 typed = {k: str(v).strip() for k, v in (body.get("vpn") or {}).items() if k in stack.VPN_ENV.values()}
                 new = {**old, **{k: v for k, v in typed.items() if v or k in ("countries",)}}
-                choice = {**choice, "vpn": new, "own_ports": stack.compose_ports(app.data_dir)}
-                built = stack.build(choice)
-                own = stack.own_services(app.data_dir)
-                if own:
-                    built = {**built, "compose": built["compose"].rstrip() + "\n" + "".join(own)}
-                stack.write(app.data_dir, built)
-                logs.event("info", "downloads", f"VPN details changed ({new.get('provider', '')})")
+                if "countries" in typed and typed["countries"] != old.get("countries", "") and "cities" not in typed and "regions" not in typed:
+                    new = {**new, "cities": "", "regions": ""}  # a new country: the old city or region would no longer fit it (DASH-678)
+                return self.rewrite_vpn(app, choice, new, "Saved. Gluetun is starting again with the new details",
+                                        "Saved. Run the command on the server to start Gluetun with them")
+            if path == "/api/downloads/vpn/locations" and method == "GET":
+                # DASH-678: the places Gluetun can use for this provider, from its own list, and the one set now. No secrets.
+                return self.json(200, self.vpn_locations(app))
+            if path == "/api/downloads/vpn/best" and method == "POST":
+                # DASH-678: which place answers a ping soonest from this server. Asked only when the person presses the
+                # button, and one search at a time.
+                if not _CHANGING.acquire(blocking=False):
+                    return self.json(409, {"error": "Another change to your apps is being made. Try again in a moment"})
                 try:
-                    return self.json(200, {"started": self.start_stack(), "said": "Saved. Gluetun is starting again with the new details"})
-                except ValueError:
-                    return self.json(200, {"started": None, "command": "cd ~/starboard && ./install.sh --start-apps",
-                                           "said": "Saved. Run the command on the server to start Gluetun with them"})
+                    return self.json(200, self.vpn_best(app))
+                finally:
+                    _CHANGING.release()
+            if path == "/api/downloads/vpn/location" and method == "POST":
+                # DASH-678: connect somewhere else. Gluetun starts again, so the apps behind it stop for a moment: the
+                # person confirms, with their password.
+                body = self.body()
+                self.check_password(body)
+                if body.get("understood") is not True:
+                    raise ValueError("Confirm that you understand the VPN restarts and downloads stop for a moment")
+                choice = stack.current_choice(app.data_dir)
+                if not choice or "gluetun" not in (choice.get("apps") or []):
+                    raise ValueError("Your install has no VPN. Add one in Settings, Your install")
+                old = choice.get("vpn") or {}
+                value = vpn_location.load(old.get("provider", ""), old.get("type", "wireguard"))
+                place = vpn_location.find(value, body.get("group"), body.get("city"))
+                if not place:
+                    raise ValueError("Choose a location from the list")
+                new = {**old, **vpn_location.env_for(value, place["group"], place["city"])}
+                logs.event("info", "downloads", "VPN location changed")
+                return self.rewrite_vpn(app, choice, new, "Saved. Gluetun is starting again in the new place",
+                                        "Saved. Run the command on the server to start Gluetun in the new place")
             if path == "/api/install/change" and method == "POST":
                 # Change to another install, Usenet app or Reelix: rewrite the set-up file and start the apps.
                 body = self.body()
@@ -4140,6 +4165,57 @@ class Handler(BaseHTTPRequestHandler):
         after_install_change(app, password, plan, None)
         return self.json(200, {"started": started, "vpn": on, "add": plan["add"], "remove": plan["remove"],
                                "said": "Saved. The apps are starting again " + ("behind the VPN" if on else "without the VPN")})
+
+    def rewrite_vpn(self, app, choice, new, said_ok, said_command):
+        """Writes the set-up files with new VPN details and starts the apps again (Gluetun, and what runs behind it)."""
+        choice = {**choice, "vpn": new, "own_ports": stack.compose_ports(app.data_dir)}
+        built = stack.build(choice)
+        own = stack.own_services(app.data_dir)
+        if own:
+            built = {**built, "compose": built["compose"].rstrip() + "\n" + "".join(own)}
+        stack.write(app.data_dir, built)
+        logs.event("info", "downloads", f"VPN details changed ({new.get('provider', '')})")
+        try:
+            return self.json(200, {"started": self.start_stack(), "said": said_ok})
+        except ValueError:
+            return self.json(200, {"started": None, "command": "cd ~/starboard && ./install.sh --start-apps", "said": said_command})
+
+    def vpn_locations(self, app):
+        """The location list for Settings, Downloads, VPN, or why there is none."""
+        choice = stack.current_choice(app.data_dir) or {}
+        vpn = choice.get("vpn") or {}
+        out = {"on": "gluetun" in (choice.get("apps") or []), "provider": vpn.get("provider", ""), "type": vpn.get("type", "wireguard"),
+               "now": vpn_location.describe(vpn), "supported": False, "reason": "", "groups": "", "options": [], "selected": None,
+               "port_forwarding": vpn.get("provider", "") in stack.PORT_FORWARDING}
+        if not out["on"]:
+            out["reason"] = "Your install has no VPN"
+            return out
+        if not containers.available():
+            out["reason"] = "Starboard cannot reach Docker, so it cannot ask Gluetun for its list of places"
+            return out
+        try:
+            value = vpn_location.load(out["provider"], out["type"])
+        except vpn_location.LocationError as e:
+            out["reason"] = str(e)
+            return out
+        here = vpn_location.current(vpn)
+        match = vpn_location.match(value, here)
+        out.update(supported=True, groups=value["groups"], options=value["options"], selected=match,
+                   by_hand=None if match or not out["now"] else out["now"])
+        return out
+
+    def vpn_best(self, app):
+        """The places that answer a ping soonest (vpn_location.best), for the same provider and connection."""
+        choice = stack.current_choice(app.data_dir) or {}
+        vpn = choice.get("vpn") or {}
+        if "gluetun" not in (choice.get("apps") or []):
+            raise ValueError("Your install has no VPN")
+        value = vpn_location.load(vpn.get("provider", ""), vpn.get("type", "wireguard"))
+        try:
+            return {**vpn_location.best(value), "measured": True}
+        except OSError:
+            return {"measured": False, "asked": 0, "answered": 0, "best": [],
+                    "reason": "This computer does not let Starboard measure how quickly a server answers"}
 
     def start_stack(self):
         """Starts the apps in data/stack: through Docker when Starboard has access, else through the Run first window

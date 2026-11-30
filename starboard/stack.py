@@ -198,6 +198,8 @@ APPS = {
                 "env": {"TZ": "${TZ}", "VPN_SERVICE_PROVIDER": "${VPN_SERVICE_PROVIDER}", "VPN_TYPE": "${VPN_TYPE}",
                         "WIREGUARD_PRIVATE_KEY": "${WIREGUARD_PRIVATE_KEY}", "WIREGUARD_ADDRESSES": "${WIREGUARD_ADDRESSES}",
                         "OPENVPN_USER": "${OPENVPN_USER}", "OPENVPN_PASSWORD": "${OPENVPN_PASSWORD}", "SERVER_COUNTRIES": "${SERVER_COUNTRIES}",
+                        # DASH-678: the location can be a country, a city or (for a few providers) a region
+                        "SERVER_CITIES": "${SERVER_CITIES}", "SERVER_REGIONS": "${SERVER_REGIONS}",
                         # Reelix sends only its searches through the VPN, by Gluetun's HTTP proxy (reelix_sites.py)
                         "HTTPPROXY": "on",
                         # DASH-233: Gluetun's control server answers Starboard only with this made-up key (the VPN's
@@ -699,6 +701,7 @@ def build(choice):
         if not re.match(r"^[a-z0-9 _-]{2,40}$", provider) or kind not in ("wireguard", "openvpn"):
             raise ValueError("Choose your VPN provider, and WireGuard or OpenVPN")
         vals = {"VPN_SERVICE_PROVIDER": provider, "VPN_TYPE": kind, "SERVER_COUNTRIES": str(vpn_choice.get("countries", "")),
+                "SERVER_CITIES": str(vpn_choice.get("cities", "")), "SERVER_REGIONS": str(vpn_choice.get("regions", "")),
                 "VPN_PORT_FORWARDING": "on" if provider in PORT_FORWARDING else "off"}
         # Only the fields for the chosen connection go in, and those are needed.
         needed = {"wireguard": {"WIREGUARD_PRIVATE_KEY": "WireGuard private key", "WIREGUARD_ADDRESSES": "WireGuard address"},
@@ -921,6 +924,7 @@ def nzbget_key(data_dir):
 PORT_FORWARDING = {"private internet access", "protonvpn", "perfect privacy", "privatevpn"}
 
 VPN_ENV = {"VPN_SERVICE_PROVIDER": "provider", "VPN_TYPE": "type", "SERVER_COUNTRIES": "countries",
+           "SERVER_CITIES": "cities", "SERVER_REGIONS": "regions",
            "WIREGUARD_PRIVATE_KEY": "wireguard_private_key", "WIREGUARD_ADDRESSES": "wireguard_addresses",
            "OPENVPN_USER": "openvpn_user", "OPENVPN_PASSWORD": "openvpn_password"}
 

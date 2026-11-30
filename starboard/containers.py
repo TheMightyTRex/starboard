@@ -83,14 +83,14 @@ class _UnixConnection(http.client.HTTPConnection):
 DOCKER_READ_LIMIT = 64 * 1024 * 1024  # an answer bigger than this is refused, not read into memory
 
 
-def docker(method, path, body=None, raw=False, timeout=30):
+def docker(method, path, body=None, raw=False, timeout=30, limit=DOCKER_READ_LIMIT):
     c = _UnixConnection(timeout)
     try:
         c.request(method, path, body=json.dumps(body) if body is not None else None,
                   headers={"Content-Type": "application/json"} if body is not None else {})
         r = c.getresponse()
-        data = r.read(DOCKER_READ_LIMIT + 1)
-        if len(data) > DOCKER_READ_LIMIT:
+        data = r.read(limit + 1)
+        if len(data) > limit:
             raise DockerError("Docker's answer was too big to read")
     except OSError as e:
         raise DockerError(f"Cannot reach Docker: {e}") from None
@@ -275,17 +275,73 @@ def match(service, found):
 # Restart (owner, 12 November 2026) ------------------------------------------------------------------------
 
 
+def demux(raw):
+    """Docker's log and exec stream as text: an 8-byte header before each chunk."""
+    if not isinstance(raw, (bytes, bytearray)):
+        return ""
+    chunks, i = [], 0
+    while i + 8 <= len(raw):
+        n = int.from_bytes(raw[i + 4:i + 8], "big")
+        chunks.append(raw[i + 8:i + 8 + n])
+        i += 8 + n
+    return b"".join(chunks).decode("utf-8", "replace")
+
+
+_PLACE = re.compile(r"\[ip getter\] Public IP address is \S+ \(([^)]*?)(?: - source:[^)]*)?\)")
+_where = {"at": 0.0, "key": None, "value": None}
+
+
+def vpn_place(name="gluetun", now=None):
+    """{country, region, city} that Gluetun wrote in its own log when it last found its public address ("Public IP
+    address is ... (Netherlands, North Holland, Amsterdam ...)"), for a Gluetun whose control port Starboard cannot
+    ask (DASH-678: the dashboard card was blank for such a one). Only the place is kept, never the address. Read at
+    most once a minute, and only the end of the log. {} when there is none."""
+    now = time.time() if now is None else now
+    if _where["key"] == name and now - _where["at"] < 60:
+        return _where["value"]
+    place = {}
+    try:
+        raw = docker("GET", f"/containers/{urllib.parse.quote(name, safe='')}/logs?stdout=1&stderr=1&tail=400", raw=True, timeout=5)
+        found = _PLACE.findall(demux(raw))
+        if found:
+            parts = [p.strip() for p in found[-1].split(",") if p.strip()]
+            if len(parts) >= 3:
+                place = {"country": parts[0], "region": parts[1], "city": parts[2]}
+            elif len(parts) == 2:
+                place = {"country": parts[0], "city": parts[1]}
+            elif parts:
+                place = {"country": parts[0]}
+    except (DockerError, OSError):
+        return {}
+    _where.update(at=now, key=name, value=place)
+    return place
+
+
 def vpn_from_container(name="gluetun"):
     """The VPN's state read from its container, for a Gluetun that Starboard has no connection entry for (one kept
     from an earlier set-up, whose control port is not open; found on the owner's server, 22 November 2026). Gluetun's
-    own health check says whether the tunnel is up. None when there is no such container or Docker cannot be asked."""
+    own health check says whether the tunnel is up. None when there is no such container or Docker cannot be asked.
+    `state` is connected, connecting or disconnected, and the place comes from Gluetun's log (DASH-678)."""
     try:
         state = ((docker("GET", f"/containers/{name}/json", timeout=5) or {}).get("State")) or {}
     except DockerError:
         return None
     health = (state.get("Health") or {}).get("Status", "")
     running = bool(state.get("Running")) and health in ("healthy", "")
-    return {"name": "Gluetun", "running": running, "status": health or state.get("Status", ""), "from": "container"}
+    word = ("connecting" if state.get("Restarting") or (state.get("Running") and health == "starting")
+            else "connected" if running else "disconnected")
+    out = {"name": "Gluetun", "running": running, "status": health or state.get("Status", ""), "from": "container", "state": word}
+    if running:
+        out.update(vpn_place(name))
+    return out
+
+
+def exec_output(name, command, timeout=60):
+    """Runs a command in a running container and returns its output as text. Raises DockerError."""
+    made = docker("POST", f"/containers/{urllib.parse.quote(name, safe='')}/exec",
+                  {"Cmd": list(command), "AttachStdout": True, "AttachStderr": False, "Tty": False}, timeout=10)
+    raw = docker("POST", f"/exec/{made['Id']}/start", {"Detach": False, "Tty": False}, raw=True, timeout=timeout, limit=8 * 1024 * 1024)
+    return demux(raw)
 
 
 def restart(name, wait=20):

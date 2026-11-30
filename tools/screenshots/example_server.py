@@ -65,6 +65,34 @@ def _never_docker(*a, **k):  # the test copy never reaches this computer's Docke
 
 containers.docker = _never_docker
 containers._helper = _never_docker
+if os.environ.get("EXAMPLE_VPN_LOCATION") == "1":
+    # DASH-678: Settings, Downloads, VPN, Location: a made-up list for Mullvad, made-up answers to the search, and a
+    # restart that takes a few seconds. No Docker, no ping, no server is touched.
+    from starboard import server as _server, stack as _stack, vpn_location  # noqa: E402
+    _PLACES = [("Germany", "Berlin", "198.51.100.1"), ("Germany", "Frankfurt", "198.51.100.2"), ("Netherlands", "Amsterdam", "198.51.100.3"),
+               ("Netherlands", "Rotterdam", "198.51.100.4"), ("Sweden", "Stockholm", "198.51.100.5"), ("United Kingdom", "London", "198.51.100.6"),
+               ("United Kingdom", "Manchester", "198.51.100.7"), ("Switzerland", "Zurich", "198.51.100.8")]
+    vpn_location.load = lambda provider, kind, **k: {"groups": "country", "ips": {(g, c): ip for g, c, ip in _PLACES} | {(g, ""): ip for g, c, ip in _PLACES},
+                                                    "options": sorted([{"group": g, "city": ""} for g in {x[0] for x in _PLACES}] + [{"group": g, "city": c} for g, c, _ in _PLACES],
+                                                                      key=lambda o: (o["group"], o["city"]))}
+    vpn_location.rtt = lambda ip, timeout=1.0: {"198.51.100.3": 14.2, "198.51.100.4": 12.8, "198.51.100.1": 21.0, "198.51.100.6": 9.6, "198.51.100.7": 11.1}.get(ip)
+    vpn_location.possible = lambda provider, **k: True
+    containers.available = lambda: True
+
+    _real_start = _server.Handler.start_stack
+
+    def _fake_start(self):
+        import time as _t
+        if self.path != "/api/downloads/vpn/location":  # only a change of place is made up; everything else is as it was
+            return _real_start(self)
+        VPN_NOW["until"] = _t.time() + 8
+        place = _stack.current_choice(str(DATA)).get("vpn", {})
+        VPN_NOW.update(country=place.get("countries") or "Netherlands", city=place.get("cities") or "")
+        _stack._job.clear()
+        _stack._job.update(started=_t.time(), finished=False, ok=None, log="")
+        threading.Timer(4, lambda: _stack._job.update(finished=True, ok=True, ended=_t.time())).start()
+        return _stack.job()
+    _server.Handler.start_stack = _fake_start
 # EXAMPLE_CONTAINERS=1: a made-up Reelix container on 0.7.1 with 0.7.2 waiting, for What is new (journeys and
 # screenshots). Docker itself is never called: every other request to it fails as if Docker were busy.
 EXAMPLE_CONTAINERS = os.environ.get("EXAMPLE_CONTAINERS") == "1"
@@ -1607,6 +1635,10 @@ JELLYFIN = JellyfinStandIn(plugins=[{"Name": "Playback Reporting", "Version": "1
 jellyfin_plugins.find = lambda services: {"type": "jellyfin", "name": "Jellyfin", "url": f"http://127.0.0.1:{FAKE_PORT}/jellyfin", "api_key": JF_KEY}
 
 
+VPN_NOW = {"state": {"starting": "starting", "stopped": "stopped", "unknown": "unknown"}.get(os.environ.get("EXAMPLE_VPN_STATE", ""), "running"),
+           "until": 0.0, "country": "Netherlands", "city": "Amsterdam"}
+
+
 def example_default_app(path):
     """The default install's apps, made up (DASH-441 batch: every screenshot shows the default stack): Jellyfin with
     one person watching and what was added, qBittorrent downloading through Gluetun, Bazarr. None for other paths;
@@ -1643,8 +1675,13 @@ def example_default_app(path):
             return {"dl_info_speed": 4_200_000, "up_info_speed": 350_000}
         return [], 200
     if p.startswith("/gluetun/"):
-        return {"/gluetun/v1/vpn/status": {"status": "running"},
-                "/gluetun/v1/publicip/ip": {"public_ip": "203.0.113.24", "country": "Netherlands", "city": "Amsterdam"},
+        # DASH-678: EXAMPLE_VPN_STATE = starting, stopped or unknown for the card's other states; a location change in
+        # Settings (EXAMPLE_VPN_LOCATION=1) shows "starting" for a few seconds, then the new place.
+        word = VPN_NOW["state"] if time.time() >= VPN_NOW["until"] else "starting"
+        if word == "unknown":
+            return {"message": "not in the example"}, 500
+        return {"/gluetun/v1/vpn/status": {"status": word},
+                "/gluetun/v1/publicip/ip": {"public_ip": "203.0.113.24", "country": VPN_NOW["country"], "region": "", "city": VPN_NOW["city"]},
                 "/gluetun/v1/portforward": {"port": 51413}}.get(p, ({"message": "not in the example"}, 404))
     if p.startswith("/bazarr/"):
         if p == "/bazarr/api/system/status":
