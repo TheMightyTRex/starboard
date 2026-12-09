@@ -33,7 +33,7 @@ Each image is pinned by digest in the manifest:
 ## How it works
 
 - Every 60 seconds, in a background job, it asks Starboard's API for `downloads` with its own key.
-- For each item (keyed by its client and id) it works out how much is done from its size and progress, and adds the growth since the last reading to today's total.
+- For each item (keyed by its client and id) it works out how much is done from its size and progress. It adds the growth since the last reading to today's total.
 - It keeps the last reading in `/data/seen.json` and the last 14 days' totals in `/data/days.json`.
 - `GET /card` answers a stat card: `value` is today's total in bytes, and `note` is the week's total, or the last error from the background job. The status is `ok`, or `problem` while there is an error, set with `band()` from `sbplugin.py`.
 - It declares no update steps, so Starboard stops it, updates it and starts it again.

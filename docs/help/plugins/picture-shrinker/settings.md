@@ -15,8 +15,9 @@ Picture shrinker's settings are on its own tab: go to **Settings**, then **Plug-
 | **Original pictures** | **Keep a backup copy of each original**, or **Shrink without a backup**. Nothing is shrunk until you choose. With a backup, each original is copied once to the plug-in's own folder before its first shrink, so **Restore original pictures** can put it back. With no backup, **Start again** has Jellyfin download the pictures again instead. | None: you choose, after you add it and after the update to 1.2.0 |
 | **Shrink all picture types** | In **What to shrink**. Shrinks every type of picture in one setting. Turn it off to choose types one by one with the ticks under it. | Turned on |
 | **Posters**, **Photos of cast and crew**, **Backdrops**, **Thumbnails**, **Logos**, **Banners**, **Disc art**, **Clear art** | In **What to shrink**. Each type, used when **Shrink all picture types** is off. | All turned on |
-| **Backdrops**, **Thumbnails**, **Logos**, **Banners**, **Disc art** and **Clear art no wider than** | In **Sizes and quality**. A picture of that type wider than this is shrunk to this width. 1920 pixels for backdrops is sharp on a 1080p television or display and a little softer full-page on a 4K one. | 1920, 1280, 800, 1000, 500 and 800 pixels |
-| **Shrink new pictures in quiet hours** | Each hour of quiet hours, shrinks the posters and photos Jellyfin saved since the last pass, so they never build up. Turned on or off. | Turned off |
+| **Backdrops no wider than**, **Thumbnails no wider than**, **Logos no wider than**, **Banners no wider than**, **Disc art no wider than** and **Clear art no wider than** | In **Sizes and quality**. A picture of that type wider than this is shrunk to this width. 1920 pixels for backdrops is sharp on a 1080p television or display and a little softer full-page on a 4K one. Backdrops and thumbnails from 640 and 480 to 3,840 pixels; logos and clear art from 300 to 2,000; banners from 300 to 3,000; disc art from 200 to 2,000. | 1920, 1280, 800, 1000, 500 and 800 pixels |
+| **Quality** | In **Sizes and quality**. For JPEG and WebP pictures, a number from 50 to 100. 85 keeps them sharp; lower saves more space. PNG pictures stay lossless. | 85 |
+| **Shrink new pictures in quiet hours** | Each hour of quiet hours, shrinks the posters and photos Jellyfin saved since the last pass, so they never build up. Turned on or turned off. | Turned off |
 
 ## Buttons
 
@@ -26,7 +27,7 @@ These are on Picture shrinker's tab.
 - **Stop shrinking** stops the run after the picture it is on. The next run carries on where it stopped.
 - **Restore original pictures** puts every original from the backup back in Jellyfin. The backup is kept.
 - **Delete backup** removes the backup for good, after asking you.
-- **Start again: the pictures it shrinks** deletes the backup and the records, moves each picture of every type it shrinks aside and has Jellyfin download it again at full size. A picture Jellyfin cannot download again within a day is put back.
+- **Start again: the pictures it shrinks** deletes the backup and the records. It moves each picture of every type it shrinks aside and has Jellyfin download it again at full size. It puts a picture back if Jellyfin cannot download it again within a day.
 - **Start again: every picture** deletes the backup and the records and has Jellyfin replace every picture, backdrops and logos included. It downloads much more and can take many hours.
 
 ## Things to note

@@ -7,11 +7,11 @@ Library clean-up's settings are on its own tab: go to **Settings**, then **Plug-
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Move items each day** | Once a day in quiet hours, moves what the rules find to the holding folder. Check **Preview** first: nothing moves until you turn this on. Turned on or off. | Turned off |
-| **Films watched by everyone** | A film every person has watched, and the last time anyone watched it was longer ago than **Last watched more than**. Turned on or off. | Turned on |
+| **Move items each day** | Once a day in quiet hours, moves what the rules find to the holding folder. Check **Preview** first: nothing moves until you turn this on. Turned on or turned off. | Turned off |
+| **Films watched by everyone** | A film every person has watched, and the last time anyone watched it was longer ago than **Last watched more than**. Turned on or turned off. | Turned on |
 | **Last watched more than** | For films watched by everyone and series that ended: how long ago anyone last watched it. A number from 7 to 3,650 days. | 90 days |
-| **Series that ended, every episode watched** | A series Jellyfin says has ended, with every episode watched by everyone, the last longer ago than **Last watched more than**. Turned on or off. | Turned on |
-| **Films and series nobody watches** | Nobody has watched it for the time in **Not watched for**, and it was added longer ago than that, so nothing new is moved. Turned on or off. | Turned on |
+| **Series that ended, every episode watched** | A series Jellyfin says has ended, with every episode watched by everyone, the last longer ago than **Last watched more than**. Turned on or turned off. | Turned on |
+| **Films and series nobody watches** | Nobody has watched it for the time in **Not watched for**, and it was added longer ago than that, so nothing new is moved. Turned on or turned off. | Turned on |
 | **Not watched for** | For films and series nobody watches: how long since anyone watched it. A number from 1 to 120 months. | 12 months |
 | **People to leave out** | Jellyfin user names whose watching does not count, such as a guest account. Everyone else who can sign in to Jellyfin counts. | Nobody |
 
@@ -29,9 +29,9 @@ Library clean-up's settings are on its own tab: go to **Settings**, then **Plug-
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Favourites** | Anything someone has marked as a favourite in Jellyfin stays. Turned on or off. | Turned on |
-| **Something someone is part way through** | A film or series in anyone's **Continue watching**, or a series someone has started, stays. Turned on or off. | Turned on |
-| **Films in a collection** | A film in one of Jellyfin's collections, such as a film series you keep together, stays. Turned on or off. | Turned on |
+| **Favourites** | Anything someone has marked as a favourite in Jellyfin stays. Turned on or turned off. | Turned on |
+| **Something someone is part way through** | A film or series in anyone's **Continue watching**, or a series someone has started, stays. Turned on or turned off. | Turned on |
+| **Films in a collection** | A film in one of Jellyfin's collections, such as a film series you keep together, stays. Turned on or turned off. | Turned on |
 | **Keep tag** | Anything with this tag in Jellyfin stays. Change the word, or leave it empty to use no tag. | `keep` |
 
 ## Preview and Holding folder
@@ -51,7 +51,7 @@ These are on Library clean-up's tab.
 
 - **Preview again** works out **Preview** again straight away, in the background. The page updates by itself.
 - **Put back**, beside an item on **Holding folder**, returns it to the same folder. Reelix follows it again exactly as before (the same episodes), and Jellyfin is told, so it is back in your library within a minute. If something else is in its place now, it stays in the holding folder and the page says so.
-- **Run now** in **System**, then **Jobs**, beside **Move items to the holding folder**, runs the move straight away, only when **Move items each day** is on.
+- **Run now** in **System**, then **Jobs**, beside **Move items to the holding folder**, runs the move straight away. It works only when **Move items each day** is on.
 
 ## Things to note
 

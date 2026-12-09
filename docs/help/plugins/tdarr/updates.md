@@ -1,12 +1,13 @@
 # Tdarr: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Tdarr 1.1.1 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Tdarr 1.1.2 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.2 | 1.14 or later | Not released yet |
 | 1.1.1 | 1.14 or later | 17 November 2026 |
 | 1.1.0 | 1.14 or later | 15 November 2026 |
 | 1.0.2 | 1.13 or later | 13 November 2026 |
@@ -55,7 +56,7 @@ Added:
 - It has no health check of its own, so Starboard waits for its containers to start. If they do not, Starboard goes back to the version you had by itself.
 - Your settings and its folder are kept, with Tdarr's libraries, flows and history.
 - Files Tdarr already converted stay as they are.
-- **Roll back** brings back the older Tdarr and your settings, but not its folder as it was: if the newer app changed its own data, that stays. Back up its folder first if you are unsure.
+- **Roll back** brings back the older Tdarr and your settings. It does not bring back its folder as it was. If the newer app changed its own data, that stays. Back up its folder first if you are unsure.
 
 ## Update it
 
