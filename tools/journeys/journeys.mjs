@@ -985,6 +985,23 @@ const signedOut = await (await browser.newContext()).newPage();
 await signedOut.goto(`${base}/login.html`, { waitUntil: "networkidle" });
 await signedOut.waitForTimeout(500);
 check("FOOT-03", "Sign in has no footer", (await signedOut.locator(".site-footer").count()) === 0);
+// DASH-715 (U5): a refused password is selected; typing clears the mark and message; the alert, focus move and name stay.
+await signedOut.fill("#password", "not-the-password");
+await signedOut.keyboard.press("Enter");
+await signedOut.locator("#password-error").waitFor({ state: "visible", timeout: 8000 });
+const refused = await signedOut.evaluate(() => { const i = document.querySelector("#password"); return { focus: document.activeElement === i, selected: i.selectionStart === 0 && i.selectionEnd === i.value.length && i.value.length > 0,
+  invalid: i.getAttribute("aria-invalid"), alert: document.querySelector("#password-error").getAttribute("role"), described: i.getAttribute("aria-describedby") }; });
+check("SIGNIN-06", "a refused password keeps focus, is selected, is marked invalid and is announced as an alert",
+  refused.focus && refused.selected && refused.invalid === "true" && refused.alert === "alert" && refused.described === "password-error", JSON.stringify(refused));
+await signedOut.keyboard.type("a");
+const typed = await signedOut.evaluate(() => { const i = document.querySelector("#password"); return { value: i.value, invalid: i.getAttribute("aria-invalid"), shown: !document.querySelector("#password-error").hidden,
+  text: document.querySelector("#password-error").textContent, described: i.getAttribute("aria-describedby"), focus: document.activeElement === i }; });
+check("SIGNIN-06", "typing replaces the selected password and clears the invalid mark and message, keeping focus",
+  typed.value === "a" && typed.invalid === null && !typed.shown && typed.text === "" && typed.described === null && typed.focus, JSON.stringify(typed));
+await signedOut.fill("#password", "");
+await signedOut.keyboard.press("Enter");
+await signedOut.locator("#password-error").waitFor({ state: "visible" });
+check("SIGNIN-06", "an empty password is marked too, and has nothing to select", await signedOut.evaluate(() => document.querySelector("#password").getAttribute("aria-invalid") === "true" && document.activeElement.id === "password"));
 await signedOut.context().close();
 
 // DASH-315: a small picture of each design in Settings, General, Default design and in Display's Design list.
@@ -3171,6 +3188,9 @@ await other.fill("#code", "111111");
 await other.keyboard.press("Enter");
 await other.waitForTimeout(800);
 check("SIGNIN-03", "a wrong code says so under the field, keeps focus there and signs nobody in", /not right/.test(await other.locator("#code-error").innerText()) && await other.evaluate(() => document.activeElement?.id === "code") && /login/.test(other.url()));
+await other.keyboard.type("1");
+check("SIGNIN-06", "typing in the code field clears its mark and message (DASH-715)", await other.evaluate(() => { const i = document.querySelector("#code");
+  return i.getAttribute("aria-invalid") === null && document.querySelector("#code-error").hidden && i.getAttribute("aria-describedby") === "code-hint"; }));
 await other.fill("#code", recovery[0].toUpperCase());
 await other.keyboard.press("Enter");
 await other.waitForURL((u) => !u.pathname.endsWith("login.html"), { timeout: 8000 }).catch(() => {});
@@ -3425,6 +3445,72 @@ const waited = await page.evaluate(() => {
 check("UI-02", "the library's waiting mark is a hidden ring with words, and a status only when asked", waited.cls === "wait" && waited.mark === "wait__mark" && waited.markHidden === "true" && waited.words === "Loading the releases" && waited.role === "status" && waited.plainRole === null && waited.shown === 16, JSON.stringify(waited));
 await open("discover-ondemand.html");
 check("UI-02", "a page that waits shows the ring, not a plain Loading line", await page.locator(".wait .wait__mark").count() > 0 || await page.locator("#od-list .rows li, #od-list li").count() > 0);
+
+// DASH-715 (U4): a signed-in person who opens a missing page gets a real page with the right status code and a way out.
+console.log("\n== ERRPAGE-01 Error pages");
+await open("settings.html");
+const missing = await page.goto(`${base}/no-such-page.html`, { waitUntil: "networkidle" });
+check("ERRPAGE-01", "a missing page answers 404 with a page, not bare words", missing.status() === 404 && /text\/html/.test(missing.headers()["content-type"]) && (await page.locator("main h1").innerText()) === "Page not found"
+  && /Page not found/.test(await page.title()) && (await page.locator('meta[name=robots][content=noindex]').count()) === 1);
+check("ERRPAGE-01", "it says what it means in plain words and never repeats the address", /no page at this address/.test(await page.locator("main").innerText()) && !/no-such-page/.test(await page.locator("body").innerText()));
+check("ERRPAGE-01", "Skip to main content is the first Tab stop and Go to the dashboard comes before Go back", await (async () => {
+  await page.keyboard.press("Tab");
+  const first = await page.evaluate(() => document.activeElement.textContent.trim());
+  await page.keyboard.press("Tab");
+  const brand = await page.evaluate(() => document.activeElement.textContent.trim());
+  await page.keyboard.press("Tab");
+  const a = await page.evaluate(() => document.activeElement.textContent.trim());
+  await page.keyboard.press("Tab");
+  const b = await page.evaluate(() => document.activeElement.textContent.trim());
+  return /Skip to main/.test(first) && brand === "Starboard" && a === "Go to the dashboard" && b === "Go back";
+})());
+await page.getByRole("button", { name: "Go back" }).click();
+await page.waitForURL(/settings\.html/);
+check("ERRPAGE-01", "Go back returns to the page before", /settings\.html/.test(page.url()));
+const apiMissing = await page.evaluate(async () => { const r = await fetch("/api/no-such-route", { headers: { Accept: "text/html" } }); return [r.status, r.headers.get("content-type"), Object.keys(await r.json())]; });
+check("ERRPAGE-01", "an API route that is missing still answers JSON", apiMissing[0] === 404 && /json/.test(apiMissing[1]) && apiMissing[2].includes("error"), JSON.stringify(apiMissing));
+const plainMissing = await page.evaluate(async () => { const r = await fetch("/js/no-such.js"); return [r.status, await r.text()]; });
+check("ERRPAGE-01", "a missing file a page loads keeps the plain answer", plainMissing[0] === 404 && plainMissing[1] === "Not found");
+await page.setViewportSize({ width: 375, height: 812 });
+await page.goto(`${base}/no-such-page.html`, { waitUntil: "networkidle" });
+check("ERRPAGE-01", "the error page does not scroll sideways at 375 wide", (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+await page.setViewportSize({ width: 1280, height: 860 });
+
+// DASH-715 (U7): help pictures open in the picture viewer, from the help slide-out; the part loads only then.
+console.log("\n== HELPPIC-01 Help pictures in the picture viewer");
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+const HC = "https://themightytrex.github.io/starboard/help/";
+await page.route(`${HC}images/**`, (r) => r.fulfill({ contentType: "image/png", body: PNG }));
+await page.route("**/api/help?*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ title: "Example", url: HC, pictures: true, body: [
+  ["p", {}, ["First step."]],
+  ["p", {}, [["a", { href: `${HC}images/one.png`, "data-picture": "" }, [["img", { src: `${HC}images/one.png`, alt: "The first screen, with Save outlined" }, []]]]]],
+  ["p", {}, [["a", { href: `${HC}images/two.png`, "data-picture": "" }, [["img", { src: `${HC}images/two.png`, alt: "The second screen" }, []]]]]],
+  ["p", {}, [["a", { href: "https://elsewhere.example/x" }, ["A link"]]]]] }) }));
+await open("settings-general.html");
+check("HELPPIC-01", "a page that has not opened help has not loaded the picture viewer", await page.evaluate(() => !document.querySelector('script[src*="picture-viewer"]') && !document.querySelector("dialog.picture-viewer")));
+await page.evaluate(() => { const b = document.createElement("button"); b.id = "t-help"; b.textContent = "Test help"; document.querySelector("main").prepend(b);
+  b.addEventListener("click", () => openHelp("Example help", { page: "topics/example.md", opener: b })); });
+await page.focus("#t-help");
+await page.keyboard.press("Enter");
+await page.locator("a[data-picture]").first().waitFor({ timeout: 8000 });
+await page.waitForFunction(() => window.SharedComponents.setupPictureViewers && document.querySelector("a[data-picture]")?.closest("[data-ready]"), null, { timeout: 8000 });
+const pics = await page.evaluate(() => [...document.querySelectorAll("a[data-picture]")].map((a) => ({ href: a.getAttribute("href"), target: a.target, name: a.querySelector("img").alt, popup: a.getAttribute("aria-haspopup") })));
+check("HELPPIC-01", "each picture is a link to the full picture (Open full size without script), named by its alt text, with no new-tab note",
+  pics.length === 2 && pics.every((p) => p.href.startsWith(`${HC}images/`) && !p.target && p.popup === "dialog" && p.name), JSON.stringify(pics));
+check("HELPPIC-01", "a link that is not a picture is still an ordinary new-tab link", await page.evaluate(() => { const a = [...document.querySelectorAll(".prose a")].find((x) => x.textContent.startsWith("A link")); return a && a.target === "_blank" && !a.dataset.picture; }));
+await page.locator("a[data-picture]").first().focus();
+await page.keyboard.press("Enter");
+await page.locator("dialog.picture-viewer[open]").waitFor();
+check("HELPPIC-01", "Enter opens the viewer with focus inside it, the count in words and the alt text", await page.evaluate(() => { const d = document.querySelector("dialog.picture-viewer");
+  return d.contains(document.activeElement) && /Picture 1 of 2/.test(d.querySelector(".picture-viewer__count").textContent) && d.querySelector("img").alt === "The first screen, with Save outlined"; }));
+await page.keyboard.press("ArrowRight");
+check("HELPPIC-01", "Right arrow shows the next picture", /Picture 2 of 2/.test(await page.locator(".picture-viewer__count").innerText()));
+await page.keyboard.press("Escape");
+await page.waitForTimeout(300);
+check("HELPPIC-01", "Escape closes the viewer, the slide-out stays open and focus is back on the picture that opened it", await page.evaluate(() => !document.querySelector("dialog.picture-viewer").open
+  && document.activeElement === document.querySelector("a[data-picture]") && !!document.querySelector(".side-panel, #side-panel")));
+await page.unroute("**/api/help?*");
+await page.unroute(`${HC}images/**`);
 
 check("ALL", "no script errors on any page", problems.length === 0, problems.slice(0, 5).join(" | "));
 

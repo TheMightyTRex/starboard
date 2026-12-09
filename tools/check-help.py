@@ -23,7 +23,7 @@ RULES = [
     (r"\b(activate|activates|activated|activating|activation|deactivate|deactivates|deactivated|deactivating|deactivation)\b",
      "activate or deactivate (use turn on or turn off)"),  # owner decision, 28 November 2026
     (r"\b(switch|switches|switched|switching) (it |them |this |that )?(on|off)\b", "switch on or off (use turn on or turn off)"),
-    (r"(?<!home )(?<!no )(?<!a )(?<!on-)\bscreen\b(?! reader)(?! or keyboard)", "screen (use page)"),
+    (r"(?<!home )(?<!no )(?<!a )(?<!on-)(?<!waiting )(?<!computer )(?<!narrow )\bscreen\b(?! reader)(?! or keyboard)", "screen (use page)"),
     (r"\b(top right|top left|bottom right|bottom left|on the left|on the right|scroll down|scroll up)\b", "a position"),
     (r"(?<!\[)!(?!\[)", "an exclamation mark"),  # not GitHub's callouts, "> [!TIP]"
     (r"\b(click here|read more)\b", "a vague link"),
@@ -31,6 +31,12 @@ RULES = [
     # Metadata) is the one exception until the set-ups ask for it (DASH-178).
     (r"(?-i:\bDownload Clients\b)|\bReelix,? (\*\*)?Settings(\*\*)?,? (?!(\*\*)?Metadata)", "Reelix's own settings (use Settings, Reelix in Starboard)"),
 ]
+
+
+# The same small allow-list as the plug-ins repo's check_help.py (9 December 2026). "Computer screen" and "narrow screen" are the
+# desktop-only notice; "waiting screen" is the television picture shown while the next programme waits; and the corners of the TV
+# channel's logo (Top right and so on) are corners of that picture, not places on a page. Only the mirrored TV channel pages.
+TV_CORNERS = ("Top right", "Top left", "Bottom right", "Bottom left")
 
 
 def text_only(md):
@@ -133,6 +139,8 @@ def main():
         for _n, line in enumerate(words.splitlines(), 1):
             for pattern, what in RULES:
                 if re.search(pattern, line, flags=re.I if "I'm" not in pattern else 0):
+                    if what == "a position" and "plugins/tv-station/" in str(rel) and any(w in line for w in TV_CORNERS):
+                        continue  # a corner of the television picture, not a place on a page
                     if what.startswith("enable") and re.search(r"\*\*Enable SSH\*\*", line):
                         continue  # Raspberry Pi Imager's own label, copied exactly
                     problems.append(f"{rel}: {what}: {line.strip()[:90]}")

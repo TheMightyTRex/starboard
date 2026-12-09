@@ -7,6 +7,18 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Real error pages (DASH-715).** Open a page Starboard does not have, while signed in, and you get a page that says **Page not found**. It has **Go to the dashboard** and **Go back**. Before, you got the bare words "Not found".
+- The same page covers a refused connection (403), a page that failed (500) and a page that cannot be read (503). Each has the right status code. It shows no path and no error from inside Starboard.
+- It loads only the files every page already has. The API and the files a page loads keep their plain or JSON answers. A visitor who is not signed in still gets the sign-in page. It uses the design system error page and Go back part (DASH-697).
+- **Help pictures open larger (DASH-715).** In the help slide-out, select a picture to open it in the design system's picture viewer. It has **Previous**, **Next**, the arrow keys and a count in words. **Escape** closes it and focus returns to the picture.
+- Without script, a picture is a link that opens it full size. Starboard fetches the viewer only when an article with pictures opens, about 10 KB before compression. Only pictures from the help centre can open in it.
+- The help text cleaner now keeps the link around a picture and marks the safe ones. It gives a bare picture a link.
+
+### Changed
+- **Sign in is kinder when something is wrong (DASH-715).** A password or code that is not right is selected, so typing replaces it. The red mark and message clear when you start to type.
+- Focus still moves to the field and the message is still announced. This applies to Sign in, the two-step code and Create your password. There is no success announcement, because the page changes.
+
 ### Security
 - **Plug-in logos and TV guides refuse XML tricks (DASH-714).** Starboard now reads a plug-in's SVG logo with a strict reader that stops at once at a DOCTYPE, an entity or too many parts, and says so in plain words. The TV guide reader now also refuses a DOCTYPE with its own square brackets and any guide that is not plain UTF-8 text, so an entity cannot hide in a long header or another encoding.
 

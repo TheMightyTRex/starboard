@@ -9,7 +9,18 @@ function showFieldError(input, message) {
   input.setAttribute("aria-invalid", "true");
   input.setAttribute("aria-describedby", [hint?.id, error.id].filter(Boolean).join(" "));
   input.focus();
+  if (input.value) input.select();  // a refused entry is selected, so typing again replaces it (DASH-715)
   return true;
+}
+
+// The mark and message go as soon as the person types again; the focus move and the alert stay as they were (DASH-715).
+function clearFieldError(input) {
+  if (input.getAttribute("aria-invalid") !== "true") return;
+  const error = $(`#${input.id}-error`);
+  if (error) { error.hidden = true; error.replaceChildren(); }
+  input.removeAttribute("aria-invalid");
+  const hint = $(`#${input.id}-hint`);
+  if (hint) input.setAttribute("aria-describedby", hint.id); else input.removeAttribute("aria-describedby");
 }
 
 function clearErrors(form) {
@@ -29,6 +40,7 @@ function showFormError(message) {
 
 startPage().then((session) => {
   const form = $("#login-form");
+  document.addEventListener("input", (e) => { if (e.target.matches?.("input")) clearFieldError(e.target); });
   const setup = form.dataset.mode === "setup";
   if (session && setup && !session.needs_setup) location.replace("/login.html");
   if (session && !setup && session.needs_setup) location.replace("/setup.html");

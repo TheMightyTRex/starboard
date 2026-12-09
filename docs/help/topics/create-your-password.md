@@ -53,6 +53,8 @@ Next time, Starboard shows **Sign in to Starboard**.
   **Settings**.
 - Without **Remember me on this device**, Starboard signs you out when you close the browser, or after a day. With it,
   you stay signed in for 7 days, which you can change in **Settings**, **Security**.
+- When a password is not right, Starboard selects what you entered, so you can enter the password again straight away.
+  The red message goes as soon as you start to enter it.
 - After five wrong passwords, Starboard waits 15 minutes before it lets that device try again.
 
 ## If it does not work

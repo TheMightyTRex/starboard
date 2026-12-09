@@ -13,9 +13,11 @@ How Styles is built, for anyone who wants to change it or make one like it. It i
 ## How it works
 
 - It has no container (`"containers": []`) and asks only for `appearance:styles`. Starboard reads the `styles` list in its manifest and writes the CSS itself.
-- Each style has an `id`, a `name`, a `description`, a corner `radius`, a `font`, a `shadow`, and a `light` and a `dark` set of colours, such as `bg`, `surface`, `text`, `accent` and `focus`.
+- Each style has an `id`, a `name`, a `description`, a corner `radius`, a `font` and a `shadow`. It also has a `light` and a `dark` set of colours, such as `bg`, `surface`, `text`, `accent` and `focus`.
 - Starboard checks every colour pair against WCAG 2.2: 4.5:1 for text, and 3:1 for edges and the focus ring. A style that fails cannot be added.
-- The six newest styles use the style settings from plug-in API 1.2 for cards, buttons, borders, tabs, the header, the side menu and chips.
+- 17 styles use the style settings from plug-in API 1.2. They cover cards, buttons, borders, tabs, the header, the side menu and chips (`card_style`, `button_fill`, `tab_style`, `header_style`, `rail_style` and `chip_style`). Aurora, Sunset, Winter, Large and clear and Classic do not set them.
+- A style's `id` stays when it is redesigned, so a saved choice moves to the new design. In 1.6.0, `midnight` is Dusk, `frost` Liquid glass, `bold` Brutal, `paper` Almanac, `forest` Garden, `retro` Terminal, `vivid` Riso, `graphite` Vantage, `editorial` Newsprint and `nordic` Piste.
+- Dusk, Vantage, Riso, Garden, Almanac, Terminal, Newsprint, Piste and Brutal take their colours and ideas from themes in Hallmark (MIT), as [What Styles does](../styles/README.md) says.
 
 ## Change it
 

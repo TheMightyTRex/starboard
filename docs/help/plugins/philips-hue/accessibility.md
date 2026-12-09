@@ -22,7 +22,7 @@ Starboard draws everything Philips Hue shows, with the same parts as the rest of
   - A Tab walk of each tab.
   - The headings in reading order.
   - Where the focus goes after each change.
-- **What the check found** was in Starboard's own list parts, not in the plug-in, and goes to Starboard. The section tabs are smaller than 24 pixels for a touch. The heading **Turn on or off in bulk** comes two levels under the tab's heading. The list of schedules holds a part that is not a list item while **Change** is open.
+- **What the check found** was in Starboard's own list parts, not in the plug-in, and goes to Starboard. The section tabs are smaller than 24 pixels for a touch. The heading **Turn on or turn off in bulk** comes two levels under the tab's heading. The list of schedules holds a part that is not a list item while **Change** is open.
 
 ## Find out more
 
