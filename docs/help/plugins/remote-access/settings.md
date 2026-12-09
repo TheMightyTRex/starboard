@@ -28,9 +28,9 @@ Remote access's settings are on its own tab: go to **Settings**, then **Plug-ins
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Share Starboard** | Starboard's own pages, away from home. Turned on or off. | Turned on |
-| **Share Jellyfin** | Jellyfin, so the apps on phones and televisions work away from home. Turned on or off. | Turned on |
-| **Share Audiobookshelf** | Shared only when Audiobookshelf is in Starboard's apps. Download apps are never shared. Turned on or off. | Turned on |
+| **Share Starboard** | Starboard's own pages, away from home. Turned on or turned off. | Turned on |
+| **Share Jellyfin** | Jellyfin, so the apps on phones and televisions work away from home. Turned on or turned off. | Turned on |
+| **Share Audiobookshelf** | Shared only when Audiobookshelf is in Starboard's apps. Download apps are never shared. Turned on or turned off. | Turned on |
 
 ## Buttons
 

@@ -1,12 +1,13 @@
 # Uptime Kuma: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Uptime Kuma 1.1.1 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Uptime Kuma 1.1.2 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.2 | 1.14 or later | Not released yet |
 | 1.1.1 | 1.14 or later | 17 November 2026 |
 | 1.1.0 | 1.14 or later | 15 November 2026 |
 | 1.0.0 | 1.13 or later | 13 November 2026 |
@@ -17,7 +18,7 @@ The catalogue offers each Starboard the newest version it can run, so an older S
 
 Changed:
 
-- **Logo description:** where its logo stands on its own, a screen reader says "Uptime Kuma logo", the plug-in's name, instead of a description of the symbol.
+- **Logo description:** where its logo stands on its own, a screen reader says "Uptime Kuma logo". That is the plug-in's name, not a description of the symbol.
 
 ## What is new in 1.1.0
 
@@ -40,7 +41,7 @@ Added:
 - Uptime Kuma has no step before an update: Starboard stops it, installs the new version and starts it again.
 - It has no health check of its own, so Starboard waits for its containers to start. If they do not, Starboard goes back to the version you had by itself.
 - Your settings and its folder are kept.
-- **Roll back** brings back the older Uptime Kuma and your settings, but not its folder as it was: if the newer app changed its own data, that stays. Back up its folder first if you are unsure.
+- **Roll back** brings back the older Uptime Kuma and your settings. It does not bring back its folder as it was. If the newer app changed its own data, that stays. Back up its folder first if you are unsure.
 
 ## Update it
 
