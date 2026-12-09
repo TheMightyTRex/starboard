@@ -318,6 +318,16 @@
       return done;
     }
   }
+  /* Go back (DASH-697): a button with data-history-back goes to the page before this one, and is hidden when there
+     is none (a page opened in a new tab). It is a button, never a javascript: link. */
+  function setupHistoryBack(root = document) {
+    root.querySelectorAll("[data-history-back]").forEach((button) => {
+      if (button.dataset.ready) return;
+      button.dataset.ready = "1";
+      if (history.length < 2) button.hidden = true;
+      button.addEventListener("click", () => history.back());
+    });
+  }
   function setupCopy(root = document) {
     root.querySelectorAll("[data-copy]").forEach((button) => {
       if (button.dataset.ready) return;
@@ -1304,6 +1314,7 @@
     setupFolds(root);
     setupToggles(root);
     setupCopy(root);
+    setupHistoryBack(root);
     setupSearch(root);
     setupHeaderFit(root);
     setupDisplay(root);
@@ -1337,7 +1348,7 @@
   }
   window.SharedComponents = { setup, applyTheme, creepProgress, setupHeaderFit, fitHeader, motionStill,
     setupSideTrees, setupSolvers, setupSearch, setupSearchIcons, setupSortables, openLayer, toast, savedNote,
-    copyText, azLetter, azJump, azGo, loadMore, pageBanner, setupTooltips, say, addSetup, 
+    copyText, setupHistoryBack, azLetter, azJump, azGo, loadMore, pageBanner, setupTooltips, say, addSetup, 
     kit: { focusable, announcer, toast, copyText, sprite, escapeHtml, num, fold, andList, say, ownStatus, notice } };
   Object.assign(window.SharedComponents, { wait }); // the waiting mark builder
   Object.assign(window.SharedComponents, { notice }); // the notice builder

@@ -4,6 +4,8 @@ extend-exclude = ["web/js/snaglist.js", "web/fonts", "docs/help/images", "*.svg"
 
 [default.extend-words]
 # Each of these is right where it is used.
+Canva = "Canva"      # the design app, named in the TV channel help
+Als = "Als"          # German, "Als Nächstes", in the TV channel help
 fo = "fo"            # the folders module, imported as fo
 fre = "fre"          # ISO 639-2 language code (French)
 wel = "wel"          # ISO 639-2 language code (Welsh)

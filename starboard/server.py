@@ -20,6 +20,7 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import start as how_to_start
+from . import error_pages  # the page for a missing, refused or broken address (DASH-715)
 from . import places  # location and keyboard, both set-ups' first questions (DASH-259)
 from . import library  # the Library and Search from Reelix (DASH-163, DASH-162)
 from . import vpn_location  # where the VPN connects to (DASH-678)
@@ -1084,8 +1085,20 @@ class Handler(BaseHTTPRequestHandler):
         """With network access off, only this computer may connect, even if the address was overridden."""
         if self.app.config.data.get("network_access", True) or is_loopback(self.client_address[0]):
             return False
+        if self.page_wanted():
+            self.error_page(403)
+            return True
         self.send(403, b"This dashboard only accepts connections from the computer it runs on.", "text/plain; charset=utf-8")
         return True
+
+    def page_wanted(self):
+        """A browser asking for a page (not the API or a file a page loads): these get the error page (DASH-715)."""
+        return error_pages.wants_page(self.command, urllib.parse.urlparse(self.path).path, self.headers)
+
+    def error_page(self, status):
+        """The error page with the right status code: plain words, a way out, nothing from inside Starboard."""
+        code, body = error_pages.render(status)
+        self.send(code, body, "text/html; charset=utf-8", {"Cache-Control": "no-store"})
 
     def host_refused(self):
         """Answers only to names it knows (an IP address, localhost, this computer's name or STARBOARD_ALLOWED_HOSTS),
@@ -1121,7 +1134,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.api("GET", path)
         if path.startswith("/iptv/"):
             return self.iptv(path)
-        return self.static(path)
+        try:
+            return self.static(path)
+        except Exception as e:  # noqa: BLE001 - a page that failed is an error page, logged in full (DASH-715)
+            if not self.page_wanted():
+                raise
+            logs.error("page", f"GET {path}: {type(e).__name__}: {e}", e)
+            return self.error_page(500)
 
     def calendar_feed(self):
         """/calendar.ics?token=sbcal_...: the one thing the calendar token opens. No session, no cookies; the token
@@ -1223,7 +1242,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def static(self, path):
         if "/." in path or "\\" in path:  # no dot-dot or hidden files: the sign-in check reads the path as given
-            return self.send(404, b"Not found", "text/plain; charset=utf-8")
+            return self.send(404, b"Not found", "text/plain; charset=utf-8")  # signed-out visitors learn nothing either
         if path == "/":
             path = "/dashboard.html"  # the landing page (DASH-239)
         if path in MOVED_PAGES:  # an address that moved (DASH-565, DASH-584): the old one answers 301 with the new one, keeping what follows the page
@@ -1241,8 +1260,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(303, extra={"Location": "/login.html?next=" + urllib.parse.quote(path)})
         full = os.path.realpath(os.path.join(WEB, path.lstrip("/")))
         if not full.startswith(WEB + os.sep) or not os.path.isfile(full):
+            if self.page_wanted():  # signed in by here (an unknown page is only reached after the sign-in check)
+                return self.error_page(404)
             return self.send(404, b"Not found", "text/plain; charset=utf-8")
-        data, packed, tag, kind = static_file(full)
+        try:
+            data, packed, tag, kind = static_file(full)
+        except OSError as e:  # the file is there but cannot be read right now
+            logs.error("page", f"GET {path}: {type(e).__name__}: {e}", e)
+            if self.page_wanted():
+                return self.error_page(503)
+            return self.send(503, b"Not ready", "text/plain; charset=utf-8", {"Retry-After": "5"})
         # A link with ?v= and this file's own hash never changes, so the browser keeps it for a year and does not
         # ask again (pages link to their files that way). Anything else, pages included, is no-cache with an ETag:
         # the browser asks each time and gets "304 Not Modified" until the file changes.

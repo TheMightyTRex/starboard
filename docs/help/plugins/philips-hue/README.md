@@ -20,7 +20,7 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. Needs Starboard with plug-i
 | Tab | What it does |
 |---|---|
 | Bridge | Pairs with the bridge, checks it answers (**Test**), or forgets it (**Remove**). |
-| Rooms, Zones, Device types | The same lights grouped three ways. Open one to turn on or off each light, choose its brightness, and choose its colour or white from a list of names. A switch turns on or turns off every light in it, and two lists set the brightness and colour of them all at once. |
+| Rooms, Zones, Device types | The same lights grouped three ways. Open one to turn on or turn off each light, choose its brightness, and choose its colour or white from a list of names. A switch turns on or turns off every light in it, and two lists set the brightness and colour of them all at once. |
 | Scenes | Each room's and zone's scenes. **Turn on** shows a scene; **Turn off** turns that room's lights off. |
 | Schedules | Timed actions written in words, kept on the bridge. |
 | When something plays | A scene to run when someone starts playing something in Jellyfin, after sunset if you like. |

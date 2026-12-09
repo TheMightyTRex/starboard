@@ -102,12 +102,27 @@ async function openHelp(title, { body = null, page = "", back = "", opener } = {
   const [file, anchor] = page.split("#");
   try {
     const found = await api(`/api/help?page=${encodeURIComponent(file)}`);
-    panel.body.replaceChildren(el("div", { class: "prose" }, helpNodes(found.body, panel)), keyed ? requiredKey() : "");
+    const prose = el("div", { class: "prose" }, helpNodes(found.body, panel));
+    panel.body.replaceChildren(prose, keyed ? requiredKey() : "");
+    if (found.pictures) helpPictures(prose, title);
     if (anchor) panel.body.querySelector(`[id="help-${CSS.escape(anchor)}"]`)?.scrollIntoView({ block: "start" });
   } catch (e) {
     panel.body.replaceChildren(el("p", { text: e.message }), keyed ? requiredKey() : "");
   }
   return panel;
+}
+
+// The help pictures open larger in the design system's picture viewer (DASH-715). Its part is fetched only now, when an
+// article has pictures, so a page that never opens one loads nothing more. Without it (or without script) each picture
+// is a plain link to the picture itself, which is "Open full size".
+let pictureViewerLoad = null;
+function helpPictures(prose, title) {
+  prose.dataset.pictureSet = `${title}: pictures`;  // the name of the viewer's dialog
+  pictureViewerLoad ||= new Promise((ok, fail) => {
+    document.head.append(el("link", { rel: "stylesheet", href: "/css/parts/picture-viewer.css" }));
+    document.head.append(el("script", { src: "/js/parts/picture-viewer.js", onload: ok, onerror: fail }));
+  });
+  pictureViewerLoad.then(() => SharedComponents.setupPictureViewers(prose.parentNode), () => { pictureViewerLoad = null; });
 }
 
 // An article from /api/help as nodes: only these tags, text always as text, headings one level down (the
@@ -124,6 +139,11 @@ function helpNodes(list, panel) {
     if (attrs.id) node.id = `help-${attrs.id}`;
     if (tag === "a") {
       const href = attrs.href || "";
+      if ("data-picture" in attrs && href.startsWith("https://")) {  // a picture: the viewer opens it, or the link does
+        node.href = href; node.dataset.picture = ""; node.setAttribute("aria-haspopup", "dialog");
+        node.append(...helpNodes(kids, panel));
+        return node;
+      }
       if (href.startsWith("#")) {
         node.href = href;
         node.addEventListener("click", (e) => {

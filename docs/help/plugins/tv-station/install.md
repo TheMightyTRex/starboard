@@ -8,7 +8,7 @@ Add Create your own TV channel from Starboard's **Catalogue**, where it is liste
 - Starboard with plug-in API 1.15 or later.
 - Jellyfin added in Starboard, in **Settings**, then **Apps**, with its API key. Create your own TV channel reads your films and series from Jellyfin and plays them from there.
 - Your Starboard password. Adding and removing a plug-in ask for it.
-- A computer with a desktop browser. Setting up channels, the schedule grid and the broadcast pack are made for a computer; on a phone or tablet, the grid says to use a computer. The dashboard card works anywhere.
+- A computer with a desktop browser. Setting up channels, the schedule grid and the branding are made for a computer. On a phone or tablet, the grid tells you to use a computer. The dashboard card works anywhere.
 
 ## What it may do
 
@@ -30,7 +30,7 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 
 - **main:** 768 MB of memory and 2 processor cores at most.
 
-Measured on 17 November 2026: 16.4 MiB of memory and no measurable processor (0.00%) at rest, and about 140 MiB and 0.9 of a processor core while one channel played at 720p with its on-screen logo. Each channel being watched adds about the same again.
+We measured it on 17 November 2026. At rest it used 16.4 MiB of memory and no measurable processor (0.00%). While one channel played at 720p with its corner logo, it used about 140 MiB and 0.9 of a processor core. Each channel being watched adds about the same again.
 
 ## Add it
 
@@ -39,7 +39,7 @@ Measured on 17 November 2026: 16.4 MiB of memory and no measurable processor (0.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Create your own TV channel**. To stop, select **Cancel**: nothing is installed.
 5. Create your own TV channel's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
-6. Within a minute, Create your own TV channel adds its channel list and guide to Jellyfin's Live TV, at the address Starboard gives it on your home network (Starboard 0.23.0 and later). With an older Starboard, next to its web page's address, select **Open** once, so it learns that address.
+6. Within a minute, Create your own TV channel adds its channel list and guide to Jellyfin's Live TV. It uses the address Starboard gives it on your home network (Starboard 0.23.0 and later). With an older Starboard, next to its web page's address, select **Open** once, so it learns that address.
 7. In **Station**, enter the **Station name**.
 8. Open **Channels** and add your first channel. Read [Settings](../tv-station/settings.md).
 9. Add its card to your dashboard. Read [Dashboard card](../tv-station/dashboard-card.md).
@@ -48,7 +48,7 @@ Jellyfin reads the new guide within a minute. In Jellyfin, go to **Live TV**: yo
 
 ### Add it by its address
 
-On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**, then select **What it does** and carry on from step 3:
+On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**. Then select **What it does** and carry on from step 3:
 
 ```text
 https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tv-station/starboard-plugin.json
@@ -60,10 +60,10 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 1. Go to **Settings**, then **Plug-ins**, then **Create your own TV channel**.
 2. Under **Remove**, select **Remove Create your own TV channel**.
-3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**, listed in **System**, **Clean up**, where you can put it back or delete it for good.
+3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
-Its container stops and goes. Nothing is deleted: its channels, idents, clips and logos stay in its folder. In Jellyfin, go to **Dashboard**, then **Live TV**, and remove the tuner and the guide with the station's address, or its channels stay in the list with nothing to play.
+Its container stops and goes. Nothing is deleted: its channels, short title clips, clips and logos stay in its folder. In Jellyfin, go to **Dashboard**, then **Live TV**, and remove the tuner and the guide with the station's address. If you do not, its channels stay in the list with nothing to play.
 
 To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
 

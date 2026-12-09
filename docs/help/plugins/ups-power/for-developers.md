@@ -41,6 +41,7 @@ The image is the shared examples image. Until it is built and pinned by digest, 
 - **PeaNUT:** `GET <address>/api/v1/devices/<ups>` (or `/api/v1/devices?meta=true` for the first), with HTTP Basic sign-in when set. The answer is read whether its variables are flat (`battery.charge`) or nested (`battery: {charge}`).
 - Neither was tried against a real UPS. The tests use a made-up NUT server that speaks the real text protocol, and recorded PeaNUT answers that follow its README.
 - **Alerts:** `POST /api/v1/plugin/alerts` with the permission `alerts:send`, once as `raised` and once as `cleared` for each key (`mains`, `low`, `replace`, `unreachable`). What was raised is kept in `/data/raised.json`, so a restart sends nothing twice. A Starboard that answers 404 is not asked again for an hour.
+- **Heavy jobs on battery:** `POST /api/v1/plugin/hold` with the permission `power:hold` (plug-in API 1.24). While the UPS is on battery it sends `{"on": true, "reason": "On battery", "minutes": 5}` each minute; when the mains power is back, or the setting is off, it sends `{"on": false}` once. Whether a hold is on is kept in `/data/held.json`. A Starboard that answers 404 is asked again after an hour.
 - The password is read from the settings each time and is never written to `/data`, a card or an error.
 - It keeps running (`start: always`), because a power cut has to be noticed within a minute; the plug-in's container uses about 32 MB at most.
 

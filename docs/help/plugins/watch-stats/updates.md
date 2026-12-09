@@ -1,12 +1,14 @@
 # Watch statistics: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Watch statistics 1.1.3 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Watch statistics 1.1.5 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.5 | 1.14 or later | Not released yet |
+| 1.1.4 | 1.14 or later | 19 November 2026 |
 | 1.1.3 | 1.14 or later | 17 November 2026 |
 | 1.1.2 | 1.14 or later | 17 November 2026 |
 | 1.1.1 | 1.14 or later | 16 November 2026 |
@@ -15,12 +17,18 @@ Watch statistics 1.1.3 is the latest version. It needs Starboard with plug-in AP
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
 
+## What is new in 1.1.4
+
+Changed:
+
+- **Reaches Starboard on any network:** with Starboard 0.23.0 or later, it calls Starboard through a socket in its own folder. So it works on its own closed network too. An older Starboard works as before.
+
 ## What is new in 1.1.3
 
 Changed:
 
 - **Clearer words:** **Read the figures again now** is now **Check now**, as on the other plug-ins.
-- **Logo description:** where its logo stands on its own, a screen reader says "Watch statistics logo", the plug-in's name, instead of a description of the symbol.
+- **Logo description:** when its logo stands alone, a screen reader says "Watch statistics logo", the plug-in's name, instead of a description of the symbol.
 
 ## What is new in 1.1.2
 
@@ -32,7 +40,7 @@ Fixed:
 
 Changed:
 
-- **Lighter at rest:** it wakes about once a minute while nothing asks it anything, not twice a second, and writes nothing to its folder when a run goes well.
+- **Lighter at rest:** it wakes about once a minute while nothing asks it anything, not twice a second. It writes nothing to its folder when a run goes well.
 - **Starts faster:** its image comes with Python's modules already compiled, so a start takes about a quarter of the processor time.
 
 ## What is new in 1.1.0
@@ -74,7 +82,7 @@ Added:
 
 ## Roll it back
 
-1. On Watch statistics's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Watch statistics' tab, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 
@@ -83,7 +91,7 @@ Rolling back needs no download, and only one earlier version is kept.
 ## Find out more
 
 - [Update a plug-in and roll it back, in Starboard's help](../../topics/update-a-plugin.md)
-- [Watch statistics's changes, in full](https://github.com/TheMightyTRex/starboard-plugins/blob/main/watch-stats/CHANGELOG.md)
+- [Watch statistics' changes, in full](https://github.com/TheMightyTRex/starboard-plugins/blob/main/watch-stats/CHANGELOG.md)
 - [Problems](../watch-stats/problems.md)
 
 <!-- footer: download rights -->

@@ -20,7 +20,7 @@ Starboard lists these before you add it, each with its risk.
 
 What it runs:
 
-- **server:** reaches your home network and the internet, and this computer as `host.docker.internal`. It can use its own folder in Starboard's data (`data/plugins/tdarr`), the `tdarr-cache` folder in your media folder, to read and change, the `movies` folder in your media folder, to read and change, the `tv` folder in your media folder, to read and change. Its web page is on your home network at port 8265 when that port is free, or the next free one.
+- **server:** reaches your home network and the internet, and this computer as `host.docker.internal`. It can use its own folder in Starboard's data (`data/plugins/tdarr`), It can read and change the `tdarr-cache`, `movies` and `tv` folders in your media folder. Its web page is on your home network at port 8265 when that port is free, or the next free one.
 
 Like every plug-in, it runs read only, as a user that is not root, with no extra rights. Its image is pinned by digest, so what you approved is what runs.
 
@@ -43,7 +43,7 @@ Measured:
 
 ### Add it by its address
 
-On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**, then select **What it does** and carry on from step 3:
+On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**. Then select **What it does** and carry on from step 3:
 
 ```text
 https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tdarr/starboard-plugin.json
@@ -80,7 +80,7 @@ Tdarr's tab shows its address on your home network, under **Its web page**, with
 
 1. Go to **Settings**, then **Plug-ins**, then **Tdarr**.
 2. Under **Remove**, select **Remove Tdarr**.
-3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**, listed in **System**, **Clean up**, where you can put it back or delete it for good.
+3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted. Files it already changed in your media folder stay as they are.

@@ -54,7 +54,7 @@ The card says "Nobody is watching" while someone is watching.
 ## Read what the card says
 
 - **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
-- **Problem** on the card: the words under it say what went wrong. A message about a connection or a time-out means Jellyfin did not answer: check Jellyfin is running and its address in **Settings**, then **Apps**, is right. Fix that, then wait for the next check.
+- **Problem** on the card: the words under it say what went wrong. A message about a connection or a time-out means Jellyfin did not answer. Check that Jellyfin is running and that its address in **Settings**, then **Apps**, is right. Fix that, then wait for the next check.
 
 ## Report a problem
 

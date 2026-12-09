@@ -127,10 +127,44 @@ def _title(html):
     return re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else ""
 
 
+PICTURE = re.compile(r"^" + re.escape(HELP_CENTRE) + r"[A-Za-z0-9_./-]{1,200}\.(?:png|jpe?g|webp|gif)$")
+
+
+def _picture_ok(url):
+    """A picture the viewer may open: a picture file of the help centre itself, nowhere else (DASH-715)."""
+    return bool(url and PICTURE.match(url))
+
+
+def _pictures(nodes, inside_link=False):
+    """Marks the pictures the picture viewer may open (DASH-715). A link around a picture is kept; if it goes to a
+    picture file of the help centre it is marked data-picture. A picture with words for its alt and an address in the
+    help centre, and no link around it, is given one. Anything else stays as the cleaner left it. Returns True when
+    a picture was marked."""
+    found = False
+    for i, n in enumerate(nodes):
+        if isinstance(n, str):
+            continue
+        tag, attrs, kids = n
+        if tag == "a":
+            only = [k for k in kids if not (isinstance(k, str) and not k.strip())]
+            if len(only) == 1 and not isinstance(only[0], str) and only[0][0] == "img" and _picture_ok(attrs.get("href")):
+                if _picture_ok(only[0][1].get("src")) and only[0][1].get("alt"):
+                    attrs["data-picture"] = ""
+                    found = True
+            else:
+                found |= _pictures(kids, True)
+        elif tag == "img" and not inside_link and _picture_ok(attrs.get("src")) and attrs.get("alt"):
+            nodes[i] = ["a", {"href": attrs["src"], "data-picture": ""}, [n]]
+            found = True
+        else:
+            found |= _pictures(kids, inside_link)
+    return found
+
+
 def parse(html, url):
     p = _Article(url)
     p.feed(html)
-    return {"title": _title(html), "url": url, "body": p.root}
+    return {"title": _title(html), "url": url, "body": p.root, "pictures": _pictures(p.root)}
 
 
 def article(page, fetch=None):

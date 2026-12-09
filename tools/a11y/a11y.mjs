@@ -176,6 +176,25 @@ for (const name of ALL) {
   } catch (e) { add(name, "page", "error", why(e)); }
 }
 
+// The error page (DASH-715): a missing address, in Light, Dark and High contrast, with its one h1 and one main.
+if (!pages.length || pages.some((p) => p.includes("error"))) {
+  const name = "error-page (404)";
+  try {
+    await page.goto(`${base}/no-such-page.html`);
+    await settle();
+    await axe(name, "light");
+    const shape = await page.evaluate(() => ({ h1: document.querySelectorAll("h1").length, main: document.querySelectorAll("main").length, lang: document.documentElement.lang, title: document.title }));
+    if (shape.h1 !== 1 || shape.main !== 1 || !shape.lang || !shape.title) add(name, "structure", "error-page", JSON.stringify(shape));
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe(name, "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe(name, "high contrast");
+    console.log(`checked ${name}`);
+  } catch (e) { add(name, "page", "error", why(e)); }
+}
+
 // Why is this here? open on Other services (DASH-557), in Light, Dark and High contrast.
 if (!pages.length || pages.some((p) => p.includes("apps-services"))) {
   try {

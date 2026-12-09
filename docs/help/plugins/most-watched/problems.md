@@ -61,7 +61,7 @@ The card says "Nothing watched yet" and "in the last 7 days", or the days you se
 ## Read what the card says
 
 - **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
-- **Problem** on the card: the words under it say what went wrong. A message about a connection or a time-out means Jellyfin did not answer: check Jellyfin is running and its address in **Settings**, then **Apps**, is right. Fix that, then wait for the next count, within the hour.
+- **Problem** on the card: the words under it say what went wrong. A message about a connection or a time-out means Jellyfin did not answer. Check that Jellyfin is running and that its address in **Settings**, then **Apps**, is right. Fix that, then wait for the next count, within the hour.
 
 ## Report a problem
 
