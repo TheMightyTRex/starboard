@@ -324,7 +324,10 @@ const ITEM_PAGES = ["library-film.html?id=3", "library-tv-show.html?id=8", "libr
   "library-audiobook.html?id=6", "library-radio-show.html?id=1", "library-radio-show.html?id=7", "library-radio-show.html?id=13"];
 const rowFacts = () => page.evaluate(() => {
   const kids = [...document.querySelectorAll(".series-head__actions > *")].map((c) => c.getBoundingClientRect());
-  const token = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--control-h"));
+  const probe = Object.assign(document.createElement("div"), { style: "height: var(--control-h); position: absolute; visibility: hidden" });  // --control-h is a calc() since DASH-722
+  document.body.append(probe);
+  const token = probe.getBoundingClientRect().height;
+  probe.remove();
   const rows = {};
   kids.forEach((r) => { (rows[Math.round(r.top)] ||= []).push(r.bottom); });
   return { count: kids.length, heights: kids.map((r) => Math.round(r.height * 10) / 10), token,
