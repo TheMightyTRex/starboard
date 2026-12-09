@@ -230,6 +230,10 @@ def steps(ch):
         ("layout", "Layout at large text, wide spacing and short windows",
          {"cmds": [["bash", "tools/a11y.sh"]], "env": {"LAYOUT": "1", "TASKS": "", "ORDER": "", "PAGES": "" if ch["all"] or not ch["pages"] else ",".join(ch["pages"])},
           "clean": clean_json} if docker and k["css"] else (nodocker if not docker and k["css"] else "no style file in web/css changed"), parse_layout),
+        ("cards", "Rows of cards line up (buttons, bands, titles, descriptions)",
+         {"cmds": [["bash", "tools/card-align.sh"]], "env": {"STARBOARD_DESIGN_SYSTEM": str(LIBRARY)}}
+         if docker and (LIBRARY / "tools/check_card_align.mjs").exists() and k["css"]
+         else (nodocker if not docker and k["css"] else "no style file in web/css changed, or the design system has no tools/check_card_align.mjs"), parse_named_lines),
         ("ds", "Design system copies",
          {"cmds": [[sys.executable, "-m", "unittest", "tests.test_parts_loaded", "tests.test_design_system_copies", "tests.test_reelix_parts_once"],
                    [sys.executable, str(LIBRARY / "tools/sync.py"), "--check"]], "env": {"STARBOARD_WEB": str(ROOT / "web")}}
