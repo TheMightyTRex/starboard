@@ -74,9 +74,10 @@ Starboard's control. Read [Limits and known gaps](limits-and-known-gaps.md).
 
 ## Pictures in help
 
-The pictures in help open larger. In the help slide-out, select a picture to open it in a viewer with **Previous**,
-**Next**, the Left and Right arrow keys, and **Escape** or **Close** to go back to the picture you opened. Without
-script, each picture is a link to the picture itself, so you can open it full size.
+The pictures in help open larger. In the help slide-out, select a picture to open it in a viewer.
+
+The viewer has **Previous** and **Next**, and the Left and Right arrow keys do the same. **Escape** or **Close** takes you
+back to the picture you opened. Without script, each picture is a link to the picture itself.
 
 ## Find out more
 

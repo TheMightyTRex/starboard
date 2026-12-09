@@ -77,10 +77,12 @@ You use addresses and ports twice with Starboard:
 
 ## If Starboard says Page not found
 
-When you are signed in and open an address that Starboard does not have, it shows a page that says **Page not found**,
-with **Go to the dashboard** and **Go back**. Check the address for a mistake, or use **Go to the dashboard** and find
-the page from the menu. A page that fails shows **Something went wrong on the server**: try again in a moment, and
-read **System**, **Logs** if it keeps happening. If you are not signed in, Starboard shows the sign-in page instead.
+When you are signed in and open an address that Starboard does not have, it shows **Page not found**. The page has
+**Go to the dashboard** and **Go back**.
+
+Check the address for a mistake, or go to the dashboard and find the page from the menu. A page that fails shows
+**Something went wrong on the server**. Try again in a moment, and read **System**, **Logs** if it keeps happening. If you
+are not signed in, Starboard shows the sign-in page instead.
 
 ## Find out more
 
