@@ -19,8 +19,14 @@ class OnlyTheUsedParts(unittest.TestCase):
 
     def test_every_part_in_the_list_is_loaded_by_a_page(self):
         text = "".join(p.read_text() for p in WEB.glob("*.html"))
-        lazy = (WEB / "js/plugin-pages.js").read_text()  # the plug-in page parts load when a plug-in answers with them (API 1.26)
+        # the plug-in page parts load when a plug-in answers with them (API 1.26); the picture viewer when a help article has pictures (DASH-715)
+        lazy = (WEB / "js/plugin-pages.js").read_text()
+        common = (WEB / "js/common.js").read_text()
         for part in USED:
+            if part == "picture-viewer":
+                self.assertIn("/js/parts/picture-viewer.js", common)
+                self.assertIn("/css/parts/picture-viewer.css", common)
+                continue
             if part in lazy:
                 self.assertRegex(lazy, rf'"{re.escape(part)}"', part)
                 continue
