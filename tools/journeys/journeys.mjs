@@ -3456,7 +3456,7 @@ check("ERRPAGE-01", "it says what it means in plain words and never repeats the 
 check("ERRPAGE-01", "Skip to main content is the first Tab stop and Go to the dashboard comes before Go back", await (async () => {
   await page.keyboard.press("Tab");
   const first = await page.evaluate(() => document.activeElement.textContent.trim());
-  await page.keyboard.press("Tab"); await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
   const brand = await page.evaluate(() => document.activeElement.textContent.trim());
   await page.keyboard.press("Tab");
   const a = await page.evaluate(() => document.activeElement.textContent.trim());
