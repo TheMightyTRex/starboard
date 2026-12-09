@@ -20,7 +20,8 @@ add features.
 - Focus still moves to the field and the message is still announced. This applies to Sign in, the two-step code and Create your password. There is no success announcement, because the page changes.
 
 ### Security
-- **Plug-in logos and TV guides refuse XML tricks (DASH-714).** Starboard now reads a plug-in's SVG logo with a strict reader that stops at once at a DOCTYPE, an entity or too many parts, and says so in plain words. The TV guide reader now also refuses a DOCTYPE with its own square brackets and any guide that is not plain UTF-8 text, so an entity cannot hide in a long header or another encoding.
+- **Plug-in logos and TV guides refuse XML tricks (DASH-714).** A plug-in's SVG logo is now read by a strict reader. It stops at a DOCTYPE, an entity or too many parts, and says so in plain words.
+- The TV guide reader also refuses a DOCTYPE with its own square brackets. It refuses any guide that is not plain UTF-8 text. An entity cannot hide in a long header or in another encoding.
 
 ## [0.42.0] (30 November 2026)
 
