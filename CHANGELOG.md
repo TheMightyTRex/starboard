@@ -22,6 +22,10 @@ add features.
   - They were the waits that follow a running job, the plug-in notice wait, the connection check and the install and set-up steps.
   - Two new checks keep it so: one reads every timer in the scripts, and one hides a tab on 32 pages and counts the requests.
 
+### Security
+- **Plug-in logos and TV guides refuse XML tricks (DASH-714).** A plug-in's SVG logo is now read by a strict reader. It stops at a DOCTYPE, an entity or too many parts, and says so in plain words.
+- The TV guide reader also refuses a DOCTYPE with its own square brackets. It refuses any guide that is not plain UTF-8 text. An entity cannot hide in a long header or in another encoding.
+
 ## [0.42.0] (30 November 2026)
 
 ### Added

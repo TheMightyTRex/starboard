@@ -63,6 +63,34 @@ class Logo(unittest.TestCase):
                 plugin_logo.clean_svg(raw)
             self.assertIn(words, str(e.exception), raw[:40])
 
+    def test_entity_tricks_are_refused_with_a_plain_message(self):
+        laughs = (b'<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
+                  b'<!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]><svg viewBox="0 0 1 1"><title>&c;</title></svg>')
+        cases = (laughs,
+                 b'<!DOCTYPE svg SYSTEM "file:///etc/passwd"><svg viewBox="0 0 1 1"/>',
+                 b'<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg viewBox="0 0 1 1"><title>&x;</title></svg>',
+                 b'<!doctype svg><svg viewBox="0 0 1 1"/>',
+                 b'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://x.invalid/a.dtd"><svg viewBox="0 0 1 1"/>')
+        for raw in cases:
+            with self.assertRaises(ValueError) as e:
+                plugin_logo.clean_svg(raw)
+            self.assertEqual(str(e.exception), "The SVG logo has a DOCTYPE or entities, which Starboard does not accept", raw[:40])
+        with self.assertRaises(ValueError):  # the expat pass alone, without the text check before it
+            plugin_logo._refuse_features(b'<!DOCTYPE svg [<!ENTITY % b "y">]><svg viewBox="0 0 1 1"/>')
+
+    def test_too_many_parts_are_refused(self):
+        with mock.patch.object(plugin_logo, "SVG_MAX_ELEMENTS", 5):
+            with self.assertRaisesRegex(ValueError, "too many parts"):
+                plugin_logo.clean_svg(b'<svg viewBox="0 0 1 1">' + b"<g/>" * 6 + b"</svg>")
+
+    def test_the_cleaner_still_strips_unsafe_attributes_and_keeps_the_drawing(self):
+        out = plugin_logo.clean_svg(b'<?xml version="1.0"?><svg viewBox="0 0 1 1" data-x="1"><rect fill="red" width="1" height="1"/></svg>')
+        self.assertIn(b'fill="red"', out)
+        self.assertNotIn(b"data-x", out)
+        for raw in (b'<svg viewBox="0 0 1 1"><rect onclick="x()"/></svg>', b'<svg viewBox="0 0 1 1"><script/></svg>'):
+            with self.assertRaises(ValueError):
+                plugin_logo.clean_svg(raw)
+
     def test_png_size_and_shape(self):
         self.assertEqual(plugin_logo.check_png(png(64, 64))[:8], b"\x89PNG\r\n\x1a\n")
         for bad, words in ((png(64, 32), "square"), (png(16, 16), "square"), (png(300, 300), "square"), (b"GIF89a", "not a PNG")):

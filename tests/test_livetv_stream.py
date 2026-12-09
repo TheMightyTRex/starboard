@@ -3,6 +3,8 @@ unpacked size is still capped."""
 
 import gzip
 import http.server
+import os
+import tempfile
 import threading
 import unittest
 from unittest import mock
@@ -53,6 +55,17 @@ class GuideStreamTest(unittest.TestCase):
     def test_entities_are_refused(self):
         with self.assertRaises(ValueError):
             list(livetv._guide_events(f"{self.base}/bomb.xml.gz"))
+
+    def test_entities_hidden_by_padding_or_encoding_are_refused(self):
+        padded = b'<?xml version="1.0"?>\n<!DOCTYPE tv [<!-- ' + b"x" * 70000 + b' --><!ENTITY a "aaaa">]>\n<tv>&a;</tv>'
+        utf16 = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE tv [<!ENTITY a "aaaa">]><tv>&a;</tv>'.encode("utf-16")
+        for name, raw in (("padded", padded), ("utf16", utf16)):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, name + ".xml")
+                with open(path, "wb") as f:
+                    f.write(raw)
+                with self.assertRaises(ValueError, msg=name):
+                    list(livetv._guide_events(path))
 
     def test_the_unpacked_size_is_capped(self):
         with mock.patch.object(livetv, "MAX_UNPACKED", 70000):
