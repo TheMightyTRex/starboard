@@ -16,7 +16,9 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
 # Loaded by plugin-pages.js only when a plug-in answers with them (plug-in API 1.26), and picture-viewer by common.js only when
 # a help article has pictures (DASH-715), never by a page's own tags
 LAZY = {"wizard-steps", "wizard-preview", "option-media", "sentence", "more-rows", "desktop-notice", "picture-viewer"}
-CSS_ONLY = {"desktop-notice"}
+CSS_ONLY = {"desktop-notice", "media-library"}
+# A styles-only part a page loads in front of the stylesheet that was cut down to what the part does not have (DASH-722)
+STYLE_PARTS = {"library.css": "media-library"}
 NEEDS_PART = {"secret-field": ["error-summary"], "wizard-steps": ["error-summary"]}
 
 
@@ -33,8 +35,12 @@ class PartsLoaded(unittest.TestCase):
             for part in list(want):
                 want.update(NEEDS_PART.get(part, []))
             js, css = loaded(text)
+            styles = {part for sheet, part in STYLE_PARTS.items() if f'href="/css/{sheet}"' in text}
             self.assertEqual(set(js), want, f"{page.name}: parts loaded as scripts")
-            self.assertEqual(set(css), want, f"{page.name}: parts loaded as styles")
+            self.assertEqual(set(css), want | styles, f"{page.name}: parts loaded as styles")
+            for sheet, part in STYLE_PARTS.items():
+                if part in styles:
+                    self.assertLess(text.index(f"/css/parts/{part}.css"), text.index(f"/css/{sheet}"), f"{page.name}: {part} before {sheet}")
             self.assertEqual(len(js), len(set(js)), f"{page.name}: a part loaded twice")
             if js:
                 self.assertLess(text.index("/js/components.js"), text.index(f"/js/parts/{js[0]}.js"), page.name)

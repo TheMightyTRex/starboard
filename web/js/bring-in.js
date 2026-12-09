@@ -209,7 +209,7 @@ function cloudSignIn(place, opener, then) {
         el("div", { class: "qr-card__text" }, el("p", { text: "Scan the QR code with your phone's camera, or open this page on any device:" }),
           el("p", {}, el("span", { class: "address" }, el("a", { href: s.page, target: "_blank", rel: "noopener noreferrer" }, page, el("span", { class: "visually-hidden", text: " (opens in a new tab)" })), copyButton(s.page, "the address"))),
           el("p", { text: `Enter this code there, then sign in and allow Starboard to read your files in ${place.name}:` }),
-          el("p", { class: "device-code" }, el("span", { class: "device-code__value", "aria-label": spelt(s.user_code), text: s.user_code }), labelledCopy(s.user_code, "the code", "Code copied")))),
+          el("div", { class: "device-code" }, el("span", { class: "device-code__chars", "aria-label": spelt(s.user_code), text: s.user_code }), el("span", { class: "device-code__actions" }, labelledCopy(s.user_code, "the code", "Code copied"))))),
       waiting("Waiting for you to sign in on your phone…")));
     } else if (s.state === "failed" || s.state === "expired") {
       const again = el("button", { type: "button", class: "btn", text: "Try again" });

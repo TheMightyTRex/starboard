@@ -30,7 +30,7 @@ back to its default, including the design and the style, and says "Display setti
 
 | Setting | Choices | What it changes | More |
 |---|---|---|---|
-| **Theme** | **Match device**, **Light** (default), **Dark** | Dark text on a light page, or light text on a dark page. | [Light, dark and high contrast](../accessibility/light-dark-and-high-contrast.md) |
+| **Theme** | **Match device**, **Light** (default), **Dark**, **Soft dark** | Dark text on a light page, or light text on a dark page. Soft dark is a gentler dark page, with blue-grey surfaces and soft white text. | [Light, dark and high contrast](../accessibility/light-dark-and-high-contrast.md) |
 | **Text size** | **100%** (default), **125%**, **150%**, **175%** | All of Starboard's text, with the page laid out again to fit. | [Text size and spacing](../accessibility/text-size-and-spacing.md) |
 | **Reduce motion** | **Match device** (default), **On**, **Off** | Slide-outs, messages and lists appear without sliding, shimmering or loading by themselves. | [Reduce motion](../accessibility/reduce-motion.md) |
 | **High contrast** | Turned on or off (default) | Near-black or white text, solid borders, no shadows and a bolder focus colour. | [Light, dark and high contrast](../accessibility/light-dark-and-high-contrast.md) |

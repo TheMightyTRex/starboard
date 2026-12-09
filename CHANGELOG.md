@@ -16,6 +16,14 @@ add features.
 - The help text cleaner now keeps the link around a picture and marks the safe ones. It gives a bare picture a link.
 
 ### Changed
+- **Starboard uses the latest design system (DASH-722).** The shared styles and scripts are brought up to date. At 100 percent text nothing looks different. At larger text, buttons, fields, the header and spacing now grow with the words instead of staying small.
+  - At 175 percent text the header is about 94 pixels high (it was 65) and a button is about 64 pixels high (it was 44). At 125 and 150 percent they grow by less.
+  - The header search box can grow with the text, so its words are not cut off. A table's hidden words no longer make a page scroll sideways.
+  - A new look, **Soft dark**, is in Display (and on Sign in, Set up and Settings, General, Appearance): blue-grey surfaces and softer white text. It is kept in this browser and set before the page shows, so there is no flash.
+  - The tick boxes are 24 pixels with a 44 pixel target. The sort button on the plug-in tables is the design system's: a real button with an arrow that is always there, dim until the column is sorted.
+  - The sign-in code for a cloud drive uses the design system's code card. Pages print on one clean page, and the page behind a slide-out is switched off while it is open.
+- **Less style code kept twice (DASH-722).** Starboard's own copy of the media library styles is gone. The Library, Discover and Search pages now load the design system's part instead, so the styles live in one place. About 160 identical rules were removed from Starboard's own files.
+
 - **Sign in is kinder when something is wrong (DASH-715).** A password or code that is not right is selected, so typing replaces it. The red mark and message clear when you start to type.
 - Focus still moves to the field and the message is still announced. This applies to Sign in, the two-step code and Create your password. There is no success announcement, because the page changes.
 - **A hidden tab stops asking Starboard (DASH-694).** About thirty waits now stop while your browser tab is hidden and ask once when you come back. Nothing changes while the tab is showing.

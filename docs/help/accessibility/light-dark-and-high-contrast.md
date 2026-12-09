@@ -18,7 +18,7 @@ browser you use.
 
 1. Select **Display**, the last button in the header. The **Display and accessibility** slide-out opens.
 2. Under **Theme**, choose one:
-   - **Light** (the default) and **Dark** stay as they are, whatever the device does.
+   - **Light** (the default), **Dark** and **Soft dark** stay as they are, whatever the device does. Soft dark is a gentler dark page for people who find near-black and bright white text harsh; it has blue-grey surfaces and soft white text.
    - **Match device** follows the light or dark setting of your phone or computer, and changes when it does.
 3. To make everything stronger, turn on **High contrast**. Turn it off to go back.
 4. Select **Done**, or press Escape.

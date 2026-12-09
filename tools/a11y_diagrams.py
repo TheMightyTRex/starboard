@@ -67,7 +67,7 @@ def line(x1, y1, x2, y2, arrow=True):
 
 # 1. Where Display is, and what each setting changes ------------------------------------------------------------
 SETTINGS = [
-    ("Theme", "Match device, Light, Dark", "The colours: dark text on light, or light text on dark. Match device follows your phone or computer."),
+    ("Theme", "Match device, Light, Dark, Soft dark", "The colours: dark text on light, or light text on dark. Match device follows your phone or computer."),
     ("Text size", "100%, 125%, 150%, 175%", "All of Starboard's text, with the layout reflowing to fit. Controls grow with it."),
     ("Reduce motion", "Match device, On, Off", "Slide-outs and menus appear without sliding, the loading line fades, long lists wait for Show more."),
     ("High contrast", "On or off", "Near-black or white text, solid borders and no shadows, and a bolder focus colour."),

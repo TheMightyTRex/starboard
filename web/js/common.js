@@ -240,8 +240,11 @@ function applyPrefs(prefs = readPrefs()) {
   const root = document.documentElement;
   // Light unless chosen (owner, 18 November 2026, DASH-479): Match device sets the device's choice here, as the design
   // system no longer follows it on its own.
-  const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  // Soft dark (design system, DASH-716) is Dark with softer colours: data-theme stays "dark" and data-dark="soft" is added.
+  const soft = prefs.theme === "soft-dark";
+  const dark = soft || prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   root.setAttribute("data-theme", dark ? "dark" : "light");
+  if (soft) root.dataset.dark = "soft"; else delete root.dataset.dark;
   root.classList.toggle("is-dark", dark);
   root.classList.remove("pref-text-125", "pref-text-150", "pref-text-175");
   if (prefs.text !== "100") root.classList.add(`pref-text-${prefs.text}`);

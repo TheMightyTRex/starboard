@@ -73,7 +73,9 @@
 
   /* Slide-out and phone menu: a layer opened by a button with data-opens="<id>". Focus moves to the
      close button; Tab stays inside; Escape, the close button and a press on the backdrop close it,
-     and focus goes back to the button that opened it. The page behind cannot scroll. */
+     and focus goes back to the button that opened it. The page behind cannot scroll and is inert (cannot be
+     reached by keyboard, pointer or screen reader), except toasts and live regions, so a message still gets through.
+     A button with data-autofocus inside the panel takes focus first. */
   function setupLayers(root = document) {
     root.querySelectorAll("[data-opens]").forEach((opener) => {
       if (opener.dataset.ready) return;
@@ -87,14 +89,26 @@
     layer.closeLayer?.(false); // already open: start again
     layer.hidden = false;
     opener?.setAttribute("aria-expanded", "true");
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.classList.add("is-layer-open");
+    const inerted = [];
+    for (const child of document.body.children) {
+      if (child !== layer && !child.contains(layer) && !child.inert && !child.matches(".toasts, [aria-live], [role=status], [role=alert]")) {
+        child.inert = true;
+        inerted.push(child);
+      }
+    }
     const panel = layer.querySelector("[role=dialog], nav, aside") || layer;
-    (panel.querySelector("[data-closes]") || panel.querySelector(focusable))?.focus();
+    if (!panel.hasAttribute("tabindex")) panel.setAttribute("tabindex", "-1");
+    (panel.querySelector("[data-autofocus]") || panel.querySelector("[data-closes]") || panel.querySelector(focusable) || panel)?.focus();
     const onKey = (event) => {
       if (event.key === "Escape") return close();
       if (event.key !== "Tab") return;
       const list = [...panel.querySelectorAll(focusable)].filter((el) => el.offsetParent);
+      if (!list.length) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
       const first = list[0];
       const last = list[list.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -111,7 +125,10 @@
     function close(refocus = true) {
       layer.hidden = true;
       layer.closeLayer = null;
-      document.body.style.overflow = overflow;
+      inerted.forEach((child) => { child.inert = false; });
+      if (!document.querySelector(".side-panel-layer:not([hidden])")) {
+        document.body.classList.remove("is-layer-open");
+      }
       opener?.setAttribute("aria-expanded", "false");
       layer.removeEventListener("keydown", onKey);
       layer.removeEventListener("click", onClick);
@@ -482,13 +499,16 @@
     if (html.classList.contains("pref-motion-off")) return false;
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   };
-  /* The theme on <html>: light, dark, or the device's choice for "system". Exported as SharedComponents.applyTheme. */
+  /* The theme on <html>: light, dark, soft-dark, or the device's choice for "system". Exported as SharedComponents.applyTheme. */
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
   let followDevice = false;
   function applyTheme(value) {
     const html = document.documentElement;
     followDevice = value === "system";
-    html.dataset.theme = followDevice ? (darkQuery?.matches ? "dark" : "light") : value === "dark" ? "dark" : "light";
+    // "soft-dark" is Dark with a softer set of colours (DASH-716): data-theme stays "dark" and data-dark="soft" is added.
+    html.dataset.theme = followDevice ? (darkQuery?.matches ? "dark" : "light") : value === "dark" || value === "soft-dark" ? "dark" : "light";
+    if (value === "soft-dark") html.dataset.dark = "soft";
+    else delete html.dataset.dark;
   }
   darkQuery?.addEventListener?.("change", () => followDevice && applyTheme("system"));
   function applyDisplay(input) {

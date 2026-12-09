@@ -43,6 +43,26 @@
       "color-logo-tile": "#5ed3c6",
       "color-logo-star": "#ffb38a"
     },
+    "soft": {
+      "color-bg": "#2a2d33",
+      "color-header": "#2a2d33",
+      "color-surface": "#33373e",
+      "color-surface-raised": "#3b4048",
+      "color-surface-sunken": "#24272c",
+      "color-text": "#e8eaee",
+      "color-text-muted": "#c0c6d0",
+      "color-border": "#a4acb8",
+      "color-divider": "#7d8593",
+      "color-panel-header": "#3b4048",
+      "color-accent": "#5ed3c6",
+      "color-accent-soft": "#314448",
+      "color-control-active": "#314448",
+      "color-accent-text": "#000000",
+      "color-count": "#c0401a",
+      "color-count-text": "#ffffff",
+      "color-logo-tile": "#5ed3c6",
+      "color-logo-star": "#ffb38a"
+    },
     "accent": {
       "light": {
         "color-accent": "#0b5f5a",
@@ -58,6 +78,16 @@
         "color-accent": "#5ed3c6",
         "color-accent-soft": "#2e4745",
         "color-control-active": "#2e4745",
+        "color-accent-text": "#000000",
+        "color-count": "#c0401a",
+        "color-count-text": "#ffffff",
+        "color-logo-tile": "#5ed3c6",
+        "color-logo-star": "#ffb38a"
+      },
+      "soft": {
+        "color-accent": "#5ed3c6",
+        "color-accent-soft": "#314448",
+        "color-control-active": "#314448",
         "color-accent-text": "#000000",
         "color-count": "#c0401a",
         "color-count-text": "#ffffff",
@@ -126,6 +156,26 @@
       "color-logo-tile": "#c7d2fe",
       "color-logo-star": "#fdba74"
     },
+    "soft": {
+      "color-bg": "#2a2d33",
+      "color-header": "#2a2d33",
+      "color-surface": "#33373e",
+      "color-surface-raised": "#3b4048",
+      "color-surface-sunken": "#24272c",
+      "color-text": "#e8eaee",
+      "color-text-muted": "#c0c6d0",
+      "color-border": "#a4acb8",
+      "color-divider": "#7d8593",
+      "color-panel-header": "#3b4048",
+      "color-accent": "#acbcff",
+      "color-accent-soft": "#3c4150",
+      "color-control-active": "#3c4150",
+      "color-accent-text": "#000000",
+      "color-count": "#b8336a",
+      "color-count-text": "#ffffff",
+      "color-logo-tile": "#c7d2fe",
+      "color-logo-star": "#fdba74"
+    },
     "accent": {
       "light": {
         "color-bg": "#eff0f6",
@@ -156,6 +206,16 @@
         "color-accent": "#acbcff",
         "color-accent-soft": "#31364a",
         "color-control-active": "#31364a",
+        "color-accent-text": "#000000",
+        "color-count": "#b8336a",
+        "color-count-text": "#ffffff",
+        "color-logo-tile": "#c7d2fe",
+        "color-logo-star": "#fdba74"
+      },
+      "soft": {
+        "color-accent": "#acbcff",
+        "color-accent-soft": "#3c4150",
+        "color-control-active": "#3c4150",
         "color-accent-text": "#000000",
         "color-count": "#b8336a",
         "color-count-text": "#ffffff",
@@ -224,6 +284,26 @@
       "color-logo-tile": "#d9f99d",
       "color-logo-star": "#fdba74"
     },
+    "soft": {
+      "color-bg": "#2a2d33",
+      "color-header": "#2a2d33",
+      "color-surface": "#33373e",
+      "color-surface-raised": "#3b4048",
+      "color-surface-sunken": "#24272c",
+      "color-text": "#e8eaee",
+      "color-text-muted": "#c0c6d0",
+      "color-border": "#a4acb8",
+      "color-divider": "#7d8593",
+      "color-panel-header": "#3b4048",
+      "color-accent": "#bcf053",
+      "color-accent-soft": "#3e4837",
+      "color-control-active": "#3e4837",
+      "color-accent-text": "#000000",
+      "color-count": "#b8336a",
+      "color-count-text": "#ffffff",
+      "color-logo-tile": "#d9f99d",
+      "color-logo-star": "#fdba74"
+    },
     "accent": {
       "light": {
         "color-bg": "#f1f4f2",
@@ -254,6 +334,16 @@
         "color-accent": "#bcf053",
         "color-accent-soft": "#2c3c1c",
         "color-control-active": "#2c3c1c",
+        "color-accent-text": "#000000",
+        "color-count": "#b8336a",
+        "color-count-text": "#ffffff",
+        "color-logo-tile": "#d9f99d",
+        "color-logo-star": "#fdba74"
+      },
+      "soft": {
+        "color-accent": "#bcf053",
+        "color-accent-soft": "#3e4837",
+        "color-control-active": "#3e4837",
         "color-accent-text": "#000000",
         "color-count": "#b8336a",
         "color-count-text": "#ffffff",
@@ -322,6 +412,26 @@
       "color-logo-tile": "#ff99c0",
       "color-logo-star": "#93c5fd"
     },
+    "soft": {
+      "color-bg": "#2a2d33",
+      "color-header": "#2a2d33",
+      "color-surface": "#33373e",
+      "color-surface-raised": "#3b4048",
+      "color-surface-sunken": "#24272c",
+      "color-text": "#e8eaee",
+      "color-text-muted": "#c0c6d0",
+      "color-border": "#a4acb8",
+      "color-divider": "#7d8593",
+      "color-panel-header": "#3b4048",
+      "color-accent": "#ff99c0",
+      "color-accent-soft": "#483c47",
+      "color-control-active": "#483c47",
+      "color-accent-text": "#000000",
+      "color-count": "#2563eb",
+      "color-count-text": "#ffffff",
+      "color-logo-tile": "#ff99c0",
+      "color-logo-star": "#93c5fd"
+    },
     "accent": {
       "light": {
         "color-bg": "#f8f5ed",
@@ -352,6 +462,16 @@
         "color-accent": "#ff99c0",
         "color-accent-soft": "#4c303b",
         "color-control-active": "#4c303b",
+        "color-accent-text": "#000000",
+        "color-count": "#2563eb",
+        "color-count-text": "#ffffff",
+        "color-logo-tile": "#ff99c0",
+        "color-logo-star": "#93c5fd"
+      },
+      "soft": {
+        "color-accent": "#ff99c0",
+        "color-accent-soft": "#483c47",
+        "color-control-active": "#483c47",
         "color-accent-text": "#000000",
         "color-count": "#2563eb",
         "color-count-text": "#ffffff",
@@ -420,6 +540,26 @@
       "color-logo-tile": "#fde68a",
       "color-logo-star": "#93c5fd"
     },
+    "soft": {
+      "color-bg": "#2a2d33",
+      "color-header": "#2a2d33",
+      "color-surface": "#33373e",
+      "color-surface-raised": "#3b4048",
+      "color-surface-sunken": "#24272c",
+      "color-text": "#e8eaee",
+      "color-text-muted": "#c0c6d0",
+      "color-border": "#a4acb8",
+      "color-divider": "#7d8593",
+      "color-panel-header": "#3b4048",
+      "color-accent": "#f7b83d",
+      "color-accent-soft": "#474034",
+      "color-control-active": "#474034",
+      "color-accent-text": "#000000",
+      "color-count": "#2563eb",
+      "color-count-text": "#ffffff",
+      "color-logo-tile": "#fde68a",
+      "color-logo-star": "#93c5fd"
+    },
     "accent": {
       "light": {
         "color-bg": "#f4f2ee",
@@ -450,6 +590,16 @@
         "color-accent": "#f7b83d",
         "color-accent-soft": "#40351c",
         "color-control-active": "#40351c",
+        "color-accent-text": "#000000",
+        "color-count": "#2563eb",
+        "color-count-text": "#ffffff",
+        "color-logo-tile": "#fde68a",
+        "color-logo-star": "#93c5fd"
+      },
+      "soft": {
+        "color-accent": "#f7b83d",
+        "color-accent-soft": "#474034",
+        "color-control-active": "#474034",
         "color-accent-text": "#000000",
         "color-count": "#2563eb",
         "color-count-text": "#ffffff",
@@ -518,6 +668,26 @@
       "color-logo-tile": "#e5e7eb",
       "color-logo-star": "#fdba74"
     },
+    "soft": {
+      "color-bg": "#2a2d33",
+      "color-header": "#2a2d33",
+      "color-surface": "#33373e",
+      "color-surface-raised": "#3b4048",
+      "color-surface-sunken": "#24272c",
+      "color-text": "#e8eaee",
+      "color-text-muted": "#c0c6d0",
+      "color-border": "#a4acb8",
+      "color-divider": "#7d8593",
+      "color-panel-header": "#3b4048",
+      "color-accent": "#b9c6da",
+      "color-accent-soft": "#3e424a",
+      "color-control-active": "#3e424a",
+      "color-accent-text": "#000000",
+      "color-count": "#b4461b",
+      "color-count-text": "#ffffff",
+      "color-logo-tile": "#e5e7eb",
+      "color-logo-star": "#fdba74"
+    },
     "accent": {
       "light": {
         "color-accent": "#3d4f6b",
@@ -533,6 +703,16 @@
         "color-accent": "#b9c6da",
         "color-accent-soft": "#424549",
         "color-control-active": "#424549",
+        "color-accent-text": "#000000",
+        "color-count": "#b4461b",
+        "color-count-text": "#ffffff",
+        "color-logo-tile": "#e5e7eb",
+        "color-logo-star": "#fdba74"
+      },
+      "soft": {
+        "color-accent": "#b9c6da",
+        "color-accent-soft": "#3e424a",
+        "color-control-active": "#3e424a",
         "color-accent-text": "#000000",
         "color-count": "#b4461b",
         "color-count-text": "#ffffff",

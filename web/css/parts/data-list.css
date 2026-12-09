@@ -81,17 +81,32 @@
     gap: var(--space-3);
     min-width: 0;
   }
-  .list-name > :is(.app-icon, .app-icon--compact, input, svg) {
+  .list-name > :is(.app-icon, .app-icon--compact, input, label, svg) {
     flex: none;
   }
   /* The width of a tick, kept empty on a row that has none, so every row's picture lines up. */
   .list-name__tick {
     flex: none;
-    inline-size: 1.375rem;
+    inline-size: 1.5rem;
   }
   .list-name > input[type="checkbox"] {
-    inline-size: 1.375rem;
-    block-size: 1.375rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+  /* A tick keeps its 24px look but its target is 44px: a label round the tick (DASH-700). The negative margin
+     keeps the row's layout at 24px; the extra target reaches into the row's padding. Clicking anywhere in it ticks the box. */
+  .list-name__pick {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    margin: -10px;
+    cursor: pointer;
+  }
+  .list-name__pick > input[type="checkbox"] {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
   }
   .list-name__text {
     display: grid;
