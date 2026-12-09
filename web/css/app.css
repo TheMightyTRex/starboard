@@ -305,3 +305,10 @@ body > .loading-bar--top { position: fixed; top: 0; bottom: auto; z-index: 100; 
 .settings-section { grid-template-columns: minmax(0, 1fr); }
 .settings-section__head > * { min-width: 0; overflow-wrap: anywhere; }
 .table-wrap { position: relative; }
+
+/* Large text, fields (DASH-722): a filter or search box keeps room for its whole hint, and a search row with a button wraps the
+   button under the box instead of squeezing the box. Only from 125 percent text, so 100 percent is as it was. */
+:is(.pref-text-125, .pref-text-150, .pref-text-175) .toolbar__search { flex-basis: 17em; max-width: calc(340px * var(--size-scale, 1)); }
+:is(.pref-text-125, .pref-text-150, .pref-text-175) .search-field { flex-wrap: wrap; }
+:is(.pref-text-125, .pref-text-150, .pref-text-175) .search-field > .input { flex: 1 1 17em; }
+:is(.pref-text-125, .pref-text-150, .pref-text-175) .input[type="number"] { padding-inline: var(--space-2); }
