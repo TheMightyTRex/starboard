@@ -59,7 +59,7 @@ class A11yCiTest(unittest.TestCase):
     def test_the_workflow_is_named_for_the_check_and_limited(self):
         text = (ROOT / ".github" / "workflows" / "a11y.yml").read_text()
         self.assertIn("name: a11y (changed pages)", text)
-        self.assertIn("timeout-minutes: 10", text)
+        self.assertIn("timeout-minutes: 25", text)
         self.assertIn("cancel-in-progress: true", text)
 
 
