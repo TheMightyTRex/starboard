@@ -157,6 +157,13 @@ def parse_api(log, ctx):
     return found, notes
 
 
+def parse_polls(log, ctx):
+    found = {}
+    for path in re.findall(r"^(\S+?):\d+: ", log, re.M):
+        found[path] = found.get(path, 0) + 1
+    return found, []
+
+
 def parse_none(log, ctx):
     return {}, []
 
@@ -209,6 +216,8 @@ def steps(ch):
         ("unit", "Unit tests", {"cmds": [[sys.executable, "tools/run-tests.py", "-j", "4"]]}, parse_unit),
         ("api", "API and plug-in checks", {"cmds": [["bash", "tools/check-api.sh"]]}, parse_api),
         ("journeys", "Journeys", {"cmds": [["bash", "tools/journeys.sh"]]} if docker else nodocker, parse_named_lines),
+        ("hidden", "Hidden tab: no timer or request while the tab is hidden",
+         {"cmds": [["bash", "tools/hidden-polls.sh"]]} if docker else nodocker, parse_named_lines),
         ("axe", "Accessibility: axe, WCAG 2.2 AA",
          {**a11y_run(ch, {}), "json": ROOT / "tools/a11y/a11y.json", "clean": clean_json} if docker and web and pages_ok
          else (nodocker if not docker else no_pages), parse_axe),
@@ -230,6 +239,7 @@ def steps(ch):
         steps.append(("wizards", "Every wizard has a keyboard task", {"cmds": [[sys.executable, "tools/check-wizard-coverage.py"]]}, parse_none))
     steps += [
         ("lists", "Tables and lists use the data list (no own row colours, no table class outside the standard)", {"cmds": [[sys.executable, "tools/check_lists.py", "web"]]}, parse_none),
+        ("polls", "Every timer in web/js stops while the tab is hidden", {"cmds": [[sys.executable, "tools/check_polls.py"]]}, parse_polls),
         ("words", "Banned words", {"cmds": [[sys.executable, "tools/check_words.py"]]}, parse_words),
         ("verbose", "Long sentences on the lines this change adds", {"cmds": [[sys.executable, "tools/verbose-check.py", "ci", "--base", BASE, "--fail"]]}, parse_verbose),
         ("help", "Help centre", {"cmds": [[sys.executable, "tools/check-help.py"]]}, parse_help),

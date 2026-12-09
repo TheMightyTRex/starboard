@@ -204,7 +204,7 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
   function follow() {
     clearTimeout(st.timer);
     if (st.closed || !st.sess || !["starting", "link", "checking", "phone"].includes(st.sess.state)) return;
-    st.timer = setTimeout(async () => {
+    st.timer = setTimeout(() => whenVisible(async () => {
       try { st.sess = await api("/api/backup/cloud/session"); } catch { /* ask again */ }
       if (st.closed) return;
       if (st.sess.state === "signed-in") {
@@ -214,7 +214,7 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
       }
       drawSignin(st.sess.state !== st.last);
       follow();
-    }, st.sess.state === "phone" ? 2000 : 1500);
+    }), st.sess.state === "phone" ? 2000 : 1500);
   }
 
   function drawSignin(changed = true) {

@@ -1330,6 +1330,7 @@ async function startYourInstall() {
       const asked = Date.now() / 1000;
       for (let n = 0; n < 720; n++) { // an hour, as long as Starboard waits for the command itself
         await new Promise((res) => setTimeout(res, 5000));
+        await visible();
         const d = await api("/api/install").catch(() => null);
         const done = d && d.last_change && d.last_change.finished >= asked;
         if (!done) continue;
@@ -1343,6 +1344,7 @@ async function startYourInstall() {
     status.replaceChildren(el("p", { class: "muted", text: "Downloading and starting the apps…" }));
     for (;;) {
       await new Promise((res) => setTimeout(res, 3000));
+      await visible();
       const j = await api("/api/stack/job").catch(() => ({}));
       if (!j.finished) continue;
       status.replaceChildren(j.ok ? notice("success", "Your install is changed", "Finishing off: the dashboard and Reelix are being updated. This page shows what was done.")
@@ -1840,7 +1842,7 @@ async function hostChange(opener) {
     if (!document.body.contains(panel.layer)) return;
     let p;
     try { p = await api("/api/setup/host/progress"); lost = 0; }
-    catch { lost += 1; now.textContent = "Starboard is starting again with its new settings…"; setTimeout(tick, 3000); return; }  // Docker access restarts it
+    catch { lost += 1; now.textContent = "Starboard is starting again with its new settings…"; setTimeout(() => whenVisible(tick), 3000); return; }  // Docker access restarts it
     const shown = p.of ? Math.round(((p.n || 0) - (p.state === "running" ? 1 : 0)) / p.of * 100) : 0;
     out.hidden = !p.log;  // shown once the installer has said something
     if (p.log && out.textContent !== p.log) { out.textContent = p.log; out.scrollTop = out.scrollHeight; }
@@ -1871,7 +1873,7 @@ async function hostChange(opener) {
     bar.style.width = `${Math.max(3, Math.min(97, shown))}%`; meter.setAttribute("aria-valuenow", String(Math.max(0, shown)));
     now.textContent = p.state === "running" && p.name ? `Step ${p.n} of ${p.of}: ${p.name}` : p.window === false ? "Starboard's helper on the server is not answering. Run first or ./install.sh starts it again." : "Waiting for the helper on the server…";
     if (/sudo|password for/i.test((p.log || "").slice(-300))) now.textContent += " The Run first window on the server is asking for the server's password.";
-    setTimeout(tick, 2000);
+    setTimeout(() => whenVisible(tick), 2000);
   };
   tick();
 }

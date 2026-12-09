@@ -859,7 +859,7 @@ async function installStep(id, state, data, apps, go) {
             "Reelix has not finished setting up, so it cannot read your apps yet. Move them later: Settings, Your install, Apps you already run."));
           return;
         }
-        setTimeout(look, 5000);
+        setTimeout(() => whenVisible(look), 5000);
       };
       look();
       return box;
@@ -896,6 +896,7 @@ async function installStep(id, state, data, apps, go) {
           const began = Date.now();
           for (;;) {
             await new Promise((r) => setTimeout(r, 3000));
+            await visible();
             const secs = Math.round((Date.now() - began) / 1000);
             time.textContent = `${Math.floor(secs / 60)} min ${String(secs % 60).padStart(2, "0")} s`;
             const j = await api("/api/stack/job");

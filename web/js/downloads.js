@@ -754,7 +754,7 @@ async function startUnpack(item, button) {
 
 function watchUnpack(item, button) {
   stopUnpackWatch();
-  unpackTimer = setTimeout(async () => {
+  unpackTimer = setTimeout(() => whenVisible(async () => {
     if (!attention || attention.key !== item.key) return;
     let job;
     try { job = await api(`/api/queue/item/unpack?service=${encodeURIComponent(item.service)}&id=${encodeURIComponent(item.id)}`); }
@@ -770,7 +770,7 @@ function watchUnpack(item, button) {
     if (job.state === "done") { toast(job.words.split(". ")[0], { detail: job.words.split(". ").slice(1).join(". ") }); load(); }
     else problem(job.words, button);
     loadAttention(item, { said: job.words });
-  }, 2000);
+  }), 2000);
 }
 
 // Choose the film (DASH-496): which film in the library a download is, through Reelix's manual import.

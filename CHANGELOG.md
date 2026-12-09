@@ -18,6 +18,9 @@ add features.
 ### Changed
 - **Sign in is kinder when something is wrong (DASH-715).** A password or code that is not right is selected, so typing replaces it. The red mark and message clear when you start to type.
 - Focus still moves to the field and the message is still announced. This applies to Sign in, the two-step code and Create your password. There is no success announcement, because the page changes.
+- **A hidden tab stops asking Starboard (DASH-694).** About thirty waits now stop while your browser tab is hidden and ask once when you come back. Nothing changes while the tab is showing.
+  - They were the waits that follow a running job, the plug-in notice wait, the connection check and the install and set-up steps.
+  - Two new checks keep it so: one reads every timer in the scripts, and one hides a tab on 32 pages and counts the requests.
 
 ## [0.42.0] (30 November 2026)
 

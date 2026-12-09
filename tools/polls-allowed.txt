@@ -1,0 +1,31 @@
+# Timers in web/js that need no hidden-tab guard (tools/check_polls.py, DASH-694).
+# Path pattern, tab, a pattern for the line of the call, tab, the reason. Only short waits tied to a click that stop within a bounded
+# time, and timers that make no request. A live monitor never goes here: guard it with document.hidden or whenVisible().
+web/js/apps.js	startedRecently = false	a 15 minute label reset; no request
+web/js/common.js	show\(true\)|show\(false\)	the busy bar delay; no request
+web/js/common.js	setTimeout\(r, every\)|setTimeout\(\(\) => r\(false\), 8000\)	wait for an app to restart after a click; ends at the limit given by the caller
+web/js/common.js	setTimeout\(stop, 8000\)|setTimeout\(keep	focus-keeping for a few seconds after a jump; no request
+web/js/components.js	tipTimer	tooltip delay; no request
+web/js/dashboard.js	delete SOURCES	forgets a cached answer after 5 seconds; no request
+web/js/downloads.js	Checked again after the import	one request 4 seconds after a click
+web/js/*	revokeObjectURL	frees a download link after one second; no request
+web/js/library-item.js	setTimeout\(after, 1500\)	one step 1.5 seconds after a click
+web/js/library-search.js	libTyping|lookTyping	typing delay: one request after the person stops typing
+web/js/library-settings.js	seen.disconnect	gives up watching the page parts after 5 seconds; no request
+web/js/parts/log-view.js	errTimer	batches the spoken new-error notice; no request
+web/js/plugins.js	\[400, 1200\]	focus return after a dialog closes; no request
+web/js/reelix-settings.js	RX_HOLD_MS	forgets a held password after a set time; no request
+web/js/reelix-system.js	rsHeld.password	forgets a held password after 5 minutes; no request
+web/js/settings-core.js	setTimeout\(r, 5000\)	waits up to 4 minutes for apps to answer after a click, then stops
+web/js/settings-downloads.js	sleepFor	the sleep used by two waits that each stop after 4 minutes
+web/js/settings-jellyfin.js	setTimeout\(startJellyfin, 4000\)	one request 4 seconds after a click
+web/js/settings-reelix-page.js	startReelix\(\)	one request after a job has finished
+web/js/settings-security.js	api\("/api/network"\)	one request 1.5 seconds after a click
+web/js/settings-setup.js	startYourInstall\(\)|setTimeout\(redraw	one redraw after a job the person started has finished
+web/js/snaglist.js	revokeObjectURL|region.hidden = true|setInterval\(place, 50\)|clearInterval\(timer\); outline.remove	the reporter's own short effects (4 seconds at most); no request
+web/js/system-backup.js	revokeObjectURL	frees a download link; no request
+web/js/system-disks.js	await load\(\)	one request a minute after a click
+web/js/system-network.js	renderNoip	one request a minute after a click
+web/js/system-pool.js	i < 10 \? 500 : 1500	waits at most 90 turns (about 2 minutes) for the pool helper, then stops
+web/js/system.js	setTimeout\(loadJobs, 1500\)	one request 1.5 seconds after a click
+web/js/tdarr-settings.js	setTimeout\(r, 3000\)	waits at most 30 turns (90 seconds) for Tdarr to restart, then stops

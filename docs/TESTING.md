@@ -62,6 +62,17 @@ needed. By file:
 | `test_takeover.py` | 18 | Taking over apps from your own Compose file: what each app keeps (ports, folders, devices, settings, versions, VPN), the Compose file written for it, secrets only in .env, the rollback point, and the helper's script run for real with a stand-in docker (copy order, owners, never copying over files, starting the old apps again on failure) |
 | `test_reelix_move.py` | 11 | Moving the old apps into Reelix: path rewrites, Prowlarr's hidden keys from its database, the order and settings of each run, holding the indexers, leaving the networks, qBittorrent |
 
+### Hidden tabs (DASH-694)
+
+A hidden tab asks for nothing. A timer that polls checks `document.hidden`, or goes through `whenVisible()` or
+`await visible()` in `web/js/common.js`, which wait for the tab and then run once. Two checks keep it so:
+
+- `python3 tools/check_polls.py` (also in `tests/test_check_polls.py`) fails any `setInterval`, and any `setTimeout` of one
+  second or more, in `web/js` that has no guard. Two kinds of timer go in `tools/polls-allowed.txt` with a reason.
+  One makes no request. The other is a short wait after a click that stops soon. `--report` lists every timer and its state.
+- `tools/hidden-polls.sh` opens 32 pages in a real browser with a fake clock and hides the tab for a minute. A page that
+  asks Starboard for anything fails. The dashboard, Downloads and System monitor must refresh once when the tab shows.
+
 ### Browser journeys
 
 `tools/journeys.sh` starts the example server (`tools/screenshots/example_server.py`, made-up data only) and
