@@ -16,6 +16,15 @@ add features.
 - The help text cleaner now keeps the link around a picture and marks the safe ones. It gives a bare picture a link.
 
 ### Changed
+- **Starboard uses the latest design system (DASH-722).** The shared styles and scripts are up to date. At 100 percent text nothing looks different. At larger text, buttons, fields, the header and spacing grow with the words.
+  - At 175 percent text the header is about 94 pixels high, up from 65. A button is about 64 pixels high, up from 44. At 125 and 150 percent they grow by less.
+  - Below the header, the search box folds into the Search button from 125 percent text. Its words are never cut off. Filter boxes keep room for their hints. A long hint is shortened at a word.
+  - A table's hidden words no longer make a page scroll sideways.
+  - A new look, **Soft dark**, is in Display, on Sign in and Set up, and in Settings, General, Appearance. It has blue-grey surfaces and softer white text. Your browser keeps it, and it shows before the page paints, so nothing flashes.
+  - The plug-in tables use the design system's sort button. It has an arrow that is always there, dim until you sort the column.
+  - The sign-in code for a cloud drive uses the design system's code card.
+- **Less style code kept twice (DASH-722).** Starboard's own copy of the media library styles is gone. The Library, Discover and Search pages now load the design system's part instead, so the styles live in one place. About 160 identical rules were removed from Starboard's own files.
+
 - **Sign in is kinder when something is wrong (DASH-715).** A password or code that is not right is selected, so typing replaces it. The red mark and message clear when you start to type.
 - Focus still moves to the field and the message is still announced. This applies to Sign in, the two-step code and Create your password. There is no success announcement, because the page changes.
 - **A hidden tab stops asking Starboard (DASH-694).** About thirty waits now stop while your browser tab is hidden and ask once when you come back. Nothing changes while the tab is showing.

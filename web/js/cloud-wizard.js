@@ -338,8 +338,8 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
           el("p", {}, el("span", { class: "address" }, el("a", { href: sess.page, target: "_blank", rel: "noopener noreferrer" }, page,
             el("span", { class: "visually-hidden", text: " (opens in a new tab)" })), copyButton(sess.page, "the address"))),
           el("p", { text: `Enter this code there, then sign in and allow Starboard to use your files in ${svc().name}:` }),
-          el("p", { class: "device-code" }, el("span", { class: "device-code__value", "aria-label": spelt(sess.user_code), text: sess.user_code }),
-            labelledCopy(sess.user_code, "the code", "Code copied")))),
+          el("div", { class: "device-code" }, el("span", { class: "device-code__chars", "aria-label": spelt(sess.user_code), text: sess.user_code }),
+            el("span", { class: "device-code__actions" }, labelledCopy(sess.user_code, "the code", "Code copied"))))),
       waiting("Waiting for you to sign in on your phone…", sess.seconds_left),
       el("p", { class: "small muted", text: "Starboard moves on by itself when you have allowed it. You can close the phone's page after that." }));
   }

@@ -1444,8 +1444,9 @@ function customScreen(p, s) {
       all.addEventListener("change", () => { for (const it of shown) { if (all.checked) fold.picked.add(it.id); else fold.picked.delete(it.id); } drawFolds(data); });
       const th = (c) => {
         const sortedBy = fold.sort.key === c.key;
-        const sb = el("button", { type: "button", class: "sort-btn", id: `${panelId}-sort-${c.key}` }, c.label,
-          sortedBy ? icon(fold.sort.dir > 0 ? "arrow-up" : "arrow-down") : null);
+        // The design system's sort heading (DASH-700): a plain button with one arrow, dim until the column is sorted.
+        const sb = el("button", { type: "button", id: `${panelId}-sort-${c.key}` }, c.label,
+          icon(sortedBy ? (fold.sort.dir > 0 ? "arrow-up" : "arrow-down") : "arrow-up-down"));
         sb.addEventListener("click", () => {
           fold.sort = { key: c.key, dir: sortedBy ? -fold.sort.dir : 1 };
           drawFolds(data);

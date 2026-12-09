@@ -324,7 +324,10 @@ const ITEM_PAGES = ["library-film.html?id=3", "library-tv-show.html?id=8", "libr
   "library-audiobook.html?id=6", "library-radio-show.html?id=1", "library-radio-show.html?id=7", "library-radio-show.html?id=13"];
 const rowFacts = () => page.evaluate(() => {
   const kids = [...document.querySelectorAll(".series-head__actions > *")].map((c) => c.getBoundingClientRect());
-  const token = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--control-h"));
+  const probe = Object.assign(document.createElement("div"), { style: "height: var(--control-h); position: absolute; visibility: hidden" });  // --control-h is a calc() since DASH-722
+  document.body.append(probe);
+  const token = probe.getBoundingClientRect().height;
+  probe.remove();
   const rows = {};
   kids.forEach((r) => { (rows[Math.round(r.top)] ||= []).push(r.bottom); });
   return { count: kids.length, heights: kids.map((r) => Math.round(r.height * 10) / 10), token,
@@ -2699,11 +2702,11 @@ check("CLD-04", "in this browser: the sign-in link opens in a new tab and says s
 await page.locator("input[name=cloud-way][value=browser]").focus();
 await page.keyboard.press("ArrowLeft");
 await page.locator(".qr-card").waitFor();
-const code = (await page.locator(".device-code__value").innerText()).trim();
+const code = (await page.locator(".device-code__chars").innerText()).trim();
 check("CLD-05", "on the phone: a QR code with its text alternative, the page and the code written out, each with Copy",
   /^QR code for /.test(await page.locator(".qr-card__code svg").getAttribute("aria-label")) && await page.locator(".qr-card .address a").count() === 1
   && await page.locator(".qr-card .address .copy-btn").count() === 1 && /Copy/.test(await page.locator(".device-code .btn").innerText()) && /^\d{4}-\d{4}$/.test(code));
-check("CLD-05", "the code is spelt out for screen readers", (await page.locator(".device-code__value").getAttribute("aria-label")).startsWith("Code: "));
+check("CLD-05", "the code is spelt out for screen readers", (await page.locator(".device-code__chars").getAttribute("aria-label")).startsWith("Code: "));
 check("CLD-05", "focus stays on the choice just made", await page.evaluate(() => document.activeElement?.value === "phone"));
 check("CLD-06", "the wait is said in a polite live region, with the time left", (await page.locator("#cloud-wait-words").getAttribute("role")) === "status"
   && /Waiting for you to sign in on your phone/.test(await page.locator("#cloud-wait-words").innerText()) && /minutes? left/.test(await page.locator("#cloud-time-left").innerText()));

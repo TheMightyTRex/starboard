@@ -364,6 +364,7 @@ def shell(current):
           <label><input type="radio" name="theme" value="system"><span>Match device</span></label>
           <label><input type="radio" name="theme" value="light"><span>Light</span></label>
           <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="soft-dark"><span>Soft dark</span></label>
         </div>
       </fieldset>
       <fieldset><legend>Text size</legend>

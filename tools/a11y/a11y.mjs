@@ -667,7 +667,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
     await page.locator("input[name=cloud-way][value=phone]").check();
     await page.locator(".qr-card").waitFor();
     await themes("Connect a cloud service, Google Drive, Complete on the phone");
-    const code = (await page.locator(".device-code__value").innerText()).trim();
+    const code = (await page.locator(".device-code__chars").innerText()).trim();
     await page.request.get(base.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 2}`) + `/device/approve?user_code=${encodeURIComponent(code)}`);
     await page.locator("#cloud-folder-list .check").first().waitFor({ timeout: 20000 });
     await themes("Connect a cloud service, choose the folder");

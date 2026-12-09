@@ -240,8 +240,11 @@ function applyPrefs(prefs = readPrefs()) {
   const root = document.documentElement;
   // Light unless chosen (owner, 18 November 2026, DASH-479): Match device sets the device's choice here, as the design
   // system no longer follows it on its own.
-  const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  // Soft dark (design system, DASH-716) is Dark with softer colours: data-theme stays "dark" and data-dark="soft" is added.
+  const soft = prefs.theme === "soft-dark";
+  const dark = soft || prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   root.setAttribute("data-theme", dark ? "dark" : "light");
+  if (soft) root.dataset.dark = "soft"; else delete root.dataset.dark;
   root.classList.toggle("is-dark", dark);
   root.classList.remove("pref-text-125", "pref-text-150", "pref-text-175");
   if (prefs.text !== "100") root.classList.add(`pref-text-${prefs.text}`);
@@ -278,6 +281,36 @@ function applyPrefs(prefs = readPrefs()) {
 }
 applyPrefs();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyPrefs());
+
+// At large text a hint (placeholder) in a narrow box may not fit. Where it does not, it is shortened at a word with "…" (the label or
+// the box's name still says what it is for); where it does fit, the whole hint is shown. Nothing runs at 100 percent text.
+function fitPlaceholders() {
+  const large = /\bpref-text-/.test(document.documentElement.className);
+  let canvas = null;
+  for (const input of document.querySelectorAll("input[placeholder], input[data-placeholder]")) {
+    const full = input.dataset.placeholder || input.getAttribute("placeholder");
+    if (!large) { if (input.dataset.placeholder) { input.placeholder = full; delete input.dataset.placeholder; } continue; }
+    if (!input.clientWidth) continue;
+    const cs = getComputedStyle(input);
+    canvas ||= document.createElement("canvas").getContext("2d");
+    canvas.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const room = input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (canvas.measureText(full).width <= room) { if (input.dataset.placeholder) { input.placeholder = full; delete input.dataset.placeholder; } continue; }
+    const words = full.split(" ");
+    while (words.length > 1 && canvas.measureText(`${words.join(" ")}…`).width > room) words.pop();
+    let hint = words.join(" ").replace(/[,:;]$/, "");
+    while (hint.length > 3 && canvas.measureText(`${hint}…`).width > room) hint = hint.slice(0, -1);  // one long word, such as an address
+    input.dataset.placeholder = full;
+    input.placeholder = `${hint}…`;
+  }
+}
+{
+  let fitting = 0;
+  const later = () => { clearTimeout(fitting); fitting = setTimeout(() => { if (!document.hidden) fitPlaceholders(); }, 150); };
+  addEventListener("load", () => { fitPlaceholders(); for (const wait of [400, 1500]) setTimeout(() => { if (!document.hidden) fitPlaceholders(); }, wait); });
+  addEventListener("resize", later);
+  document.addEventListener("prefschange", later);
+}
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
