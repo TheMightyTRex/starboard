@@ -7,6 +7,9 @@ add features.
 
 ## [Unreleased]
 
+### Security
+- **Plug-in logos and TV guides refuse XML tricks (DASH-714).** Starboard now reads a plug-in's SVG logo with a strict reader that stops at once at a DOCTYPE, an entity or too many parts, and says so in plain words. The TV guide reader now also refuses a DOCTYPE with its own square brackets and any guide that is not plain UTF-8 text, so an entity cannot hide in a long header or another encoding.
+
 ## [0.42.0] (30 November 2026)
 
 ### Added

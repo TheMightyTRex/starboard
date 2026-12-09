@@ -125,9 +125,15 @@ class _Capped(io.RawIOBase):
 
 def _check_head(head):
     """A guide may start with a DOCTYPE line, as Samsung TV Plus and Pluto TV do, but may not define entities: no
-    entities, so no entity bombs. Entities can only be defined before the guide's first element, at the start."""
-    if b"<!ENTITY" in head:
+    entities, so no entity bombs. Entities can only be declared in a DOCTYPE's own square brackets, so those are
+    refused too (a long one could push an entity past the piece read here), and so is any text that is not
+    ASCII-compatible (such as UTF-16), where a plain search for the word would miss it."""
+    if b"<!ENTITY" in head or re.search(rb"<!DOCTYPE[^>\[]*\[", head):
         raise ValueError("The guide defines entities, which Starboard does not accept")
+    declared = re.match(rb"""\s*<\?xml[^>]*encoding\s*=\s*["']([A-Za-z0-9._-]+)""", head)
+    if head[:2] in (b"\xff\xfe", b"\xfe\xff") or b"\x00" in head[:64] or (
+            declared and declared.group(1).lower() not in (b"utf-8", b"utf8", b"us-ascii", b"ascii", b"iso-8859-1", b"latin1")):
+        raise ValueError("The guide is not plain UTF-8 text, which Starboard does not accept")
 
 
 def _guide_events(url, timeout=300):
