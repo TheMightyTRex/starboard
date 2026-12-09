@@ -35,9 +35,9 @@ function phoneApps(heading = "h3", which = "calibre-web") {
       "More apps made for Kavita", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))));
   }
   for (const os of [...new Set(set.apps.map((a) => a.os))]) {
-    out.append(el(heading, { text: os }), el("ul", { class: "plain-list" }, set.apps.filter((a) => a.os === os).map((a) => el("li", {},
+    out.append(el(heading, { text: os }), el("ul", { class: "plain-list" }, set.apps.filter((a) => a.os === os).map((a) => el("li", {}, el("span", {},
       el("strong", { text: a.name }), `: ${a.why}. `,
-      ...a.links.flatMap(([text, href], i) => [i ? " · " : "", el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text, el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))])))));
+      ...a.links.flatMap(([text, href], i) => [i ? " · " : "", el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text, el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))]))))));
   }
   return out;
 }

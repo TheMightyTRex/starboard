@@ -2211,6 +2211,25 @@ RELEASES = [
         ],
         "review": [],
         "settings": "Your settings are not changed, except that a System load text card you saved becomes the graphs card once (Load as text is still in Add a card). To go back, run ./update.sh --to v0.41.0.",
+    },
+    {
+        "version": "0.43.0", "date": "9 December 2026",
+        "added": [
+            ["Real error pages", "Open a page Starboard does not have, while signed in, and you get a page that says Page not found, with Go to the dashboard and Go back. The same page covers a refused connection, a page that failed and a page that cannot be read."],
+            ["Help pictures open larger", "In the help slide-out, select a picture to open it in the picture viewer, with Previous, Next, the arrow keys and a count. Escape closes it and focus goes back to the picture."],
+            ["Soft dark look", "A new look with blue-grey surfaces and softer white text is in Display, on Sign in and Set up, and in Settings, General, Appearance."],
+        ],
+        "changed": [
+            ["Larger text makes controls larger", "At 100 percent text nothing looks different. At larger text, buttons, fields, the header and spacing grow with the words, and the search box folds into the Search button from 125 percent."],
+            ["Sign in is kinder when something is wrong", "A password or code that is not right is selected, so typing replaces it, and the red mark clears when you start to type."],
+            ["A hidden browser tab stops asking Starboard", "About thirty waits now stop while your tab is hidden and ask once when you come back. Nothing changes while the tab is showing."],
+            ["Less style code kept twice", "The Library, Discover and Search pages load the shared media library styles instead of their own copy, and the plug-in tables use the shared sort button."],
+        ],
+        "security": [
+            ["Plug-in logos and TV guides refuse XML tricks", "A plug-in's SVG logo is read by a strict reader that stops at a DOCTYPE, an entity or too many parts. The TV guide reader also refuses a DOCTYPE with square brackets and any guide that is not plain UTF-8 text, so a crafted file cannot use up memory or read another file."],
+        ],
+        "review": [],
+        "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.42.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
 ]
 

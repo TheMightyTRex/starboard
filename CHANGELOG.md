@@ -7,6 +7,8 @@ add features.
 
 ## [Unreleased]
 
+## [0.43.0] (9 December 2026)
+
 ### Added
 - **Real error pages (DASH-715).** Open a page Starboard does not have, while signed in, and you get a page that says **Page not found**. It has **Go to the dashboard** and **Go back**. Before, you got the bare words "Not found".
 - The same page covers a refused connection (403), a page that failed (500) and a page that cannot be read (503). Each has the right status code. It shows no path and no error from inside Starboard.
@@ -1897,7 +1899,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.42.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/TheMightyTRex/starboard/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/TheMightyTRex/starboard/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/TheMightyTRex/starboard/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/TheMightyTRex/starboard/compare/v0.31.1...v0.40.0
