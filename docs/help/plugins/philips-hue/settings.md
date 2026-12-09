@@ -18,7 +18,7 @@ The same lights grouped three ways:
 - **Zones:** the zones you made in the Hue app, such as Downstairs. A light can be in several zones.
 - **Device types:** what each light is: **Bulbs**, **Candle bulbs**, **Spot lights**, **Light strips**, **Lamps**, **Ceiling lights**, **Outdoor lights**, **Smart plugs** and **Other lights**.
 
-Each tab starts with **Turn on or off in bulk**. It has a switch for **Every light in the home**. It also has one for every light in each room, zone or type, with how many are on. Turn off a switch and every light in it goes off; turn it on and they all come on. Then open a room, zone or type by its name: it lists its lights.
+Each tab starts with **Turn on or turn off in bulk**. It has a switch for **Every light in the home**. It also has one for every light in each room, zone or type, with how many are on. Turn off a switch and every light in it goes off; turn it on and they all come on. Then open a room, zone or type by its name: it lists its lights.
 
 ![Rooms, with the switch for Every light in the home and the Kitchen row, At 80%, 2 of 3 active, outlined](../../images/plugins/philips-hue/settings-1-rooms.png)
 
