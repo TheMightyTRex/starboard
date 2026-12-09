@@ -75,6 +75,13 @@ You use addresses and ports twice with Starboard:
 - **To add your apps:** Starboard runs on the same computer as your apps, so it reaches them at `127.0.0.1` and each
   app's port, for example `http://127.0.0.1:8096` for Jellyfin.
 
+## If Starboard says Page not found
+
+When you are signed in and open an address that Starboard does not have, it shows a page that says **Page not found**,
+with **Go to the dashboard** and **Go back**. Check the address for a mistake, or use **Go to the dashboard** and find
+the page from the menu. A page that fails shows **Something went wrong on the server**: try again in a moment, and
+read **System**, **Logs** if it keeps happening. If you are not signed in, Starboard shows the sign-in page instead.
+
 ## Find out more
 
 - [Open Starboard from a phone or another computer](../topics/open-from-another-device.md)

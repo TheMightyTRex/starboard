@@ -58,7 +58,7 @@ class HelpDocsTest(unittest.TestCase):
     def test_only_safe_tags_and_attributes_are_kept(self):
         for tag, attrs, _ in self.tags:
             self.assertIn(tag, helpdocs.TAGS)
-            self.assertLessEqual(set(attrs), set(helpdocs.TAGS[tag]))
+            self.assertLessEqual(set(attrs) - {"data-picture"}, set(helpdocs.TAGS[tag]))  # data-picture is only ever added by the cleaner
         self.assertNotIn("bad()", self.text)
         self.assertNotIn("alert", self.text)
         self.assertNotIn("p{}", self.text)
@@ -70,11 +70,33 @@ class HelpDocsTest(unittest.TestCase):
 
     def test_links_are_made_whole_and_unsafe_ones_lose_their_address(self):
         links = [t[1].get("href") for t in self.tags if t[0] == "a"]
-        self.assertEqual(links, [helpdocs.HELP_CENTRE + "basics/what-is-usenet.html", "#steps", None, None])
+        self.assertEqual(links, [helpdocs.HELP_CENTRE + "basics/what-is-usenet.html", "#steps", None, None, helpdocs.HELP_CENTRE + "images/a.png"])  # the last one wraps the picture (DASH-715)
 
     def test_pictures_only_from_the_help_centre(self):
         srcs = [t[1].get("src") for t in self.tags if t[0] == "img"]
         self.assertEqual(srcs, [helpdocs.HELP_CENTRE + "images/a.png", None])
+
+    def test_pictures_get_a_link_the_viewer_may_open_and_nothing_else_does(self):  # DASH-715
+        h = helpdocs.HELP_CENTRE
+        body = helpdocs.parse(
+            '<article class="prose"><p><img src="../images/a.png" alt="A"></p>'
+            '<p><a href="../images/b.png"><img src="../images/b.png" alt="B"></a></p>'
+            '<p><a href="https://elsewhere.example/p"><img src="../images/c.png" alt="C"></a></p>'
+            '<p><a href="../topics/x.html"><img src="../images/e.png" alt="E"></a></p>'
+            '<img src="../images/d.png"><img src="../images/f.svg" alt="F"><img src="http://elsewhere.example/g.png" alt="G">'
+            '<p><a href="../images/h.png" data-picture onclick="x()"><img src="../images/h.png" alt="H"></a></p></article>', BASE)
+        self.assertTrue(body["pictures"])
+        links = {n[2][0][1]["alt"]: n[1] for n in flat(body["body"]) if not isinstance(n, str) and n[0] == "a" and n[2] and not isinstance(n[2][0], str) and n[2][0][0] == "img"}
+        self.assertEqual(links["A"], {"href": h + "images/a.png", "data-picture": ""})  # a bare picture is wrapped
+        self.assertEqual(links["B"], {"href": h + "images/b.png", "data-picture": ""})  # its own link is kept and marked
+        self.assertEqual(links["C"], {"href": "https://elsewhere.example/p"})  # a link elsewhere is kept, never the viewer's
+        self.assertEqual(links["E"], {"href": h + "topics/x.html"})  # a link to a page is not a picture
+        self.assertEqual(links["H"], {"href": h + "images/h.png", "data-picture": ""})
+        self.assertNotIn("onclick", str(body))
+        self.assertNotIn("D", links)  # no words for the picture (alt): not opened larger
+        self.assertNotIn("F", links)  # not a type the viewer opens
+        self.assertNotIn("G", links)  # not from the help centre
+        self.assertFalse(helpdocs.parse('<article class="prose"><p>No pictures</p></article>', BASE)["pictures"])
 
     def test_articles_are_kept_for_a_while_and_failures_say_what_to_do(self):
         calls = []

@@ -210,6 +210,23 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* Error page (DASH-697): the page a person lands on when an address is missing, refused or broken. */
+  .error-page {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 40rem;
+    margin: var(--space-10) auto;
+    padding-inline: var(--space-4);
+  }
+  .error-page__code {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .error-page h1,
+  .error-page h2,
+  .error-page h3 { margin: 0; }
+  .error-page p { margin: 0; }
   .skip-link {
     position: absolute;
     left: var(--space-4);
@@ -5492,4 +5509,5 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
     animation: none;
     transition: none;
   }
+
 }
