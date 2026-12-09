@@ -306,8 +306,8 @@ function fitPlaceholders() {
 }
 {
   let fitting = 0;
-  const later = () => { clearTimeout(fitting); fitting = setTimeout(fitPlaceholders, 150); };
-  addEventListener("load", () => { fitPlaceholders(); setTimeout(fitPlaceholders, 400); setTimeout(fitPlaceholders, 1500); });
+  const later = () => { clearTimeout(fitting); fitting = setTimeout(() => { if (!document.hidden) fitPlaceholders(); }, 150); };
+  addEventListener("load", () => { fitPlaceholders(); for (const wait of [400, 1500]) setTimeout(() => { if (!document.hidden) fitPlaceholders(); }, wait); });
   addEventListener("resize", later);
   document.addEventListener("prefschange", later);
 }
