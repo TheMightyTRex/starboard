@@ -12,6 +12,7 @@ add features.
   - This covers the Apps cards (Health first, Tiles and Command), the Styles gallery, the dashboard's stat tiles and the Disks page meter panels.
   - The Styles gallery now uses the design system's card.
   - The done-check has a new step, "Rows of cards line up". Dashboard cards keep their different heights on purpose.
+- The topic tabs on long settings pages, plug-in pages and Wanted now come from the shared design system part (page-topics) instead of a copy in `app.css`. Pages that did not load `settings.css` had a smaller gap between sections (24 px against 32 px); they now match the design system. The side menu's Sign out button, the media-library select-box target and the Bring in order badges follow the large text size like other controls (DASH-734).
 
 ## [0.43.0] (9 December 2026)
 
