@@ -7,7 +7,7 @@ import unittest
 
 WEB = pathlib.Path(__file__).resolve().parents[1] / "web"
 # page script -> the parts it needs on the page (what it draws or calls from the design system)
-NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": ["charts"], "dashboard.js": ["charts"],
+NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": ["charts"], "dashboard.js": ["charts", "dashboard"],
          "settings-apps.js": ["error-summary"], "dispatcharr-settings.js": ["error-summary"],
          "settings-security.js": ["error-summary", "secret-field"], "settings-people.js": ["secret-field"], "reelix-settings.js": ["tag-input"],
          # the wizards show the error summary "There is a problem" on a step with errors (wizardProblem, 28 November 2026)
@@ -18,7 +18,7 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
 # Loaded by plugin-pages.js only when a plug-in answers with them (plug-in API 1.26), and picture-viewer by common.js only when
 # a help article has pictures (DASH-715), never by a page's own tags
 LAZY = {"wizard-steps", "wizard-preview", "option-media", "sentence", "more-rows", "desktop-notice", "picture-viewer"}
-CSS_ONLY = {"desktop-notice", "media-library", "page-topics"}
+CSS_ONLY = {"desktop-notice", "media-library", "page-topics", "dashboard"}
 # A styles-only part a page loads in front of the stylesheet that was cut down to what the part does not have (DASH-722)
 STYLE_PARTS = {"library.css": "media-library"}
 NEEDS_PART = {"secret-field": ["error-summary"], "wizard-steps": ["error-summary"]}
