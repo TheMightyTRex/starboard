@@ -2,7 +2,7 @@
   "shots": [
     {
       "topic": "run-your-media-server-from-starboard",
-      "file": "run-your-media-server-from-starboard-1-tab",
+      "file": "run-your-media-server-from-starboard-1-tab.png",
       "page": "settings-jellyfin.html",
       "height": 800,
       "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.getElementById('ms-admin-tab')); tag(tab('Jellyfin'), 'tab');",
@@ -21,7 +21,7 @@
     },
     {
       "topic": "run-your-media-server-from-starboard",
-      "file": "run-your-media-server-from-starboard-2-administration",
+      "file": "run-your-media-server-from-starboard-2-administration.png",
       "page": "settings-jellyfin.html",
       "height": 800,
       "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.getElementById('ms-admin-tab')); document.getElementById('ms-admin-tab').click(); await wait(800); tag(document.getElementById('ms-admin-h'), 'admin');",
@@ -40,7 +40,7 @@
     },
     {
       "topic": "run-your-media-server-from-starboard",
-      "file": "run-your-media-server-from-starboard-3-read",
+      "file": "run-your-media-server-from-starboard-3-read.png",
       "page": "settings-jellyfin.html",
       "height": 800,
       "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.getElementById('ms-admin-tab')); document.getElementById('ms-admin-tab').click(); await wait(800); tag(btn('Read the libraries'), 'read');",

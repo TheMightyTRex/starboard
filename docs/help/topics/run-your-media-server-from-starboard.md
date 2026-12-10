@@ -16,8 +16,11 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 ## Read and run the server
 
 1. Go to **Settings**, then **Apps**, then the tab named for your media server.
+   ![Settings, Apps, Jellyfin, with the Jellyfin tab (step 1) outlined, with example data](../images/run-your-media-server-from-starboard-1-tab.png)
 2. Find **Administration**. It has a part for each thing the server lets Starboard do.
+   ![The Jellyfin page on its Administration tab, with the Administration heading (step 2) outlined, with example data](../images/run-your-media-server-from-starboard-2-administration.png)
 3. Select the button of the part you want, such as **Read the libraries**. Starboard asks the server and shows the answer.
+   ![Administration, with the Read the libraries button (step 3) outlined, with example data](../images/run-your-media-server-from-starboard-3-read.png)
 4. To act, use the buttons in the list:
    - **Scan** beside a library asks the server to check for new and changed files. **Scan every library** does all of them.
    - **Refresh everything** asks you first, because the server reads every file and picture again and this can take a long time.

@@ -2,7 +2,7 @@
   "shots": [
     {
       "topic": "set-speed-limits",
-      "file": "set-speed-limits-1-page",
+      "file": "set-speed-limits-1-page.png",
       "page": "settings-downloads-speed.html",
       "height": 800,
       "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.querySelector('main input[type=number]')); tag(tab('Speed limits'), 'tab');",
@@ -21,7 +21,7 @@
     },
     {
       "topic": "set-speed-limits",
-      "file": "set-speed-limits-2-download",
+      "file": "set-speed-limits-2-download.png",
       "page": "settings-downloads-speed.html",
       "height": 800,
       "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.querySelector('main input[type=number]')); tag(document.querySelectorAll('main input[type=number]')[0], 'dl');",
@@ -40,7 +40,7 @@
     },
     {
       "topic": "set-speed-limits",
-      "file": "set-speed-limits-3-upload",
+      "file": "set-speed-limits-3-upload.png",
       "page": "settings-downloads-speed.html",
       "height": 800,
       "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.querySelector('main input[type=number]')); tag(document.querySelectorAll('main input[type=number]')[1], 'ul');",
