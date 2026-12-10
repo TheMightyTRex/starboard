@@ -1,0 +1,122 @@
+/* bar-list: a part of the shared components. Load it after components.css, on the pages that use it.
+ * Made by tools/parts.py from components.css in github.com/TheMightyTRex/design-system: change it there, not here. */
+@layer shared {
+  /* Ranked horizontal bar list (disk share, largest folders, library breakdown). */
+  .bar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .bar-list__row {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .bar-list__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .bar-list__name {
+    font-weight: var(--weight-strong);
+  }
+  .bar-list__value {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-list__track {
+    height: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-sunken);
+    border: 1px solid var(--color-divider);
+    overflow: hidden;
+  }
+  .bar-list__fill {
+    height: 100%;
+    background: var(--color-accent);
+  }
+  .bar-list__fill[data-tone="warning"] {
+    background: var(--status-warning-fg);
+  }
+  .bar-list__fill[data-tone="danger"] {
+    background: var(--status-danger-fg);
+  }
+  /* A mark on the track, such as a limit: .bar-list__limit with style left in per cent. */
+  .bar-list__limit {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: var(--color-text);
+  }
+  /* A name that opens something (a disk's details) is a button that reads as a row title. */
+  button.bar-list__name {
+    min-height: var(--control-h);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    font-weight: var(--weight-strong);
+    text-align: start;
+    cursor: pointer;
+  }
+  button.bar-list__name:hover {
+    text-decoration: underline;
+  }
+  /* One line per row: name, bar, value (--inline). Set --bar-list-name and --bar-list-value for the two text columns.
+     The track has no frame, so a limit mark can stand out of it; --free stripes the part not used. */
+  .bar-list--inline .bar-list__row {
+    grid-template-columns: minmax(0, var(--bar-list-name)) minmax(0, 1fr) var(--bar-list-value);
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .bar-list--inline .bar-list__head {
+    display: contents;
+  }
+  .bar-list--inline .bar-list__name {
+    grid-column: 1;
+    grid-row: 1;
+    overflow-wrap: anywhere;
+  }
+  .bar-list--inline .bar-list__track {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    height: calc(16px * var(--size-scale));
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  .bar-list--inline .bar-list__fill {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .bar-list--inline .bar-list__value {
+    grid-column: 3;
+    grid-row: 1;
+    color: var(--color-text);
+    text-align: end;
+  }
+  .bar-list--inline .bar-list__track--free {
+    border-radius: var(--radius-sm);
+    background: repeating-linear-gradient(45deg, var(--color-surface-sunken) 0 3px, var(--color-divider) 3px 5px);
+    overflow: hidden;
+  }
+  @media (max-width: 719px) {
+    .bar-list--inline .bar-list__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .bar-list--inline .bar-list__value {
+      grid-column: 2;
+    }
+    .bar-list--inline .bar-list__track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+}

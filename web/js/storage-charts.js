@@ -144,19 +144,18 @@ function poolCard(disk, types, when, action) {
 function drivesChart(drives, onOpen) {
   const biggest = Math.max(...drives.map((d) => d.total));
   const sorted = [...drives].sort((a, b) => b.used / b.total - a.used / a.total);
-  const list = el("ul", { class: "drive-bars" }, sorted.map((d) => {
+  const list = el("ul", { class: "bar-list bar-list--inline bar-list--disks" }, sorted.map((d) => {
     const pct = Math.round((d.used / d.total) * 100);
     const tone = pct >= 98 ? "danger" : pct >= 90 ? "warning" : null;
-    const track = el("span", { class: "drive-bars__track" });
-    track.style.width = `${Math.max(8, (d.total / biggest) * 100)}%`;
-    const fill = el("span", { class: "drive-bars__fill", "data-tone": tone });
+    const fill = el("div", { class: "bar-list__fill", "data-tone": tone });
     fill.style.width = `${pct}%`;
-    track.append(fill);
-    return el("li", {},
-      el("button", { type: "button", class: "drive-bars__name", "aria-haspopup": "dialog", onclick: (e) => onOpen(d.label, e.currentTarget) }, d.label),
-      el("span", { class: "drive-bars__bar", role: "img", "aria-label": `${pct}% used` }, track),
-      el("span", { class: "numeric small", text: `${pct}% · ${formatBytes(d.free)} free of ${formatBytes(d.total)}` }),
-      tone ? chip(tone === "danger" ? "Full" : "Nearly full", tone) : null);
+    const track = el("div", { class: "bar-list__track bar-list__track--free", role: "img", "aria-label": `${pct}% used` }, fill);
+    track.style.width = `${Math.max(8, (d.total / biggest) * 100)}%`;
+    return el("li", { class: "bar-list__row" },
+      el("div", { class: "bar-list__head" },
+        el("button", { type: "button", class: "bar-list__name", "aria-haspopup": "dialog", onclick: (e) => onOpen(d.label, e.currentTarget) }, d.label),
+        el("span", { class: "bar-list__value numeric small" }, `${pct}% · ${formatBytes(d.free)} free of ${formatBytes(d.total)}`, tone ? [" ", chip(tone === "danger" ? "Full" : "Nearly full", tone)] : null)),
+      track);
   }));
   return [list, el("details", { class: "chart__table" }, el("summary", { text: "Show as a table" }),
     el("div", { class: "table-wrap", "data-stack": true }, el("table", { class: "table" }, el("caption", { class: "visually-hidden", text: "Disks in the pool" }),
@@ -218,12 +217,14 @@ function growthChart(label, readings, width = 640) {
 function biggestChart(items) {
   const top = Math.max(...items.map((i) => i.bytes), 1);
   const name = (k) => (MEDIA.find((m) => m.key === k) || {}).name || "";
-  const list = el("ul", { class: "biggest" }, items.map((i) => {
-    const fill = el("span", { class: `biggest__fill media-fill--${i.type}` });
+  const list = el("ul", { class: "bar-list bar-list--inline bar-list--folders" }, items.map((i) => {
+    const fill = el("div", { class: `bar-list__fill media-fill--${i.type}` });
     fill.style.width = `${Math.max(1, (i.bytes / top) * 100)}%`;
-    return el("li", { tabindex: "0", title: `${i.name} (${name(i.type)}): ${formatBytes(i.bytes)}` },
-      el("span", { class: "biggest__name" }, el("span", { text: i.name }), el("span", { class: "small muted", text: ` ${name(i.type)}` })),
-      el("span", { class: "biggest__track" }, fill), el("span", { class: "numeric small", text: formatBytes(i.bytes) }));
+    return el("li", { class: "bar-list__row", tabindex: "0", title: `${i.name} (${name(i.type)}): ${formatBytes(i.bytes)}` },
+      el("div", { class: "bar-list__head" },
+        el("span", { class: "bar-list__name" }, el("span", { text: i.name }), el("span", { class: "small muted", text: ` ${name(i.type)}` })),
+        el("span", { class: "bar-list__value numeric small", text: formatBytes(i.bytes) })),
+      el("div", { class: "bar-list__track" }, fill));
   }));
   const types = [...new Set(items.map((i) => i.type))];
   return [list, el("ul", { class: "media-legend media-legend--inline" }, types.map((t) => el("li", {},

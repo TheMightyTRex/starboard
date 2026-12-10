@@ -1,6 +1,7 @@
 {
  "note": "The design system parts this app loads (tools/sync.py in the design system writes only these). Add a name here, then sync, when a page needs another part.",
  "use": [
+  "bar-list",
   "charts",
   "dashboard",
   "data-list",

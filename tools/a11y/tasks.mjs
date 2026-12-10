@@ -807,7 +807,7 @@ const cmp = await page.evaluate(() => {
   const part = document.querySelector("[data-part=ms-compare]");
   const cards = [...(part?.querySelectorAll(".chart") || [])];
   return { has: !!part, cards: cards.length, heads: cards.filter((c) => c.querySelector("h3")).length, tables: cards.filter((c) => c.querySelector("details table")).length,
-    bars: [...(part?.querySelectorAll(".bars li") || [])].filter((li) => /[0-9]/.test(li.textContent)).length, h2s: part?.querySelectorAll("h2").length || 0 };
+    bars: [...(part?.querySelectorAll(".bar-list li") || [])].filter((li) => /[0-9]/.test(li.textContent)).length, h2s: part?.querySelectorAll("h2").length || 0 };
 });
 if (cmp.has) {
   check("T-COMPARE", "four charts, each with a level 3 heading and a table", cmp.cards === 4 && cmp.heads === 4 && cmp.tables === 4 && cmp.h2s === 0, JSON.stringify(cmp));
