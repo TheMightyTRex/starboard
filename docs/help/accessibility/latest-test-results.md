@@ -3,8 +3,9 @@
 
 # Latest accessibility test results
 
-The most recent accessibility checks, for Starboard 0.18.0, found no problems. The scan of every page, the reading
-order, the layout check and the colour contrast check all passed, and every keyboard task passed. This page gives
+The most recent accessibility checks, for Starboard 0.43.0, found no problems. The scan of every page, the reading
+order, the layout check and every keyboard task all passed. The pictures and figures in the section for 0.18.0 are from
+that earlier run. This page gives
 the figures, with their dates, and the results of earlier runs. [How Starboard is tested](how-starboard-is-tested.md)
 explains how each check works.
 
@@ -38,6 +39,7 @@ made-up data.
 
 | When | Scan | Reading order | Keyboard walk |
 |---|---|---|---|
+| Starboard 0.43.0, 10 December 2026 | 0 problems on 109 pages | 0 problems | 402 checks passed; the layout check covered 1,536 states on 8 pages with 0 findings |
 | Starboard 0.18.0, 15 November 2026 | 0 problems on 101 pages, after checking one page again on its own | 0 problems | 90 checks passed |
 | 14 November 2026, before the layout fixes | 0 problems on 101 pages | 0 problems | 76 checks passed |
 | Starboard 0.17.0, 14 November 2026 | 0 problems on 99 pages | 0 problems, after checking two pages again on their own | 67 checks passed |

@@ -390,10 +390,10 @@ applies: the app runs read only, as a user that is not root, with no capabilitie
 | `copy` | One to eight folders: the folder inside the app, and the folder inside `data/plugins/<id>/data/<into>` it is copied to |
 | `stop` | `true` to stop the app first, so its files are copied whole and its port is free. It is stopped, never removed |
 
-Starboard copies with the app's folders mounted read only, so they are never moved, changed or deleted. Anything the
-plug-in already wrote there is put beside, as `<folder>.before-copy-<date>`. The plug-in must be inactive. Only folders
-the app keeps on the computer (bind mounts) can be copied; a Docker volume is said plainly. Afterwards the person
-removes the app from the main install themselves, in **Settings**, **Apps**, **Your install**.
+Starboard mounts the app's folders read only, so it never moves, changes or deletes them. It puts anything the
+plug-in already wrote there beside the copy, as `<folder>.before-copy-<date>`. The plug-in must be inactive. Starboard
+copies only folders the app keeps on the computer (bind mounts), and says so plainly for a Docker volume.
+Afterwards the person removes the app from the main install, in **Settings**, **Apps**, **Your install**.
 
 In a catalogue entry, `rest` says what the app uses at rest, measured: `{"memory_mb": 117, "cpu_percent": 0.22}`.
 Starboard shows it under the plug-in in the catalogue, so people with a small server can choose.

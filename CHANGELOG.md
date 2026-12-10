@@ -8,7 +8,9 @@ add features.
 ## [Unreleased]
 
 ### Fixed
-- **Help and docs brought up to date (10 December 2026).** The API changelog names the release for each API version. The Dashboard step says "Saved at" and the time. Paths in the plug-in help are Settings, Plug-ins, Catalogue and Settings, Apps. The testing pages have the 0.43.0 figures. The plug-in help copy has Style eras. The large text layout and the kinder sign-in are described.
+- **Help and docs brought up to date (10 December 2026).** The API changelog names the release for each API version. The dashboard step says "Saved at" and the time. Plug-in paths say Settings, Plug-ins, Catalogue and Settings, Apps.
+  - The testing pages have the 0.43.0 figures. The plug-in help copy has Style eras.
+  - The large text layout and the kinder sign-in are described. Six help pictures are new, and the ones that changed with the card heights are retaken.
 
 ### Changed
 - **Rows of cards line up (standing rule, 9 December 2026).** In a row of cards, the pictures, names, descriptions and status lines start at the same height on every card. The button sits on the same line at the foot of every card, at normal and large text and at any width.
