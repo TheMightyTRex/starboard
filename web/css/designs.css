@@ -39,8 +39,8 @@
   :root:is([data-design="health"], [data-design="tiles"]) .app-card { grid-template-columns: auto minmax(0, 1fr) auto; }
 }
 :root:is([data-design="health"], [data-design="tiles"]) .card__state { display: none; }
-:root:is([data-design="health"], [data-design="tiles"]) .card__actions > .btn { display: none; }
-:root:is([data-design="health"], [data-design="tiles"]) .card__actions:not(:has(.card__address)) { display: none; }
+:root:is([data-design="health"], [data-design="tiles"]) .app-card .card__actions > .btn { display: none; }
+:root:is([data-design="health"], [data-design="tiles"]) .app-card .card__actions:not(:has(.card__address)) { display: none; }
 :root:is([data-design="health"], [data-design="tiles"]) .card__notes { display: flex; align-items: center; min-height: calc(var(--text-xs) * 2 + var(--space-2) + 1px); /* one chip, even when empty */ }
 :root:is([data-design="health"], [data-design="tiles"]) .card__version,
 :root:is([data-design="health"], [data-design="tiles"]) .card__ms { display: flex; }
