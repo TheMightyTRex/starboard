@@ -7,7 +7,6 @@
 .app-group { display: grid; gap: var(--space-3); min-width: 0; } /* a grid item: at 175% text it must shrink to the page, not push it wider */
 .app-group .group-heading { padding-top: 0; }
 .app-cards .apps-head { display: none; }
-.app-card .app-icon { width: 40px; height: 40px; }
 .card__chips, .card__notes, .card__state, .card__update { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
 .card__group, .card__top-state { display: none; }  /* .card__top-state: Health first and Tiles only */
 .card__ms:empty, .card__version:empty, .card__desc:empty, .card__activity:empty, .card__notes:empty { display: none; }
@@ -33,8 +32,7 @@
 
 /* Rows with an icon at the start (app.css makes every row two columns; the library row has three). ---- */
 .rows .row.row--lead { grid-template-columns: auto minmax(0, 1fr) auto; }
-.row--lead .app-icon { width: 40px; height: 40px; }
-.row--lead > .app-icon > svg { width: 20px; height: 20px; }
+.row--lead > .app-icon > svg { width: 50%; height: 50%; }
 .row--opens .row__title button { cursor: pointer; }
 .row--opens .row__title button:focus-visible { outline: none; }
 .row--opens:focus-within { outline: var(--focus-w) solid var(--color-focus); outline-offset: -1px; }
@@ -47,7 +45,7 @@
 
 /* App details slide-out -------------------------------------------------------------------- */
 .app-details__lead { display: flex; align-items: center; gap: var(--space-3); }
-.app-details__lead .app-icon { width: 48px; height: 48px; }
+.app-details__lead .app-icon { width: calc(48px * var(--size-scale)); height: calc(48px * var(--size-scale)); }
 .app-details__state { display: grid; gap: var(--space-1); justify-items: start; }
 .app-details__section { display: grid; gap: var(--space-3); }
 .app-details__section h3 { font-size: var(--text-md); }

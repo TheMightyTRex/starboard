@@ -1226,8 +1226,8 @@
     appearance: none;
     position: relative;
     flex: none;
-    width: 48px;
-    height: 28px;
+    width: var(--switch-w);
+    height: var(--switch-h);
     margin: 0;
     border: 2px solid var(--color-border);
     background: var(--color-surface-sunken);
@@ -1236,10 +1236,10 @@
   .switch input::after {
     content: "";
     position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 18px;
-    height: 18px;
+    top: calc(3px * var(--size-scale));
+    left: calc(3px * var(--size-scale));
+    width: calc(var(--switch-h) - 10px * var(--size-scale));
+    height: calc(var(--switch-h) - 10px * var(--size-scale));
     background: var(--color-text-muted);
     transition: transform var(--motion-fast);
   }
@@ -1248,8 +1248,13 @@
     background: var(--color-accent);
   }
   .switch input:checked::after {
-    transform: translateX(20px);
+    transform: translateX(calc(var(--switch-w) - var(--switch-h)));
     background: var(--color-accent-text);
+  }
+  /* A smaller switch, for a heading's line (Starboard's Advanced settings): scaled like the standard one. */
+  .switch--compact input {
+    --switch-w: calc(40px * var(--size-scale));
+    --switch-h: calc(24px * var(--size-scale));
   }
   /* Segmented control: radios that look like joined buttons (theme, text size, view). */
   .segmented {
@@ -1612,8 +1617,8 @@
   .app-icon {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: var(--app-icon-size);
+    height: var(--app-icon-size);
     flex: none;
     border: 1px solid var(--color-divider);
     background: var(--color-accent-soft);
@@ -1632,8 +1637,8 @@
   /* A smaller icon (32px) for a card's band and dense rows (Starboard DASH-428, 14 November 2026). Initials keep
      the tile and shrink with it. */
   .app-icon--compact {
-    width: 32px;
-    height: 32px;
+    width: var(--app-icon-size-compact);
+    height: var(--app-icon-size-compact);
     font-size: var(--text-sm);
   }
   /* Card band (Starboard DASH-428, design 2 "band with status", TheMightyTRexUK, 14 November 2026): a grey band
