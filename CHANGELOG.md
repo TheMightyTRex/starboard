@@ -19,6 +19,7 @@ add features.
   - The done-check has a new step, "Rows of cards line up". Dashboard cards keep their different heights on purpose.
 - The topic tabs now come from the shared design system part (page-topics) instead of a copy in `app.css`. Pages without `settings.css` had a 24 px gap between sections; they now have 32 px, as in the design system.
 - Sign out in the side menu, the Bring in order badges and the media-library select box follow the large text size (DASH-734).
+- App icons and the standard switch follow the large text size, from the design system's new size tokens. The icons on app cards and library rows lose their local 40 px copy (DASH-734).
 
 ## [0.43.0] (9 December 2026)
 
