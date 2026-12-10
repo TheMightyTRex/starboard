@@ -250,7 +250,7 @@ async function loadCopies(focusId) {
       try {
         await api("/api/backup/copies/every", { method: "POST", body: { id: p.id, every: everySel.value } });
         p.every = everySel.value;
-        window.SharedComponents.savedNote(everyNote);
+        window.SharedComponents.savedHere(everyNote);
         announce(`Saved: ${p.title} gets copies: ${everySel.selectedOptions[0].text.toLowerCase()}`);
       } catch (err) { everySel.value = was; announce(`Not changed: ${err.message}`); }
     });

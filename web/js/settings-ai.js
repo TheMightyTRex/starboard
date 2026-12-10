@@ -264,7 +264,7 @@ function drawAiRest(box, d, redraw) {
     const revoke = el("button", { type: "button", class: "btn btn--danger btn--compact" }, icon("trash-2"), "Revoke", el("span", { class: "visually-hidden", text: ` ${k.name}` }));
     revoke.addEventListener("click", async () => {
       if (!await confirmDialog({ title: `Revoke ${k.name}?`, message: "The AI tool using this key stops working at once. You can make another key.", confirm: "Revoke", danger: true })) return;
-      try { await api(`/api/keys/${k.id}`, { method: "DELETE" }); await redraw(); showSaved("ai-keys-saved", `${k.name} revoked`); }
+      try { await api(`/api/keys/${k.id}`, { method: "DELETE" }); await redraw(); SharedComponents.savedHere("ai-keys-saved", `${k.name} revoked`); }
       catch (e) { problem(e.message, revoke); }
     });
     const kind = (d.clients.find((c) => c.id === k.client) || {}).name || "AI tool";
@@ -281,7 +281,7 @@ function drawAiRest(box, d, redraw) {
   const activity = d.activity.length ? el("ul", { class: "rows" }, d.activity.map((a) => el("li", { class: "row row--no-lead" },
     el("div", {}, el("div", { class: "row__title", text: a.what }), el("div", { class: "row__meta", text: `${a.who} · ${a.time ? new Date(a.time).toLocaleString("en-GB") : ""}` }))))) : emptyState("Nothing yet", "This list shows what AI tools do and when you make or revoke keys. Starboard never writes what a tool asked or what it answered.");
   box.replaceChildren(
-    section("ai-keys", "Keys for AI tools", "One key for each tool. A key never shows again after the wizard, and Starboard keeps only a scrambled copy of it.", list, el("div", { class: "actions" }, savedNote("ai-keys-saved")),
+    section("ai-keys", "Keys for AI tools", "One key for each tool. A key never shows again after the wizard, and Starboard keeps only a scrambled copy of it.", list, el("div", { class: "actions" }, SharedComponents.savedSlot("ai-keys-saved")),
       el("p", { class: "small muted" }, "Keys you made yourself are on ", el("a", { href: "/settings-security-keys.html", text: "API keys" }), ".")),
     section("ai-activity", "What AI tools did lately", "The newest 30 lines of the audit log about AI tools.", activity),
     d.enabled ? section("ai-off", "Turn off AI tools", "Every AI tool stops at once. Keys stay until you revoke them.", el("div", { class: "actions" }, off)) : null);

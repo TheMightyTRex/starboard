@@ -143,16 +143,8 @@ function dangerSection(id, title, description, ...content) {
   return s;
 }
 
-// A settings page confirms a save beside its button ("Saved at 16:31"), not in a toast (CONTENT-DESIGN.md).
-// The note has a fixed id, so it can be shown after a save that redraws the page.
-function savedNote(id) {
-  return el("span", { class: "saved-note", id, hidden: true });
-}
-
-function showSaved(id, text) {
-  const note = document.getElementById(id);
-  if (note) window.SharedComponents.savedNote(note, text);
-}
+// A settings page confirms a save beside its button ("Saved at 16:31"), not in a toast (CONTENT-DESIGN.md): SharedComponents.savedSlot(id)
+// makes the note and SharedComponents.savedHere(id, text) shows it, also after a save that redraws the page.
 
 // Saves General settings. saved: say so beside the control just used (settingSaved). A part that is drawn again
 // after the save calls settingSaved itself once it is drawn, so the note lands beside the control drawn again.

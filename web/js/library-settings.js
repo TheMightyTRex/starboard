@@ -9,14 +9,14 @@ async function drawLibraryViews() {
   const sorts = { az: "A to Z", added: "Recently added", year: "Year" };
   const saved = Object.entries(views).filter(([tab, v]) => names[tab] && Object.keys(v).length);
   const words = (v) => [sorts[v.sort || "az"], v.layout === "list" ? "list" : `${v.size || "medium"} covers`, v.chip ? "with a filter" : ""].filter(Boolean).join(", ");
-  const note = savedNote("library-views-saved");
+  const note = SharedComponents.savedSlot("library-views-saved");
   const reset = el("button", { type: "button", class: "btn", disabled: !saved.length, text: "Reset Library views" });
   reset.addEventListener("click", async () => {
     try {
       await api("/api/library/views", { method: "DELETE" });
       await drawLibraryViews();
       $("#library-views button")?.focus();
-      showSaved("library-views-saved", "Library views reset");
+      SharedComponents.savedHere("library-views-saved", "Library views reset");
     } catch (e) { problem(e.message, reset); }
   });
   box.replaceChildren(section("library-views-s", "Library views",
@@ -81,7 +81,7 @@ async function drawDiscoverArea(tab, name, body, focusId = "") {
       e.status === 409 ? "Discover's rows come from Reelix. Add Reelix with its key in Manage apps first." : e.message));
     return;
   }
-  const note = savedNote(`${id}-saved`);
+  const note = SharedComponents.savedSlot(`${id}-saved`);
   const move = (label, dir) => el("button", { type: "button", class: "icon-btn", "data-move": dir, "aria-label": `Move ${label} ${dir}` }, icon(dir === "up" ? "arrow-up" : "arrow-down"));
   const list = el("ol", { class: "sortable", id: `${id}-list`, "aria-label": `${name}: Discover rows, top first` },
     d.rows.map((r) => {
@@ -97,7 +97,7 @@ async function drawDiscoverArea(tab, name, body, focusId = "") {
       await api(`/api/library/discover-layout?tab=${tab}`, { method: "POST",
         body: { order: rows.map((r) => r.dataset.value), hidden: rows.filter((r) => !r.querySelector("input").checked).map((r) => r.dataset.value) } });
       reset.disabled = false;
-      showSaved(`${id}-saved`, "Saved");
+      SharedComponents.savedHere(`${id}-saved`, "Saved");
     } catch (e) {
       if (control?.type === "checkbox") { control.checked = true; control.closest(".sortable__row").classList.remove("sortable__row--off"); }
       problem(e.message, control || list);
@@ -114,7 +114,7 @@ async function drawDiscoverArea(tab, name, body, focusId = "") {
     try {
       await api(`/api/library/discover-layout?tab=${tab}`, { method: "DELETE" });
       await drawDiscoverArea(tab, name, body, `${id}-reset`);
-      showSaved(`${id}-saved`, "Standard rows put back");
+      SharedComponents.savedHere(`${id}-saved`, "Standard rows put back");
     } catch (e) { problem(e.message, reset); }
   });
   body.replaceChildren(el("p", { class: "small muted", text: d.rows.some((r) => r.genre) ? "Tick the rows to show. The genre rows, such as Comedy, start unticked. Move them with the arrows, or drag them by the handle." : "Tick the rows to show. Move them with the arrows, or drag them by the handle." }),

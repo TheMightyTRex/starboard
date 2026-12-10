@@ -78,14 +78,14 @@ function historyKeep() {
   const del = el("button", { type: "button", class: "btn btn--danger" }, icon("trash-2"), "Delete history");
   const delNote = el("span", { class: "saved-note", hidden: true });
   select.addEventListener("change", async () => {
-    try { await api("/api/reelix-history/keep", { method: "PUT", body: { days: Number(select.value) } }); window.SharedComponents.savedNote(keptNote); historyLoad(); }
+    try { await api("/api/reelix-history/keep", { method: "PUT", body: { days: Number(select.value) } }); window.SharedComponents.savedHere(keptNote); historyLoad(); }
     catch (e) { problem(e.message, select); }
   });
   del.addEventListener("click", async () => {
     if (!await confirmDialog({ title: "Delete the history?", confirm: "Delete history", danger: true,
       message: "Everything on this page before now goes. Your films, series, music and books are not touched, and Reelix still knows what it has." })) return;
     del.disabled = true;
-    try { window.SharedComponents.savedNote(delNote, (await api("/api/reelix-history/delete", { method: "POST" })).said); historyLoad(); }
+    try { window.SharedComponents.savedHere(delNote, (await api("/api/reelix-history/delete", { method: "POST" })).said); historyLoad(); }
     catch (e) { problem(e.message, del); }
     finally { del.disabled = false; del.focus(); }
   });

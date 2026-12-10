@@ -49,7 +49,7 @@ function acrossDelete() {
     if (!await confirmDialog({ title: "Delete the history across apps?", confirm: "Delete history", danger: true,
       message: "Everything on this page goes. Your apps, your library and each app's own history are not touched." })) return;
     del.disabled = true;
-    try { window.SharedComponents.savedNote(note, (await api("/api/activity-history/delete", { method: "POST" })).said); acrossLoad(); }
+    try { window.SharedComponents.savedHere(note, (await api("/api/activity-history/delete", { method: "POST" })).said); acrossLoad(); }
     catch (e) { problem(e.message, del); }
     finally { del.disabled = false; del.focus(); }
   });

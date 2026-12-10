@@ -559,7 +559,7 @@ async function chooseSchedule(value) {
   } catch (e) { problem(e.message); await loadSchedule(); return; }
   await loadSchedule(value);
   const note = $("#schedule-saved");
-  if (note) window.SharedComponents.savedNote(note);
+  if (note) window.SharedComponents.savedHere(note);
   const s = SCHEDULES.find(([v]) => v === value);
   announce(`Saved: ${s ? s[1] : value}`);
 }
@@ -655,7 +655,7 @@ async function showKeepVersions() {
   select.addEventListener("change", async () => {
     try {
       await api("/api/config/general", { method: "PUT", body: { backup_keep_versions: Number(select.value) } });
-      window.SharedComponents.savedNote(note);
+      window.SharedComponents.savedHere(note);
       await loadSaved();
     } catch (e) { problem(e.message, select); }
   });
