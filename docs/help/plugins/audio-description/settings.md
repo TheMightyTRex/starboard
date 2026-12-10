@@ -20,7 +20,7 @@ Audio description's settings are on its own tab: go to **Settings**, then **Plug
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Add them to the Audio description collection** | The films and series with a described track go into one Jellyfin collection called Audio description, and the ones without are taken out. Every Jellyfin app shows it. Off, the collection stays as it is. Turned on or turned off. | Turned on |
+| **Add them to the Audio description collection** | This is the only change the plug-in makes in Jellyfin. It never changes your files. The daily check runs in quiet hours, reads your library and can take up to 20 minutes on a large one. The films and series with a described track go into one Jellyfin collection called Audio description, and the ones without are taken out. Every Jellyfin app shows it. Off, the collection stays as it is. Turned on or turned off. | Turned on |
 | **Titles with audio description** | A page of its own that lists every film and every episode with a described sound track, from the last check. Read [Titles with audio description](#titles-with-audio-description). | Not a setting |
 | **Films to list** | How many films **Titles with audio description** lists: **All**, or the **Last 10**, **Last 20**, **Last 50**, **Last 100** or **Last 500** added to Jellyfin, newest first. | Last 20 |
 | **Series to list** | How many series **Titles with audio description** lists, by their newest described episode: **All**, or the **Last 10**, **Last 20**, **Last 50**, **Last 100** or **Last 500**, newest first. Each series still lists all its described episodes. | Last 20 |

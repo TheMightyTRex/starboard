@@ -1,19 +1,31 @@
 # Direct play: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Direct play 1.0.4 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Direct play 1.0.5 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.0.4 | 1.14 or later | Not released yet |
+| 1.0.5 | 1.14 or later | 9 December 2026 |
+| 1.0.4 | 1.14 or later | 26 November 2026 |
 | 1.0.3 | 1.14 or later | 17 November 2026 |
 | 1.0.2 | 1.14 or later | 17 November 2026 |
 | 1.0.1 | 1.14 or later | 16 November 2026 |
 | 1.0.0 | 1.14 or later | 14 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.0.5
+
+Changed:
+
+- **Clearer settings:** devices are in two groups (streaming boxes and sticks, televisions and browsers), the slow work is in Re-encode large files, and each setting says whether it only repackages a file or re-encodes the picture.
+- **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+
+Fixed:
+
+- **A full disk:** when the disk has no room to write its progress, it no longer stops working until it is restarted. The progress it could not write is kept and written as soon as there is room, a file that ran out of room is not marked as failed, and half-written files are removed. The page says the disk is full.
 
 ## What is new in 1.0.3
 

@@ -60,7 +60,7 @@ Measured:
 
 6. Check the rules, **Libraries** and **Always keep**. If someone never watches, such as a guest account, add their Jellyfin user name to **People to leave out**. Read [Settings](../library-cleanup/settings.md).
 7. Open **Preview**. It lists what the rules would move now, and the space each frees. Nothing moves from **Preview**.
-8. When **Preview** lists only what you are happy to move, turn on **Move items each day** in **Rules**.
+8. When **Preview** lists only what you are happy to move, turn on **Move items each day**, the last setting. Nothing moves until you have opened **Preview** with the rules as they are, and it asks again after you change a rule.
 9. Add its card to your dashboard. Read [Dashboard card](../library-cleanup/dashboard-card.md).
 
 To move items straight away, first turn on **Move items each day**. Then go to **System**, then **Jobs**, and select **Run now** beside **Move items to the holding folder**.

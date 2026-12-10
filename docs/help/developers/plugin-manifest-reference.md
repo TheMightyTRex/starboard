@@ -242,7 +242,7 @@ refused, and the folder is mounted only for a plug-in that was granted it.
 ### Built from a zip file
 
 From API 1.15, a private plug-in with no registry, such as On demand, can ship its own image as a `Dockerfile` in a
-zip file. People add it in **Settings**, **Plug-ins**, **Add a plug-in**, **Upload a zip file**; a newer zip updates
+zip file. People add it in **Settings**, **Plug-ins**, **Catalogue**, **Upload a zip file**; a newer zip updates
 it from its page, with **Update from a zip file**. A plug-in with `build` cannot be added from an address or a
 catalogue, because there is nothing to build from.
 
@@ -390,10 +390,12 @@ applies: the app runs read only, as a user that is not root, with no capabilitie
 | `copy` | One to eight folders: the folder inside the app, and the folder inside `data/plugins/<id>/data/<into>` it is copied to |
 | `stop` | `true` to stop the app first, so its files are copied whole and its port is free. It is stopped, never removed |
 
-Starboard copies with the app's folders mounted read only, so they are never moved, changed or deleted. Anything the
-plug-in already wrote there is put beside, as `<folder>.before-copy-<date>`. The plug-in must be inactive. Only folders
-the app keeps on the computer (bind mounts) can be copied; a Docker volume is said plainly. Afterwards the person
-removes the app from the main install themselves, in **Settings**, **Install apps**.
+Starboard mounts the app's folders read only, so it never moves, changes or deletes them. It puts anything the
+plug-in already wrote there beside the copy, as `<folder>.before-copy-<date>`. The plug-in must be inactive.
+
+Starboard
+copies only folders the app keeps on the computer (bind mounts), and says so plainly for a Docker volume.
+Afterwards the person removes the app from the main install, in **Settings**, **Apps**, **Your install**.
 
 In a catalogue entry, `rest` says what the app uses at rest, measured: `{"memory_mb": 117, "cpu_percent": 0.22}`.
 Starboard shows it under the plug-in in the catalogue, so people with a small server can choose.
@@ -891,17 +893,17 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.12 | 13 November 2026 | `"user": "media"` on a container that mounts `media/<one folder>`; `link` and `state_label` on a custom setting's item; `file_only` on its add box |
 | 1.13 | 13 November 2026 | App plug-ins: `network:port` and `publish` on `lan` with `host_port`, `{secret:...}` and `{jellyfin:...}` in `env`, `tmpfs`, `data:<path>` and `media/<one folder>:ro`, `pids`, and `adopt` |
 | 1.14 | 14 November 2026 | A card's own refresh time, `refresh_seconds`, in the manifest and in its answer, 10 seconds at the quickest; `recommended` on a catalogue entry; `logo` (and `logo`, `logo_alt` on a catalogue entry); every card drawn with a grey band holding the logo, the name, a status chip and when it last updated (`status`, `status_label` and `updated` in its answer); a `schedule` setting and a job's `schedule`; the `jellyfin:metadata` permission with the `jellyfin-metadata` volume; `update` (a `before` and an `after` step, `health_wait_seconds` and settings `migrations`), with the health wait and an automatic Roll back after every update, and **What is new** shown before an update too |
+| 1.15 | 15 November 2026 | `build` on a container, for an image Starboard builds from the `Dockerfile` in the plug-in's zip file, installed with **Upload a zip file** and updated with **Update from a zip file**; `jellyfin_libraries` with the `jellyfin:libraries` permission; the `library:holding` permission with the `media:holding` volume (the media folder, read and write, for its holding folder `media/.holding/<id>`), and `restore` on a custom setting's item, drawn as **Put back**; `titles` on a card, a title for each card size that fits on one line in that size |
+| 1.16 | 19 November 2026 | The `disk.changed` event; a plug-in is turned on when installed; a custom setting's `add` box and an item's `attach` form take plain text; `STARBOARD_HOME_ADDRESS` for a container with `publish` on the `lan` network |
+| 1.17 | 20 November 2026 | The `sparkline` card: a small line for each series, with the latest, lowest and highest value in words; the `alerts:send` permission, with `POST /api/v1/plugin/alerts` to raise and clear alerts through Starboard's own |
+| 1.19 | 25 November 2026 | `requires`: the system a plug-in needs, shown as a tag (Jellyfin only, Plex or Emby, Needs Reelix), worked out from the permissions of older manifests; 1.18 is DASH-572's |
 | 1.20 | 26 November 2026 | `first_sign_in`: a password Starboard makes for an app plug-in, set by the app before it first starts and shown once on the plug-in's page |
-| 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
+| 1.21 | 27 November 2026 | `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs and name its own main switch; turning off a plug-in or saving its switch as inactive a plug-in that others need asks first and turns them off too |
+| 1.22 | 27 November 2026 | `starboard_tested` and `capabilities`: named optional parts a plug-in needs or uses, listed by `GET /api/v1/`; the plug-in tester checks the range a plug-in names |
+| 1.23 | 27 November 2026 | `replaces_or_adds`: one line on what a plug-in replaces or adds to, shown on the Catalogue card, before install, on its page and in Manage; `icon`: one icon from Starboard's set for its tab in Settings, Plug-ins |
 | 1.24 | 27 November 2026 | The `power:hold` permission, with `POST /api/v1/plugin/hold`, so a plug-in holds Starboard's heavy automatic jobs and downloads on battery; the `time` setting type |
 | 1.25 | 28 November 2026 | The `fetch` permission and manifest field (named sites Starboard fetches from, `POST /api/v1/plugin/fetch`, a record under What it fetched); `handoff:send`, `handoff:receive` and the `handoff/<kind>:send` and `handoff/<kind>:receive` volumes |
-| 1.23 | 27 November 2026 | `replaces_or_adds`: one line on what a plug-in replaces or adds to, shown on the Catalogue card, before install, on its page and in Manage; `icon`: one icon from Starboard's set for its tab in Settings, Plug-ins |
-| 1.22 | 27 November 2026 | `starboard_tested` and `capabilities`: named optional parts a plug-in needs or uses, listed by `GET /api/v1/`; the plug-in tester checks the range a plug-in names |
-| 1.21 | 27 November 2026 | `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs and name its own main switch; turning off a plug-in or saving its switch as inactive a plug-in that others need asks first and turns them off too |
-| 1.19 | 25 November 2026 | `requires`: the system a plug-in needs, shown as a tag (Jellyfin only, Plex or Emby, Needs Reelix), worked out from the permissions of older manifests; 1.18 is DASH-572's |
-| 1.17 | 20 November 2026 | The `sparkline` card: a small line for each series, with the latest, lowest and highest value in words; the `alerts:send` permission, with `POST /api/v1/plugin/alerts` to raise and clear alerts through Starboard's own |
-| 1.16 | 19 November 2026 | The `disk.changed` event; a plug-in is turned on when installed; a custom setting's `add` box and an item's `attach` form take plain text; `STARBOARD_HOME_ADDRESS` for a container with `publish` on the `lan` network |
-| 1.15 | 15 November 2026 | `build` on a container, for an image Starboard builds from the `Dockerfile` in the plug-in's zip file, installed with **Upload a zip file** and updated with **Update from a zip file**; `jellyfin_libraries` with the `jellyfin:libraries` permission; the `library:holding` permission with the `media:holding` volume (the media folder, read and write, for its holding folder `media/.holding/<id>`), and `restore` on a custom setting's item, drawn as **Put back**; `titles` on a card, a title for each card size that fits on one line in that size |
+| 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog](api-changelog.md).

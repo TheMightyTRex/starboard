@@ -1,0 +1,61 @@
+{
+  "shots": [
+    {
+      "topic": "set-speed-limits",
+      "file": "set-speed-limits-1-page.png",
+      "page": "settings-downloads-speed.html",
+      "height": 800,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.querySelector('main input[type=number]')); tag(tab('Speed limits'), 'tab');",
+      "marks": [
+        {
+          "t": "$[data-shot=tab]",
+          "step": 1,
+          "side": "bottom",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "alt": "Settings, Downloads, Speed limits, with Speed limits (step 1) outlined, with example data"
+    },
+    {
+      "topic": "set-speed-limits",
+      "file": "set-speed-limits-2-download.png",
+      "page": "settings-downloads-speed.html",
+      "height": 800,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.querySelector('main input[type=number]')); tag(document.querySelectorAll('main input[type=number]')[0], 'dl');",
+      "marks": [
+        {
+          "t": "$input[data-shot=dl]",
+          "step": 2,
+          "side": "left",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        2
+      ],
+      "alt": "Speed limits, with the Download limit box (step 2) outlined, with example data"
+    },
+    {
+      "topic": "set-speed-limits",
+      "file": "set-speed-limits-3-upload.png",
+      "page": "settings-downloads-speed.html",
+      "height": 800,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; const tab = (t) => [...document.querySelectorAll('header a, header button, main button[role=tab]')].find((a) => a.offsetParent && a.textContent.trim() === t); await until(() => document.querySelector('main input[type=number]')); tag(document.querySelectorAll('main input[type=number]')[1], 'ul');",
+      "marks": [
+        {
+          "t": "$input[data-shot=ul]",
+          "step": 3,
+          "side": "left",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        3
+      ],
+      "alt": "Speed limits, with the Upload limit box for qBittorrent (step 3) outlined, with example data"
+    }
+  ]
+}

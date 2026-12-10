@@ -17,9 +17,12 @@ Starboard, with a keyboard and a screen reader in mind.
 
 1. Go to **Settings**, then **Downloads**, then **Speed limits**. If it says **No download app with a key yet**, add the app
    with its API key first.
+   ![Settings, Downloads, Speed limits, with Speed limits (step 1) outlined, with example data](../images/set-speed-limits-1-page.png)
 2. Find the app. In **Download limit**, enter how many kilobytes a second it may download. 1,000 is about 1 megabyte a second.
    Enter 0 for no limit.
+   ![Speed limits, with the Download limit box (step 2) outlined, with example data](../images/set-speed-limits-2-download.png)
 3. For qBittorrent, in **Upload limit**, enter how many kilobytes a second it may upload, or 0 for no limit.
+   ![Speed limits, with the Upload limit box for qBittorrent (step 3) outlined, with example data](../images/set-speed-limits-3-upload.png)
 4. Move to the next control. Starboard says **Saved** beside the one you changed.
 
 To use the second pair of limits you set in qBittorrent, such as for the daytime, turn on **Use the alternative speed limits**.

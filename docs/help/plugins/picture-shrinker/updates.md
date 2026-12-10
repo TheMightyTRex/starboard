@@ -1,14 +1,15 @@
 # Picture shrinker: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Picture shrinker 1.2.4 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Picture shrinker 1.2.5 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.2.4 | 1.14 or later | Not released yet |
-| 1.2.3 | 1.14 or later | Not released yet |
+| 1.2.5 | 1.14 or later | 9 December 2026 |
+| 1.2.4 | 1.14 or later | 28 November 2026 |
+| 1.2.3 | 1.14 or later | 26 November 2026 |
 | 1.2.2 | 1.14 or later | 17 November 2026 |
 | 1.2.1 | 1.14 or later | 17 November 2026 |
 | 1.2.0 | 1.14 or later | 17 November 2026 |
@@ -17,6 +18,19 @@ Picture shrinker 1.2.4 is the latest version. It needs Starboard with plug-in AP
 | 1.0.0 | 1.14 or later | 15 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.2.5
+
+Added:
+
+- **One choice for sizes and quality:** Balanced, Gentle, Maximum saving or Custom. New installs start on Balanced, which is the same as the old defaults.
+
+Changed:
+
+- **Cannot be held up at start:** setting the disk priority now gives up after 10 seconds instead of waiting.
+- **Reaches Starboard through its socket:** when Starboard gives one (Starboard 0.22 and later), the plug-in uses it, so it works on its own network.
+- The nine size and quality numbers are now in Custom sizes and quality and are used only when you choose Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.
+- **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 
 ## What is new in 1.2.2
 

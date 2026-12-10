@@ -7,7 +7,7 @@ Calibre-Web 1.2.1 is the latest version. It needs Starboard with plug-in API 1.2
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.2.1 | 1.20 or later | Not released yet |
+| 1.2.1 | 1.20 or later | 26 November 2026 |
 | 1.2.0 | 1.20 or later | 26 November 2026 |
 | 1.1.1 | 1.14 or later | 17 November 2026 |
 | 1.1.0 | 1.14 or later | 15 November 2026 |

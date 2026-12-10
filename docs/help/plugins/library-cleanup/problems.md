@@ -43,7 +43,8 @@ Your Starboard's plug-in API is outside what this version of Library clean-up wo
 
 ## Check Move items each day
 
-- Nothing moves until **Move items each day** is on in **Rules**. When it is off, the card says **Turned off** and what **Preview** would move.
+- Nothing moves until **Move items each day** is on. It is the last setting. When it is off, the card says **Turned off** and what **Preview** would move.
+- Nothing moves on its own until you have opened **Preview** with the rules as they are now, and it asks again whenever you change a rule. The card says **Check Preview first**. A plug-in that had already moved items before this check carries on as before.
 - It moves once a day, in Starboard's quiet hours. To move straight away, go to **System**, then **Jobs**, and select **Run now** beside **Move items to the holding folder**.
 - A run moves up to 200 items, within 50 minutes. The next run carries on.
 - It never makes a move that would have to copy the files. It never overwrites something with the same name already in the holding folder.

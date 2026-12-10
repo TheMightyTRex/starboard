@@ -14,7 +14,7 @@
     "media:read",
     "network:lan"
    ],
-   "version": "1.5.2",
+   "version": "1.5.3",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description/starboard-plugin.json",
    "published": true,
@@ -24,11 +24,11 @@
    "logo_alt": "Audio description logo",
    "versions": [
     {
-     "version": "1.5.2",
+     "version": "1.5.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-28",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description/starboard-plugin.json",
-     "changelog": "Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed."
+     "changelog": "Clearer about what it changes: the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take. Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
     },
     {
      "version": "1.1.0",
@@ -48,7 +48,7 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.2.2",
+   "version": "1.2.3",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description-tracks/starboard-plugin.json",
    "published": true,
@@ -58,11 +58,11 @@
    "logo_alt": "Audio description tracks logo",
    "versions": [
     {
-     "version": "1.2.2",
+     "version": "1.2.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description-tracks/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
     },
     {
      "version": "1.0.0",
@@ -82,7 +82,7 @@
     "network:lan",
     "alerts:send"
    ],
-   "version": "0.1.1",
+   "version": "0.1.2",
    "starboard_api": ">=1.17 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/backups-watch/starboard-plugin.json",
    "published": true,
@@ -98,7 +98,7 @@
    "kind": "Books",
    "author": "TheMightyTRexUK",
    "permissions": [],
-   "version": "1.0.1",
+   "version": "1.0.2",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/calibre-library/starboard-plugin.json",
    "published": true,
@@ -161,7 +161,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "1.0.1",
+   "version": "1.0.2",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/checkrr/starboard-plugin.json",
    "published": true,
@@ -185,7 +185,7 @@
     "reelix:key",
     "network:lan"
    ],
-   "version": "1.0.4",
+   "version": "1.0.5",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/direct-play/starboard-plugin.json",
    "published": true,
@@ -203,7 +203,7 @@
    "permissions": [
     "system:read"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/disk-forecast/starboard-plugin.json",
    "published": true,
@@ -213,11 +213,11 @@
    "logo_alt": "Disk forecast logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/disk-forecast/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -236,7 +236,7 @@
    "permissions": [
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/dns-blocking/starboard-plugin.json",
    "published": true,
@@ -246,11 +246,11 @@
    "logo_alt": "Ad blocking logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/dns-blocking/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -269,7 +269,7 @@
    "permissions": [
     "downloads:read"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/download-summary/starboard-plugin.json",
    "published": true,
@@ -279,11 +279,11 @@
    "logo_alt": "Download summary logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/download-summary/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -302,7 +302,7 @@
    "permissions": [
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/home-assistant/starboard-plugin.json",
    "published": true,
@@ -312,11 +312,11 @@
    "logo_alt": "Home Assistant logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/home-assistant/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -335,10 +335,10 @@
    "permissions": [
     "network:lan"
    ],
-   "version": "0.2.0",
+   "version": "0.2.1",
    "starboard_api": ">=1.17 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/immich/starboard-plugin.json",
-   "published": false,
+   "published": true,
    "recommended": false,
    "replaces_or_adds": "Adds to Starboard: dashboard cards from your Immich server. Immich itself stays as it is.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5JbW1pY2ggbG9nbzwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTEiIGZpbGw9IiMzYTRmYjAiLz48cmVjdCB4PSI4IiB5PSIxMSIgd2lkdGg9IjMyIiBoZWlnaHQ9IjI2IiByeD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iMzEiIGN5PSIxOSIgcj0iMyIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Ik05IDMzbDktOSA2IDYgNS01IDEwIDEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==",
@@ -355,7 +355,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/jellystat/starboard-plugin.json",
    "published": true,
@@ -365,11 +365,11 @@
    "logo_alt": "Jellystat logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/jellystat/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up."
     },
     {
      "version": "1.0.0",
@@ -433,7 +433,7 @@
     "library:holding",
     "network:lan"
    ],
-   "version": "1.0.5",
+   "version": "1.1.0",
    "starboard_api": ">=1.15 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/library-cleanup/starboard-plugin.json",
    "published": true,
@@ -452,7 +452,7 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/library-health/starboard-plugin.json",
    "published": true,
@@ -462,11 +462,11 @@
    "logo_alt": "Library health logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/library-health/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -485,7 +485,7 @@
    "permissions": [
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/line-speed/starboard-plugin.json",
    "published": true,
@@ -495,11 +495,11 @@
    "logo_alt": "Line speed logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/line-speed/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -557,7 +557,7 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/most-watched/starboard-plugin.json",
    "published": true,
@@ -567,11 +567,11 @@
    "logo_alt": "Most watched logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/most-watched/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -632,7 +632,7 @@
     "system:read",
     "network:lan"
    ],
-   "version": "1.4.2",
+   "version": "1.5.0",
    "starboard_api": ">=1.16 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/notifications/starboard-plugin.json",
    "published": true,
@@ -642,11 +642,11 @@
    "logo_alt": "Notifications logo",
    "versions": [
     {
-     "version": "1.4.2",
+     "version": "1.5.0",
      "starboard_api": ">=1.16 <2.0",
-     "released": "2026-11-28",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/notifications/starboard-plugin.json",
-     "changelog": "Turn on and turn off: the text and the help pages now say turn on and turn off. How it works has not changed."
+     "changelog": "One choice for what to send: Recommended, Only what needs you now, Everything or Custom. New installs start on Recommended, which sends what the switches sent before. The What to send switches are used only on Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another. Ways to send are labelled optional and listed from the quickest to set up (ntfy, Telegram, Discord) to the longest (email). A way stays off until you turn on its Send by switch."
     },
     {
      "version": "1.1.3",
@@ -673,7 +673,7 @@
     "network:port",
     "alerts:send"
    ],
-   "version": "2.1.1",
+   "version": "2.1.2",
    "starboard_api": ">=1.17 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
    "published": true,
@@ -683,11 +683,11 @@
    "logo_alt": "Uptime and status logo",
    "versions": [
     {
-     "version": "2.1.1",
+     "version": "2.1.2",
      "starboard_api": ">=1.17 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/outside-services/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed. The copy of the design system's styles is current, with every theme and the latest components."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. Design system copy updated: it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule)."
     },
     {
      "version": "1.1.4",
@@ -713,7 +713,7 @@
     "network:lan",
     "media:read"
    ],
-   "version": "0.1.2",
+   "version": "0.1.3",
    "starboard_api": ">=1.16 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/philips-hue/starboard-plugin.json",
    "published": true,
@@ -733,7 +733,7 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.2.4",
+   "version": "1.2.5",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/picture-shrinker/starboard-plugin.json",
    "published": true,
@@ -752,7 +752,7 @@
     "apps:read",
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/remote-access/starboard-plugin.json",
    "published": true,
@@ -762,11 +762,11 @@
    "logo_alt": "Remote access logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/remote-access/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safe to update: an update waits for a connection test or a restart that is running, and the card builds its status the same way as the other plug-ins. Reaches Starboard through its socket when Starboard gives one. Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up."
     },
     {
      "version": "1.0.0",
@@ -821,14 +821,32 @@
    "kind": "System",
    "author": "TheMightyTRexUK",
    "permissions": [],
-   "version": "0.1.1",
+   "version": "0.1.2",
    "starboard_api": ">=1.21 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/single-sign-on/starboard-plugin.json",
-   "published": false,
+   "published": true,
    "recommended": false,
    "replaces_or_adds": "Adds to Starboard: one sign-in for your apps. This first version holds only the switch and the Tailscale name.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5TaW5nbGUgc2lnbi1vbiBsb2dvPC90aXRsZT48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzJmNGY4ZiIvPjxjaXJjbGUgY3g9IjE3IiBjeT0iMjQiIHI9IjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNCAyNGgxNU0zNCAyNHY2TTM5IDI0djUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",
    "logo_alt": "Single sign-on logo"
+  },
+  {
+   "id": "style-eras",
+   "name": "Style eras",
+   "description": "18 styles for Display from the history of desktop and phone design, retro to recent, each checked for contrast.",
+   "kind": "Appearance",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "appearance:styles"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.14 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/style-eras/starboard-plugin.json",
+   "published": true,
+   "recommended": false,
+   "replaces_or_adds": "Adds to Starboard: 18 more styles in Display, from retro desktop looks to recent ones. The styles that come with Starboard stay.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5TdHlsZSBlcmFzIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjMGI1Y2FkIi8+PHBhdGggZD0iTTI0IDEwYTE0IDE0IDAgMSAwIDAgMjhjMi4zIDAgMy4yLTEuNyAyLjMtMy40LS45LTEuOC4zLTMuOSAyLjQtMy45SDMyYTYgNiAwIDAgMCA2LTZjMC04LjItNi4zLTE0LjctMTQtMTQuN3oiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNi41IiBjeT0iMjMiIHI9IjIuNiIgZmlsbD0iIzBiNWNhZCIvPjxjaXJjbGUgY3g9IjIxLjUiIGN5PSIxNi41IiByPSIyLjYiIGZpbGw9IiMwYjVjYWQiLz48Y2lyY2xlIGN4PSIyOS41IiBjeT0iMTciIHI9IjIuNiIgZmlsbD0iIzBiNWNhZCIvPjwvc3ZnPgo=",
+   "logo_alt": "Style eras logo"
   },
   {
    "id": "styles",
@@ -912,7 +930,7 @@
     "network:lan",
     "network:port"
    ],
-   "version": "1.0.2",
+   "version": "1.0.3",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/themearr/starboard-plugin.json",
    "published": true,
@@ -937,7 +955,7 @@
     "network:port",
     "handoff:receive"
    ],
-   "version": "0.21.0",
+   "version": "0.21.1",
    "starboard_api": ">=1.25 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tv-station/starboard-plugin.json",
    "published": true,
@@ -957,10 +975,10 @@
     "alerts:send",
     "power:hold"
    ],
-   "version": "0.2.1",
+   "version": "0.2.2",
    "starboard_api": ">=1.24 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/ups-power/starboard-plugin.json",
-   "published": false,
+   "published": true,
    "recommended": false,
    "replaces_or_adds": "Adds to Starboard: a dashboard card and an alert for your UPS, read from NUT or PeaNUT.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5VUFMgYW5kIHBvd2VyIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjOWE0ZDBiIi8+PHJlY3QgeD0iOSIgeT0iMTYiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxOCIgcng9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNDEgMjJ2NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI0LjUgMTlsLTYgOGg2bC0yIDYgNy05aC02eiIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPgo=",
@@ -1013,7 +1031,7 @@
    "permissions": [
     "network:vpn"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/vpn-check/starboard-plugin.json",
    "published": true,
@@ -1023,11 +1041,11 @@
    "logo_alt": "VPN check logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/vpn-check/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -1047,7 +1065,7 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/watch-stats/starboard-plugin.json",
    "published": true,
@@ -1057,11 +1075,11 @@
    "logo_alt": "Watch statistics logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/watch-stats/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",
@@ -1081,7 +1099,7 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.1.5",
+   "version": "1.1.6",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/watching-now/starboard-plugin.json",
    "published": true,
@@ -1091,11 +1109,11 @@
    "logo_alt": "Watching now logo",
    "versions": [
     {
-     "version": "1.1.5",
+     "version": "1.1.6",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-11-26",
+     "released": "2026-12-09",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/watching-now/starboard-plugin.json",
-     "changelog": "Plainer wording in the text and help pages. How it works has not changed."
+     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
     },
     {
      "version": "1.0.0",

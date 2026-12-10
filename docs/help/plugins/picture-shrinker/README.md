@@ -2,7 +2,7 @@
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
 Shrinks the posters and photos of people Jellyfin keeps, so they take less space. Posters become 900 pixels tall and
-photos of cast and crew 400 pixels wide, both settings. It checks each picture before it replaces the one Jellyfin
+photos of cast and crew 400 pixels wide on the Balanced choice; Gentle, Maximum saving and Custom change the sizes. It checks each picture before it replaces the one Jellyfin
 saved. It runs on the schedule you choose, at the lowest priority.
 
 A Starboard plug-in by TheMightyTRexUK, MIT licence. Its rules are those of a one-off shrink of a Jellyfin server's
@@ -24,8 +24,8 @@ Read [HELP.md](https://github.com/TheMightyTRex/starboard-plugins/blob/main/pict
 
 | Picture | Where Jellyfin keeps it | Shrunk to |
 |---|---|---|
-| Posters | `poster.jpg`, `poster.png` or `poster.webp` under `library` in Jellyfin's metadata folder | At most 900 pixels tall (**Posters no taller than**) |
-| Photos of cast and crew | Under `People` in Jellyfin's metadata folder | At most 400 pixels wide (**Photos of people no wider than**) |
+| Posters | `poster.jpg`, `poster.png` or `poster.webp` under `library` in Jellyfin's metadata folder | At most 900 pixels tall on Balanced (**Posters no taller than** on Custom) |
+| Photos of cast and crew | Under `People` in Jellyfin's metadata folder | At most 400 pixels wide on Balanced (**Photos of people no wider than** on Custom) |
 | Backdrops | `backdrop.jpg`, `backdrop1.jpg` and so on under `library` | At most 1920 pixels wide |
 | Thumbnails | `landscape.*` under `library` | At most 1280 pixels wide |
 | Logos | `logo.*` under `library` | At most 800 pixels wide |

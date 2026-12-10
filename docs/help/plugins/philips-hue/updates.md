@@ -1,17 +1,24 @@
 # Philips Hue: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Philips Hue 0.1.2 is the latest version, and the first. It needs Starboard with plug-in API 1.16 or later (Starboard 0.23.0).
+Philips Hue 0.1.3 is the latest version, and the first. It needs Starboard with plug-in API 1.16 or later (Starboard 0.23.0).
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.1.2 | 1.16 or later | Not released yet |
-| 0.1.1 | 1.16 or later | Not released yet |
+| 0.1.3 | 1.16 or later | 9 December 2026 |
+| 0.1.2 | 1.16 or later | 28 November 2026 |
+| 0.1.1 | 1.16 or later | 26 November 2026 |
 | 0.1.0 | 1.16 or later | 20 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run. A Starboard with an older plug-in API is not offered Philips Hue.
+
+## What is new in 0.1.3
+
+Changed:
+
+- **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 
 ## What is new in 0.1.0
 

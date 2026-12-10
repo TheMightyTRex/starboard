@@ -3205,7 +3205,7 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
-## Starboard API 1.14.0 (not released yet), 28 November 2026
+## Starboard API 1.14.0 (Starboard 0.41.0), 28 November 2026
 
 - **Added:** the MCP tool `read_logs` reads Starboard's log or one app's log, newest first, up to 200 lines, masked. It needs the `logs` scope.
 - **Added:** the MCP tools `list_apps_and_updates` and `explain_error`. `explain_error` takes one problem from `app_health` by its `id`. It gives the log lines about the app and the help topic. Read [MCP tools].
@@ -3219,7 +3219,7 @@ the next major version.
 - **Changed, not breaking:** a pattern in a tool's arguments now ends at the end of the text. `0123456789ab\n` no longer fits `^[0-9a-f]{12}$`.
 - Starboard took away or changed no route, route field or scope. A key with no scopes still lists every tool that needs no explicit scope.
   Starboard API 1.13.0 is plug-in API 1.25 (`fetch`).
-## Plug-in API 1.26.0 (not released yet), 28 November 2026
+## Plug-in API 1.26.0 (Starboard 0.41.0), 28 November 2026
 
 - **Added:** a custom page may answer with the one shared wizard, `{"type": "wizard"}`.
   - It has steps with one question each and a preview on each option.
@@ -3237,7 +3237,7 @@ the next major version.
   and Starboard draws its page as before.
 - Nothing was taken away. Name `>=1.26` in `starboard_api` to use any of them. Read
   [Pages made of the shared parts].
-## Plug-in API 1.25.0 and Starboard API 1.13.0 (not released yet), 28 November 2026
+## Plug-in API 1.25.0 and Starboard API 1.13.0 (Starboard 0.41.0), 28 November 2026
 
 - **Added:** the permission `fetch` and the manifest field `fetch`, up to 12 site names such as `api.openverse.org`. A plug-in on its own
   network (no way out) asks Starboard to fetch an https address from one of its sites with `POST /api/v1/plugin/fetch`. Read
@@ -3252,7 +3252,7 @@ the next major version.
 - **Added:** the capabilities `fetch` and `handoff` in `GET /api/v1/`.
 - Nothing was taken away. Name `>=1.25` in `starboard_api` to use any of these.
 
-## Plug-in API 1.24.0 and Starboard API 1.12.0 (not released yet), 27 November 2026
+## Plug-in API 1.24.0 and Starboard API 1.12.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** the permission `power:hold` and `POST /api/v1/plugin/hold`, so a plug-in such as UPS and power asks Starboard to hold
   its heavy automatic work while the computer runs on battery. While a hold lasts, Starboard does not start by itself its
@@ -3265,7 +3265,7 @@ the next major version.
 - Nothing was taken away. Plug-in API 1.18 was left for this change; the next additive version is 1.24 (1.23 is taken by DASH-585 and DASH-604). Name `>=1.24` in
   `starboard_api` to use either addition.
 
-## Plug-in API 1.23.0 (not released yet), 27 November 2026
+## Plug-in API 1.23.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `replaces_or_adds`, one line (up to 140 characters) on what a plug-in replaces or adds to, in the manifest and in a
   catalogue entry, and `icon`, the name of one icon in Starboard's set for the plug-in's tab in Settings, Plug-ins. Read
@@ -3274,7 +3274,7 @@ the next major version.
 - **Changed:** nothing a plug-in relies on. A plug-in that does not use the new fields works as before. `GET /api/session` lists
   each added plug-in with `icon` (empty when it names none or names one Starboard does not have).
 
-## Plug-in API 1.21.0 (not released yet), 27 November 2026
+## Plug-in API 1.21.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `needs_plugins`, the plug-ins a plug-in needs, and `switch`, the setting that is a plug-in's main switch. Turning off a
   plug-in, or saving its switch as inactive, asks first when other active plug-ins need it: the route answers `409` with the words to
@@ -3282,7 +3282,7 @@ the next major version.
   [Plug-ins that need another plug-in].
 - **Changed:** nothing a plug-in relies on. `POST /api/plugins/<id>/disable` and `PUT /api/plugins/<id>/settings` may now answer `409`
   for a plug-in that others list in `needs_plugins`; none does today. A plug-in that does not use the new fields is drawn as before.
-## Plug-in API 1.22.0 and Starboard API 1.11.0 (not released yet), 27 November 2026
+## Plug-in API 1.22.0 and Starboard API 1.11.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `starboard_tested`, the newest plug-in API version a plug-in was tested with, and `capabilities`, the optional
   parts it needs or uses by name. `GET /api/v1/` answers `capabilities`, the names this Starboard has. A plug-in that needs a
@@ -3298,7 +3298,7 @@ the next major version.
   (an error once it has been removed). Starboard counts, on this computer, which key still calls a route that is going.
 - Nothing was taken away. Name `>=1.22` in `starboard_api` to use either field.
 
-## Starboard API 1.10.0 (not released yet), 26 November 2026
+## Starboard API 1.10.0 (Starboard 0.40.0), 26 November 2026
 
 - **Added:** `deprecations` in `GET /api/v1/`: the features that are going, each with `method`, `path`, `deprecated` and `sunset`
   (dates), `replacement` and `removed`. It is empty until something is deprecated.
@@ -3309,7 +3309,7 @@ the next major version.
   `method` and `path`.
 - Nothing was taken away: every 1.9.0 address answers as before.
 
-## Plug-in API 1.20.0 (not released yet), 26 November 2026
+## Plug-in API 1.20.0 (Starboard 0.40.0), 26 November 2026
 
 - **Changed:** a plug-in that this Starboard cannot run is now stopped when Starboard starts, and shows **Needs an update**
   (before, **Not supported**, and it kept running). It cannot run when its `starboard_api` leaves out this API, or when it
@@ -3328,7 +3328,7 @@ the next major version.
 - **Changed:** nothing a plug-in relies on. A plug-in that does not use it is drawn as before. Name `>=1.20` in
   `starboard_api` to use it, so an older Starboard offers the earlier version instead of one whose password nobody is shown.
 
-## Plug-in API 1.19.0 (not released yet), 25 November 2026
+## Plug-in API 1.19.0 (Starboard 0.40.0), 25 November 2026
 
 - **Added:** `requires`, the system a plug-in needs, as a list of up to four needs: `"jellyfin"`, `"jellyfin only"`,
   `"plex or emby"`, `"reelix"`. Starboard shows it as a tag in words on the Catalogue, the plug-in's page, Manage and
@@ -3345,7 +3345,7 @@ the next major version.
 - **Fixed:** a `sparkline` card may answer an empty list of `series`, with a `note` that says why, for a plug-in that is
   not set up yet. Before, Starboard refused it although the dashboard already showed the note.
 
-## Plug-in API 1.17.0 and Starboard API 1.8.0 (not released yet), 20 November 2026
+## Plug-in API 1.17.0 and Starboard API 1.8.0 (Starboard 0.25.0), 20 November 2026
 
 - **Added:** the `sparkline` card type. A card answers `series`, up to 8, each with a `title` and 1 to 96 `points`
   (numbers of 0 or more, with `null` for a gap), and an optional `unit` and `detail`, and a `note`. Starboard draws a
@@ -4204,7 +4204,7 @@ refused, and the folder is mounted only for a plug-in that was granted it.
 ### Built from a zip file
 
 From API 1.15, a private plug-in with no registry, such as On demand, can ship its own image as a `Dockerfile` in a
-zip file. People add it in **Settings**, **Plug-ins**, **Add a plug-in**, **Upload a zip file**; a newer zip updates
+zip file. People add it in **Settings**, **Plug-ins**, **Catalogue**, **Upload a zip file**; a newer zip updates
 it from its page, with **Update from a zip file**. A plug-in with `build` cannot be added from an address or a
 catalogue, because there is nothing to build from.
 
@@ -4352,10 +4352,12 @@ applies: the app runs read only, as a user that is not root, with no capabilitie
 | `copy` | One to eight folders: the folder inside the app, and the folder inside `data/plugins/<id>/data/<into>` it is copied to |
 | `stop` | `true` to stop the app first, so its files are copied whole and its port is free. It is stopped, never removed |
 
-Starboard copies with the app's folders mounted read only, so they are never moved, changed or deleted. Anything the
-plug-in already wrote there is put beside, as `<folder>.before-copy-<date>`. The plug-in must be inactive. Only folders
-the app keeps on the computer (bind mounts) can be copied; a Docker volume is said plainly. Afterwards the person
-removes the app from the main install themselves, in **Settings**, **Install apps**.
+Starboard mounts the app's folders read only, so it never moves, changes or deletes them. It puts anything the
+plug-in already wrote there beside the copy, as `<folder>.before-copy-<date>`. The plug-in must be inactive.
+
+Starboard
+copies only folders the app keeps on the computer (bind mounts), and says so plainly for a Docker volume.
+Afterwards the person removes the app from the main install, in **Settings**, **Apps**, **Your install**.
 
 In a catalogue entry, `rest` says what the app uses at rest, measured: `{"memory_mb": 117, "cpu_percent": 0.22}`.
 Starboard shows it under the plug-in in the catalogue, so people with a small server can choose.
@@ -4853,17 +4855,17 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.12 | 13 November 2026 | `"user": "media"` on a container that mounts `media/<one folder>`; `link` and `state_label` on a custom setting's item; `file_only` on its add box |
 | 1.13 | 13 November 2026 | App plug-ins: `network:port` and `publish` on `lan` with `host_port`, `{secret:...}` and `{jellyfin:...}` in `env`, `tmpfs`, `data:<path>` and `media/<one folder>:ro`, `pids`, and `adopt` |
 | 1.14 | 14 November 2026 | A card's own refresh time, `refresh_seconds`, in the manifest and in its answer, 10 seconds at the quickest; `recommended` on a catalogue entry; `logo` (and `logo`, `logo_alt` on a catalogue entry); every card drawn with a grey band holding the logo, the name, a status chip and when it last updated (`status`, `status_label` and `updated` in its answer); a `schedule` setting and a job's `schedule`; the `jellyfin:metadata` permission with the `jellyfin-metadata` volume; `update` (a `before` and an `after` step, `health_wait_seconds` and settings `migrations`), with the health wait and an automatic Roll back after every update, and **What is new** shown before an update too |
+| 1.15 | 15 November 2026 | `build` on a container, for an image Starboard builds from the `Dockerfile` in the plug-in's zip file, installed with **Upload a zip file** and updated with **Update from a zip file**; `jellyfin_libraries` with the `jellyfin:libraries` permission; the `library:holding` permission with the `media:holding` volume (the media folder, read and write, for its holding folder `media/.holding/<id>`), and `restore` on a custom setting's item, drawn as **Put back**; `titles` on a card, a title for each card size that fits on one line in that size |
+| 1.16 | 19 November 2026 | The `disk.changed` event; a plug-in is turned on when installed; a custom setting's `add` box and an item's `attach` form take plain text; `STARBOARD_HOME_ADDRESS` for a container with `publish` on the `lan` network |
+| 1.17 | 20 November 2026 | The `sparkline` card: a small line for each series, with the latest, lowest and highest value in words; the `alerts:send` permission, with `POST /api/v1/plugin/alerts` to raise and clear alerts through Starboard's own |
+| 1.19 | 25 November 2026 | `requires`: the system a plug-in needs, shown as a tag (Jellyfin only, Plex or Emby, Needs Reelix), worked out from the permissions of older manifests; 1.18 is DASH-572's |
 | 1.20 | 26 November 2026 | `first_sign_in`: a password Starboard makes for an app plug-in, set by the app before it first starts and shown once on the plug-in's page |
-| 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
+| 1.21 | 27 November 2026 | `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs and name its own main switch; turning off a plug-in or saving its switch as inactive a plug-in that others need asks first and turns them off too |
+| 1.22 | 27 November 2026 | `starboard_tested` and `capabilities`: named optional parts a plug-in needs or uses, listed by `GET /api/v1/`; the plug-in tester checks the range a plug-in names |
+| 1.23 | 27 November 2026 | `replaces_or_adds`: one line on what a plug-in replaces or adds to, shown on the Catalogue card, before install, on its page and in Manage; `icon`: one icon from Starboard's set for its tab in Settings, Plug-ins |
 | 1.24 | 27 November 2026 | The `power:hold` permission, with `POST /api/v1/plugin/hold`, so a plug-in holds Starboard's heavy automatic jobs and downloads on battery; the `time` setting type |
 | 1.25 | 28 November 2026 | The `fetch` permission and manifest field (named sites Starboard fetches from, `POST /api/v1/plugin/fetch`, a record under What it fetched); `handoff:send`, `handoff:receive` and the `handoff/<kind>:send` and `handoff/<kind>:receive` volumes |
-| 1.23 | 27 November 2026 | `replaces_or_adds`: one line on what a plug-in replaces or adds to, shown on the Catalogue card, before install, on its page and in Manage; `icon`: one icon from Starboard's set for its tab in Settings, Plug-ins |
-| 1.22 | 27 November 2026 | `starboard_tested` and `capabilities`: named optional parts a plug-in needs or uses, listed by `GET /api/v1/`; the plug-in tester checks the range a plug-in names |
-| 1.21 | 27 November 2026 | `needs_plugins` and `switch`: a plug-in may list the plug-ins it needs and name its own main switch; turning off a plug-in or saving its switch as inactive a plug-in that others need asks first and turns them off too |
-| 1.19 | 25 November 2026 | `requires`: the system a plug-in needs, shown as a tag (Jellyfin only, Plex or Emby, Needs Reelix), worked out from the permissions of older manifests; 1.18 is DASH-572's |
-| 1.17 | 20 November 2026 | The `sparkline` card: a small line for each series, with the latest, lowest and highest value in words; the `alerts:send` permission, with `POST /api/v1/plugin/alerts` to raise and clear alerts through Starboard's own |
-| 1.16 | 19 November 2026 | The `disk.changed` event; a plug-in is turned on when installed; a custom setting's `add` box and an item's `attach` form take plain text; `STARBOARD_HOME_ADDRESS` for a container with `publish` on the `lan` network |
-| 1.15 | 15 November 2026 | `build` on a container, for an image Starboard builds from the `Dockerfile` in the plug-in's zip file, installed with **Upload a zip file** and updated with **Update from a zip file**; `jellyfin_libraries` with the `jellyfin:libraries` permission; the `library:holding` permission with the `media:holding` volume (the media folder, read and write, for its holding folder `media/.holding/<id>`), and `restore` on a custom setting's item, drawn as **Put back**; `titles` on a card, a title for each card size that fits on one line in that size |
+| 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog].
