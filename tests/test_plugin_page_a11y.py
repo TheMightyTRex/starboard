@@ -19,8 +19,8 @@ class SectionTabsStayClearTest(unittest.TestCase):
     """Target size (WCAG 2.5.8): scrolled, a section tab sat part under the sticky header, too small to press."""
 
     def test_the_tabs_stay_under_the_header_in_a_tall_enough_window(self):
-        css = (WEB / "css" / "parts" / "page-topics.css").read_text()
-        block = re.search(r"@media \(min-width: 768px\) and \(min-height: 640px\) \{(.*?)\n\}", css, re.S)
+        css = " ".join((WEB / "css" / "parts" / "page-topics.css").read_text().split())
+        block = re.search(r"@media \(min-width: 768px\) and \(min-height: 640px\) \{(.*)", css, re.S)
         self.assertIsNotNone(block, "the sticky topic tabs need their media query")
         self.assertRegex(block.group(1), r"\.topic-tabs \{ position: sticky; top: calc\(var\(--header-h\) \+ 1px\)")
         self.assertIn(":root:has(.site-header__tabs) .topic-tabs { top: calc(var(--header-h) + var(--tabs-h) + 1px); }", block.group(1))
