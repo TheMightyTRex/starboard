@@ -19,7 +19,7 @@ class SectionTabsStayClearTest(unittest.TestCase):
     """Target size (WCAG 2.5.8): scrolled, a section tab sat part under the sticky header, too small to press."""
 
     def test_the_tabs_stay_under_the_header_in_a_tall_enough_window(self):
-        css = (WEB / "css" / "app.css").read_text()
+        css = (WEB / "css" / "parts" / "page-topics.css").read_text()
         block = re.search(r"@media \(min-width: 768px\) and \(min-height: 640px\) \{(.*?)\n\}", css, re.S)
         self.assertIsNotNone(block, "the sticky topic tabs need their media query")
         self.assertRegex(block.group(1), r"\.topic-tabs \{ position: sticky; top: calc\(var\(--header-h\) \+ 1px\)")
@@ -27,7 +27,7 @@ class SectionTabsStayClearTest(unittest.TestCase):
 
     def test_focus_is_never_under_the_tabs(self):
         """Focus not obscured (2.4.11): the page keeps the tabs' height clear above what has focus, as they wrap."""
-        css = (WEB / "css" / "app.css").read_text()
+        css = (WEB / "css" / "parts" / "page-topics.css").read_text()
         self.assertIn("scroll-padding-top: calc(var(--header-h) + var(--tabs-h) + var(--topic-tabs-h, 48px) + var(--space-4))", css)
         core = (WEB / "js" / "settings-core.js").read_text()
         self.assertIn('setProperty("--topic-tabs-h", `${nav.offsetHeight}px`)', core)
