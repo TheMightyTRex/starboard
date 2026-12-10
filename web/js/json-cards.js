@@ -213,7 +213,7 @@ function jsonCardEditor(card, opener) {
       jsonCardsDraw();
       panel.close();
       const note = $("#json-cards-saved");
-      if (note) window.SharedComponents.savedNote(note, isNew ? "Added. Put it on the dashboard with Edit dashboard, Add a card" : "Saved");
+      if (note) window.SharedComponents.savedHere(note, isNew ? "Added. Put it on the dashboard with Edit dashboard, Add a card" : "Saved");
       announce(isNew ? `${done.card.name} added. Put it on the dashboard with Edit dashboard, then Add a card.` : `${done.card.name} saved.`);
       setTimeout(() => ($(`[data-json-card="${done.card.id}"]`) || $("#add-json-card"))?.focus(), 0);
     } catch (err) {

@@ -106,7 +106,7 @@ function startGeneral() {
   const serverField = field("Server name", serverName, { hint: `Up to ${config.server_name_max || 10} characters, such as T-Rex. Shown at the start of the level 1 menu on every page. Leave it empty to show no name.`, short: true });
   const namesForm = el("form", { novalidate: true, class: "form-stack" }, serverField,
     field("Dashboard name", siteName, { required: true }),
-    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), savedNote("names-saved")));
+    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), SharedComponents.savedSlot("names-saved")));
   // A count under the box, read with the hint but not announced on every key.
   const max = config.server_name_max || 10;
   const count = el("span", { class: "hint", id: `${serverName.id}-count` });
@@ -123,7 +123,7 @@ function startGeneral() {
     if (!siteName.value.trim()) { setError(siteName, "Enter a name for the dashboard"); siteName.focus(); return; }
     try {
       await saveGeneral({ site_name: siteName.value, server_name: serverName.value });
-      showSaved("names-saved");
+      SharedComponents.savedHere("names-saved");
       document.title = document.title.replace(/ · [^·]*$/, ` · ${config.site_name}`);
       showServerName(config.server_name);
     } catch (err) { setError(serverName, err.message); serverName.focus(); }

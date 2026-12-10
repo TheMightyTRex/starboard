@@ -303,7 +303,7 @@ function rxKindSection(kind, description) {
       message: `Reelix stops using ${i.name} and forgets its settings. You can add it again later.` });
     if (!yes) return;
     const r = await rxCall(kind, "remove", { id: i.id }, `remove ${i.name}`);
-    if (r) { panel?.close(); data = { ...data, ...r }; draw(); showSaved(`rx-${kind}-saved`, `${i.name} removed`); }
+    if (r) { panel?.close(); data = { ...data, ...r }; draw(); SharedComponents.savedHere(`rx-${kind}-saved`, `${i.name} removed`); }
   });
 
   const searchSettings = () => {
@@ -354,7 +354,7 @@ function rxKindSection(kind, description) {
         { have: data.items || [], suggested: data.suggested || [] }) }, icon("plus"), `Add ${words.a}`),
       kind === "indexers" ? el("button", { type: "button", class: "btn btn--quiet", onclick: () => rxAddPanel(kind, { ...words, a: "your own Torznab or Newznab address", many: "kinds" },
         data.catalogue.filter((c) => ["torznab", "newznab"].includes(c.implementation)), add) }, "Your own Torznab or Newznab address") : null,
-      savedNote(`rx-${kind}-saved`));
+      SharedComponents.savedSlot(`rx-${kind}-saved`));
     const known = data.definitions ? el("p", { class: "small muted", text: `Reelix knows ${data.definitions.loaded} sites${data.definitions.last_sync ? `, from a list it last updated on ${formatDate(data.definitions.last_sync)}` : ""}. Nothing is added unless you add it.` }) : null;
     const offers = kind === "mediaservers" ? rxOffers(data.offers || [], (r) => { data = { ...data, ...r }; draw(); }) : null;
     // DASH-257: a download app whose address or user differs from what Starboard set up, with Repair.
@@ -435,13 +435,13 @@ function rxLibrarySection() {
       }, 600);
     };
     Object.values(inputs).forEach((i) => i.addEventListener("input", refresh));
-    const note = savedNote("rx-library-saved");
+    const note = SharedComponents.savedSlot("rx-library-saved");
     const save = el("button", { type: "button", class: "btn btn--primary" }, "Save");
     save.addEventListener("click", async () => {
       save.disabled = true;
       try {
         const out = await rxCall("library", "save", { naming: typed(), pace: pace.value }, "change Reelix's naming");
-        if (out) { draw(out); showSaved("rx-library-saved"); }
+        if (out) { draw(out); SharedComponents.savedHere("rx-library-saved"); }
       } catch (e) { errors.replaceChildren(notice("danger", "Not saved", e.message)); }
       finally { save.disabled = false; }
     });
@@ -682,13 +682,13 @@ function rxFormSection(name, title, about) {
     let form = null;
     if (typed.length) {
       const save = el("button", { type: "submit", class: "btn btn--primary" }, "Save");
-      form = el("form", { class: "form-stack", novalidate: true }, ...typed, el("div", { class: "actions" }, save, savedNote(`rx-${name}-saved`)));
+      form = el("form", { class: "form-stack", novalidate: true }, ...typed, el("div", { class: "actions" }, save, SharedComponents.savedSlot(`rx-${name}-saved`)));
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         save.disabled = true;
         try {
           const out = await rxCall("form", "save", { name, values: Object.fromEntries(read.map((fn) => fn())) }, `change ${title.toLowerCase()}`);
-          if (out) { draw(out, body); showSaved(`rx-${name}-saved`); }
+          if (out) { draw(out, body); SharedComponents.savedHere(`rx-${name}-saved`); }
         } catch (err) { problem(err.message, save); }
         finally { save.disabled = false; }
       });
@@ -712,7 +712,7 @@ function rxFoldersSection() {
       out.addEventListener("click", async () => {
         if (!await confirmDialog({ title: `Take ${f.path} out of Reelix?`, confirm: "Take out", danger: true,
           message: "Reelix stops using this folder for new files. The files in it stay on disk." })) return;
-        try { const o = await rxCall("folders", "remove", { kind: f.kind, id: f.id }, "change Reelix's folders"); if (o) { panel.close(); draw(o, body); showSaved("rx-folders-saved", o.done); } }
+        try { const o = await rxCall("folders", "remove", { kind: f.kind, id: f.id }, "change Reelix's folders"); if (o) { panel.close(); draw(o, body); SharedComponents.savedHere("rx-folders-saved", o.done); } }
         catch (e) { problem(e.message, out); }
       });
     };
@@ -731,7 +731,7 @@ function rxFoldersSection() {
       cancel.addEventListener("click", () => panel.close());
       setTimeout(() => kind.focus(), 0);  // a form in a slide-out starts in its first field
       add.addEventListener("click", async () => {
-        try { const o = await rxCall("folders", "add", { kind: kind.value, path: picker.input.value.trim() }, "change Reelix's folders"); if (o) { panel.close(); draw(o, body); showSaved("rx-folders-saved", o.done); } }
+        try { const o = await rxCall("folders", "add", { kind: kind.value, path: picker.input.value.trim() }, "change Reelix's folders"); if (o) { panel.close(); draw(o, body); SharedComponents.savedHere("rx-folders-saved", o.done); } }
         catch (e) { setError(picker.input, e.message); picker.input.focus(); }
       });
     };
@@ -746,7 +746,7 @@ function rxFoldersSection() {
     add.addEventListener("click", () => addFolder(add));
     body.replaceChildren(rows.length ? el("ul", { class: "rows" }, rows)
       : emptyState("No folders yet", "Reelix has nowhere to put what it finds until it has one.", null),
-      el("div", { class: "actions" }, add, savedNote("rx-folders-saved")));
+      el("div", { class: "actions" }, add, SharedComponents.savedSlot("rx-folders-saved")));
   };
   return rxLockedSection("rx-folders", "Folders", "Where Reelix keeps each kind of media.", "folders", {}, draw, "show Reelix's folders");
 }
@@ -821,7 +821,7 @@ function rxDirectSection() {
 // opens a slide-out with Remove; Add at the foot. The site list's choices apply at once (pattern 2).
 function rxTagsSection() {
   const draw = (r, body) => {
-    const after = (o, note) => { draw(o, body); showSaved("rx-tags-saved", note || o.done); };
+    const after = (o, note) => { draw(o, body); SharedComponents.savedHere("rx-tags-saved", note || o.done); };
     const editTag = (t, opener) => {
       const remove = el("button", { type: "button", class: "btn btn--danger" }, icon("trash-2"), "Remove");
       const panel = sidePanel({ title: `Tag ${t.label}`, opener, body: [
@@ -862,14 +862,14 @@ function rxTagsSection() {
     add.addEventListener("click", () => addTag(add));
     redraw(body, [rows.length ? el("ul", { class: "rows", "aria-label": "Tags" }, rows)
       : emptyState("No tags yet", "You need one only to keep some sites or download apps for some things, such as 4K films."),
-      el("div", { class: "actions" }, add, savedNote("rx-tags-saved"))]);
+      el("div", { class: "actions" }, add, SharedComponents.savedSlot("rx-tags-saved"))]);
   };
   return rxLockedSection("rx-tags", "Tags", "Labels that pair sites and download apps with the things they are for.", "extras", {}, draw, "show Reelix's tags", "tags");
 }
 
 function rxMappingsSection() {
   const draw = (r, body) => {
-    const after = (o) => { draw(o, body); showSaved("rx-mappings-saved", o.done); };
+    const after = (o) => { draw(o, body); SharedComponents.savedHere("rx-mappings-saved", o.done); };
     const editMapping = (m, opener) => {
       const editing = !!m;
       const hostList = [...new Set([...(r.hosts || []), m?.host].filter(Boolean))];
@@ -926,7 +926,7 @@ function rxMappingsSection() {
     add.addEventListener("click", () => editMapping(null, add));
     redraw(body, [rows.length ? el("ul", { class: "rows", "aria-label": "Path mappings" }, rows)
       : emptyState("No path mappings", "Reelix finds finished downloads where each download app says they are. That is right for apps Starboard set up."),
-      el("div", { class: "actions" }, add, savedNote("rx-mappings-saved"))]);
+      el("div", { class: "actions" }, add, SharedComponents.savedSlot("rx-mappings-saved"))]);
   };
   return rxLockedSection("rx-mappings", "Path mappings", "When a download app and Reelix name the same folder differently.", "extras", {}, draw, "show Reelix's path mappings", "mappings");
 }

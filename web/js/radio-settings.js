@@ -59,13 +59,13 @@ function radioSourcesSection() {
       el("h3", { text: "Podcast Index" }),
       el("p", { class: "hint", text: "A free key and secret from podcastindex.org (Sign up for an API key). Reelix keeps the secret." }),
       field("Key", key), field("Secret", secret),
-      el("div", { class: "actions" }, save, savedNote("radio-pi-saved")));
+      el("div", { class: "actions" }, save, SharedComponents.savedSlot("radio-pi-saved")));
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       save.disabled = true;
       try {
         const out = await send({ podcastindex_key: key.value.trim(), podcastindex_secret: secret.value });
-        if (out) { saved = out.state; secret.value = ""; showSaved("radio-pi-saved"); }
+        if (out) { saved = out.state; secret.value = ""; SharedComponents.savedHere("radio-pi-saved"); }
       } catch (err) { problem(err.message, save); }
       finally { save.disabled = false; }
     });
@@ -84,7 +84,7 @@ function radioLogosSection() {
     const add = el("button", { type: "submit", class: "btn" }, icon("upload"), "Add logos");
     const form = el("form", { class: "form-stack", novalidate: true },
       field("A zip of station logos", filePicker(file), { hint: "PNG, JPEG or WebP pictures named after their stations, such as BBC-Radio-4.png. A file with the same name replaces the one you have." }),
-      el("div", { class: "actions" }, add, savedNote("radio-logos-saved")));
+      el("div", { class: "actions" }, add, SharedComponents.savedSlot("radio-logos-saved")));
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       setError(file, "");
@@ -97,7 +97,7 @@ function radioLogosSection() {
         if (!r.ok) throw new Error(out.error || `Starboard answered ${r.status}`);
         const words = `Added ${out.added} logo${out.added === 1 ? "" : "s"}${out.skipped ? `; ${out.skipped} other file${out.skipped === 1 ? "" : "s"} left out` : ""}`;
         draw(await api("/api/library/radio-logos?tab=radio"));
-        showSaved("radio-logos-saved", words);
+        SharedComponents.savedHere("radio-logos-saved", words);
       } catch (err) { setError(file, err.message); file.focus(); }
       finally { add.disabled = false; }
     });
@@ -170,7 +170,7 @@ function radioLibrarySection() {
     const again = el("button", { type: "button", class: "btn" }, icon("refresh-cw"), "Read the library again");
     again.addEventListener("click", async () => {
       again.disabled = true;
-      try { const out = await api("/api/radio/review/rescan", { method: "POST" }); showSaved("radio-library-said", out.done); }
+      try { const out = await api("/api/radio/review/rescan", { method: "POST" }); SharedComponents.savedHere("radio-library-said", out.done); }
       catch (e) { problem(e.message, again); }
       finally { again.disabled = false; }
     });
@@ -192,7 +192,7 @@ function radioLibrarySection() {
       rows.length ? el("ul", { class: "rows", "aria-label": "Podcasts with files that match no episode" }, rows)
         : emptyState("Every file is matched", r.read ? "Each file in the library belongs to an episode Reelix knows." : "Nothing to show until Reelix reads the library."),
       el("p", { class: "small muted", text: r.synced_at ? `Reelix last read the library ${formatDate(r.synced_at, true)}.` : "" }),
-      el("div", { class: "actions" }, again, savedNote("radio-library-said"))].filter(Boolean));
+      el("div", { class: "actions" }, again, SharedComponents.savedSlot("radio-library-said"))].filter(Boolean));
   };
   const load = () => api("/api/radio/review").then(draw).catch((e) => body.replaceChildren(notice("info", "Reelix could not be asked", e.message)));
   load();

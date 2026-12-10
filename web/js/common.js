@@ -567,7 +567,7 @@ function savedBeside(text, options) {
     note = el("span", { class: "saved-note", hidden: true });
     if (inside) spot.append(note); else spot.after(note);
   }
-  window.SharedComponents.savedNote(note, text === "Saved" ? "" : text);
+  window.SharedComponents.savedHere(note, text === "Saved" ? "" : text);
   return true;
 }
 // Settings pattern 2 (DASH-309): a saved setting says so beside the control that was used ("Saved at 16:31"),
@@ -1824,7 +1824,7 @@ function ownColoursChoice(idPrefix = "own") {
   const list = el("div", { class: "option-cards option-cards--row" });
   const box = el("fieldset", { class: "stack-2", "data-own-colours": "" }, el("legend", { text: "Accent colour" }),
     el("p", { class: "hint", id: `${name}-hint`, text: "Mica, Starboard's own style, in the accent you choose: for everyone on this server. Reset style comes back to it." }),
-    list, savedNote(`${name}-saved`));
+    list, SharedComponents.savedSlot(`${name}-saved`));
   const tick = () => $$(`input[name="${name}"]`, list).forEach((r) => { r.checked = r.value === ownColours; });
   palettes().then((all) => {
     list.replaceChildren(...Object.entries(all).map(([key, p]) => {
@@ -1833,7 +1833,7 @@ function ownColoursChoice(idPrefix = "own") {
         try {
           await api("/api/config/general", { method: "PUT", body: { own_colours: key } });
           setOwnColours(key);
-          showSaved(`${name}-saved`);
+          SharedComponents.savedHere(`${name}-saved`);
         } catch (err) { tick(); problem(err.message, input); }
       });
       return el("label", { class: "option-card" }, input,
@@ -1858,7 +1858,7 @@ function shadowsSwitch(idPrefix = "sh") {
     try {
       await api("/api/config/general", { method: "PUT", body: { shadows_off: want } });
       setShadowsOff(want);
-      window.SharedComponents.savedNote(saved);  // "Saved at 16:31" beside the switch
+      window.SharedComponents.savedHere(saved);  // "Saved at 16:31" beside the switch
     } catch (err) { box.checked = !want; problem(err.message, box); }
   });
   const onChange = () => (box.isConnected ? (box.checked = shadowsOff) : document.removeEventListener("shadowschange", onChange));

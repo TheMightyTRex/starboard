@@ -79,10 +79,10 @@ async function startJellyfin() {
   const address = el("input", { class: "input", inputmode: "url", autocomplete: "off", value: x().livetv_address, placeholder: d.self_url });
   const addressForm = el("form", { class: "form-stack", novalidate: true },
     field("Address Jellyfin uses to reach Starboard", address, { hint: `For channel logos and Pluto streams. Blank: ${d.self_url}. Jellyfin must be able to open it, so Starboard needs home network access on.` }),
-    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), savedNote("livetv-address-saved")));
+    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), SharedComponents.savedSlot("livetv-address-saved")));
   addressForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (await save({ livetv_address: address.value })) { await startJellyfin(); showSaved("livetv-address-saved"); }
+    if (await save({ livetv_address: address.value })) { await startJellyfin(); SharedComponents.savedHere("livetv-address-saved"); }
   });
   // Where Jellyfin sees the files (DASH-229): blank lets Starboard work it out for an Install apps stack.
   const jfFolderForm = locationPicker({ id: "livetv-folder", label: "Live TV folder inside Jellyfin", app: "jellyfin", value: x().livetv_jellyfin_folder || "",

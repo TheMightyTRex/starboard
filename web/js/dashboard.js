@@ -591,7 +591,7 @@ function drawEditBar() {
       const edit = $("#dash-actions button");
       const note = el("span", { class: "saved-note", hidden: true });
       $("#dash-actions").append(note);
-      window.SharedComponents.savedNote(note);
+      window.SharedComponents.savedHere(note);
       edit?.focus();
       $("#dash-summary").textContent = `${LAYOUTS[dash.layout].name}. Change it with Edit dashboard.`;
     } catch (e) { problem(e.message, save); }

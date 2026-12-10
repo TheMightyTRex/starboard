@@ -564,7 +564,7 @@ startPage().then(async () => {
       // A saved note where the button was (R5: not a toast); the button goes, so focus goes to the search.
       const note = $("#lib-save-note") || el("span", { class: "saved-note", id: "lib-save-note", hidden: true });
       $("#lib-actions").prepend(note);
-      window.SharedComponents.savedNote(note, `Saved as how ${NOUN[TAB][1]} open. Reset it in Settings, General.`);
+      window.SharedComponents.savedHere(note, `Saved as how ${NOUN[TAB][1]} open. Reset it in Settings, General.`);
       updateSaveButton();
       $("#lib-q").focus();
     } catch (err) { toast(err.message, { tone: "danger" }); }

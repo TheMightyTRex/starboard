@@ -1661,7 +1661,7 @@ function takeoverSection() {
     // DASH-192: Seerr beside Reelix: keep it, or use Reelix's own requests. A choice saves as soon as it changes.
     function requestsSection(rq, n) {
       const name = `requests-${Date.now()}`;
-      const note = savedNote("tk-requests-saved");
+      const note = SharedComponents.savedSlot("tk-requests-saved");
       const said = el("div", { class: "stack-2", "aria-live": "polite" });
       const message = el("div", { class: "stack-2" });
       const showMessage = (choice) => {
@@ -1682,7 +1682,7 @@ function takeoverSection() {
               // The takeover's list changes with it (Seerr taken over, or stopped), so the section is drawn again.
               await draw();
               $(`[aria-labelledby="tk-requests-h"] input[value="${v}"]`)?.focus();
-              showSaved("tk-requests-saved", "Saved");
+              SharedComponents.savedHere("tk-requests-saved", "Saved");
             } catch (err) { said.replaceChildren(notice("danger", "Not saved", err.message)); }
           });
           return el("label", { class: "option-card" }, r, el("strong", { text: title + (v === rq.recommended ? " (recommended)" : "") }), el("small", { text: about }));

@@ -78,7 +78,7 @@ async function rsBackups(body, locked) {
           r = { ...r, ...o };
           was = select.value;
           select.focus();
-          window.SharedComponents.savedNote(note);
+          window.SharedComponents.savedHere(note);
         } catch (e) { select.value = String(was); problem(e.message, select); }
       });
       return note;
@@ -100,7 +100,7 @@ async function rsBackups(body, locked) {
         [["settings", `Next to its settings${disk(beside)}`], ["media", `In the media folder${disk(media)}`]]
           .map(([v, text]) => el("option", { value: v, text, selected: v === p.chosen })));
       const note = applies(where, p.chosen, () => rsCall("backup-place", { place: where.value }, "change where Reelix keeps its backups"),
-        (o) => { draw(o); $("#rs-place")?.focus(); const n = $("#rs-place")?.parentElement.querySelector(".saved-note"); if (n) window.SharedComponents.savedNote(n); announce(o.done); });
+        (o) => { draw(o); $("#rs-place")?.focus(); const n = $("#rs-place")?.parentElement.querySelector(".saved-note"); if (n) window.SharedComponents.savedHere(n); announce(o.done); });
       settings.push(setting(where, "Where Reelix keeps them",
         `${media.folder} is on another disk than Reelix's settings, so a failed system disk does not take the backups with it. The backups already made move with the choice. Reelix uses the new folder once it has restarted.`, note));
     } else if (p && p.same_disk) {

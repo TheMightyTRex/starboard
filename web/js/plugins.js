@@ -208,13 +208,13 @@ function pluginSettingsGroups(p, redraw) {
       const noteId = `${id}-saved`;
       const row = (control) => {  // the saved note sits beside the control (.setting__control .saved-note)
         const li = settingRow(s.label, s.hint, control, `${id}-l`);
-        li.querySelector(".setting__control").append(savedNote(noteId));
+        li.querySelector(".setting__control").append(SharedComponents.savedSlot(noteId));
         return li;
       };
       if (s.type === "switch") {
         const input = el("input", { type: "checkbox", role: "switch", id, checked: !!s.value, "aria-labelledby": `${id}-l` });
         input.addEventListener("change", async () => {
-          try { await put({ [s.key]: input.checked }); showSaved(noteId); }
+          try { await put({ [s.key]: input.checked }); SharedComponents.savedHere(noteId); }
           catch (err) { input.checked = !input.checked; if (!err.cancelled) problem(err.message, input); else input.focus(); }
         });
         rows.push(row(el("label", { class: "switch" }, input)));
@@ -222,16 +222,16 @@ function pluginSettingsGroups(p, redraw) {
         let was = s.value ?? "";
         const picker = locationPicker({ id, label: s.label, value: was, app: `plugin:${p.id}`, hint: s.hint,
           onChange: async (v) => {
-            try { await put({ [s.key]: v }); was = v; showSaved(noteId); }
+            try { await put({ [s.key]: v }); was = v; SharedComponents.savedHere(noteId); }
             catch (err) { picker.input.value = was; picker.refresh(); problem(err.message, picker.input); }
           } });
-        rows.push(el("li", { class: "setting setting--location" }, picker.node, savedNote(noteId)));
+        rows.push(el("li", { class: "setting setting--location" }, picker.node, SharedComponents.savedSlot(noteId)));
       } else if (s.type === "choice") {
         const select = el("select", { class: "select", id, "aria-labelledby": `${id}-l` },
           (s.choices || []).map((c) => el("option", { value: c.value, text: c.label, selected: c.value === s.value })));
         let was = select.value;
         select.addEventListener("change", async () => {
-          try { await put({ [s.key]: select.value }); was = select.value; showSaved(noteId); }
+          try { await put({ [s.key]: select.value }); was = select.value; SharedComponents.savedHere(noteId); }
           catch (err) { select.value = was; problem(err.message, select); }
         });
         rows.push(row(select));
@@ -242,7 +242,7 @@ function pluginSettingsGroups(p, redraw) {
         let was = input.value;
         input.addEventListener("change", async () => {
           if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.value)) { problem(`${s.label}: give a time such as 22:00`, input); input.value = was; return; }
-          try { await put({ [s.key]: input.value }); was = input.value; showSaved(noteId); }
+          try { await put({ [s.key]: input.value }); was = input.value; SharedComponents.savedHere(noteId); }
           catch (err) { input.value = was; problem(err.message, input); }
         });
         rows.push(row(input));
@@ -251,7 +251,7 @@ function pluginSettingsGroups(p, redraw) {
         let was = input.value;
         input.addEventListener("change", async () => {
           if (input.value === "" || !input.checkValidity()) { problem(`${s.label}: give a number from ${s.min ?? ""} to ${s.max ?? ""}`.replace("from  to ", ""), input); input.value = was; return; }
-          try { await put({ [s.key]: Number(input.value) }); was = input.value; showSaved(noteId); }
+          try { await put({ [s.key]: Number(input.value) }); was = input.value; SharedComponents.savedHere(noteId); }
           catch (err) { input.value = was; problem(err.message, input); }
         });
         rows.push(row(s.unit ? unitInput(input, s.unit) : input));
@@ -275,7 +275,7 @@ function pluginSettingsGroups(p, redraw) {
     let form = null;
     if (typed.length) {
       form = el("form", { class: "form-stack", novalidate: true }, typed,
-        el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), savedNote(`${tag}-saved`)));
+        el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), SharedComponents.savedSlot(`${tag}-saved`)));
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const settings = {};
@@ -285,7 +285,7 @@ function pluginSettingsGroups(p, redraw) {
         }
         try {
           await put(settings);
-          showSaved(`${tag}-saved`);
+          SharedComponents.savedHere(`${tag}-saved`);
           if (p.status?.state === "needs-setup") { announce("Saved. Turn it on on State when you are ready"); redraw(); }  // the state may have changed
         }
         catch (err) { problem(err.message, form.querySelector("button[type=submit]")); }
@@ -317,7 +317,7 @@ function scheduleRow(s, id, noteId, put) {
     show();
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time.value)) { problem(`${s.label}: give a time such as 03:30`, time); time.value = was.time; return; }
     const next = { every: every.value, time: time.value, ...(every.value === "week" ? { day: day.value } : {}), ...(every.value === "month" ? { date: Number(date.value) } : {}) };
-    try { await put({ [s.key]: next }); was = { ...was, ...next }; showSaved(noteId); }
+    try { await put({ [s.key]: next }); was = { ...was, ...next }; SharedComponents.savedHere(noteId); }
     catch (err) { every.value = was.every; day.value = was.day; date.value = String(was.date); time.value = was.time; show(); problem(err.message, control); }
   };
   for (const c of [every, day, date]) c.addEventListener("change", () => save(c));
@@ -326,7 +326,7 @@ function scheduleRow(s, id, noteId, put) {
     field("How often", every, { short: true }), dayField, dateField, field("Time", time, { short: true }));
   const li = settingRow(s.label, [s.hint, "A month without the date runs on its last day."].filter(Boolean).join(" "), group, `${id}-l`);
   li.classList.add("setting--schedule");
-  li.querySelector(".setting__control").append(savedNote(noteId));
+  li.querySelector(".setting__control").append(SharedComponents.savedSlot(noteId));
   return li;
 }
 
@@ -881,7 +881,7 @@ function customScreen(p, s) {
       const note = el("span", { class: "saved-note", id: `${id}-saved`, hidden: true });
       input.addEventListener("change", () => run({ action: "bulk", id: b.id, value: input.checked ? "on" : "off" }, input, (out) => {
         const again = document.getElementById(`${id}-saved`);
-        if (again && out.said) window.SharedComponents.savedNote(again, out.said);
+        if (again && out.said) window.SharedComponents.savedHere(again, out.said);
       }));
       return el("li", { class: "setting" },
         el("div", { class: "setting__text" }, el("span", { class: "setting__label", id: `${id}-l`, text: b.label }),
@@ -1020,7 +1020,7 @@ function customScreen(p, s) {
       if (holder) {
         const note = el("span", { class: "saved-note" });
         holder.append(el("div", { class: "row__meta" }, note));
-        window.SharedComponents.savedNote(note, out.said);  // a status: read out once, beside what changed
+        window.SharedComponents.savedHere(note, out.said);  // a status: read out once, beside what changed
       } else { said.textContent = out.said; announce(out.said); }
     }
     if (top !== null && top !== undefined) window.scrollBy(0, again.getBoundingClientRect().top - top);  // after the note, so nothing moves
@@ -1433,7 +1433,7 @@ function customScreen(p, s) {
         const note = el("span", { class: "saved-note", id: `${id}-saved`, hidden: true });
         input.addEventListener("change", () => run({ action: "bulk", id: b.id, value: input.checked ? "on" : "off" }, input, (out) => {
           const again = document.getElementById(`${id}-saved`);
-          if (again && out.said) window.SharedComponents.savedNote(again, out.said);
+          if (again && out.said) window.SharedComponents.savedHere(again, out.said);
         }));
         return el("div", { class: "fold__switch" }, note, el("label", { class: "switch" }, input));
       })() : null;

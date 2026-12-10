@@ -56,7 +56,7 @@ async function startSecurity() {
       field("Current password", current, { required: true }),
       field("New password", fresh, { required: true }),
       field("Enter the new password again", again, { required: true })),
-    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn btn--primary", text: "Change password" }), savedNote("password-saved")));
+    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn btn--primary", text: "Change password" }), SharedComponents.savedSlot("password-saved")));
   pwForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     [current, fresh, again].forEach((c) => setError(c, ""));
@@ -66,7 +66,7 @@ async function startSecurity() {
     try {
       await api("/api/password", { method: "POST", body: { current: current.value, new: fresh.value } });
       pwForm.reset();
-      showSaved("password-saved", "Password changed. Everyone else is signed out");
+      SharedComponents.savedHere("password-saved", "Password changed. Everyone else is signed out");
     } catch (err) {
       if (err.status === 401 || err.status === 429) { setError(current, err.message); current.focus(); }
       else { setError(fresh, err.message); fresh.focus(); }
@@ -183,7 +183,7 @@ function apiKeys() {
       foot: [revoke] });
     revoke.addEventListener("click", async () => {
       if (!await confirmDialog({ title: `Revoke ${k.name}?`, message: "Anything using this key stops working at once.", confirm: "Revoke", danger: true })) return;
-      try { draw((await api(`/api/keys/${k.id}`, { method: "DELETE" })).keys); panel.close(); showSaved("keys-saved", `${k.name} revoked`); }
+      try { draw((await api(`/api/keys/${k.id}`, { method: "DELETE" })).keys); panel.close(); SharedComponents.savedHere("keys-saved", `${k.name} revoked`); }
       catch (e) { problem(e.message, revoke); }
     });
   };
@@ -246,7 +246,7 @@ function apiKeys() {
   const helpBase = ($("[data-help-link]")?.getAttribute("href") || "https://themightytrex.github.io/starboard/help/").replace(/(\/help\/).*$/, "$1");
   const helpLink = (page, text) => el("a", { href: `${helpBase}developers/${page}.html`, target: "_blank", rel: "noopener noreferrer" },
     text, el("span", { class: "visually-hidden", text: " (opens in a new tab)" }));
-  box.append(list, el("div", { class: "actions" }, add, savedNote("keys-saved")),
+  box.append(list, el("div", { class: "actions" }, add, SharedComponents.savedSlot("keys-saved")),
     el("p", { class: "small muted" }, "What the API offers: ", helpLink("api-quickstart", "the API quickstart"), ", ",
       helpLink("api-reference", "every route"), " and ", el("a", { href: "/api/v1/openapi.json", text: "the API description (OpenAPI)" }), "."));
   return box;

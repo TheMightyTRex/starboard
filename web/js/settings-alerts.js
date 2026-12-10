@@ -45,7 +45,7 @@ function startAlerts() {
   const channelForm = el("form", { novalidate: true },
     el("div", { class: "form-grid" }, field("Send alerts to", kind), field("Address", url, { hint: urlHint, span: true }), field("Token", token, { hint: tokenHint, span: true })),
     el("div", { class: "actions" },
-      el("button", { type: "submit", class: "btn", text: "Save where alerts go" }), savedNote("channel-saved"),
+      el("button", { type: "submit", class: "btn", text: "Save where alerts go" }), SharedComponents.savedSlot("channel-saved"),
       el("button", { type: "button", class: "btn", id: "alert-test", onclick: async (e) => {
         e.currentTarget.disabled = true;
         try { await api("/api/alerts/test", { method: "POST" }); toast("Test alert sent. Check that it arrived."); }
@@ -60,7 +60,7 @@ function startAlerts() {
       await saveGeneral({ watch: { channel: { kind: kind.value, url: url.value, token: token.value } } });
       token.value = "";
       describe();
-      showSaved("channel-saved");
+      SharedComponents.savedHere("channel-saved");
     } catch (err) { channelError.replaceChildren(notice("danger", "Not saved", err.message)); }
   });
 

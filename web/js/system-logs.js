@@ -30,7 +30,7 @@ async function saveShown(change, control) {
   await load();
   const note = $("#logs-limit-note");
   note.replaceChildren();
-  window.SharedComponents.savedNote(note);
+  window.SharedComponents.savedHere(note);
 }
 
 function renderLimits() {
@@ -102,7 +102,7 @@ async function setDetail(mode) {
   select.focus();
   const note = el("span", { class: "saved-note", hidden: true });
   select.after(note);
-  window.SharedComponents.savedNote(note, mode === "off" ? "Off" : mode === "day" ? "Turned on for 24 hours" : "On");
+  window.SharedComponents.savedHere(note, mode === "off" ? "Off" : mode === "day" ? "Turned on for 24 hours" : "On");
 }
 
 function renderReport() {
@@ -119,7 +119,7 @@ function renderReport() {
       // Beside the button, not a toast (R5).
       const note = copy.parentElement.querySelector(".saved-note") || el("span", { class: "saved-note", hidden: true });
       copy.parentElement.append(note);
-      window.SharedComponents.savedNote(note, "Copied. Paste it into the issue.");
+      window.SharedComponents.savedHere(note, "Copied. Paste it into the issue.");
     } catch { problem("Could not copy. Use Download instead"); }
   });
   const preview = el("pre", { class: "code-block", text: "Loading…" });

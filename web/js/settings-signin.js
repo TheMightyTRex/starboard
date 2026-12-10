@@ -50,7 +50,7 @@ async function startSignin() {
     if (!on) {
       const go = el("button", { type: "button", class: "btn btn--primary" }, icon("shield-check"), "Set up a two-step code");
       go.addEventListener("click", () => setUpTotp(go));
-      body.push(el("div", { class: "actions" }, go, savedNote("totp-saved")));
+      body.push(el("div", { class: "actions" }, go, SharedComponents.savedSlot("totp-saved")));
     } else {
       const again = el("button", { type: "button", class: "btn" }, icon("refresh-cw"), "Make new recovery codes");
       again.addEventListener("click", () => newCodes(again));
@@ -58,11 +58,11 @@ async function startSignin() {
       off.addEventListener("click", async () => {
         const r = await askPassword({ title: "Turn off the two-step code?", message: "Signing in then needs only the password. The recovery codes stop working.", confirm: "Turn off", danger: true });
         if (!r) return;
-        try { st = { ...st, ...(await api("/api/security/totp/off", { method: "POST", body: { password: r.password } })) }; draw(); showSaved("totp-saved", "Two-step code turned off"); }
+        try { st = { ...st, ...(await api("/api/security/totp/off", { method: "POST", body: { password: r.password } })) }; draw(); SharedComponents.savedHere("totp-saved", "Two-step code turned off"); }
         catch (e) { problem(e.message, off); }
       });
       body.push(el("p", { class: "small", id: "recovery-left", text: `${st.totp.recovery_left} of 8 recovery codes left. Each works once.` }),
-        el("div", { class: "actions" }, again, off, savedNote("totp-saved")));
+        el("div", { class: "actions" }, again, off, SharedComponents.savedSlot("totp-saved")));
     }
     return section("sc-2fa", "Two-step code", "After the password, Starboard asks for the 6 digit code from an authenticator app on your phone. It is off until you set it up.", state, ...body);
   }
@@ -104,7 +104,7 @@ async function startSignin() {
     const text = codes.join("\n");
     const list = el("ul", { class: "recovery-codes", "aria-label": "Recovery codes" }, codes.map((c) => el("li", {}, el("code", { text: c }))));
     const done = el("button", { type: "button", class: "btn btn--primary", text: "I have saved them" });
-    done.addEventListener("click", () => { panel.close(); showSaved("totp-saved", "Two-step code turned on"); });
+    done.addEventListener("click", () => { panel.close(); SharedComponents.savedHere("totp-saved", "Two-step code turned on"); });
     panel.setTitle("Save your recovery codes");
     panel.body.replaceChildren(
       notice("warning", "Save these now", "Starboard shows them only this once. Each works once, if you lose your phone. Keep them somewhere safe, such as a password manager."),
@@ -157,7 +157,7 @@ async function startSignin() {
       otherField,
       field("The value that is you", f.value, { hint: "For a verified email, your address. The provider must say it has checked it." }));
     const save = el("button", { type: "submit", class: "btn btn--primary", text: "Save and check the provider" });
-    form.append(el("div", { class: "actions" }, save, savedNote("sso-saved")));
+    form.append(el("div", { class: "actions" }, save, SharedComponents.savedSlot("sso-saved")));
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const r = await askPassword({ title: "Save single sign-on", message: "Saving turns single sign-on off until you have tested it again.", confirm: "Save" });
@@ -167,7 +167,7 @@ async function startSignin() {
           password: r.password, name: f.name.value, issuer: f.issuer.value, client_id: f.client_id.value, client_secret: f.client_secret.value,
           redirect_uri: f.redirect_uri.value, claim: f.claim.value === "other" ? f.other.value : f.claim.value, value: f.value.value } })) };
         draw();
-        showSaved("sso-saved", "Saved. The provider answered");
+        SharedComponents.savedHere("sso-saved", "Saved. The provider answered");
       } catch (err) { problem(err.message, save); }
     });
     const parts = [state, form];
@@ -182,14 +182,14 @@ async function startSignin() {
         const r = await askPassword({ title: want ? "Allow single sign-on?" : "Turn off single sign-on?", confirm: want ? "Allow" : "Turn off", danger: !want,
           message: want ? "The sign-in page then offers a button for your provider, beside the password." : "The button goes. The password works again, even if you had turned it off." });
         if (!r) { allow.focus(); return; }
-        try { st = { ...st, ...(await api("/api/security/oidc/enable", { method: "POST", body: { password: r.password, enabled: want } })) }; draw(); showSaved("sso-saved", want ? "Single sign-on is on" : "Single sign-on is off"); }
+        try { st = { ...st, ...(await api("/api/security/oidc/enable", { method: "POST", body: { password: r.password, enabled: want } })) }; draw(); SharedComponents.savedHere("sso-saved", want ? "Single sign-on is on" : "Single sign-on is off"); }
         catch (err) { problem(err.message, allow); }
       });
       const remove = el("button", { type: "button", class: "btn btn--danger" }, icon("trash-2"), "Remove single sign-on");
       remove.addEventListener("click", async () => {
         const r = await askPassword({ title: "Remove single sign-on?", message: "Starboard forgets the provider and the client secret. The password works again.", confirm: "Remove", danger: true });
         if (!r) return;
-        try { st = { ...st, ...(await api("/api/security/oidc/remove", { method: "POST", body: { password: r.password } })) }; draw(); showSaved("sso-saved", "Single sign-on removed"); }
+        try { st = { ...st, ...(await api("/api/security/oidc/remove", { method: "POST", body: { password: r.password } })) }; draw(); SharedComponents.savedHere("sso-saved", "Single sign-on removed"); }
         catch (err) { problem(err.message, remove); }
       });
       parts.push(el("ul", { class: "settings-rows" },
@@ -210,14 +210,14 @@ async function startSignin() {
       const r = await askPassword({ title: want ? "Allow the password again?" : "Turn off password sign-in?", confirm: want ? "Allow the password" : "Turn off password sign-in", danger: !want,
         message: want ? "The sign-in page shows the password form again." : "Only single sign-on opens Starboard after this. If it ever stops working, run ./reset-sign-in.sh on the server." });
       if (!r) { sw.focus(); return; }
-      try { st = { ...st, ...(await api("/api/security/password-login", { method: "POST", body: { password: r.password, allowed: want } })) }; draw(); showSaved("pw-saved", want ? "Password sign-in is on" : "Password sign-in is off"); }
+      try { st = { ...st, ...(await api("/api/security/password-login", { method: "POST", body: { password: r.password, allowed: want } })) }; draw(); SharedComponents.savedHere("pw-saved", want ? "Password sign-in is on" : "Password sign-in is off"); }
       catch (err) { problem(err.message, sw); }
     });
     const can = st.oidc.enabled && st.oidc.tested;
     return section("sc-pwoff", "Password sign-in", "The password works unless you turn it off on purpose. You can only do that once single sign-on is on and its test worked.",
       el("ul", { class: "settings-rows" }, settingRow("Allow signing in with the password",
         el("span", { id: "pw-on-h", text: can || !on ? "Single sign-on is set up, so you may turn this off." : "Turn on and test single sign-on first." }), el("label", { class: "switch" }, sw), "pw-on-l")),
-      el("div", { class: "actions" }, savedNote("pw-saved")));
+      el("div", { class: "actions" }, SharedComponents.savedSlot("pw-saved")));
   }
 
   // The way back in ---------------------------------------------------------------------------------------------
