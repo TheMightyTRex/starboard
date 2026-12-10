@@ -2785,6 +2785,35 @@
     position: relative;
     z-index: 1;
   }
+  /* Cards in a row line up (owner, 9 December 2026: "everything needs to align as much as possible"): in one row of
+     .cards (or .stats), the band, picture, title, description and meta of every card start at the same height, and the
+     card's action (.card__actions, a closing .card__meta, or .card-foot) sits on the same line at the foot of every
+     card. Each card takes its rows from the grid (subgrid), so the rows are shared across the row. Set --card-rows on
+     the grid to the most parts any card has (default 4; .stats 5); a card with fewer parts leaves spare rows empty, and
+     its action still takes the last row. Without subgrid the card is a column and its action is pushed to the foot.
+     Do not set a card's height or its parts' margins to line them up. tools/check_card_align.mjs measures it. */
+  :where(.cards, .stats) { --card-rows: 4; --card-gap: var(--space-2); }
+  :where(.stats) { --card-rows: 5; --card-gap: var(--space-1); }
+  :where(.cards > .card, .stats > .stat) {
+    grid-row: span var(--card-rows);
+    grid-template-rows: subgrid;
+    row-gap: var(--card-gap);
+  }
+  :where(.cards > .card, .stats > .stat) > * { align-self: start; }
+  :where(.cards > .card, .stats > .stat) > :where(.card-band, .card__top:first-child, .card-foot) { align-self: stretch; }
+  :where(.cards > .card, .stats > .stat) > :where(.card__actions, .card__meta, .card-foot, .stat__trend):where(:last-child:not(:first-child)) {
+    grid-row: -2 / -1;
+    align-self: end;
+  }
+  /* A stat's parts keep their own rows, so a tile without a status chip still lines up with one that has it. */
+  .stats > .stat > .stat__value { grid-row: 1; }
+  .stats > .stat > .stat__label { grid-row: 2; }
+  .stats > .stat > :is(.sparkline, .gauge) { grid-row: 4; }
+  .stats > .stat > span:not([class]) { grid-row: 3; }
+  @supports not (grid-template-rows: subgrid) {
+    :where(.cards > .card, .stats > .stat) { grid-row: auto; display: flex; flex-direction: column; gap: var(--card-gap); }
+    :where(.cards > .card, .stats > .stat) > :where(.card__actions, .card__meta, .card-foot, .stat__trend):last-child { margin-block-start: auto; }
+  }
   .card[data-tone] {
     border-left-width: var(--status-edge-w);
   }

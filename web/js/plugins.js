@@ -366,7 +366,7 @@ function ownLook(all) {
 // style first, in use whenever no plug-in style is, then each of the plug-in's styles.
 function styleGallery(p) {
   const active = p.state === "enabled";
-  const grid = el("ul", { class: "style-gallery" });
+  const grid = el("ul", { class: "cards style-gallery" });
   let all = { blue: BLUE };
   const draw = () => {
     const OWN = ownLook(all);
@@ -380,9 +380,9 @@ function styleGallery(p) {
       draw();
       $(`[aria-pressed="true"]`, grid)?.focus();
     });
-    const first = el("li", { class: "style-gallery__item" },
+    const first = el("li", { class: "card style-gallery__item" },
       el("div", { class: "style-gallery__pics" }, stylePicture(OWN, "light"), stylePicture(OWN, "dark")),
-      el("h4", { text: OWN.name }), el("p", { class: "small", text: OWN.description }), back);
+      el("h4", { class: "card__title", text: OWN.name }), el("p", { class: "small", text: OWN.description }), el("div", { class: "card__actions" }, back));
     grid.replaceChildren(first, ...p.looks.map((look) => {
       const chosen = current === look.value;
       const use = el("button", { type: "button", class: chosen ? "btn btn--primary" : "btn", "aria-pressed": String(chosen), disabled: !active },
@@ -393,9 +393,9 @@ function styleGallery(p) {
         announce(chosen ? "Back to Starboard's own style" : `${look.name} style in use`);
         $(`[aria-pressed="true"]`, grid)?.focus();  // the redraw replaced the button
       });
-      return el("li", { class: "style-gallery__item" },
+      return el("li", { class: "card style-gallery__item" },
         el("div", { class: "style-gallery__pics" }, stylePicture(look, "light"), stylePicture(look, "dark")),
-        el("h4", { text: look.name }), el("p", { class: "small", text: look.description }), use);
+        el("h4", { class: "card__title", text: look.name }), el("p", { class: "small", text: look.description }), el("div", { class: "card__actions" }, use));
     }));
   };
   draw();

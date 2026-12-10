@@ -144,14 +144,10 @@ body:not(.show-advanced) :is([data-advanced]:has(:target), [data-advanced]:targe
 .switch.advanced-toggle input::after { width: 14px; height: 14px; }
 .switch.advanced-toggle input:checked::after { transform: translateX(16px); }
 
-/* Pictures of plug-in styles (DASH-284): small pages drawn in each style's colours, decoration only. */
-.style-gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.style-gallery__item { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-3);
-  border: 1px solid var(--color-divider); background: var(--color-surface-raised); border-radius: var(--radius); }
-.style-gallery__item h4 { margin: 0; font-size: var(--text-md); }
-.style-gallery__item p { margin: 0; }
-.style-gallery__item .btn { justify-self: start; }
+/* Pictures of plug-in styles (DASH-284): small pages drawn in each style's colours, decoration only. The gallery is the library's
+   .cards, so the pictures, titles, descriptions and buttons line up across each row (the card-alignment rule). */
+.style-gallery h4 { margin: 0; }
+.style-gallery p { margin: 0; }
 .style-gallery__pics { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .style-pic { background: var(--p-bg); color: var(--p-text); font-family: var(--p-font); font-size: 11px; line-height: 1.3;
   border: 1px solid var(--color-border); block-size: 112px; display: grid; grid-template-rows: 18px 1fr; overflow: hidden; }
