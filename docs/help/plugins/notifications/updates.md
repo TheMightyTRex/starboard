@@ -1,14 +1,15 @@
 # Notifications: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Notifications 1.4.2 is the latest version. It needs Starboard with plug-in API 1.16 or later (Starboard 0.23.0); an older Starboard keeps 1.1.3.
+Notifications 1.5.0 is the latest version. It needs Starboard with plug-in API 1.16 or later (Starboard 0.23.0); an older Starboard keeps 1.1.3.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.4.2 | 1.16 or later | Not released yet |
-| 1.4.1 | 1.16 or later | Not released yet |
+| 1.5.0 | 1.16 or later | 9 December 2026 |
+| 1.4.2 | 1.16 or later | 28 November 2026 |
+| 1.4.1 | 1.16 or later | 26 November 2026 |
 | 1.4.0 | 1.16 or later | 25 November 2026 |
 | 1.3.0 | 1.16 or later | 22 November 2026 |
 | 1.2.0 | 1.16 or later | 19 November 2026 |
@@ -20,6 +21,18 @@ Notifications 1.4.2 is the latest version. It needs Starboard with plug-in API 1
 | 1.0.0 | 1.11 or later | 13 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.5.0
+
+Added:
+
+- **One choice for what to send:** Recommended, Only what needs you now, Everything or Custom. New installs start on Recommended, which sends what the switches sent before.
+
+Changed:
+
+- The What to send switches are used only on Custom. If you are updating, Custom is chosen for you, so nothing changes until you pick another.
+- Ways to send are labelled optional and listed from the quickest to set up (ntfy, Telegram, Discord) to the longest (email). A way stays off until you turn on its Send by switch.
+- **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 
 ## What is new in 1.4.0
 

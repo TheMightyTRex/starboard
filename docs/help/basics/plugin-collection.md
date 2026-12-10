@@ -24,7 +24,7 @@ Eight styles for Starboard, each checked for accessibility in light and dark.
 - **What it may do:** add styles to **Display**. Risk: low.
 - **What it runs:** nothing. No container, no code and no network access.
 - **Install address:** `https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/styles/starboard-plugin.json`.
-  Copy it into **The plug-in's manifest address** in **Settings**, **Plug-ins**, **Add a plug-in**.
+  Copy it into **The plug-in's manifest address** in **Settings**, **Plug-ins**, **Catalogue**, **Add one from elsewhere**.
 - **Download:** [styles.zip](https://github.com/TheMightyTRex/starboard-plugins/raw/main/zips/styles.zip)
   (5 KB): the manifest, its installer, readme and licence.
   [The Styles plug-in's files on GitHub](https://github.com/TheMightyTRex/starboard-plugins/tree/main/styles).

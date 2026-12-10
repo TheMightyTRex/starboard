@@ -1,17 +1,24 @@
 # Themearr: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Themearr 1.0.2 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Themearr 1.0.3 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.0.2 | 1.14 or later | Not released yet |
-| 1.0.1 | 1.14 or later | Not released yet |
+| 1.0.3 | 1.14 or later | 9 December 2026 |
+| 1.0.2 | 1.14 or later | 28 November 2026 |
+| 1.0.1 | 1.14 or later | 26 November 2026 |
 | 1.0.0 | 1.14 or later | 17 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run.
+
+## What is new in 1.0.3
+
+Changed:
+
+- **Safer requests:** the helper refuses a request with a bad length, so it cannot be held up. How it works has not changed.
 
 ## What is new in 1.0.0
 

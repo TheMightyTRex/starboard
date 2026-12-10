@@ -1,13 +1,14 @@
 # Watch statistics: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Watch statistics 1.1.5 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Watch statistics 1.1.6 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.1.5 | 1.14 or later | Not released yet |
+| 1.1.6 | 1.14 or later | 9 December 2026 |
+| 1.1.5 | 1.14 or later | 26 November 2026 |
 | 1.1.4 | 1.14 or later | 19 November 2026 |
 | 1.1.3 | 1.14 or later | 17 November 2026 |
 | 1.1.2 | 1.14 or later | 17 November 2026 |
@@ -16,6 +17,12 @@ Watch statistics 1.1.5 is the latest version. It needs Starboard with plug-in AP
 | 1.0.0 | 1.11 or later | 13 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.1.6
+
+Changed:
+
+- **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed.
 
 ## What is new in 1.1.4
 

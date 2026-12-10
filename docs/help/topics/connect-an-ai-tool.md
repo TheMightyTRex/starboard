@@ -33,10 +33,14 @@ Nothing runs by itself and nothing costs anything. Starboard answers only when a
 
    If your tool says it is OpenAI compatible, read the note under the choices. Starboard speaks MCP, not the OpenAI
    language, so use a tool that speaks MCP.
+
+   ![The first question of Connect an AI tool, with the three tools (step 2) outlined, with example data](../images/connect-an-ai-tool-1-tool.png)
 3. Under **Where does the AI tool run?**, choose **On this server**, **On another computer in my home** or **Away from
    home, over Tailscale**. For Tailscale, enter your server's Tailscale name, which ends in `.ts.net`. Select **Continue**.
 4. Under **What may the AI tool read?**, keep the ticks you need. Your apps, Downloads, What is new and playing and Disk
    space start ticked. Library, Requests, Logs and Updates start unticked, so tick one only when the tool needs it. Select **Continue**.
+
+   ![What may the AI tool read, with the four ticks that are on by default (step 4) outlined, with example data](../images/connect-an-ai-tool-2-reads.png)
 5. Under **When should the key stop working? (optional)**, keep **In 90 days**, or choose another. Select **Continue**,
    or **Skip this step** to keep 90 days.
 6. Under **What do you want to call the key? (optional)**, give it the tool's name and the computer's, such as `Claude Desktop on
@@ -45,6 +49,8 @@ Nothing runs by itself and nothing costs anything. Starboard answers only when a
    to the answers. Starboard also lists what the key will and will never be able to do.
 8. Enter your Starboard password, then select **Turn on AI tools and make the key**. If AI tools are already on, the
    button says **Make the key**.
+
+   ![Check your answers, with a Change link on each answer (step 7) and the password and the button (step 8) outlined, with example data](../images/connect-an-ai-tool-3-check.png)
 
 ### Copy the address and the key
 

@@ -31,7 +31,7 @@ four layouts. You can choose another layout, add and remove cards, and change ea
 
    ![Edit dashboard with example data, with a card's size, arrows and Remove (step 5) outlined](../images/use-the-dashboard-3-card.png)
 
-6. Select **Save**. Starboard confirms with **Dashboard saved**.
+6. Select **Save**. Starboard confirms with **Saved at** and the time, beside **Edit dashboard**.
 
    ![Edit dashboard with example data, with Layout (step 3), Add a card (step 4) and Save (step 6) outlined](../images/use-the-dashboard-2-layout.png)
 

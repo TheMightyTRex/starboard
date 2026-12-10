@@ -3,7 +3,7 @@
 How Starboard is tested, how to run each test, and what Starboard uses on a server. Lightweight comes first
 (README, Design principles), so system use is measured, not guessed, and checked again before each release.
 
-Latest results: 3 November 2026. Security has its own page: [Security: how Starboard protects you, and how it
+Latest results: 9 December 2026 (Starboard 0.43.0). Security has its own page: [Security: how Starboard protects you, and how it
 was tested](SECURITY-AND-TESTS.md).
 
 ## What Starboard uses
@@ -27,8 +27,8 @@ costs.
 
 | Test | Command | Covers | Time |
 |---|---|---|---|
-| Unit and API tests | `python3 -m unittest discover -s tests` | 117 tests: the server and its API, security findings, backup and restore, moving history from other apps, storage, logs, Install apps, discovery, copying app settings | 25 seconds |
-| Browser journeys | `tools/journeys.sh` | 29 checks in a real browser against example data | 2 minutes |
+| Unit and API tests | `python3 -m unittest discover -s tests` | 2,848 tests in 277 files: the server and its API, security findings, backup and restore, moving history from other apps, storage, logs, Install apps, discovery, copying app settings | 25 seconds |
+| Browser journeys | `tools/journeys.sh` | Every page (88) and the main journeys in a real browser against example data | 2 minutes |
 | Install tests in VMs | `tools/vm/vm.sh test <system>` | 17 checks of a fresh install on a clean system | 15 to 60 minutes each |
 | API and plug-ins | `bash tools/check-api.sh` | The API description and reference are up to date, the API contract tests, the plug-in tests, and each example plug-in run against this build (needs Docker and the starboard-plugins repository) | 2 minutes |
 | Help centre | `python3 tools/check-help.py` | Links, layout and writing rules of `docs/help` | 1 second |
@@ -41,26 +41,23 @@ costs.
 
 Python's own `unittest`, with no packages to install. Apps such as Sonarr, Jellyfin, Plex and Audiobookshelf
 are small made-up servers inside the tests. The tests build a Plex database from scratch, so nothing real is
-needed. By file:
+needed. There are 2,848 tests in 277 files, one file for each part of Starboard. The files with the most tests:
 
 | File | Tests | What it keeps working |
 |---|---|---|
-| `test_server.py` | 33 | Sign-in, setup, sessions, a new password signing out other browsers, every API route, limits, settings, backup routes, saved reports and the Send feedback key |
-| `test_backup_migration.py` | 12 | Settings round trip to a fresh install, old and odd backups, saved copies, the server backup job and its alert, moving the data folder, password reset, watch history from a Plex database and another Jellyfin, history files, running an import twice, Plex audiobooks into Audiobookshelf |
-| `test_stack.py` | 9 | Install apps: only known apps, safe folders and VPN values, secrets kept off the page, free ports, VPN apps through Gluetun, old files kept |
-| `test_discovery.py` | 9 | Search for new apps, reading keys only from safe containers, finding the newest release, and which upgrade guide questions to ask |
-| `test_security.py` | 11 | The findings of the November 2026 security review, and forwarded addresses ([Security](SECURITY-AND-TESTS.md)) |
-| `test_gaps.py` | 8 | App checks and history, queue actions, saved copies, server backup files |
-| `test_storage.py` | 8 | Storage: types from folder names, pools, the usage scan and when it runs, the daily space log |
-| `test_listening.py` | 6 | Listening progress from Jellyfin, Plex and Audiobookshelf |
-| `test_logs.py` | 6 | The log: personal details removed, detailed logging that turns itself off, old days removed, Delete |
-| `test_jellyfin.py` | 4 | Watch history apply, user defaults, Live TV numbering |
-| `test_copyset.py` | 3 | Copying settings between two Sonarrs |
-| `test_performance.py` | 3 | Presets and background work that stops when turned off |
-| `test_pinned.py` | 3 | App updates for images pinned to a version |
-| `test_schedule.py` | 2 | Download hours: pause outside the hours, then resume only what Starboard paused |
-| `test_takeover.py` | 18 | Taking over apps from your own Compose file: what each app keeps (ports, folders, devices, settings, versions, VPN), the Compose file written for it, secrets only in .env, the rollback point, and the helper's script run for real with a stand-in docker (copy order, owners, never copying over files, starting the old apps again on failure) |
-| `test_reelix_move.py` | 11 | Moving the old apps into Reelix: path rewrites, Prowlarr's hidden keys from its database, the order and settings of each run, holding the indexers, leaving the networks, qBittorrent |
+| `test_cloud_connect.py` | 61 | Connecting a cloud drive for backups: the sign-in code, the address it ends on and every message |
+| `test_signin.py` | 54 | Sign-in, the two-step code, lock-out, set-up codes and the messages beside each field |
+| `test_people.py` | 45 | The people who use your apps, their accounts and what each can open |
+| `test_terminal_setup_rules.py` | 39 | The questions, order and help of the terminal set-up, in step with the browser set-up |
+| `test_reelix_admin.py` | 37 | Setting Reelix up over its API |
+| `test_server.py` | 37 | Sign-in, set-up, sessions, every API route, limits, settings and backup routes |
+| `test_plugin_api_115.py` | 35 | The plug-in API from version 1.15 |
+| `test_api_v1.py` | 32 | The public API and its description |
+| `test_terminal_setup.py` | 32 | The terminal set-up from start to finish |
+| `test_queue_files.py` | 30 | Sending a torrent file or a newsgroup file, and refusing a bad one |
+
+`python3 -m unittest discover -s tests -v` lists every test. The results table at the end of
+[Security](SECURITY-AND-TESTS.md) has the count for each release.
 
 ### Hidden tabs (DASH-694)
 
@@ -87,7 +84,7 @@ runs `tools/journeys/journeys.mjs` in the Playwright image. It needs Docker. It 
   in Starboard is listed in Settings, General. Send feedback is gone when turned off;
 - after signing in, the `next` address cannot send you to another site;
 - names, categories, descriptions and saved reports that look like code are shown as text, and nothing runs;
-- the content security policy is on all 26 pages and blocks nothing;
+- the content security policy is on all 88 pages and blocks nothing;
 - a saved API key appears in no page or answer;
 - no page scrolls sideways at 375 pixels wide;
 - no page has a script error.
@@ -102,8 +99,9 @@ tools/vm/vm.sh prepare ubuntu
 tools/vm/vm.sh test ubuntu
 ```
 
-The systems are `ubuntu` (24.04), `debian` (12), `fedora` (42) and `arm64` (Debian 12 for 64-bit ARM, like
-Raspberry Pi OS). `VM_MEMORY=512` sets the memory, for example to match a Raspberry Pi Zero 2 W. The arm64 system
+The supported systems are `mint` (Linux Mint 22.3), `debian13`, `ubuntu2604` (Ubuntu Server 26.04) and `pios`
+(Raspberry Pi OS, 64-bit). The older `ubuntu` (24.04), `debian` (12), `fedora` (42) and `arm64` (Debian 12 for 64-bit ARM)
+are still there. `VM_MEMORY=512` sets the memory, for example to match a Raspberry Pi Zero 2 W. The arm64 system
 needs the `qemu-system-arm` and `qemu-efi-aarch64` packages. Without hardware speed-up (KVM) the PC systems are
 about ten times slower. arm64 is always emulated.
 
@@ -119,19 +117,12 @@ The 17 checks cover five things:
 
 ## Latest results
 
-From release 0.12.1 (8 November 2026): unit tests (375) and journeys. From 0.12.0: unit tests, journeys, the help check, the six security scanners, a rehearsal of the takeover and roll back, and a move of a real server's apps into a test Reelix. Fresh installs are from 0.10.0 (7 November 2026). They run on Debian 13, Ubuntu 26.04, Linux Mint 22.3 and the emulated Raspberry Pi OS, through the terminal and the browser. From 0.9.2: install tests on Ubuntu 24.04 and 64-bit ARM, and the Run first script on Ubuntu 24.04. The Run first script on Debian and Fedora is from 0.9.0. Debian, Fedora and ARM at 512 MB are from 0.7.4.
-
-| | Result |
-|---|---|
-| Unit and API tests | 372 passed |
-| Browser journeys | 36 passed |
-| Takeover and roll back rehearsal (a stand-in of a real server's stack in Docker-in-Docker) | 98 of 98 checks |
-| Moving a real server's apps into a test Reelix | 251 of 257 films, 221 of 227 series, 7 of 8 indexers (3 hidden keys read from Prowlarr), 2 users, 2 of 3 requests; indexers held; networks left |
-| Install tests, Ubuntu 24.04 | 17 passed (0.9.2) |
-| Install tests, 64-bit ARM, 1 GB | 17 passed (0.9.2) |
-| The Run first script on bare Debian 12, Ubuntu 24.04 and Fedora 42 | 12 passed on each (0.9.0) |
-| Help centre check | 100 articles, 0 problems |
-| Security scans | Trivy 0, Gitleaks 0, Bandit 0, Hadolint 0, ZAP 58 passed; ShellCheck 12 warnings in install.sh and run-first.sh, from 0.11.0 |
+Starboard 0.43.0 (9 December 2026): the done check (`tools/done-check.sh`, with `FULL=1`, against v0.42.0) passed
+every step on the release branch: unit and API tests, browser journeys, axe, reading order, keyboard tasks, large text
+layout, hidden tabs, the help check and the privacy check. The six security scanners passed (Trivy 0, Gitleaks 0,
+Bandit 0, ShellCheck 0, Hadolint 0, ZAP baseline signed out 59 passed, active signed in 111 passed), and the
+end-to-end update test passed from v0.42.0. Virtual machine install tests were not run, as the owner asked for none.
+The results for every release are in the table at the end of [Security](SECURITY-AND-TESTS.md).
 
 ## Test plans for each system
 

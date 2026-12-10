@@ -15,7 +15,7 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
-## Starboard API 1.14.0 (not released yet), 28 November 2026
+## Starboard API 1.14.0 (Starboard 0.41.0), 28 November 2026
 
 - **Added:** the MCP tool `read_logs` reads Starboard's log or one app's log, newest first, up to 200 lines, masked. It needs the `logs` scope.
 - **Added:** the MCP tools `list_apps_and_updates` and `explain_error`. `explain_error` takes one problem from `app_health` by its `id`. It gives the log lines about the app and the help topic. Read [MCP tools](mcp-tools.md).
@@ -29,7 +29,7 @@ the next major version.
 - **Changed, not breaking:** a pattern in a tool's arguments now ends at the end of the text. `0123456789ab\n` no longer fits `^[0-9a-f]{12}$`.
 - Starboard took away or changed no route, route field or scope. A key with no scopes still lists every tool that needs no explicit scope.
   Starboard API 1.13.0 is plug-in API 1.25 (`fetch`).
-## Plug-in API 1.26.0 (not released yet), 28 November 2026
+## Plug-in API 1.26.0 (Starboard 0.41.0), 28 November 2026
 
 - **Added:** a custom page may answer with the one shared wizard, `{"type": "wizard"}`.
   - It has steps with one question each and a preview on each option.
@@ -47,7 +47,7 @@ the next major version.
   and Starboard draws its page as before.
 - Nothing was taken away. Name `>=1.26` in `starboard_api` to use any of them. Read
   [Pages made of the shared parts](plugin-api-reference.md#pages-made-of-the-shared-parts-api-126).
-## Plug-in API 1.25.0 and Starboard API 1.13.0 (not released yet), 28 November 2026
+## Plug-in API 1.25.0 and Starboard API 1.13.0 (Starboard 0.41.0), 28 November 2026
 
 - **Added:** the permission `fetch` and the manifest field `fetch`, up to 12 site names such as `api.openverse.org`. A plug-in on its own
   network (no way out) asks Starboard to fetch an https address from one of its sites with `POST /api/v1/plugin/fetch`. Read
@@ -62,7 +62,7 @@ the next major version.
 - **Added:** the capabilities `fetch` and `handoff` in `GET /api/v1/`.
 - Nothing was taken away. Name `>=1.25` in `starboard_api` to use any of these.
 
-## Plug-in API 1.24.0 and Starboard API 1.12.0 (not released yet), 27 November 2026
+## Plug-in API 1.24.0 and Starboard API 1.12.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** the permission `power:hold` and `POST /api/v1/plugin/hold`, so a plug-in such as UPS and power asks Starboard to hold
   its heavy automatic work while the computer runs on battery. While a hold lasts, Starboard does not start by itself its
@@ -75,7 +75,7 @@ the next major version.
 - Nothing was taken away. Plug-in API 1.18 was left for this change; the next additive version is 1.24 (1.23 is taken by DASH-585 and DASH-604). Name `>=1.24` in
   `starboard_api` to use either addition.
 
-## Plug-in API 1.23.0 (not released yet), 27 November 2026
+## Plug-in API 1.23.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `replaces_or_adds`, one line (up to 140 characters) on what a plug-in replaces or adds to, in the manifest and in a
   catalogue entry, and `icon`, the name of one icon in Starboard's set for the plug-in's tab in Settings, Plug-ins. Read
@@ -84,7 +84,7 @@ the next major version.
 - **Changed:** nothing a plug-in relies on. A plug-in that does not use the new fields works as before. `GET /api/session` lists
   each added plug-in with `icon` (empty when it names none or names one Starboard does not have).
 
-## Plug-in API 1.21.0 (not released yet), 27 November 2026
+## Plug-in API 1.21.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `needs_plugins`, the plug-ins a plug-in needs, and `switch`, the setting that is a plug-in's main switch. Turning off a
   plug-in, or saving its switch as inactive, asks first when other active plug-ins need it: the route answers `409` with the words to
@@ -92,7 +92,7 @@ the next major version.
   [Plug-ins that need another plug-in](plugin-manifest-reference.md#plug-ins-that-need-another-plug-in-needs_plugins-and-switch).
 - **Changed:** nothing a plug-in relies on. `POST /api/plugins/<id>/disable` and `PUT /api/plugins/<id>/settings` may now answer `409`
   for a plug-in that others list in `needs_plugins`; none does today. A plug-in that does not use the new fields is drawn as before.
-## Plug-in API 1.22.0 and Starboard API 1.11.0 (not released yet), 27 November 2026
+## Plug-in API 1.22.0 and Starboard API 1.11.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `starboard_tested`, the newest plug-in API version a plug-in was tested with, and `capabilities`, the optional
   parts it needs or uses by name. `GET /api/v1/` answers `capabilities`, the names this Starboard has. A plug-in that needs a
@@ -108,7 +108,7 @@ the next major version.
   (an error once it has been removed). Starboard counts, on this computer, which key still calls a route that is going.
 - Nothing was taken away. Name `>=1.22` in `starboard_api` to use either field.
 
-## Starboard API 1.10.0 (not released yet), 26 November 2026
+## Starboard API 1.10.0 (Starboard 0.40.0), 26 November 2026
 
 - **Added:** `deprecations` in `GET /api/v1/`: the features that are going, each with `method`, `path`, `deprecated` and `sunset`
   (dates), `replacement` and `removed`. It is empty until something is deprecated.
@@ -119,7 +119,7 @@ the next major version.
   `method` and `path`.
 - Nothing was taken away: every 1.9.0 address answers as before.
 
-## Plug-in API 1.20.0 (not released yet), 26 November 2026
+## Plug-in API 1.20.0 (Starboard 0.40.0), 26 November 2026
 
 - **Changed:** a plug-in that this Starboard cannot run is now stopped when Starboard starts, and shows **Needs an update**
   (before, **Not supported**, and it kept running). It cannot run when its `starboard_api` leaves out this API, or when it
@@ -138,7 +138,7 @@ the next major version.
 - **Changed:** nothing a plug-in relies on. A plug-in that does not use it is drawn as before. Name `>=1.20` in
   `starboard_api` to use it, so an older Starboard offers the earlier version instead of one whose password nobody is shown.
 
-## Plug-in API 1.19.0 (not released yet), 25 November 2026
+## Plug-in API 1.19.0 (Starboard 0.40.0), 25 November 2026
 
 - **Added:** `requires`, the system a plug-in needs, as a list of up to four needs: `"jellyfin"`, `"jellyfin only"`,
   `"plex or emby"`, `"reelix"`. Starboard shows it as a tag in words on the Catalogue, the plug-in's page, Manage and
@@ -155,7 +155,7 @@ the next major version.
 - **Fixed:** a `sparkline` card may answer an empty list of `series`, with a `note` that says why, for a plug-in that is
   not set up yet. Before, Starboard refused it although the dashboard already showed the note.
 
-## Plug-in API 1.17.0 and Starboard API 1.8.0 (not released yet), 20 November 2026
+## Plug-in API 1.17.0 and Starboard API 1.8.0 (Starboard 0.25.0), 20 November 2026
 
 - **Added:** the `sparkline` card type. A card answers `series`, up to 8, each with a `title` and 1 to 96 `points`
   (numbers of 0 or more, with `null` for a gap), and an optional `unit` and `detail`, and a `note`. Starboard draws a

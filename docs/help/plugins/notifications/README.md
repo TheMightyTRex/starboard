@@ -27,6 +27,8 @@ Starboard sends it these events: `request.available`, `download.failed`, `app.do
 
 ### What to send
 
+Choose one: **Recommended** (everything except New this week), **Only what needs you now**, **Everything** or **Custom**. If you updated from an earlier version, **Custom** is chosen for you, so nothing changes until you pick another. The switches in this list are used only on **Custom**.
+
 - **Something someone asked for is ready**: Reelix's or Seerr's requests that become ready to watch.
 - **Tell the person who asked too**: By the email address or Telegram chat given for them under People.
 - **A download failed**: A download that stops with a problem.

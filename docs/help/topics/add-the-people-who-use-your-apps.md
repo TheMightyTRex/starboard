@@ -21,7 +21,7 @@ Single sign-on gives each person their own sign-in, so you do not share one pass
 
 ## Before you begin
 
-- Add the apps people use in **Settings**, then **Manage apps**, such as Jellyfin, Audiobookshelf, Kavita or Navidrome.
+- Add the apps people use in **Settings**, then **Apps**, then **Manage apps**, such as Jellyfin, Audiobookshelf, Kavita or Navidrome.
   Download apps and tools are never listed, because only you use them.
 - Have your Starboard password ready. Starboard asks for it each time you show a password.
 - Have a password manager ready, or a pen and paper. Starboard shows each password only when you ask.

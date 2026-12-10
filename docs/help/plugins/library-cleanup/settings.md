@@ -7,7 +7,6 @@ Library clean-up's settings are on its own tab: go to **Settings**, then **Plug-
 
 | Setting | What it does | Default |
 |---|---|---|
-| **Move items each day** | Once a day in quiet hours, moves what the rules find to the holding folder. Check **Preview** first: nothing moves until you turn this on. Turned on or turned off. | Turned off |
 | **Films watched by everyone** | A film every person has watched, and the last time anyone watched it was longer ago than **Last watched more than**. Turned on or turned off. | Turned on |
 | **Last watched more than** | For films watched by everyone and series that ended: how long ago anyone last watched it. A number from 7 to 3,650 days. | 90 days |
 | **Series that ended, every episode watched** | A series Jellyfin says has ended, with every episode watched by everyone, the last longer ago than **Last watched more than**. Turned on or turned off. | Turned on |
@@ -15,7 +14,6 @@ Library clean-up's settings are on its own tab: go to **Settings**, then **Plug-
 | **Not watched for** | For films and series nobody watches: how long since anyone watched it. A number from 1 to 120 months. | 12 months |
 | **People to leave out** | Jellyfin user names whose watching does not count, such as a guest account. Everyone else who can sign in to Jellyfin counts. | Nobody |
 
-![Library clean-up's Rules, with Move items each day, turned off, outlined](../../images/plugins/library-cleanup/settings-1-rules.png)
 
 ## Libraries
 
@@ -44,6 +42,14 @@ Library clean-up's settings are on its own tab: go to **Settings**, then **Plug-
 ![Library clean-up's Preview, with the total it would free at the top and one film's row, with why it would move and its space, outlined, with example data](../../images/plugins/library-cleanup/settings-2-preview.png)
 
 ![Library clean-up's Holding folder, three items in holding, with Put back beside the first outlined, with example data](../../images/plugins/library-cleanup/settings-3-holding-folder.png)
+
+## Turn on last
+
+| Setting | What it does | Default |
+|---|---|---|
+| **Move items each day** | Off until you turn it on. Do it last: open **Preview** first and read the list. Nothing moves on its own until you have opened **Preview** with the rules as they are now, and it asks again whenever you change a rule. Once a day in quiet hours it moves what the rules find. Nothing is ever deleted: each item goes to the holding folder and can be put back. Turned on or turned off. | Turned off |
+
+![Library clean-up's Rules, with Move items each day, turned off, outlined](../../images/plugins/library-cleanup/settings-1-rules.png)
 
 ## Buttons
 

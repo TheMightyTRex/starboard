@@ -7,9 +7,10 @@ Create your own TV channel 0.9.1 is the latest version. It needs Starboard with 
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.9.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | Not released yet |
-| 0.9.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | Not released yet |
-| 0.8.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | Not released yet |
+| 0.21.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 9 December 2026 |
+| 0.9.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 26 November 2026 |
+| 0.9.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 25 November 2026 |
+| 0.8.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 23 November 2026 |
 | 0.7.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 22 November 2026 |
 | 0.6.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 21 November 2026 |
 | 0.5.7 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 21 November 2026 |
@@ -30,6 +31,13 @@ Create your own TV channel 0.9.1 is the latest version. It needs Starboard with 
 | 0.1.0 | 1.15 or later | 19 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run.
+
+## What is new in 0.21.1
+
+Changed:
+
+- **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
+- **Design system copy updated:** it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
 
 ## What is new in 0.9.0
 

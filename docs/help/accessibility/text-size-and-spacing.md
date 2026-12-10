@@ -31,6 +31,10 @@ back to its default. The same choices are in **Settings**, then **General**, the
 Text size makes every word bigger: headings, menus, buttons, forms and lists. Controls grow with their words. The
 page is laid out again to fit, so you do not need to scroll sideways. 100% is the default.
 
+At larger sizes, buttons, fields, the header and the space around them grow with the words, so a button is still easy to
+select. From 125%, the search box in the header folds into the **Search** button, and its words are never cut off. Filter
+boxes keep room for their hints, and a long hint is shortened at a word. A table never makes the page scroll sideways.
+
 ![The Apps page with Text size at 100%](../images/a11y-text-100.png)
 
 ![The same Apps page with Text size at 175%: larger words and a wider side menu](../images/a11y-text-175.png)

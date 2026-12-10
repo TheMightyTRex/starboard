@@ -7,7 +7,7 @@ security review in November 2026 found and fixed, and which security tests pass 
 To report a problem, see [SECURITY.md](../SECURITY.md). For every other kind of test, see
 [Testing and system use](TESTING.md).
 
-Latest results: 3 November 2026.
+Latest results: 9 December 2026 (Starboard 0.43.0). The table at the end has every release.
 
 ## How Starboard protects you
 
