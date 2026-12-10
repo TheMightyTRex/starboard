@@ -8,7 +8,10 @@ add features.
 ## [Unreleased]
 
 ### Changed
-- **Rows of cards line up (standing rule, 9 December 2026).** In a row of cards, the pictures, names, descriptions and status lines start at the same height on every card, and the button sits on the same line at the foot of every card, at normal and large text and at any width. This covers the Apps cards (Health first, Tiles and Command), the Styles gallery in a style plug-in's page and the dashboard's stat tiles. The Styles gallery now uses the design system's card, and the design system copy is updated (rows of cards share their rows). The done-check has a new step, "Rows of cards line up", that measures button, band, title and description heights.
+- **Rows of cards line up (standing rule, 9 December 2026).** In a row of cards, the pictures, names, descriptions and status lines start at the same height on every card. The button sits on the same line at the foot of every card, at normal and large text and at any width.
+  - This covers the Apps cards (Health first, Tiles and Command), the Styles gallery, the dashboard's stat tiles and the Disks page meter panels.
+  - The Styles gallery now uses the design system's card.
+  - The done-check has a new step, "Rows of cards line up". Dashboard cards keep their different heights on purpose.
 
 ## [0.43.0] (9 December 2026)
 

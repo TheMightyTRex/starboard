@@ -3,8 +3,7 @@
 # Starts tools/screenshots/example_server.py (nothing real is read) and runs the design system's
 # tools/check_card_align.mjs in the Playwright image: in every row of cards, the buttons, bands, titles and descriptions
 # sit at the same height, at 100% and 150% text and at 375 and 1280 px wide, in each of the five Apps designs.
-# Left out for now: dashboard.html (the dashboard's cards are different sizes by design; the owner decides) and
-# system-disks.html (two meter panels whose headings wrap differently at 150% text).
+# Left out on purpose: dashboard.html (the dashboard's cards are different sizes by design, the owner's decision).
 # Prints "FAIL <page and row>: <what is out of line>" for each row, then "== N passed, M failed". Needs Docker.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -32,7 +31,7 @@ runs=0
 for design in board command health shelf tiles; do
   run -e PAGES="index.html" -e DISPLAY_JSON="{\"design\":\"$design\"}" > "$work/out.$design" 2>&1; runs=$((runs + 1))
 done
-run -e PAGES="settings-plugins.html,settings-plugins-catalogue.html,install-apps.html,library-films.html" > "$work/out.pages" 2>&1; runs=$((runs + 1))
+run -e PAGES="settings-plugins.html,settings-plugins-catalogue.html,install-apps.html,library-films.html,system-disks.html" > "$work/out.pages" 2>&1; runs=$((runs + 1))
 cat "$work"/out.* | grep -h ' cards): ' | sed 's/^/FAIL /' || true
 measured="$(cat "$work"/out.* | grep -h 'card rows measured' | awk '{n += $1} END {print n + 0}')"
 failed="$(cat "$work"/out.* | grep -hc ' cards): ' | awk '{n += $1} END {print n + 0}')"
