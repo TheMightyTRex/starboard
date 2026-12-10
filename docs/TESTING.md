@@ -41,8 +41,9 @@ costs.
 
 Python's own `unittest`, with no packages to install. Apps such as Sonarr, Jellyfin, Plex and Audiobookshelf
 are small made-up servers inside the tests. The tests build a Plex database from scratch, so nothing real is
-needed. There are 2,848 tests in 277 files.
-The files with the most tests:
+needed.
+
+There are 2,848 tests in 277 files. The files with the most tests:
 
 | File | Tests | What it keeps working |
 |---|---|---|
@@ -118,11 +119,12 @@ The 17 checks cover five things:
 ## Latest results
 
 Starboard 0.43.0 (9 December 2026). The done check (`tools/done-check.sh`, with `FULL=1`, against v0.42.0) passed
-every step on the release branch. Those steps are the unit and API tests, browser journeys, axe, reading order,
-keyboard tasks, large text layout, hidden tabs, the help check and the privacy check.
+every step on the release branch.
+Those steps are the unit and API tests, browser journeys, axe and reading order. They also include keyboard tasks,
+large text layout, hidden tabs, the help check and the privacy check.
 
-The six security scanners passed: Trivy 0, Gitleaks 0, Bandit 0, ShellCheck 0, Hadolint 0, ZAP baseline signed out
-59 passed, and ZAP active signed in 111 passed. The end-to-end update test passed from v0.42.0. We ran no virtual
+The six security scanners passed. Trivy, Gitleaks, Bandit, ShellCheck and Hadolint found 0. ZAP's baseline signed out
+passed 59, and its active scan signed in passed 111. The end-to-end update test passed from v0.42.0. We ran no virtual
 machine install tests, as the owner asked for none. The table at the end of [Security](SECURITY-AND-TESTS.md) has
 every release.
 

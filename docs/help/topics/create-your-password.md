@@ -63,8 +63,8 @@ Next time, Starboard shows **Sign in to Starboard**.
 - **"Use at least 10 characters":** the password is too short. Add more characters.
 - **"The two passwords are different. Enter it again.":** enter the password again in **Enter it again**.
 - **"That password is not right. Check Caps Lock and try again.":** when signing in, check the Caps Lock key and enter
-  it again. Focus goes to the field, and a screen reader reads the message. The wrong password is selected, so what you
-  type replaces it. The red mark clears when you type. The two-step code box works the same way.
+  it again. Focus goes to the field, and a screen reader reads the message. The wrong password is selected, so typing
+  replaces it. The two-step code box works the same way.
 - **You have forgotten the password:** read [Reset a forgotten password](reset-a-forgotten-password.md).
 - **The page does not open at all:** read [Starboard does not open](starboard-does-not-open.md).
 

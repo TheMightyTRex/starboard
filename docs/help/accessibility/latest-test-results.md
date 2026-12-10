@@ -4,8 +4,9 @@
 # Latest accessibility test results
 
 The most recent accessibility checks, for Starboard 0.43.0, found no problems. The scan of every page, the reading
-order, the layout check and every keyboard task all passed. The pictures and figures in the section for 0.18.0 are from
-that earlier run. This page gives
+order, the layout check and every keyboard task all passed.
+
+The pictures and figures in the section for 0.18.0 are from that earlier run. This page gives
 the figures, with their dates, and the results of earlier runs. [How Starboard is tested](how-starboard-is-tested.md)
 explains how each check works.
 

@@ -391,7 +391,9 @@ applies: the app runs read only, as a user that is not root, with no capabilitie
 | `stop` | `true` to stop the app first, so its files are copied whole and its port is free. It is stopped, never removed |
 
 Starboard mounts the app's folders read only, so it never moves, changes or deletes them. It puts anything the
-plug-in already wrote there beside the copy, as `<folder>.before-copy-<date>`. The plug-in must be inactive. Starboard
+plug-in already wrote there beside the copy, as `<folder>.before-copy-<date>`. The plug-in must be inactive.
+
+Starboard
 copies only folders the app keeps on the computer (bind mounts), and says so plainly for a Docker volume.
 Afterwards the person removes the app from the main install, in **Settings**, **Apps**, **Your install**.
 
