@@ -80,20 +80,9 @@
 .media-legend__swatch--downloads, .media-fill--downloads { background: var(--media-downloads); }
 .media-legend__swatch--other, .media-fill--other { background: var(--media-other); }
 .media-legend__swatch--free { background: repeating-linear-gradient(45deg, var(--media-free) 0 3px, var(--media-free-line) 3px 5px); }
-.drive-bars, .biggest { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.drive-bars li { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) auto auto; gap: var(--space-3); align-items: center; }
-/* A drive's name opens its details, like a row title (.row--opens): text colour, underline on hover. */
-.drive-bars__name { text-align: left; background: none; border: 0; padding: 0; color: var(--color-text); font: inherit; font-weight: var(--weight-strong); cursor: pointer; min-height: var(--control-h); }
-.drive-bars__name:hover { text-decoration: underline; }
-.drive-bars__track { display: block; height: 18px; border-radius: var(--radius); background: repeating-linear-gradient(45deg, var(--media-free) 0 3px, var(--media-free-line) 3px 5px); overflow: hidden; }
-.drive-bars__fill { display: block; height: 100%; background: var(--media-tv); }
-.drive-bars__fill[data-tone="warning"] { background: var(--status-warning-fg); }
-.drive-bars__fill[data-tone="danger"] { background: var(--status-danger-fg); }
-@media (max-width: 720px) { .drive-bars li { grid-template-columns: 1fr auto; } .drive-bars__bar { grid-column: 1 / -1; grid-row: 2; } }
-.biggest li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: var(--space-3); align-items: center; }
-.biggest__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.biggest__track { display: block; height: 16px; }
-.biggest__fill { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+/* The disk and folder bars are the design system's bar list; these set its two text columns. */
+.bar-list--disks { --bar-list-name: 12rem; --bar-list-value: auto; }
+.bar-list--folders { --bar-list-name: 14em; --bar-list-value: auto; }
 .growth__line { fill: none; stroke: var(--chart-1); stroke-width: 2; }
 .growth__forecast { fill: none; stroke: var(--chart-2); stroke-width: 2; stroke-dasharray: 6 5; }
 .growth__dot { fill: var(--chart-1); }

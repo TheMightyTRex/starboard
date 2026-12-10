@@ -211,19 +211,18 @@ function barChart(opts) {
   const top = opts.max ?? niceMax(Math.max(...rows.map((r) => Math.max(r.value, r.limit || 0)), 1));
   const card = el("section", { class: "panel chart" },
     el("div", { class: "chart__head" }, el("h2", { text: title }), opts.detail ? el("span", { class: "row__meta", text: opts.detail }) : null));
-  const list = el("ul", { class: "bars" });
+  const list = el("ul", { class: "bar-list bar-list--inline" });
   for (const r of rows) {
-    const bar = el("span", { class: "bar__fill", "data-tone": r.tone || "" });
+    const bar = el("div", { class: "bar-list__fill", "data-tone": r.tone || "" });
     bar.style.width = `${Math.max(0.5, (r.value / top) * 100)}%`;
-    const track = el("span", { class: "bar__track" }, bar);
+    const track = el("div", { class: "bar-list__track" }, bar);
     if (r.limit) {
-      const limit = el("span", { class: "bar__limit", title: `Limit ${format(r.limit)}` });
+      const limit = el("span", { class: "bar-list__limit", title: `Limit ${format(r.limit)}` });
       limit.style.left = `${(r.limit / top) * 100}%`;
       track.append(limit);
     }
-    const item = el("li", { class: "bar", tabindex: "0", title: `${r.label}: ${format(r.value)}${r.limit ? ` (limit ${format(r.limit)})` : ""}${r.note ? `. ${r.note}` : ""}` },
-      el("span", { class: "bar__label", text: r.label }), track, el("span", { class: "bar__value num", text: format(r.value) }));
-    list.append(item);
+    list.append(el("li", { class: "bar-list__row", tabindex: "0", title: `${r.label}: ${format(r.value)}${r.limit ? ` (limit ${format(r.limit)})` : ""}${r.note ? `. ${r.note}` : ""}` },
+      el("div", { class: "bar-list__head" }, el("span", { class: "bar-list__name", text: r.label }), el("span", { class: "bar-list__value num", text: format(r.value) })), track));
   }
   card.append(list);
   if (rows.some((r) => r.limit)) card.append(el("p", { class: "chart__legend" }, el("span", {}, el("i", { class: "swatch swatch--limit", "aria-hidden": "true" }), "Limit")));

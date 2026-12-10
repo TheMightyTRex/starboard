@@ -22,6 +22,7 @@ add features.
 - App icons and the standard switch follow the large text size, from the design system's new size tokens. The icons on app cards and library rows lose their local 40 px copy (DASH-734).
 - The dashboard cards come from the shared dashboard part, not a local copy; where the two differed the design system's version is used (DASH-734).
 - Settings pages make and show the saved note one way, from the design system (`savedSlot` and `savedHere`), instead of two local helpers (DASH-734).
+- The chart bars, the pool's disk bars and the biggest folders use the design system's bar list part instead of three local builders; fills now use the accent colour and tones of the part (DASH-734).
 
 ## [0.43.0] (9 December 2026)
 
