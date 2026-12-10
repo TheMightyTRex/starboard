@@ -124,7 +124,9 @@ Those steps are the unit and API tests, browser journeys, axe and reading order.
 large text layout, hidden tabs, the help check and the privacy check.
 
 The six security scanners passed. Trivy, Gitleaks, Bandit, ShellCheck and Hadolint found 0. ZAP's baseline signed out
-passed 59, and its active scan signed in passed 111. The end-to-end update test passed from v0.42.0. We ran no virtual
+passed 59, and its active scan signed in passed 111. The end-to-end update test passed from v0.42.0.
+
+We ran no virtual
 machine install tests, as the owner asked for none. The table at the end of [Security](SECURITY-AND-TESTS.md) has
 every release.
 
