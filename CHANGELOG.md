@@ -15,6 +15,7 @@ add features.
 
 ### Changed
 
+- **The newest-version message is a chip.** On Settings, Updates, "You have the newest version" now sits to the right of the title. A newer version, or a check that did not work, is still a notice under it (11 December 2026).
 - The Backup places and Manage apps blocks come from the design system's folds and places parts, not local copies in `settings.css` (DASH-734).
 
 ### Changed
