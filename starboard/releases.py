@@ -2230,6 +2230,22 @@ RELEASES = [
         ],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.42.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "0.44.0", "date": "11 December 2026",
+        "changed": [
+            ["Rows of cards line up", "In a row of cards, the pictures, names, descriptions and status lines start at the same height, and the buttons sit on one line at the foot, at normal and large text and at any width. This covers the Apps cards, the Styles gallery, the stat tiles and the Disks meter panels."],
+            ["The newest-version message is a chip", "On Settings, Updates, the message that you have the newest version sits beside the title. A newer version, or a check that did not work, is still a notice under it."],
+            ["More of the screen comes from the shared design system", "The topic tabs, the dashboard cards, the bar lists, the saved note, the Bring in job lines, and the Backup places and Manage apps blocks use shared parts instead of local copies. Sign out, icons and switches follow the large text size."],
+        ],
+        "fixed": [
+            ["Help and docs brought up to date", "The API changelog names the release for each API version, the plug-in help has Style eras and the TV channel, the update tables are complete, and the help pictures that changed are retaken."],
+        ],
+        "security": [
+            ["No security problem found", "The full scan of this release found nothing to fix in Starboard. The image is built from Alpine's current packages, so the BusyBox and OpenSSL fixes published since 0.43.0 are in it."],
+        ],
+        "review": [],
+        "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.43.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
 ]
 
