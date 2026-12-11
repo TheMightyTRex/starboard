@@ -1,19 +1,32 @@
 # Kavita: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Kavita 1.1.3 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Kavita 1.1.4 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 1.1.3 | 1.14 or later | Not released yet |
+| 1.1.4 | 1.14 or later | 26 November 2026 |
+| 1.1.3 | 1.14 or later | 26 November 2026 |
 | 1.1.2 | 1.14 or later | 26 November 2026 |
 | 1.1.1 | 1.14 or later | 17 November 2026 |
 | 1.1.0 | 1.14 or later | 15 November 2026 |
 | 1.0.0 | 1.13 or later | 13 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.1.4
+
+Changed:
+
+- **Phone apps:** the help names four phone apps that work with Kavita: KOReader, Kover, Sutra and Komic. How it works has not changed.
+
+## What is new in 1.1.3
+
+Changed:
+
+- **Plainer wording** in the text and help pages. How it works has not changed.
 
 ## What is new in 1.1.2
 

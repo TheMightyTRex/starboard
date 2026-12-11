@@ -7,8 +7,8 @@ Uptime and status 2.1.2 is the latest version. It takes over Outside services an
 
 | Version | Name | Needs plug-in API | Released |
 |---|---|---|---|
-| 2.1.2 | Uptime and status | 9 December 2026 |
-| 2.1.1 | Uptime and status | 1.17 or later | Not released yet |
+| 2.1.2 | Uptime and status | 1.17 or later | 9 December 2026 |
+| 2.1.1 | Uptime and status | 1.17 or later | 26 November 2026 |
 | 2.1.0 | Uptime and status | 1.17 or later | 25 November 2026 |
 | 2.0.0 | Uptime and status | 1.17 or later | 20 November 2026 |
 | 1.1.4 | Outside services | 1.14 or later | 19 November 2026 |

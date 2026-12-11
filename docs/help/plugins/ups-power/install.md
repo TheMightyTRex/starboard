@@ -5,7 +5,7 @@ Add UPS and power from Starboard's **Catalogue**, where it is listed under **Sys
 
 ## Before you begin
 
-- Starboard with plug-in API 1.17 or later (Starboard 0.26.0 or later).
+- Starboard with plug-in API 1.24 or later (Starboard 0.40.0 or later). Starboard asks for the permission to hold its heavy jobs, which the earlier API does not have.
 - A UPS that NUT (the Network UPS Tools server) reads, or PeaNUT running in front of NUT, and its address. Read [Settings](../ups-power/settings.md) for what to enter.
 - Your Starboard password. Adding and removing a plug-in ask for it.
 

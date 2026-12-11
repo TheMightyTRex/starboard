@@ -61,7 +61,7 @@ When Tdarr is already on this computer, Starboard leaves the plug-in inactive af
 2. Read which folders Starboard copies: Tdarr's `server`, `configs` and `logs` folders.
 3. Enter your Starboard password and select **Copy**.
 4. Select **Turn on** in **General**, **State**. Its page is on your home network at port 8265 when that is free, as it is once your old Tdarr is stopped.
-5. Check the plug-in shows your libraries, then remove Tdarr from the main install: go to **Settings**, then **Install apps**, untick Tdarr and apply.
+5. Check the plug-in shows your libraries, then remove Tdarr from the main install: go to **Settings**, then **Apps**, then **Install apps**, untick Tdarr and apply.
 
 Starboard stops your Tdarr to copy its files whole. It does not remove it, and its own folders are never moved, changed or deleted. Its cache, the files part way through converting, is not copied. Its old folders (`config/tdarr`, beside the other apps' settings) stay until you move them to the holding folder in **System**, **Clean up**.
 

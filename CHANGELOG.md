@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Fixed
+- **Plug-in help copy brought up to date (11 December 2026).** The mirror has Style eras 0.2.0 and the TV channel with pictures and current text. The update tables are complete. The Single sign-on page no longer gives a full `.ts.net` example, which the private-details check refuses.
 - **Help and docs brought up to date (10 December 2026).** The API changelog names the release for each API version. The dashboard step says "Saved at" and the time. Plug-in paths say Settings, Plug-ins, Catalogue and Settings, Apps.
   - The testing pages have the 0.43.0 figures. The plug-in help copy has Style eras.
   - The large text layout and the kinder sign-in are described. Six help pictures are new, and the ones that changed with the card heights are retaken.

@@ -22,6 +22,12 @@ The card works out what is on from the schedule, as the guide does. It starts no
 3. Choose its size. Small shows the title **On now**.
 4. Select **Done**.
 
+![Edit dashboard, with What is on now (Create your own TV channel) chosen in Add a card (step 2) and Save (step 3) outlined](../../images/plugins/tv-station/dashboard-card-1-add.png)
+
+![The What is on now card in the light theme: the band with Create your own TV channel's logo and 1 channel playing, the programme on now with its progress, and what is next](../../images/plugins/tv-station/dashboard-card-2-light.png)
+
+![The What is on now card in the dark theme: the same band, programme and next programme](../../images/plugins/tv-station/dashboard-card-3-dark.png)
+
 ## Find out more
 
 - [Settings](../tv-station/settings.md)

@@ -1,13 +1,14 @@
 # Immich: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Immich 0.1.0 is the first version. It needs Starboard with plug-in API 1.17 or later.
+Immich 0.2.1 is the latest version. It needs Starboard with plug-in API 1.17 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
 | 0.2.1 | 1.17 or later | 9 December 2026 |
+| 0.2.0 | 1.17 or later | 27 November 2026 |
 | 0.1.1 | 1.17 or later | 26 November 2026 |
 | 0.1.0 | 1.17 or later | 25 November 2026 |
 
@@ -16,6 +17,17 @@ Immich 0.1.0 is the first version. It needs Starboard with plug-in API 1.17 or l
 Changed:
 
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed.
+
+## What is new in 0.2.0
+
+Added:
+
+- **A page for the job queues:** in **Settings**, **Plug-ins**, **Immich**, each queue has a switch to pause or resume it and a choice to clear its failed jobs, so you do not need Immich's own pages, which are hard to use with a keyboard or a screen reader.
+- **Only when open:** Starboard asks Immich for the queues only while the page is open.
+
+Changed:
+
+- To pause, resume or clear a queue, give the API key the permission `queue.update` (`job.create` on an older Immich). The cards work as before without it.
 
 ## What is new in 0.1.0
 
