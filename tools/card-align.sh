@@ -6,7 +6,7 @@
 # Left out on purpose: dashboard.html (the dashboard's cards are different sizes by design, the owner's decision).
 # Prints "FAIL <page and row>: <what is out of line>" for each row, then "== N passed, M failed". Needs Docker.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 PORT="${CARDS_PORT:-18798}"
 PLAYWRIGHT="1.63.0"
 LIB="${STARBOARD_DESIGN_SYSTEM:-$HOME/src/design-system}"

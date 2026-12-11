@@ -7,18 +7,11 @@ add features.
 
 ## [Unreleased]
 
-### Fixed
-- **Plug-in help copy brought up to date (11 December 2026).** The mirror has Style eras 0.2.0 and the TV channel with pictures and current text. The update tables are complete. The Single sign-on page no longer gives a full `.ts.net` example, which the private-details check refuses.
-- **Help and docs brought up to date (10 December 2026).** The API changelog names the release for each API version. The dashboard step says "Saved at" and the time. Plug-in paths say Settings, Plug-ins, Catalogue and Settings, Apps.
-  - The testing pages have the 0.43.0 figures. The plug-in help copy has Style eras.
-  - The large text layout and the kinder sign-in are described. Six help pictures are new, and the ones that changed with the card heights are retaken.
+## [0.44.0] (11 December 2026)
 
 ### Changed
-
 - **The newest-version message is a chip.** On Settings, Updates, "You have the newest version" now sits to the right of the title. A newer version, or a check that did not work, is still a notice under it (11 December 2026).
 - The Backup places and Manage apps blocks come from the design system's folds and places parts, not local copies in `settings.css` (DASH-734).
-
-### Changed
 - **Rows of cards line up (standing rule, 9 December 2026).** In a row of cards, the pictures, names, descriptions and status lines start at the same height on every card. The button sits on the same line at the foot of every card, at normal and large text and at any width.
   - This covers the Apps cards (Health first, Tiles and Command), the Styles gallery, the dashboard's stat tiles and the Disks page meter panels.
   - The Styles gallery now uses the design system's card.
@@ -30,6 +23,17 @@ add features.
 - Settings pages make and show the saved note one way, from the design system (`savedSlot` and `savedHere`), instead of two local helpers (DASH-734).
 - The chart bars, the pool's disk bars and the biggest folders use the design system's bar list part instead of three local builders. Fills now use the accent colour and tones of the part (DASH-734).
 - The Bring in job lines come from the design system's slide-out-wizard part, not three local rules (DASH-734).
+
+### Fixed
+- **Plug-in help copy brought up to date (11 December 2026).** The mirror has Style eras 0.2.0 and the TV channel with pictures and current text. The update tables are complete. The Single sign-on page no longer gives a full `.ts.net` example, which the private-details check refuses.
+- **Help and docs brought up to date (10 December 2026).** The API changelog names the release for each API version. The dashboard step says "Saved at" and the time. Plug-in paths say Settings, Plug-ins, Catalogue and Settings, Apps.
+  - The testing pages have the 0.43.0 figures. The plug-in help copy has Style eras.
+  - The large text layout and the kinder sign-in are described. Six help pictures are new, and the ones that changed with the card heights are retaken.
+
+### Security
+- The full security scan found no problem in Starboard's own code. Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and both ZAP scans passed.
+- Every release is built on Alpine's current packages, so its BusyBox and OpenSSL fixes since 0.43.0 are in this build.
+- A small developer script that checks card alignment now stops if it cannot enter its folder (a ShellCheck warning). It is not part of the running server.
 
 ## [0.43.0] (9 December 2026)
 
@@ -1923,7 +1927,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/TheMightyTRex/starboard/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/TheMightyTRex/starboard/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/TheMightyTRex/starboard/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/TheMightyTRex/starboard/compare/v0.40.0...v0.41.0
