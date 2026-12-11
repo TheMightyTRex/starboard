@@ -85,7 +85,7 @@ const SHOTS = [
   { file: "pool-remove-check.png", page: "system-pool.html", width: 1280, height: 1000, run: `(async () => { document.querySelector("#in-pool .btn").click(); ${wait(2500)} })()` },
   { file: "upgrade-notice.png", page: "index.html", ...desk, before: 'api("/api/config/general", { method: "PUT", body: { last_version: "0.4.0" } })' },
   { file: "upgrade-guide.png", page: "upgrade.html", ...desk },
-  { file: "releases.png", page: "settings-releases.html", ...desk },
+  { file: "releases.png", page: "settings-releases.html", ...desk, upToDate: true },
   { file: "restore.png", page: "settings-restore.html", ...desk },
 ];
 
@@ -118,6 +118,9 @@ for (const shot of SHOTS) {
     await page.goto(`${base}/index.html`, { waitUntil: "networkidle" });
     await page.evaluate(shot.before);
   }
+  // upToDate: the example server always offers a newer made-up release (for the Update now pictures); this shot says it is the newest.
+  const upToDate = async (route) => { const r = await route.fetch(); const j = await r.json(); j.latest = j.current; await route.fulfill({ response: r, json: j }); };
+  if (shot.upToDate) await page.route("**/api/releases", upToDate);
   await page.goto(`${base}/${shot.page}`, { waitUntil: "networkidle" });
   await page.waitForTimeout(600);
   if (shot.run) { await page.evaluate(shot.run); await page.waitForTimeout(300); }
@@ -128,6 +131,7 @@ for (const shot of SHOTS) {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 0) failed = true;
   console.log(shot.file, wide > 0 ? `SCROLLS SIDEWAYS by ${wide}px` : "ok");
+  if (shot.upToDate) await page.unroute("**/api/releases", upToDate);
   if (shot.cleanup) await page.evaluate(shot.cleanup);
 }
 console.log(errors.length ? `Console errors:\n${errors.join("\n")}` : "No console errors");

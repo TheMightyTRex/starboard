@@ -70,7 +70,7 @@ say() { printf '\n== %s\n' "$*"; }
 result() { if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; failed=1; fi; }
 
 say "Building a throwaway image of this checkout"
-docker build -q -t starboard:scan . >/dev/null || { echo "The image did not build" >&2; exit 1; }
+docker build -q --pull -t starboard:scan . >/dev/null || { echo "The image did not build" >&2; exit 1; }
 
 say "Trivy: known problems in the image"
 # Trivy's database (about 900 MB unpacked) is kept in TRIVY_CACHE when set, else in memory for this run: its
