@@ -1,13 +1,15 @@
 # UPS and power: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-UPS and power 0.1.0 is the first version. It needs Starboard with plug-in API 1.17 or later.
+UPS and power 0.2.2 is the latest version. It needs Starboard 0.40.0 or later (plug-in API 1.24 or later). Version 0.1.1 and earlier need plug-in API 1.17 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.2.2 | 1.17 or later | 9 December 2026 |
+| 0.2.2 | 1.24 or later | 9 December 2026 |
+| 0.2.1 | 1.24 or later | 28 November 2026 |
+| 0.2.0 | 1.24 or later | 27 November 2026 |
 | 0.1.1 | 1.17 or later | 26 November 2026 |
 | 0.1.0 | 1.17 or later | 25 November 2026 |
 

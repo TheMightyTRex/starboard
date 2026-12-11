@@ -5,7 +5,7 @@ How Style eras is built. It is MIT, by TheMightyTRexUK, and works with plug-in A
 
 ## Its files
 
-- [`starboard-plugin.json`](https://github.com/TheMightyTRex/starboard-plugins/blob/main/style-eras/starboard-plugin.json): the 18 styles
+- [`starboard-plugin.json`](https://github.com/TheMightyTRex/starboard-plugins/blob/main/style-eras/starboard-plugin.json): the 32 styles
 - [`eras.json`](https://github.com/TheMightyTRex/starboard-plugins/blob/main/style-eras/eras.json): era notes and each era's motion
 - [`logo.svg`](https://github.com/TheMightyTRex/starboard-plugins/blob/main/style-eras/logo.svg)
 - [`CHANGELOG.md`](https://github.com/TheMightyTRex/starboard-plugins/blob/main/style-eras/CHANGELOG.md)

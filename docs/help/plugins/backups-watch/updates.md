@@ -1,7 +1,7 @@
 # Backups watch: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Backups watch 0.1.0 is the first version. It needs Starboard with plug-in API 1.17 or later.
+Backups watch 0.1.2 is the latest version. It needs Starboard with plug-in API 1.17 or later.
 
 ## Versions
 

@@ -5,7 +5,7 @@ Add Create your own TV channel from Starboard's **Catalogue**, where it is liste
 
 ## Before you begin
 
-- Starboard with plug-in API 1.15 or later.
+- Starboard 0.41.0 or later (plug-in API 1.25).
 - Jellyfin added in Starboard, in **Settings**, then **Apps**, with its API key. Create your own TV channel reads your films and series from Jellyfin and plays them from there.
 - Your Starboard password. Adding and removing a plug-in ask for it.
 - A computer with a desktop browser. Setting up channels, the schedule grid and the branding are made for a computer. On a phone or tablet, the grid tells you to use a computer. The dashboard card works anywhere.
@@ -36,8 +36,17 @@ We measured it on 17 November 2026. At rest it used 16.4 MiB of memory and no me
 
 1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
 2. Under **Jellyfin**, find **Create your own TV channel** and select **Install…**.
+
+![The Catalogue under System, with Install… beside Create your own TV channel (step 2) outlined](../../images/plugins/tv-station/install-1-catalogue.png)
+
 3. A slide-out opens with what it can read, change and reach. Read it all.
+
+![The Install Create your own TV channel? slide-out, with its list of what it may do (step 3) outlined](../../images/plugins/tv-station/install-2-what-it-may-do.png)
+
 4. Enter your Starboard password and select **Install Create your own TV channel**. To stop, select **Cancel**: nothing is installed.
+
+![The foot of the install slide-out, with Your Starboard password filled in and Install Create your own TV channel (step 4) outlined](../../images/plugins/tv-station/install-3-password.png)
+
 5. Create your own TV channel's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. Within a minute, Create your own TV channel adds its channel list and guide to Jellyfin's Live TV. It uses the address Starboard gives it on your home network (Starboard 0.23.0 and later). With an older Starboard, next to its web page's address, select **Open** once, so it learns that address.
 7. In **Station**, enter the **Station name**.

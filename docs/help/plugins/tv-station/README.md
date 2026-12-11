@@ -152,7 +152,7 @@ Starboard never adds it by itself. You choose to add it from the catalogue.
 
 ## Add it
 
-You need Starboard with plug-in API 1.15 or later, and Jellyfin added in **Settings**, then **Apps**. In Starboard, go
+You need Starboard 0.41.0 or later (plug-in API 1.25), and Jellyfin added in **Settings**, then **Apps**. In Starboard, go
 to **Settings**, then **Plug-ins**, then **Catalogue**, and find it under **Jellyfin**. Then:
 
 1. On its page, select **Open** once, so it knows the address Jellyfin can reach it at.

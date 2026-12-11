@@ -1,13 +1,26 @@
 # Create your own TV channel: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Create your own TV channel 0.9.1 is the latest version. It needs Starboard with plug-in API 1.15 or later. Choose from your library, the cards and saving in place need Starboard 0.24.0.
+Create your own TV channel 0.21.1 is the latest version. It needs Starboard 0.41.0 or later, which has plug-in API 1.25. Versions before 0.21.0 need plug-in API 1.15 or later. Before that, choosing from your library, the cards and saving in place needed Starboard 0.24.0.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
-| 0.21.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 9 December 2026 |
+| 0.21.1 | 1.25 or later; Starboard 0.41.0 or later | 9 December 2026 |
+| 0.21.0 | 1.25 or later; Starboard 0.41.0 or later | 30 November 2026 |
+| 0.20.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.18.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.17.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.17.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.16.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.15.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.14.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.14.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.3 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.2 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
+| 0.13.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 28 November 2026 |
 | 0.9.1 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 26 November 2026 |
 | 0.9.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 25 November 2026 |
 | 0.8.0 | 1.15 or later; Starboard 0.24.0 for the slide-out, the cards and saving in place | 23 November 2026 |
@@ -39,9 +52,22 @@ Changed:
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 - **Design system copy updated:** it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
 
+## What is new in 0.21.0
+
+Released on 30 November 2026.
+
+Added:
+
+- **Packs ready to use:** a pack another plug-in, such as Online sources, left in the shared hand-off folder is listed on **Branding** under **Packs ready to use**, with the start of its licence. Turn it on to copy it out of the folder, check it exactly like an upload and use it for the station. [Packs ready to use](../tv-station/settings.md) says how.
+- It needs Starboard 0.41.0 or later (plug-in API 1.25). An older Starboard refuses to install this version.
+
+## What is new in 0.10.0 to 0.20.0
+
+These versions were released on 28 November 2026. Each one's changes are in the plug-in's `CHANGELOG.md`.
+
 ## What is new in 0.9.0
 
-Not released yet.
+Released on 25 November 2026.
 
 Added:
 
@@ -57,7 +83,7 @@ Fixed:
 
 ## What is new in 0.8.0
 
-Not released yet.
+Released on 23 November 2026.
 
 Added:
 

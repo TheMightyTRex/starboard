@@ -57,7 +57,7 @@ Its image is for 64-bit computers only (amd64 and arm64). Cloudflare does not ma
 
 ## Add it
 
-In Starboard, open **Settings**, **Plug-ins**, **Add a plug-in**, and give this address:
+In Starboard, open **Settings**, **Plug-ins**, **Catalogue**, and under **Add one from elsewhere** paste this address into **The plug-in's manifest address**:
 
 `https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/remote-access/starboard-plugin.json`
 

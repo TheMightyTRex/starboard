@@ -833,18 +833,18 @@
   {
    "id": "style-eras",
    "name": "Style eras",
-   "description": "18 styles for Display from the history of desktop and phone design, retro to recent, each checked for contrast.",
+   "description": "32 styles for Display inspired by Apple, Google, Microsoft, Amiga, Atari, Nokia, Nintendo and Sega, checked for contrast.",
    "kind": "Appearance",
    "author": "TheMightyTRexUK",
    "permissions": [
     "appearance:styles"
    ],
-   "version": "0.1.0",
+   "version": "0.2.0",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/style-eras/starboard-plugin.json",
    "published": true,
    "recommended": false,
-   "replaces_or_adds": "Adds to Starboard: 18 more styles in Display, from retro desktop looks to recent ones. The styles that come with Starboard stay.",
+   "replaces_or_adds": "Adds to Starboard: 32 more styles in Display, from retro computers and consoles to recent designs. Starboard's own styles stay.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5TdHlsZSBlcmFzIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjMGI1Y2FkIi8+PHBhdGggZD0iTTI0IDEwYTE0IDE0IDAgMSAwIDAgMjhjMi4zIDAgMy4yLTEuNyAyLjMtMy40LS45LTEuOC4zLTMuOSAyLjQtMy45SDMyYTYgNiAwIDAgMCA2LTZjMC04LjItNi4zLTE0LjctMTQtMTQuN3oiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNi41IiBjeT0iMjMiIHI9IjIuNiIgZmlsbD0iIzBiNWNhZCIvPjxjaXJjbGUgY3g9IjIxLjUiIGN5PSIxNi41IiByPSIyLjYiIGZpbGw9IiMwYjVjYWQiLz48Y2lyY2xlIGN4PSIyOS41IiBjeT0iMTciIHI9IjIuNiIgZmlsbD0iIzBiNWNhZCIvPjwvc3ZnPgo=",
    "logo_alt": "Style eras logo"
   },
