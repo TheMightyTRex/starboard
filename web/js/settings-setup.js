@@ -806,12 +806,14 @@ async function startAbout() {
       "Release notes", el("span", { class: "visually-hidden", text: " (opens in a new tab)" })) : null;
     let box;
     if (latest && isNewer(latest, v.current)) box = notice("info", `Version ${latest} is out`, `You have ${v.current}. Read what changed, then choose Update now, or run the update command on the server.`, notes);
-    else if (latest) box = notice("success", "You have the newest version", `Version ${v.current}.`);
+    else if (latest) box = null;
     else if (!repo) box = notice("info", `You have version ${v.current}`, "Starboard cannot check for new versions, because STARBOARD_REPO is not set on the server.");
     else if (!config.update_check) box = notice("info", `You have version ${v.current}`, "Checking for new versions is inactive. Turn on Check GitHub for new releases to find out when one is out.");
     else box = notice("info", `You have version ${v.current}`, "GitHub did not answer, so Starboard does not know yet whether a newer version is out.");
-    box.classList.add("notice--page");
-    top.replaceChildren(box);
+    // The good news is a chip beside the title; anything that needs reading stays a notice under it.
+    const chipSlot = $("#version-chip");
+    if (box) { box.classList.add("notice--page"); top.replaceChildren(box); chipSlot.replaceChildren(); }
+    else { top.replaceChildren(); chipSlot.replaceChildren(chip("You have the newest version", "success")); }
     const facts = $("#about-facts");
     facts.replaceChildren(el("dt", { text: "Version" }), el("dd", { class: "numeric", text: v.current }));
     if (v.since) facts.append(el("dt", { text: "Running since" }), el("dd", { text: new Date(v.since * 1000).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) }));
