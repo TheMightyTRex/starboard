@@ -31,8 +31,8 @@ add features.
   - The large text layout and the kinder sign-in are described. Six help pictures are new, and the ones that changed with the card heights are retaken.
 
 ### Security
-- No security problem was found in Starboard's own code for this release. The full scan (Trivy on a freshly built image, Gitleaks, Bandit, ShellCheck, Hadolint, and ZAP's baseline and signed-in active scans) passed with nothing new to fix.
-- The image is built from Alpine's current packages on every release, so the fixes Alpine published for BusyBox and OpenSSL since 0.43.0 are in this build.
+- The full security scan found no problem in Starboard's own code. Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and both ZAP scans passed.
+- Every release is built on Alpine's current packages, so its BusyBox and OpenSSL fixes since 0.43.0 are in this build.
 - A small developer script that checks card alignment now stops if it cannot enter its folder (a ShellCheck warning). It is not part of the running server.
 
 ## [0.43.0] (9 December 2026)

@@ -2242,7 +2242,7 @@ RELEASES = [
             ["Help and docs brought up to date", "The API changelog names the release for each API version, the plug-in help has Style eras and the TV channel, the update tables are complete, and the help pictures that changed are retaken."],
         ],
         "security": [
-            ["No security problem found", "The full scan of this release found nothing to fix in Starboard. The image is built from Alpine's current packages, so the BusyBox and OpenSSL fixes published since 0.43.0 are in it."],
+            ["No security problem found", "The full scan found nothing to fix in Starboard. Every release is built on Alpine's current packages, so its BusyBox and OpenSSL fixes since 0.43.0 are in this build."],
         ],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.43.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
