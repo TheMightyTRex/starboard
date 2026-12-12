@@ -1984,13 +1984,23 @@ class Handler(BaseHTTPRequestHandler):
                         return self.json(200, {"said": said})
                     if path == "/api/wanted" and method == "GET":
                         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-                        return self.json(200, wanted.listing(cfg.data["services"], q.get("which", ["missing"])[0],
-                                                             q.get("kind", ["movie"])[0], int(q.get("page", ["1"])[0] or 1)))
+                        kind = q.get("kind", ["movie"])[0]
+                        got = wanted.listing(cfg.data["services"], q.get("which", ["missing"])[0], kind, int(q.get("page", ["1"])[0] or 1))
+                        from . import find_wanted  # Last searched on each row (DASH-759): Starboard's own record, 30 days
+                        tab = find_wanted.TAB_OF.get(kind)
+                        seen = find_wanted.searched(app.data_dir) if tab else {}
+                        for w in got["items"]:
+                            w["searched_at"] = seen.get(f"{tab}:{w['id']}")
+                        return self.json(200, got)
                     if path == "/api/wanted/search" and method == "POST":
                         b = self.body()
                         said = wanted.search(cfg.data["services"], str(b.get("which", "")), str(b.get("kind", "")), b.get("ids"))
                         logs.event("info", "wanted", said)
-                        return self.json(200, {"said": said})
+                        from . import find_wanted  # a row's Search again records its time too (DASH-758)
+                        ids = [int(i) for i in b.get("ids") or [] if str(i).isdigit()]
+                        if ids and str(b.get("which")) == "missing" and find_wanted.TAB_OF.get(str(b.get("kind"))):
+                            find_wanted.remember(app.data_dir, find_wanted.TAB_OF[str(b.get("kind"))], ids)
+                        return self.json(200, {"said": said, "searched_at": time.time() if ids else None})
                 except ValueError as e:
                     return self.error(400, str(e))
                 except services.ServiceError as e:
@@ -2000,6 +2010,8 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     if method == "GET":
                         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                        if q.get("summary", [""])[0]:  # All wanted (DASH-759): every type at once
+                            return self.json(200, find_wanted.summary(cfg.data["services"], app.data_dir))
                         if q.get("tab", [""])[0]:
                             return self.json(200, find_wanted.preview(cfg.data["services"], app.data_dir, q["tab"][0]))
                         return self.json(200, {"run": find_wanted.status()})

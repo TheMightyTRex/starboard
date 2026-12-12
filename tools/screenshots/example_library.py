@@ -242,6 +242,17 @@ def answer(path, q):
                  "languages": [{"name": "English"}], "format_score": 10 - n, "accepted": n < 3, "rank": n,
                  "rejections": [] if n < 3 else [{"reason": "Not wanted in this profile: 720p", "kind": "permanent", "spec": "quality"}]}
                 for n in range(5)]
+    if path == "/albums/wanted":  # All wanted (DASH-759): a long list that one followed "Various Artists" fills
+        page = max(1, int(q.get("page") or 1))
+        items = [{"id": 3000 + n, "title": f"{WORDS_A[n % len(WORDS_A)]} {WORDS_B[(n * 3) % len(WORDS_B)]} Hits", "year": 1990 + n % 30,
+                  "artist_name": "Robert Miles" if n % 25 == 0 else "Various Artists", "artist_id": 2 if n % 25 == 0 else 40,
+                  "album_type": "Compilation"} for n in range((page - 1) * 50, min(page * 50, 4271))]
+        return {"items": items, "total": 4271, "page": page, "page_size": 50}
+    if path == "/books/wanted":
+        n_all = 3 if q.get("format") == "audiobook" else 5
+        items = [{"id": 4000 + n, "title": f"The {WORDS_A[n]} {WORDS_B[n]}", "year": 2019 + n, "author_name": AUTHORS[n % len(AUTHORS)],
+                  "author_id": 1 + n % len(AUTHORS)} for n in range(n_all)] if q.get("kind") == "missing" else []
+        return {"items": items, "total": len(items), "page": 1, "page_size": 50}
     if path in ("/wanted/missing", "/wanted/cutoff"):  # Wanted (DASH-207)
         films = [f for f in FILMS if (not f["has_file"]) == (path == "/wanted/missing") and f["id"] not in CHANGED.get("unfollowed", ())][:12]
         if q.get("kind") == "episode":
@@ -476,7 +487,7 @@ def change(method, path, body, q):
 
 def add(path, body):
     """A made-up add: answers as Reelix does, with the title."""
-    if path == "/search":
+    if path in ("/search", "/music/search", "/books/search"):
         return {"queued": True}
     parts = path.strip("/").split("/")
     if len(parts) == 3 and parts[0] == "issues" and parts[1].isdigit():
