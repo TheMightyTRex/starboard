@@ -46,8 +46,8 @@ settings. Your channels and guides in Jellyfin did not change.
 
 Until you add Live TV, Starboard shows nothing of it: no tab under **Plug-ins**, no section on the Jellyfin
 page and no Live TV job. Choosing **Live TV channels and guide** in the set-up adds the plug-in for you.
-On a server where Starboard cannot run containers, Live TV keeps running inside Starboard, with its section on
-the Jellyfin page, and moves into the plug-in by itself once Starboard has Docker access.
+Where Starboard cannot run containers, Live TV keeps running inside Starboard, with its section on the Jellyfin
+page. It moves into the plug-in by itself once Starboard has Docker access.
 
 ### Add your own lists and guides
 
