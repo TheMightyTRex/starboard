@@ -49,7 +49,6 @@ def status(cfg):
 def radio_library(abs_service, opener=None):
     """Audiobookshelf's Radio library: (id, folder as Audiobookshelf sees it), or None. A podcast library named Radio,
     or the one whose folder ends in /radio."""
-    import urllib.request
     from . import jsonhttp
     libraries = jsonhttp.request(abs_service["url"].rstrip("/") + "/api/libraries", headers={"Authorization": "Bearer " + abs_service["api_key"]},
                                  timeout=20, limit=2_000_000, opener=opener or tls.opener()).get("libraries", [])
