@@ -13,8 +13,6 @@ Then it numbers every channel by Sky's categories (101 Entertainment, 401 Lifest
 logos were removed on 20 November 2026). Skipped on purpose: DRM and adult channels, and anything that does not play from this connection.
 """
 
-import concurrent.futures as cf
-import gzip
 import io
 import json
 import os
@@ -24,7 +22,6 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-import uuid
 
 from . import outside
 from . import tls
@@ -95,6 +92,7 @@ def fetch(url, ua="Starboard", timeout=120, limit=MAX_DOWNLOAD):
 
 def _gunzip(data):
     """Unpacks gzip data, stopping at MAX_UNPACKED (a small file that unpacks to gigabytes is refused)."""
+    import gzip  # loaded when needed, not at start (DASH-750)
     with gzip.GzipFile(fileobj=io.BytesIO(data)) as g:
         out = g.read(MAX_UNPACKED + 1)
     if len(out) > MAX_UNPACKED:
@@ -161,6 +159,7 @@ def _guide_events(url, timeout=300):
         tmp.seek(0)
         packed = tmp.read(2) == b"\x1f\x8b"
         tmp.seek(0)
+        import gzip  # loaded when needed, not at start (DASH-750)
         g = gzip.GzipFile(fileobj=tmp) if packed else tmp
         head = g.read(65536)
         _check_head(head)
@@ -336,6 +335,7 @@ def build_freetv(d):
     with open(src_path, encoding="utf-8") as f:
         src = f.read().splitlines()
     pairs = [(src[i], src[i + 1]) for i, line in enumerate(src[:-1]) if line.startswith("#EXTINF")]
+    import concurrent.futures as cf  # loaded when needed, not at start (DASH-750)
     with cf.ThreadPoolExecutor(8) as ex:
         ok = list(ex.map(lambda p: plays(p[1], "Lavf/60.16.100"), pairs))
     keep = [p for p, good in zip(pairs, ok) if good]
@@ -383,6 +383,7 @@ def build_samsung(d, data=None):
     lines, ids = ["#EXTM3U"], set()
     for region, offset, label in (("gb", 0, "Samsung UK"), ("us", 10000, "Samsung US")):
         chans = {k: v for k, v in data["regions"][region]["channels"].items() if not v.get("license_url") and not adult(v)}
+        import concurrent.futures as cf  # loaded when needed, not at start (DASH-750)
         with cf.ThreadPoolExecutor(16) as ex:
             ok = dict(zip(chans, ex.map(lambda k: plays(f"https://jmp2.uk/stvp-{k}", SAMSUNG_UA), chans)))
         for k, v in sorted(chans.items(), key=lambda kv: kv[1]["chno"]):
@@ -414,6 +415,7 @@ _pluto_lock = threading.Lock()
 def pluto_url(channel_id):
     if not re.match(r"^[A-Za-z0-9]{8,40}$", channel_id or ""):
         raise ValueError("Not a Pluto channel")
+    import uuid  # loaded when needed, not at start (DASH-750)
     with _pluto_lock:
         if time.time() > _pluto["exp"]:
             q = urllib.parse.urlencode({"appName": "web", "appVersion": "9.1.2", "deviceVersion": "122.0.0",

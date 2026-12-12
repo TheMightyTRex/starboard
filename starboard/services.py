@@ -12,8 +12,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import concurrent.futures
-from concurrent.futures import ThreadPoolExecutor
 
 from . import jsonhttp
 from . import logs, posters
@@ -94,6 +92,7 @@ class _LazyPool:
 
     def __getattr__(self, name):
         if _LazyPool._pool is None:
+            from concurrent.futures import ThreadPoolExecutor  # loaded when needed, not at start (DASH-750)
             _LazyPool._pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="apps")
         return getattr(_LazyPool._pool, name)
 
@@ -754,7 +753,7 @@ def _gather(services, fn):
         except Exception as e:  # noqa: BLE001  one app's fault never stops the others
             if isinstance(e, ServiceError):
                 said = str(e)
-            elif isinstance(e, (OSError, TimeoutError, concurrent.futures.TimeoutError)):
+            elif isinstance(e, (OSError, TimeoutError)):  # concurrent.futures.TimeoutError is TimeoutError since Python 3.11
                 said = f"Cannot reach {service['name']}"
             else:  # it answered, but Starboard could not read the answer: say so, and keep the detail in the log
                 said = f"Starboard could not read {service['name']}'s answer"

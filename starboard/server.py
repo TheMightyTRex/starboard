@@ -2,8 +2,8 @@
 
 import base64
 import datetime as dt
-import gzip
 import hashlib
+import importlib
 import json
 import mimetypes
 import os
@@ -19,13 +19,61 @@ import urllib.request
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import start as how_to_start
-from . import error_pages  # the page for a missing, refused or broken address (DASH-715)
-from . import places  # location and keyboard, both set-ups' first questions (DASH-259)
-from . import library  # the Library and Search from Reelix (DASH-163, DASH-162)
-from . import vpn_location  # where the VPN connects to (DASH-678)
-from . import shadows, access, activity_log, auth, backup, oidc, signin, helpdocs, setup_left, reelix_admin, reelix_move, reelix_setup, reelix_version, reelix_waiting, requests_route, tasklist, takeover, usenet_move, changes, containers, copyset, discovery, icons, jobs, listening, livetv, logs, migrate, pool, posters, releases, schedule, services, stack, sysinfo, uxnotes, watch
+from . import logs
+from . import services  # always at start: its import puts the guard on every request Starboard makes (DASH-279)
 from .config import GENERAL_RIGHTS, Config, ConfigError, general_right, new_setup_token, same_server, validate_service
+
+# The rest of Starboard's parts are loaded the first time a page or a start-up job uses one, not all at start (DASH-750):
+# a part nobody opens costs no memory. Each name below stands in for its module until then. The first use is a few
+# milliseconds slower. Imports go one at a time, under one lock, so two pages opening different parts at once never
+# wait on each other's half-loaded module. No part does any work as it loads (tests/test_lazy_parts.py checks), so
+# loading one never waits on another lock.
+_later_lock = threading.RLock()
+
+
+class _Later:
+    """A module of Starboard, loaded on first use. Reading, setting or deleting a name loads it and passes through,
+    and server's own name for it then points at the module itself."""
+
+    __slots__ = ("_name",)
+
+    def __init__(self, name):
+        object.__setattr__(self, "_name", name)
+
+    def _load(self):
+        with _later_lock:
+            module = importlib.import_module(f"{__package__}.{self._name}")
+        g = globals()
+        for key, value in list(g.items()):
+            if value is self:
+                g[key] = module
+        return module
+
+    def __getattr__(self, name):
+        return getattr(self._load(), name)
+
+    def __setattr__(self, name, value):
+        setattr(self._load(), name, value)
+
+    def __delattr__(self, name):
+        delattr(self._load(), name)
+
+    def __repr__(self):
+        return f"<starboard.{self._name}, loaded on first use>"
+
+
+how_to_start = _Later("start")
+error_pages = _Later("error_pages")  # the page for a missing, refused or broken address (DASH-715)
+places = _Later("places")  # location and keyboard, both set-ups' first questions (DASH-259)
+library = _Later("library")  # the Library and Search from Reelix (DASH-163, DASH-162)
+vpn_location = _Later("vpn_location")  # where the VPN connects to (DASH-678)
+(shadows, access, activity_log, auth, backup, oidc, signin, helpdocs, setup_left, reelix_admin, reelix_move, reelix_setup,
+ reelix_version, reelix_waiting, requests_route, tasklist, takeover, usenet_move, changes, containers, copyset, discovery,
+ icons, jobs, listening, livetv, migrate, pool, posters, releases, schedule, stack, sysinfo, uxnotes, watch) = map(_Later, (
+    "shadows", "access", "activity_log", "auth", "backup", "oidc", "signin", "helpdocs", "setup_left", "reelix_admin",
+    "reelix_move", "reelix_setup", "reelix_version", "reelix_waiting", "requests_route", "tasklist", "takeover",
+    "usenet_move", "changes", "containers", "copyset", "discovery", "icons", "jobs", "listening", "livetv", "migrate",
+    "pool", "posters", "releases", "schedule", "stack", "sysinfo", "uxnotes", "watch"))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
@@ -136,6 +184,7 @@ def static_file(full, depth=0):
         if full.endswith((".html", ".js", ".css")):
             data, deps = _versioned(full, data, depth)
     # Only the compressed copy is kept when there is one; the rare browser without gzip gets it unpacked.
+    import gzip  # loaded when needed, not at start (DASH-750)
     packed = gzip.compress(data, 9) if text and len(data) > 1024 else None
     tag = '"' + hashlib.sha256(data).hexdigest()[:20] + '"'
     value = (None if packed else data, packed, tag, kind)
@@ -993,6 +1042,7 @@ class Handler(BaseHTTPRequestHandler):
         # for a quarter of the bytes. Static files arrive here already compressed (see static()).
         if (len(body) > 2048 and content_type.startswith("application/json") and self.accepts_gzip()
                 and "Content-Encoding" not in (extra or {})):
+            import gzip  # loaded when needed, not at start (DASH-750)
             body = gzip.compress(body, 5)
             extra = dict(extra or {}, **{"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
         if any("\r" in str(v) or "\n" in str(v) for v in (extra or {}).values()) or "\n" in content_type:
@@ -1308,6 +1358,7 @@ class Handler(BaseHTTPRequestHandler):
             data = packed
             extra["Content-Encoding"] = "gzip"
         elif data is None:
+            import gzip  # loaded when needed, not at start (DASH-750)
             data = gzip.decompress(packed)
         if path in ("/favicon.svg", "/icon-app.svg"):
             # The logo switches colours for dark mode with its own small style block, and runs nothing.
