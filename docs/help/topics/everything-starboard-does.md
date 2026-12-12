@@ -63,7 +63,7 @@ run. Read [The apps Starboard works with](../basics/the-apps.md).
 
 ## How it is built
 
-Starboard idles in about 30 MB of memory (measured on 0.44.0, 11 December 2026) and almost no processor time. Background work runs only when you choose,
+Starboard idles in about 22 MB of memory on its own and about 30 MB with typical use (measured on 0.44.0, 11 December 2026) and almost no processor time. Background work runs only when you choose,
 and you can slow or pause each piece. Read [Make Starboard use less of your server](make-starboard-lighter.md).
 
 ## Find out more

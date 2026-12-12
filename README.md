@@ -89,7 +89,7 @@ In the help centre: [Quick start guide](https://themightytrex.github.io/starboar
   all of this in a browser or entirely in the terminal.
 - **One dashboard.** It shows every app's status and your library from Reelix. It also has one search that checks your
   library first, downloads, what is coming up, requests, storage, disk health, alerts and backups.
-- **Lightweight first.** Starboard idles in about 30 MB of memory (measured on 0.44.0, 11 December 2026) and almost no processor time. You can pause or slow
+- **Lightweight first.** Starboard idles in about 22 MB of memory on its own, and about 30 MB with typical use (measured on 0.44.0, 11 December 2026) and almost no processor time. You can pause or slow
   every piece of background work.
 - **Accessible to everyone.** Starboard follows WCAG 2.2 AA. It works keyboard first, with screen readers, with text
   up to 175% and in high contrast. A plain terminal mode suits software that reads text aloud.
