@@ -23,7 +23,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from . import backup, full_backup, logs, power_hold
+from . import backup, logs, power_hold
 
 MODES = ("off", "manual", "monthly", "weekly", "nightly")  # least to most often, as the page lists them
 KEEP = {"monthly": 6, "weekly": 4, "nightly": 7}
@@ -37,6 +37,7 @@ PERIOD_DAYS = {"monthly": 31, "weekly": 7, "nightly": 1}
 
 def keep_for(mode):
     """How many copies stay in the folder: the schedule's own number, else full backups' usual 5."""
+    from . import full_backup  # loaded when a backup needs it, not at start (DASH-749)
     return KEEP.get(mode, full_backup.KEEP)
 
 
@@ -156,6 +157,7 @@ class Scheduler:
 
     def run(self):
         """Makes the scheduled backups now. Returns what happened in one sentence."""
+        from . import full_backup  # loaded when a backup needs it, not at start (DASH-749)
         app, mode = self.app, self.mode()
         keep = keep_for(mode)
         said, problems = [], []
@@ -199,6 +201,7 @@ class Scheduler:
 
     def _wait_full(self, limit=3 * 3600):
         """Waits for the full backup to finish (checking every 30 seconds), so the server's job does not run at once."""
+        from . import full_backup  # loaded when a backup needs it, not at start (DASH-749)
         until = time.time() + limit
         while time.time() < until:
             s = full_backup.status(self.app.data_dir)
@@ -212,6 +215,7 @@ class Scheduler:
     # For the page -----------------------------------------------------------------------------------------------
 
     def status(self):
+        from . import full_backup  # loaded when a backup needs it, not at start (DASH-749)
         mode, state = self.mode(), self.load()
         nxt = next_run(mode, datetime.now())
         saved = full_backup.saved_key(self.app.data_dir)

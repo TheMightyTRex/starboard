@@ -195,8 +195,9 @@ class App:
             self.host_alerts.ensure()
             watch.keep_vpn_apps()  # apps on the VPN rejoin it after it restarts (12 November 2026)
         self.jobs = jobs.Jobs(self)
-        from . import bring_in  # a copy of media that was running when Starboard stopped carries on (DASH-455)
-        bring_in.resume_after_restart(self, data_dir)
+        if _left(data_dir, "bring_in"):  # a copy of media that was running when Starboard stopped carries on (DASH-455)
+            from . import bring_in
+            bring_in.resume_after_restart(self, data_dir)
         from . import plugin_life  # plug-in events and jobs (DASH-330): nothing runs until a plug-in asks
         plugin_life.listen(self.data_dir)
         services.ON_CHANGE = plugin_life.emit
@@ -231,11 +232,13 @@ class App:
         if os.environ.get("STARBOARD_SCHEDULE", "1") != "0":
             self.backup_schedule.ensure()
         threading.Thread(target=_start_backup_leftovers, args=(data_dir,), name="backup-leftovers", daemon=True).start()
-        from . import cloud_connect  # DASH-452: a cloud sign-in helper left by a Starboard that stopped part way goes
-        threading.Thread(target=cloud_connect.tidy_leftovers, name="cloud-tidy", daemon=True).start()
+        if containers.available():  # DASH-452: a cloud sign-in helper left by a Starboard that stopped part way goes
+            from . import cloud_connect
+            threading.Thread(target=cloud_connect.tidy_leftovers, name="cloud-tidy", daemon=True).start()
         self.repo = os.environ.get("STARBOARD_REPO", "")  # "owner/name" for the update check; optional
-        from . import self_update  # an update from the page that was running when Starboard restarted (DASH-417)
-        self_update.resume(self)
+        if _left(data_dir, "self_update"):  # an update from the page that was running when Starboard restarted (DASH-417)
+            from . import self_update
+            self_update.resume(self)
         self.trust_proxy = os.environ.get("STARBOARD_TRUST_PROXY", "") == "1"
         self.machine_name = socket.gethostname().split(".", 1)[0].lower()
         self.allowed_hosts = {h.strip().lower() for h in os.environ.get("STARBOARD_ALLOWED_HOSTS", "").split(",") if h.strip()}
@@ -831,12 +834,14 @@ def _adopt_run(app, after_job, wait):
 def _move_livetv(app):
     """Live TV moves into its plug-in once, a little after start (DASH-285): livetv_move.py says when it does not."""
     import time
-    from . import livetv_move
     time.sleep(20)  # Docker and the network are up, and the first pages answered
     try:
         media = (stack.env_values(app.data_dir).get("DATA_DIR") or "").rstrip("/")
         media_dir = f"{media}/media" if media else "/nonexistent-media-folder"
-        said = livetv_move.move(app.config, app.data_dir, media_dir, app.jobs.self_url(), log=lambda line: logs.event("info", "live tv", line))
+        said = ""
+        if app.config.data["extras"].get("livetv"):  # the move's first check, made before it is loaded (DASH-749)
+            from . import livetv_move
+            said = livetv_move.move(app.config, app.data_dir, media_dir, app.jobs.self_url(), log=lambda line: logs.event("info", "live tv", line))
         if said:
             logs.event("info", "live tv", said)
             app.jobs.ensure()
@@ -855,12 +860,27 @@ def _move_livetv(app):
         logs.error("live tv", f"Live TV stays in Starboard for now: {e}", e)
 
 
+# Files a start-up job leaves in the data folder while it runs (DASH-749). Without one, the job has nothing to carry
+# on with, so its module is not loaded at start (each costs memory for as long as Starboard runs). Each name is the
+# module's own (tests/test_start_marks.py checks they match).
+START_MARKS = {
+    "bring_in": ("bring-in/job.json",),  # bring_in.STATE, bring_in.status
+    "self_update": ("self-update.json",),  # self_update.STATE
+    "full_backup": ("backup-full.json", "restore-full.json"),  # full_backup.STATUS, full_backup.RESTORE_STATUS
+}
+
+
+def _left(data_dir, job):
+    """Whether a start-up job left a file to carry on from."""
+    return any(os.path.exists(os.path.join(data_dir, name)) for name in START_MARKS[job])
+
+
 def _start_backup_leftovers(data_dir):
     """Apps a full backup stopped are started again when Starboard stopped part way through it (DASH-382)."""
-    from . import full_backup
     try:
-        if not containers.available():
+        if not containers.available() or not _left(data_dir, "full_backup"):
             return
+        from . import full_backup
         started = full_backup.start_left_stopped(data_dir)
         if started:
             logs.event("info", "backup", f"Started {len(started)} app containers again that a full backup had stopped")
