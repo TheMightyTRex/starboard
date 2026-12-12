@@ -89,6 +89,8 @@ def _content(r, which, kind, page):
         out.append({"id": w["id"], "series_id": None, "title": w.get("title") or "Untitled", "year": year,
                     "detail": " · ".join(x for x in (who or "", w.get("album_type") or "") if x),
                     "date": w.get("release_date") or "", "quality": "", "cutoff": "",
+                    # Who it is by, for the warning when one artist or author makes up most of a list (DASH-759).
+                    "who": who or "", "who_id": w.get("artist_id") if kind == "album" else w.get("author_id"),
                     "href": f"/library-book.html?id={w['id']}" if kind != "album" else ""})
     return {"items": out, "total": int(answer.get("total") or 0), "page": int(answer.get("page") or page), "page_size": PAGE}
 

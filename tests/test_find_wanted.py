@@ -110,5 +110,82 @@ class FindWantedTest(unittest.TestCase):
         self.assertEqual([c for c in calls if c[0] == "POST"], [("POST", "/radio/shows/1/search"), ("POST", "/radio/shows/4/search")])
 
 
+class EveryTypeTest(unittest.TestCase):
+    """Search again for everything (DASH-758): the 100 shared fairly, the last run kept per type, 30 days of times."""
+
+    def setUp(self):
+        fw._reset_for_tests()
+        self.dir = tempfile.TemporaryDirectory()
+        self.data = self.dir.name
+        sizes = {"movie": 0, "episode": 38, "album": 300, "ebook": 112, "audiobook": 23}
+
+        def fake(all_services, which, kind, page=1):
+            total, start = sizes[kind], (page - 1) * 50
+            ids = list(range(start + 1, min(total, start + 50) + 1))
+            return {"items": [{"id": i, "who": "Various Artists" if i % 10 else "Someone", "who_id": 7 if i % 10 else 8} for i in ids],
+                    "total": total, "page": page, "page_size": 50}
+        self.patches = [mock.patch.object(fw, "GAP", 0), mock.patch.object(fw.wanted, "listing", side_effect=fake),
+                        mock.patch.object(fw.library, "reelix_of", return_value=None)]
+        for p in self.patches:
+            p.start()
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+        fw._reset_for_tests()
+        self.dir.cleanup()
+
+    def test_the_hundred_is_shared_fairly(self):
+        share = fw.fair_shares({"films": 0, "tv": 38, "music": 4271, "books": 112, "audiobooks": 23, "radio": 3})
+        self.assertEqual(sum(share.values()), 100)
+        self.assertEqual((share["films"], share["radio"], share["audiobooks"]), (0, 3, 23))
+        self.assertTrue(all(24 <= share[t] <= 25 for t in ("tv", "music", "books")), share)
+        self.assertEqual(fw.fair_shares({"tv": 5, "music": 7}), {"tv": 5, "music": 7})
+
+    def test_one_run_covers_every_type_and_keeps_the_last_run_per_type(self):
+        plan = fw.preview({}, self.data, "all")
+        self.assertEqual(plan["to_search"], 100)
+        self.assertEqual({t["tab"]: t["to_search"] for t in plan["types"]}, {"films": 0, "tv": 26, "music": 26, "books": 25, "audiobooks": 23, "radio": 0})
+        with mock.patch.object(fw.wanted, "search") as search:
+            fw.start({}, self.data, "all")
+            done = wait_done()
+        self.assertEqual((done["state"], done["searched"]), ("done", 100))
+        self.assertEqual({c.args[2] for c in search.call_args_list}, {"episode", "album", "ebook", "audiobook"})
+        self.assertTrue(all(len(c.args[3]) <= 10 for c in search.call_args_list))  # each group is one type, ten at most
+        runs = fw.last_runs(self.data)
+        self.assertEqual(sorted(runs), ["audiobooks", "books", "music", "tv"])
+        self.assertEqual((runs["tv"]["searched"], runs["tv"]["state"], runs["tv"]["still_wanted"]), (26, "done", 38))
+        self.assertIsNone(runs["tv"]["sent"])  # no Reelix to ask its history: said as unknown, not as none
+
+    def test_search_times_are_kept_thirty_days_and_the_oldest_go_first(self):
+        now = time.time()
+        fw.remember(self.data, "tv", [1, 2])
+        seen = fw.searched(self.data)
+        seen.update({"tv:3": now - 2 * 86400, "tv:4": now - 40 * 86400})
+        fw._write(fw._file(self.data), seen)
+        kept = fw.searched(self.data)
+        self.assertIn("tv:3", kept)
+        self.assertNotIn("tv:4", kept)  # older than 30 days is dropped
+        per, take = fw._plan({}, self.data, "tv")
+        self.assertNotIn(1, per["tv"][2])  # searched today: waits a day
+        self.assertEqual(per["tv"][2][-1], 3)  # searched two days ago: after the ones never searched
+
+    def test_one_artist_who_makes_up_most_of_a_list_is_named(self):
+        got = fw.wanted.listing({}, "missing", "album", 1)
+        most = fw.most_by(got["items"], got["total"])
+        self.assertEqual((most["who"], most["who_id"], most["about"]), ("Various Artists", 7, 270))
+        self.assertIsNone(fw.most_by(got["items"][:5], 5))  # too short a list to say
+
+    def test_the_summary_gives_each_type(self):
+        fw.remember(self.data, "music", [3])
+        s = fw.summary({}, self.data)
+        music = next(t for t in s["types"] if t["tab"] == "music")
+        self.assertEqual((music["wanted"], len(music["oldest"])), (300, 3))
+        self.assertNotIn(3, [w["id"] for w in music["oldest"]])  # the one searched just now is not among the oldest
+        self.assertIsNotNone(music["last_searched"])
+        radio = next(t for t in s["types"] if t["tab"] == "radio")
+        self.assertTrue(radio["error"])  # no Reelix for radio: said, and the rest still answer
+
+
 if __name__ == "__main__":
     unittest.main()
