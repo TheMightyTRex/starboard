@@ -14,6 +14,7 @@ import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
+from . import tls
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(HERE, "web", "setup-answers.json"), encoding="utf-8") as _f:
@@ -50,7 +51,7 @@ def test_tmdb(value, opener=None):
     else:
         url += "?" + urllib.parse.urlencode({"api_key": v})
     try:
-        with (opener or urllib.request.build_opener()).open(urllib.request.Request(url, headers=headers), timeout=10) as r:  # TMDB's fixed https address  # nosec B310
+        with (opener or tls.opener()).open(urllib.request.Request(url, headers=headers), timeout=10) as r:  # TMDB's fixed https address  # nosec B310
             r.read(2000)
         return True
     except urllib.error.HTTPError as e:
@@ -210,7 +211,7 @@ def apply_usenet(data_dir, opener=None):
                       "ssl": sab["ssl"], "username": s["username"], "password": s["password"], "connections": s["connections"],
                       "enable": "1", "apikey": stack.sabnzbd_key(data_dir), "output": "json"}
             req = urllib.request.Request(f"{base}/api?{urllib.parse.urlencode(fields)}", headers={"User-Agent": "Starboard"})
-            with (opener or urllib.request.build_opener()).open(req, timeout=20) as r:  # SABnzbd's address on this computer  # nosec B310
+            with (opener or tls.opener()).open(req, timeout=20) as r:  # SABnzbd's address on this computer  # nosec B310
                 r.read(2000)
             app = "SABnzbd"
         else:
@@ -240,7 +241,7 @@ def nordvpn_key(token, opener=None):
     req = urllib.request.Request("https://api.nordvpn.com/v1/users/services/credentials",
                                  headers={"Authorization": f"Basic {auth}", "Accept": "application/json", "User-Agent": "Starboard"})
     try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=15) as r:  # NordVPN's fixed https address  # nosec B310
+        with (opener or tls.opener()).open(req, timeout=15) as r:  # NordVPN's fixed https address  # nosec B310
             data = json.loads(r.read(20000))
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):

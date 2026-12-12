@@ -27,6 +27,7 @@ import urllib.request
 import uuid
 
 from . import outside
+from . import tls
 
 RAW = "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master"
 GUIDES = [
@@ -78,7 +79,7 @@ def _open_url(url, headers=None, timeout=120):
     """Open a web URL only after checking its resolved address and every HTTP redirect."""
     outside.check_url(url)
     request = urllib.request.Request(url, headers=headers or {})
-    return urllib.request.build_opener(_SafeRedirect()).open(request, timeout=timeout)
+    return tls.opener(_SafeRedirect()).open(request, timeout=timeout)
 
 
 def fetch(url, ua="Starboard", timeout=120, limit=MAX_DOWNLOAD):

@@ -17,6 +17,7 @@ import urllib.request
 
 from . import api_v1, logs, plugins, power_hold
 from . import plugins_admin as pa
+from . import tls
 
 # Each state: one sentence and one button (the button's action, for the page).
 STATES = {
@@ -402,7 +403,7 @@ def emit(event, data=None):
             for _ in range(2):
                 try:
                     req = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json", "User-Agent": "Starboard"})
-                    with urllib.request.build_opener().open(req, timeout=3):  # the plug-in's own container  # nosec B310
+                    with tls.opener().open(req, timeout=3):  # the plug-in's own container  # nosec B310
                         return
                 except OSError:
                     time.sleep(1)
@@ -597,7 +598,7 @@ def run_job(data_dir, pid, jid, helper=None):
         # A resting when_needed container is started by _host, and rests again once idle (DASH-357, plugin_watch).
         url = f"http://{plugin_cards._host(pid, main)}:{int(main.get('port') or 80)}{job['path']}"
         req = urllib.request.Request(url, data=b"", method="POST", headers={"Accept": "application/json", "User-Agent": "Starboard"})
-        with urllib.request.build_opener().open(req, timeout=60 * int(job.get("time_limit_minutes") or 10)) as r:  # its own container  # nosec B310
+        with tls.opener().open(req, timeout=60 * int(job.get("time_limit_minutes") or 10)) as r:  # its own container  # nosec B310
             raw = r.read(plugin_cards.MAX_BYTES)
         said = (json.loads(raw) or {}).get("said") if raw[:1] == b"{" else ""
         summary = plugin_cards._text(said or "Done", 160)

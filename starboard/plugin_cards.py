@@ -23,6 +23,7 @@ import re
 import threading
 import time
 import urllib.request
+from . import tls
 
 KEEP = 60
 TIMEOUT = 3
@@ -237,7 +238,7 @@ def answer(data_dir, pid, cid, opener=None):
     out = {"type": card["type"], "format": card.get("format", "number"), "asked": int(time.time())}
     try:
         req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Starboard"})
-        with (opener or urllib.request.build_opener()).open(req, timeout=TIMEOUT) as r:  # the plug-in's own container  # nosec B310
+        with (opener or tls.opener()).open(req, timeout=TIMEOUT) as r:  # the plug-in's own container  # nosec B310
             raw = r.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise ValueError("The answer is larger than 64 KB")
@@ -279,7 +280,7 @@ def action(data_dir, pid, aid, opener=None):
     req = urllib.request.Request(f"http://{_host(pid, main)}:{int(main.get('port') or 80)}{act['path']}", data=b"", method="POST",
                                  headers={"Accept": "application/json", "User-Agent": "Starboard"})
     try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=10) as r:  # the plug-in's own container  # nosec B310
+        with (opener or tls.opener()).open(req, timeout=10) as r:  # the plug-in's own container  # nosec B310
             raw = r.read(MAX_BYTES)
         said = (json.loads(raw) or {}).get("said") if raw[:1] == b"{" else ""
     except (OSError, ValueError) as e:

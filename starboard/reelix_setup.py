@@ -29,6 +29,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from . import tls
 
 ADMIN = "admin"
 MANAGER = "starboard"
@@ -60,7 +61,7 @@ class Session:
     def __init__(self, base, key=None, opener=None):
         self.base = base.rstrip("/")
         self.key = key
-        self.opener = opener or urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.opener = opener or tls.opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
     def call(self, method, path, body=None, timeout=20, ok=(200, 201, 204)):
         headers = {"Accept": "application/json", "User-Agent": "Starboard"}
@@ -480,7 +481,7 @@ def nzbget_rpc(key, base="http://127.0.0.1:6789", opener=None, wait=180, timeout
     """A function calling NZBGet's JSON-RPC as `key` ("user:password"), waiting up to `wait` seconds (3 minutes
     while the apps start) for it to answer; a page asks once, with wait=0 and a short timeout."""
     token = base64.b64encode(key.encode()).decode()
-    jar = opener or urllib.request.build_opener()
+    jar = opener or tls.opener()
 
     def rpc(method, params=None):
         req = urllib.request.Request(base + "/jsonrpc", data=json.dumps({"method": method, "params": params or [], "id": 1}).encode(),
@@ -550,7 +551,7 @@ def nzbget_ready(base="http://127.0.0.1:6789", opener=None):
 def qbit_lasting_password(base="http://127.0.0.1:8080", opener=None):
     """Signs in to qBittorrent with its temporary password and sets a lasting one; returns the lasting one."""
     def change(temporary):
-        jar = opener or urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        jar = opener or tls.opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         def post(path, form):
             req = urllib.request.Request(base + "/api/v2/" + path, data=urllib.parse.urlencode(form).encode(),
                                          headers={"Referer": base, "User-Agent": "Starboard"})

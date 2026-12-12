@@ -10,6 +10,7 @@ import ipaddress
 import socket
 import urllib.parse
 import urllib.request
+from . import tls
 
 METADATA_NAMES = {"metadata", "metadata.google.internal", "metadata.goog", "instance-data", "instance-data.ec2.internal"}
 TIMEOUT = 2
@@ -84,7 +85,7 @@ class _CheckedHTTPS(http.client.HTTPSConnection):
         self._create_connection = checked_connect  # the name stays the TLS name; only the address connected to is pinned
 
 
-class _GuardedHTTPS(urllib.request.HTTPSHandler):
+class _GuardedHTTPS(tls.Handler):
     def https_open(self, req):
         return self.do_open(_CheckedHTTPS, req, context=self._context)
 
@@ -104,6 +105,6 @@ class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
 
 def guarded_opener():
     """An opener for https addresses only: redirects checked (3 at most, https only), connections made to checked addresses."""
-    opener = urllib.request.build_opener(_GuardedRedirect, _GuardedHTTPS)
+    opener = tls.opener(_GuardedRedirect, _GuardedHTTPS)
     opener.handlers = [h for h in opener.handlers if not isinstance(h, urllib.request.HTTPHandler)]  # no plain http at all
     return opener

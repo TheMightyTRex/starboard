@@ -14,6 +14,7 @@ import re
 import unicodedata
 
 from . import media_import
+from . import tls
 
 FOLLOW = ("all", "from_now_on", "none")
 DEFAULT_FOLLOW = "all"  # the owner's choice, 10 November 2026: fill the gaps
@@ -48,10 +49,9 @@ def status(cfg):
 def radio_library(abs_service, opener=None):
     """Audiobookshelf's Radio library: (id, folder as Audiobookshelf sees it), or None. A podcast library named Radio,
     or the one whose folder ends in /radio."""
-    import urllib.request
     from . import jsonhttp
     libraries = jsonhttp.request(abs_service["url"].rstrip("/") + "/api/libraries", headers={"Authorization": "Bearer " + abs_service["api_key"]},
-                                 timeout=20, limit=2_000_000, opener=opener or urllib.request.build_opener()).get("libraries", [])
+                                 timeout=20, limit=2_000_000, opener=opener or tls.opener()).get("libraries", [])
     podcasts = [x for x in libraries if x.get("mediaType") == "podcast"]
     pick = next((x for x in podcasts if (x.get("name") or "").strip().lower() == "radio"), None) or \
         next((x for x in podcasts if any((f.get("fullPath") or "").rstrip("/").endswith("/radio") for f in x.get("folders") or [])), None)

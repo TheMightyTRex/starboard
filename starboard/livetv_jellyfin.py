@@ -13,6 +13,7 @@ import urllib.request
 
 from . import jsonhttp
 from . import livetv
+from . import tls
 
 PLAYLISTS = [("channels.m3u", "Free-TV"), ("samsung.m3u", "Samsung TV Plus"), ("pluto.m3u", "Pluto TV"), ("own.m3u", "Your lists")]
 GUIDES = ["guide.xml", "guide-samsung.xml", "guide-pluto.xml", "guide-own.xml"]
@@ -44,7 +45,7 @@ def jellyfin_folder(extras, data_dir, host_path=None, env=None):
 def _call(base, key, method, path, body=None, opener=None):
     # Newer Jellyfin (10.11 and later) takes the key only in Authorization; older versions and Emby in X-Emby-Token.
     headers = {"Authorization": f'MediaBrowser Token="{key}"', "X-Emby-Token": key}
-    return jsonhttp.request(base.rstrip("/") + path, method, body, headers, TIMEOUT, opener=opener or urllib.request.build_opener())
+    return jsonhttp.request(base.rstrip("/") + path, method, body, headers, TIMEOUT, opener=opener or tls.opener())
 
 
 def folder_from_jellyfin(services, opener=None):

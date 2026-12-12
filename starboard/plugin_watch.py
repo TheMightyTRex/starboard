@@ -22,6 +22,7 @@ import urllib.error
 import urllib.request
 
 from . import logs, plugins_admin as pa
+from . import tls
 
 DATA_DIR = None  # set by the server at start; plugin_cards._host has no data folder of its own
 HEALTH_EVERY = 60
@@ -62,7 +63,7 @@ def _ask(pid, main, path):
     from . import plugin_cards
     url = f"http://{plugin_cards._host(pid, main, wake=False)}:{int(main.get('port') or 80)}{path}"
     try:
-        with urllib.request.build_opener().open(urllib.request.Request(url, headers={"User-Agent": "Starboard"}), timeout=2) as r:  # nosec B310
+        with tls.opener().open(urllib.request.Request(url, headers={"User-Agent": "Starboard"}), timeout=2) as r:  # nosec B310
             return "ok" if 200 <= r.status < 300 else f"Its health check answered {r.status}"
     except urllib.error.HTTPError as e:
         return f"Its health check answered {e.code}"

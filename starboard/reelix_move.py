@@ -33,6 +33,7 @@ import time
 import urllib.parse
 
 from . import containers, discovery, reelix_setup, stack, tasklist
+from . import tls
 
 # (source kind in Reelix, catalogue key for the key file, container names, the app's own port)
 SOURCES = [
@@ -503,7 +504,7 @@ def qbit_sign_in(password, base="http://127.0.0.1:8080", user="admin", opener=No
     import http.cookiejar
     import urllib.error
     import urllib.request
-    jar = opener or urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    jar = opener or tls.opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     req = urllib.request.Request(base + "/api/v2/auth/login", data=urllib.parse.urlencode({"username": user, "password": password}).encode(),
                                  headers={"Referer": base, "User-Agent": "Starboard"})
     try:
@@ -616,7 +617,7 @@ def source_ids(src, urls=(), opener=None):
     if not path or not src.get("api_key"):
         return {}
     prefix = "movie" if src["source"] == "radarr" else "series"
-    open_ = (opener or urllib.request.build_opener()).open
+    open_ = (opener or tls.opener()).open
     for base in dict.fromkeys([src.get("url"), *urls]):
         if not base or not re.match(r"^https?://", base):
             continue
