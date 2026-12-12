@@ -48,15 +48,22 @@ function libRow(g, c) {
   return el("li", { class: "row row--opens lib-row" },
     smallCover(c.poster, c.title),
     el("div", {}, el("h4", { class: "row__title" }, el("a", { href: `/${KIND_ITEM[g.tab]}?id=${c.id}`, text: c.title })),
-      el("div", { class: "row__meta", text: [c.meta, c.count].filter(Boolean).join(" · ") })),
+      el("div", { class: "row__meta" }, typeTag(g.tab), [c.meta, c.count].filter(Boolean).join(" · "))),
     el("div", { class: "row__side" }, c.status ? chip(c.status, c.tone) : null));
 }
 
 // "Show all 23": the rest of a group, here, with the same filters; focus goes to the first one added.
-function showAllButton(id, n, label, onShow) {
-  const b = el("button", { type: "button", class: "btn btn--quiet", id }, `Show all ${n.toLocaleString("en-GB")} in ${label}`);
+function showAllButton(id, n, label, onShow, words = `in ${label}`) {
+  const b = el("button", { type: "button", class: "btn btn--quiet", id }, `Show all ${n.toLocaleString("en-GB")} ${words}`);
   b.addEventListener("click", onShow);
-  return el("div", { class: "load-more" }, b);
+  return el("div", { class: "load-more type-group__more" }, b);
+}
+
+// A type group's head (design system part media-types): icon, the type and its count, and a note of where it goes.
+function typeHead(id, kind, label, n, note) {
+  return el("div", { class: "type-group__head" },
+    el("h3", { id }, icon(mediaType(kind).icon), label, " ", el("span", { class: "muted", text: `(${n.toLocaleString("en-GB")})` })),
+    note ? el("p", { class: "type-group__note", text: note }) : null);
 }
 
 function drawFound() {
@@ -72,8 +79,8 @@ function drawFound() {
     shownAll += items.length;
     const full = expanded.has(`in-${g.tab}`);
     const list = el("ul", { class: "rows" }, ...(full ? items : items.slice(0, SHOW_FIRST)).map((c) => libRow(g, c)));
-    parts.push(el("section", { class: "lib-search-group", "aria-label": g.label, "data-kind": g.tab },
-      el("h3", {}, g.label, " ", el("span", { class: "muted", text: `(${items.length.toLocaleString("en-GB")})` })),
+    parts.push(el("section", { class: "lib-search-group type-group", "aria-labelledby": `lib-h-${g.tab}`, "data-kind": g.tab },
+      typeHead(`lib-h-${g.tab}`, g.tab, g.label, items.length),
       list,
       !full && items.length > SHOW_FIRST ? showAllButton(`lib-all-${g.tab}`, items.length, g.label, () => {
         expanded.add(`in-${g.tab}`);
@@ -104,19 +111,51 @@ async function searchLibrary(q) {
 }
 
 const LOOK_KINDS = [["films", "Films"], ["tv", "TV"], ["books", "Books"], ["music", "Music"], ["radio", "Radio"]];
+let lookOrder = LOOK_KINDS.map(([kind]) => kind);  // best match first, set once every type has answered (DASH-756)
+
+// How well a type's best result matches the words: the same name, then starts with, then contains (DASH-756).
+const foldName = (s) => String(s || "").toLocaleLowerCase("en-GB").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+function matchScore(items, q) {
+  const w = foldName(q);
+  return Math.max(0, ...items.map((r) => { const n = foldName(r.title); return n === w ? 3 : n.startsWith(w) ? 2 : n.includes(w) ? 1 : 0; }));
+}
+function bestOrder(q) {
+  const kinds = LOOK_KINDS.map(([kind]) => kind);
+  const score = Object.fromEntries(kinds.map((k) => [k, matchScore(lookFound[k] || [], q)]));
+  return kinds.map((k, i) => [k, i]).sort((a, b) => score[b[0]] - score[a[0]] || a[1] - b[1]).map(([k]) => k);
+}
+
+// Another type in these results with the same name (Robert Miles the artist, "Robert Miles - Dreamland" the film).
+function sameNameOther(r) {
+  const n = foldName(r.title);
+  for (const [kind, list] of Object.entries(lookFound)) {
+    if (kind === r.kind) continue;
+    for (const o of list) {
+      const m = foldName(o.title);
+      if (o.added || !m || m.length < 3) continue;
+      if (m === n || n.startsWith(`${m} `) || m.startsWith(`${n} `)) {
+        return { item: o, opener: document.querySelector(`#lookup [data-add-key="${CSS.escape(`${kind}|${o.key}`)}"]`) };
+      }
+    }
+  }
+  return null;
+}
 
 function lookupRow(kind, r) {
   if (r.added) {
     return el("li", { class: "row lib-row" }, smallCover(r.image, r.title),
-      el("div", {}, el("h4", { class: "row__title", text: r.year ? `${r.title} (${r.year})` : r.title }), el("div", { class: "row__meta", text: r.detail || "" })),
-      el("div", { class: "row__side" }, chip(kind === "radio" ? "Following" : "Added", "success")));
+      el("div", {}, el("h4", { class: "row__title", text: r.year ? `${r.title} (${r.year})` : r.title }), el("div", { class: "row__meta" }, typeTag(kind), r.detail || "")),
+      el("div", { class: "row__side" }, chip(kind === "radio" ? "Following in Radio" : `Added to ${mediaType(kind).place}`, "success")));
   }
-  const action = el("button", { type: "button", class: "btn" }, icon(kind === "radio" ? "radio" : "plus"), kind === "radio" ? "Follow" : "Add",
-    el("span", { class: "visually-hidden", text: ` ${r.title}` }));
-  action.addEventListener("click", () => addPanel(r, action));
+  // The button's name says the type and the place (DASH-756): "Add the artist Robert Miles to Music".
+  const t = mediaType(kind);
+  const hidden = kind === "radio" ? ` the radio show ${r.title}` : kind === "books" ? ` the book ${r.title}` : ` the ${t.one} ${r.title} to ${t.place}`;
+  const action = el("button", { type: "button", class: "btn", "data-add-key": `${kind}|${r.key}` }, icon(kind === "radio" ? "radio" : "plus"), kind === "radio" ? "Follow" : "Add",
+    el("span", { class: "visually-hidden", text: hidden }));
+  action.addEventListener("click", () => addPanel(r, action, { other: sameNameOther(r) }));
   return el("li", { class: "row lib-row" }, smallCover(r.image, r.title),
     el("div", {}, el("h4", { class: "row__title", text: r.year ? `${r.title} (${r.year})` : r.title }),
-      el("div", { class: "row__meta", text: r.detail || "" }),
+      el("div", { class: "row__meta" }, typeTag(kind), r.detail || ""),
       r.overview ? el("p", { class: "small muted clamp-2 result-overview", text: r.overview }) : null),
     el("div", { class: "row__side" }, action));
 }
@@ -126,22 +165,37 @@ function drawLookSlot(kind, label) {
   if (!slot) return 0;
   const items = (lookFound[kind] || []).filter((r) => passes(r, "out", kind));
   const full = expanded.has(`out-${kind}`);
+  const t = mediaType(kind);
+  const best = lookDone && lookOrder[0] === kind && matchScore(lookFound[kind] || [], lookAsked) > 0;
+  // Named by its heading only while it has rows, so an empty group is not a named section with nothing in it.
+  if (items.length) slot.setAttribute("aria-labelledby", `look-h-${kind}`); else slot.removeAttribute("aria-labelledby");
   slot.replaceChildren(...(lookErrors[kind] || []).map((m) => el("p", { class: "small muted" }, icon("info", 16), " ", m)),
-    ...(items.length ? [el("h3", { text: label }), el("ul", { class: "rows" }, ...(full ? items : items.slice(0, SHOW_FIRST)).map((r) => lookupRow(kind, r))),
+    ...(items.length ? [typeHead(`look-h-${kind}`, kind, t.group, items.length, best ? `Best match. ${t.note}` : t.note),
+      el("ul", { class: "rows" }, ...(full ? items : items.slice(0, SHOW_FIRST)).map((r) => lookupRow(kind, r))),
       !full && items.length > SHOW_FIRST ? showAllButton(`look-all-${kind}`, items.length, label, () => {
         expanded.add(`out-${kind}`);
         drawLookSlot(kind, label);
         $(`#lookup [data-kind="${kind}"] .rows > li:nth-child(${SHOW_FIRST + 1}) h4`)?.setAttribute("tabindex", "-1");
         $(`#lookup [data-kind="${kind}"] .rows > li:nth-child(${SHOW_FIRST + 1}) h4`)?.focus();
-      }) : null].filter(Boolean) : []));  // replaceChildren writes a null as the text "null"
+      }, t.many) : null].filter(Boolean) : []));  // replaceChildren writes a null as the text "null"
   return items.length;
+}
+
+// Puts the groups in best match order, once, when every type has answered; focus stays where it was.
+function orderSlots() {
+  const had = document.activeElement;
+  const slots = lookOrder.map((kind) => $(`#lookup .lib-search-group[data-kind="${kind}"]`)).filter(Boolean);
+  const first = $("#lookup .lib-search-group");
+  if (!first) return;
+  first.before(...slots);
+  if (had && had !== document.activeElement && had.isConnected) had.focus();
 }
 
 function drawLookup() {
   const box = $("#lookup");
   if (!box || box.hidden) return;
   let found = 0;
-  for (const [kind, label] of LOOK_KINDS) found += drawLookSlot(kind, label);
+  for (const kind of lookOrder) found += drawLookSlot(kind, LOOK_KINDS.find(([k]) => k === kind)[1]);
   const all = Object.values(lookFound).reduce((n, list) => n + list.length, 0);
   const heading = $("#lookup > h2");
   if (heading && lookDone) heading.textContent = found ? `Not in your library, ${found}` : "Not in your library";
@@ -163,9 +217,10 @@ async function lookupReelix(q) {
   lookFound = {};
   lookErrors = {};
   lookDone = false;
+  lookOrder = LOOK_KINDS.map(([kind]) => kind);
   [...expanded].filter((k) => k.startsWith("out-")).forEach((k) => expanded.delete(k));
   box.replaceChildren(el("h2", { text: "Not in your library" }), el("p", { class: "muted", id: "lookup-status", text: `Searching for "${q}"…` }),
-    ...LOOK_KINDS.map(([kind]) => el("div", { class: "lib-search-group", "data-kind": kind })));
+    ...LOOK_KINDS.map(([kind]) => el("section", { class: "lib-search-group type-group", "data-kind": kind })));
   await Promise.all(LOOK_KINDS.map(async ([kind, label]) => {
     try {
       const data = await api(`/api/library/lookup?q=${encodeURIComponent(q)}&kind=${kind}`);
@@ -180,12 +235,17 @@ async function lookupReelix(q) {
   }));
   if (lookAsked !== q) return;
   lookDone = true;
+  lookOrder = bestOrder(q);
+  orderSlots();
   drawLookup();
   drawFilters();
   box.setAttribute("aria-busy", "false");
   if (legacyMode) box.hidden = true;
   const shown = LOOK_KINDS.reduce((n, [kind]) => n + (lookFound[kind] || []).filter((r) => passes(r, "out", kind)).length, 0);
-  announce(`${shown} found that are not in your library`);
+  const top = lookOrder[0];
+  const best = shown && matchScore(lookFound[top] || [], q) > 0 ? ` Best match first: ${mediaType(top).many}.` : "";
+  if (shown) $("#search-summary").textContent = `${shown.toLocaleString("en-GB")} found for "${q}".${best}`;
+  announce(`${shown} found that are not in your library.${best}`);
 }
 
 // Filters on the results (owner, 10 November 2026, DASH-301). Where and kind in the toolbar's first row; the rest
@@ -386,7 +446,8 @@ function runBoth(q, now = false) {
     return;
   }
   libTyping = setTimeout(() => searchLibrary(q).then((n) => {
-    if (n !== undefined) { $("#search-summary").textContent = `Results for "${q}"`; if (now) announce(`${n} in your library`); }
+    // Once every type has answered, the summary says how many were found and which type is first: keep it.
+    if (n !== undefined) { if (!(lookDone && lookAsked === q)) $("#search-summary").textContent = `Results for "${q}"`; if (now) announce(`${n} in your library`); }
   }).catch(() => {}), now ? 0 : 200);
   lookTyping = setTimeout(() => lookupReelix(q), now ? 0 : 900);
 }
