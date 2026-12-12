@@ -49,8 +49,8 @@ The **Library** and a few other places say they come with Reelix. They fill in o
 
 ## Light on your server
 
-Starboard is built for smaller servers, such as a Raspberry Pi or an old laptop. It uses about 16 MB of memory
-while it is idle, and very little of the processor, so your server's power goes to your apps.
+Starboard is built for smaller servers, such as a Raspberry Pi or an old laptop. It uses about 22 MB of memory on its own while it is idle. With typical use that grows to about 30 MB (measured on 0.44.0, 11 December 2026).
+It uses very little of the processor, so your server's power goes to your apps.
 
 **Settings**, then **General**, then **Performance**, shows what Starboard uses and lets you turn off each piece of background
 work. Read [Make Starboard use less of your server](../topics/make-starboard-lighter.md).

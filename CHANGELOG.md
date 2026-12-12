@@ -7,6 +7,9 @@ add features.
 
 ## [Unreleased]
 
+### Changed
+- **The idle memory figure is up to date.** The README, help topics and Testing page said Starboard idles in about 16 MB, measured on 0.16.5 to 0.26.0. On 0.44.0 it idles in about 22 MB on its own, and about 30 MB with typical use, measured on 11 December 2026.
+
 ## [0.44.0] (11 December 2026)
 
 ### Changed

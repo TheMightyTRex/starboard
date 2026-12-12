@@ -72,7 +72,7 @@ This runs only while the page is open and in view. A hidden tab asks for nothing
 
 - Features you chose for what they do, such as Live TV and download hours, stay as they are when you choose a
   preset. A preset changes only how often and how much.
-- Starboard uses about 16 MB of memory while it is idle. Read
+- Starboard uses about 22 MB of memory while it is idle, and about 30 MB with typical use (measured on 0.44.0, 11 December 2026). Read
   [What you need to run Starboard](what-you-need.md#starboard-on-its-own).
 - To find out what the rest of your server is doing, read [Find out what each app is using](monitor-apps.md).
 

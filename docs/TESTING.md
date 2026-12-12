@@ -11,6 +11,7 @@ was tested](SECURITY-AND-TESTS.md).
 | | Measured | How |
 |---|---|---|
 | Memory, idle | 15 to 27 MB | `docker stats` on fresh installs in test VMs (Ubuntu 24.04, Debian 12, Fedora 42, 64-bit ARM). Docker's figure includes some file cache, so it varies between runs. |
+| Memory, idle, 0.44.0 | about 22 MB on its own, about 30 MB with typical use | `docker stats` on 11 December 2026. A bare container with empty data and no plug-ins: 22 MiB (peak 32 MB resident), about 0.05% of one processor core. The live container, with real data and plug-ins attached: 30 MiB (peak 38 MB). The 15 to 27 MB above was measured on 0.16.5 to 0.26.0. |
 | Memory, at its busiest | 37 MB | The example server with 20 apps, while `tools/journeys.sh` opened every page (peak resident memory). |
 | Least memory it runs in | 24 MB | The published image under a Docker memory limit, with 20 apps and 45 page and API requests. At 16 MB it is stopped for lack of memory. |
 | Processor | 2 seconds | Processor time for the whole journey run, which opens every page. Close to nothing while no page is open. |
