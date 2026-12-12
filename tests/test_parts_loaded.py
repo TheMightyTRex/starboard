@@ -15,11 +15,13 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
          "settings-setup.js": ["error-summary"], "bring-in.js": ["error-summary", "slide-out-wizard"],
          # the topic tabs on long settings pages and the list switch on Wanted (page-topics, DASH-734)
          "settings-core.js": ["page-topics"], "library-settings.js": ["page-topics"], "wanted.js": ["page-topics"], "plugins.js": ["page-topics"],
-         "charts.js": ["bar-list"], "storage-charts.js": ["bar-list"]}
+         "charts.js": ["bar-list"], "storage-charts.js": ["bar-list"],
+         # media type tags and groups on Search, Discover and All wanted (DASH-755)
+         "add-panel.js": ["media-types"]}
 # Loaded by plugin-pages.js only when a plug-in answers with them (plug-in API 1.26), and picture-viewer by common.js only when
 # a help article has pictures (DASH-715), never by a page's own tags
 LAZY = {"wizard-steps", "wizard-preview", "option-media", "sentence", "more-rows", "desktop-notice", "picture-viewer"}
-CSS_ONLY = {"desktop-notice", "media-library", "page-topics", "dashboard", "bar-list", "slide-out-wizard", "folds", "places"}
+CSS_ONLY = {"media-types", "desktop-notice", "media-library", "page-topics", "dashboard", "bar-list", "slide-out-wizard", "folds", "places"}
 # A styles-only part a page loads in front of the stylesheet that was cut down to what the part does not have (DASH-722)
 STYLE_PARTS = {"library.css": ["media-library"], "settings.css": ["folds", "places"]}
 NEEDS_PART = {"secret-field": ["error-summary"], "wizard-steps": ["error-summary"]}
