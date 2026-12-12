@@ -1,0 +1,80 @@
+/* media-types: a part of the shared components. Load it after components.css, on the pages that use it.
+ * Made by tools/parts.py from components.css in github.com/TheMightyTRex/design-system: change it there, not here. */
+@layer shared {
+  /* Media type tag (DASH-755, 12 December 2026): the tag with the type's icon first and its word in the body colour,
+     so the type of each result reads at a glance (Film, Series, Music artist, Album, Book, Audiobook, Radio show).
+     Icon and word always, never colour alone; the icon is hidden from screen readers. */
+  .tag--type {
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+  .tag--type .i {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+  .row__meta .tag--type {
+    margin-inline-end: var(--space-2);
+    vertical-align: middle;
+  }
+  /* Type group: one media type in a list of several (Search, All wanted). Its head has the heading (icon, the type and
+     a count) and a short note of where that type goes; a Show all button or a link to the full list closes it. */
+  .type-group {
+    margin-block-start: var(--space-5);
+  }
+  .type-group__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-block-end: var(--space-2);
+  }
+  .type-group__head :is(h2, h3) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .type-group__note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .type-group__more {
+    margin-block-start: var(--space-2);
+  }
+  /* Type cards: a card for each media type with its count, its facts, a note and one action (All wanted). The standard
+     .cards with five rows from the grid (subgrid), so the counts, facts, notes and buttons line up across the row. */
+  .cards.type-cards {
+    --card-rows: 5;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  }
+  .type-card__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-md);
+  }
+  .type-card__count {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .type-card__facts {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .type-card__facts dt {
+    font-size: var(--text-xs);
+  }
+  .type-card__facts dd {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text);
+  }
+  .type-card__note {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+}

@@ -27,19 +27,25 @@ podcasts have **Follow** instead.
 3. Enter at least two letters of the name, such as `harbour`. Results appear as you enter it.
 4. **In your library** lists what you already have, by kind, with whether each one is in your library, wanted or
    not released yet. Select a title to open its page, or the **All** link, with the count, to list every match in the Library.
-5. **Not in your library** lists what Reelix finds that you do not have, by kind. Select **Add** beside the one you
+5. **Not in your library** lists what Reelix finds that you do not have, a group for each type, such as **Music
+   artists (2)**, with where that type goes, such as **Adds to Music**. The type that best matches the words comes
+   first, and every result has its type, such as **Film** or **Music artist**. Select **Add** beside the one you
    want. For a radio show or podcast, select **Follow**. Read
    [Follow radio shows and podcasts](follow-radio-shows.md).
 
 ![The Add panel with example data, with Quality (step 6), Folder (step 7) and Add to Reelix (step 9) outlined](../images/search-and-add-3-add.png)
 
-6. In the panel, choose the **Quality**: how good a copy Reelix searches for.
+6. The panel names the type, such as **Add the artist Robert Miles**. **Goes to** says where it goes, and **Reelix
+   wants** what Reelix then searches for. When another type in the results has the same name, such as a film named
+   after an artist, a notice says so: select **Add the artist instead** if you meant the other one. Choose the
+   **Quality**: how good a copy Reelix searches for.
 7. Choose the **Folder** it goes in. Each folder shows the free space on its disk. For a book, in **Get it as**,
    choose **Ebook**, **Audiobook** or both.
 8. Leave **Start searching for it now** ticked, so Reelix searches for it straight away. Untick it to add it now
    and search later.
-9. Select **Add to Reelix**. The button beside it changes to **Added**, and it appears in the Library within a few
-   minutes.
+9. Select the button that names the type and the place, such as **Add the artist to Music**. The button beside the
+   result changes to **Added to Music**, a message says what was added and where, and **Open Music** in the message
+   opens that part of the Library. It appears there within a few minutes.
 
 ### Filter the rows on a Discover page
 
@@ -64,7 +70,8 @@ loaded so far, so a row further down is filtered as it appears.
 - Each search has its own address, such as `http://192.168.1.20:8095/search.html?q=harbour`, so you can bookmark
   or share a search.
 - **Not in your library** asks Reelix, which asks sites such as TMDB (The Movie Database) and Open Library. It
-  can take a few seconds. Each kind appears as soon as it is ready.
+  can take a few seconds. Each type appears as soon as it is ready, and the groups are put in best match order once
+  every type has answered.
 - Reelix needs a TMDB key to find films and series. Books, music and radio need no key.
 - To get what you follow but do not have yet, use **Activity**, then **Wanted**. Read
   [Find and get what is missing](get-what-is-missing.md).

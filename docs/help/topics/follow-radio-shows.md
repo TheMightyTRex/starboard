@@ -24,10 +24,10 @@ listen in Audiobookshelf. Starboard shows what is due in Coming up, and episodes
    of any page.
 2. Enter the show's name, such as `Morning Story`. Your library is searched first, so you can check whether you
    follow it already.
-3. Under **Not in your library**, **Radio** lists the shows Reelix found. Select **Follow** beside the one you want.
+3. Under **Not in your library**, **Radio shows** lists the shows Reelix found, each with the type **Radio show**. Select **Follow** beside the one you want.
 4. In **Get**, choose **Every episode, old and new**, or **New episodes only**.
-5. Select **Follow this show**. The button beside it changes to **Following**, and the show appears in **Library**,
-   **Radio** within a few minutes. Reelix searches for each episode as it is broadcast.
+5. Select **Follow the show in Radio**. The button beside it changes to **Following in Radio**, and the show appears in
+   **Library**, **Radio** within a few minutes. Reelix searches for each episode as it is broadcast.
 
 ### Listen in Audiobookshelf
 

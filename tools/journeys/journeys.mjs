@@ -557,6 +557,37 @@ await page.locator("#side-panel button[type=submit]:not([disabled])").waitFor({ 
 await page.locator("#side-panel button[type=submit]").click();
 await page.locator("#lookup .chip", { hasText: "Added" }).waitFor({ timeout: 5000 }).catch(() => {});
 check("SRCH-01", "Add sends it to Reelix and says Added", await page.locator("#lookup .chip", { hasText: "Added" }).count() === 1);
+
+// SRCH-03: media types (DASH-756, DASH-757): a type tag on every result, groups with counts, best match first, and an
+// Add slide-out and toast that name the type and the place, with Add the artist instead for a film of the same name.
+console.log("\n== SRCH-03 media types and best match first");
+await open("search.html?q=robert%20miles");
+await page.locator('#lookup[aria-busy="false"] .lib-search-group .row').first().waitFor({ timeout: 10000 }).catch(() => {});
+const groups = await page.$$eval("#lookup .lib-search-group", (gs) => gs.filter((g) => g.querySelector(".row")).map((g) => g.dataset.kind));
+check("SRCH-03", "the artist who matches the words exactly comes first, then the others", groups[0] === "music" && groups.length >= 4, groups.join(","));
+check("SRCH-03", "every result has its type tag", await page.$$eval("#lookup .row, #lib-found .row", (rows) => rows.length > 0 && rows.every((r) => r.querySelector(".tag--type"))));
+check("SRCH-03", "the first group says its count, best match and where it goes",
+  /Music artists\s*\(2\)/.test(await page.locator("#lookup .type-group__head h3").first().textContent()) && (await page.locator("#lookup .type-group__note").first().textContent()) === "Best match. Adds to Music.");
+check("SRCH-03", "the summary says which type is first", /Best match first: music artists/.test(await page.locator("#search-summary").textContent()));
+check("SRCH-03", "an Add button names the type and the place", (await page.locator('#lookup [data-kind="music"] button').first().textContent()).includes("Add the artist Robert Miles to Music"));
+await page.locator('#lookup [data-kind="films"] button', { hasText: "Add" }).first().click();
+await page.locator("#side-panel button[type=submit]:not([disabled])").waitFor({ timeout: 5000 }).catch(() => {});
+check("SRCH-03", "the slide-out names the type", (await page.locator("#side-panel .panel-header__title").textContent()) === "Add the film Robert Miles - Dreamland");
+check("SRCH-03", "it says the same name is an artist too", await page.locator("#side-panel .notice", { hasText: "This is a film" }).count() === 1
+  && await page.locator("#side-panel .notice", { hasText: "Robert Miles is also a music artist" }).count() === 1);
+check("SRCH-03", "Goes to and the button name the place", (await page.locator("#side-panel .facts dd").first().textContent()) === "Library, Films"
+  && (await page.locator("#side-panel button[type=submit]").textContent()) === "Add the film to Films");
+await page.locator("#side-panel button", { hasText: "Add the artist instead" }).click();
+await page.locator("#side-panel button[type=submit]:not([disabled])").waitFor({ timeout: 5000 }).catch(() => {});
+check("SRCH-03", "Add the artist instead opens the artist", (await page.locator("#side-panel .panel-header__title").textContent()) === "Add the artist Robert Miles"
+  && (await page.locator("#side-panel button[type=submit]").textContent()) === "Add the artist to Music");
+check("SRCH-03", "focus is in the artist's slide-out", await page.evaluate(() => !!document.activeElement?.closest("#side-panel")));
+await page.locator("#side-panel button[type=submit]").click();
+await page.locator(".toast", { hasText: "Added the artist Robert Miles to Music" }).waitFor({ timeout: 5000 }).catch(() => {});
+check("SRCH-03", "the toast names the type and the place, with Open Music", await page.locator(".toast", { hasText: "Added the artist Robert Miles to Music" }).count() === 1
+  && await page.locator(".toast .toast__action", { hasText: "Open Music" }).count() === 1);
+check("SRCH-03", "the row says Added to Music, with focus on it", await page.locator('#lookup [data-kind="music"] .chip', { hasText: "Added to Music" }).count() === 1
+  && await page.evaluate(() => document.activeElement?.closest('[data-kind="music"]') !== null));
 await page.setViewportSize({ width: 375, height: 812 });
 await open("index.html");
 check("SRCH-01", "on a phone, the header search button stays", await page.locator(".site-header__search-btn[data-search-open]").isVisible());

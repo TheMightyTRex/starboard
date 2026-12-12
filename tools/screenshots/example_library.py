@@ -336,6 +336,10 @@ def answer(path, q):
     if path in ("/movies/lookup", "/series/lookup"):
         term = q.get("term", "")
         # Bring in media (DASH-455): the made-up titles on the example disks match exactly; Tidewater has two.
+        if term.lower() == "robert miles" and path == "/movies/lookup":  # media types (DASH-756): a film named after an artist
+            return [{"tmdb_id": 9100, "title": "Robert Miles - Dreamland", "year": 1996, "overview": "A made-up concert film for the preview.",
+                     "poster": None, "in_library": False},
+                    {"tmdb_id": 9101, "title": "Miles Apart", "year": 2008, "overview": "", "poster": None, "in_library": False}]
         known = BRING_IN_TITLES.get(term.lower())
         if known is not None:
             return [{"tmdb_id": 7000 + n, "title": t, "year": y, "overview": "A made-up result for the preview.", "poster": None,
@@ -346,6 +350,9 @@ def answer(path, q):
         return [{"openlibrary_work_id": f"OL{900 + n}W", "title": f"The {q.get('term', '').title()} Book {n + 1}", "author_name": AUTHORS[n],
                  "year": 2001 + n, "cover": None} for n in range(2)]
     if path == "/artists/lookup":
+        if q.get("term", "").lower() == "robert miles":  # the artist matches the words exactly, so Music comes first (DASH-756)
+            return [{"musicbrainz_id": "00000000-0000-4000-8000-000000000101", "name": "Robert Miles", "artist_type": "Person", "country": "IT"},
+                    {"musicbrainz_id": "00000000-0000-4000-8000-000000000102", "name": "Robert Miles Band", "artist_type": "Group", "country": "US"}]
         return [{"musicbrainz_id": "00000000-0000-4000-8000-000000000001", "name": f"{q.get('term', '').title()} Quartet",
                  "artist_type": "Group", "country": "GB"}]
     if path == "/radio/search":  # as Reelix with RFX-101: each show's broadcaster, and only theirs with from_stations
