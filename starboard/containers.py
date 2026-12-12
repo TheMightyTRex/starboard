@@ -14,7 +14,6 @@ Optional. It works only when the Docker socket is mounted into Starboard (STARBO
   runs first (a database backup, for example); if it fails, nothing changes.
 """
 
-import concurrent.futures as cf
 import http.client
 import json
 import os
@@ -693,6 +692,7 @@ def check(services):
     found = {c["name"]: c for c in containers()}
     wanted = [match(s, found.values()) for s in services if s.get("enabled", True)]
     targets = {c["name"]: c for c in wanted if c}
+    import concurrent.futures as cf  # loaded when needed, not at start (DASH-750)
     with cf.ThreadPoolExecutor(8) as pool:
         results = dict(zip(targets, pool.map(_check_one, targets.values())))
     with _lock:

@@ -42,7 +42,6 @@ import secrets
 import threading
 import time
 import urllib.parse
-import uuid
 
 from . import deprecations, plugin_capabilities
 
@@ -289,7 +288,10 @@ def app_item(s):
 
 
 def request_id(given):
-    return given if given and re.match(r"^[A-Za-z0-9._-]{1,64}$", given) else uuid.uuid4().hex
+    if given and re.match(r"^[A-Za-z0-9._-]{1,64}$", given):
+        return given
+    import uuid  # loaded when needed, not at start (DASH-750)
+    return uuid.uuid4().hex
 
 
 def etag(raw):

@@ -13,7 +13,6 @@ up to 20 seconds for it to answer. Only that container: Starboard cannot know wh
 it again, so `when_needed` on any other container is a tester warning and it runs always. Which container is
 resting is kept in state.json, so a restart of Starboard still knows to start it.
 """
-import concurrent.futures
 import os
 import socket
 import threading
@@ -92,6 +91,7 @@ def health(data_dir, listing):
         else:
             todo.append((p["id"], main, m["health"]))
     if todo:
+        import concurrent.futures  # loaded when needed, not at start (DASH-750)
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(todo))) as pool:
             for (pid, *_), said in zip(todo, pool.map(lambda t: _ask(*t), todo)):
                 out[pid] = said
