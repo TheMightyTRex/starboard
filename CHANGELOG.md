@@ -8,6 +8,10 @@ add features.
 ## [Unreleased]
 
 ### Changed
+- **All wanted.** Wanted now opens on All wanted, with a card for each type: Films, TV, Music, Books, Audiobooks and Radio. Each card says how many are wanted, when it was last searched and what the last search did, with Search again. Under the cards are the three searched longest ago in each type.
+  - Search again for everything searches every type in one run.
+  - On the type pages each row says when it was last searched, and Find on a row is now Search again.
+  - When one artist or author makes up most of a list, such as a followed Various Artists, the card and the page say so (DASH-759).
 - **One search for everything wanted.** Starboard can search again for what every type wants in one run. A run still covers 100 at most, now shared fairly between the types, and the ones searched longest ago go first.
   - Each run leaves a note for each type: when, how many searched, how many sent to the download app, how many still wanted.
   - Search times are kept for 30 days instead of one, and a search from a row counts too. Nothing new runs between searches (DASH-758).

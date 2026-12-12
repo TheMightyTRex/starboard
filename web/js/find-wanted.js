@@ -5,9 +5,11 @@
 // one run at a time, 15 minutes between runs, and a wait while Download hours pause downloads.
 
 const FIND_NOUN = { films: ["film", "films"], tv: ["episode", "episodes"], music: ["album", "albums"], books: ["book", "books"],
-  audiobooks: ["audiobook", "audiobooks"], radio: ["episode", "episodes"] };
+  audiobooks: ["audiobook", "audiobooks"], radio: ["episode", "episodes"], all: ["wanted item", "wanted items"] };
+// Every type in one run (DASH-758): the names in the count table and in the progress line.
+const FIND_TYPE = { films: "Films", tv: "Episodes", music: "Albums", books: "Books", audiobooks: "Audiobooks", radio: "Shows" };
 const FIND_KIND = { films: "movie", tv: "episode", music: "album", books: "ebook", audiobooks: "audiobook" };
-const findWanted = ([one, many]) => [`wanted ${one}`, `wanted ${many}`];
+const findWanted = ([one, many]) => (one.startsWith("wanted") ? [one, many] : [`wanted ${one}`, `wanted ${many}`]);
 const findPlural = (n, [one, many]) => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 
 // The button, with the count when Reelix can say it cheaply (one small request; radio says it in the dialog).
@@ -61,10 +63,21 @@ async function findAllWanted(tab, button) {
     `Starboard asks for ${plan.group} at a time, with one minute between groups. This takes ${minutes}.`,
     "You can stop at any time and leave this page. The search carries on without it.",
   ].filter(Boolean);
-  const ok = await confirmDialog({ title: `Find ${what}?`, confirm: tab === "radio" ? `Find ${findPlural(plan.to_search, ["show", "shows"])}` : `Find ${findPlural(plan.to_search, findWanted(noun))}`,
+  if (tab === "all") lines[1] = plan.more ? `${plan.more.toLocaleString("en-GB")} wait for later runs. The ones searched longest ago go first next time.` : "";
+  const n = (x) => el("td", { class: "numeric", text: x.toLocaleString("en-GB") });
+  // Every type (DASH-758): what each type has, what waits a day and what this run takes, in a table.
+  const table = plan.types ? el("div", { class: "table-wrap" }, el("table", { class: "table" },
+    el("caption", { class: "visually-hidden", text: "What this run searches" }),
+    el("thead", {}, el("tr", {}, ["Type", "Wanted", "Skipped", "Now"].map((h, i) => el("th", { scope: "col", class: i ? "numeric" : "", text: h })))),
+    el("tbody", {}, plan.types.map((x) => el("tr", {}, el("th", { scope: "row", text: FIND_TYPE[x.tab] }), n(x.wanted), n(x.left_out), n(x.to_search)))),
+    el("tfoot", {}, el("tr", {}, el("th", { scope: "row", text: "Total" }), n(plan.wanted), n(plan.left_out), n(plan.to_search))))) : null;
+  if (tab === "all") lines[0] = "Skipped means searched in the last day.";
+  const ok = await confirmDialog(tab === "all" ? { title: `Search again for ${plan.to_search.toLocaleString("en-GB")} wanted?`, confirm: `Search again for ${plan.to_search.toLocaleString("en-GB")}`,
+    message: el("div", { class: "stack-2" }, el("p", { text: `Reelix searches its sites for each one and sends the best match to your download app. One run covers ${plan.max_run} at most, shared fairly between the types, so one long list cannot fill it.` }),
+      table, el("ul", {}, lines.filter(Boolean).map((x) => el("li", { text: x })))) } : { title: `Find ${what}?`, confirm: tab === "radio" ? `Find ${findPlural(plan.to_search, ["show", "shows"])}` : `Find ${findPlural(plan.to_search, findWanted(noun))}`,
     message: el("div", { class: "stack-2" },
       el("p", { text: tab === "radio" ? "Reelix searches for the wanted episodes of each show, a few shows at a time." : `Reelix searches its sites for each wanted ${noun[0]}, a few at a time, and sends the best match it finds to your download app.` }),
-      el("ul", {}, lines.map((t) => el("li", { text: t })))) });
+      el("ul", {}, lines.filter(Boolean).map((t) => el("li", { text: t })))) });
   if (!ok) return;
   try { const r = await api("/api/find-wanted", { method: "POST", body: { tab } }); findShow(tab, button, r.run); }
   catch (e) { problem(e.message, button); }
@@ -81,10 +94,14 @@ function findShow(tab, button, first) {
     const unit = tab === "radio" ? ["show", "shows"] : findWanted(noun);
     if (run.state === "running") {
       const pct = run.total ? Math.round((100 * run.searched) / run.total) : 0;
+      // Every type: which types are done and which is now (DASH-758).
+      const per = tab === "all" ? Object.entries(run.per_tab || {}) : [];
+      const finished = per.filter(([t, c]) => c.searched >= c.total && t !== run.now_tab).map(([t]) => FIND_TYPE[t].toLowerCase());
+      const where = per.length ? `: ${finished.length ? `${finished.join(", ")} done, ` : ""}${(FIND_TYPE[run.now_tab] || "").toLowerCase()} now` : "";
       const text = run.waiting_for_hours ? "Waiting for download hours to start. The search carries on then."
-        : `Searched ${run.searched} of ${findPlural(run.total, unit)}.${run.next_in ? ` The next group starts in ${run.next_in} seconds.` : ""}`;
+        : `Searched ${run.searched} of ${findPlural(run.total, unit)}${where}.${run.next_in ? ` The next group starts in ${run.next_in} seconds.` : ""}`;
       if (!panel.querySelector("#find-bar")) {
-        panel.replaceChildren(el("h2", { class: "lib-panel-heading", id: "find-panel-h", text: tab === "radio" ? "Finding wanted episodes" : `Finding wanted ${noun[1]}` }),
+        panel.replaceChildren(el("h2", { class: "lib-panel-heading", id: "find-panel-h", text: tab === "all" ? "Searching again for everything" : tab === "radio" ? "Finding wanted episodes" : `Finding wanted ${noun[1]}` }),
           el("p", { id: "find-text", role: "status" }),
           el("div", { class: "progress", id: "find-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100" }, el("span")),
           el("div", { class: "actions" }, el("button", { type: "button", class: "btn", id: "find-stop", onclick: (e) => {
@@ -99,7 +116,7 @@ function findShow(tab, button, first) {
     }
     const failed = run.state === "failed", stopped = run.state === "stopped";
     const title = failed ? "The search stopped" : stopped ? `Stopped after ${run.searched} of ${run.total}` : `Searched ${findPlural(run.total, unit)}`;
-    const body = failed ? `${run.said || "Reelix did not answer"}. Nothing else changed. Select Find all wanted to try again.`
+    const body = failed ? `${run.said || "Reelix did not answer"}. Nothing else changed. Select ${tab === "all" ? "Search again for everything" : "Find all wanted"} to try again.`
       : `Reelix sends what it finds to your download app, and keeps searching while you follow ${tab === "radio" ? "the shows" : "them"}.${run.still_wanted != null ? ` ${run.still_wanted.toLocaleString("en-GB")} ${run.still_wanted === 1 ? "is" : "are"} still wanted.` : ""}${stopped ? ` ${run.total - run.searched} have not been searched.` : ""}`;
     panel.replaceChildren(el("div", { class: "notice", "data-tone": failed ? "danger" : stopped ? "info" : "success", role: failed ? "alert" : "status" },
       icon(failed ? "circle-x" : stopped ? "info" : "circle-check"),
@@ -107,6 +124,7 @@ function findShow(tab, button, first) {
         el("div", { class: "actions" }, el("a", { class: "btn", href: "/downloads.html", text: "Open Downloads" }),
           el("button", { type: "button", class: "btn btn--quiet", text: "Close", onclick: () => { panel.replaceChildren(); button.focus(); } })))));
     announce(`${title}. ${body}`);
+    window.findDone?.(run);
     return true;
   };
   const tick = async () => {
