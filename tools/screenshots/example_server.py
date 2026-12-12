@@ -2439,6 +2439,10 @@ def main():
                                             "shadows_off": os.environ.get("EXAMPLE_SHADOWS_OFF") == "1"}, cookie)  # a set-up server (DASH-238)
         # Audio description ticked in the set-up (DASH-399), so the Plug-ins pages show the offer to install it.
         call("PUT", "/api/config/general", {"extras": {"audio_description": True}}, cookie)
+        # EXAMPLE_LIVETV_INSIDE=1: an install where Live TV still runs inside Starboard (no plug-ins there), for the
+        # accessibility check of the Live TV section the Jellyfin page keeps for it (DASH-752).
+        if os.environ.get("EXAMPLE_LIVETV_INSIDE") == "1":
+            call("PUT", "/api/config/general", {"extras": {"livetv": True}}, cookie)
         # Settings, Updates (DASH-422): the plug-ins update by themselves; the rest wait for you (the default).
         call("PUT", "/api/config/general", {"plugins_auto_update": True}, cookie)
         # The dashboard with plug-in cards in the card band (plug-in API 1.14, DASH-428): Direct play with its logo and

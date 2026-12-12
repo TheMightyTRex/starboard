@@ -8,6 +8,9 @@ add features.
 ## [Unreleased]
 
 ### Changed
+- **Live TV is only its plug-in.** Without the plug-in, Starboard loads none of Live TV's code and shows nothing of it. Add the plug-in and its tab, card and Run Live TV now come back. An install that uses Live TV keeps it, with the same channels and guides (DASH-752).
+  - Choosing Live TV in the set-up adds the plug-in.
+  - Where Starboard cannot run containers, Live TV keeps running inside Starboard as before.
 - **Parts of Starboard load when first used.** Each area of the web server (sign-in, the Library, moves, set-ups and the rest) loads the first time a page or job needs it. So do a few large parts of Python, and idle memory falls by about 3 MB more (measured on 12 December 2026). A first visit to an area after a start is a few milliseconds slower (DASH-750).
 - **Start-up jobs with nothing to do are not loaded.** Five jobs run at start: carrying on a copy, an update or a full backup, the cloud sign-in tidy and the Live TV move. Each now checks first whether it has anything to do, and loads its code only then. Idle memory on its own falls by about 0.8 MB more, measured on 12 December 2026 (DASH-749).
 - **Starboard uses less memory at idle.** The image now holds its Python files ready-compiled in the smaller form Starboard runs. Every secure (https) request shares one set of security settings, made when the first one is needed. Idle memory on its own falls from about 21.7 MB to about 18.4 MB, measured on 12 December 2026 (DASH-748).

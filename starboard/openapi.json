@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Starboard API",
-  "version": "1.14.0",
+  "version": "1.14.1",
   "description": "Make a key in Starboard: Settings, Security, API keys. Send it as Authorization: Bearer sb_read_... or sb_manage_... A read key reads; a manage key also does the everyday actions (each POST, marked x-right: manage). x-scope is the scope a key needs. Errors are RFC 9457 problem details. Lists use limit and cursor. Answers carry an ETag; send If-None-Match to get 304.",
   "license": {
    "name": "MIT",
@@ -2369,6 +2369,7 @@
      "Media"
     ],
     "x-scope": "media",
+    "description": "Live TV is listed only on an install where it still runs inside Starboard. Everywhere else Live TV is the Live TV plug-in, which has its own status (API 1.14.1).",
     "responses": {
      "200": {
       "description": "It worked.",
@@ -2496,7 +2497,8 @@
      "429": {
       "$ref": "#/components/responses/Problem"
      }
-    }
+    },
+    "description": "livetv runs the Live TV plug-in's own Run Live TV now while the plug-in is active, and answers 404 when Live TV is not added (API 1.14.1)."
    }
   },
   "/api/v1/logs": {

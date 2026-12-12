@@ -1,5 +1,6 @@
-"""Starboard's own background jobs: Live TV, applying imported watch history and user defaults (Jellyfin), and
-applying listening progress (Audiobookshelf).
+"""Starboard's own background jobs: applying imported watch history and user defaults (Jellyfin), applying listening
+progress (Audiobookshelf), and Live TV only on an install that cannot run the Live TV plug-in (DASH-752: everywhere
+else Live TV is the plug-in, and its code is not loaded here).
 
 Each is off until turned on in Settings, Apps, Jellyfin or Settings, Apps, Audiobookshelf. One thread runs them, and it starts only when one is on:
 it wakes every 10 minutes and runs whatever is due (Live TV daily, the others hourly). Each job's last run
@@ -11,7 +12,7 @@ import os
 import threading
 import time
 
-from . import child, listening, livetv, logs, migrate, power_hold, vpn_ports
+from . import child, listening, logs, migrate, power_hold, vpn_ports
 
 JOBS = {
     "livetv": {"title": "Live TV channels and guide", "every": 3600, "what": "Refreshes Jellyfin's free TV guides daily, and its channels when a channel list changes"},
@@ -167,6 +168,8 @@ class Jobs:
         abs_ = listening.abs_app(self.app.config.data["services"])
         out = []
         for key, job in JOBS.items():
+            if key == "livetv" and not self.enabled(key):  # Live TV is the plug-in's (DASH-752): listed only while it runs here
+                continue
             row = {"key": key, "title": job["title"], "what": job["what"], "enabled": self.enabled(key), "page": PAGE.get(key, "/settings-jellyfin.html"),
                    **{k: last.get(key, {}).get(k) for k in ("started", "finished", "state", "summary")}}
             if key in self.running:
@@ -183,6 +186,7 @@ class Jobs:
                 needs = [] if row["enabled"] else ["Gluetun with port forwarding, and qBittorrent, each with its key"]
                 row["page"] = "/settings-install.html"
             if key == "livetv":
+                from . import livetv  # only asked while Live TV still runs here (DASH-752)
                 needs = [] if livetv.folder() and os.path.isdir(livetv.folder()) else ["Jellyfin's Live TV folder (./install.sh asks)"]
             row["needs"] = needs
             out.append(row)
