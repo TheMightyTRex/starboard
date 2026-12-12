@@ -38,6 +38,11 @@ child.ENABLED = os.environ.get("STARBOARD_CHILD_JOBS") == "1"  # heavy jobs in a
 os.environ["EXAMPLE_REELIX_BASE"] = f"http://127.0.0.1:{FAKE_PORT}/reelix"
 import example_library  # noqa: E402  (a made-up Reelix library: tools/screenshots/example_library.py)
 from starboard.server import make_server  # noqa: E402
+from starboard import find_wanted  # noqa: E402
+# Made-up data only: no rest between searches for wanted things, and a short gap between groups, so the journeys can run
+# Find all wanted and then Search again for everything in one go (DASH-759).
+find_wanted.REST = 0
+find_wanted.GAP = 20
 from tests.reelix_stand_in import StandIn  # noqa: E402
 
 GB, TB = 1024 ** 3, 1024 ** 4

@@ -40,9 +40,11 @@ function wantedRow(w) {
   pick.disabled = wantedState.busy;
   pick.addEventListener("click", (e) => wantedPick(w.id, pick.checked, e.shiftKey));
   const when = w.date ? new Date(w.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-  const meta = [w.detail, when, WHICH === "cutoff" && w.quality ? `Has ${w.quality}, wants ${w.cutoff || "better"}` : ""].filter(Boolean).join(" · ");
+  // Last searched (DASH-759): Starboard's own record of a run's or a row's search, kept 30 days.
+  const searched = WHICH === "missing" ? (w.searched_at ? `Searched ${new Date(w.searched_at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : "Never searched") : "";
+  const meta = [w.detail, when, WHICH === "cutoff" && w.quality ? `Has ${w.quality}, wants ${w.cutoff || "better"}` : "", searched].filter(Boolean).join(" · ");
   const search = el("button", { type: "button", class: "btn btn--quiet btn--compact", onclick: (e) => wantedSearch([w.id], e.currentTarget) },
-    icon("search"), "Find", el("span", { class: "visually-hidden", text: ` ${name}` }));
+    icon("search"), "Search again", el("span", { class: "visually-hidden", text: ` for ${name}` }));
   // DASH-171: while download hours pause downloads, Download now gets this one straight away.
   const now = wantedState.paused && ["movie", "episode"].includes(wantedState.kind) ? el("button", { type: "button", class: "btn btn--quiet btn--compact", onclick: (e) => downloadNow(w, name, e.currentTarget) },
     icon("zap"), "Download now", el("span", { class: "visually-hidden", text: ` ${name}` })) : null;
@@ -122,12 +124,30 @@ async function wantedLoad(more = false) {
     $("#wanted-summary").textContent = `${r.total.toLocaleString("en-GB")} ${r.total === 1 ? noun[0] : noun[1]}${WHICH === "missing" ? " wanted" : " below quality"}`;
     if (!more) announce($("#wanted-summary").textContent);  // Show more says its own (SharedComponents.loadMore)
     $("#wanted-more").hidden = wantedState.items.length >= r.total;
+    if (!more) wantedMostBy(r);
     $("#wanted-all").disabled = !r.total;
   } catch (e) {
     wantedState.items = [];
     list.replaceChildren(el("li", {}, notice(e.status === 400 ? "info" : "danger", "Reelix could not be asked", e.message)));
   }
   wantedSelection();
+}
+
+// One artist or author who makes up most of the list (DASH-759), from the first page: a followed "Various Artists"
+// wants thousands of albums. Said once above the list, with how to take them off it.
+function wantedMostBy(r) {
+  $("#wanted-most-by")?.remove();
+  if (WHICH !== "missing" || r.items.length < 10) return;
+  const names = new Map();
+  for (const w of r.items) if (w.who) names.set(w.who, (names.get(w.who) || 0) + 1);
+  const [who, n] = [...names.entries()].sort((a, b) => b[1] - a[1])[0] || [];
+  if (!who || n * 2 <= r.items.length) return;
+  const about = Math.round((r.total * n) / r.items.length).toLocaleString("en-GB");
+  const music = wantedState.kind === "album";
+  const box = notice("warning", `Most of this list is by ${who}`,
+    `About ${about} of ${r.total.toLocaleString("en-GB")} are by ${who}. Reelix follows ${music ? "the artist, so it wants every album" : "the author, so it wants every book"}. Stop following ${music ? "the artist" : "the author"} in the Library to take them off.`);
+  box.id = "wanted-most-by";
+  $("#wanted-list").before(box);
 }
 
 async function wantedSearch(ids, button) {
@@ -139,6 +159,8 @@ async function wantedSearch(ids, button) {
   if (button) button.disabled = true;
   try {
     const r = await api("/api/wanted/search", { method: "POST", body: { which: WHICH, kind: wantedState.kind, ids } });
+    // The rows say they were searched just now (DASH-759).
+    if (r.searched_at) for (const id of ids) { const w = wantedState.items.find((x) => x.id === id); if (w) w.searched_at = r.searched_at; }
     // A search started happens elsewhere and later, so it stays a toast (section 10, Toasts).
     toast(r.said);
     return true;
@@ -200,7 +222,7 @@ function wantedSelection() {
     return b;
   };
   $("#selection-actions").replaceChildren(...[
-    button("search", "Find", wantedBulkSearch, "btn btn--primary"),
+    button("search", "Search again", wantedBulkSearch, "btn btn--primary"),
     st.paused && ["movie", "episode"].includes(st.kind) ? button("zap", "Download now", wantedBulkNow) : null,
     button("eye-off", "Stop following", wantedBulkStop),
     button("x", "Clear selection", () => { wantedClear(); announce("Selection cleared"); })].filter(Boolean));

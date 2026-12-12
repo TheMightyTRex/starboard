@@ -410,6 +410,43 @@ if (!(await findAll.isDisabled())) {
   check("LIB-08", "the panel says what was searched", /Searched \d+ wanted film/.test(panel) || /Searched \d+ of/.test(panel), panel.slice(0, 120));
   check("LIB-08", "and has a way to Open Downloads", (await page.locator("#find-panel a", { hasText: "Open Downloads" }).count()) === 1 || /Searched \d+ of/.test(panel));
 }
+// WANT-01: All wanted (DASH-758, DASH-759): a card for each type, the searched longest ago, Search again on a row and for
+// everything (counted, limited, shared fairly), Last searched on the type pages and the one-artist warning.
+console.log("\n== WANT-01 All wanted");
+// A run another journey started (LIB-08) is stopped first, so this one starts with the question.
+await api("/api/find-wanted", { method: "POST", body: { action: "stop" } }).catch(() => {});
+for (let i = 0; i < 30 && (await api("/api/find-wanted").catch(() => ({}))).run?.state === "running"; i++) await page.waitForTimeout(1000);
+await open("wanted-all.html");
+await page.locator("#type-cards .card").first().waitFor({ timeout: 10000 }).catch(() => {});
+check("WANT-01", "Wanted opens on All wanted, first in its menu", /wanted-all\.html$/.test(await page.locator('nav [href$="wanted-all.html"]').first().getAttribute("href") || ""));
+check("WANT-01", "a card for each of the six types", await page.locator("#type-cards .card").count() === 6);
+const tops = await page.$$eval("#type-cards .card", (cs) => cs.map((c) => [Math.round(c.getBoundingClientRect().top), Math.round(c.lastElementChild.getBoundingClientRect().top)]));
+const rowTops = new Map(); for (const [cardTop, footTop] of tops) { if (!rowTops.has(cardTop)) rowTops.set(cardTop, new Set()); rowTops.get(cardTop).add(footTop); }
+check("WANT-01", "in each row of cards the buttons line up", [...rowTops.values()].every((s) => s.size === 1), JSON.stringify(tops));
+check("WANT-01", "Music warns that one artist makes up most of it", await page.locator('#type-cards [data-tab="music"] .chip', { hasText: "by Various Artists" }).count() === 1);
+check("WANT-01", "Music's Search again says 100 of the whole list", /Search again \(100 of 4,271\)/.test(await page.locator('#type-cards [data-tab="music"] .card__actions button').textContent()));
+check("WANT-01", "Searched longest ago lists rows with their type and Never searched", await page.locator("#oldest .row .tag--type").count() >= 3
+  && await page.locator("#oldest .row__meta", { hasText: "Never searched" }).count() >= 3);
+await page.locator("#oldest .row button", { hasText: "Search again" }).first().click();
+await page.locator("#oldest .chip", { hasText: "Searched now" }).waitFor({ timeout: 5000 }).catch(() => {});
+check("WANT-01", "Search again on a row says Searched now, with focus on it", await page.evaluate(() => document.activeElement?.textContent?.includes("Searched now")));
+await page.locator("#search-everything").click();
+await page.locator("dialog[open] table").waitFor({ timeout: 10000 }).catch(() => {});
+check("WANT-01", "Search again for everything counts each type first, in a table", await page.locator("dialog[open] tbody tr").count() === 6
+  && /^Search again for \d+ wanted\?$/.test((await page.locator("dialog[open] h2").first().textContent()).trim()));
+await page.locator("dialog[open] button", { hasText: /^Search again for \d+$/ }).click();
+await page.locator("#find-panel #find-stop").waitFor({ timeout: 10000 }).catch(() => {});
+check("WANT-01", "the run shows its progress by type, with Stop", /: .* now\./.test(await page.locator("#find-text").textContent().catch(() => "")) && await page.locator("#find-stop").count() === 1,
+  await page.locator("#find-text").textContent().catch(() => ""));
+await page.locator("#find-stop").click();
+await page.locator("#find-panel .notice").waitFor({ timeout: 15000 }).catch(() => {});
+check("WANT-01", "Stop ends it with a summary", await page.locator("#find-panel .notice").count() === 1);
+await open("wanted-music.html");
+await page.locator("#wanted-list .row").first().waitFor({ timeout: 10000 }).catch(() => {});
+check("WANT-01", "a type page warns when one artist makes up most of its list", await page.locator("#wanted-most-by", { hasText: "Most of this list is by Various Artists" }).count() === 1);
+check("WANT-01", "each row says when it was last searched, and Search again", await page.locator("#wanted-list .row__meta", { hasText: /Never searched|Searched / }).count() > 0
+  && await page.locator("#wanted-list .row button", { hasText: "Search again" }).count() > 0);
+
 await open("wanted-films.html");
 check("LIB-08", "the Wanted page says Find all wanted", (await page.locator("#wanted-all").textContent()).trim() === "Find all wanted");
 // LIB-09: Select several on every tab (owner, 27 November 2026), with Delete everywhere but Radio.

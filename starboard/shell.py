@@ -65,7 +65,8 @@ MENU = [
         ("Downloads", "download", [("downloads.html", "Queue", "download"), ("downloads-finished.html", "Recently finished", "history"),
                                    ("downloads-direct.html", "From a link", "link")]),
         # A level 2 item for each media type, with Missing and Below the quality wanted as tabs (12 November 2026)
-        ("Wanted", "list-checks", [("wanted-films.html", "Films", "film"), ("wanted-tv.html", "TV", "tv"),
+        # All wanted first (DASH-759, 12 December 2026): a card for each type, with Search again for everything
+        ("Wanted", "list-checks", [("wanted-all.html", "All wanted", "list-checks"), ("wanted-films.html", "Films", "film"), ("wanted-tv.html", "TV", "tv"),
                                    ("wanted-music.html", "Music", "music"), ("wanted-books.html", "Books", "book-open"),
                                    ("wanted-audiobooks.html", "Audiobooks", "headphones")]),
         ("Requests", "inbox", [("downloads-requests.html", "Requests", "inbox"), ("downloads-issues.html", "Issues", "circle-alert")]),
@@ -163,6 +164,7 @@ HELP = {
     "discover-ondemand.html": ("topics/search-and-add.md", "searching for and adding films, series, music and books"),
     "downloads.html": ("topics/manage-downloads.md", "pausing, resuming and removing downloads"),
     "downloads-finished.html": ("topics/manage-downloads.md", "pausing, resuming and removing downloads"),
+    "wanted-all.html": ("topics/get-what-is-missing.md", "finding and getting what is missing"),
     "wanted-films.html": ("topics/get-what-is-missing.md", "finding and getting what is missing"),
     "wanted-tv.html": ("topics/get-what-is-missing.md", "finding and getting what is missing"),
     "wanted-music.html": ("topics/get-what-is-missing.md", "finding and getting what is missing"),

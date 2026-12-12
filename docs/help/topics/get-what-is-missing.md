@@ -14,12 +14,13 @@ and stop following the ones you no longer want.
 
 ## Steps
 
-1. Go to **Activity**, then **Wanted**. Choose **Wanted**, or **Below quality**.
-2. Choose the kind: **Films**, **TV**, **Music**, **Books** or **Audiobooks**. The page says how many there are,
-   such as **12 films wanted**. Select a film or episode to open its details.
+1. Go to **Activity**, then **Wanted**. It opens on **All wanted**. Read [Search again for every type](#search-again-for-every-type).
+2. Choose the kind: **Films**, **TV**, **Music**, **Books** or **Audiobooks**, then **Wanted**, or **Below quality**. The
+   page says how many there are, such as **12 films wanted**, and each row says when it was last searched, such as
+   **Never searched**. Select a film or episode to open its details.
 3. Search in one of these ways:
-   - For one title, select **Find** beside it.
-   - For a few, tick the box at the start of each row, then select **Find** in the bar at the foot of the
+   - For one title, select **Search again** beside it.
+   - For a few, tick the box at the start of each row, then select **Search again** in the bar at the foot of the
      list. Read [Act on several at once](#act-on-several-at-once).
    - For the whole list, select **Find all wanted**. A question says how many Reelix will search for, how fast and
      that you can stop. Select the button in the question to start. Starboard asks for 10 at a time, with a minute
@@ -27,10 +28,30 @@ and stop following the ones you no longer want.
      appears under the page heading, with **Stop**, and a summary when it ends. It carries on if you leave the page.
      **Find all wanted** is also at the top of each Library tab.
 
-   ![Activity, Wanted with example films, with Wanted (step 1), Films (step 2) and Find beside one film (step 3) outlined](../images/get-what-is-missing-1-missing.png)
+   ![Activity, Wanted with example films, with Wanted (step 1), Films (step 2) and Search again beside one film (step 3) outlined](../images/get-what-is-missing-1-missing.png)
 
 4. Starboard says what Reelix is doing. What Reelix finds appears in **Activity**, then **Downloads**. Read
    [Pause, resume and remove downloads](manage-downloads.md).
+
+### Search again for every type
+
+**All wanted** has a card for each type: **Films**, **TV**, **Music**, **Books**, **Audiobooks** and **Radio**. Each
+card says how many are wanted, when that type was last searched, and what the last search did, such as **Searched
+14. Reelix sent 2 to the download app.** Under the cards, **Searched longest ago** lists the first 3 of each type,
+with a link to the type's own page.
+
+1. To search every type at once, select **Search again for everything**. A question lists, for each type, how many
+   are wanted and how many this run searches. **Skipped** counts the ones Starboard searched in the last day.
+
+   One run covers 100 at most, shared fairly between the types, so one long list cannot fill it. The ones searched
+   longest ago go first.
+2. Select **Search again for** and the number to start. The progress says which types are done and which is now,
+   with **Stop**. It carries on if you leave the page.
+3. To search one type, select **Search again** on its card. To search one item, select **Search again** beside it.
+
+One artist or author can make up most of a list. The card and the type's page then say so, such as **About 4,100 by
+Various Artists**. Following an artist wants every album, so a followed "Various Artists" can fill the list. On
+**Music**, select **Stop following** and the artist's name to take those albums off the list.
 
 ### Act on several at once
 
@@ -38,13 +59,13 @@ Use this to search for several titles together, or to stop following titles you 
 
 1. Tick the box at the start of each row. To tick a run of rows, tick the first, then hold **Shift** and tick the
    last. To tick every row on the list, tick **Select all**.
-2. A bar at the foot of the list says how many are selected and shows what you can do with them: **Find**,
-   **Stop following** and **Clear selection**. While download hours pause downloads, films and episodes also have
+2. A bar at the foot of the list says how many are selected. It has **Search again**, **Stop following** and
+   **Clear selection**. While download hours pause downloads, films and episodes also have
    **Download now**.
 
    ![Wanted with two films ticked, with Select all (step 1) and the bar of actions (step 2) outlined, with example data](../images/get-what-is-missing-2-several.png)
 
-3. Select an action. **Find** starts at once. **Stop following** and **Download now** ask first and say how
+3. Select an action. **Search again** starts at once. **Stop following** and **Download now** ask first and say how
    many titles they act on.
 4. For **Stop following**, select **Stop following** again to confirm.
 
