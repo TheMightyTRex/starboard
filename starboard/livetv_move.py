@@ -86,3 +86,17 @@ def move(cfg, data_dir, media_dir, self_url, helper=None, log=lambda *a: None):
         cfg.data["extras"]["livetv"] = False  # Starboard's own job stops; the plug-in runs it now
         cfg.save()
     return "Live TV is now a plug-in, with the same settings. Its channels and guides in Jellyfin are unchanged"
+
+
+def run_now(app):
+    """Run Live TV now (POST /api/extras/livetv/run and /api/v1/extras/livetv/run, DASH-752): the plug-in's own Run
+    Live TV now while it is active, Starboard's job on an install where Live TV still runs here. LookupError when
+    neither runs, so the address answers 404 as for any feature this Starboard does not have."""
+    if plugin_active(app.data_dir):
+        from . import plugin_cards
+        plugin_cards.action(app.data_dir, PID, "run")
+        return "plugin"
+    if app.config.data["extras"].get("livetv"):
+        app.jobs.run_soon(PID, force=True)
+        return "starboard"
+    raise LookupError("Live TV is not added. Add the Live TV plug-in in Settings, Plug-ins, Catalogue")

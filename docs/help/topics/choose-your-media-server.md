@@ -167,7 +167,7 @@ For 24 hours after a change, **The way back** says which media server you had.
    ![Manage, with Jellyfin and its In use as media server state (step 2) outlined, with example data](../images/choose-your-media-server-1-manage.png)
 
 3. Select **Settings** beside it. The **Media server** card says what Jellyfin does for Starboard. Select
-   **Open Jellyfin settings** for the media server tab, where Jellyfin's address, your user, Live TV, metadata and its own plug-ins are.
+   **Open Jellyfin settings** for the media server tab, where Jellyfin's address, your user, metadata and its own plug-ins are. Live TV is a plug-in with its own tab.
 
    ![Jellyfin's page, with the Media server card and Open Jellyfin settings (step 3) outlined, with example data](../images/choose-your-media-server-2-page.png)
 

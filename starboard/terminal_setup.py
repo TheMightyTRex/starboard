@@ -3569,7 +3569,7 @@ def step_connect(api, term, state):
         return False
     state.pop("no_extras", None)
     head(term, state, "extras")
-    extras = [("livetv", "Live TV channels and guide", "Free channels for Jellyfin's Live TV, with guides"),
+    extras = [("livetv", "Live TV channels and guide", "Adds the Live TV plug-in: free channels for Jellyfin's Live TV, with guides"),
               ("import_keep", "Bring in watch history", "From Plex, Emby or another Jellyfin"),
               ("defaults", "Defaults for every user", "Live TV opens on the Guide for everyone")]
     from . import setup_answers
@@ -3592,7 +3592,7 @@ def step_connect(api, term, state):
         term.note("Live TV needs a folder Jellyfin reads; it is set up at the end, with your other changes to this computer.")
     if 3 in picked:
         term.note(ad["chosen"])
-    term.ok("Saved. Change them later in Settings, Apps, Jellyfin.")
+    term.ok("Saved. Change them later in Settings, Apps, Jellyfin, and Live TV in Settings, Plug-ins.")
     return True
 
 

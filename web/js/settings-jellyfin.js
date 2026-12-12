@@ -72,27 +72,31 @@ async function startJellyfin() {
       el("a", { class: "btn", href: found?.found && !found.in_apps ? `/settings.html?add=jellyfin&url=${encodeURIComponent(found.found.url)}` : "/settings.html" }, "Manage apps"));
   }
 
-  // Live TV: a plug-in since DASH-285 once it has moved; until then, as before.
-  let livePlugin = null;
-  try { livePlugin = (await api("/api/plugins")).plugins.find((x) => x.id === "livetv") || null; } catch { /* as before */ }
+  // Live TV is the Live TV plug-in's (DASH-285, DASH-752): its settings are on its own tab in Settings, Plug-ins, and
+  // nothing of it shows here. Only an install where it still runs inside Starboard (no plug-ins there) gets this section.
   const lt = jobs.livetv;
-  const address = el("input", { class: "input", inputmode: "url", autocomplete: "off", value: x().livetv_address, placeholder: d.self_url });
-  const addressForm = el("form", { class: "form-stack", novalidate: true },
-    field("Address Jellyfin uses to reach Starboard", address, { hint: `For channel logos and Pluto streams. Blank: ${d.self_url}. Jellyfin must be able to open it, so Starboard needs home network access on.` }),
-    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), SharedComponents.savedSlot("livetv-address-saved")));
-  addressForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (await save({ livetv_address: address.value })) { await startJellyfin(); SharedComponents.savedHere("livetv-address-saved"); }
-  });
-  // Where Jellyfin sees the files (DASH-229): blank lets Starboard work it out for an Install apps stack.
-  const jfFolderForm = locationPicker({ id: "livetv-folder", label: "Live TV folder inside Jellyfin", app: "jellyfin", value: x().livetv_jellyfin_folder || "",
-    hint: "Starboard adds the channels and guides to Jellyfin itself. Empty: Starboard works it out when it installed Jellyfin.",
-    onChange: async (v) => { if (await save({ livetv_jellyfin_folder: v })) settingSaved(); } }).node;
-  const liveRows = el("ul", { class: "settings-rows" },
-    settingRow("Build Live TV channels and guide", withCost(lt.what + ". Free channels only: Samsung TV Plus, Pluto TV and Free-TV, with Sky-style numbers.", "livetv"),
-      sw("lt-on-l", x().livetv, (on) => save({ livetv: on })), "lt-on-l"));
-  const liveNeeds = lt.needs.length ? notice("warning", "Needs set-up on the server", `Starboard needs ${lt.needs.join(" and ")}. Run ./install.sh and say yes to Live TV.`) : null;
-  const liveHelp = el("p", { class: "help-links" }, helpButton("How Jellyfin uses these files", { body: el("p", { text: "With Jellyfin's API key, Starboard adds these to Jellyfin after each run, and leaves your own alone. By hand, in Jellyfin: Dashboard, Live TV. Add a tuner of type M3U for each playlist (channels.m3u, samsung.m3u, pluto.m3u). Add an XMLTV guide for each guide file (guide.xml, guide-samsung.xml, guide-pluto.xml). Use the folder they are in inside Jellyfin." }) }));
+  const liveSection = lt ? (() => {
+    const address = el("input", { class: "input", inputmode: "url", autocomplete: "off", value: x().livetv_address, placeholder: d.self_url });
+    const addressForm = el("form", { class: "form-stack", novalidate: true },
+      field("Address Jellyfin uses to reach Starboard", address, { hint: `For channel logos and Pluto streams. Blank: ${d.self_url}. Jellyfin must be able to open it, so Starboard needs home network access on.` }),
+      el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), SharedComponents.savedSlot("livetv-address-saved")));
+    addressForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (await save({ livetv_address: address.value })) { await startJellyfin(); SharedComponents.savedHere("livetv-address-saved"); }
+    });
+    // Where Jellyfin sees the files (DASH-229): blank lets Starboard work it out for an Install apps stack.
+    const jfFolderForm = locationPicker({ id: "livetv-folder", label: "Live TV folder inside Jellyfin", app: "jellyfin", value: x().livetv_jellyfin_folder || "",
+      hint: "Starboard adds the channels and guides to Jellyfin itself. Empty: Starboard works it out when it installed Jellyfin.",
+      onChange: async (v) => { if (await save({ livetv_jellyfin_folder: v })) settingSaved(); } }).node;
+    const liveRows = el("ul", { class: "settings-rows" },
+      settingRow("Build Live TV channels and guide", withCost(lt.what + ". Free channels only: Samsung TV Plus, Pluto TV and Free-TV, with Sky-style numbers.", "livetv"),
+        sw("lt-on-l", x().livetv, (on) => save({ livetv: on })), "lt-on-l"));
+    const liveNeeds = lt.needs.length ? notice("warning", "Needs set-up on the server", `Starboard needs ${lt.needs.join(" and ")}. Run ./install.sh and say yes to Live TV.`) : null;
+    const liveHelp = el("p", { class: "help-links" }, helpButton("How Jellyfin uses these files", { body: el("p", { text: "With Jellyfin's API key, Starboard adds these to Jellyfin after each run, and leaves your own alone. By hand, in Jellyfin: Dashboard, Live TV. Add a tuner of type M3U for each playlist (channels.m3u, samsung.m3u, pluto.m3u). Add an XMLTV guide for each guide file (guide.xml, guide-samsung.xml, guide-pluto.xml). Use the folder they are in inside Jellyfin." }) }));
+    return section("jf-live", "Live TV", "Free channels and guides for Jellyfin's Live TV: guides refreshed daily, channels only when a list changes.",
+      notice("info", "Live TV still runs inside Starboard here", "It moves into the Live TV plug-in by itself once Starboard can run plug-ins on this server. Run ./install.sh and give Starboard access to Docker."),
+      liveNeeds, liveRows, jfFolderForm, addressForm, el("div", { class: "actions" }, jobRun(lt), runNow("livetv", "Live TV")), liveHelp);
+  })() : null;
 
   // Import watch history
   const h = d.history;
@@ -183,10 +187,7 @@ async function startJellyfin() {
   root.replaceChildren(...[
     welcome ? notice("success", "Starboard found Jellyfin", "These are all inactive. Turn on what you want; you can change them here at any time.") : null,
     top,
-    livePlugin ? section("jf-live", "Live TV", "Free channels and guides for Jellyfin's Live TV.",
-      notice("info", `Live TV is a plug-in now, and ${livePlugin.state === "enabled" ? "active" : "not active"}`, "Its settings and status are on its own page.",
-        el("a", { class: "btn", href: "/settings-plugin.html?id=livetv", text: "Open Live TV's settings" })))
-    : section("jf-live", "Live TV", "Free channels and guides for Jellyfin's Live TV: guides refreshed daily, channels only when a list changes.", liveNeeds, liveRows, jfFolderForm, addressForm, el("div", { class: "actions" }, jobRun(lt), runNow("livetv", "Live TV")), liveHelp),
+    liveSection,
     section("jf-import", "Import watch history", "Move what people watched, and where they stopped, from Plex, Emby or another Jellyfin into this Jellyfin.",
       importForm, result, imported, mapping, matchSame ? el("div", { class: "actions" }, matchSame) : null, applyRows,
       el("div", { class: "actions" }, jobRun(jobs.import), h.accounts.length ? runNow("import", "Apply", "Apply now") : null)),

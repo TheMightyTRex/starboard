@@ -15,7 +15,7 @@ async function startMediaServer() {
   if (title) title.textContent = name;
   document.title = document.title.replace(/^[^·]*/, `${name} `);
   const summary = $("#ms-summary");
-  if (summary) summary.textContent = ms.active === "jellyfin" ? "Live TV, moving your watch history to Jellyfin, defaults for every user, and which media server Starboard uses."
+  if (summary) summary.textContent = ms.active === "jellyfin" ? "Moving your watch history to Jellyfin, defaults for every user, recommended plug-ins, and which media server Starboard uses."
     : ms.active ? `${name} is the media server Starboard shows on the dashboard, in Library, in Activity and in System. Choose another one under Choose a media server, or check that ${name} answers.`
       : "No media server is in use. Choose one under Choose a media server: Starboard shows the one you choose on the dashboard, in Library, in Activity and in System.";
   const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", id: "ms-said", tabindex: "-1" });

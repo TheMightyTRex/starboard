@@ -54,8 +54,8 @@ where a setting lives.
   [Change your install](change-your-install.md) and [Switch between the two versions of Reelix](switch-reelix-version.md).
 - **Reelix:** Reelix's version, its sites to search, download apps, media servers and its own settings. Read
   [Change Reelix's settings in Starboard](change-reelix-settings.md).
-- **Jellyfin:** a link to the Live TV plug-in's settings. With **More settings**: watch history from another
-  server and the same defaults for every user. Read [Set up free Live TV in Jellyfin](set-up-live-tv.md),
+- **Jellyfin:** watch history from another server and the same defaults for every user. Live TV has its own
+  tab under **Settings**, then **Plug-ins**, once you add it. Read [Set up free Live TV in Jellyfin](set-up-live-tv.md),
   [Import watch history into Jellyfin](import-watch-history.md) and
   [Give every Jellyfin user the same defaults](jellyfin-user-defaults.md).
 - **Audiobookshelf:** with **More settings**, where everyone is in each audiobook, copied from another

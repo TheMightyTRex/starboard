@@ -69,10 +69,10 @@ library = _Later("library")  # the Library and Search from Reelix (DASH-163, DAS
 vpn_location = _Later("vpn_location")  # where the VPN connects to (DASH-678)
 (shadows, access, activity_log, auth, backup, oidc, signin, helpdocs, setup_left, reelix_admin, reelix_move, reelix_setup,
  reelix_version, reelix_waiting, requests_route, tasklist, takeover, usenet_move, changes, containers, copyset, discovery,
- icons, jobs, listening, livetv, migrate, pool, posters, releases, schedule, stack, sysinfo, uxnotes, watch) = map(_Later, (
+ icons, jobs, listening, migrate, pool, posters, releases, schedule, stack, sysinfo, uxnotes, watch) = map(_Later, (
     "shadows", "access", "activity_log", "auth", "backup", "oidc", "signin", "helpdocs", "setup_left", "reelix_admin",
     "reelix_move", "reelix_setup", "reelix_version", "reelix_waiting", "requests_route", "tasklist", "takeover",
-    "usenet_move", "changes", "containers", "copyset", "discovery", "icons", "jobs", "listening", "livetv", "migrate",
+    "usenet_move", "changes", "containers", "copyset", "discovery", "icons", "jobs", "listening", "migrate",
     "pool", "posters", "releases", "schedule", "stack", "sysinfo", "uxnotes", "watch"))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -880,10 +880,11 @@ def _adopt_run(app, after_job, wait):
         time.sleep(wait)
 
 
-def _move_livetv(app):
-    """Live TV moves into its plug-in once, a little after start (DASH-285): livetv_move.py says when it does not."""
+def _move_livetv(app, wait=20, startup=True):
+    """Live TV moves into its plug-in once, a little after start (DASH-285), or as soon as the set-up turns Live TV on
+    (DASH-752): livetv_move.py says when it does not."""
     import time
-    time.sleep(20)  # Docker and the network are up, and the first pages answered
+    time.sleep(wait)  # at start: Docker and the network are up, and the first pages answered
     try:
         media = (stack.env_values(app.data_dir).get("DATA_DIR") or "").rstrip("/")
         media_dir = f"{media}/media" if media else "/nonexistent-media-folder"
@@ -894,7 +895,7 @@ def _move_livetv(app):
         if said:
             logs.event("info", "live tv", said)
             app.jobs.ensure()
-        elif containers.available():
+        elif startup and containers.available():
             # Built-in plug-ins follow Starboard's update: their files are written again and active ones restarted.
             from . import plugin_life, plugins_admin
             again = plugins_admin.refresh_builtins(app.data_dir, media_dir, app.config.data["services"])
@@ -1255,12 +1256,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(200, raw, "text/calendar; charset=utf-8", extra)
 
     def iptv(self, path):
-        """For Jellyfin, with no sign-in, only while Live TV is on: channel logos and Pluto stream links."""
+        """For Jellyfin, with no sign-in, only while Live TV is on: channel logos and Pluto stream links. Live TV's code
+        is loaded only here, on Jellyfin's first request, never on a Starboard without Live TV (DASH-752)."""
         from . import livetv_move  # the plug-in builds the files, Starboard still serves them (DASH-285)
         if not (self.app.config.data["extras"].get("livetv") or livetv_move.plugin_active(self.app.data_dir)):
             return self.send(404, b"", "text/plain; charset=utf-8")
         m = re.match(r"^/iptv/logos/([A-Za-z0-9._-]{1,80}\.png)$", path)
         if m:
+            from . import livetv
             found = livetv.logo_file(m.group(1))
             if not found:
                 return self.send(404, b"", "text/plain; charset=utf-8")
@@ -1269,6 +1272,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/iptv/pluto/([A-Za-z0-9]{8,40})\.m3u8$", path)
         if m:
             try:
+                from . import livetv
                 target = livetv.pluto_url(m.group(1))
             except Exception:
                 return self.send(502, b"Pluto did not start a session", "text/plain; charset=utf-8")
@@ -1661,6 +1665,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/config/general" and method == "PUT":
                 before = cfg.data.get("network_access", True)
                 mcp_before = bool(cfg.data.get("mcp_enabled"))
+                livetv_before = bool(cfg.data["extras"].get("livetv"))
                 # Each key has its right (DASH-278); a signed-in person holds every right. An API key (DASH-274) will
                 # be checked with config.allowed(its right, this right) before anything is saved, and an unknown key
                 # refused; from a page, keys Starboard does not know are left out, as they always were.
@@ -1678,6 +1683,8 @@ class Handler(BaseHTTPRequestHandler):
                 # Background work follows the settings at once: threads start when turned on and end when off.
                 if os.environ.get("STARBOARD_JOBS", "1") != "0":
                     app.jobs.ensure()
+                    if cfg.data["extras"].get("livetv") and not livetv_before:  # the set-up's Live TV: added as the plug-in now (DASH-752)
+                        threading.Thread(target=_move_livetv, args=(app, 0, False), name="livetv-move", daemon=True).start()
                 if os.environ.get("STARBOARD_WATCH", "1") != "0":
                     app.watch.ensure()
                     app.host_alerts.ensure()
@@ -2184,6 +2191,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, {"ok": True})
             m = re.match(r"^/api/extras/(livetv|import|defaults|listening)/run$", path)
             if m and method == "POST":
+                if m.group(1) == "livetv":  # the plug-in's own run, or Starboard's where Live TV still runs here (DASH-752)
+                    from . import livetv_move
+                    try:
+                        livetv_move.run_now(app)
+                    except LookupError as e:
+                        return self.error(404, str(e))
+                    return self.json(200, {"ok": True})
                 app.jobs.run_soon(m.group(1), force=True)
                 return self.json(200, {"ok": True})
             if path == "/api/import" and method == "POST":

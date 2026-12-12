@@ -322,7 +322,7 @@ async function stepContent(id, root, step = {}) {
       const input = el("input", { type: "checkbox", checked: !!config.extras[key] });
       return { key, input, node: el("label", { class: "check" }, input, el("span", { class: "check__text" }, el("strong", { text: label }), el("span", { class: "check__hint", text: hint }))) };
     };
-    const picks = [box("livetv", "Live TV channels and guide", "Free channels for Jellyfin's Live TV, with guides. Needs Jellyfin's Live TV folder (./install.sh asks)."),
+    const picks = [box("livetv", "Live TV channels and guide", "Adds the Live TV plug-in: free channels for Jellyfin's Live TV, with guides. Needs Jellyfin's Live TV folder (./install.sh asks)."),
       box("import_keep", "Bring in watch history", "From Plex, Emby or another Jellyfin. You choose where from in Settings, Apps, Jellyfin."),
       box("defaults", "Defaults for every user", "Live TV opens on the Guide for everyone who has not chosen otherwise.")];
     // DASH-399: Audio description, unticked, in the same words as the terminal set-up (web/setup-answers.json).

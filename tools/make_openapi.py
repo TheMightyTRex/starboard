@@ -213,9 +213,11 @@ spec["paths"].update({
                                                      "400": {"$ref": "#/components/responses/Problem"}}}},
     "/api/v1/alerts/test": {"post": write(OK_BODY, "Send a test alert to the channel set in Settings, General, Alerts", "testAlert", "System")},
     "/api/v1/extras": {"get": {"operationId": "listExtras", "summary": "Jellyfin and Audiobookshelf jobs: Live TV, watch history, user defaults and listening progress", "tags": ["Media"],
+                               "description": "Live TV is listed only on an install where it still runs inside Starboard. Everywhere else Live TV is the Live TV plug-in, which has its own status (API 1.14.1).",
                                "responses": ok({"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "items": ANY}}})}},
     "/api/v1/extras/{name}/run": {"post": write(ACCEPTED, "Run a Jellyfin or Audiobookshelf job now", "runExtra", "Media", status="202",
                                                 desc="Started. Read /api/v1/extras to see how it went.") | {
+        "description": "livetv runs the Live TV plug-in's own Run Live TV now while the plug-in is active, and answers 404 when Live TV is not added (API 1.14.1).",
         "parameters": [path_param("name", {"type": "string", "enum": ["livetv", "import", "defaults", "listening"]}),
                        {"$ref": "#/components/parameters/idempotency"}]}},
     "/api/v1/logs": {"get": {"operationId": "listLogs", "summary": "Starboard's log, newest first, with addresses, names and keys taken out", "tags": ["System"],
