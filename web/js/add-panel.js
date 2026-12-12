@@ -12,11 +12,11 @@ const MEDIA_TYPE = {
   music: { one: "artist", tag: "Music artist", group: "Music artists", many: "music artists", icon: "mic", place: "Music", page: "library-music.html",
     note: "Adds to Music.", finds: "the audio files of every album", wants: "Every album by this artist, old and new. Albums appear on Wanted, Music.", arrives: "Albums appear in Music and on Wanted, Music" },
   books: { one: "book", tag: "Book", group: "Books and audiobooks", many: "books and audiobooks", icon: "book-open", place: "Books", page: "library-books.html",
-    note: "Adds to Books, Audiobooks or both.", finds: "an ebook or audiobook file", wants: "This book as you choose below. It appears on Wanted, Books or Wanted, Audiobooks until it is found.", arrives: "It appears there" },
+    note: "Adds to Books, Audiobooks or both.", finds: "an ebook or audiobook file", wants: "This book as an ebook, an audiobook or both. It appears on Wanted, Books or Wanted, Audiobooks until it is found.", arrives: "It appears there" },
   audiobooks: { one: "audiobook", tag: "Audiobook", group: "Audiobooks", many: "audiobooks", icon: "headphones", place: "Audiobooks", page: "library-audiobooks.html",
     note: "Adds to Audiobooks.", finds: "an audiobook file", wants: "This audiobook. It appears on Wanted, Audiobooks until it is found.", arrives: "It appears in Audiobooks" },
   radio: { one: "radio show", tag: "Radio show", group: "Radio shows", many: "radio shows", icon: "radio", place: "Radio", page: "library-radio.html",
-    note: "Follows in Radio.", finds: "the episodes you choose", wants: "The episodes you choose below. They appear in Radio as they are found.", arrives: "Its episodes appear in Radio" },
+    note: "Follows in Radio.", finds: "the episodes you choose", wants: "The episodes you choose in Get. They appear in Radio as they are found.", arrives: "Its episodes appear in Radio" },
 };
 const mediaType = (kind) => MEDIA_TYPE[kind] || MEDIA_TYPE.films;
 const withArticle = (words) => `${/^[aeiou]/i.test(words) ? "an" : "a"} ${words}`;

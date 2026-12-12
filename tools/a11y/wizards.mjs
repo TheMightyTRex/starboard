@@ -143,7 +143,7 @@ for (const [opener, heading] of [[/^Add a disk/, /Choose a disk/], [/^Balance th
 }
 
 // T-ADD Library: Add from a search result opens the Add slide-out; Escape returns focus to that result's Add button.
-await panelTask("T-ADD", "Add slide-out", { page: "search.html?q=harbour", opener: /^Add Harbour Rising/ });
+await panelTask("T-ADD", "Add slide-out", { page: "search.html?q=harbour", opener: /^Add the film Harbour Rising/ });
 
 // T-FINDALL Library: Find all wanted counts first and asks in a dialog.
 await panelTask("T-FINDALL", "Find all wanted dialog", { page: "library-films.html", opener: /^Find all wanted/ });

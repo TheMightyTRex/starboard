@@ -9,7 +9,7 @@ add features.
 
 ### Changed
 - **Search says what type each result is.** Every result has its type, such as Film, Series, Music artist, Book or Radio show. Each type is a group with its count and where it goes, such as Adds to Music. The type that best matches the words comes first, set once every type has answered, so nothing moves while results arrive (DASH-756).
-- **Add names the type and the place.** The Add panel says what you are adding and where it goes, such as Add the artist Robert Miles and Add the artist to Music. When another type in the results has the same name, such as a film named after an artist, it says so and offers Add the artist instead. The message after Add names the type and the place, with Open Music (DASH-757).
+- **Add names the type and the place.** The Add panel says what you are adding and where it goes, such as Add the artist Robert Miles and Add the artist to Music. A film can share its name with an artist: the panel then says so and offers Add the artist instead. The message after Add names the type and the place, with Open Music (DASH-757).
 - **Live TV is only its plug-in.** Without the plug-in, Starboard loads none of Live TV's code and shows nothing of it. Add the plug-in and its tab, card and Run Live TV now come back. An install that uses Live TV keeps it, with the same channels and guides (DASH-752).
   - Choosing Live TV in the set-up adds the plug-in.
   - Where Starboard cannot run containers, Live TV keeps running inside Starboard as before.
