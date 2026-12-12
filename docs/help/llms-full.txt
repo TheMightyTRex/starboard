@@ -3209,6 +3209,12 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
+## Starboard API 1.14.1 (next Starboard release), 12 December 2026
+
+- **Changed, not breaking:** `GET /api/v1/extras` lists `livetv` only on an install where Live TV still runs inside Starboard. Everywhere else Live TV is the Live TV plug-in, with its own status card.
+- **Changed, not breaking:** `POST /api/v1/extras/livetv/run` runs the Live TV plug-in's own **Run Live TV now** while the plug-in is active. It answers `404` when Live TV is not added. `404` was already one of its answers.
+- Starboard took away no route, field or scope. The plug-in API stays at 1.26: no manifest field changed.
+
 ## Starboard API 1.14.0 (Starboard 0.41.0), 28 November 2026
 
 - **Added:** the MCP tool `read_logs` reads Starboard's log or one app's log, newest first, up to 200 lines, masked. It needs the `logs` scope.

@@ -201,6 +201,8 @@ FIRST_PASSWORD_LOCK = threading.Lock()
 class App:
     def __init__(self, data_dir):
         self.data_dir = data_dir
+        self.port = int(os.environ.get("STARBOARD_PORT", "8095"))  # first: the jobs started below ask for it (jobs.self_url)
+        self.forced_host = os.environ.get("STARBOARD_HOST", "")  # when set, Settings cannot change the address
         containers.use_data_dir(data_dir)  # where the last look at the apps' registries is kept
         self.config = Config(data_dir)
         self.uxnotes = uxnotes.UxNotes(data_dir)
@@ -293,8 +295,6 @@ class App:
         self.allowed_hosts = {h.strip().lower() for h in os.environ.get("STARBOARD_ALLOWED_HOSTS", "").split(",") if h.strip()}
         self._told_proxy = set()
         self.proxy_addresses = {"127.0.0.1", "::1", *[a.strip() for a in os.environ.get("STARBOARD_PROXY_ADDRESSES", "").split(",") if a.strip()]}
-        self.port = int(os.environ.get("STARBOARD_PORT", "8095"))
-        self.forced_host = os.environ.get("STARBOARD_HOST", "")  # when set, Settings cannot change the address
         self.on_network_change = None  # set by the runner in __main__
         self.setup_token = None
         self._latest = {"checked": 0, "tag": None}
