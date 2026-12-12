@@ -18,6 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from . import jsonhttp
+from . import tls
 
 ADMIN = "admin"
 KEY_NAME = "Starboard"
@@ -38,7 +39,7 @@ class AppSetupError(Exception):
 def _call(base, method, path, body=None, headers=None, opener=None):
     """One request; returns the parsed answer (or the text), raising AppSetupError with the app's words on failure."""
     try:  # an app's address on this computer, from the stack
-        return jsonhttp.request(base.rstrip("/") + path, method, body, headers, TIMEOUT, opener=opener or urllib.request.build_opener(), text=True)
+        return jsonhttp.request(base.rstrip("/") + path, method, body, headers, TIMEOUT, opener=opener or tls.opener(), text=True)
     except urllib.error.HTTPError as e:
         words = jsonhttp.error_words(e)
         raise AppSetupError(f"{e.code} from {method} {path}" + (f": {words}" if words else "")) from None
@@ -365,7 +366,7 @@ def qbittorrent_key(base, password, opener=None):
     """Signs in to qBittorrent with the sign-in Install apps made up and makes an API key for Starboard (qBittorrent
     5.2 and later); None from an older qBittorrent, which has no API keys."""
     import http.cookiejar
-    jar = opener or urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    jar = opener or tls.opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
     def post(path, form=None):
         req = urllib.request.Request(f"{base}/api/v2/{path}", data=urllib.parse.urlencode(form or {}).encode(),
@@ -422,7 +423,7 @@ def bazarr_connect(base, bazarr_key, reelix_key, opener=None):
     req = urllib.request.Request(base.rstrip("/") + "/api/system/settings", data=data, method="POST",
                                  headers={"X-API-KEY": bazarr_key, "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Starboard"})
     try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=60) as r:  # Bazarr's address on this computer  # nosec B310
+        with (opener or tls.opener()).open(req, timeout=60) as r:  # Bazarr's address on this computer  # nosec B310
             r.read()
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):

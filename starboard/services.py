@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import jsonhttp
 from . import logs, posters
+from . import tls
 from .config import SERVICE_TYPES
 
 TIMEOUT = 8
@@ -85,7 +86,7 @@ class _KeepKeysHome(urllib.request.HTTPRedirectHandler):
 
 
 # Every request Starboard makes goes through this opener.
-urllib.request.install_opener(urllib.request.build_opener(_KeepKeysHome))
+urllib.request.install_opener(tls.opener(_KeepKeysHome))
 USER_AGENT = "Starboard"
 class _LazyPool:
     """A thread pool that starts its threads only when the first job arrives, and never more than 6."""

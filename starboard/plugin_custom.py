@@ -46,6 +46,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+from . import tls
 
 MAX_BYTES = 2 * 1024 * 1024  # Live TV on the owner's server: 1,616 channels, about 420 KB (13 November 2026)
 ACTIONS = ("add", "test", "test_all", "toggle", "remove", "up", "down", "choose", "bulk", "bulk_ids", "attach", "detach", "dismiss",
@@ -412,7 +413,7 @@ def media(data_dir, pid, key, query, opener=None):
     req = urllib.request.Request(f"http://{plugin_cards._host(pid, main)}:{int(main.get('port') or 80)}{s['choices']}/media?{urllib.parse.urlencode(q)}",
                                  headers={"Accept": "*/*", "User-Agent": "Starboard", "X-Api-Key": key_text, "X-Starboard-Can": CAN})
     try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=60) as r:  # the plug-in's own container  # nosec B310
+        with (opener or tls.opener()).open(req, timeout=60) as r:  # the plug-in's own container  # nosec B310
             raw = r.read(MAX_MEDIA + 1)
             ctype = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
     except urllib.error.HTTPError as e:
@@ -513,7 +514,7 @@ def call(data_dir, pid, key, body=None, opener=None):
                                  headers={"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "Starboard",
                                           "X-Api-Key": key_text, "X-Starboard-Can": CAN})
     try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=60) as r:  # the plug-in's own container  # nosec B310
+        with (opener or tls.opener()).open(req, timeout=60) as r:  # the plug-in's own container  # nosec B310
             raw = r.read(MAX_BYTES + 1)
     except urllib.error.HTTPError as e:
         try:

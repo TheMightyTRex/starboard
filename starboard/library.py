@@ -26,6 +26,7 @@ import urllib.parse
 import urllib.request
 
 from . import logs, services
+from . import tls
 
 TABS = ("films", "tv", "music", "radio", "books", "audiobooks")
 PAGE = 250  # items per request while building: about 0.35 MB of Reelix's answer, far under the 8 MB read cap,
@@ -205,7 +206,7 @@ class _ImagesOnly(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-_image_opener = urllib.request.build_opener(_ImagesOnly)
+_image_opener = tls.opener(_ImagesOnly)
 
 
 def poster(data_dir, url, reelix=None, size="wall"):
@@ -237,7 +238,7 @@ def poster(data_dir, url, reelix=None, size="wall"):
     req = urllib.request.Request(url, headers=headers)
     data = b""
     try:
-        opener = urllib.request.build_opener() if own else _image_opener
+        opener = tls.opener() if own else _image_opener
         with opener.open(req, timeout=8) as resp:  # addresses checked by poster_allowed  # nosec B310
             kind = (resp.headers.get("Content-Type") or "").split(";")[0].strip()
             if kind in ("image/jpeg", "image/png", "image/webp", "image/gif"):

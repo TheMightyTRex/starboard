@@ -16,6 +16,7 @@ import urllib.parse
 import urllib.request
 
 from . import services
+from . import tls
 
 AUDIBLE = "https://api.audible.co.uk/1.0/catalog/products"
 KEEP_OWN, KEEP_AUDIBLE = 3600, 7 * 86400
@@ -97,7 +98,7 @@ def audible_series(name, opener=None):
         q = urllib.parse.urlencode({"keywords": name, "response_groups": "series,product_desc,contributors", "num_results": 50,
                                     "products_sort_by": "Relevance"})
         req = urllib.request.Request(f"{AUDIBLE}?{q}", headers={"User-Agent": services.USER_AGENT, "Accept": "application/json"})
-        with (opener or urllib.request.build_opener()).open(req, timeout=20) as r:  # a fixed address  # nosec B310
+        with (opener or tls.opener()).open(req, timeout=20) as r:  # a fixed address  # nosec B310
             got = json.loads(r.read(4 * 1024 * 1024) or b"{}")
         seen, out = set(), []
         for p in got.get("products") or []:
