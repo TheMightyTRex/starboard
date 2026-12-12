@@ -9,7 +9,7 @@ add features.
 
 ### Changed
 - **One search for everything wanted.** Starboard can search again for what every type wants in one run. A run still covers 100 at most, now shared fairly between the types, and the ones searched longest ago go first.
-  - After each run Starboard keeps a note for each type: when it ran, how many it searched, how many went to the download app and how many are still wanted.
+  - Each run leaves a note for each type: when, how many searched, how many sent to the download app, how many still wanted.
   - Search times are kept for 30 days instead of one, and a search from a row counts too. Nothing new runs between searches (DASH-758).
 - **Search says what type each result is.** Every result has its type, such as Film, Series, Music artist, Book or Radio show. Each type is a group with its count and where it goes, such as Adds to Music. The type that best matches the words comes first, set once every type has answered, so nothing moves while results arrive (DASH-756).
 - **Add names the type and the place.** The Add panel says what you are adding and where it goes, such as Add the artist Robert Miles and Add the artist to Music. A film can share its name with an artist: the panel then says so and offers Add the artist instead. The message after Add names the type and the place, with Open Music (DASH-757).
