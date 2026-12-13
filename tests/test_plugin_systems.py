@@ -169,3 +169,28 @@ class Shown(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CatalogueFilter(unittest.TestCase):
+    """DASH-567, 13 December 2026: the Works with filter on the Catalogue page (the page script has no test runner of its own)."""
+
+    def test_the_catalogue_page_filters_by_what_a_plug_in_works_with(self):
+        js = open(os.path.join(ROOT, "web", "js", "plugins.js"), encoding="utf-8").read()
+        for words in ('label: "Works with"', '"Everything"', '"What I use"', '"Jellyfin"', '"Plex"', '"Emby"', 'let worksWith = ""'):
+            self.assertIn(words, js)
+
+    def test_the_help_says_the_default_and_that_install_stays_possible(self):
+        md = open(os.path.join(ROOT, "docs", "help", "topics", "add-a-plugin.md"), encoding="utf-8").read()
+        md = " ".join(md.split())
+        self.assertIn("**Everything** is the choice when you open the page", md)
+        self.assertIn("can still be installed", md)
+
+    def test_every_filter_choice_in_data_terms(self):
+        """What I use = ok is not False; a media server choice = a need that names it, whether alone or as an alternative."""
+        entries = [ps.describe({"requires": r}) for r in (["jellyfin only"], ["plex or emby"], ["reelix"], [], None)]
+        have = ps.present_in(JELLYFIN)
+        judged = [ps.judge(e, have) for e in entries]
+        mine = [e for e in judged if e["ok"] is not False]
+        self.assertEqual(len(mine), 3)  # Jellyfin only, nothing named, and none given (no permissions)
+        names = lambda sid: [e for e in judged if any(s["id"] == sid for n in e["needs"] for s in n["systems"])]
+        self.assertEqual((len(names("jellyfin")), len(names("plex")), len(names("emby"))), (1, 1, 1))
