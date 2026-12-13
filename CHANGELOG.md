@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
+- **Store links.** Each plug-in the Stallboard plug-in store lists has a **Store page** link, in Settings, Plug-ins, Catalogue and in Manage. It opens the plug-in's page in a new tab, and its name says which plug-in. A plug-in with no listing shows no link. The footer on every page has **Plug-in store**, which opens the store. The links come from data Starboard already holds, so nothing new is requested (DASH-761).
 - **All wanted.** Wanted now opens on All wanted, with a card for each type: Films, TV, Music, Books, Audiobooks and Radio. Each card says how many are wanted, when it was last searched and what the last search did, with Search again. Under the cards are the three searched longest ago in each type.
   - Search again for everything searches every type in one run.
   - On the type pages each row says when it was last searched, and Find on a row is now Search again.
