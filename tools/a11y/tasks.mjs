@@ -822,6 +822,26 @@ if (cmp.has) {
   check("T-COMPARE", "Tab reaches a bar", !!bar, bar ? bar.text : "not reached");
 } else check("T-COMPARE", "the comparison is on the catalogue", false, JSON.stringify(cmp));
 
+// T-WORKS (DASH-567) The Works with filter on the Plug-ins catalogue, by keyboard alone: a group named Works with, Tab reaches the chosen
+// option, an arrow key chooses the next one, focus stays on the chosen option after the list is drawn again, and a polite status says
+// how many plug-ins are shown.
+await page.goto(`${base}/settings-plugins-catalogue.html`);
+await settle();
+const worksBefore = await page.evaluate(() => {
+  const group = document.querySelector('fieldset[data-filter="pl-works"]');
+  return { has: !!group, legend: group?.querySelector("legend")?.textContent || "", options: group ? [...group.querySelectorAll("input[type=radio]")].map((r) => r.value) : [] };
+});
+if (worksBefore.has) {
+  check("T-WORKS", "Works with is a named group of five options", worksBefore.legend === "Works with" && worksBefore.options.join(",") === ",mine,jellyfin,plex,emby", JSON.stringify(worksBefore));
+  await page.evaluate(() => document.querySelector('input[name="pl-works"]:checked').focus());
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(600);
+  const worksAfter = await page.evaluate(() => ({ checked: document.querySelector('input[name="pl-works"]:checked')?.value, focused: document.activeElement?.name === "pl-works" && document.activeElement.checked,
+    said: document.getElementById("announcer")?.textContent.trim() || "", live: document.getElementById("announcer")?.getAttribute("aria-live") || document.getElementById("announcer")?.getAttribute("role") || "" }));
+  check("T-WORKS", "an arrow key chooses the next option and focus stays on it", worksAfter.checked === "mine" && worksAfter.focused, JSON.stringify(worksAfter));
+  check("T-WORKS", "a polite status says how many plug-ins are shown", /Showing \d+ of \d+ plug-ins/.test(worksAfter.said) && /polite|status/.test(worksAfter.live), JSON.stringify(worksAfter));
+} else check("T-WORKS", "the Works with filter is on the catalogue", false, JSON.stringify(worksBefore));
+
 // T-ADMIN (DASH-568) Administering the media server by keyboard alone, with made-up answers: each part is read only when its button is
 // pressed (nothing is asked before), Tab reaches Read the libraries, Enter reads them, the list's own buttons are named for the library,
 // a scan says what it asked in a polite status region and keeps focus on its button, a full refresh asks first and Escape cancels,
@@ -2082,6 +2102,31 @@ if (nzbSend) {
   const e3 = await focus();
   check("T-NZBFILE", "a file that is not a real torrent is refused beside the field, focus back on it", e3.id === "dl-file" && /not a real torrent file/.test(await page.locator("#dl-file-error").innerText()), `${e3.id} ${await page.locator("#dl-file-error").innerText()}`);
 }
+
+// T-STORE (DASH-761) The plug-in store links: a Store page link on a Catalogue row names the plug-in and says it opens in a
+// new tab, Tab reaches it, it opens with noopener and no link goes to a plug-in the store does not list; the footer has
+// Plug-in store in the same style as the other footer links, reached by Tab after the Discord support server.
+await page.goto(`${base}/settings-plugins-catalogue.html`);
+await settle();
+const storeLinks = await page.evaluate(() => [...document.querySelectorAll("a[data-store-link]")].map((a) => ({ id: a.dataset.storeLink, name: a.textContent.trim(), href: a.href, target: a.target, rel: a.rel, row: a.closest("tr")?.querySelector(".list-name__main, a, strong")?.textContent.trim() || "" })));
+check("T-STORE", "the Catalogue has a Store page link on listed plug-ins", storeLinks.length > 0, `${storeLinks.length}`);
+check("T-STORE", "each link goes to the store's page for that plug-in, in a new tab, with noopener", storeLinks.length > 0 && storeLinks.every((l) => l.href === `https://themightytrex.github.io/stallboard/plugins/${l.id}.html` && l.target === "_blank" && /noopener/.test(l.rel)), JSON.stringify(storeLinks[0]));
+const oneStore = page.locator("a[data-store-link]").first();
+const oneName = await oneStore.evaluate((a) => a.textContent.trim().replace(/\s+/g, " "));
+check("T-STORE", "its name says Store page, the plug-in and that it opens in a new tab", /^Store page for .+ \(opens in a new tab\)$/.test(oneName), oneName);
+await page.locator("main h1").focus();
+const reachedStore = await tabTo((f) => /^Store page for/.test(f.text), 120);
+check("T-STORE", "Tab reaches a Store page link", !!reachedStore, reachedStore ? reachedStore.text : "not reached");
+await page.locator(".site-footer__brand").scrollIntoViewIfNeeded();
+await page.locator(".site-footer__links a").first().focus();
+const storeFoot = await tabTo((f) => /^Plug-in store/.test(f.text) && f.tag === "A", 6);
+check("T-STORE", "Tab reaches Plug-in store in the footer", !!storeFoot, storeFoot ? storeFoot.text : "not reached");
+check("T-STORE", "the footer link opens the store's home in a new tab and says so", await page.evaluate(() => { const a = [...document.querySelectorAll(".site-footer__links a")].find((x) => /^Plug-in store/.test(x.textContent.trim())); return !!a && a.href === "https://themightytrex.github.io/stallboard/" && a.target === "_blank" && /noopener/.test(a.rel) && /opens in a new tab/.test(a.textContent) && !!a.querySelector("svg"); }));
+check("T-STORE", "it comes right after the Discord support server, before Release notes", await page.evaluate(() => { const t = [...document.querySelectorAll(".site-footer__links li")].map((l) => l.textContent.trim()); const i = t.findIndex((x) => /^Plug-in store/.test(x)); return i > 0 && /^Discord/.test(t[i - 1]) && /^Release notes/.test(t[i + 1]); }));
+await page.goto(`${base}/settings-plugins.html`);
+await settle();
+check("T-STORE", "Manage puts the Store page link under the name, in the same cell as the plug-in's own link", await page.evaluate(() => { const l = document.querySelector("#plugin-updates a[data-store-link]"); const c = l?.closest("td, th"); return !!c && !!c.querySelector("a[href^='/settings-plugin.html']"); }));
+check("T-STORE", "Manage shows no Store page link on a plug-in the store does not list", await page.evaluate(() => { const r = [...document.querySelectorAll("#plugin-updates tbody tr")].find((x) => /Network check/.test(x.textContent)); return !!r && !r.querySelector("a[data-store-link]"); }));
 
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);

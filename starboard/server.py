@@ -3881,7 +3881,7 @@ class Handler(BaseHTTPRequestHandler):
             well = plugin_watch.health(app.data_dir, listed)  # asked now, at most once a minute each (DASH-357)
             here = plugin_systems.present_in(app.config.data["services"])  # DASH-567: is the system each one needs here
             built = [{**b, "system": plugin_systems.judge(b.get("system"), here)} for b in built]
-            return self.json(200, {"plugins": [{**p, "update": updates.get(p["id"]), "health": well.get(p["id"]),
+            return self.json(200, {"plugins": [{**p, "store": pa.store_url(p["id"], p.get("author") or ""), "update": updates.get(p["id"]), "health": well.get(p["id"]),
                                                 "system": plugin_systems.judge(p.get("system"), here),
                                                 "resting": plugin_watch.resting(app.data_dir, p["id"])} for p in listed], "builtin": built,
                                    "media_server": mediaserver.state(app.config.data, self.media_servers_added()),
@@ -3966,7 +3966,7 @@ class Handler(BaseHTTPRequestHandler):
             cats, items = pa.catalogue(app.config)
             here = plugin_systems.present_in(app.config.data["services"])  # DASH-567
             return self.json(200, {"catalogues": cats, "choices": pa.builtin_choices(app.config), "read": pa.last_read(),
-                                   "plugins": [{**e, "added": e["id"] in have, "system": plugin_systems.judge(e.get("system"), here)} for e in items]})
+                                   "plugins": [{**e, "store": pa.store_url(e["id"], e.get("author") or ""), "added": e["id"] in have, "system": plugin_systems.judge(e.get("system"), here)} for e in items]})
         if path == "/api/plugins/catalogues" and method == "POST":
             # Catalogue sources added from a link (owner, 12 November 2026). Adding one installs nothing.
             body = self.body()

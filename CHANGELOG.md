@@ -9,6 +9,7 @@ add features.
 
 ### Changed
 - **A media server is in the menu only while its plug-in is added.** Remove the media server plug-in and its Settings tab, the dashboard panel, Play and Watched go. Your media server and its data are never touched, and its address and key stay saved. Add the plug-in again and everything comes back (#296).
+- **Store links.** Each plug-in the Stallboard plug-in store lists has a **Store page** link in Settings, Plug-ins, Manage and Catalogue. It opens in a new tab, and its name says which plug-in. A plug-in with no listing shows no link, and the footer has **Plug-in store** (DASH-761).
 - **All wanted.** Wanted now opens on All wanted, with a card for each type: Films, TV, Music, Books, Audiobooks and Radio. Each card says how many are wanted, when it was last searched and what the last search did, with Search again. Under the cards are the three searched longest ago in each type.
   - Search again for everything searches every type in one run.
   - On the type pages each row says when it was last searched, and Find on a row is now Search again.

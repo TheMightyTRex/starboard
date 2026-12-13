@@ -11,6 +11,7 @@ is ready to use.
 
 - The plug-in is in the **Catalogue**, or you have its manifest address, its `starboard-plugin.json` file or its
   installer. Plug-ins you can add are also listed in [The plug-in collection](../basics/plugin-collection.md), and you can browse them in the [Stallboard plug-in store](https://themightytrex.github.io/stallboard/).
+- A plug-in the store lists has a **Store page** link in the Catalogue and in Manage. It opens in a new tab. A plug-in with no listing shows no link. **Plug-in store** in the footer opens the store.
 - You know your Starboard password. Adding and removing a plug-in ask for it.
 - To understand what a plug-in can and cannot do first, read
   [What a plug-in can change](../basics/what-plugins-can-change.md).
@@ -151,6 +152,11 @@ how to fix it. Accessibility is always tested: every style in light and dark, an
 
 ## Things to note
 
+- Each plug-in says which system it works with, in words, such as **Works with Jellyfin only** or **Needs Reelix**.
+  At the top of the list, **Works with** narrows it: **Everything**, **What I use**, **Jellyfin**, **Plex** or
+  **Emby**. **Everything** is the choice when you open the page.
+- **What I use** keeps plug-ins that need nothing named, or whose system this Starboard has. A plug-in whose system is
+  not here can still be installed: the reason is shown first, and it waits until that system is here.
 - Styles apply to the browser you choose them in, like the rest of **Display**.
 - Some plug-ins add cards to the dashboard. Read [Use and change the dashboard](use-the-dashboard.md).
 - **High contrast**, text size, wider spacing, underlined links and reduced motion always win over a style.

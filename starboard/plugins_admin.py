@@ -283,6 +283,30 @@ BUILTIN_SOURCES = (
 )
 _catalogues = {}  # address -> {"at", "name", "items", "error"}
 
+# The plug-in store (Stallboard) and the plug-ins it lists, by id and maker (DASH-761). Each listing is a page at
+# plugins/<id>.html. Nothing is fetched: the ids are written here, and a Stallboard catalogue already read adds any newer
+# ones. A plug-in with no listing has no store link, rather than a broken one.
+STORE_HOME = "https://themightytrex.github.io/stallboard/"
+STORE_MAKER = "TheMightyTRexUK"
+STORE_LISTED = frozenset((
+    "audio-description", "audio-description-tracks", "backups-watch", "calibre-web", "checkrr", "direct-play", "disk-forecast",
+    "dns-blocking", "download-summary", "home-assistant", "jellystat", "kavita", "library-cleanup", "library-health", "line-speed",
+    "maintainerr", "most-watched", "navidrome", "notifications", "outside-services", "philips-hue", "picture-shrinker",
+    "remote-access", "seerr", "styles", "tdarr", "themearr", "tv-station", "uptime-kuma", "vpn-check", "watch-stats",
+    "watching-now", "wizarr"))
+
+
+def store_url(pid, author=""):
+    """The store page of a plug-in, or "" when it has none. A plug-in with another maker's name is not the listed one."""
+    if author and author != STORE_MAKER and pid in STORE_LISTED:
+        return ""
+    if pid in STORE_LISTED and re.match(plugins.ID, str(pid)):
+        return f"{STORE_HOME}plugins/{pid}.html"
+    hit = _catalogues.get(BUILTIN_SOURCES[0]["url"])  # Stallboard's own list, when it has been read already
+    if hit and re.match(plugins.ID, str(pid)) and any(x["id"] == pid and (not author or x.get("author") == author) for x in hit["items"]):
+        return f"{STORE_HOME}plugins/{pid}.html"
+    return ""
+
 
 def _clean_entry(e):
     if not isinstance(e, dict) or not re.match(plugins.ID, str(e.get("id", ""))):
