@@ -1897,7 +1897,7 @@ async function startCatalogue() {
             : `From ${cat.url.split("/")[2]}, added by you. Starboard did not make these: check each one's warning before you install it.`,
           cat.error ? notice("warning", "This catalogue did not answer", `${cat.error.replace(/^That address did not answer: /, "")}. ${cat.read_at ? `Showing the list from ${timeAgo(cat.read_at * 1000)}.` : "Showing the list that comes with Starboard."}`) : null,
           ...recommended(rows),
-          rows.length ? byKind(rows.filter((e) => !e.recommended)) : el("p", { class: "small muted", text: worksWith ? "None of its plug-ins match that choice. Choose Everything to see them all." : "It lists no plug-ins." }));
+          rows.length ? byKind(rows.filter((e) => !e.recommended)) : el("p", { class: "small muted", text: worksWith ? "None of its plug-ins match that choice. Choose Everything to show them all." : "It lists no plug-ins." }));
       }),
       mediaServerCatalogue(r.builtin || [], r.media_server, draw),  // after Starboard's own collection, which stays the first tab
       sourcesSection(c.catalogues, draw, c.choices || []),
