@@ -1810,12 +1810,30 @@ async function startPlugins() {
 // Starboard's own plug-ins, the Starboard plug-ins collection by kind, any other by its address, and the tester.
 async function startCatalogue() {
   const holder = $("#plugins-catalogue");
+  let shownNow = 0;  // how many the filter shows after the last draw (the one said aloud)
+  let worksWith = "";  // DASH-567: the Works with filter, "" for Everything (owner, 13 December 2026)
   const draw = async () => {
     let r, c;
     try { [r, c] = await Promise.all([api("/api/plugins"), api("/api/plugins/catalogue")]); }
     catch (e) { holder.replaceChildren(notice("danger", "Could not load the catalogue", e.message)); return; }
     holder.removeAttribute("aria-busy");
     $("#catalogue-check")?.replaceChildren(catalogueCheck({ read: c.read, onDone: draw, id: "pl-check-now" }));
+    // Works with: Everything, What I use (needs nothing named, or what it needs is here), or one media server. Counts in words.
+    const worksWithId = (e, id) => (e.system?.needs || []).some((n) => n.systems.some((s) => s.id === id));
+    const usable = (e) => e.system?.ok !== false;
+    const everything = c.plugins;
+    const shownAll = worksWith === "mine" ? everything.filter(usable) : worksWith ? everything.filter((e) => worksWithId(e, worksWith)) : everything;
+    shownNow = shownAll.length;
+    const filterBar = segmentedFilter({ name: "pl-works", label: "Works with", value: worksWith,
+      options: [["", "Everything", everything.length], ["mine", "What I use", everything.filter(usable).length],
+        ["jellyfin", "Jellyfin", everything.filter((e) => worksWithId(e, "jellyfin")).length],
+        ["plex", "Plex", everything.filter((e) => worksWithId(e, "plex")).length], ["emby", "Emby", everything.filter((e) => worksWithId(e, "emby")).length]],
+      onChange: async (v) => {
+        worksWith = v;
+        await draw();
+        document.querySelector(`input[name="pl-works"]:checked`)?.focus();
+        announce(v ? `Showing ${shownNow} of ${everything.length} plug-ins` : `Showing all ${everything.length} plug-ins`);
+      } });
     const ORDER = ["Appearance", "Look", "Accessibility", "Jellyfin", "Downloads", "Network", "Home", "System", "AI assistants", "Apps you can add"];
     const rank = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : ORDER.length);
     const byKind = (list) => {
@@ -1876,17 +1894,18 @@ async function startCatalogue() {
       return dataListTable({ caption, nameLabel: "Plug-in", columns: [{ key: "adds", label: "What it adds", col: "col-add" }, { key: "version", label: "Version", col: "col-version" }], rows, single: true });
     };
     holder.replaceChildren(...[
+      el("div", { class: "toolbar" }, el("div", { class: "toolbar__row" }, filterBar)),
       ...setupOffers(r, c, draw),
       builtinSection(r.builtin || [], draw),
       ...c.catalogues.map((cat, n) => {
-        const rows = c.plugins.filter((e) => e.catalogue === cat.name && e.own === cat.own);
+        const rows = shownAll.filter((e) => e.catalogue === cat.name && e.own === cat.own);
         return section(`pl-cat-${n}`, cat.own ? "The Starboard plug-ins collection" : cat.name,
           cat.own ? "Made by TheMightyTRexUK and tested with each Starboard release."
             : cat.builtin ? `From ${cat.url.split("/")[2]}, chosen by you. Check each plug-in's warning before you install it.`
             : `From ${cat.url.split("/")[2]}, added by you. Starboard did not make these: check each one's warning before you install it.`,
           cat.error ? notice("warning", "This catalogue did not answer", `${cat.error.replace(/^That address did not answer: /, "")}. ${cat.read_at ? `Showing the list from ${timeAgo(cat.read_at * 1000)}.` : "Showing the list that comes with Starboard."}`) : null,
           ...recommended(rows),
-          rows.length ? byKind(rows.filter((e) => !e.recommended)) : el("p", { class: "small muted", text: "It lists no plug-ins." }));
+          rows.length ? byKind(rows.filter((e) => !e.recommended)) : el("p", { class: "small muted", text: worksWith ? "None of its plug-ins match that choice. Choose Everything to show them all." : "It lists no plug-ins." }));
       }),
       mediaServerCatalogue(r.builtin || [], r.media_server, draw),  // after Starboard's own collection, which stays the first tab
       sourcesSection(c.catalogues, draw, c.choices || []),

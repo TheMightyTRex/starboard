@@ -34,10 +34,13 @@ const tabTo = async (match, most = 120) => {
 
 // T1 Sign in with the keyboard: the password field has focus first, Enter signs in.
 await page.goto(`${base}/login.html`);
+// The page puts focus in the password field when its script has run, which can be later than the load event on a busy
+// computer: wait for it, and fail the check if it never does, instead of typing before it is there.
+const passwordFocused = await page.waitForFunction(() => document.activeElement?.type === "password", null, { timeout: 15000 }).then(() => true, () => false);
 await page.keyboard.type(password);
 await page.keyboard.press("Enter");
 await page.waitForURL((u) => !u.pathname.endsWith("login.html"), { timeout: 15000 }).catch(() => {});
-check("T1", "the password field has focus when Sign in opens, and Enter signs in", !page.url().endsWith("login.html"));
+check("T1", "the password field has focus when Sign in opens, and Enter signs in", passwordFocused && !page.url().endsWith("login.html"));
 await settle();
 
 // T2 Nothing opens by itself (owner, 12 November 2026: Still to set up only from Go through them).
@@ -818,6 +821,26 @@ if (cmp.has) {
   const bar = await tabTo((f) => f.tag === "LI" && /Jellyfin/.test(f.text), 12);
   check("T-COMPARE", "Tab reaches a bar", !!bar, bar ? bar.text : "not reached");
 } else check("T-COMPARE", "the comparison is on the catalogue", false, JSON.stringify(cmp));
+
+// T-WORKS (DASH-567) The Works with filter on the Plug-ins catalogue, by keyboard alone: a group named Works with, Tab reaches the chosen
+// option, an arrow key chooses the next one, focus stays on the chosen option after the list is drawn again, and a polite status says
+// how many plug-ins are shown.
+await page.goto(`${base}/settings-plugins-catalogue.html`);
+await settle();
+const worksBefore = await page.evaluate(() => {
+  const group = document.querySelector('fieldset[data-filter="pl-works"]');
+  return { has: !!group, legend: group?.querySelector("legend")?.textContent || "", options: group ? [...group.querySelectorAll("input[type=radio]")].map((r) => r.value) : [] };
+});
+if (worksBefore.has) {
+  check("T-WORKS", "Works with is a named group of five options", worksBefore.legend === "Works with" && worksBefore.options.join(",") === ",mine,jellyfin,plex,emby", JSON.stringify(worksBefore));
+  await page.evaluate(() => document.querySelector('input[name="pl-works"]:checked').focus());
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(600);
+  const worksAfter = await page.evaluate(() => ({ checked: document.querySelector('input[name="pl-works"]:checked')?.value, focused: document.activeElement?.name === "pl-works" && document.activeElement.checked,
+    said: document.getElementById("announcer")?.textContent.trim() || "", live: document.getElementById("announcer")?.getAttribute("aria-live") || document.getElementById("announcer")?.getAttribute("role") || "" }));
+  check("T-WORKS", "an arrow key chooses the next option and focus stays on it", worksAfter.checked === "mine" && worksAfter.focused, JSON.stringify(worksAfter));
+  check("T-WORKS", "a polite status says how many plug-ins are shown", /Showing \d+ of \d+ plug-ins/.test(worksAfter.said) && /polite|status/.test(worksAfter.live), JSON.stringify(worksAfter));
+} else check("T-WORKS", "the Works with filter is on the catalogue", false, JSON.stringify(worksBefore));
 
 // T-ADMIN (DASH-568) Administering the media server by keyboard alone, with made-up answers: each part is read only when its button is
 // pressed (nothing is asked before), Tab reaches Read the libraries, Enter reads them, the list's own buttons are named for the library,
