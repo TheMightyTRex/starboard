@@ -54,7 +54,7 @@ tab, a table lists every job for Jellyfin, Plex and Emby, and says why a job is 
 - **Play** needs the address you open the server with in your browser, in Manage apps under **Address to open in your
   browser**. Plex and Emby links need the server to answer, so Starboard asks it once an hour for its own name.
 - **Watched** is the owner's in Plex, because Starboard holds the owner's token. In Emby it is the first administrator's.
-- **Reelix** is linked to the one in use. On Reelix's **Media servers** page, **Connect Emby** or **Connect Plex** adds it with the key or token Starboard holds, and **Add the Plex watchlist** on **Import lists** turns the watchlist of your Plex account into requests. Read [Connect Reelix to your media server](connect-reelix-to-media-servers.md).
+- **Reelix** is linked to the one in use. **Connect Emby** or **Connect Plex** on Reelix's **Media servers** page adds it with the key or token Starboard holds. **Add the Plex watchlist** on **Import lists** turns your Plex watchlist into requests. Read [Connect Reelix to your media server](connect-reelix-to-media-servers.md).
 - **Updates** to the container of the media server in use wait while anyone is watching. An update that Starboard makes by
   itself is tried again at the next update hours; in Install all updates, Starboard checks every minute for up to 3 hours.
   An update you start yourself with its own button goes ahead.
