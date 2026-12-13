@@ -65,7 +65,7 @@ def feature_rows(target):
     """The parts of Starboard and the apps around it that talk to the media server, each marked after the switch:
     "works" (the new server answers it), "waiting" (the new server cannot do it yet, so it says Needs and waits), or
     "repoint" (it keeps its own link to the old server and needs pointing at the new one)."""
-    cls = mediaserver.ADAPTERS.get(target)
+    cls = mediaserver.all_adapters().get(target)
     has = set(cls.capabilities) if cls else set()
     name = cls.name if cls else "the new media server"
 
@@ -97,11 +97,14 @@ def plan(data, target, mode, listed=None, data_dir=None):
     (mediaserver.check); never raises for a server that does not answer; changes nothing."""
     if mode not in MODES:
         raise ValueError("Choose how to switch: import your own media, migrate, or start fresh")
-    if target and target not in mediaserver.ADAPTERS:
+    every = mediaserver.all_adapters()
+    if target and target not in every:
         raise LookupError("Starboard does not have that media server")
+    if target and target not in mediaserver.ADAPTERS and mode != "fresh":  # a media server with its own container (API 1.27): no import or migration yet
+        raise ValueError(f"Moving your own media or accounts to {every[target].name} is not offered yet. Start fresh, or choose a built-in media server")
     before = mediaserver.active_id(data)
     out = {"mode": mode, "mode_name": MODES[mode], "from": before, "to": target,
-           "from_name": mediaserver.ADAPTERS[before].name if before else "", "to_name": mediaserver.ADAPTERS[target].name if target else "None",
+           "from_name": every[before].name if before else "", "to_name": every[target].name if target else "None",
            "same": target == before, "check": None, "moves": [], "cannot_move": list(CANNOT_MOVE),
            "unaffected": list(UNAFFECTED), "plugins": plugin_rows(listed, data, target), "features": feature_rows(target) if target else [],
            "import_history": False, "migration": None}

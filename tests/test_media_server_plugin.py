@@ -25,7 +25,7 @@ class Record(unittest.TestCase):
     def test_the_shipped_manifest_passes_the_checks_as_a_built_in_only(self):
         m = pa.builtins()["jellyfin"]
         self.assertEqual(plugins.check(m, builtin=True), [])
-        self.assertIn("Only a plug-in that comes with Starboard can be the media server for now", plugins.check(m))
+        self.assertTrue(any("provides" in x and "slot:media-server" in x for x in plugins.check(m)))
         self.assertTrue(pa.is_media_server(m))
         self.assertFalse(pa.is_media_server(pa.builtins()["livetv"]))
         self.assertNotIn("containers", m)  # nothing runs: it uses no memory of its own
