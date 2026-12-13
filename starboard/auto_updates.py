@@ -300,7 +300,7 @@ JF_TASK = "PluginUpdates"  # Jellyfin's own scheduled task, Update plugins
 
 
 def _jf(services):
-    from . import jellyfin_plugins
+    from .mediaservers.jellyfin import plugins as jellyfin_plugins
     return jellyfin_plugins.find(services)
 
 

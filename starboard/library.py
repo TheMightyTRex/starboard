@@ -489,7 +489,7 @@ def _series_below(reelix):
 def build(reelix, tab, jellyfin_ids=None):
     """Reads one tab from Reelix and returns its slim entries, sorted A to Z. jellyfin_ids (films): Jellyfin's films
     from jellyfin_play.film_ids(), so each film Jellyfin has keeps its Jellyfin id for Play (DASH-480)."""
-    from . import jellyfin_play
+    from .mediaservers.jellyfin import play as jellyfin_play
     out = []
     today = dt.date.today().isoformat()
     base = reelix["url"].rsplit("/api/v1", 1)[0]
@@ -586,7 +586,7 @@ def warm(data_dir, reelix, tab, urls, pause=0.3):
 def build_and_write(data_dir, reelix, tab):
     """Reads one tab from Reelix and writes its index file: {"count", "posters"}. The running server does this in a
     short-lived process (child.py, DASH-79), so the memory used reading Reelix's lists is given back when it ends."""
-    from . import jellyfin_play
+    from .mediaservers.jellyfin import play as jellyfin_play
     server, ids = jellyfin_play.index_ids(data_dir) if tab == "films" else ("", None)
     entries = build(reelix, tab, ids)
     _write(data_dir, tab, entries, server)
@@ -855,7 +855,7 @@ def _seasons(seasons):
 def item(data_dir, reelix, tab, item_id, cfg=None):
     """One item's page: header, facts and its list (episodes, reading order, albums, collection). With cfg, films and
     series also say what you have watched, from Jellyfin (watched.py, DASH-276)."""
-    from . import watched as _watched
+    from .mediaservers.jellyfin import watched as _watched
     item_id = int(item_id)
     today = dt.date.today().isoformat()
     poster = f"/api/library/poster?tab={tab}&id={item_id}&size=page"
@@ -1020,7 +1020,7 @@ def item(data_dir, reelix, tab, item_id, cfg=None):
                 "facts": [_fact(k, v) for k, v in facts if v not in (None, "", 0)], "lists": lists})
     out.setdefault("listen", None)
     if tab in ("films", "tv") and cfg:  # Play in Jellyfin (DASH-480): where Play links go, or that no address is set yet
-        from . import jellyfin_play
+        from .mediaservers.jellyfin import play as jellyfin_play
         out["play"] = jellyfin_play.address_for(cfg.data)
     return out
 
@@ -1735,7 +1735,7 @@ def handle(h, method, path):
             out["refreshing"] = tab in _building
         out["view"] = views(data_dir).get(tab, {})
         if tab == "films":  # Play in Jellyfin (DASH-480): where Play links go, or that no address is set yet
-            from . import jellyfin_play
+            from .mediaservers.jellyfin import play as jellyfin_play
             out["play"] = jellyfin_play.address_for(cfg.data)
         return h.json(200, out)
     if path == "/api/library/network-logo/tone" and method == "POST":
@@ -1872,7 +1872,7 @@ def handle(h, method, path):
         return h.json(200, {"groups": found,
                             "label": GROUPS.get(f"{tab}-{_by(q, tab)}" if _by(q, tab) else tab, "Group")})
     if path == "/api/library/watched" and method == "POST":
-        from . import watched as _watched
+        from .mediaservers.jellyfin import watched as _watched
         b = h.body()
         item_id = _int(b.get("id"), 0, 1, 10 ** 12)
         try:

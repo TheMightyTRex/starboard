@@ -2,7 +2,8 @@
 import unittest
 from unittest import mock
 
-from starboard import services, watched
+from starboard import services
+from starboard.mediaservers.jellyfin import watched
 
 JF = {"type": "jellyfin", "name": "Jellyfin", "url": "http://jf", "api_key": "k", "enabled": True}
 EP = "a" * 32

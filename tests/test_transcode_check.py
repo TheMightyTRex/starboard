@@ -11,7 +11,7 @@ import unittest
 import unittest.mock
 
 from starboard import auth
-from starboard import transcode_check as tc
+from starboard.mediaservers.jellyfin import transcode_check as tc
 from starboard.server import make_server
 
 SERVICES = [{"id": "jellyfin", "name": "Jellyfin", "type": "jellyfin"}]

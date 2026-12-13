@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from starboard import jellyfin_play, library, services
+from starboard import library, services
+from starboard.mediaservers.jellyfin import play as jellyfin_play
 from tests.test_library import REELIX, FakeReelix, film
 
 JF = {"id": "jf1", "type": "jellyfin", "name": "Jellyfin", "url": "http://127.0.0.1:8096", "api_key": "k", "enabled": True}
@@ -130,8 +131,8 @@ class ItemTest(unittest.TestCase):
 
     def test_a_film_and_its_episodes_carry_their_jellyfin_ids(self):
         with mock.patch.object(services, "_api", side_effect=self.reelix), \
-                mock.patch("starboard.watched.film", return_value={"id": A, "watched": False, "user": "admin"}), \
-                mock.patch("starboard.watched.series", return_value={"id": B, "user": "admin",
+                mock.patch("starboard.mediaservers.jellyfin.watched.film", return_value={"id": A, "watched": False, "user": "admin"}), \
+                mock.patch("starboard.mediaservers.jellyfin.watched.series", return_value={"id": B, "user": "admin",
                                                                        "episodes": {(1, 1): {"id": A, "watched": True}}}):
             f = library.item("/nowhere", REELIX, "films", 7, self.cfg)
             s = library.item("/nowhere", REELIX, "tv", 3, self.cfg)
@@ -143,7 +144,7 @@ class ItemTest(unittest.TestCase):
         self.assertEqual(s["play"]["home"], "http://192.168.1.20:8096")
 
     def test_not_in_jellyfin_and_no_jellyfin(self):
-        with mock.patch.object(services, "_api", side_effect=self.reelix), mock.patch("starboard.watched.film", return_value=None):
+        with mock.patch.object(services, "_api", side_effect=self.reelix), mock.patch("starboard.mediaservers.jellyfin.watched.film", return_value=None):
             self.assertEqual(library.item("/nowhere", REELIX, "films", 7, self.cfg)["jf"], "")
             self.cfg.data["services"] = []
             self.assertIsNone(library.item("/nowhere", REELIX, "films", 7, self.cfg)["play"])

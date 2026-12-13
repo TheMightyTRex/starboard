@@ -812,7 +812,7 @@ def _example_signin(app):
 def _example_transcode():
     """Hardware video conversion check (DASH-515): the real check, with a made-up Jellyfin container whose answers are
     written here, so the help's pictures show a chip where VAAPI works and Quick Sync does not. Nothing runs."""
-    from starboard import transcode_check
+    from starboard.mediaservers.jellyfin import transcode_check
     real = transcode_check.check
     probe = ("FFMPEG=/usr/lib/jellyfin-ffmpeg/ffmpeg\nVERSION=ffmpeg version 7.1.1-Jellyfin\nDRI=yes\n"
              "NODE=/dev/dri/renderD128 gid=105 access=ok vendor=0x8086\nNVIDIA=\nGROUPS=1000 44 105\n"
@@ -1311,7 +1311,8 @@ def _example_on_demand_zip(data_dir):
     two Jellyfin libraries (DASH-430), so its page shows Update from a zip file and its libraries; Jellyfin's
     metadata still in its settings folder (DASH-431), so Settings, Jellyfin offers to move it, and the move runs as
     made-up steps; nothing is built, moved or started."""
-    from starboard import jellyfin_metadata, plugin_zip, plugins
+    from starboard import plugin_zip, plugins
+    from starboard.mediaservers.jellyfin import metadata as jellyfin_metadata
     if not any(p["id"] == "on-demand" for p in plugins_admin.listing(data_dir)):
         m = {"manifest_version": 1, "author": "TheMightyTRexUK", "licence": "LicenseRef-Private", "starboard_api": ">=1.15 <2.0",
              "id": "on-demand", "name": "On demand", "version": "0.9.2",
@@ -1634,7 +1635,7 @@ REELIX_ADMIN.search.update(proxy={"kind": "http", "host": "gluetun", "port": 888
 # /jellyfin: Playback Reporting installed and active, the rest not installed. Only that section talks to it, and no
 # real Jellyfin is ever changed (tests/jellyfin_stand_in.py).
 from tests.jellyfin_stand_in import KEY as JF_KEY, StandIn as JellyfinStandIn  # noqa: E402
-from starboard import jellyfin_plugins  # noqa: E402
+from starboard.mediaservers.jellyfin import plugins as jellyfin_plugins
 JELLYFIN = JellyfinStandIn(plugins=[{"Name": "Playback Reporting", "Version": "19.0.0.0", "Status": "Active",
                                      "Id": jellyfin_plugins.PACKAGES["playback"]["guid"].replace("-", "")}])
 jellyfin_plugins.find = lambda services: {"type": "jellyfin", "name": "Jellyfin", "url": f"http://127.0.0.1:{FAKE_PORT}/jellyfin", "api_key": JF_KEY}
