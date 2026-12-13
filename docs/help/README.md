@@ -87,7 +87,7 @@ Each guide is a journey through several topics, in order.
 - [Bring in media you already have](topics/bring-in-media-you-already-have.md)
 - [Change Reelix's settings in Starboard](topics/change-reelix-settings.md)
 - [Choose the sites Reelix searches](topics/choose-sites-to-search.md)
-- [Connect Reelix to Jellyfin and Audiobookshelf](topics/connect-reelix-to-media-servers.md)
+- [Connect Reelix to your media server](topics/connect-reelix-to-media-servers.md)
 - [Take over the apps you already run](topics/take-over-your-apps.md)
 - [Copy settings from one app to another](topics/copy-app-settings.md)
 - [What is in each Settings page](topics/find-a-setting.md)

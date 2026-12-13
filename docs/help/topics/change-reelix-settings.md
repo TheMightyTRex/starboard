@@ -60,7 +60,7 @@ Shown at first:
 
 Under **More settings**:
 
-- **Media servers**. Read [Connect Reelix to Jellyfin and Audiobookshelf](connect-reelix-to-media-servers.md).
+- **Media servers**. Read [Connect Reelix to your media server](connect-reelix-to-media-servers.md).
 - **Download apps**, **Naming and background work**, **Folders**, **Notifications** and **Lists**.
 - **Information**: **Language of details** and **Region**, each chosen from a list.
 - **Files**, **Requests**, **People**, **Books** and **Music**.
@@ -88,7 +88,7 @@ Under **More settings**:
 ## Find out more
 
 - [Choose the sites Reelix searches](choose-sites-to-search.md)
-- [Connect Reelix to Jellyfin and Audiobookshelf](connect-reelix-to-media-servers.md)
+- [Connect Reelix to your media server](connect-reelix-to-media-servers.md)
 - [Switch between the two versions of Reelix](switch-reelix-version.md)
 - [Update your apps](update-your-apps.md#updates-for-reelix)
 

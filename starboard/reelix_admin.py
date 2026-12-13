@@ -440,10 +440,12 @@ def _act(app, reelix, base, kind, action, body):
         if kind == "indexers":
             out["suggested"] = [i for i, _, _ in reelix_sites.SUGGESTED]
         if kind == "mediaservers":
-            out["offers"] = reelix_sites.media_server_offers(app.config.data["services"], app.data_dir, out["items"])
+            out["offers"] = reelix_sites.media_server_offers(app.config.data["services"], app.data_dir, out["items"], active=_active(app))
             if out["items"]:
                 from . import setup_left
                 setup_left.record(app.data_dir, media_servers=True)
+        if kind == "importlists":
+            out["offers"] = reelix_sites.watchlist_offers(app.config.data["services"], out["items"], active=_active(app))
         if kind == "downloadclients":  # DASH-257: the ones that differ from Starboard's set-up, for Repair
             from . import download_repair
             out["repair"] = download_repair.needs(app.data_dir, out["items"])
@@ -463,14 +465,22 @@ def _act(app, reelix, base, kind, action, body):
         return listing(reelix, kind)
     if action == "connect" and kind == "mediaservers":
         done = reelix_sites.connect_media_servers(reelix, app.config.data["services"], app.data_dir,
-                                                  only=str(body.get("app") or "") or None)
+                                                  only=str(body.get("app") or "") or None, active=_active(app))
         for line in done:
             logs.event("info", "reelix", line)
         if any(line.startswith("Connected") for line in done):
             from . import setup_left
             setup_left.record(app.data_dir, media_servers=True)
         return {"done": done, **listing(reelix, kind),
-                "offers": reelix_sites.media_server_offers(app.config.data["services"], app.data_dir, listing(reelix, kind)["items"])}
+                "offers": reelix_sites.media_server_offers(app.config.data["services"], app.data_dir, listing(reelix, kind)["items"], active=_active(app))}
+    if action == "connect" and kind == "importlists":
+        if str(body.get("app") or "") != "plex":
+            raise ValueError("Not something Starboard does")
+        done = reelix_sites.add_plex_watchlist(reelix, app.config.data["services"])
+        for line in done:
+            logs.event("info", "reelix", line)
+        got = listing(reelix, kind)
+        return {"done": done, **got, "offers": reelix_sites.watchlist_offers(app.config.data["services"], got["items"], active=_active(app))}
     if action == "repair" and kind == "downloadclients":
         from . import download_repair
         done = download_repair.repair(reelix, app.data_dir)
@@ -486,6 +496,11 @@ def _act(app, reelix, base, kind, action, body):
     raise ValueError("Not something Starboard does")
 
 
+def _active(app):
+    from . import mediaserver
+    return mediaserver.active_id(app.config.data)
+
+
 def about(app):
     """What the Settings, Reelix page needs before the password: where Reelix is, and what Starboard could connect."""
     base = base_url(app.data_dir, app.config.data["services"])
@@ -493,5 +508,5 @@ def about(app):
     return {"address": host, "installed_here": bool(stack.reelix_url(app.data_dir)),
             "vpn": reelix_sites.vpn_available(app.data_dir), "kinds": KINDS,
             "edition": stack.edition_of(stack.reelix_in_stack(app.data_dir)),
-            "media_keys": [k for k in ("jellyfin", "audiobookshelf")
+            "media_keys": [k for k in ("jellyfin", "emby", "plex", "audiobookshelf")
                            if any(s.get("type") == k and s.get("api_key") for s in app.config.data["services"])]}

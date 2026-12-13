@@ -1449,11 +1449,13 @@
    "emby": {
     "url": {
      "type": "url",
-     "use": "later"
+     "use": "default",
+     "why": "Connected with the key Starboard already has when it is the media server in use (#297); changed in Settings, Reelix, Media servers"
     },
     "api_key": {
      "type": "secret",
-     "use": "later"
+     "use": "default",
+     "why": "Connected with the key Starboard already has when it is the media server in use (#297); changed in Settings, Reelix, Media servers"
     },
     "path_mappings": {
      "type": "list",
@@ -1463,11 +1465,13 @@
    "plex": {
     "url": {
      "type": "url",
-     "use": "later"
+     "use": "default",
+     "why": "Connected with the key Starboard already has when it is the media server in use (#297); changed in Settings, Reelix, Media servers"
     },
     "token": {
      "type": "secret",
-     "use": "later"
+     "use": "default",
+     "why": "Connected with the key Starboard already has when it is the media server in use (#297); changed in Settings, Reelix, Media servers"
     },
     "path_mappings": {
      "type": "list",
@@ -2543,7 +2547,8 @@
    "plex_watchlist": {
     "token": {
      "type": "secret",
-     "use": "later"
+     "use": "default",
+     "why": "Added only when asked in Settings, Reelix, Import lists, with the token Starboard already has (#297)"
     },
     "filter": {
      "type": "select",
@@ -2552,7 +2557,8 @@
       "movies",
       "series"
      ],
-     "use": "later"
+     "use": "default",
+     "why": "Added only when asked in Settings, Reelix, Import lists, with the token Starboard already has (#297)"
     },
     "client_identifier": {
      "type": "text",

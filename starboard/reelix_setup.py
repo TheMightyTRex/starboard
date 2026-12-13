@@ -412,7 +412,8 @@ def set_up(cfg, data_dir, password, log=lambda line: None, opener=None, qbit=Non
 
     # 4f. Jellyfin and Audiobookshelf (DASH-156), with the keys Starboard already has, so new files show at once.
     try:
-        lines = reelix_sites.connect_media_servers(admin, cfg.data["services"], data_dir)
+        from . import mediaserver
+        lines = reelix_sites.connect_media_servers(admin, cfg.data["services"], data_dir, active=mediaserver.active_id(cfg.data))
         done += lines
         _, have = admin.call("GET", "/mediaservers")
         if have:  # connected now, or before this run
