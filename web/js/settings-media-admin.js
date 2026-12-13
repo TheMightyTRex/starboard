@@ -117,10 +117,10 @@ async function startMediaAdmin() {
             rows: shown.map((p) => {
               const tick = el("input", { type: "checkbox", class: "updates-choose", "aria-label": `Choose ${p.name}`, checked: chosen.has(p.id) });
               tick.addEventListener("change", () => { if (tick.checked) chosen.add(p.id); else chosen.delete(p.id); paint(); document.querySelector(`[data-key="${CSS.escape(p.id)}"] input`)?.focus(); });
-              return { key: p.id, selected: chosen.has(p.id), name: listName({ tick: el("label", { class: "list-name__pick" }, tick), name: p.name, sub: `Last seen: ${p.seen ? formatDate(p.seen) : "never"}` }),
+              return { key: p.id, selected: chosen.has(p.id), name: listName({ tick: el("label", { class: "list-name__pick" }, tick), name: p.name, sub: `Last active: ${p.seen ? formatDate(p.seen) : "never"}` }),
                 cells: { rights: p.admin ? "Administrator" : "Person",
                   state: listStatus(p.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), p.hidden ? chip("Hidden", "muted", "eye-off") : null) } };
-            }) })) : emptyState("Nobody found", q ? "No one has that name. Clear the search to see everyone." : `${ov.name} has no accounts.`));
+            }) })) : emptyState("Nobody found", q ? "No one has that name. Clear the search to show everyone." : `${ov.name} has no accounts.`));
         barText.textContent = `${chosen.size} selected`;
         bar.hidden = !chosen.size;
       };

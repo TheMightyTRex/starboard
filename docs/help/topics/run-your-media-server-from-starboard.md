@@ -39,7 +39,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 | Scheduled tasks | Name, group, when it runs and its last result | The same | The maintenance tasks, and whether each is on |
 | Activity | Sign-ins, plays and changes | The same | What was watched, and by whom |
 | Logs | The server's log files | The same | Not offered: Plex makes logs as a zip file in its own page |
-| People | Name, rights, last seen and state, with pause, resume, administrator and remove | Built, but off until it is tried on a real Emby | Not offered: Plex keeps accounts at plex.tv |
+| People | Name, rights, last active and state, with pause, resume, administrator and remove | Built, but off until it is tried on a real Emby | Not offered: Plex keeps accounts at plex.tv |
 
 ## Where each job is done
 
