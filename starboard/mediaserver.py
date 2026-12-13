@@ -22,12 +22,12 @@ DEFAULT = "jellyfin"
 PAGE = "/settings-jellyfin.html"  # Settings, Apps: the active media server's tab, whichever it is (its address is kept for older links)
 
 # What a media server may offer beyond the nine required calls; a page draws a part only when it is listed.
-CAPABILITIES = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
+CAPABILITIES = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
                 "history_import", "user_defaults", "metadata_folder", "detect", "updates")
 # What each capability means to a person, and why a server without it says so (the Media server tab lists every one for each
 # server, so nothing is hidden: "Yes", or "No" with the reason in words). A server's own reasons are in its `limits`.
 CAPABILITY_LABELS = {
-    "admin_libraries": "Libraries and scans", "admin_tasks": "Scheduled tasks", "admin_activity": "Activity", "admin_logs": "The server's logs",
+    "admin_libraries": "Libraries and scans", "admin_tasks": "Scheduled tasks", "admin_activity": "Activity", "admin_logs": "The server's logs", "admin_users": "People: pause, resume, administrators and removing",
     "play": "Play from Library", "watched": "Watched and not watched", "restart": "Restart from Starboard",
     "own_plugins": "The server's own plug-ins and their updates", "conversion_test": "Test of video conversion",
     "live_tv": "Live TV channels", "libraries_add": "Libraries filled by plug-ins", "first_run": "First set-up by Starboard",
@@ -106,6 +106,16 @@ class MediaServer:
         """The last `lines` lines of one log file, as text."""
         self._no("its log files")
 
+    def admin_users(self, services_list):
+        """[{id, name, admin, paused, hidden, seen}]: every account, with whether it is an administrator, paused (cannot sign in)
+        or hidden from the sign-in page, and when it was last active (as the server wrote it, or "")."""
+        self._no("its accounts")
+
+    def admin_users_change(self, services_list, ids, what):
+        """Does `what` ("pause", "resume", "admin", "not_admin" or "remove") to each account in `ids`. The plan is made first
+        (plan_users) so the server is never left without an active administrator. Returns {changed, skipped: [{id, name, why}]}."""
+        self._no("a way to change accounts")
+
     # Items in the server, for Play and Watched (optional: offered when "play" or "watched" is a capability) -------------
     def play_info(self, services_list):
         """What a Play link needs besides the item's id: {"server_id": ...} or {}."""
@@ -164,6 +174,42 @@ class MediaServer:
     def legacy_status(self, services_list):
         """The answer the dashboard and System have always had from GET /api/jellyfin (its own words for each part)."""
         raise NotImplementedError
+
+
+USER_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
+USER_CHANGES = ("pause", "resume", "admin", "not_admin", "remove")
+
+
+def plan_users(rows, ids, what):
+    """What a change to accounts would do, before anything is sent (the same for every server): {do: [rows to change], skipped:
+    [{id, name, why}]}. Raises ValueError, in words, when the change is not one of USER_CHANGES, names nobody, or would leave the
+    server without an active administrator: that one is refused whole, so a person is never locked out of their own server."""
+    if what not in USER_CHANGES:
+        raise ValueError("Choose pause, resume, make administrator, end administrator or remove")
+    wanted = [i for i in dict.fromkeys(ids or []) if isinstance(i, str) and USER_ID.match(i)]
+    if not wanted or len(wanted) > 200:
+        raise ValueError("Choose between 1 and 200 people")
+    by_id = {r["id"]: r for r in rows}
+    do, skipped = [], []
+    for i in wanted:
+        r = by_id.get(i)
+        if r is None:
+            skipped.append({"id": i, "name": "", "why": "That account is not there any more"})
+        elif (what == "pause" and r["paused"]) or (what == "resume" and not r["paused"]) or (what == "admin" and r["admin"]) or (what == "not_admin" and not r["admin"]):
+            skipped.append({"id": i, "name": r["name"], "why": {"pause": "Already paused", "resume": "Not paused", "admin": "Already an administrator",
+                                                                  "not_admin": "Not an administrator"}[what]})
+        else:
+            do.append(r)
+    after = {r["id"]: dict(r) for r in rows}
+    for r in do:
+        if what == "remove":
+            after.pop(r["id"], None)
+        else:
+            after[r["id"]].update({"paused": what == "pause" or (after[r["id"]]["paused"] and what != "resume"),
+                                   "admin": what == "admin" or (after[r["id"]]["admin"] and what != "not_admin")})
+    if do and what in ("pause", "not_admin", "remove") and not any(r["admin"] and not r["paused"] for r in after.values()):
+        raise ValueError("That would leave no administrator who can sign in. Keep at least one, or make another person an administrator first")
+    return {"do": do, "skipped": skipped}
 
 
 def _trigger_words(triggers):
@@ -300,6 +346,34 @@ class MediaBrowser(MediaServer):
         return [{"id": str(r.get("Id") or ""), "name": str(r.get("Name") or ""),
                  "admin": bool((r.get("Policy") or {}).get("IsAdministrator"))} for r in rows if isinstance(r, dict)]
 
+    def admin_users(self, services_list):
+        rows = self._send(self._service(services_list), "GET", "/Users") or []
+        out = []
+        for r in rows:
+            if not isinstance(r, dict) or not USER_ID.match(str(r.get("Id") or "")):
+                continue
+            pol = r.get("Policy") if isinstance(r.get("Policy"), dict) else {}
+            out.append({"id": str(r["Id"]), "name": str(r.get("Name") or "")[:80], "admin": pol.get("IsAdministrator") is True,
+                        "paused": pol.get("IsDisabled") is True, "hidden": pol.get("IsHidden") is True,
+                        "seen": str(r.get("LastActivityDate") or r.get("LastLoginDate") or "")[:30]})
+        return out
+
+    def admin_users_change(self, services_list, ids, what):
+        found = self._service(services_list)
+        plan = plan_users(self.admin_users(services_list), ids, what)
+        done = 0
+        for u in plan["do"]:
+            if what == "remove":
+                self._send(found, "DELETE", f"/Users/{u['id']}")
+            else:
+                now = self._send(found, "GET", f"/Users/{u['id']}") or {}
+                policy = dict(now.get("Policy") or {}) if isinstance(now, dict) else {}
+                policy.update({"pause": {"IsDisabled": True}, "resume": {"IsDisabled": False}, "admin": {"IsAdministrator": True},
+                               "not_admin": {"IsAdministrator": False}}[what])
+                self._send(found, "POST", f"/Users/{u['id']}/Policy", policy)
+            done += 1
+        return {"changed": done, "skipped": plan["skipped"], "done": [{"id": u["id"], "name": u["name"]} for u in plan["do"]]}
+
     def sign_in_check(self, services_list):
         try:
             info = self._send(self._service(services_list), "GET", "/System/Info")
@@ -313,13 +387,14 @@ class Jellyfin(MediaBrowser):
     name = "Jellyfin"
     service_type = "jellyfin"
     page = PAGE
-    capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
+    capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
                     "history_import", "user_defaults", "metadata_folder", "detect", "updates")
     admin_coverage_rows = (
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
         ("Libraries: add, rename or remove one, and change its folders and options", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Libraries.", "/web/#/dashboard/libraries"),
         ("People: their passwords", "starboard", "Settings, People makes and changes a password for each person.", ""),
-        ("People: add or remove an account, their rights and the libraries they see", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Users.", "/web/#/dashboard/users"),
+        ("People: pause or resume an account, make or end an administrator, remove an account", "starboard", "On this tab, under Administration, Users.", ""),
+        ("People: add an account, and the libraries and rights each can use", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Users.", "/web/#/dashboard/users"),
         ("Scheduled tasks: read, and run now", "starboard", "On this tab, under Administration.", ""),
         ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Scheduled Tasks.", "/web/#/dashboard/tasks"),
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
@@ -572,7 +647,7 @@ def watching(data, app_id):
         return 0
 
 
-ADMIN_PARTS = {"libraries": "admin_libraries", "tasks": "admin_tasks", "activity": "admin_activity", "logs": "admin_logs"}
+ADMIN_PARTS = {"libraries": "admin_libraries", "tasks": "admin_tasks", "activity": "admin_activity", "logs": "admin_logs", "users": "admin_users"}
 
 
 def admin_overview(data):
@@ -615,6 +690,21 @@ def admin_do(data, what, target="", how="new"):
         one.admin_run_task(saved, target)
         return {"said": f"{one.name} was asked to run the task"}
     raise LookupError(f"{one.name} does not give Starboard that")
+
+
+def admin_users_change(data, ids, what):
+    """A change to accounts a person asked for. Returns {said, changed, skipped, names}. Raises LookupError (no server in use, or it
+    does not give this), ValueError (not allowed, in words) and services.ServiceError (it did not answer)."""
+    one = active(data)
+    if one is None:
+        raise LookupError("No media server is in use")
+    if "admin_users" not in one.capabilities:
+        raise LookupError(f"{one.name} does not give Starboard that")
+    got = one.admin_users_change((data or {}).get("services") or [], ids, what)
+    verb = {"pause": "paused", "resume": "resumed", "admin": "made an administrator", "not_admin": "no longer an administrator", "remove": "removed"}[what]
+    n = got["changed"]
+    said = f"{n} {'person' if n == 1 else 'people'} {verb} in {one.name}" + (f". {len(got['skipped'])} left as they were" if got["skipped"] else "")
+    return {"said": said, **got}
 
 
 def comparison():

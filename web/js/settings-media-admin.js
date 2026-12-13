@@ -76,6 +76,61 @@ async function startMediaAdmin() {
     parts.push(part("ma-tasks", "Scheduled tasks", "What the server does by itself, and when. Run now starts one at once. Starboard shows when each runs; to change the times, use the server's own page.",
       el("div", { class: "actions" }, readButton("Read the scheduled tasks", box, draw)), box));
   }
+  if (ov.parts.includes("users")) {
+    // People (#299): search, tick one or more, then one action in the selection bar. A change that could lock you out is refused by
+    // Starboard before anything is sent; Remove asks first in a danger dialog; each change is written to the audit log, never a key.
+    const box = holder();
+    const draw = async (into) => {
+      const { rows: people } = await api("/api/media-server/admin/users");
+      const chosen = new Set();
+      let query = "";
+      const find = el("input", { type: "search", id: "ma-users-find", class: "input", autocomplete: "off" });
+      const count = el("p", { class: "small muted", role: "status", "aria-live": "polite", id: "ma-users-count" });
+      const list = el("div", { class: "stack-2" });
+      const barText = el("span", { class: "selection-bar__text", "aria-live": "polite", text: "0 selected" });
+      const verbs = [["pause", "Pause", "pause"], ["resume", "Resume", "play"], ["admin", "Make administrator", "shield-check"], ["not_admin", "End administrator", "shield-off"]];
+      const run = async (what, btn) => {
+        const ids = [...chosen];
+        if (what === "remove" && !(await confirmDialog({ title: `Remove ${ids.length === 1 ? "this person" : `these ${ids.length} people`} from ${ov.name}?`, confirm: "Remove", danger: true,
+          message: `${ov.name} deletes the account and what it has watched. This cannot be undone. The person's films and series are not touched.` }))) { btn.focus(); return; }
+        btn.disabled = true;
+        try {
+          const r = await api("/api/media-server/admin/users", { method: "POST", body: { ids, what, confirm: what === "remove" } });
+          announce(r.said); say("success", "Done", r.said + (r.skipped.length ? `: ${r.skipped.map((x) => `${x.name || "one person"} (${x.why.toLowerCase()})`).join(", ")}` : ""));
+          await draw(into); $("#ma-users-find")?.focus();
+        } catch (err) { say("danger", "That did not work", err.message); btn.disabled = false; btn.focus(); }
+      };
+      const bar = el("div", { class: "selection-bar", role: "region", "aria-label": `Chosen people in ${ov.name}`, hidden: true }, barText,
+        ...verbs.map(([what, label, ic]) => { const b = el("button", { type: "button", class: "btn" }, icon(ic), label); b.addEventListener("click", () => run(what, b)); return b; }),
+        (() => { const b = el("button", { type: "button", class: "btn btn--danger" }, icon("trash-2"), "Remove"); b.addEventListener("click", () => run("remove", b)); return b; })(),
+        (() => { const b = el("button", { type: "button", class: "btn btn--quiet" }, "Clear"); b.addEventListener("click", () => { chosen.clear(); paint(); find.focus(); }); return b; })());
+      const paint = () => {
+        const q = query.trim().toLowerCase();
+        const shown = people.filter((p) => !q || p.name.toLowerCase().includes(q));
+        const all = el("input", { type: "checkbox", id: "ma-users-all", "aria-label": "Choose everyone shown", checked: shown.length > 0 && shown.every((p) => chosen.has(p.id)) });
+        all.indeterminate = shown.some((p) => chosen.has(p.id)) && !all.checked;
+        all.addEventListener("change", () => { shown.forEach((p) => (all.checked ? chosen.add(p.id) : chosen.delete(p.id))); paint(); $("#ma-users-all")?.focus(); });
+        count.textContent = q ? `${shown.length} of ${people.length} people` : `${people.length} ${people.length === 1 ? "person" : "people"}`;
+        list.replaceChildren(shown.length ? el("div", { class: "stack-2" }, el("label", { class: "check" }, all, el("span", { text: "Choose everyone shown" })),
+          dataListTable({ caption: `People in ${ov.name}`, nameLabel: "Name", single: true,
+            columns: [{ key: "rights", label: "Rights", col: "col-state" }, { key: "state", label: "State", col: "col-state" }],
+            rows: shown.map((p) => {
+              const tick = el("input", { type: "checkbox", class: "updates-choose", "aria-label": `Choose ${p.name}`, checked: chosen.has(p.id) });
+              tick.addEventListener("change", () => { if (tick.checked) chosen.add(p.id); else chosen.delete(p.id); paint(); document.querySelector(`[data-key="${CSS.escape(p.id)}"] input`)?.focus(); });
+              return { key: p.id, selected: chosen.has(p.id), name: listName({ tick: el("label", { class: "list-name__pick" }, tick), name: p.name, sub: `Last active: ${p.seen ? formatDate(p.seen) : "never"}` }),
+                cells: { rights: p.admin ? "Administrator" : "Person",
+                  state: listStatus(p.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), p.hidden ? chip("Hidden", "muted", "eye-off") : null) } };
+            }) })) : emptyState("Nobody found", q ? "No one has that name. Clear the search to show everyone." : `${ov.name} has no accounts.`));
+        barText.textContent = `${chosen.size} selected`;
+        bar.hidden = !chosen.size;
+      };
+      find.addEventListener("input", () => { query = find.value; paint(); });
+      into.replaceChildren(el("div", { class: "stack-2" }, el("label", { for: "ma-users-find", class: "label", text: "Search people" }), find, count, list, bar));
+      paint();
+    };
+    parts.push(part("ma-users", "People", `Pause or resume an account, make or end an administrator, or remove an account. Starboard keeps at least one administrator who can sign in, so you cannot lock yourself out.`,
+      el("div", { class: "actions" }, readButton("Read the people", box, draw)), box));
+  }
   if (ov.parts.includes("activity")) {
     const box = holder();
     const draw = async (into) => {

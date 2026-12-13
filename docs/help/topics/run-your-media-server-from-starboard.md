@@ -26,6 +26,9 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Refresh everything** asks you first, because the server reads every file and picture again and this can take a long time.
    - **Run now** beside a scheduled task starts it at once.
    - **Show the end** beside a log file shows its last 300 lines.
+   - Under **People**, choose **Read the people**, then search by name and tick one or more people. A bar appears with **Pause**, **Resume**,
+     **Make administrator**, **End administrator** and **Remove**. **Remove** asks first, because the server deletes the account and what it
+     has watched. Starboard never leaves the server without an administrator who can sign in: a change that would is refused before anything is sent.
 5. Starboard says what it asked in a message under the heading. Each change is written to the audit log in **Settings**, **Security**.
 
 ## What each part shows
@@ -36,6 +39,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 | Scheduled tasks | Name, group, when it runs and its last result | The same | The maintenance tasks, and whether each is on |
 | Activity | Sign-ins, plays and changes | The same | What was watched, and by whom |
 | Logs | The server's log files | The same | Not offered: Plex makes logs as a zip file in its own page |
+| People | Name, rights, last active and state, with pause, resume, administrator and remove | Built, but off until it is tried on a real Emby | Not offered: Plex keeps accounts at plex.tv |
 
 ## Where each job is done
 
