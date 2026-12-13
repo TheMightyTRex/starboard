@@ -130,12 +130,11 @@ function pluginUpdatesArea({ mount, full = false, manage = false }) {
       const note = t?.update_available ? pluginStatus(t) : [el("div", { class: "list-status__note", text: t?.can_roll_back ? `Up to date. Version ${t.roll_back_to} is kept for Roll back` : "Up to date" })];
       status = [el("div", { class: "chips" }, chip(...chipOf(p)), slotChip(p, plugins.media_server)), ...[].concat(note)];
       for (const w of webLinks(p, true) || []) acts.push(w);
-      if (p.store) acts.push(storeLink(p));
       acts.push(el("a", { class: "btn btn--compact", href: page }, "Settings", el("span", { class: "visually-hidden", text: ` for ${name}` })));
       acts.push(stateButton(p, reload, false, plugins.media_server));
     } else status = t ? pluginStatus(t) : "";
     const by = manage ? (p.builtin ? "Built into Starboard" : p.author ? `By ${p.author}` : "") : "";
-    const more = manage ? [p.note ? el("div", {}, el("strong", { text: p.note })) : null, systemChip(sys) ? el("div", {}, systemChip(sys)) : null, systemLine(sys, true)].filter(Boolean)
+    const more = manage ? [p.note ? el("div", {}, el("strong", { text: p.note })) : null, p.store ? el("div", {}, storeLink(p)) : null, systemChip(sys) ? el("div", {}, systemChip(sys)) : null, systemLine(sys, true)].filter(Boolean)
       : systemChip(sys) ? [el("div", {}, systemChip(sys))] : [];
     const ticked = t && goes(t);
     return { id: t?.id || `plugin:${id}`, selected: ticked && chosen.has(t.id), name: updateName({ tick: ticked ? updateTick(t.id, name, chosen, bar, !!batch?.running()) : null, spacer: anyTick,

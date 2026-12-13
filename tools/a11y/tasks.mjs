@@ -2102,6 +2102,7 @@ check("T-STORE", "the footer link opens the store's home in a new tab and says s
 check("T-STORE", "it comes right after the Discord support server, before Release notes", await page.evaluate(() => { const t = [...document.querySelectorAll(".site-footer__links li")].map((l) => l.textContent.trim()); const i = t.findIndex((x) => /^Plug-in store/.test(x)); return i > 0 && /^Discord/.test(t[i - 1]) && /^Release notes/.test(t[i + 1]); }));
 await page.goto(`${base}/settings-plugins.html`);
 await settle();
+check("T-STORE", "Manage puts the Store page link under the name, not in the actions column", await page.evaluate(() => { const l = document.querySelector("#plugin-updates a[data-store-link]"); return !!l && !!l.closest("td, th") && !l.closest("td")?.classList.contains("actions") && !l.closest("[class*=actions]"); }));
 check("T-STORE", "Manage shows no Store page link on a plug-in the store does not list", await page.evaluate(() => { const r = [...document.querySelectorAll("#plugin-updates tbody tr")].find((x) => /Network check/.test(x.textContent)); return !!r && !r.querySelector("a[data-store-link]"); }));
 
 await browser.close();
