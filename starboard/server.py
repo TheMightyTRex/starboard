@@ -1835,11 +1835,15 @@ class Handler(BaseHTTPRequestHandler):
                 one = q.get("id", [""])[0]
                 if q.get("recent"):  # the last checks of one app, without checking it again
                     return self.json(200, {"recent": services.recent_checks(q["recent"][0])})
+                # DASH-771: the pages of enabled plug-ins are checked like apps, for the Apps page only (alerts and the
+                # API keep to the apps in the list); a separate cache key, so nothing else sees them
+                extra = cfg.plugin_apps()
+                everything = cfg.data["services"] + extra
                 if one:
-                    if not cfg.service(one):
+                    if not any(s["id"] == one for s in everything):
                         return self.error(404, "No app with that ID")
-                    return self.json(200, {"items": services.status_one(cfg.data["services"], one), "recent": services.recent_checks(one)})
-                return self.json(200, {"items": services.cached("status", 15, lambda: services.status_all(cfg.data["services"], fresh=fresh), fresh)})
+                    return self.json(200, {"items": services.status_one(everything, one), "recent": services.recent_checks(one)})
+                return self.json(200, {"items": services.cached("status-plus" if extra else "status", 15, lambda: services.status_all(everything, fresh=fresh), fresh)})
             if path == "/api/search" and method == "GET":
                 query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("q", [""])[0]
                 return self.json(200, services.search(cfg.data["services"], query))

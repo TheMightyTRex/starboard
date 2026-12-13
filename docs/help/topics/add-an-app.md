@@ -14,6 +14,8 @@ Jellyfin on another computer.
   if ports are new to you.
 - You have the app's API key to hand. Read [Find an app's API key](find-an-api-key.md).
 
+A plug-in that opens a web page on your home network, such as Kavita or the TV channel, is listed on the Apps page by itself, in the **Plug-ins** group, with its address and **Open**. You do not add it here. Turn the plug-in off or remove it and its card goes.
+
 Tip: for an app on the same computer as Starboard,
 [Search for apps already on your server](search-for-new-apps.md) finds it and fills in these details.
 

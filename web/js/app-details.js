@@ -20,7 +20,8 @@ const AppDetails = (() => {
   const hasUpdates = () => state.config?.services.some((s) => s.enabled && UPDATE_TYPES.includes(s.type));
 
   const fetchers = {
-    config: async () => { state.config = await api("/api/config"); },
+    // DASH-771: the pages of enabled plug-ins (never in config.json) are listed with the apps, marked by `plugin`.
+    config: async () => { const c = await api("/api/config"); state.config = { ...c, services: [...c.services, ...(c.plugin_apps || [])] }; },
     status: async () => {
       const { items } = await api(fresh("/api/status"));
       state.status = Object.fromEntries(items.map((i) => [i.id, i]));
@@ -354,7 +355,9 @@ const AppDetails = (() => {
     });
     const open = link ? el("a", { class: down ? "btn" : "btn btn--primary", href: link, target: "_blank", rel: "noopener noreferrer" },
       icon("external-link"), el("span", { text: `Open ${s.name}` }), el("span", { class: "visually-hidden", text: " (opens in a new tab)" })) : null;
-    const edit = el("a", { class: "btn", href: `/settings.html?edit=${encodeURIComponent(s.id)}` }, icon("pencil"), el("span", { text: s.background ? "Edit service" : "Edit app" }));
+    const edit = s.plugin
+      ? el("a", { class: "btn", href: "/settings-plugins.html" }, icon("puzzle"), el("span", { text: "Manage plug-in" }))
+      : el("a", { class: "btn", href: `/settings.html?edit=${encodeURIComponent(s.id)}` }, icon("pencil"), el("span", { text: s.background ? "Edit service" : "Edit app" }));
     return down ? [check, open, edit] : [open, edit, check];
   }
 
