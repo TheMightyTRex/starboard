@@ -850,9 +850,9 @@ puzzle piece. Name `>=1.23` in `starboard_api` to use it.
 
 ## A media server in its own container (provides and media_server)
 
-API 1.27. Jellyfin, Emby and Plex come with Starboard and run inside it. Any other media server is a plug-in with a container that
-answers the same contract over HTTP. It says `"provides": "media-server"`, asks for the permission `slot:media-server`, and
-describes itself in a `media_server` block. People choose it on **Settings**, **Apps**, **Media server** like the others.
+Jellyfin, Emby and Plex come with Starboard and run inside it (API 1.27). Any other media server is a plug-in with a container that
+answers the same contract over HTTP. It says `"provides": "media-server"`, asks for the permission `slot:media-server` and describes itself in a
+`media_server` block. People choose it on the **Media server** tab like the others.
 
 ```json
 "provides": "media-server",
@@ -885,10 +885,10 @@ does not know, so an odd answer cannot break a page.
 | `POST /media-server/sign-in-check` | `ok`, `why`, `name`, `version` |
 | `POST /media-server/scan` | `asked`: `true`. Only with `admin_libraries`; the body has `id` (empty for every library) and `how` (`new` or `all`) |
 
-The media server keeps its own address and key in its own settings, so Starboard saves nothing for it in **Settings**, **Apps**.
-Move your media or accounts to it with **Start fresh** only: import and migration are for the built-in servers. Play, Watched,
-Live TV and the other parts are not offered to a container yet. They show as **No** with the reason. The contract is
-Jellyfin, Emby and Plex; Audiobookshelf, Kavita, Calibre-Web and Navidrome stay apps.
+- The media server keeps its own address and key in its own settings, so Starboard saves nothing for it in **Settings**, **Apps**.
+- Moving your media or accounts to it is **Start fresh** only. Import and migration are for the built-in servers.
+- Play, Watched, Live TV and the other parts are not offered to a container yet. They show as **No** with the reason.
+- The contract is Jellyfin, Emby and Plex. Audiobookshelf, Kavita, Calibre-Web and Navidrome stay apps.
 
 ## Capabilities (API 1.22)
 

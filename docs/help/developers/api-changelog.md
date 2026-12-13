@@ -20,8 +20,8 @@ the next major version.
 - **Added:** the manifest field `provides`, with the value `media-server`, and the block `media_server`. A plug-in with its own container can be Starboard's media server.
   - It answers the media server contract over HTTP at `/media-server/` on its first container's port. Read [A media server in its own container](plugin-manifest-reference.md#a-media-server-in-its-own-container-provides-and-media_server).
   - It needs the permission `slot:media-server`, which is no longer only for plug-ins that come with Starboard.
-  - Starboard cleans every answer: text is cut, lists are capped at 200 rows and an answer over 256 KB is refused.
-- Jellyfin, Emby and Plex stay built in and need no change. A plug-in that does not use these fields is drawn and checked as before.
+  - Starboard cuts text to length, caps lists at 200 rows and refuses an answer over 256 KB.
+- Jellyfin, Emby and Plex stay built in and need no change. Starboard draws and checks a plug-in that does not use these fields as before.
 - Starboard's API (`/api/v1`) did not change. `GET /api/media-server` lists an added media server plug-in with the built-in ones.
 - Nothing was taken away. Name `>=1.27` in `starboard_api` to use it.
 
