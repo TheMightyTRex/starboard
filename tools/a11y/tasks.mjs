@@ -34,10 +34,13 @@ const tabTo = async (match, most = 120) => {
 
 // T1 Sign in with the keyboard: the password field has focus first, Enter signs in.
 await page.goto(`${base}/login.html`);
+// The page puts focus in the password field when its script has run, which can be later than the load event on a busy
+// computer: wait for it, and fail the check if it never does, instead of typing before it is there.
+const passwordFocused = await page.waitForFunction(() => document.activeElement?.type === "password", null, { timeout: 15000 }).then(() => true, () => false);
 await page.keyboard.type(password);
 await page.keyboard.press("Enter");
 await page.waitForURL((u) => !u.pathname.endsWith("login.html"), { timeout: 15000 }).catch(() => {});
-check("T1", "the password field has focus when Sign in opens, and Enter signs in", !page.url().endsWith("login.html"));
+check("T1", "the password field has focus when Sign in opens, and Enter signs in", passwordFocused && !page.url().endsWith("login.html"));
 await settle();
 
 // T2 Nothing opens by itself (owner, 12 November 2026: Still to set up only from Go through them).
