@@ -182,8 +182,8 @@ For 24 hours after a change, **The way back** says which media server you had.
   one or none. **Turn off all plug-ins** leaves it on.
 - With **None**, the dashboard panel, Library's **Play** and **Watched** and Activity's now playing are not drawn.
   Nothing is removed.
-- With no media server plug-in added at all, the media server tab is not in the **Apps** menu, and the dashboard panel,
-  **Play** and **Watched** are not drawn. Your media server and its data are never touched, and its address and key stay
+- With no media server plug-in added at all, the media server tab leaves the **Apps** menu. The dashboard panel,
+  **Play** and **Watched** are not drawn either. Your media server and its data are never touched, and its address and key stay
   saved. Add the plug-in again from the catalogue's **Media servers** tab and everything comes back as it was.
 - If you added Plex or Emby earlier as an **Other app** with its icon, Starboard turns it into a Plex or Emby app
   when it starts. The name, address and key stay the same. A Starboard that never had one does not change.
