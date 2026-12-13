@@ -356,7 +356,7 @@ function rxKindSection(kind, description) {
         data.catalogue.filter((c) => ["torznab", "newznab"].includes(c.implementation)), add) }, "Your own Torznab or Newznab address") : null,
       SharedComponents.savedSlot(`rx-${kind}-saved`));
     const known = data.definitions ? el("p", { class: "small muted", text: `Reelix knows ${data.definitions.loaded} sites${data.definitions.last_sync ? `, from a list it last updated on ${formatDate(data.definitions.last_sync)}` : ""}. Nothing is added unless you add it.` }) : null;
-    const offers = kind === "mediaservers" ? rxOffers(data.offers || [], (r) => { data = { ...data, ...r }; draw(); }) : null;
+    const offers = kind === "mediaservers" || (kind === "importlists" && data.offers?.length) ? rxOffers(kind, data.offers || [], (r) => { data = { ...data, ...r }; draw(); }) : null;
     // DASH-257: a download app whose address or user differs from what Starboard set up, with Repair.
     const repair = kind === "downloadclients" && data.repair?.length ? notice("warning", "Reelix cannot reach some download apps the way Starboard set them up",
       `Repair puts back what Starboard set up for ${data.repair.join(", ")}, so you need no other password.`,
@@ -371,23 +371,24 @@ function rxKindSection(kind, description) {
   return section(`rx-${kind}`, words.title, description, body);
 }
 
-// Jellyfin and Audiobookshelf: connected, ready to connect with the key Starboard has, or waiting for a key.
-function rxOffers(offers, done) {
+// Each media server (and the Plex watchlist): connected, ready to connect with the key Starboard has, or waiting for a key.
+function rxOffers(kind, offers, done) {
   return el("ul", { class: "rx-picks", role: "list" }, offers.map((o) => {
     const action = o.connected ? null : o.has_key
       ? el("button", { type: "button", class: "btn", onclick: async (e) => {
         const btn = e.currentTarget;
         btn.disabled = true;
         try {
-          const r = await rxCall("mediaservers", "connect", { app: o.app }, `connect Reelix to ${o.name}`);
+          const r = await rxCall(kind, "connect", { app: o.app }, `connect Reelix to ${o.name}`);
           if (r) { done(r); announce((r.done || []).join(". ")); }  // the row's chip shows it (DASH-309)
         } catch (err) { problem(err.message, btn); }
         finally { if (btn.isConnected) btn.disabled = false; }
-      } }, `Connect ${o.name}`)
-      : el("a", { class: "btn btn--quiet", href: "/settings.html" }, `Add ${o.name}'s API key first`);
+      } }, o.words?.button || `Connect ${o.name}`)
+      : el("a", { class: "btn btn--quiet", href: "/settings.html" }, o.words ? "Add Plex's token first" : `Add ${o.name}'s API key first`);
     return el("li", { class: "setting" },
       el("div", { class: "setting__text" }, el("span", { class: "setting__label", text: o.name }),
-        el("span", { class: "setting__hint", text: o.connected ? `Reelix tells ${o.name} about new files at once (${o.url}).`
+        el("span", { class: "setting__hint", text: o.words ? (o.connected ? o.words.connected : o.has_key ? o.words.ready : o.words.missing)
+          : o.connected ? `Reelix tells ${o.name} about new files at once (${o.url}).`
           : o.has_key ? `Starboard has ${o.name}'s key, so it can connect them for you.` : `Starboard needs ${o.name}'s API key first.` })),
       el("div", { class: "setting__control" }, o.connected ? (o.error ? chip("Cannot start", "danger") : chip("Connected", "success")) : action));
   }));

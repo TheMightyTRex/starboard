@@ -35,7 +35,9 @@ OWN_KINDS = {"torznab": "Torznab (torrents)", "newznab": "Newznab (Usenet)"}
 PROXY = {"kind": "http", "host": "gluetun", "port": 8888}
 FLARESOLVERR = "http://gluetun:8191"
 # Inside the stack, Reelix reaches the media servers by their names, on their own ports (not the ones on this computer).
-MEDIA_SERVERS = {"jellyfin": ("Jellyfin", 8096), "audiobookshelf": ("Audiobookshelf", 80)}
+MEDIA_SERVERS = {"jellyfin": ("Jellyfin", 8096), "emby": ("Emby", 8096), "plex": ("Plex", 32400), "audiobookshelf": ("Audiobookshelf", 80)}
+VIDEO_SERVERS = ("jellyfin", "emby", "plex")  # the media server in use is linked on its own; the others only when asked (#297)
+KEY_FIELD = {"plex": "token"}  # Reelix's Plex schema calls the key a token; the others say api_key
 _ID = re.compile(r"^definition:[A-Za-z0-9._-]{1,80}$")
 
 
@@ -243,35 +245,46 @@ def server_url(service, kind, data_dir):
     return url
 
 
-def media_server_offers(services, data_dir, items):
-    """For Jellyfin and Audiobookshelf: whether Starboard has its key, whether Reelix has it already, and where."""
+def _skipped(kind, active, svc, there=None):
+    """With the media server in use known (`active`: its id, or "" for none), a video server that is not in use is left out
+    unless Starboard holds its key or Reelix has it already, so the page does not list servers nobody uses."""
+    return active is not None and kind in VIDEO_SERVERS and kind != active and not svc and not there
+
+
+def media_server_offers(services, data_dir, items, active=None):
+    """For each media server: whether Starboard has its key, whether Reelix has it already, and where."""
     out = []
     for kind, (name, _) in MEDIA_SERVERS.items():
         svc = _key_of(services, kind)
         there = next((i for i in items if i.get("implementation") == kind), None)
+        if _skipped(kind, active, svc, there):
+            continue
         url = (there.get("settings") or {}).get("url") if there else (server_url(svc, kind, data_dir) if svc else None)
         out.append({"app": kind, "name": name, "has_key": bool(svc), "connected": bool(there),
                     "id": there.get("id") if there else None, "url": url, "error": there.get("error") if there else None})
     return out
 
 
-def connect_media_servers(reelix, services, data_dir, only=None):
-    """Connects Reelix to Jellyfin and Audiobookshelf with the keys Starboard already has, so new files show in them
-    at once. One Reelix has already is left as it is. Returns what was done, in words."""
-    if not any(_key_of(services, k) for k in MEDIA_SERVERS if not only or k == only):
+def connect_media_servers(reelix, services, data_dir, only=None, active=None):
+    """Connects Reelix to the media servers Starboard holds a key for, so new files show in them at once: Audiobookshelf, and of
+    the video servers (Jellyfin, Emby, Plex) the one in use when `active` says which (all of them when it is None). One Reelix
+    has already is left as it is; asking for one by `only` always connects it. Returns what was done, in words."""
+    def wanted(k):
+        return (not only or k == only) and (bool(only) or not (k in VIDEO_SERVERS and active is not None and k != active))
+    if not any(_key_of(services, k) for k in MEDIA_SERVERS if wanted(k)):
         return []  # Starboard has neither key yet: Settings, Reelix, Media servers offers it once it has
     _, have = reelix.call("GET", "/mediaservers")
     have = have or []
     done = []
     for kind, (name, _) in MEDIA_SERVERS.items():
-        if only and kind != only:
+        if not wanted(kind):
             continue
         svc = _key_of(services, kind)
         if not svc:
             continue
         if any(i.get("implementation") == kind for i in have):
             continue
-        settings = {"url": server_url(svc, kind, data_dir), "api_key": svc["api_key"]}
+        settings = {"url": server_url(svc, kind, data_dir), KEY_FIELD.get(kind, "api_key"): svc["api_key"]}
         try:
             _, made = reelix.call("POST", "/mediaservers", {"implementation": kind, "name": name, "enabled": True,
                                                             "priority": 25, "tags": [], "settings": settings})
@@ -287,6 +300,40 @@ def connect_media_servers(reelix, services, data_dir, only=None):
     return done
 
 
+WATCHLIST = "plex_watchlist"  # Reelix's import list for a Plex account's watchlist; its Jellyfin and Emby ones are favourites, made in Reelix
+
+
+def watchlist_offers(services, items, active=None):
+    """The Plex watchlist as an import list Reelix can read with the token Starboard holds (#297): one offer when Plex is in use or
+    Starboard holds its token, saying whether Reelix has it already. Nothing is made until a person asks."""
+    svc = _key_of(services, "plex")
+    there = next((i for i in items if i.get("implementation") == WATCHLIST), None)
+    if _skipped("plex", active, svc, there):
+        return []
+    return [{"app": "plex", "name": "Plex watchlist", "has_key": bool(svc), "connected": bool(there), "id": there.get("id") if there else None,
+             "url": "", "error": there.get("error") if there else None,
+             "words": {"button": "Add the Plex watchlist", "connected": "Reelix turns what is on the watchlist into requests.",
+                       "ready": "Starboard has Plex's token, so it can add the watchlist of that account for you.",
+                       "missing": "Starboard needs Plex's token first."}}]
+
+
+def add_plex_watchlist(reelix, services):
+    """Adds the watchlist of the Plex account Starboard holds the token for. One Reelix has already is left as it is.
+    Returns what was done, in words; the token is never in them."""
+    svc = _key_of(services, "plex")
+    if not svc:
+        return ["Starboard has no Plex token yet. Add Plex's token in Settings, Apps first"]
+    _, have = reelix.call("GET", "/importlists")
+    if any(i.get("implementation") == WATCHLIST for i in have or []):
+        return []
+    try:
+        reelix.call("POST", "/importlists", {"implementation": WATCHLIST, "name": "Plex watchlist", "enabled": True, "priority": 25, "tags": [],
+                                             "settings": {"token": svc["api_key"], "filter": "both"}})
+    except reelix_setup.ReelixError as e:
+        return [f"The Plex watchlist was not added ({e})"]
+    return ["Added the Plex watchlist to Reelix's import lists"]
+
+
 def after_install(app, password, wait=True):
     """Install apps ran again with a Reelix that is set up already: once the apps have started, connects Reelix to
     Jellyfin and Audiobookshelf with the keys Starboard has, signing in with the password just checked (the same as
@@ -296,7 +343,9 @@ def after_install(app, password, wait=True):
     from . import logs, reelix_admin, stack
     services = app.config.data["services"]
     base = stack.reelix_url(app.data_dir)
-    if not base or not any(_key_of(services, k) for k in MEDIA_SERVERS):
+    from . import mediaserver
+    active = mediaserver.active_id(app.config.data)
+    if not base or not any(_key_of(services, k) for k in MEDIA_SERVERS if k not in VIDEO_SERVERS or k == active):
         return None
 
     def run():
@@ -308,7 +357,7 @@ def after_install(app, password, wait=True):
         try:
             reelix_setup.wait_until_up(base, seconds=300)
             with reelix_admin.Visit(base, password) as reelix:
-                done = connect_media_servers(reelix, services, app.data_dir)
+                done = connect_media_servers(reelix, services, app.data_dir, active=active)
             for line in done:
                 logs.event("info", "install apps", line)
         except reelix_admin.WrongPassword:

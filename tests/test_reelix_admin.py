@@ -213,9 +213,72 @@ class MediaServersTest(StandInTest):
 
     def test_offers_say_what_is_connected_and_what_could_be(self):
         self.state.add("mediaservers", "jellyfin", "Jellyfin", {"url": "http://jellyfin:8096", "api_key": "x"})
-        offers = reelix_sites.media_server_offers(self.SERVICES[:1], self.tmp.name, self.state.items["mediaservers"])
+        offers = reelix_sites.media_server_offers(self.SERVICES[:1], self.tmp.name, self.state.items["mediaservers"], active="jellyfin")
         self.assertEqual([(o["app"], o["connected"], o["has_key"]) for o in offers],
                          [("jellyfin", True, True), ("audiobookshelf", False, False)])
+
+
+class VideoServersTest(StandInTest):
+    """Emby and Plex join Jellyfin (#297): the one in use is linked on its own, the others when asked, Plex by its token."""
+    SERVICES = [{"type": "jellyfin", "api_key": "jf-key", "url": "http://192.168.1.4:8096"}, {"type": "emby", "api_key": "emby-key", "url": "http://192.168.1.4:8097"},
+                {"type": "plex", "api_key": "plex-token", "url": "http://192.168.1.4:32400"}]
+
+    def got(self):
+        return {i["implementation"]: i["settings"] for i in self.state.items["mediaservers"]}
+
+    def test_only_the_server_in_use_is_connected_on_its_own(self):
+        for active, name in (("plex", "Plex"), ("emby", "Emby"), ("jellyfin", "Jellyfin")):
+            self.state.items["mediaservers"].clear()
+            with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+                done = reelix_sites.connect_media_servers(reelix, self.SERVICES, self.tmp.name, active=active)
+            self.assertEqual(done, [f"Connected Reelix to {name}"])
+            self.assertEqual(list(self.got()), [active])
+
+    def test_none_in_use_connects_no_video_server_and_none_given_connects_every_one_with_a_key(self):
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            self.assertEqual(reelix_sites.connect_media_servers(reelix, self.SERVICES, self.tmp.name, active=""), [])
+            reelix_sites.connect_media_servers(reelix, self.SERVICES, self.tmp.name)
+        self.assertEqual(sorted(self.got()), ["emby", "jellyfin", "plex"])
+
+    def test_plex_gets_its_token_in_the_field_reelix_names_and_the_others_their_key(self):
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            reelix_sites.connect_media_servers(reelix, self.SERVICES, self.tmp.name)
+        got = self.got()
+        self.assertEqual(got["plex"], {"url": "http://192.168.1.4:32400", "token": "plex-token"})
+        self.assertEqual(got["emby"], {"url": "http://192.168.1.4:8097", "api_key": "emby-key"})
+
+    def test_asking_for_one_connects_it_even_when_it_is_not_in_use(self):
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            self.assertEqual(reelix_sites.connect_media_servers(reelix, self.SERVICES, self.tmp.name, only="emby", active="plex"), ["Connected Reelix to Emby"])
+        self.assertEqual(list(self.got()), ["emby"])
+
+    def test_inside_the_stack_they_are_reached_by_name_and_their_own_port(self):
+        self.stack_with("reelix", "plex", "emby")
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            reelix_sites.connect_media_servers(reelix, self.SERVICES, self.tmp.name)
+        self.assertEqual((self.got()["plex"]["url"], self.got()["emby"]["url"]), ("http://plex:32400", "http://emby:8096"))
+
+    def test_the_page_lists_a_video_server_nobody_uses_only_when_it_has_a_key_or_is_connected(self):
+        offers = reelix_sites.media_server_offers([self.SERVICES[0]], self.tmp.name, [], active="jellyfin")
+        self.assertEqual([o["app"] for o in offers], ["jellyfin", "audiobookshelf"])
+        offers = reelix_sites.media_server_offers(self.SERVICES, self.tmp.name, [], active="jellyfin")
+        self.assertEqual([o["app"] for o in offers], ["jellyfin", "emby", "plex", "audiobookshelf"])
+        self.assertEqual([o["app"] for o in reelix_sites.media_server_offers([], self.tmp.name, [], active="plex")], ["plex", "audiobookshelf"])
+
+    def test_the_plex_watchlist_is_added_once_with_the_token_and_never_says_it(self):
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            done = reelix_sites.add_plex_watchlist(reelix, self.SERVICES)
+            again = reelix_sites.add_plex_watchlist(reelix, self.SERVICES)
+            none = reelix_sites.add_plex_watchlist(reelix, [])
+        self.assertEqual((done, again), (["Added the Plex watchlist to Reelix's import lists"], []))
+        self.assertNotIn("plex-token", " ".join(done + again + none))
+        self.assertIn("Plex's token", none[0])
+        lists = self.state.items["importlists"]
+        self.assertEqual((len(lists), lists[0]["implementation"]), (1, "plex_watchlist"))
+        offers = reelix_sites.watchlist_offers(self.SERVICES, lists, active="plex")
+        self.assertEqual((offers[0]["connected"], offers[0]["has_key"]), (True, True))
+        self.assertEqual(reelix_sites.watchlist_offers([], [], active="jellyfin"), [])
+        self.assertEqual(reelix_sites.watchlist_offers([], [], active="plex")[0]["has_key"], False)
 
 
 class AfterInstallTest(StandInTest):

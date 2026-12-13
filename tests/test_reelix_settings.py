@@ -163,7 +163,8 @@ def code_sets():
                 found |= {(i, n) for n in names}
     # Variables built before the call: the media servers' and your own site's settings.
     for kind in reelix_sites.MEDIA_SERVERS:
-        found |= {(kind, "url"), (kind, "api_key")}
+        found |= {(kind, "url"), (kind, reelix_sites.KEY_FIELD.get(kind, "api_key"))}
+    found |= {(reelix_sites.WATCHLIST, "token"), (reelix_sites.WATCHLIST, "filter")}  # the Plex watchlist (#297)
     for kind in reelix_sites.OWN_KINDS:
         found |= {(kind, "base_url"), (kind, "api_key")}
     return found

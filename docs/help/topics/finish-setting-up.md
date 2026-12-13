@@ -49,7 +49,7 @@ You can also select an item's name in the list to go straight to the place that 
 ## Find out more
 
 - [Choose the sites Reelix searches](choose-sites-to-search.md)
-- [Connect Reelix to Jellyfin and Audiobookshelf](connect-reelix-to-media-servers.md)
+- [Connect Reelix to your media server](connect-reelix-to-media-servers.md)
 - [Choose a Usenet provider and add it](choose-a-usenet-provider.md)
 - [Use and change the dashboard](use-the-dashboard.md)
 
