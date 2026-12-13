@@ -1804,6 +1804,7 @@ async function startPlugins() {
 // Starboard's own plug-ins, the Starboard plug-ins collection by kind, any other by its address, and the tester.
 async function startCatalogue() {
   const holder = $("#plugins-catalogue");
+  let shownNow = 0;  // how many the filter shows after the last draw (the one said aloud)
   let worksWith = "";  // DASH-567: the Works with filter, "" for Everything (owner, 13 December 2026)
   const draw = async () => {
     let r, c;
@@ -1816,6 +1817,7 @@ async function startCatalogue() {
     const usable = (e) => e.system?.ok !== false;
     const everything = c.plugins;
     const shownAll = worksWith === "mine" ? everything.filter(usable) : worksWith ? everything.filter((e) => worksWithId(e, worksWith)) : everything;
+    shownNow = shownAll.length;
     const filterBar = segmentedFilter({ name: "pl-works", label: "Works with", value: worksWith,
       options: [["", "Everything", everything.length], ["mine", "What I use", everything.filter(usable).length],
         ["jellyfin", "Jellyfin", everything.filter((e) => worksWithId(e, "jellyfin")).length],
@@ -1824,9 +1826,8 @@ async function startCatalogue() {
         worksWith = v;
         await draw();
         document.querySelector(`input[name="pl-works"]:checked`)?.focus();
-        announce(v ? `Showing ${shownCount()} of ${everything.length} plug-ins` : `Showing all ${everything.length} plug-ins`);
+        announce(v ? `Showing ${shownNow} of ${everything.length} plug-ins` : `Showing all ${everything.length} plug-ins`);
       } });
-    const shownCount = () => shownAll.length;
     const ORDER = ["Appearance", "Look", "Accessibility", "Jellyfin", "Downloads", "Network", "Home", "System", "AI assistants", "Apps you can add"];
     const rank = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : ORDER.length);
     const byKind = (list) => {
