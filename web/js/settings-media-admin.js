@@ -112,13 +112,13 @@ async function startMediaAdmin() {
         all.addEventListener("change", () => { shown.forEach((p) => (all.checked ? chosen.add(p.id) : chosen.delete(p.id))); paint(); $("#ma-users-all")?.focus(); });
         count.textContent = q ? `${shown.length} of ${people.length} people` : `${people.length} ${people.length === 1 ? "person" : "people"}`;
         list.replaceChildren(shown.length ? el("div", { class: "stack-2" }, el("label", { class: "check" }, all, el("span", { text: "Choose everyone shown" })),
-          dataListTable({ caption: `People in ${ov.name}`, nameLabel: "Name", single: false,
-            columns: [{ key: "rights", label: "Rights", col: "col-state" }, { key: "seen", label: "Last seen", col: "col-date" }, { key: "state", label: "State", col: "col-state" }],
+          dataListTable({ caption: `People in ${ov.name}`, nameLabel: "Name", single: true,
+            columns: [{ key: "rights", label: "Rights", col: "col-state" }, { key: "state", label: "State", col: "col-state" }],
             rows: shown.map((p) => {
               const tick = el("input", { type: "checkbox", class: "updates-choose", "aria-label": `Choose ${p.name}`, checked: chosen.has(p.id) });
               tick.addEventListener("change", () => { if (tick.checked) chosen.add(p.id); else chosen.delete(p.id); paint(); document.querySelector(`[data-key="${CSS.escape(p.id)}"] input`)?.focus(); });
-              return { key: p.id, selected: chosen.has(p.id), name: listName({ tick, name: p.name }),
-                cells: { rights: p.admin ? "Administrator" : "Person", seen: p.seen ? formatDate(p.seen) : "Never",
+              return { key: p.id, selected: chosen.has(p.id), name: listName({ tick: el("label", { class: "list-name__pick" }, tick), name: p.name, sub: `Last seen: ${p.seen ? formatDate(p.seen) : "never"}` }),
+                cells: { rights: p.admin ? "Administrator" : "Person",
                   state: listStatus(p.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), p.hidden ? chip("Hidden", "muted", "eye-off") : null) } };
             }) })) : emptyState("Nobody found", q ? "No one has that name. Clear the search to see everyone." : `${ov.name} has no accounts.`));
         barText.textContent = `${chosen.size} selected`;
