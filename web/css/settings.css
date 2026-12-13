@@ -140,9 +140,6 @@ body:not(.show-advanced) :is([data-advanced]:has(:target), [data-advanced]:targe
 /* A small switch at the right of the heading (12 November 2026). */
 .switch.advanced-toggle { display: inline-flex; justify-content: flex-start; gap: var(--space-2); min-height: auto;
   font-size: var(--text-sm); font-weight: var(--weight-strong); white-space: nowrap; }
-.switch.advanced-toggle input { width: 40px; height: 24px; }
-.switch.advanced-toggle input::after { width: 14px; height: 14px; }
-.switch.advanced-toggle input:checked::after { transform: translateX(16px); }
 
 /* Pictures of plug-in styles (DASH-284): small pages drawn in each style's colours, decoration only. The gallery is the library's
    .cards, so the pictures, titles, descriptions and buttons line up across each row (the card-alignment rule). */

@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
+- **More settings switch.** The small More settings switch at the top of Settings now uses the design system's compact switch size in place of three local rules (DASH-741). It looks the same and follows the large text size.
 - **All wanted.** Wanted now opens on All wanted, with a card for each type: Films, TV, Music, Books, Audiobooks and Radio. Each card says how many are wanted, when it was last searched and what the last search did, with Search again. Under the cards are the three searched longest ago in each type.
   - Search again for everything searches every type in one run.
   - On the type pages each row says when it was last searched, and Find on a row is now Search again.
