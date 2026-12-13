@@ -365,16 +365,16 @@ def is_added(data, pid):
     if where_data is None or not pid:
         return True
     from . import plugins_admin as pa
-    here = os.path.join(pa.folder(where_data, pid), "manifest.json")
-    if os.path.isfile(here):
+    if os.path.isfile(os.path.join(pa.folder(where_data, pid), "manifest.json")):
         return True
-    # Not added yet: Jellyfin's record and the Plex or Emby one made from Manage apps are written on first use, so ask for
-    # them once before saying no (never for one that was removed on purpose; those functions keep that rule).
-    services_list = (data or {}).get("services") or []
-    pa.ensure_default_once(where_data, services_list)
+    # No record. Jellyfin's is made on the first page that asks (pa.ensure_default_once), so until then it counts as added,
+    # unless it was removed on purpose (its folder is set aside in .removed). Nothing is written here.
     if pid != DEFAULT:
-        pa.ensure_installed(where_data, services_list)
-    return os.path.isfile(here)
+        return False
+    try:
+        return not any(n.startswith(f"{pid}-") for n in os.listdir(os.path.join(pa.root(where_data), ".removed")))
+    except OSError:
+        return True
 
 
 def active_id(data):

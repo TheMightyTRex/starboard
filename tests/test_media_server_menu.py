@@ -27,9 +27,9 @@ class Menu(unittest.TestCase):
     def test_an_existing_install_keeps_jellyfin_with_nothing_written_to_its_settings(self):
         data = self.data()
         saved = json.dumps(data, sort_keys=True)
-        self.assertEqual(mediaserver.active_id(data), "jellyfin")  # the plug-in's record is made on first use
+        self.assertEqual(mediaserver.active_id(data), "jellyfin")  # its record is made by the first page; until then it counts as added
         self.assertTrue(mediaserver.any_added(data))
-        self.assertTrue(os.path.isfile(os.path.join(pa.folder(self.dir, "jellyfin"), "manifest.json")))
+        self.assertFalse(os.path.exists(pa.folder(self.dir, "jellyfin")))  # asking writes nothing
         self.assertEqual(json.dumps(data, sort_keys=True), saved)  # extras, services and keys as they were
 
     def test_without_a_jellyfin_server_set_up_it_is_still_the_default_and_keeps_its_tab(self):
@@ -39,6 +39,7 @@ class Menu(unittest.TestCase):
 
     def test_removed_on_purpose_hides_it_and_the_settings_stay(self):
         data = self.data()
+        pa.ensure_default_once(self.dir, data["services"])  # the first page makes its record
         self.assertEqual(mediaserver.active_id(data), "jellyfin")
         # the plug-in is removed: its folder is set aside, as Remove does
         aside = os.path.join(pa.root(self.dir), ".removed")
@@ -53,7 +54,7 @@ class Menu(unittest.TestCase):
 
     def test_adding_it_again_brings_everything_back(self):
         data = self.data()
-        mediaserver.active_id(data)
+        pa.ensure_default_once(self.dir, data["services"])
         aside = os.path.join(pa.root(self.dir), ".removed")
         os.makedirs(aside)
         shutil.move(pa.folder(self.dir, "jellyfin"), os.path.join(aside, "jellyfin-1"))
