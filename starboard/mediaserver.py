@@ -22,12 +22,14 @@ DEFAULT = "jellyfin"
 PAGE = "/settings-jellyfin.html"  # Settings, Apps: the active media server's tab, whichever it is (its address is kept for older links)
 
 # What a media server may offer beyond the nine required calls; a page draws a part only when it is listed.
-CAPABILITIES = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
+CAPABILITIES = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "admin_playback", "admin_devices", "admin_network", "admin_keys", "admin_branding", "admin_backups", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
                 "history_import", "user_defaults", "metadata_folder", "detect", "updates")
 # What each capability means to a person, and why a server without it says so (the Media server tab lists every one for each
 # server, so nothing is hidden: "Yes", or "No" with the reason in words). A server's own reasons are in its `limits`.
 CAPABILITY_LABELS = {
     "admin_libraries": "Libraries and scans", "admin_tasks": "Scheduled tasks", "admin_activity": "Activity", "admin_logs": "The server's logs", "admin_users": "People: pause, resume, administrators and removing",
+    "admin_playback": "Video conversion settings", "admin_devices": "Devices and signing them out", "admin_network": "Remote access and UPnP",
+    "admin_keys": "API keys: list and revoke", "admin_branding": "Server name and sign-in message", "admin_backups": "Backups of the server's own data",
     "play": "Play from Library", "watched": "Watched and not watched", "restart": "Restart from Starboard",
     "own_plugins": "The server's own plug-ins and their updates", "conversion_test": "Test of video conversion",
     "live_tv": "Live TV channels", "libraries_add": "Libraries filled by plug-ins", "first_run": "First set-up by Starboard",
@@ -111,6 +113,46 @@ class MediaServer:
         or hidden from the sign-in page, and when it was last active (as the server wrote it, or "")."""
         self._no("its accounts")
 
+    def admin_playback(self, services_list):
+        """The video conversion settings Starboard changes: [{key, label, hint, kind: "choice", "switch" or "text", choices: [[value, words]], value, confirm}]."""
+        self._no("its video conversion settings")
+
+    def admin_network(self, services_list):
+        """Remote access and UPnP, as admin_playback gives settings (some read only: kind "fact")."""
+        self._no("its network settings")
+
+    def admin_branding(self, services_list):
+        """The server name and the sign-in message, as admin_playback gives settings."""
+        self._no("its name and sign-in message")
+
+    def admin_setting_set(self, services_list, part, key, value):
+        """Changes one setting of `part` ("playback", "network" or "branding") to `value`; returns the setting as read back."""
+        self._no("a way to change that setting")
+
+    def admin_devices(self, services_list):
+        """[{id, name, app, version, user, seen}]: every device that has signed in."""
+        self._no("its devices")
+
+    def admin_devices_change(self, services_list, ids, what):
+        """Signs out ("remove") each device in `ids`. Returns {changed, skipped, done}."""
+        self._no("a way to sign devices out")
+
+    def admin_keys(self, services_list):
+        """[{id, app, made, own}]: API keys by a short handle, never the key itself; `own` is the key Starboard uses."""
+        self._no("its API keys")
+
+    def admin_keys_change(self, services_list, ids, what):
+        """Revokes ("revoke") each key in `ids`, never Starboard's own. Returns {changed, skipped, done}."""
+        self._no("a way to revoke keys")
+
+    def admin_backups(self, services_list):
+        """[{name, made, size, what}], newest first."""
+        self._no("its backups")
+
+    def admin_backup_create(self, services_list):
+        """Asks the server for a backup of its own data; returns {asked: True}."""
+        self._no("a way to make a backup")
+
     def admin_users_change(self, services_list, ids, what):
         """Does `what` ("pause", "resume", "admin", "not_admin" or "remove") to each account in `ids`. The plan is made first
         (plan_users) so the server is never left without an active administrator. Returns {changed, skipped: [{id, name, why}]}."""
@@ -177,6 +219,16 @@ class MediaServer:
 
 
 USER_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
+
+
+def _clean_ids(ids, pattern, most=200):
+    """The ids asked for, once each, every one matching `pattern`. Raises ValueError, in words, for none, too many or a bad one."""
+    wanted = list(dict.fromkeys(ids or []))
+    if not wanted or len(wanted) > most:
+        raise ValueError(f"Choose between 1 and {most}")
+    if not all(isinstance(i, str) and pattern.match(i) for i in wanted):
+        raise ValueError("That is not one of the server's items")
+    return wanted
 USER_CHANGES = ("pause", "resume", "admin", "not_admin", "remove")
 
 
@@ -374,6 +426,149 @@ class MediaBrowser(MediaServer):
             done += 1
         return {"changed": done, "skipped": plan["skipped"], "done": [{"id": u["id"], "name": u["name"]} for u in plan["do"]]}
 
+    # Settings Starboard changes, each applied at once (#299): (key, source, the server's name for it, words, kind, choices, hint, asks first)
+    SOURCES = {"encoding": ("/System/Configuration/encoding", "/System/Configuration/encoding"),
+               "network": ("/System/Configuration/network", "/System/Configuration/network"),
+               "system": ("/System/Configuration", "/System/Configuration"),
+               "branding": ("/Branding/Configuration", "/System/Configuration/branding")}
+    SETTING_FIELDS = {
+        "playback": (
+            ("hardware", "encoding", "HardwareAccelerationType", "Hardware that converts video", "choice",
+             [["none", "None, use the processor"], ["vaapi", "VAAPI"], ["qsv", "Intel Quick Sync"], ["nvenc", "NVIDIA NVENC"], ["amf", "AMD AMF"],
+              ["rkmpp", "Rockchip"], ["v4l2m2m", "V4L2"], ["videotoolbox", "Apple VideoToolbox"]],
+             "Choose the one that matches the chip. The server's container needs that chip passed to it.", False),
+            ("hardware_encoding", "encoding", "EnableHardwareEncoding", "Encode on the hardware too", "switch", None, "Off keeps encoding on the processor.", False),
+            ("tone_mapping", "encoding", "EnableTonemapping", "Tone mapping for HDR video", "switch", None, "Makes HDR video look right on a screen that is not HDR.", False),
+            ("throttling", "encoding", "EnableThrottling", "Pause conversion when it is ahead of the viewer", "switch", None, "Saves processor time.", False)),
+        "network": (
+            ("remote", "network", "EnableRemoteAccess", "Allow remote access", "switch", None, "Off stops every connection from outside your home network.", True),
+            ("upnp", "network", "EnableUPnP", "Open the port on the router by UPnP", "switch", None, "Only if your router allows it.", True),
+            ("http_port", "network", "InternalHttpPort", "Port", "fact", None, "Change it in Jellyfin's Dashboard, Networking.", False),
+            ("https", "network", "RequireHttps", "HTTPS required", "fact", None, "Change it in Jellyfin's Dashboard, Networking.", False)),
+        "branding": (
+            ("name", "system", "ServerName", "Server name", "text", None, "Shown to people when they choose a server.", False),
+            ("message", "branding", "LoginDisclaimer", "Message on the sign-in page", "text", None, "Leave it empty for none.", False)),
+    }
+    TEXT_LIMIT = 300
+
+    def _source(self, found, src):
+        got = self._send(found, "GET", self.SOURCES[src][0])
+        return got if isinstance(got, dict) else {}
+
+    def _settings(self, services_list, part):
+        found = self._service(services_list)
+        cache, out = {}, []
+        for key, src, jf, label, kind, choices, hint, confirm in self.SETTING_FIELDS[part]:
+            obj = cache.setdefault(src, self._source(found, src))
+            raw = obj.get(jf)
+            value = bool(raw) if kind == "switch" else ("yes" if raw is True else "no" if raw is False else str(raw if raw is not None else "")[:self.TEXT_LIMIT])
+            out.append({"key": key, "label": label, "hint": hint, "kind": kind, "choices": choices or [], "value": value, "confirm": confirm})
+        return out
+
+    def admin_playback(self, services_list):
+        return self._settings(services_list, "playback")
+
+    def admin_network(self, services_list):
+        return self._settings(services_list, "network")
+
+    def admin_branding(self, services_list):
+        return self._settings(services_list, "branding")
+
+    def admin_setting_set(self, services_list, part, key, value):
+        field = next((f for f in self.SETTING_FIELDS.get(part, ()) if f[0] == key), None)
+        if field is None or field[4] == "fact":
+            raise ValueError("That setting is not one Starboard changes")
+        _k, src, jf, _label, kind, choices, _hint, _confirm = field
+        if kind == "switch":
+            if not isinstance(value, bool):
+                raise ValueError("Choose on or off")
+        elif kind == "choice":
+            if value not in [c[0] for c in choices]:
+                raise ValueError("Choose one of the choices")
+        else:
+            if not isinstance(value, str) or len(value) > self.TEXT_LIMIT or any(ord(c) < 32 for c in value):
+                raise ValueError(f"Enter text of up to {self.TEXT_LIMIT} characters on one line")
+            value = value.strip()
+            if key == "name" and not value:
+                raise ValueError("The server needs a name")
+        found = self._service(services_list)
+        obj = dict(self._source(found, src))
+        obj[jf] = value  # the whole object goes back with the one change, as the server's own page does
+        self._send(found, "POST", self.SOURCES[src][1], obj)
+        return next(r for r in self._settings(services_list, part) if r["key"] == key)
+
+    DEVICE_ID = re.compile(r"^[0-9A-Za-z._:-]{1,128}$")
+
+    def admin_devices(self, services_list):
+        got = self._send(self._service(services_list), "GET", "/Devices") or {}
+        rows = got.get("Items") if isinstance(got, dict) else got
+        out = []
+        for r in rows or []:
+            if isinstance(r, dict) and self.DEVICE_ID.match(str(r.get("Id") or "")):
+                out.append({"id": str(r["Id"]), "name": str(r.get("Name") or "")[:80], "app": str(r.get("AppName") or "")[:60],
+                            "version": str(r.get("AppVersion") or "")[:30], "user": str(r.get("LastUserName") or "")[:60],
+                            "seen": str(r.get("DateLastActivity") or "")[:30]})
+        return out
+
+    def admin_devices_change(self, services_list, ids, what):
+        if what != "remove":
+            raise ValueError("Starboard signs devices out; nothing else")
+        found = self._service(services_list)
+        rows = {r["id"]: r for r in self.admin_devices(services_list)}
+        wanted = _clean_ids(ids, self.DEVICE_ID)
+        do, skipped = [], []
+        for i in wanted:
+            (do if i in rows else skipped).append(rows[i] if i in rows else {"id": i, "name": "", "why": "That device is not there any more"})
+        for r in do:
+            self._send(found, "DELETE", "/Devices?id=" + urllib.parse.quote(r["id"], safe=""))
+        return {"changed": len(do), "skipped": skipped, "done": [{"id": r["id"], "name": r["name"]} for r in do]}
+
+    @staticmethod
+    def _handle(token):
+        import hashlib
+        return hashlib.sha256(token.encode()).hexdigest()[:12]
+
+    def _keys(self, found):
+        got = self._send(found, "GET", "/Auth/Keys") or {}
+        rows = got.get("Items") if isinstance(got, dict) else got
+        return [(str(r["AccessToken"]), r) for r in rows or [] if isinstance(r, dict) and r.get("AccessToken")]
+
+    def admin_keys(self, services_list):
+        found = self._service(services_list)
+        return [{"id": self._handle(t), "app": str(r.get("AppName") or "")[:60], "made": str(r.get("DateCreated") or "")[:30], "own": t == found.get("api_key")}
+                for t, r in self._keys(found)]  # never the key itself
+
+    def admin_keys_change(self, services_list, ids, what):
+        if what != "revoke":
+            raise ValueError("Starboard revokes keys; nothing else")
+        found = self._service(services_list)
+        have = {self._handle(t): (t, r) for t, r in self._keys(found)}
+        do, skipped = [], []
+        for i in _clean_ids(ids, re.compile(r"^[0-9a-f]{12}$")):
+            if i not in have:
+                skipped.append({"id": i, "name": "", "why": "That key is not there any more"})
+            elif have[i][0] == found.get("api_key"):
+                skipped.append({"id": i, "name": str(have[i][1].get("AppName") or ""), "why": "That is the key Starboard uses, so it stays"})
+            else:
+                do.append(i)
+        for i in do:
+            self._send(found, "DELETE", "/Auth/Keys/" + urllib.parse.quote(have[i][0], safe=""))
+        return {"changed": len(do), "skipped": skipped, "done": [{"id": i, "name": str(have[i][1].get("AppName") or "")} for i in do]}
+
+    def admin_backups(self, services_list):
+        try:
+            got = self._send(self._service(services_list), "GET", "/Backup") or []
+        except services.ServiceError as e:
+            raise services.ServiceError(f"{self.name} did not give its backups. They need Jellyfin 10.11 or later ({e})") from None
+        rows = got if isinstance(got, list) else []
+        out = [{"name": os.path.basename(str(r.get("Path") or ""))[:120], "made": str(r.get("DateCreated") or "")[:30],
+                "what": ("Server " + str(r.get("ServerVersion"))) if r.get("ServerVersion") else ""} for r in rows if isinstance(r, dict) and r.get("Path")]
+        return sorted(out, key=lambda r: r["made"], reverse=True)
+
+    def admin_backup_create(self, services_list):
+        self._send(self._service(services_list), "POST", "/Backup/Create", {"Metadata": True, "Trickplay": False, "Subtitles": True, "Database": True})
+        return {"asked": True}
+
     def sign_in_check(self, services_list):
         try:
             info = self._send(self._service(services_list), "GET", "/System/Info")
@@ -387,7 +582,7 @@ class Jellyfin(MediaBrowser):
     name = "Jellyfin"
     service_type = "jellyfin"
     page = PAGE
-    capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
+    capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "admin_playback", "admin_devices", "admin_network", "admin_keys", "admin_branding", "admin_backups", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
                     "history_import", "user_defaults", "metadata_folder", "detect", "updates")
     admin_coverage_rows = (
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
@@ -399,14 +594,20 @@ class Jellyfin(MediaBrowser):
         ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Scheduled Tasks.", "/web/#/dashboard/tasks"),
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
         ("Video conversion: test which kind works", "starboard", "System, Overview has the test.", ""),
-        ("Video conversion: change the settings", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Playback.", "/web/#/dashboard/playback/transcoding"),
-        ("Remote access, ports and the network", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Networking.", "/web/#/dashboard/networking"),
+        ("Video conversion: the kind of hardware, hardware encoding, tone mapping and throttling", "starboard", "On this tab, under Administration, Video conversion.", ""),
+        ("Video conversion: the temporary folder, thread count and every other option", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Playback.", "/web/#/dashboard/playback/transcoding"),
+        ("Remote access and UPnP", "starboard", "On this tab, under Administration, Network.", ""),
+        ("Ports, subnets, the base address and HTTPS", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Networking.", "/web/#/dashboard/networking"),
         ("Jellyfin's own plug-ins and their updates", "starboard", "Settings, Apps, Jellyfin, Recommended plug-ins, and Ready to update.", ""),
-        ("Devices, sessions and API keys", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Devices and API Keys.", "/web/#/dashboard/devices"),
-        ("Server name, language and branding", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, General.", "/web/#/dashboard/settings"),
+        ("Devices: list and sign out", "starboard", "On this tab, under Administration, Devices.", ""),
+        ("API keys: list and revoke (a key is never shown)", "starboard", "On this tab, under Administration, API keys. A new key is made in Jellyfin so its value is shown only there.", ""),
+        ("API keys: make a new one", "later", "Use Jellyfin's Dashboard, API Keys.", "/web/#/dashboard/keys"),
+        ("Server name and the sign-in message", "starboard", "On this tab, under Administration, Server name and sign-in message.", ""),
+        ("Language, custom style and the rest of the General settings", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, General.", "/web/#/dashboard/settings"),
         ("Update the server", "starboard", "Ready to update changes its container and waits while anyone is watching.", ""),
         ("Restart", "starboard", "System, Restart where needed.", ""),
-        ("Backup of the server's own database", "no", "Jellyfin has no way to do it through its interface. Starboard's backups copy its settings folder.", ""),
+        ("Backup of the server's own data: list and make one", "starboard", "On this tab, under Administration, Backups. Needs Jellyfin 10.11 or later and has not been tried on a real one yet.", ""),
+        ("Backup of the server's own data: restore one", "later", "A restore restarts the server, so it stays in Jellyfin's Dashboard, Backups. Starboard's backups also copy its settings folder.", "/web/#/dashboard/backups"),
     )
 
     def _headers(self, service):
@@ -647,7 +848,9 @@ def watching(data, app_id):
         return 0
 
 
-ADMIN_PARTS = {"libraries": "admin_libraries", "tasks": "admin_tasks", "activity": "admin_activity", "logs": "admin_logs", "users": "admin_users"}
+ADMIN_PARTS = {"libraries": "admin_libraries", "tasks": "admin_tasks", "activity": "admin_activity", "logs": "admin_logs", "users": "admin_users", "playback": "admin_playback",
+               "devices": "admin_devices", "network": "admin_network", "keys": "admin_keys", "branding": "admin_branding", "backups": "admin_backups"}
+SETTING_PARTS = ("playback", "network", "branding")  # parts that are a few settings, each applied at once
 
 
 def admin_overview(data):
@@ -705,6 +908,48 @@ def admin_users_change(data, ids, what):
     n = got["changed"]
     said = f"{n} {'person' if n == 1 else 'people'} {verb} in {one.name}" + (f". {len(got['skipped'])} left as they were" if got["skipped"] else "")
     return {"said": said, **got}
+
+
+def _active_with(data, cap):
+    one = active(data)
+    if one is None:
+        raise LookupError("No media server is in use")
+    if cap not in one.capabilities:
+        raise LookupError(f"{one.name} does not give Starboard that")
+    return one, (data or {}).get("services") or []
+
+
+def admin_setting(data, part, key, value, confirm=False):
+    """One setting of playback, network or branding, changed at once. A setting that can cut people off (remote access, UPnP) needs
+    `confirm`. Returns {said, setting}. Raises LookupError, ValueError (in words) and services.ServiceError."""
+    if part not in SETTING_PARTS:
+        raise LookupError("No such part")
+    one, saved = _active_with(data, ADMIN_PARTS[part])
+    field = next((f for f in one.SETTING_FIELDS.get(part, ()) if f[0] == key), None)
+    if field is not None and field[7] and confirm is not True:
+        raise ValueError("Confirm the change first")
+    got = one.admin_setting_set(saved, part, key, value)
+    shown = "on" if got["value"] is True else "off" if got["value"] is False else (dict(got["choices"]).get(got["value"]) or got["value"] or "empty")
+    return {"said": f"{got['label']} is now {shown} in {one.name}", "setting": got, "label": got["label"]}
+
+
+def admin_items_change(data, part, ids, what):
+    """Sign devices out ("devices", "remove") or revoke API keys ("keys", "revoke"). Returns {said, changed, skipped, done}."""
+    if part not in ("devices", "keys"):
+        raise LookupError("No such part")
+    one, saved = _active_with(data, ADMIN_PARTS[part])
+    got = getattr(one, f"admin_{part}_change")(saved, ids, what)
+    n, noun = got["changed"], ("device" if part == "devices" else "key")
+    verb = "signed out" if part == "devices" else "revoked"
+    said = f"{n} {noun if n == 1 else noun + 's'} {verb} in {one.name}" + (f". {len(got['skipped'])} left as they were" if got["skipped"] else "")
+    return {"said": said, **got}
+
+
+def admin_backup(data):
+    """Asks the media server in use for a backup of its own data."""
+    one, saved = _active_with(data, "admin_backups")
+    one.admin_backup_create(saved)
+    return {"said": f"{one.name} was asked to make a backup. It shows in the list when it is done"}
 
 
 def comparison():

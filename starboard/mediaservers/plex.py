@@ -36,6 +36,12 @@ class Plex(mediaserver.MediaServer):
     page = mediaserver.PAGE
     capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "play", "watched", "updates")  # DASH-566: Play links and Watched; the rest are Jellyfin's so far (limits)
     limits = {
+        "admin_playback": "Plex sets hardware conversion in its own settings, Transcoder, and needs Plex Pass for it",
+        "admin_devices": "Plex lists devices in your Plex account at plex.tv, not in the server",
+        "admin_network": "Plex's remote access is held by plex.tv, so it is set in Plex's settings, Remote Access",
+        "admin_keys": "Plex has one token for each account at plex.tv and no list of keys in the server",
+        "admin_branding": "Plex's server name is set in its own settings, General",
+        "admin_backups": "Plex's own Back up database task can be run under Scheduled tasks",
         "admin_users": "Plex keeps accounts and sharing at plex.tv, not in the server, so Starboard cannot change them. Use your Plex account's Users and sharing page",
         "admin_logs": "Plex gives its logs as a zip file made in its own settings page, so Starboard cannot read them. System, Logs has the container's own log",
         "restart": "Plex has no restart in its documented API; Starboard restarts its container from Settings, Manage apps",

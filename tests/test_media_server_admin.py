@@ -220,7 +220,7 @@ class Routes(unittest.TestCase):
     def test_the_overview_asks_the_server_nothing(self):
         with mock.patch.object(services, "_fetch", side_effect=AssertionError("nothing is asked")):
             r, got = self.call("GET", "/api/media-server/admin")
-        self.assertEqual((r.status, got["active"], got["parts"]), (200, "jellyfin", ["libraries", "tasks", "activity", "logs", "users"]))
+        self.assertEqual((r.status, got["active"], got["parts"]), (200, "jellyfin", ["libraries", "tasks", "activity", "logs", "users", "playback", "devices", "network", "keys", "branding", "backups"]))
         self.assertTrue(got["coverage"])
 
     def test_a_part_is_read_only_when_asked_and_a_scan_is_audited(self):

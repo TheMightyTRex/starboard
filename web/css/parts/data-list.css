@@ -212,6 +212,10 @@
     .table--list {
       table-layout: auto;
     }
+    /* A stacked row is one grid, not a row of cells: the colgroup's widths would squeeze it into the first column. */
+    .table--list colgroup {
+      display: none;
+    }
     .table--list thead {
       display: none;
     }
