@@ -10,8 +10,6 @@ add features.
 ### Added
 - **Plug-in API 1.27: a media server in its own container.** A plug-in with `provides: "media-server"` and a `media_server` block can be your media server, next to the built-in Jellyfin, Emby and Plex. It answers the same contract over HTTP, and Starboard cleans every answer. Nothing was taken away, and a plug-in that does not use it is unchanged.
 - One shared test suite every media server must pass (Jellyfin, Emby and Plex from recorded answers, and a stand-in container).
-- **Reelix links to Emby and Plex too.** Settings, Reelix, Media servers offers **Connect Emby** and **Connect Plex** with the key or token Starboard already has (Plex uses its token). Starboard connects only the media server in use on its own, so Reelix does not tell one you have left. **Import lists** offers **Add the Plex watchlist**, with the same token, which is never shown. Live TV stays Jellyfin only.
-- **Reelix links to Emby and Plex too.** Settings, Reelix, Media servers offers **Connect Emby** and **Connect Plex** with the key or token Starboard already has. Starboard links only the media server in use on its own, so Reelix does not tell one you have left. **Import lists** offers **Add the Plex watchlist** with the same token, which Starboard never shows. Live TV stays with Jellyfin.
 - **Reelix links to Emby and Plex too.** Settings, Reelix, Media servers offers **Connect Emby** and **Connect Plex** with the key or token Starboard already has. Starboard links only the media server in use on its own, so Reelix does not tell one you have left. **Import lists** offers **Add the Plex watchlist** with the same token, which Starboard never shows.
 
 ### Changed
