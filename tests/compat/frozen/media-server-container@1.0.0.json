@@ -1,0 +1,35 @@
+{
+ "manifest_version": 1,
+ "id": "media-server-container",
+ "name": "Media server in a container",
+ "version": "1.0.0",
+ "description": "A made-up media server for tests.",
+ "author": "Test",
+ "licence": "MIT",
+ "homepage": "https://example.invalid/cinema",
+ "support_url": "https://example.invalid/cinema/help",
+ "starboard_api": ">=1.27 <2.0",
+ "provides": "media-server",
+ "permissions": [
+  "slot:media-server"
+ ],
+ "containers": [
+  {
+   "name": "app",
+   "image": "example.invalid/cinema@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+   "port": 8080
+  }
+ ],
+ "media_server": {
+  "capabilities": [
+   "admin_libraries"
+  ],
+  "keys": [
+   {
+    "what": "Sign-in",
+    "where": "Cinema's own settings",
+    "kept": "The plug-in's settings"
+   }
+  ]
+ }
+}

@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.26.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.27.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -29,6 +29,8 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `icon` | no | The icon for its tab in Settings, Plug-ins (API 1.23) | The name of one icon in Starboard's set, such as `bell` or `tv`. Read [The tab icon](#the-tab-icon-icon) |
 | `starboard_tested` | no | The newest plug-in API version you tested with (API 1.22) | Text such as `1.22`. Starboard never refuses a plug-in for it; the plug-in tester says when it is missing or newer than this Starboard |
 | `capabilities` | no | Optional parts it needs or uses, by name (API 1.22) | An object with `needs` and `uses`, each up to 12 names from [Capabilities](#capabilities-api-122). A plug-in that needs a name this Starboard does not have is not added, and a catalogue version that needs one is not offered |
+| `provides` | no | What it is for Starboard itself: `media-server` for a media server with its own container (API 1.27) | The text `media-server`, with the permission `slot:media-server` and a `media_server` block. Read [A media server in its own container](#a-media-server-in-its-own-container-provides-and-media_server) |
+| `media_server` | no | What that media server offers (API 1.27) | An object with `capabilities`, `limits`, `keys` and `name`. Read [A media server in its own container](#a-media-server-in-its-own-container-provides-and-media_server) |
 | `permissions` | yes | What it may do | A list from [Permissions](#permissions); may be empty |
 | `containers` | no | The small apps Starboard runs for it | One to four; none only for a plug-in with only `styles` |
 | `resources` | no | Memory and processor for each container | Read [Resources](#resources) |
@@ -161,7 +163,7 @@ people read every one, and the plug-in's API key gets only the read permissions 
 | `fetch` | Fetch from the sites named in its `fetch` list, through Starboard, and nowhere else (API 1.25). Read [Fetching from named sites](plugin-api-reference.md#fetching-from-named-sites-api-125) | medium | none |
 | `handoff:send` | Put files in a shared hand-off folder, for another plug-in to use (API 1.25) | low | none |
 | `handoff:receive` | Read and remove the files another plug-in put in a shared hand-off folder (API 1.25) | low | none |
-| `slot:media-server` | Be Starboard's media server: answer for the dashboard panel, Library, Activity and System, using the address and key kept in Settings, Apps. Reserved for plug-ins that come with Starboard (Jellyfin first); any other plug-in that asks for it is refused for now | high | none |
+| `slot:media-server` | Be Starboard's media server: answer for the dashboard panel, Library, Activity and System, using the address and key kept in Settings, Apps. Plug-ins that come with Starboard have it for Jellyfin, Emby and Plex; any other media server asks for it with `provides` (API 1.27) | high | none |
 
 The plug-in's risk is its highest permission's risk. Read [What a plug-in can change](../basics/what-plugins-can-change.md)
 for how this is shown to people.
@@ -846,6 +848,48 @@ checks the name against the set: a name that is not in it is refused by the plug
 is ignored, and the tab shows the puzzle piece. A plug-in that names no icon gets the one Starboard knows for it, or the
 puzzle piece. Name `>=1.23` in `starboard_api` to use it.
 
+## A media server in its own container (provides and media_server)
+
+Jellyfin, Emby and Plex come with Starboard and run inside it (API 1.27). Any other media server is a plug-in with a container that
+answers the same contract over HTTP. It says `"provides": "media-server"`, asks for the permission `slot:media-server` and describes itself in a
+`media_server` block. People choose it on the **Media server** tab like the others.
+
+```json
+"provides": "media-server",
+"permissions": ["slot:media-server"],
+"media_server": {
+  "capabilities": ["admin_libraries"],
+  "keys": [{"what": "Sign-in", "where": "Cinema's own settings", "kept": "The plug-in's settings"}]
+}
+```
+
+| Field | What it is | Check |
+|---|---|---|
+| `capabilities` | What it offers beyond the nine calls every media server answers | A list from: `admin_libraries` (list libraries and scan one) |
+| `limits` | Why it does not offer a part, shown as **No** with this reason | An object of part name to text, up to 200 characters, for parts not in `capabilities` |
+| `keys` | What a person needs, in words | Up to four items, each with `what`, `where` and `kept`, up to 80 characters each |
+| `name` | The name shown, when it differs from the plug-in's | Text, up to 40 characters |
+
+The first container's `port` is the port it answers on. Starboard calls `/media-server/` on it with the plug-in's own key in
+`X-Api-Key`. Every answer is JSON, up to 256 KB. Starboard cuts text to length, caps lists at 200 rows and reads nothing it
+does not know, so an odd answer cannot break a page.
+
+| Call | Answer |
+|---|---|
+| `GET /media-server/status` | `up`, `name`, `version`, `update_available`, `restart_needed`, `playing` (a number), `why` |
+| `GET /media-server/libraries` | `libraries`: `id`, `name`, `type`, `count` |
+| `GET /media-server/playing` | `playing`: `user`, `title`, `kind`, `device`, `converting`, `progress` (0 to 100) |
+| `GET /media-server/recent?limit=12` | `recent`: `title`, `kind`, `added` |
+| `GET /media-server/users` | `users`: `id`, `name`, `admin` |
+| `POST /media-server/refresh` | `asked`: `true` |
+| `POST /media-server/sign-in-check` | `ok`, `why`, `name`, `version` |
+| `POST /media-server/scan` | `asked`: `true`. Only with `admin_libraries`; the body has `id` (empty for every library) and `how` (`new` or `all`) |
+
+- The media server keeps its own address and key in its own settings, so Starboard saves nothing for it in **Settings**, **Apps**.
+- Moving your media or accounts to it is **Start fresh** only. Import and migration are for the built-in servers.
+- Play, Watched, Live TV and the other parts are not offered to a container yet. They show as **No** with the reason.
+- The contract is Jellyfin, Emby and Plex. Audiobookshelf, Kavita, Calibre-Web and Navidrome stay apps.
+
 ## Capabilities (API 1.22)
 
 A version number says this Starboard has the whole API up to there. An optional part is better asked for by name.
@@ -904,6 +948,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.24 | 27 November 2026 | The `power:hold` permission, with `POST /api/v1/plugin/hold`, so a plug-in holds Starboard's heavy automatic jobs and downloads on battery; the `time` setting type |
 | 1.25 | 28 November 2026 | The `fetch` permission and manifest field (named sites Starboard fetches from, `POST /api/v1/plugin/fetch`, a record under What it fetched); `handoff:send`, `handoff:receive` and the `handoff/<kind>:send` and `handoff/<kind>:receive` volumes |
 | 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
+| 1.27 | 13 December 2026 | `provides: "media-server"` and the `media_server` block: a media server with its own container answers the contract over HTTP at `/media-server/`; `slot:media-server` is no longer only for plug-ins that come with Starboard |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog](api-changelog.md).

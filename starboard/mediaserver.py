@@ -349,6 +349,48 @@ from .mediaservers import emby as _emby, plex as _plex  # noqa: E402 - the other
 ADAPTERS.update({_emby.Emby.id: _emby.Emby, _plex.Plex.id: _plex.Plex})
 
 
+_CONTAINER = {}  # plug-in id: (its manifest's modified time, the adapter class or None)
+
+
+def container_adapters():
+    """The media servers that are plug-ins with their own container (API 1.27): one adapter class for each added plug-in that
+    says provides "media-server" and passes the manifest checks. Made from the saved manifests, kept until a manifest changes;
+    without a running server (unit tests of the settings alone) there are none."""
+    where_data = _data_dir()
+    if where_data is None:
+        return {}
+    from . import media_server_manifest, plugins, plugins_admin as pa
+    try:
+        names = sorted(os.listdir(pa.root(where_data)))
+    except OSError:
+        return {}
+    out = {}
+    for pid in names:
+        if pid in ADAPTERS or not re.match(plugins.ID, pid):
+            continue
+        path = os.path.join(pa.folder(where_data, pid), "manifest.json")
+        try:
+            mtime = os.stat(path).st_mtime_ns
+        except OSError:
+            continue
+        hit = _CONTAINER.get(pid)
+        if hit is None or hit[0] != mtime or hit[2] != where_data:
+            m = pa._read_kept(path)
+            cls = None
+            if isinstance(m, dict) and m.get("provides") == "media-server" and not media_server_manifest.problems(m, m.get("permissions") or [], False):
+                from .mediaservers import container
+                cls = container.make(where_data, m)
+            hit = _CONTAINER[pid] = (mtime, cls, where_data)
+        if hit[1]:
+            out[pid] = hit[1]
+    return out
+
+
+def all_adapters():
+    """Every media server Starboard can use: the built-in ones, then the added plug-ins with their own container."""
+    return {**ADAPTERS, **container_adapters()}
+
+
 def _data_dir():
     """Starboard's data folder as the running server named it (config.RUNNING_DATA_DIR, set once at start), or None
     when none is running (unit tests of the settings alone) or the folder is gone."""
@@ -385,7 +427,7 @@ def active_id(data):
     chosen = extras.get("media_server") if isinstance(extras, dict) else None
     if chosen is None or chosen == "":
         chosen = DEFAULT if chosen is None else ""
-    if not (isinstance(chosen, str) and chosen in ADAPTERS):
+    if not (isinstance(chosen, str) and chosen in all_adapters()):
         return ""
     return chosen if is_added(data, chosen) else ""
 
@@ -393,12 +435,12 @@ def active_id(data):
 def any_added(data):
     """True when at least one media server plug-in is added: the menu keeps the Media server tab while there is one to
     use or to switch to, and drops it when there is none (#296)."""
-    return any(is_added(data, pid) for pid in ADAPTERS)
+    return any(is_added(data, pid) for pid in all_adapters())
 
 
 def active(data):
     """The active adapter, or None when there is no media server."""
-    cls = ADAPTERS.get(active_id(data))
+    cls = all_adapters().get(active_id(data))
     return cls() if cls else None
 
 
@@ -412,9 +454,9 @@ def back_info(data, now=None):
     if not isinstance(raw, dict) or not isinstance(raw.get("id"), str) or not isinstance(raw.get("at"), (int, float)):
         return None
     until = raw["at"] + BACK_HOURS * 3600
-    if (now if now is not None else time.time()) >= until or (raw["id"] and raw["id"] not in ADAPTERS) or raw["id"] == active_id(data):
+    if (now if now is not None else time.time()) >= until or (raw["id"] and raw["id"] not in all_adapters()) or raw["id"] == active_id(data):
         return None
-    return {"id": raw["id"], "name": ADAPTERS[raw["id"]].name if raw["id"] else "", "until": until}
+    return {"id": raw["id"], "name": all_adapters()[raw["id"]].name if raw["id"] else "", "until": until}
 
 
 def state(data, added=None, now=None):
@@ -431,8 +473,8 @@ def state(data, added=None, now=None):
             # server that is set up and not the active one is "installed, not in use" (DASH-586).
             "available": [{"id": c.id, "name": c.name, "page": c.page, "capability_rows": c().capability_rows(), "set_up": bool(c().find_service(saved)),
                            "has_app": any(isinstance(x, dict) and x.get("type") == c.service_type and x.get("enabled", True) and x.get("url") for x in saved)}
-                          for c in ADAPTERS.values()],
-            "added": sorted(added if added is not None else ADAPTERS), "back": back_info(data, now)}
+                          for c in all_adapters().values()],
+            "added": sorted(added if added is not None else all_adapters()), "back": back_info(data, now)}
 
 
 def status_for_pages(data):
@@ -453,7 +495,7 @@ def in_use(data, pid):
 def check(data, wanted):
     """Asks the media server `wanted` whether it answers, and what it found, in words for people. Nothing is changed.
     Returns {ok, name, said, libraries}; never raises for a server that does not answer."""
-    cls = ADAPTERS.get(wanted)
+    cls = all_adapters().get(wanted)
     if cls is None:
         raise LookupError("Starboard does not have that media server")
     one = cls()
@@ -475,24 +517,24 @@ def choose(cfg, wanted, added, now=None):
     A media server is asked first (check): if it does not answer, nothing changes. `added` lists the ids of media
     server plug-ins that are added and active. Never switches by itself. Raises LookupError for a server Starboard does
     not have and ValueError, in words, for one that is not added or does not answer. Returns {changed, said}."""
-    if wanted and wanted not in ADAPTERS:
+    if wanted and wanted not in all_adapters():
         raise LookupError("Starboard does not have that media server")
     before = active_id(cfg.data)
     if wanted == before:
-        return {"changed": False, "said": f"{ADAPTERS[wanted].name if wanted else 'No media server'} is already in use"}
+        return {"changed": False, "said": f"{all_adapters()[wanted].name if wanted else 'No media server'} is already in use"}
     if wanted:
-        name = ADAPTERS[wanted].name
+        name = all_adapters()[wanted].name
         if wanted not in added:
             raise ValueError(f"{name} is not added as a plug-in yet. Add it from the catalogue's Media servers first")
         got = check(cfg.data, wanted)
         if not got["ok"]:
-            kept = ADAPTERS[before].name if before else "No media server"
+            kept = all_adapters()[before].name if before else "No media server"
             raise ValueError(f"{name} did not answer: {got['said']} Nothing changed: {kept} stays in use")
     _write(cfg, wanted, {"id": before, "at": now if now is not None else time.time()})
     if not wanted:
-        return {"changed": True, "said": f"No media server is in use now. {ADAPTERS[before].name} stays added; you can go back to it for 24 hours"}
-    return {"changed": True, "said": f"{ADAPTERS[wanted].name} answered and is now your media server" + (
-        f". {ADAPTERS[before].name} stays added; you can go back to it for 24 hours" if before else "")}
+        return {"changed": True, "said": f"No media server is in use now. {all_adapters()[before].name} stays added; you can go back to it for 24 hours"}
+    return {"changed": True, "said": f"{all_adapters()[wanted].name} answered and is now your media server" + (
+        f". {all_adapters()[before].name} stays added; you can go back to it for 24 hours" if before else "")}
 
 
 def go_back(cfg, now=None):

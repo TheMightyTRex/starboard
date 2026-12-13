@@ -19,7 +19,7 @@ EM_DASH = "—"
 # The plug-in API version each manifest field first came in (from the API changelog): a plug-in that uses one needs at least this.
 FIELD_SINCE = {"setup_required": "1.4", "notices": "1.4", "events": "1.4", "jobs": "1.4", "changes": "1.10", "adopt": "1.13",
                "logo": "1.14", "update": "1.14", "jellyfin_libraries": "1.15", "requires": "1.19", "first_sign_in": "1.20",
-               "starboard_tested": "1.22", "capabilities": "1.22", "needs_plugins": "1.21", "switch": "1.21"}
+               "starboard_tested": "1.22", "capabilities": "1.22", "needs_plugins": "1.21", "switch": "1.21", "provides": "1.27", "media_server": "1.27"}
 
 
 def _version(text):

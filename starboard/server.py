@@ -3857,7 +3857,7 @@ class Handler(BaseHTTPRequestHandler):
         from . import mediaserver, plugins_admin as pa
         pa.ensure_default_once(self.app.data_dir, self.app.config.data["services"])
         pa.ensure_installed(self.app.data_dir, self.app.config.data["services"])  # Plex or Emby from Install apps: installed, not in use (DASH-586)
-        ids = set(mediaserver.ADAPTERS)
+        ids = set(mediaserver.all_adapters())
         return sorted(p["id"] for p in pa.basics(self.app.data_dir) if p["id"] in ids and p["state"] == "enabled")
 
     def plugins_route(self, method, path):

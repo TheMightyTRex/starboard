@@ -1,5 +1,5 @@
 {
- "api_version": "1.26.0",
+ "api_version": "1.27.0",
  "card_types": [
   "stat",
   "list",
@@ -76,11 +76,13 @@
   "licence",
   "logo",
   "manifest_version",
+  "media_server",
   "name",
   "needs",
   "needs_plugins",
   "notices",
   "permissions",
+  "provides",
   "replaces_or_adds",
   "requires",
   "resources",

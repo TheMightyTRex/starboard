@@ -7,6 +7,10 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Plug-in API 1.27: a media server in its own container.** A plug-in with `provides: "media-server"` and a `media_server` block can be your media server, next to the built-in Jellyfin, Emby and Plex. It answers the same contract over HTTP, and Starboard cleans every answer. Nothing was taken away, and a plug-in that does not use it is unchanged.
+- One shared test suite every media server must pass (Jellyfin, Emby and Plex from recorded answers, and a stand-in container).
+
 ### Changed
 - **A media server is in the menu only while its plug-in is added.** Remove the media server plug-in and its Settings tab, the dashboard panel, Play and Watched go. Your media server and its data are never touched, and its address and key stay saved. Add the plug-in again and everything comes back (#296).
 - **Store links.** Each plug-in the Stallboard plug-in store lists has a **Store page** link in Settings, Plug-ins, Manage and Catalogue. It opens in a new tab, and its name says which plug-in. A plug-in with no listing shows no link, and the footer has **Plug-in store** (DASH-761).
