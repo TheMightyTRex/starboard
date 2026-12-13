@@ -36,6 +36,7 @@ class Plex(mediaserver.MediaServer):
     page = mediaserver.PAGE
     capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "play", "watched", "updates")  # DASH-566: Play links and Watched; the rest are Jellyfin's so far (limits)
     limits = {
+        "admin_users": "Plex keeps accounts and sharing at plex.tv, not in the server, so Starboard cannot change them. Use your Plex account's Users and sharing page",
         "admin_logs": "Plex gives its logs as a zip file made in its own settings page, so Starboard cannot read them. System, Logs has the container's own log",
         "restart": "Plex has no restart in its documented API; Starboard restarts its container from Settings, Manage apps",
         "own_plugins": "Plex retired its plug-ins in 2018, so there is nothing to list or update",

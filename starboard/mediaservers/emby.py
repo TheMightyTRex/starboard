@@ -17,6 +17,7 @@ class Emby(mediaserver.MediaBrowser):
     page = mediaserver.PAGE
     capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "updates")  # DASH-566: Play links and Watched; the rest are Jellyfin's so far (limits)
     limits = {
+        "admin_users": "Starboard's account changes are built for Emby but stay off until they are tried on a real Emby. Use Emby's dashboard, Users",
         "restart": "Emby's restart is in its own dashboard; Starboard restarts its container from Settings, Manage apps",
         "own_plugins": "Emby's own plug-ins are managed in Emby's dashboard, Plugins",
         "conversion_test": "Starboard's test of video conversion runs against Jellyfin's ffmpeg only",
@@ -33,7 +34,8 @@ class Emby(mediaserver.MediaBrowser):
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
         ("Libraries: add, rename or remove one, and change its folders and options", "later", "Not in Starboard yet. Use Emby's dashboard, Library.", "/web/index.html#!/dashboard"),
         ("People: their passwords", "later", "Starboard's change of an Emby password is built but stays hidden until it is tried on a real Emby. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
-        ("People: add or remove an account, their rights and the libraries they see", "later", "Not in Starboard yet. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
+        ("People: pause or resume an account, make or end an administrator, remove an account", "later", "Built, but kept off until it is tried on a real Emby. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
+        ("People: add an account, and the libraries and rights each can use", "later", "Not in Starboard yet. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
         ("Scheduled tasks: read, and run now", "starboard", "On this tab, under Administration.", ""),
         ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Emby's dashboard, Scheduled Tasks.", "/web/index.html#!/scheduledtasks"),
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),

@@ -3802,6 +3802,19 @@ class Handler(BaseHTTPRequestHandler):
             if method == "GET" and path.startswith("/api/media-server/admin/"):
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 return self.json(200, mediaserver.admin_read(cfg.data, path.rsplit("/", 1)[1], q.get("name", [""])[0][:120]))
+            if method == "POST" and path == "/api/media-server/admin/users":  # people: pause, resume, administrators, remove (#299)
+                body = self.body()
+                what = str(body.get("what") or "")
+                ids = [str(i)[:64] for i in body.get("ids") or []][:200] if isinstance(body.get("ids"), list) else []
+                if what == "remove" and body.get("confirm") is not True:
+                    return self.error(400, "Confirm the removal first")
+                got = mediaserver.admin_users_change(cfg.data, ids, what)
+                from .api_v1 import audit
+                for u in got.get("done", []):  # one line in the audit log for each person, with what was done (never a key)
+                    audit(app.data_dir, f"media_server_user_{what}", session=self.session_label(), target=u["id"])
+                logs.event("info", "media server", got["said"])
+                svc.forget("jellyfin")
+                return self.json(200, {k: v for k, v in got.items() if k != "done"})
             if method == "POST" and path in ("/api/media-server/admin/scan", "/api/media-server/admin/run"):
                 body = self.body()
                 what = "scan" if path.endswith("/scan") else "run"
