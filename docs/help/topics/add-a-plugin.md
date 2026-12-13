@@ -151,6 +151,11 @@ how to fix it. Accessibility is always tested: every style in light and dark, an
 
 ## Things to note
 
+- Each plug-in says which system it works with, in words, such as **Works with Jellyfin only** or **Needs Reelix**.
+  Above the list, **Works with** narrows it: **Everything**, **What I use** (plug-ins that need nothing named, or
+  whose system this Starboard has), **Jellyfin**, **Plex** or **Emby**. **Everything** is the choice when you open the
+  page. A plug-in whose system is not here can still be installed: the reason is shown first, and it waits until that
+  system is here.
 - Styles apply to the browser you choose them in, like the rest of **Display**.
 - Some plug-ins add cards to the dashboard. Read [Use and change the dashboard](use-the-dashboard.md).
 - **High contrast**, text size, wider spacing, underlined links and reduced motion always win over a style.
