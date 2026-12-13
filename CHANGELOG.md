@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **People in Jellyfin's Administration.** Settings, Apps, Jellyfin has a **People** part. Search by name, tick one or more people, then choose **Pause**, **Resume**, **Make administrator**, **End administrator** or **Remove**, which asks first. Starboard refuses a change that would leave no administrator who can sign in, and writes each change to the audit log without any key; Emby has the same code, switched off until you try it on a real Emby.
+- **People in Jellyfin's Administration.** Settings, Apps, Jellyfin has a **People** part. Search by name, tick people, then choose **Pause**, **Resume**, **Make administrator**, **End administrator** or **Remove**. Starboard refuses a change that would leave no administrator who can sign in. Each change goes in the audit log, with no key. Emby has the same code, switched off until you try it on a real Emby.
 - **Plug-in API 1.27: a media server in its own container.** A plug-in with `provides: "media-server"` and a `media_server` block can be your media server, next to the built-in Jellyfin, Emby and Plex. It answers the same contract over HTTP, and Starboard cleans every answer. Nothing was taken away, and a plug-in that does not use it is unchanged.
 - One shared test suite every media server must pass (Jellyfin, Emby and Plex from recorded answers, and a stand-in container).
 - **Reelix links to Emby and Plex too.** Settings, Reelix, Media servers offers **Connect Emby** and **Connect Plex** with the key or token Starboard already has. Starboard links only the media server in use on its own, so Reelix does not tell one you have left. **Import lists** offers **Add the Plex watchlist** with the same token, which Starboard never shows.
