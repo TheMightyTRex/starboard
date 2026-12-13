@@ -11,6 +11,7 @@ DASH-566) fills the same slot.
 The active one is `extras.media_server`; when it is not set it is "jellyfin", so an existing install needs no
 migration, and an older Starboard ignores the key. Nothing is written until a person chooses another server."""
 
+import os
 import re
 import time
 import urllib.parse
@@ -348,14 +349,51 @@ from .mediaservers import emby as _emby, plex as _plex  # noqa: E402 - the other
 ADAPTERS.update({_emby.Emby.id: _emby.Emby, _plex.Plex.id: _plex.Plex})
 
 
+def _data_dir():
+    """Starboard's data folder as the running server named it (config.RUNNING_DATA_DIR, set once at start), or None
+    when none is running (unit tests of the settings alone) or the folder is gone."""
+    from . import config
+    one = getattr(config, "RUNNING_DATA_DIR", None)
+    return one if one and os.path.isdir(one) else None
+
+
+def is_added(data, pid):
+    """True when the media server plug-in `pid` is added (any state: a server that is added and not yet set up still has
+    its tab, so it can be set up). Removing the plug-in is the one thing that hides a media server's menu entry, panel,
+    Play and Watched; the media server itself and its data are never touched. Without a running server it is True."""
+    where_data = _data_dir()
+    if where_data is None or not pid:
+        return True
+    from . import plugins_admin as pa
+    if os.path.isfile(os.path.join(pa.folder(where_data, pid), "manifest.json")):
+        return True
+    # No record. Jellyfin's is made on the first page that asks (pa.ensure_default_once), so until then it counts as added,
+    # unless it was removed on purpose (its folder is set aside in .removed). Nothing is written here.
+    if pid != DEFAULT:
+        return False
+    try:
+        return not any(n.startswith(f"{pid}-") for n in os.listdir(os.path.join(pa.root(where_data), ".removed")))
+    except OSError:
+        return True
+
+
 def active_id(data):
     """The id of the active media server from the settings (`extras.media_server`): "jellyfin" when it is not set, or
-    "" for none. An id this Starboard does not have is treated as none, never as an error."""
+    "" for none. An id this Starboard does not have is treated as none, never as an error. One that is not added as a
+    plug-in is none too (#296): its menu entry, panel, Play and Watched are gone until the plug-in is added again."""
     extras = (data or {}).get("extras") or {}
     chosen = extras.get("media_server") if isinstance(extras, dict) else None
     if chosen is None or chosen == "":
-        return DEFAULT if chosen is None else ""
-    return chosen if isinstance(chosen, str) and chosen in ADAPTERS else ""
+        chosen = DEFAULT if chosen is None else ""
+    if not (isinstance(chosen, str) and chosen in ADAPTERS):
+        return ""
+    return chosen if is_added(data, chosen) else ""
+
+
+def any_added(data):
+    """True when at least one media server plug-in is added: the menu keeps the Media server tab while there is one to
+    use or to switch to, and drops it when there is none (#296)."""
+    return any(is_added(data, pid) for pid in ADAPTERS)
 
 
 def active(data):
@@ -387,6 +425,7 @@ def state(data, added=None, now=None):
     saved = (data or {}).get("services") or []
     have = bool(one and one.find_service(saved))
     return {"active": one.id if one else "", "name": one.name if one else "", "configured": have,
+            "any_added": any_added(data),
             "capabilities": list(one.capabilities) if one else [], "page": one.page if one else "",
             # set_up: its address and key are saved; has_app: it is in Manage apps at all (with or without its key). A media
             # server that is set up and not the active one is "installed, not in use" (DASH-586).

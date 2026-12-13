@@ -244,6 +244,9 @@ def prune_saved(folder, keep_versions, keep_name=None):
     return gone
 
 
+RUNNING_DATA_DIR = None  # the running server's data folder (App sets it once at start); mediaserver.active_id reads it (#296)
+
+
 class Config:
     """Thread-safe settings stored as JSON in the data folder (never in the repository)."""
 

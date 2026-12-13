@@ -2063,9 +2063,14 @@ function loadMore(box, options) {
 
 // Settings, Apps (DASH-565): one tab for the media server in use, named for it (Jellyfin, Plex or Emby; "Media server" when there
 // is none). The name comes with the session, so no extra request is made.
-function mediaServerTab(name) {
+// With no media server plug-in added (#296) the tab is not in the menu; adding one from the Plug-ins catalogue brings it back.
+function mediaServerTab(name, added) {
   if (name === undefined || name === null) return;
-  $$('nav a[href="/settings-jellyfin.html"] .menu-tabs__label').forEach((n) => { n.textContent = name || "Media server"; });
+  $$('nav a[href="/settings-jellyfin.html"]').forEach((a) => {
+    a.hidden = added === false && a.getAttribute("aria-current") !== "page";
+    const label = $(".menu-tabs__label", a);
+    if (label) label.textContent = name || "Media server";
+  });
 }
 
 // Settings, Plug-ins (DASH-318): the level 2 menu is Manage, Catalogue, then one tab for each plug-in added. Each tab has its own
@@ -2210,7 +2215,7 @@ async function startPage() {
     const added = new Set((session.plugins || []).map((p) => p.id));
     $$("[data-plugin]").forEach((n) => { n.hidden = !added.has(n.dataset.plugin); });
     pluginTabs(session.plugins || []);
-    mediaServerTab(session.media_server);
+    mediaServerTab(session.media_server, session.media_server_added);
     showVersion(session.version, session.repo, session.latest);
     upgradeNotice(session.upgrade);
     if (session.ux_notes) startFeedback(session).catch(() => { /* the page works without it */ });

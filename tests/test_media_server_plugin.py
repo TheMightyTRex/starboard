@@ -3,6 +3,7 @@ the person's settings changes, and the one in use cannot be switched off by acci
 import http.client
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -169,7 +170,12 @@ class Routes(unittest.TestCase):
         self.app.config.data["extras"]["media_server"] = ""
         self.assertEqual(self.call("GET", "/api/session")[1]["media_server"], "")
         self.app.config.data["extras"]["media_server"] = "plex"
-        self.assertEqual(self.call("GET", "/api/session")[1]["media_server"], "Plex")
+        self.assertEqual(self.call("GET", "/api/session")[1]["media_server"], "")  # chosen but not added as a plug-in: none (#296)
+        from starboard import plugins_admin as pa
+        pa.install(self.app.data_dir, pa.builtins()["plex"], "", builtin=True, listed=False)
+        self.addCleanup(lambda: shutil.rmtree(pa.folder(self.app.data_dir, "plex"), True))
+        got = self.call("GET", "/api/session")[1]
+        self.assertEqual((got["media_server"], got["media_server_added"]), ("Plex", True))
         self.app.config.data["extras"].pop("media_server", None)
 
     def test_the_old_address_of_the_media_server_page_moves_to_the_tab(self):

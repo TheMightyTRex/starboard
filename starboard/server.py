@@ -21,6 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import logs
 from . import services  # always at start: its import puts the guard on every request Starboard makes (DASH-279)
+from . import config as _config_module
 from .config import GENERAL_RIGHTS, Config, ConfigError, general_right, new_setup_token, same_server, validate_service
 
 # The rest of Starboard's parts are loaded the first time a page or a start-up job uses one, not all at start (DASH-750):
@@ -205,6 +206,7 @@ class App:
         self.forced_host = os.environ.get("STARBOARD_HOST", "")  # when set, Settings cannot change the address
         containers.use_data_dir(data_dir)  # where the last look at the apps' registries is kept
         self.config = Config(data_dir)
+        _config_module.RUNNING_DATA_DIR = data_dir
         self.uxnotes = uxnotes.UxNotes(data_dir)
         self._feedback_keys = {}  # Snaglist's key -> the session it was given to
         self._feedback_lock = threading.Lock()
@@ -1540,6 +1542,8 @@ class Handler(BaseHTTPRequestHandler):
                     "plugins": plugins_admin.added(app.data_dir) if signed_in else [],
                     # The name on Settings, Apps' media server tab (DASH-565): the one in use, "" for none.
                     "media_server": self.media_server_name() if signed_in else None,
+                    # False when no media server plug-in is added: the tab is then not in the menu (#296).
+                    "media_server_added": self.media_server_any_added() if signed_in else None,
                 })
             if path == "/api/feedback" and method == "POST":
                 # Snaglist sends without cookies, so the key it was given while signed in stands in for them.
@@ -3780,6 +3784,10 @@ class Handler(BaseHTTPRequestHandler):
         from . import mediaserver
         one = mediaserver.active(self.app.config.data)
         return one.name if one else ""
+
+    def media_server_any_added(self):
+        from . import mediaserver
+        return mediaserver.any_added(self.app.config.data)
 
     def media_admin(self, method, path):
         """The Administration part of the media server tab (DASH-568). GET /api/media-server/admin says what is offered, from the
