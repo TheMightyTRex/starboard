@@ -246,11 +246,11 @@ async function startMediaAdmin() {
   if (ov.parts.includes("playback")) parts.push(settingsPart("ma-playback", "playback", "Video conversion",
     "How the server converts video for a screen that cannot play it as it is. Each choice applies at once. The test of which kind works is in System, Overview.", "Read the video conversion settings"));
   if (ov.parts.includes("devices")) parts.push(tickList({ id: "ma-devices", what: "devices", title: "Devices", noun: "device", verb: "Sign out", canTick: () => true,
-    text: "Every device that has signed in. Signing a device out makes it sign in again. Nothing on the device is touched.", readLabel: "Read the devices", caption: `Devices signed in to ${ov.name}`,
+    text: "Every device that has signed in. A device you sign out has to sign in again, and nothing on it changes.", readLabel: "Read the devices", caption: `Devices signed in to ${ov.name}`,
     columns: [["app", "App", "col-state"], ["when", "Last active", "col-date"]], cells: (r) => ({ app: [r.app, r.version].filter(Boolean).join(" "), when: when(r.seen) }),
     confirmTitle: (n) => `Sign out ${n === 1 ? "this device" : `these ${n} devices`}?`, confirmText: `Each device must sign in to ${ov.name} again.` }));
   if (ov.parts.includes("network")) parts.push(settingsPart("ma-network", "network", "Network and remote access",
-    "Remote access and UPnP can be turned on or off here, and ask first. The ports and HTTPS are shown; change them in the server's own page.", "Read the network settings"));
+    "Turn remote access and UPnP on or off here. Each asks first. The page shows the ports and HTTPS, and you change them in the server's own page.", "Read the network settings"));
   if (ov.parts.includes("keys")) parts.push(tickList({ id: "ma-keys", what: "keys", title: "API keys", noun: "key", verb: "Revoke", canTick: (r) => !r.own,
     text: "The apps that hold an API key. A key itself is never shown. The key Starboard uses cannot be chosen, so it cannot be revoked by mistake.", readLabel: "Read the API keys", caption: `API keys of ${ov.name}`,
     columns: [["own", "Used by", "col-state"], ["made", "Made", "col-date"]], cells: (r) => ({ own: r.own ? "Starboard" : "Another app", made: when(r.made) }),
@@ -261,7 +261,7 @@ async function startMediaAdmin() {
     const box = holder();
     const draw = async (into) => {
       const { rows } = await api("/api/media-server/admin/backups");
-      const make = el("button", { type: "button", class: "btn" }, icon("archive"), "Make a backup now");
+      const make = el("button", { type: "button", class: "btn" }, icon("archive"), "Back up now");
       make.addEventListener("click", async () => { make.disabled = true; await ask("/api/media-server/admin/backups", {}); make.disabled = false; make.focus(); });
       into.replaceChildren(rows.length ? table(`Backups of ${ov.name}`, ["Name", "Made", "Server"], rows.map((r) => el("tr", {}, el("th", { scope: "row", text: r.name }), el("td", { text: when(r.made) }), el("td", { text: r.what }))))
         : emptyState("No backups yet", `${ov.name} has made none.`), el("div", { class: "actions" }, make));

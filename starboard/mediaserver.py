@@ -600,7 +600,7 @@ class Jellyfin(MediaBrowser):
         ("Ports, subnets, the base address and HTTPS", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Networking.", "/web/#/dashboard/networking"),
         ("Jellyfin's own plug-ins and their updates", "starboard", "Settings, Apps, Jellyfin, Recommended plug-ins, and Ready to update.", ""),
         ("Devices: list and sign out", "starboard", "On this tab, under Administration, Devices.", ""),
-        ("API keys: list and revoke (a key is never shown)", "starboard", "On this tab, under Administration, API keys. A new key is made in Jellyfin so its value is shown only there.", ""),
+        ("API keys: list and revoke (a key is never shown)", "starboard", "On this tab, under Administration, API keys. Jellyfin shows a new key only in its own Dashboard.", ""),
         ("API keys: make a new one", "later", "Use Jellyfin's Dashboard, API Keys.", "/web/#/dashboard/keys"),
         ("Server name and the sign-in message", "starboard", "On this tab, under Administration, Server name and sign-in message.", ""),
         ("Language, custom style and the rest of the General settings", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, General.", "/web/#/dashboard/settings"),
