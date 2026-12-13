@@ -164,6 +164,112 @@ async function startMediaAdmin() {
       el("div", { class: "actions" }, readButton("Read the log files", box, draw)), box));
   }
 
+  // A few settings, each applied at once with a saved note beside it (the design system's pattern): video conversion, network, name.
+  const settingsPart = (id, part, title, text, readLabel) => {
+    const box = holder();
+    const draw = async (into) => {
+      const { rows } = await api(`/api/media-server/admin/${part}`);
+      const list = el("ul", { class: "settings-list", "aria-label": title });
+      const apply = async (row, value, undo, slot) => {
+        try {
+          if (row.confirm && !(await confirmDialog({ title: "Change this setting?", confirm: "Change it", danger: true,
+            message: `${row.label}: this can cut people off from ${ov.name}. You can change it back here.` }))) { undo(); return; }
+          const r = await api("/api/media-server/admin/setting", { method: "POST", body: { part, key: row.key, value, confirm: !!row.confirm } });
+          SharedComponents.savedNote(slot, r.said); announce(r.said);
+        } catch (err) { undo(); say("danger", "That did not work", err.message); }
+      };
+      rows.forEach((r, i) => {
+        const labelId = `${id}-l${i}`, slot = SharedComponents.savedSlot(`${id}-saved${i}`);
+        let control;
+        if (r.kind === "switch") {
+          const box = el("input", { type: "checkbox", role: "switch", "aria-labelledby": labelId, checked: r.value === true });
+          box.addEventListener("change", () => apply(r, box.checked, () => { box.checked = !box.checked; }, slot));
+          control = el("label", { class: "switch" }, box);
+        } else if (r.kind === "choice") {
+          control = el("select", { class: "select", "aria-labelledby": labelId }, r.choices.map(([v, w]) => el("option", { value: v, text: w, selected: v === r.value })));
+          let last = r.value;
+          control.addEventListener("change", () => apply(r, control.value, () => { control.value = last; }, slot).then?.(() => { last = control.value; }));
+        } else if (r.kind === "text") {
+          control = el("input", { type: "text", class: "input", "aria-labelledby": labelId, value: r.value, maxlength: "300" });
+          const save = el("button", { type: "button", class: "btn" }, "Save", el("span", { class: "visually-hidden", text: ` ${r.label}` }));
+          save.addEventListener("click", async () => { save.disabled = true; await apply(r, control.value, () => {}, slot); save.disabled = false; save.focus(); });
+          control = el("div", { class: "actions" }, control, save);
+        } else control = el("span", { text: r.value });
+        list.append(settingRow(r.label, r.hint, el("div", { class: "actions" }, control, slot), labelId));
+      });
+      into.replaceChildren(list);
+    };
+    return part2(id, title, text, readButton(readLabel, box, draw), box);
+  };
+  const part2 = (id, title, text, button, box) => part(id, title, text, el("div", { class: "actions" }, button), box);
+
+  // A list of ticked rows with one bar of actions: devices and API keys. A key is never shown, only the app it was made for.
+  const tickList = ({ id, what, title, text, readLabel, caption, noun, columns, cells, verb, confirmTitle, confirmText, canTick }) => {
+    const box = holder();
+    const draw = async (into) => {
+      const { rows } = await api(`/api/media-server/admin/${what}`);
+      const chosen = new Set();
+      const bar = el("div", { class: "selection-bar", role: "region", "aria-label": `Chosen ${noun}s in ${ov.name}`, hidden: true });
+      const barText = el("span", { class: "selection-bar__text", "aria-live": "polite", text: "0 selected" });
+      const go = el("button", { type: "button", class: "btn btn--danger" }, icon("trash-2"), verb);
+      const clear = el("button", { type: "button", class: "btn btn--quiet", text: "Clear" });
+      bar.append(barText, go, clear);
+      const list = el("div", { class: "stack-2" });
+      const paint = () => {
+        list.replaceChildren(rows.length ? dataListTable({ caption, nameLabel: "Name", single: true, columns: columns.map(([key, label, col]) => ({ key, label, col })),
+          rows: rows.map((r) => {
+            const tick = el("input", { type: "checkbox", "aria-label": `Choose ${r.name || r.app}`, checked: chosen.has(r.id), disabled: !canTick(r) });
+            tick.addEventListener("change", () => { if (tick.checked) chosen.add(r.id); else chosen.delete(r.id); paint(); document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] input`)?.focus(); });
+            return { key: r.id, selected: chosen.has(r.id), name: listName({ tick: el("label", { class: "list-name__pick" }, tick), name: r.name || r.app, sub: r.sub }), cells: cells(r) };
+          }) }) : emptyState(`No ${noun}s`, `${ov.name} lists none.`));
+        barText.textContent = `${chosen.size} selected`;
+        bar.hidden = !chosen.size;
+      };
+      go.addEventListener("click", async () => {
+        const ids = [...chosen];
+        if (!(await confirmDialog({ title: confirmTitle(ids.length), confirm: verb, danger: true, message: confirmText }))) { go.focus(); return; }
+        go.disabled = true;
+        try {
+          const r = await api(`/api/media-server/admin/${what}`, { method: "POST", body: { ids, what: what === "keys" ? "revoke" : "remove", confirm: true } });
+          announce(r.said); say("success", "Done", r.said + (r.skipped.length ? `: ${r.skipped.map((x) => `${x.name || "one"} (${x.why.toLowerCase()})`).join(", ")}` : ""));
+          await draw(into); into.querySelector("table")?.closest(".table-wrap")?.querySelector("input")?.focus();
+        } catch (err) { say("danger", "That did not work", err.message); go.disabled = false; go.focus(); }
+      });
+      clear.addEventListener("click", () => { chosen.clear(); paint(); });
+      into.replaceChildren(el("div", { class: "stack-2", id: `${id}-box` }, list, bar));
+      paint();
+    };
+    return part2(id, title, text, readButton(readLabel, box, draw), box);
+  };
+  const when = (iso) => (iso ? formatDate(iso) : "Never");
+
+  if (ov.parts.includes("playback")) parts.push(settingsPart("ma-playback", "playback", "Video conversion",
+    "How the server converts video for a screen that cannot play it as it is. Each choice applies at once. The test of which kind works is in System, Overview.", "Read the video conversion settings"));
+  if (ov.parts.includes("devices")) parts.push(tickList({ id: "ma-devices", what: "devices", title: "Devices", noun: "device", verb: "Sign out", canTick: () => true,
+    text: "Every device that has signed in. A device you sign out has to sign in again, and nothing on it changes.", readLabel: "Read the devices", caption: `Devices signed in to ${ov.name}`,
+    columns: [["app", "App", "col-state"], ["when", "Last active", "col-date"]], cells: (r) => ({ app: [r.app, r.version].filter(Boolean).join(" "), when: when(r.seen) }),
+    confirmTitle: (n) => `Sign out ${n === 1 ? "this device" : `these ${n} devices`}?`, confirmText: `Each device must sign in to ${ov.name} again.` }));
+  if (ov.parts.includes("network")) parts.push(settingsPart("ma-network", "network", "Network and remote access",
+    "Turn remote access and UPnP on or off here. Each asks first. The page shows the ports and HTTPS, and you change them in the server's own page.", "Read the network settings"));
+  if (ov.parts.includes("keys")) parts.push(tickList({ id: "ma-keys", what: "keys", title: "API keys", noun: "key", verb: "Revoke", canTick: (r) => !r.own,
+    text: "The apps that hold an API key. A key itself is never shown. The key Starboard uses cannot be chosen, so it cannot be revoked by mistake.", readLabel: "Read the API keys", caption: `API keys of ${ov.name}`,
+    columns: [["own", "Used by", "col-state"], ["made", "Made", "col-date"]], cells: (r) => ({ own: r.own ? "Starboard" : "Another app", made: when(r.made) }),
+    confirmTitle: (n) => `Revoke ${n === 1 ? "this key" : `these ${n} keys`}?`, confirmText: "The apps that use a revoked key stop working until they have a new one. This cannot be undone." }));
+  if (ov.parts.includes("branding")) parts.push(settingsPart("ma-branding", "branding", "Server name and sign-in message",
+    "The name shown when people choose a server, and a message on the sign-in page. Save applies it at once.", "Read the name and message"));
+  if (ov.parts.includes("backups")) {
+    const box = holder();
+    const draw = async (into) => {
+      const { rows } = await api("/api/media-server/admin/backups");
+      const make = el("button", { type: "button", class: "btn" }, icon("archive"), "Back up now");
+      make.addEventListener("click", async () => { make.disabled = true; await ask("/api/media-server/admin/backups", {}); make.disabled = false; make.focus(); });
+      into.replaceChildren(rows.length ? table(`Backups of ${ov.name}`, ["Name", "Made", "Server"], rows.map((r) => el("tr", {}, el("th", { scope: "row", text: r.name }), el("td", { text: when(r.made) }), el("td", { text: r.what }))))
+        : emptyState("No backups yet", `${ov.name} has made none.`), el("div", { class: "actions" }, make));
+    };
+    parts.push(part("ma-backups", "Backups", `Backups of ${ov.name}'s own data: its database and metadata. A restore restarts the server, so it stays in the server's own page. Needs Jellyfin 10.11 or later.`,
+      el("div", { class: "actions" }, readButton("Read the backups", box, draw)), box));
+  }
+
   // Where each job is done: nothing is hidden, and a job Starboard cannot do says why.
   const base = typeof jellyfinBase === "function" ? jellyfinBase(ov.address) : "";
   const where = (c) => {

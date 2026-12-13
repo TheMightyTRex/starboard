@@ -17,6 +17,12 @@ class Emby(mediaserver.MediaBrowser):
     page = mediaserver.PAGE
     capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "updates")  # DASH-566: Play links and Watched; the rest are Jellyfin's so far (limits)
     limits = {
+        "admin_playback": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
+        "admin_devices": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
+        "admin_network": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
+        "admin_keys": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
+        "admin_branding": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
+        "admin_backups": "Emby has no backup of its own data through its interface. Starboard's backups copy its settings folder",
         "admin_users": "Starboard has the account changes ready for Emby and keeps them off until you try them on a real Emby. Use Emby's dashboard, Users",
         "restart": "Emby's restart is in its own dashboard; Starboard restarts its container from Settings, Manage apps",
         "own_plugins": "Emby's own plug-ins are managed in Emby's dashboard, Plugins",
