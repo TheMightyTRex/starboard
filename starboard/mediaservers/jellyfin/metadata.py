@@ -29,7 +29,7 @@ import threading
 import time
 import urllib.parse
 
-from . import containers, logs, stack
+from ... import containers, logs, stack
 
 NAME = "jellyfin"
 STEPS = [("check", "Checking Jellyfin"), ("stop", "Stopping Jellyfin"), ("move", "Moving its pictures and details"),
@@ -250,7 +250,7 @@ def _wait_answer(services, wait=None):
     svc = next((s for s in services or [] if s.get("type") == "jellyfin"), None)
     if not svc:
         return True
-    from . import app_setup
+    from ... import app_setup
     until = time.monotonic() + (180 if wait is None else wait)
     while True:
         try:
@@ -287,7 +287,7 @@ def check_watches(name=NAME, helper=None, host=None, since=None, wait=None):
 
 def check_posters(services, sample=8):
     """Asks Jellyfin for a few posters, as the dashboard would; words, or "" when it cannot be asked."""
-    from . import app_setup
+    from ... import app_setup
     svc = next((s for s in services or [] if s.get("type") == "jellyfin" and s.get("api_key")), None)
     if not svc:
         return ""

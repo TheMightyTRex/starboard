@@ -12,7 +12,8 @@ import unittest
 import zipfile
 from unittest import mock
 
-from starboard import app_setup, jellyfin_metadata, plugin_libraries, plugin_zip, plugins, stack
+from starboard import app_setup, plugin_libraries, plugin_zip, plugins, stack
+from starboard.mediaservers.jellyfin import metadata as jellyfin_metadata
 from starboard import plugins_admin as pa
 from tests.test_plugins import ON_DEMAND
 

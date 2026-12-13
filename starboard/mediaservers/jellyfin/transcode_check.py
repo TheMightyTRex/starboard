@@ -11,7 +11,7 @@ import shlex
 import threading
 import time
 
-from . import containers
+from ... import containers
 
 JELLYFIN_FFMPEG = "/usr/lib/jellyfin-ffmpeg/ffmpeg"
 DRI_DIR = "/dev/dri"  # the tests point these at a folder of their own

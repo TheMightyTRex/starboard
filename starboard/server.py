@@ -693,7 +693,7 @@ def after_takeover(app, password, p, sab_ini):
         mark.done("dashboard")
         if p["choice"].get("jellyfin_metadata") is False and any(t["key"] == "jellyfin" for t in p["take"]):
             # DASH-431: the Jellyfin taken over keeps its metadata in its settings folder; it moves now, in the background
-            from . import jellyfin_metadata
+            from .mediaservers.jellyfin import metadata as jellyfin_metadata
             try:
                 jellyfin_metadata.start(app.data_dir, app.config.data["services"])
                 notes.append("Starboard is moving Jellyfin's pictures and details out of its settings folder, so Jellyfin "
@@ -2162,22 +2162,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, dict(app.jobs.status(), importing=app.importing, import_result=app.import_result,
                                            history=migrate.status(cfg.data_dir, cfg.data["services"])))
             if path == "/api/jellyfin/metadata" and method == "GET":  # DASH-431: where its metadata is
-                from . import jellyfin_metadata
+                from .mediaservers.jellyfin import metadata as jellyfin_metadata
                 return self.json(200, {**jellyfin_metadata.status(cfg.data_dir), "job": jellyfin_metadata.job() or None})
             if path == "/api/jellyfin/metadata/move" and method == "POST":  # DASH-431: out of its settings folder
-                from . import jellyfin_metadata
+                from .mediaservers.jellyfin import metadata as jellyfin_metadata
                 self.check_password(self.body())
                 logs.event("info", "jellyfin", "Moving Jellyfin's metadata out of its settings folder")
                 jellyfin_metadata.start(cfg.data_dir, cfg.data["services"])
                 return self.json(200, {"said": "Started", "job": "/api/jellyfin/metadata/job"})
             if path == "/api/jellyfin/metadata/job" and method == "GET":
-                from . import jellyfin_metadata
+                from .mediaservers.jellyfin import metadata as jellyfin_metadata
                 return self.json(200, jellyfin_metadata.job())
             if path == "/api/jellyfin/plugins" and method == "GET":  # recommended Jellyfin plug-ins (DASH-404)
-                from . import jellyfin_plugins
+                from .mediaservers.jellyfin import plugins as jellyfin_plugins
                 return self.json(200, jellyfin_plugins.status(cfg.data["services"], cfg.data_dir, cfg.data))
             if path == "/api/jellyfin/plugins" and method == "POST":
-                from . import jellyfin_plugins
+                from .mediaservers.jellyfin import plugins as jellyfin_plugins
                 b = self.body()
                 try:
                     return self.json(200, jellyfin_plugins.choose(cfg.data["services"], cfg.data_dir, str(b.get("group") or ""),
@@ -2187,13 +2187,13 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError as e:
                     return self.error(502, f"Jellyfin did not do it: {getattr(e, 'reason', e)}")
             if path == "/api/jellyfin/restart" and method == "GET":  # followed by a Restart Jellyfin button (DASH-470)
-                from . import jellyfin_plugins
+                from .mediaservers.jellyfin import plugins as jellyfin_plugins
                 try:
                     return self.json(200, jellyfin_plugins.restart_state(cfg.data["services"]))
                 except ValueError as e:
                     return self.error(400, str(e))
             if path == "/api/jellyfin/restart" and method == "POST":
-                from . import jellyfin_plugins
+                from .mediaservers.jellyfin import plugins as jellyfin_plugins
                 try:
                     jellyfin_plugins.restart(cfg.data["services"])
                 except ValueError as e:
@@ -3163,10 +3163,10 @@ class Handler(BaseHTTPRequestHandler):
                 snap["cache"] = services.cache_stats()  # key-free diagnostics: no search terms or cache keys
                 return self.json(200, snap)
             if path == "/api/system/transcode-check" and method == "GET":  # the last result of this run, never a new test (DASH-515)
-                from . import transcode_check
+                from .mediaservers.jellyfin import transcode_check
                 return self.json(200, {"result": transcode_check.last()})
             if path == "/api/system/transcode-check" and method == "POST":  # only when Test now is pressed (DASH-515)
-                from . import transcode_check
+                from .mediaservers.jellyfin import transcode_check
                 from .api_v1 import audit
                 audit(app.data_dir, "transcode_check", session=self.session_label())
                 try:
@@ -3785,7 +3785,8 @@ class Handler(BaseHTTPRequestHandler):
         """The Administration part of the media server tab (DASH-568). GET /api/media-server/admin says what is offered, from the
         settings alone; GET .../admin/<part> reads one part from the server now; POST .../admin/scan and .../admin/run do one thing
         a person asked for, and are written to the audit log. Nothing here runs unless a person opens it."""
-        from . import mediaserver, jellyfin_play, services as svc
+        from . import mediaserver, services as svc
+        from .mediaservers.jellyfin import play as jellyfin_play
         app, cfg = self.app, self.app.config
         try:
             if method == "GET" and path == "/api/media-server/admin":

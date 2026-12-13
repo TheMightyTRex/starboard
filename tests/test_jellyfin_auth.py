@@ -6,7 +6,8 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from starboard import jellyfin_metadata, plugin_libraries
+from starboard import plugin_libraries
+from starboard.mediaservers.jellyfin import metadata as jellyfin_metadata
 
 KEY = "jf-key"
 

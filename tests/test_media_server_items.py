@@ -3,7 +3,9 @@ answers of each server's documented API. Nothing real is asked: neither server w
 import unittest
 from unittest import mock
 
-from starboard import jellyfin_play, library, mediaserver, services, watched
+from starboard import library, mediaserver, services
+from starboard.mediaservers.jellyfin import play as jellyfin_play
+from starboard.mediaservers.jellyfin import watched
 from starboard.mediaservers import emby, plex
 from tests.test_media_servers_other import EMBY, PLEX, JF, Fetch
 

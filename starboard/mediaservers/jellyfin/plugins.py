@@ -37,7 +37,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from .livetv_jellyfin import _call
+from ...livetv_jellyfin import _call
 
 OFFICIAL = ("Jellyfin Stable", "https://repo.jellyfin.org/files/plugin/manifest.json")
 INTRO_SKIPPER = ("Intro Skipper", "https://intro-skipper.org/manifest.json")

@@ -86,7 +86,7 @@ def address_for(data):
     """address() for the media server in use (DASH-566): the same addresses, with `kind` (jellyfin, plex or emby), `name` and,
     for Plex and Emby, the `server_id` their web apps need in a link. None when no media server is in use, it cannot play,
     or it has no app with an address and key."""
-    from . import mediaserver, services as svc
+    from ... import mediaserver, services as svc
     one = mediaserver.active(data)
     if one is None or "play" not in one.capabilities:
         return None
@@ -121,7 +121,7 @@ def _saved_app(data_dir):
 def film_ids(jf):
     """{("tmdb", id) or ("imdb", id): Jellyfin id} for every film in Jellyfin: one list, 1,000 films a page, with only
     the provider ids (no pictures or watched data)."""
-    from . import migrate
+    from ... import migrate
     out = {}
     params = {"Recursive": "true", "IncludeItemTypes": "Movie", "Fields": "ProviderIds", "EnableImages": "false",
               "EnableUserData": "false", "EnableTotalRecordCount": "true"}
@@ -146,7 +146,7 @@ def film_ids_for_index(data_dir):
 def index_ids(data_dir):
     """(the id of the media server the ids come from, {("tmdb" or "imdb", id): its item id}) for the index build, which runs
     in its own short-lived process and reads the settings file only."""
-    from . import logs, mediaserver, services
+    from ... import logs, mediaserver, services
     try:
         with open(os.path.join(data_dir, "config.json"), encoding="utf-8") as f:
             data = json.load(f)

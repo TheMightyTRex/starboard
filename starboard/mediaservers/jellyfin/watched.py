@@ -5,7 +5,7 @@ is the account Starboard made when it set Jellyfin up. Items are matched by thei
 import re
 import urllib.parse
 
-from . import migrate, services
+from ... import migrate, services
 
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
@@ -13,7 +13,7 @@ ID_RE = re.compile(r"^[0-9a-f]{32}$")
 def _server(cfg):
     """The adapter of the media server in use when it is not Jellyfin (DASH-566): Plex and Emby answer through their own
     adapters. (None, False) with no media server in use, so nothing is drawn; (None, True) for Jellyfin, handled below."""
-    from . import mediaserver
+    from ... import mediaserver
     one = mediaserver.active(cfg.data)
     if one is None:
         return None, False

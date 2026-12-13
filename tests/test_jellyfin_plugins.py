@@ -7,7 +7,7 @@ import unittest
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from starboard import jellyfin_plugins as jp
+from starboard.mediaservers.jellyfin import plugins as jp
 from tests.jellyfin_stand_in import KEY, StandIn
 
 NEW = "https://raw.githubusercontent.com/TheMightyTRex/jellyfin-plugins/main/manifest.json"
