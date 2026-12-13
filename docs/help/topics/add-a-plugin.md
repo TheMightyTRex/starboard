@@ -11,6 +11,7 @@ is ready to use.
 
 - The plug-in is in the **Catalogue**, or you have its manifest address, its `starboard-plugin.json` file or its
   installer. Plug-ins you can add are also listed in [The plug-in collection](../basics/plugin-collection.md), and you can browse them in the [Stallboard plug-in store](https://themightytrex.github.io/stallboard/).
+- A plug-in the store lists has a **Store page** link in the Catalogue and in Manage. It opens in a new tab. A plug-in with no listing shows no link. **Plug-in store** in the footer opens the store.
 - You know your Starboard password. Adding and removing a plug-in ask for it.
 - To understand what a plug-in can and cannot do first, read
   [What a plug-in can change](../basics/what-plugins-can-change.md).

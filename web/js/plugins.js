@@ -488,6 +488,12 @@ function removeButton(p, after) {
 // An app plug-in's own web page (API 1.13, DASH-411): opened at this Starboard's address and the port Starboard
 // chose, so it works from any device on the home network that can open Starboard.
 const webAddress = (w) => `${location.protocol === "https:" ? "http:" : location.protocol}//${location.hostname}:${w.port}/`;
+// The plug-in's page in the store (DASH-761): only when it has one, so there is never a broken link.
+function storeLink(p, { compact = true } = {}) {
+  if (!p.store) return null;
+  return el("a", { class: compact ? "btn btn--quiet btn--compact" : "btn btn--quiet", href: p.store, target: "_blank", rel: "noopener noreferrer", "data-store-link": p.id },
+    icon("external-link"), "Store page", el("span", { class: "visually-hidden", text: ` for ${p.name} (opens in a new tab)` }));
+}
 function webLinks(p, compact = false) {
   if (!p.web?.length) return null;
   return p.web.map((w) => el("a", { class: compact ? "btn btn--quiet btn--compact" : "btn", href: webAddress(w), target: "_blank", rel: "noopener" },
@@ -1874,7 +1880,8 @@ async function startCatalogue() {
         // Versions for this Starboard only (DASH-330): newer ones that need a newer Starboard are said, not offered.
         // An app plug-in (DASH-411): what it uses when nobody is using it, measured, so a small server can choose.
         systemChip(e.system) ? el("div", {}, systemChip(e.system)) : null, systemLine(e.system),
-        e.rest ? el("div", { class: "list-status__note", text: `At rest: about ${e.rest.memory_mb} MB of memory and ${e.rest.cpu_percent}% of a processor` }) : null);
+        e.rest ? el("div", { class: "list-status__note", text: `At rest: about ${e.rest.memory_mb} MB of memory and ${e.rest.cpu_percent}% of a processor` }) : null,
+        e.store ? el("div", {}, storeLink(e)) : null);
       return { key: e.id, name: listName({ picture: pluginLogo(e, { compact: true }),  // the catalogue's logo, cleaned by Starboard, or its initials (API 1.14)
         name: e.name, sub: el("span", {}, e.description || "")  }), recommended: e.recommended,
         cells: { adds, version: el("div", { class: "list-version" }, el("span", { text: e.version || "" }),

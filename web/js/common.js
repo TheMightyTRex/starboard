@@ -1141,6 +1141,9 @@ function isNewer(a, b) {
 }
 
 // The design system's maker mark: the T-rex, linked to TheMightyTRexUK's GitHub profile (the same in every app).
+// The plug-in store: Stallboard, a static site run by the same maker (DASH-761).
+const STORE_HOME = "https://themightytrex.github.io/stallboard/";
+
 const MAKER_MARK = '<svg class="maker-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" fill="var(--color-logo-tile)"/><path fill="var(--color-bg)" d="M17 6.5h7.5q2.5 0 2.5 2.2V11h-4v.8h2.6v1.6H21v2.2l2.6 1.5-.6 1-2-1.1V20q0 2.2-2.4 2.9l.9 3.8h1.6V28h-4.3l-.9-4.4h-1.6l-.8 3.1h1.4V28h-4.1l1-4.9q-3.6-1-8.7.3 3.4-3.6 8.2-5.2 3.3-1.3 3.9-4.6V8.4q0-1.9 1.4-1.9Z"/><circle cx="20" cy="8.6" r="1" fill="var(--color-logo-star)"/></svg>';
 
 // The version sits at the bottom of the side menu and in the phone menu; a newer release shows "Update" above it
@@ -1179,6 +1182,9 @@ function showVersion(version, repo, latest) {
           // The help centre's pages, built from docs/help and published on GitHub Pages.
           link(`${HELP_CENTRE}index.html`, "Help", true),
           el("li", {}, el("a", { href: DISCORD_INVITE, target: "_blank", rel: "noopener noreferrer" }, "Discord support server",
+            el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))),
+          // The plug-in store, Stallboard (DASH-761).
+          el("li", {}, el("a", { href: STORE_HOME, target: "_blank", rel: "noopener noreferrer" }, "Plug-in store",
             el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))),
           notes,
           repo ? link(`https://github.com/${repo}`, "GitHub repository", true) : null,
