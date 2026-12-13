@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **More of Jellyfin's Administration.** Settings, Apps, Jellyfin has parts for **Video conversion**, **Devices**, **Network and remote access**, **API keys**, **Server name and sign-in message** and **Backups**. Choices apply at once, sign out and revoke ask first, and a key is never shown. Starboard cannot revoke its own key. Emby and Plex say why they do not offer them.
+- **More of Jellyfin's Administration.** Settings, Apps, Jellyfin has parts for video conversion, devices, network and remote access, API keys, the server name and sign-in message, and backups. Choices apply at once, and sign out and revoke ask first. Starboard never shows a key and cannot revoke its own.
 - **People in Jellyfin's Administration.** On Settings, Apps, Jellyfin, search by name, tick people, then choose **Pause**, **Resume**, **Make administrator**, **End administrator** or **Remove**. Starboard refuses a change that would lock everyone out, and logs each change with no key. Emby has the same code, off until you try it on a real Emby.
 - **Plug-in API 1.27: a media server in its own container.** A plug-in with `provides: "media-server"` and a `media_server` block can be your media server, next to the built-in Jellyfin, Emby and Plex. It answers the same contract over HTTP, and Starboard cleans every answer. Nothing was taken away, and a plug-in that does not use it is unchanged.
 - One shared test suite every media server must pass (Jellyfin, Emby and Plex from recorded answers, and a stand-in container).

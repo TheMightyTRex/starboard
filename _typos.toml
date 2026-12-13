@@ -16,6 +16,7 @@ whos = "whos"        # the list of "who can" choices
 Superceded = "Superceded"  # a status Jellyfin really sends
 devic = "devic"      # quoting a label cut short in a narrow window
 configur = "configur"  # matches "configure" and "configured"
+Pn = "Pn"            # the end of UPnP, the router feature
 rror = "rror"        # matches "Error" and "error"
 ocation = "ocation"  # matches "Location" and "location" in a sed pattern
 serach = "serach"    # a made-up error from Reelix's stand-in
