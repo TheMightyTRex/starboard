@@ -8,7 +8,9 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **More of Jellyfin's Administration.** Settings, Apps, Jellyfin has parts for video conversion, devices, network and remote access, API keys, the server name and sign-in message, and backups. Choices apply at once, and sign out and revoke ask first. Starboard never shows a key and cannot revoke its own.
+- **Plug-ins that open a web page are on the Apps page.** Kavita and the TV channel, for example, now have a card in a **Plug-ins** group. It shows the status, the address and **Open**. The address is the one phone apps and e-readers need: your server's address and the plug-in's port.
+  - Starboard works the list out from the enabled plug-ins and saves nothing in your apps. Turn a plug-in off or remove it and its card goes.
+  - An app you added yourself on the same port is not listed twice. The slide-out has **Manage plug-in** in place of Edit (DASH-771).
 - **People in Jellyfin's Administration.** On Settings, Apps, Jellyfin, search by name, tick people, then choose **Pause**, **Resume**, **Make administrator**, **End administrator** or **Remove**. Starboard refuses a change that would lock everyone out, and logs each change with no key. Emby has the same code, off until you try it on a real Emby.
 - **Plug-in API 1.27: a media server in its own container.** A plug-in with `provides: "media-server"` and a `media_server` block can be your media server, next to the built-in Jellyfin, Emby and Plex. It answers the same contract over HTTP, and Starboard cleans every answer. Nothing was taken away, and a plug-in that does not use it is unchanged.
 - One shared test suite every media server must pass (Jellyfin, Emby and Plex from recorded answers, and a stand-in container).

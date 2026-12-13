@@ -1198,6 +1198,51 @@ def web_pages(data_dir, pid, manifest=None, st=None):
             for name, _inner, _pref in plugins.published_lan(m) if isinstance(ports.get(name), int)]
 
 
+PLUGIN_GROUP = "Plug-ins"
+
+
+def _port_of(url):
+    m = re.match(r"^https?://[^/:]+:(\d{1,5})(?:/|$)", str(url or ""))
+    return int(m.group(1)) if m else None
+
+
+def plugin_apps(data_dir, services):
+    """DASH-771: the apps an enabled plug-in opens on the home network, for the Apps page, with no write to config.json.
+    One row for each published lan container that has its port, in the shape of an app of type link, with `plugin` set
+    so the page offers Manage plug-in in place of Edit. A port already used by an app in `services` is left out (the
+    owner added that app by hand). Reads only each enabled plug-in's two small files, so it costs nothing at idle."""
+    taken = {p for s in services for p in (_port_of(s.get("url")), _port_of(s.get("link"))) if p}
+    ids = {s.get("id") for s in services}
+    out = []
+    try:
+        names = sorted(os.listdir(root(data_dir)))
+    except OSError:
+        return out
+    for pid in names:
+        if not re.match(plugins.ID, pid):
+            continue
+        where = folder(data_dir, pid)
+        st = _read(os.path.join(where, "state.json"), {}) or {}
+        if st.get("state") != "enabled" or not isinstance(st.get("ports"), dict) or not st["ports"]:
+            continue
+        m = _read(os.path.join(where, "manifest.json"), {}) or {}
+        pages = web_pages(data_dir, pid, m, st)
+        for page in pages:
+            port = page["port"]
+            sid = f"plugin-{pid}" if len(pages) == 1 else f"plugin-{pid}-{page['container']}"
+            if port in taken or sid in ids or not re.fullmatch(r"[a-z0-9-]{1,80}", sid):
+                continue
+            name = str(m.get("name") or pid)[:60]
+            if len(pages) > 1:
+                name = f"{name} ({page['container']})"[:60]
+            about = re.split(r"(?<=[.!?])\s", str(m.get("description") or "").strip(), maxsplit=1)[0][:200]
+            logo = logo_info(data_dir, pid, m)
+            out.append({"id": sid, "name": name, "type": "link", "enabled": True, "background": False, "group": PLUGIN_GROUP,
+                        "description": about, "url": f"http://127.0.0.1:{port}", "link": f"http://127.0.0.1:{port}",
+                        "plugin": pid, "logo_url": (logo or {}).get("url", "")})
+    return out
+
+
 def listing_state(data_dir, pid):
     """Its saved state: installed, enabled, disabled or failed."""
     return (_read(os.path.join(folder(data_dir, pid), "state.json"), {}) or {}).get("state", "")

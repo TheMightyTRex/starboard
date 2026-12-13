@@ -378,6 +378,10 @@ class Config:
 
     # What the browser may see -------------------------------------------
 
+    def plugin_apps(self):
+        from . import plugins_admin
+        return plugins_admin.plugin_apps(self.data_dir, self.data["services"])
+
     def public(self):
         d = self.data
         return {
@@ -429,6 +433,8 @@ class Config:
             # Whether the installer gave Starboard Jellyfin's Live TV folder (STARBOARD_IPTV_DIR), for the set-up.
             "livetv_ready": bool(os.environ.get("STARBOARD_IPTV_DIR")) and os.path.isdir(os.environ.get("STARBOARD_IPTV_DIR", "")),
             "services": [public_service(s) for s in d["services"]],
+            # DASH-771: the home-network pages of enabled plug-ins, listed on Apps; never saved in this file
+            "plugin_apps": self.plugin_apps(),
             "types": {k: {"label": v["label"], "searchable": v["searchable"]} for k, v in SERVICE_TYPES.items()},
             "category_of": CATEGORY_OF,
             "default_groups": DEFAULTS["groups"],

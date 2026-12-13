@@ -9,7 +9,7 @@ Starboard names four phone apps that work well with Kavita. KOReader and Kover a
 
 - Kavita is set up in Starboard, either as the [Kavita plug-in](../plugins/kavita/README.md) or as an app you added in **Manage apps**. Read [Add an app](add-an-app.md).
 - Your phone is on your home network, or you have a way in from outside, such as a VPN.
-- You know the address of Kavita, such as `http://192.168.1.20:5000`. Starboard shows it on the app's card, or with **Open Kavita** on the plug-in's page.
+- You know the address of Kavita, such as `http://192.168.1.20:5000`. With the plug-in, Kavita has a card on the **Apps** page, in the **Plug-ins** group, with its address and **Open**. Starboard lists it by itself, so you do not add it in **Manage apps**. The phone address is the one Kavita has on your home network: your server's address, a colon and the port, such as `:5000`.
 - You have your Kavita **Auth key**. Kavita shows it, and the address for apps, under your user settings on the **3rd Party Clients** tab, with a copy button. Each person has their own. Read [Kavita's page on the Auth key and OPDS address](https://wiki.kavitareader.com/guides/user-settings/3rdpartyclients/).
 
 ## Steps
@@ -25,7 +25,7 @@ Starboard names four phone apps that work well with Kavita. KOReader and Kover a
 
    ![The Edit Kavita panel, with Read on your phone (step 3) outlined, with example data](../images/read-kavita-books-on-your-phone-2-apps.png)
 
-   If you use the plug-in, the same list is on **Settings**, then **Plug-ins**, **Manage**, then **Settings** beside Kavita, under **Read on your phone**.
+   If you use the plug-in, **Manage apps** does not list Kavita. Its card is on the **Apps** page. The same list is on **Settings**, then **Plug-ins**, **Manage**, then **Settings** beside Kavita, under **Read on your phone**.
 
 ### Use an app on your phone
 

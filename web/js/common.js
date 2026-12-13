@@ -754,7 +754,7 @@ function copyButton(text, label) {
 // The app's own icon, fetched and kept by the server; its initials when there is none.
 function appIcon(s, className = "app-icon") {
   const box = el("span", { class: `${className} has-image`, "aria-hidden": "true" });
-  const img = el("img", { src: `/api/icons/${encodeURIComponent(s.id)}?v=${encodeURIComponent(s.icon || "")}`, alt: "", loading: "lazy", decoding: "async" });
+  const img = el("img", { src: s.logo_url || `/api/icons/${encodeURIComponent(s.id)}?v=${encodeURIComponent(s.icon || "")}`, alt: "", loading: "lazy", decoding: "async" });
   img.addEventListener("error", () => { img.remove(); box.classList.remove("has-image"); box.textContent = monogram(s.name); });
   box.append(img);
   return box;
