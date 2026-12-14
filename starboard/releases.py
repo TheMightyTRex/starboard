@@ -2262,10 +2262,10 @@ RELEASES = [
             ["Wanted opens on All wanted", "A card for each type (Films, TV, Music, Books, Audiobooks and Radio) says how many are wanted, when it was last searched and what the last search did, with Search again for one type or for everything in one run."],
             ["Search and Add name the type and the place", "Every result says whether it is a Film, Series, Music artist, Book or Radio show and where it goes, and Add says what you are adding, such as Add the artist to Music."],
             ["Live TV is only its plug-in", "Without the plug-in, Starboard loads none of Live TV's code. Add the plug-in and its tab, card and Run Live TV come back; an install that uses Live TV keeps it."],
-            ["Starboard uses less memory at idle", "The image holds its Python files ready-compiled, areas of the web server load when first used, and start-up jobs with nothing to do are not loaded. IDLE_FIGURE"],
+            ["Starboard uses less memory at idle", "The image holds its Python files ready-compiled, areas of the web server load when first used, and start-up jobs with nothing to do are not loaded. Idle memory on its own falls from about 21.7 MB to about 14.5 MB, measured on 14 December 2026."],
         ],
         "security": [
-            ["SECURITY_TITLE", "SECURITY_TEXT"],
+            ["No security problem found", "The full scan, with Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and ZAP signed out and signed in, found nothing to fix in Starboard. Every release is built on Alpine's current packages."],
         ],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.44.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",

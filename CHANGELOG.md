@@ -39,8 +39,11 @@ add features.
   - Where Starboard cannot run containers, Live TV keeps running inside Starboard as before.
 - **Parts of Starboard load when first used.** Each area of the web server (sign-in, the Library, moves, set-ups and the rest) loads the first time a page or job needs it. So do a few large parts of Python, and idle memory falls by about 3 MB more (measured on 12 December 2026). A first visit to an area after a start is a few milliseconds slower (DASH-750).
 - **Start-up jobs with nothing to do are not loaded.** Five jobs run at start: carrying on a copy, an update or a full backup, the cloud sign-in tidy and the Live TV move. Each now checks first whether it has anything to do, and loads its code only then. Idle memory on its own falls by about 0.8 MB more, measured on 12 December 2026 (DASH-749).
-- **Starboard uses less memory at idle.** The image now holds its Python files ready-compiled in the smaller form Starboard runs. Every secure (https) request shares one set of security settings, made when the first one is needed. Idle memory on its own falls from about 21.7 MB to about 18.4 MB, measured on 12 December 2026 (DASH-748).
-- **The idle memory figure is up to date.** The README, help topics and Testing page said Starboard idles in about 16 MB, measured on 0.16.5 to 0.26.0. On 0.44.0 it idles in about 22 MB on its own, and about 30 MB with typical use, measured on 11 December 2026.
+- **Starboard uses less memory at idle.** The image now holds its Python files ready-compiled in the smaller form Starboard runs. Every secure (https) request shares one set of security settings, made when the first one is needed. Idle memory on its own falls from about 21.7 MB to about 18.4 MB, measured on 12 December 2026 (DASH-748). With the changes below, the total on 0.45.0 is 14.5 MiB.
+- **The idle memory figure is up to date.** The README, help topics and Testing page now say Starboard idles in about 15 MB on its own (14.5 MiB measured on 0.45.0, 14 December 2026), and about 30 MB with typical use.
+
+### Security
+- **No security problem found.** The full scan (Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and ZAP signed out and signed in) found nothing to fix in Starboard.
 
 ## [0.44.0] (11 December 2026)
 
