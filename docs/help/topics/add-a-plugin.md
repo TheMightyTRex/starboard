@@ -83,6 +83,8 @@ plug-in's name, so you know before you install it. Read the tag in three places:
 
 ![Settings, Plug-ins, Catalogue, with a plug-in row that says Jellyfin only (step 1) outlined](../images/add-a-plugin-7-needs.png)
 
+![Settings, Plug-ins, Catalogue, with the Works with choices (Everything, What I use, Jellyfin, Plex and Emby) outlined (step 1), with example data](../images/add-a-plugin-10-works-with.png)
+
 A plug-in's maker can name the system in its manifest. For older plug-ins Starboard works it out from what they may use,
 such as Jellyfin's key. Read [The `requires` field](../developers/plugin-manifest-reference.md#what-it-needs-requires).
 

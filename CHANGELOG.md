@@ -7,11 +7,17 @@ add features.
 
 ## [Unreleased]
 
+## [0.45.0] (14 December 2026)
+
 ### Added
 - **Plug-ins that open a web page are on the Apps page.** Kavita and the TV channel, for example, now have a card in a **Plug-ins** group. It shows the status, the address and **Open**. The address is the one phone apps and e-readers need: your server's address and the plug-in's port.
   - Starboard works the list out from the enabled plug-ins and saves nothing in your apps. Turn a plug-in off or remove it and its card goes.
   - An app you added yourself on the same port is not listed twice. The slide-out has **Manage plug-in** in place of Edit (DASH-771).
 - **People in Jellyfin's Administration.** On Settings, Apps, Jellyfin, search by name, tick people, then choose **Pause**, **Resume**, **Make administrator**, **End administrator** or **Remove**. Starboard refuses a change that would lock everyone out, and logs each change with no key. Emby has the same code, off until you try it on a real Emby.
+- **Works with filter in the plug-in catalogue.** Choose Everything, What I use, Jellyfin, Plex or Emby, and each plug-in says which system it works with (DASH-567).
+- **Run more of your media server from Starboard.** Settings, Apps, Jellyfin, Administration now also has video conversion, network and remote access, the server name and sign-in message, devices, API keys and backups (DASH-568).
+  - Each setting applies at once, risky ones ask first, and every change is in the audit log with no key. Starboard never shows an API key and will not revoke its own.
+  - Backups need Jellyfin 10.11 or later and are untried on a real 10.11. Emby has the same code, off until tried. Plex says why for each part.
 - **Plug-in API 1.27: a media server in its own container.** A plug-in with `provides: "media-server"` and a `media_server` block can be your media server, next to the built-in Jellyfin, Emby and Plex. It answers the same contract over HTTP, and Starboard cleans every answer. Nothing was taken away, and a plug-in that does not use it is unchanged.
 - One shared test suite every media server must pass (Jellyfin, Emby and Plex from recorded answers, and a stand-in container).
 - **Reelix links to Emby and Plex too.** Settings, Reelix, Media servers offers **Connect Emby** and **Connect Plex** with the key or token Starboard already has. Starboard links only the media server in use on its own, so Reelix does not tell one you have left. **Import lists** offers **Add the Plex watchlist** with the same token, which Starboard never shows.
@@ -34,7 +40,10 @@ add features.
 - **Parts of Starboard load when first used.** Each area of the web server (sign-in, the Library, moves, set-ups and the rest) loads the first time a page or job needs it. So do a few large parts of Python, and idle memory falls by about 3 MB more (measured on 12 December 2026). A first visit to an area after a start is a few milliseconds slower (DASH-750).
 - **Start-up jobs with nothing to do are not loaded.** Five jobs run at start: carrying on a copy, an update or a full backup, the cloud sign-in tidy and the Live TV move. Each now checks first whether it has anything to do, and loads its code only then. Idle memory on its own falls by about 0.8 MB more, measured on 12 December 2026 (DASH-749).
 - **Starboard uses less memory at idle.** The image now holds its Python files ready-compiled in the smaller form Starboard runs. Every secure (https) request shares one set of security settings, made when the first one is needed. Idle memory on its own falls from about 21.7 MB to about 18.4 MB, measured on 12 December 2026 (DASH-748).
-- **The idle memory figure is up to date.** The README, help topics and Testing page said Starboard idles in about 16 MB, measured on 0.16.5 to 0.26.0. On 0.44.0 it idles in about 22 MB on its own, and about 30 MB with typical use, measured on 11 December 2026.
+- **The idle memory figure is up to date.** The README, help and Testing page now give about 15 MB idle on its own and about 30 MB in typical use.
+
+### Security
+- **No security problem found.** The full scan (Trivy, Gitleaks, Bandit, ShellCheck, Hadolint and ZAP signed out and signed in) found nothing to fix in Starboard.
 
 ## [0.44.0] (11 December 2026)
 
@@ -1956,7 +1965,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/TheMightyTRex/starboard/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/TheMightyTRex/starboard/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/TheMightyTRex/starboard/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/TheMightyTRex/starboard/compare/v0.41.0...v0.42.0

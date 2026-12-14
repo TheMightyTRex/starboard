@@ -1641,6 +1641,7 @@ JELLYFIN = JellyfinStandIn(plugins=[{"Name": "Playback Reporting", "Version": "1
 jellyfin_plugins.find = lambda services: {"type": "jellyfin", "name": "Jellyfin", "url": f"http://127.0.0.1:{FAKE_PORT}/jellyfin", "api_key": JF_KEY}
 
 
+
 VPN_NOW = {"state": {"starting": "starting", "stopped": "stopped", "unknown": "unknown"}.get(os.environ.get("EXAMPLE_VPN_STATE", ""), "running"),
            "until": 0.0, "country": "Netherlands", "city": "Amsterdam"}
 
@@ -1663,7 +1664,10 @@ def example_default_app(path):
                      "PlayState": {"PositionTicks": 30_000_000_000, "IsPaused": False}}]
         q = dict(urllib.parse.parse_qsl(path.split("?", 1)[1])) if "?" in path else {}
         if route == "/Users":  # Watched and Play in Jellyfin (DASH-276, DASH-480): one made-up admin
-            return [{"Id": "e" * 32, "Name": "Sam", "Policy": {"IsAdministrator": True}}]
+            # People in Administration (DASH-568) reads the same call: five made-up accounts, the first an administrator, one paused
+            return [{"Id": i, "Name": n, "LastActivityDate": seen, "Policy": {"IsAdministrator": n == "Sam", "IsDisabled": n == "Tom", "IsHidden": False}}
+                    for i, n, seen in (("e" * 32, "Sam", "2026-12-12T18:20:00Z"), ("u2", "Alex", "2026-12-13T21:05:00Z"), ("u3", "Jo", "2026-12-10T09:40:00Z"),
+                                       ("u4", "Priya", "2026-12-14T07:15:00Z"), ("u5", "Tom", "2026-11-02T16:00:00Z"))]
         if route == "/Items" and (q.get("AnyProviderIdEquals") or q.get("Fields") == "ProviderIds"):
             return example_library.jellyfin_items(q)
         if route.startswith("/Shows/") and route.endswith("/Episodes"):
