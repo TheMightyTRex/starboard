@@ -40,6 +40,8 @@ card says how many are wanted, when that type was last searched, and what the la
 14. Reelix sent 2 to the download app.** Under the cards, **Searched longest ago** lists the first 3 of each type,
 with a link to the type's own page.
 
+![Activity, Wanted, All wanted with a card for each type and Search again for everything (step 1) outlined, with example data](../images/get-what-is-missing-5-all-wanted.png)
+
 1. To search every type at once, select **Search again for everything**. A question lists, for each type, how many
    are wanted and how many this run searches. **Skipped** counts the ones Starboard searched in the last day.
 

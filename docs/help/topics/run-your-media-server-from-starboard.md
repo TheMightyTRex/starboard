@@ -29,6 +29,9 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - Under **People**, choose **Read the people**, then search by name and tick one or more people. A bar appears with **Pause**, **Resume**,
      **Make administrator**, **End administrator** and **Remove**. **Remove** asks first, because the server deletes the account and what it
      has watched. Starboard never leaves the server without an administrator who can sign in: a change that would is refused before anything is sent.
+     ![The People part after Read the people, with the Search people box (step 4) outlined and five example accounts listed, with example data](../images/run-your-media-server-from-starboard-4-people.png)
+     ![Two people ticked in the People list, with the bar of Pause, Resume, Make administrator, End administrator and Remove (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-5-choose.png)
+     ![The question asked before Remove, with the dialog (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-6-remove.png)
    - **Video conversion**, **Network and remote access** and **Server name and sign-in message** are a few settings. Each choice applies at once, with a note beside it. Remote access and UPnP ask first, because turning them off can cut people off.
    - **Devices** and **API keys** are lists you tick. **Sign out** and **Revoke** ask first. Starboard never shows a key, only the app it was made for, and it will not let you choose the key it uses itself.
    - **Back up now** under **Backups** asks the server to back up its own data. Restoring one stays in the server's own page, because a restore restarts the server.

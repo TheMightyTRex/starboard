@@ -2246,6 +2246,29 @@ RELEASES = [
         ],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.43.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "0.45.0", "date": "14 December 2026",
+        "added": [
+            ["Plug-ins that open a web page are on the Apps page", "Kavita and the TV channel, for example, have a card in a Plug-ins group with the status, the address and Open. Starboard works the list out from the enabled plug-ins and saves nothing."],
+            ["A media server in its own container (plug-in API 1.27)", "A plug-in can now be your media server, next to the built-in Jellyfin, Emby and Plex, and one shared test suite holds every media server to the same contract."],
+            ["Works with filter in the plug-in catalogue", "Choose Everything, What I use, Jellyfin, Plex or Emby, and each plug-in says which system it works with."],
+            ["Run more of your media server from Starboard", "Jellyfin's Administration now has People (pause, resume, make administrator, remove), video conversion, network and remote access, the server name and sign-in message, devices, API keys and backups. Risky changes ask first, Starboard will not lock out the last administrator, and every change is in the audit log with no key."],
+            ["Reelix links to Emby and Plex too", "Settings, Reelix, Media servers offers Connect Emby and Connect Plex, and Import lists offers Add the Plex watchlist, with the key or token Starboard already has."],
+        ],
+        "changed": [
+            ["A media server is in the menu only while its plug-in is added", "Remove the plug-in and its Settings tab, dashboard panel, Play and Watched go. Your media server and its data are never touched."],
+            ["Store links", "Each plug-in the Stallboard plug-in store lists has a Store page link in Manage and the Catalogue, and the footer has Plug-in store."],
+            ["Wanted opens on All wanted", "A card for each type (Films, TV, Music, Books, Audiobooks and Radio) says how many are wanted, when it was last searched and what the last search did, with Search again for one type or for everything in one run."],
+            ["Search and Add name the type and the place", "Every result says whether it is a Film, Series, Music artist, Book or Radio show and where it goes, and Add says what you are adding, such as Add the artist to Music."],
+            ["Live TV is only its plug-in", "Without the plug-in, Starboard loads none of Live TV's code. Add the plug-in and its tab, card and Run Live TV come back; an install that uses Live TV keeps it."],
+            ["Starboard uses less memory at idle", "The image holds its Python files ready-compiled, areas of the web server load when first used, and start-up jobs with nothing to do are not loaded. IDLE_FIGURE"],
+        ],
+        "security": [
+            ["SECURITY_TITLE", "SECURITY_TEXT"],
+        ],
+        "review": [],
+        "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.44.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
 ]
 

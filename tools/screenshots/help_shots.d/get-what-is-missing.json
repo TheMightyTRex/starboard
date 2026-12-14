@@ -5,7 +5,7 @@
       "file": "get-what-is-missing-1-missing.png",
       "page": "wanted-films.html",
       "height": 800,
-      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; await until(() => btn('Find all wanted')); await wait(500); tag([...document.querySelectorAll('header a')].find((a) => a.offsetParent && a.textContent.trim() === 'Films'), 'films'); tag([...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Find Iron Garden')), 'one');",
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; await until(() => btn('Find all wanted')); await wait(500); tag([...document.querySelectorAll('header a')].find((a) => a.offsetParent && a.textContent.trim() === 'Films'), 'films'); tag([...document.querySelectorAll('main button')].find((b) => b.textContent.trim().startsWith('Search again for Iron Garden')), 'one');",
       "marks": [
         {
           "t": "$main [role=tab][aria-selected=true]",
@@ -31,7 +31,7 @@
         2,
         3
       ],
-      "alt": "Activity, Wanted with example films, with Wanted (step 1), Films (step 2) and Find beside one film (step 3) outlined"
+      "alt": "Activity, Wanted with example films, with Wanted (step 1), Films (step 2) and Search again beside one film (step 3) outlined"
     },
     {
       "topic": "get-what-is-missing",

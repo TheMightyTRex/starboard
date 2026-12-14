@@ -56,6 +56,63 @@
         3
       ],
       "alt": "Administration, with the Read the libraries button (step 3) outlined, with example data"
+    },
+    {
+      "topic": "run-your-media-server-from-starboard",
+      "file": "run-your-media-server-from-starboard-4-people.png",
+      "page": "settings-jellyfin.html",
+      "height": 900,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; await until(() => document.getElementById('ms-admin-tab')); document.getElementById('ms-admin-tab').click(); await wait(800); tag(btn('Read the people'), 'read'); btn('Read the people').click(); await until(() => document.querySelector('#ma-users-find')); await wait(500); tag(document.querySelector('#ma-users-find'), 'find');",
+      "marks": [
+        {
+          "t": "$[data-shot=find]",
+          "step": 4,
+          "side": "left",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        4
+      ],
+      "alt": "The People part after Read the people, with the Search people box (step 4) outlined and five example accounts listed, with example data"
+    },
+    {
+      "topic": "run-your-media-server-from-starboard",
+      "file": "run-your-media-server-from-starboard-5-choose.png",
+      "page": "settings-jellyfin.html",
+      "height": 900,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; await until(() => document.getElementById('ms-admin-tab')); document.getElementById('ms-admin-tab').click(); await wait(800); btn('Read the people').click(); await until(() => document.querySelector('#ma-users-find')); await wait(500); document.querySelector('input[aria-label=\"Choose Alex\"]').click(); await wait(200); document.querySelector('input[aria-label=\"Choose Jo\"]').click(); await wait(300); tag(document.querySelector('.selection-bar'), 'bar');",
+      "marks": [
+        {
+          "t": "$[data-shot=bar]",
+          "step": 4,
+          "side": "top",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        4
+      ],
+      "alt": "Two people ticked in the People list, with the bar of Pause, Resume, Make administrator, End administrator and Remove (step 4) outlined, with example data"
+    },
+    {
+      "topic": "run-your-media-server-from-starboard",
+      "file": "run-your-media-server-from-starboard-6-remove.png",
+      "page": "settings-jellyfin.html",
+      "height": 900,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const btn = (t) => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === t); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const tag = (el, name) => { el.dataset.shot = name; }; await until(() => document.getElementById('ms-admin-tab')); document.getElementById('ms-admin-tab').click(); await wait(800); btn('Read the people').click(); await until(() => document.querySelector('#ma-users-find')); await wait(500); document.querySelector('input[aria-label=\"Choose Alex\"]').click(); await wait(200); document.querySelector('input[aria-label=\"Choose Jo\"]').click(); await wait(300); [...document.querySelectorAll('.selection-bar button')].find((b) => b.textContent.trim() === 'Remove').click(); await wait(600); tag(document.querySelector('dialog[open]'), 'ask');",
+      "marks": [
+        {
+          "t": "$[data-shot=ask]",
+          "step": 4,
+          "side": "left",
+          "tail": 60
+        }
+      ],
+      "steps": [
+        4
+      ],
+      "alt": "The question asked before Remove, with the dialog (step 4) outlined, with example data"
     }
   ]
 }
