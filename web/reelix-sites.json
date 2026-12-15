@@ -43,7 +43,7 @@
     }
   ],
   "words": {
-    "intro": "Reelix finds films, series, books and music by searching sites that list them. Nothing is added unless you tick it. Settings, Reelix, Sites to search lists every site Reelix knows, about 580, including ones that need an account.",
+    "intro": "Reelix finds films, series, books and music by searching sites that list them. Nothing is added unless you tick it. Settings, Reelix, Indexers (sites to search) lists every site Reelix knows, about 580, including ones that need an account.",
     "own_question": "Do you have your own Torznab or Newznab address?",
     "own_choices": [
       "No",

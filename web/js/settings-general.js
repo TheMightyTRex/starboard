@@ -208,6 +208,10 @@ function startGeneral() {
   holder.removeAttribute("aria-busy");
   holder.replaceChildren(...onlyParts(holder, [
     section("gn-name", "Names", "The server name shows at the start of the menu. The dashboard name shows in the browser tab and in alerts.", namesForm),
+    // DASH-780: the indexers (sites to search) are Reelix's, so they live on Settings, Apps, Reelix; this is the way in from General.
+    config.services.some((x) => x.icon === "reelix") ? section("gn-idx", "Indexers (sites to search)",
+      "Reelix's indexers, the torrent sites and Usenet sites it searches. Add one, turn one off or find out which are not working.",
+      el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-reelix.html#rx-indexers-h" }, icon("search"), "Open indexers (sites to search)"))) : null,
     el("div", { id: "categories" }, section("gn-cat", "Categories", "The headings apps sit under on the Apps page, in this order. Changes apply at once.",
       el("ul", { class: "rows", id: "category-list" }), el("div", { id: "category-loose" }), addForm)),
     section("gn-card", "App cards", "What each app card shows, for everyone. Changes apply at once.",

@@ -855,12 +855,22 @@ const RXPASS = "made-up-reelix-password-41c2";
 const addresses = [];
 page.on("request", (r) => addresses.push(r.url()));
 await open("settings-reelix.html");
-await page.getByRole("button", { name: "Show sites to search" }).click();
+// DASH-775: the first site is made dead in the answer, to check Not working, its reason and Turn off.
+await page.route("**/api/reelix/admin/indexers/open", async (route) => {
+  const res = await route.fetch(); const j = await res.json();
+  if (j.items?.[0]) j.items[0].status = { failure_count: 412, disabled_until: null, last_failure_reason: "the site has moved (404)" };
+  await route.fulfill({ response: res, json: j });
+});
+await page.getByRole("button", { name: "Show indexers (sites to search)" }).click();
 await page.locator("#rx-password").fill(RXPASS);
 await page.locator("dialog button[value=ok]").click();
 await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 15000 });
 check("RX-01", "the password opens the list of sites", await page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row").count() >= 1);
-await page.getByRole("button", { name: "Add a site to search" }).click();
+const dead = page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row").first();
+check("RX-01", "a dead site says Not working, how many times and why", /Not working/.test(await dead.innerText()) && /Failed 412 times in a row: the site has moved \(404\)/.test(await dead.innerText()), await dead.innerText());
+check("RX-01", "and offers Turn off, named for the site", await dead.getByRole("button", { name: /^Turn off / }).count() === 1);
+await page.unroute("**/api/reelix/admin/indexers/open");
+await page.getByRole("button", { name: "Add an indexer" }).click();
 await page.locator(".rx-pick", { hasText: "EZTV" }).first().click();
 await page.locator("#side-panel .side-panel__foot").getByRole("button", { name: "Test" }).waitFor({ timeout: 15000 });
 await page.locator("#side-panel .side-panel__foot").getByRole("button", { name: "Test" }).click();
@@ -1134,7 +1144,7 @@ const level2 = async (p) => { await open(p); return (await page.locator(".site-h
 const headings = () => page.locator("main .settings-sections h2").evaluateAll((hs) => hs.map((h) => h.textContent.trim()).join("|"));
 check("MENU2-01", "General has General, Appearance, Lists, Discover, Hours, Alerts, Performance, Pictures, Backup/Logs",
   (await level2("settings-general.html")) === "General|Appearance|Lists|Hours|Alerts|Performance|Backup/Logs", await level2("settings-general.html"));
-check("MENU2-01", "each page shows only its own parts", (await headings()) === "Names|Categories|App cards|Set-up guide", await headings());
+check("MENU2-01", "each page shows only its own parts", (await headings()) === "Names|Indexers (sites to search)|Categories|App cards|Set-up guide", await headings());
 await open("settings-general-appearance.html");
 check("MENU2-02", "Appearance holds style and colours, the default design and accessibility", (await headings()) === "Style and colours|Default design|Accessibility", await headings());
 check("MENU2-02", "and Style is called Appearance on the menu", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Appearance");

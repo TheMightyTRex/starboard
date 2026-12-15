@@ -1,11 +1,13 @@
 [Help centre](../README.md) · Apps · how-to
 <!-- help: use / apps -->
 
-# Choose the sites Reelix searches
+# Choose Reelix's indexers (sites to search)
 
-Reelix finds films, series, books and music by searching sites that list them, then hands the best copy to your
-download app. Nothing is added unless you add it. Add, test and remove sites in **Settings**, **Apps**,
-**Reelix**, under **Sites to search**.
+Reelix finds films, series, books and music by searching indexers, which are sites that list them, such as a torrent
+site or a Usenet site. It then hands the best copy to your download app. Nothing is added unless you add it.
+
+Add, test, turn off and remove indexers in **Settings**, **Apps**, **Reelix**, under **Indexers (sites to search)**.
+From **Settings**, **General**, select **Open indexers (sites to search)** to go straight there.
 
 ## Before you begin
 
@@ -16,20 +18,20 @@ download app. Nothing is added unless you add it. Add, test and remove sites in 
 ## Steps
 
 1. Go to **Settings**, then **Apps**, then **Reelix**.
-2. Select the **Sites to search** tab, then **Show sites to search**. Enter your Reelix password, then select
+2. Select the **Indexers (sites to search)** tab, then **Show indexers (sites to search)**. Enter your Reelix password, then select
    **Continue**.
-3. Read the list. The chip beside each site says whether it is **Working**, **Failed last time** or **Not
-   active**. The line under its name says how many searches it answered, how many downloads Reelix chose from it,
+3. Read the list. The chip beside each site says whether it is **Working**, **Failed last time**, **Not
+   working** or **Inactive**. The line under its name says how many searches it answered, how many downloads Reelix chose from it,
    and how long it takes to answer.
 
-   ![Sites to search, with the list of sites (step 3) and Add a site to search (step 4) outlined, with example data](../images/choose-sites-to-search-1-list.png)
+   ![Indexers (sites to search), with the list (step 3) and Add an indexer (step 4) outlined, with example data](../images/choose-sites-to-search-1-list.png)
 
-4. Select **Add a site to search**. Enter part of a site's name, or choose **No account needed** to list only
+4. Select **Add an indexer**. Enter part of a site's name, or choose **No account needed** to list only
    public sites. **Only sites in English** is ticked to start with. **Suggested** marks the sites Install apps
    offers.
 5. Select a site. Its form opens: select **Test**, then **Save**.
 
-   ![The Add a site to search panel, with the search and No account needed (step 4) and a site (step 5) outlined, with example data](../images/choose-sites-to-search-2-add.png)
+   ![The Add an indexer panel, with the search and No account needed (step 4) and a site (step 5) outlined, with example data](../images/choose-sites-to-search-2-add.png)
 
 6. Optional: to add a search site of your own, read [Add your own search site](#add-your-own-search-site). Most
    people do not need one.
@@ -39,7 +41,7 @@ download app. Nothing is added unless you add it. Add, test and remove sites in 
    ![How Reelix searches, with Search through the VPN (step 7) outlined, with example data](../images/choose-sites-to-search-3-vpn.png)
 
 8. Optional: to check on the sites later without signing in to Reelix, open **Apps**. When some sites are failing,
-   the **Reelix** card says so, such as "1 of 3 sites failing". Select those words to go to **Sites to search**.
+   the **Reelix** card says so, such as "1 of 3 sites failing". Select those words to go to **Indexers (sites to search)**.
 
    ![Apps, with the Reelix card's line about failing sites (step 8) outlined, with example data](../images/choose-sites-to-search-4-card.png)
 
@@ -47,7 +49,7 @@ download app. Nothing is added unless you add it. Add, test and remove sites in 
 
 For your own Jackett or Prowlarr, or a Usenet search site you have an account with:
 
-1. On **Sites to search**, select **Add your own Torznab or Newznab address**.
+1. On **Indexers (sites to search)**, select **Add your own Torznab or Newznab address**.
 2. Choose **Torznab** or **Newznab**, then enter its address and API key.
 
 ## Things to note
@@ -59,10 +61,13 @@ For your own Jackett or Prowlarr, or a Usenet search site you have an account wi
   the VPN needs it too. Otherwise, leave it inactive.
 - The line on the **Reelix** card is read from Reelix's own health checks each time the card refreshes, and nothing
   more often. They name each site that is resting after failures, so Starboard can count them. They do not say how
-  many sites there are, so the total in "1 of 3" is the number you had the last time you opened **Sites to search**
+  many sites there are, so the total in "1 of 3" is the number you had the last time you opened **Indexers (sites to search)**
   and signed in, and it is left out after a week. Without it, the card says "1 site failing". When Reelix does not
   answer, the card says nothing about its sites rather than guess.
-- **Resting until** means the site failed several times, so Reelix waits before it tries again.
+- **Resting until** means the indexer failed several times, so Reelix waits before it tries again.
+- **Not working** means the indexer has failed five or more searches in a row. The line under its name says how many times
+  and why, such as a site that is down or has moved. Select **Turn off** to stop Reelix trying it, or **Edit** to change
+  its address or remove it. Turn it on again in **Edit** if the site comes back.
 - The **Sites to search** step in Install apps and the terminal set-up offers a short list of public sites and
   your own address. Nothing is ticked for you.
 - Use these sites only for files you have the right to download where you live.

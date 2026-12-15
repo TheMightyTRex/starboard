@@ -46,7 +46,7 @@ class ReelixHealth(unittest.TestCase):
     def test_each_problem_says_where_to_put_it_right(self):
         result, _ = self.asked(REPORT)
         fixes = [i["fix"] for i in result["items"]]
-        self.assertEqual(fixes[0], {"label": "Sites to search", "href": "/settings-reelix.html#rx-indexers"})
+        self.assertEqual(fixes[0], {"label": "Indexers (sites to search)", "href": "/settings-reelix.html#rx-indexers"})
         self.assertIsNone(fixes[2])
 
     def test_a_cloudflare_check_offers_flaresolverr_until_it_is_installed(self):
@@ -56,7 +56,7 @@ class ReelixHealth(unittest.TestCase):
         self.assertEqual(result["items"][0]["fix"]["href"], "/install-apps.html?wizard=1&add=flaresolverr")
         with mock.patch.object(services, "_api", return_value=report):
             again = services.health(REELIX, ["reelix", "flaresolverr"])
-        self.assertEqual(again["items"][0]["fix"]["label"], "Sites to search")
+        self.assertEqual(again["items"][0]["fix"]["label"], "Indexers (sites to search)")
 
     def test_a_healthy_reelix_gives_nothing(self):
         result, _ = self.asked({"status": "ok", "checks": [{"source": "database", "level": "ok", "message": "fine"}]})

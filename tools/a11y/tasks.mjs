@@ -1278,7 +1278,7 @@ if (r34) {
     && /^Restore the full backup from /.test(h34.text) && !h34.lost, h34.text);
 }
 // T-REELIXSITES (DASH-559) The Reelix card's line about failing sites by keyboard alone: the link is in the Tab order inside
-// the card, has a name that says what it does, and Enter goes to Sites to search.
+// the card, has a name that says what it does, and Enter goes to Indexers (sites to search).
 await page.goto(`${base}/index.html`);
 await settle();
 await page.waitForFunction(() => document.querySelector(".card__activity a[href*=rx-indexers]"), null, { timeout: 10000 }).catch(() => {});
@@ -1289,6 +1289,23 @@ if (sitesLink) {
   await page.keyboard.press("Enter");
   await page.waitForURL(/settings-reelix\.html/, { timeout: 8000 }).catch(() => {});
   check("T-REELIXSITES", "Enter opens Settings, Reelix", /settings-reelix\.html#rx-indexers/.test(page.url()), page.url());
+}
+
+// T-INDEXERS (DASH-780) Indexers (sites to search) by keyboard alone: General has the way in, Tab reaches it, Enter opens the
+// Reelix tab. The dead-indexer row is checked in journeys.mjs RX-01.
+{
+  await page.goto(`${base}/settings-general.html#gn-idx-h`);
+  await settle();
+  await page.locator("#gn-idx-h").waitFor({ timeout: 10000 }).catch(() => {});
+  const way = await tabTo((f) => f.tag === "A" && /^Open indexers \(sites to search\)$/.test(f.text), 200);
+  check("T-INDEXERS", "General has Open indexers (sites to search) in the Tab order", !!way, way ? way.text : "");
+  if (way) {
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/settings-reelix\.html/, { timeout: 8000 }).catch(() => {});
+    check("T-INDEXERS", "Enter opens Settings, Reelix at the indexers", /settings-reelix\.html#rx-indexers-h/.test(page.url()), page.url());
+    await settle();
+    // The dead-indexer row (Not working, its reason, Turn off) is checked in journeys.mjs RX-01.
+  }
 }
 
 // T35 Reelix's backup settings (DASH-385, DASH-386) by keyboard alone: the selects change with the arrow keys and

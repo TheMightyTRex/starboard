@@ -17,12 +17,12 @@ them behind its admin password, so each section asks for it before it opens.
 ### Open a section
 
 1. Go to **Settings**, then **Apps**, then **Reelix**. The page opens on **Version**. Each section has its own
-   tab under the heading, such as **Basic settings** and **Sites to search**.
+   tab under the heading, such as **Basic settings** and **Indexers (sites to search)**.
 2. For any other section, turn on **More settings** at the right of the heading. More tabs appear. The
    sections are in [Which settings are where](#which-settings-are-where).
-3. Select the section's tab, then its **Show** button, such as **Show sites to search**.
+3. Select the section's tab, then its **Show** button, such as **Show indexers (sites to search)**.
 
-   ![Settings, Reelix, with Show sites to search (step 3) outlined](../images/change-reelix-settings-1-show.png)
+   ![Settings, Reelix, with Show indexers (sites to search) (step 3) outlined](../images/change-reelix-settings-1-show.png)
 
 4. Enter your **Reelix password**, then select **Continue**. If your Reelix admin user is not called `admin`,
    open **Another Reelix user** and enter its name first.
@@ -31,7 +31,7 @@ them behind its admin password, so each section asks for it before it opens.
 
 ### Change a site, media server or download app
 
-**Sites to search**, **Media servers**, **Download apps**, **Notifications** and **Lists** are lists, with each
+**Indexers (sites to search)**, **Media servers**, **Download apps**, **Notifications** and **Lists** are lists, with each
 one's state.
 
 1. To change one, select **Edit** beside it: the **Change** panel opens. To add one, select the button under
@@ -56,7 +56,7 @@ Shown at first:
 
 - **Basic settings**: the TMDB key, **Picture quality**, **Language** and **Who can ask**.
 - **YouTube and Spotify**, in the full version only.
-- **Sites to search**. Read [Choose the sites Reelix searches](choose-sites-to-search.md).
+- **Indexers (sites to search)**. Read [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md).
 
 Under **More settings**:
 
@@ -87,7 +87,7 @@ Under **More settings**:
 
 ## Find out more
 
-- [Choose the sites Reelix searches](choose-sites-to-search.md)
+- [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md)
 - [Connect Reelix to your media server](connect-reelix-to-media-servers.md)
 - [Switch between the two versions of Reelix](switch-reelix-version.md)
 - [Update your apps](update-your-apps.md#updates-for-reelix)

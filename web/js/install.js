@@ -1023,7 +1023,7 @@ function connectGuide(state, apps) {
         el("li", {}, "Films and series information: add a free TMDB key, from themoviedb.org, in ",
           el("a", { href: "/settings-reelix.html#rx-basics-h", text: "Settings, Reelix, Basic settings" }), ", if you did not give it in the Films and series step."),
         el("li", {}, "Sites to search: the ones you chose are added. Each one's state, and the way to add more, is in ",
-          el("a", { href: "/settings-reelix.html", text: "Settings, Reelix, Sites to search" }), "."),
+          el("a", { href: "/settings-reelix.html", text: "Settings, Reelix, Indexers (sites to search)" }), "."),
         has("jellyfin") || has("audiobookshelf") ? el("li", {}, `Reelix is connected to ${[has("jellyfin") ? "Jellyfin" : "", has("audiobookshelf") ? "Audiobookshelf" : ""].filter(Boolean).join(" and ")}, so new things show up there at once. Check it, or connect again, in `,
           el("a", { href: "/settings-reelix.html#rx-mediaservers", text: "Settings, Reelix, Media servers" }), ".") : null,
       ].filter(Boolean))));

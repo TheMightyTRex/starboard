@@ -10,7 +10,7 @@ and stop following the ones you no longer want.
 ## Before you begin
 
 - Reelix is in Starboard with its key. Read [Install apps with Starboard](install-apps.md).
-- Reelix has sites to search. Read [Choose the sites Reelix searches](choose-sites-to-search.md).
+- Reelix has sites to search. Read [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md).
 
 ## Steps
 

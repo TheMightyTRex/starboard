@@ -30,7 +30,7 @@ where a setting lives.
 
 ## General
 
-- **General:** the server and dashboard names. With **More settings**: categories, what app cards show
+- **General:** the server and dashboard names, and a link to Reelix's indexers (sites to search). With **More settings**: categories, what app cards show
   and the set-up guide. Read [Organise apps into categories](organise-categories.md).
 - **Appearance:** Starboard's own style and its colours, the default design and the accessibility choices for this
   browser. Read [Choose a design for the Apps page](choose-a-design.md).
@@ -52,7 +52,7 @@ where a setting lives.
   [Add an app](add-an-app.md) and [Change or remove an app](change-or-remove-an-app.md).
 - **Your install:** what Starboard installed, a bigger or smaller install, the Usenet app and which Reelix. Read
   [Change your install](change-your-install.md) and [Switch between the two versions of Reelix](switch-reelix-version.md).
-- **Reelix:** Reelix's version, its sites to search, download apps, media servers and its own settings. Read
+- **Reelix:** Reelix's version, its indexers (sites to search), download apps, media servers and its own settings. Read
   [Change Reelix's settings in Starboard](change-reelix-settings.md).
 - **Jellyfin:** watch history from another server and the same defaults for every user. Live TV has its own
   tab under **Settings**, then **Plug-ins**, once you add it. Read [Set up free Live TV in Jellyfin](set-up-live-tv.md),

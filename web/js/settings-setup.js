@@ -1548,7 +1548,7 @@ function takeoverSection() {
             { hint: `${a.app} hides it and Starboard could not read it from ${a.app}'s own settings. Copy it from the site's own pages, usually under your account or API.` });
         });
         return el("fieldset", { class: "form-stack" }, el("legend", { text: `Keys to type for ${a.app}` }), ...rows,
-          el("p", { class: "small muted", text: "Choose Show what moves again to check them. If you leave one empty, that site moves without its key and stays off until you add it in Settings, Reelix, Sites to search." }));
+          el("p", { class: "small muted", text: "Choose Show what moves again to check them. If you leave one empty, that site moves without its key and stays off until you add it in Settings, Reelix, Indexers (sites to search)." }));
       };
       const body = () => ({ password: p2.value, qbittorrent_password: qbit.value, hold: hold.checked, secrets: typed() });
       preview.addEventListener("click", async () => {
@@ -1642,14 +1642,14 @@ function takeoverSection() {
           el("a", { class: "btn", href: `/search.html?q=${encodeURIComponent(String(x.name).replace(/\s*\(\d{4}\)$/, ""))}` }, "Add by hand",
             el("span", { class: "visually-hidden", text: ` ${x.name}` })))));
       return section("tk-review", n ? `Step ${n}: review the move` : "Review the move", "What the move left for you to check. Nothing here is urgent.",
-        r.held.length ? el("h4", { text: `Sites to search held off (${r.held.length})` }) : null,
+        r.held.length ? el("h4", { text: `Indexers (sites to search) held off (${r.held.length})` }) : null,
         r.held.length ? el("p", { class: "small muted", text: "Held so only your old apps searched until the switch. Turn them on once Starboard runs your apps, or now if your old apps no longer search." }) : null,
         r.held.length ? el("ul", { class: "rows" }, held) : null,
         r.held.length ? el("div", { class: "form-stack" }, p4f) : null,
         r.held.length ? el("div", { class: "actions" }, all) : null, said,
         sites.length ? el("h4", { text: `Sites Reelix cannot search yet (${sites.length})` }) : null,
         sites.length ? el("ul", { class: "stack-1" }, sites) : null,
-        sites.length ? el("p", {}, el("a", { href: "/settings-reelix.html#rx-indexers", text: "Add a site in Settings, Reelix, Sites to search" })) : null,
+        sites.length ? el("p", {}, el("a", { href: "/settings-reelix.html#rx-indexers", text: "Add a site in Settings, Reelix, Indexers (sites to search)" })) : null,
         r.titles_count ? el("h4", { text: `Titles that did not move (${r.titles_count})` }) : null,
         waitingTitles ? el("p", {}, `${plural(waitingTitles, "title is", "titles are")} waiting for a match: Starboard adds them by itself once they match. They are listed in `,
           el("a", { href: "#tk-waiting-h", text: "Titles waiting for a match" }), ".") : null,

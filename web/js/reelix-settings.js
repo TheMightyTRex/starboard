@@ -234,9 +234,13 @@ function rxRestingUntil(i) {
   const until = i.status?.disabled_until ? new Date(i.status.disabled_until) : null;
   return until && until > new Date() ? `Resting until ${until.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "";
 }
+// A site that has failed this many searches in a row is not working, not just resting (a dead site can fail hundreds of times).
+const RX_DEAD_AFTER = 5;
+function rxDead(i) { return i.enabled && !i.error && (i.status?.failure_count || 0) >= RX_DEAD_AFTER; }
 function rxState(i) {
   if (i.error) return chip("Cannot start", "danger");
   if (!i.enabled) return chip(...STATUS.inactive);
+  if (rxDead(i)) return chip(...STATUS.notWorking);
   if (rxRestingUntil(i)) return chip("Resting", "warning");
   if (i.status?.failure_count) return chip("Failed last time", "warning");
   return chip(...STATUS.running);
@@ -252,7 +256,7 @@ function rxResults(i) {
 }
 
 const RX_WORDS = {
-  indexers: { title: "Sites to search", one: "site", a: "a site to search", many: "sites", show: "show and change the sites Reelix searches" },
+  indexers: { title: "Indexers (sites to search)", one: "indexer", a: "an indexer", many: "indexers", show: "show and change the indexers (sites to search) Reelix uses" },
   downloadclients: { title: "Download apps", one: "download app", a: "a download app", many: "download apps", show: "show and change Reelix's download apps" },
   mediaservers: { title: "Media servers", one: "media server", a: "a media server", many: "media servers", show: "show and change Reelix's media servers" },
   notifications: { title: "Notifications", one: "notification", a: "a notification", many: "notifications", show: "show and change Reelix's notifications" },
@@ -340,14 +344,20 @@ function rxKindSection(kind, description) {
         el("span", { class: "visually-hidden", text: ` ${i.name}` }));
       edit.addEventListener("click", () => change(i));
       const where = kind === "indexers" ? rxResults(i) || "Not searched yet" : i.settings?.url || i.settings?.host || i.settings?.base_url || "";
-      const why = i.error || i.status?.last_failure_reason || "";
+      const failures = i.status?.failure_count || 0;
+      const why = i.error || (rxDead(i) ? `Failed ${failures.toLocaleString("en-GB")} times in a row${i.status?.last_failure_reason ? `: ${i.status.last_failure_reason}` : ""}` : i.status?.last_failure_reason) || "";
+      const off = kind === "indexers" && rxDead(i) ? el("button", { type: "button", class: "btn btn--quiet btn--compact" }, "Turn off", el("span", { class: "visually-hidden", text: ` ${i.name}` })) : null;
+      off?.addEventListener("click", () => reopen(async () => {
+        const r = await rxCall(kind, "save", { item: { id: i.id, implementation: i.implementation, name: i.name, enabled: false, priority: i.priority ?? 25, settings: i.settings || {} } }, `turn off ${i.name}`);
+        if (r) { data = { ...data, ...r }; draw(); announce(`${i.name} turned off`); SharedComponents.savedHere(`rx-${kind}-saved`, `${i.name} turned off`); }
+      }));
       return el("li", { class: "row row--no-lead", "data-key": String(i.id) },
         el("div", {}, el("div", { class: "row__title", text: i.name }),
           el("div", { class: "row__meta", text: [i.name !== i.implementation_name ? i.implementation_name : "", where, i.enabled && !i.error ? rxRestingUntil(i) : "", why].filter(Boolean).join(" · ") })),
-        el("div", { class: "row__side" }, rxState(i), edit));
+        el("div", { class: "row__side" }, rxState(i), off, edit));
     });
     const table = items.length ? el("ul", { class: "rows", "aria-label": words.title }, rows)
-      : emptyState(`No ${words.many} yet`, kind === "indexers" ? "Reelix cannot find anything to download until it has a site to search." : `Add ${words.a} when you need one.`);
+      : emptyState(`No ${words.many} yet`, kind === "indexers" ? "Reelix cannot find anything to download until it has an indexer (a site to search)." : `Add ${words.a} when you need one.`);
     const buttons = el("div", { class: "actions" },
       el("button", { type: "button", class: "btn", onclick: () => rxAddPanel(kind, words,
         kind === "indexers" ? data.catalogue.filter((c) => c.source === "definition") : data.catalogue, add,
@@ -1001,7 +1011,7 @@ function reelixAdminSections() {
       rxQualitySection(),
       rxRadioSection(),
       ...(full ? [rxDirectSection()] : []),  // replaceChildren writes a null as the word "null"
-      rxKindSection("indexers", "The sites Reelix searches for films, series, books and music. Nothing is added unless you add it."),
+      rxKindSection("indexers", "The indexers (sites to search) Reelix uses to find films, series, books and music, for torrent and Usenet. Nothing is added unless you add it."),
       rxSiteListSection(),
       rxKindSection("mediaservers", "Reelix tells Jellyfin and Audiobookshelf about each new file, so it shows in them at once."),
       rxKindSection("downloadclients", "The apps that download what Reelix chooses."),

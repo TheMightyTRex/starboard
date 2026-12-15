@@ -116,7 +116,7 @@ def add_sites(reelix, choice):
             why = str(e)
             if "blocked address" in why:
                 why = ("Reelix does not reach addresses on your own network unless you allow it. Turn on Addresses on "
-                       "your network in Settings, Reelix, Sites to search, then add it again")
+                       "your network in Settings, Reelix, Indexers (sites to search), then add it again")
             done.append(f"{name} was not added: {why}")
             continue
         try:

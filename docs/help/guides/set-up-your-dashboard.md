@@ -127,7 +127,7 @@ The default install works with all of these as they are. Change them when you wa
 - **Download hours:** [Download only at certain hours](../topics/set-download-hours.md).
 - **API keys by hand,** for an app Starboard did not install: [Find an app's API key](../topics/find-an-api-key.md),
   then [Change or remove an app](../topics/change-or-remove-an-app.md#change-an-apps-details).
-- **Reelix's sites and settings:** [Choose the sites Reelix searches](../topics/choose-sites-to-search.md) and
+- **Reelix's sites and settings:** [Choose Reelix's indexers (sites to search)](../topics/choose-sites-to-search.md) and
   [Change Reelix's settings in Starboard](../topics/change-reelix-settings.md).
 - **The set-up guide again:** go to **Settings**, then **General**. Turn on **More
   settings**, then select **Run the set-up guide again** under **Set-up guide**. Nothing changes until you select

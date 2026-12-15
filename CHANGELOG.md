@@ -7,6 +7,10 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Indexers are easy to find.** The sites Reelix searches are now called **Indexers (sites to search)** on the Reelix tab, in its list, buttons and help. A search for "indexer", "torrent site" or "Usenet site" finds them. **Settings**, **General** has **Open indexers (sites to search)**, which goes straight to the list (DASH-775).
+- **A dead indexer says so.** One that has failed five or more searches in a row shows **Not working**, with how many times and why, and a **Turn off** button. It uses what Starboard already reads with your Reelix password and adds no background work. Reelix would need to share its failure counts for the Apps card to name the dead one (DASH-776).
+
 ### Fixed
 - **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).
 - **From a link now has Audiobooks and Radio series in its Category list.** Downloads, From a link, **A torrent file or a newsgroup file** offered only Films, Series, Music, Books and Other (DASH-774, issue #505).
