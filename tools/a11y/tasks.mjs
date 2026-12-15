@@ -1310,7 +1310,7 @@ if (sitesLink) {
       await show.focus();
       await page.keyboard.press("Enter");
       await page.waitForTimeout(500);
-      if (await page.locator("input[type=password]").count()) { await page.keyboard.type("made-up"); await page.keyboard.press("Enter"); }
+      if (await page.locator("#rx-password").count()) { await page.locator("#rx-password").fill("made-up"); await page.locator("dialog button[value=ok]").click(); }
       await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 10000 }).catch(() => {});
       const row = page.locator("section[aria-labelledby=rx-indexers-h] .rows li", { hasText: "YTS" });
       check("T-INDEXERS", "a dead indexer says Not working with the reason", /Not working/.test(await row.innerText().catch(() => "")) && /Failed 412 times in a row: the site has moved/.test(await row.innerText().catch(() => "")), await row.innerText().catch(() => "none"));

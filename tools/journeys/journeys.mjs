@@ -1134,7 +1134,7 @@ const level2 = async (p) => { await open(p); return (await page.locator(".site-h
 const headings = () => page.locator("main .settings-sections h2").evaluateAll((hs) => hs.map((h) => h.textContent.trim()).join("|"));
 check("MENU2-01", "General has General, Appearance, Lists, Discover, Hours, Alerts, Performance, Pictures, Backup/Logs",
   (await level2("settings-general.html")) === "General|Appearance|Lists|Hours|Alerts|Performance|Backup/Logs", await level2("settings-general.html"));
-check("MENU2-01", "each page shows only its own parts", (await headings()) === "Names|Categories|App cards|Set-up guide", await headings());
+check("MENU2-01", "each page shows only its own parts", (await headings()) === "Names|Indexers (sites to search)|Categories|App cards|Set-up guide", await headings());
 await open("settings-general-appearance.html");
 check("MENU2-02", "Appearance holds style and colours, the default design and accessibility", (await headings()) === "Style and colours|Default design|Accessibility", await headings());
 check("MENU2-02", "and Style is called Appearance on the menu", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Appearance");
