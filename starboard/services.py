@@ -102,6 +102,8 @@ POOL = _LazyPool()
 
 class ServiceError(Exception):
     status = None  # the app's HTTP status, when it answered with an error
+    kind = None  # a known reason, for the page to word (DASH-820)
+    not_json = False  # the app answered with a web page or other text, not JSON
 
 
 # Shared answers ----------------------------------------------------------------
@@ -211,7 +213,9 @@ def _api(service, path, params=None, method="GET", body=None, timeout=TIMEOUT):
         logs.detail("apps", f"{service['name']} {method} {path} not reached: {e}")
         raise ServiceError(f"Cannot reach {service['name']}") from None
     except ValueError:
-        raise ServiceError(f"{service['name']} sent something that is not JSON") from None
+        err = ServiceError(f"{service['name']} sent something that is not JSON")
+        err.not_json = True  # an app that answers with a web page: the caller may know why (DASH-820)
+        raise err from None
 
 
 def _searchable(services):
@@ -758,7 +762,10 @@ def _gather(services, fn):
             else:  # it answered, but Starboard could not read the answer: say so, and keep the detail in the log
                 said = f"Starboard could not read {service['name']}'s answer"
                 logs.event("warning", "apps", f"{said}: {type(e).__name__}: {str(e)[:200]}")
-            errors.append({"service": service["id"], "message": said})
+            error = {"service": service["id"], "message": said}
+            if getattr(e, "kind", None):  # a known reason (DASH-820): the page can word it as advice, not as a fault
+                error["kind"] = e.kind
+            errors.append(error)
     return rows, errors
 
 
@@ -1025,8 +1032,20 @@ def category_list():
 
 def _recent_one(service, cutoff, size=25, with_kind=False):
     event, extra = IMPORTED[service["type"]]
-    page = _api(service, "/history", {"page": 1, "pageSize": size, "sortKey": "date", "sortDirection": "descending",
-                                      "eventType": event, **extra}) or {}
+    try:
+        page = _api(service, "/history", {"page": 1, "pageSize": size, "sortKey": "date", "sortDirection": "descending",
+                                          "eventType": event, **extra}) or {}
+    except ServiceError as e:
+        if not getattr(e, "not_json", False):
+            raise
+        # A Reelix without history for books and music (DASH-820) answers its web page instead of the list.
+        if service.get("icon") == "reelix":
+            err = ServiceError(f"{service['name']} has no finished list in this version of Reelix. Update Reelix.")
+            err.kind = "update_reelix"
+        else:
+            err = ServiceError(f"{service['name']} answered with a web page instead of its history. Check its address in Settings.")
+            err.kind = "not_an_app"
+        raise err from None
     out = []
     for r in page.get("records") or []:
         when = r.get("date") or ""
