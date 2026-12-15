@@ -327,7 +327,7 @@ async function seriesGroupsSection() {
   const rows = [
     settingRow("Group series by folder", "One Group card on the Series pages stands for a folder with many series, such as a publisher's.",
       el("label", { class: "switch" }, on), "sg-on-l"),
-    settingRow("Series a folder needs to be a group", "Smaller folders stay as plain series.", least, "sg-min-l"),
+    settingRow("Series a folder needs to be a group", "A smaller folder keeps its series as plain cards.", least, "sg-min-l"),
   ];
   const folders = found.folders || [];
   const forms = folders.map((f, i) => {
@@ -338,7 +338,7 @@ async function seriesGroupsSection() {
     const form = el("form", { class: "form-stack", novalidate: true },
       el("h3", { text: f.name }),
       el("div", { class: "form-grid" },
-        field("Shown name", name, { hint: `The folder is ${f.folder}. Leave empty to use the folder's name.`, span: true }),
+        field("Shown name", name, { hint: `Leave empty to use the folder name, ${f.folder}.`, span: true }),
         field("Also in this group", also, { hint: "One series name on each line. A series that Reelix adds later joins by its publisher, or by name here.", span: true })),
       el("div", { class: "actions" }, button));
     form.addEventListener("submit", async (e) => {
