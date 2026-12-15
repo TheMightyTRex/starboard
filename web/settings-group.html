@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Group · Settings · Starboard</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#323a77">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/parts/page-topics.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/designs.css">
+<link rel="stylesheet" href="/css/parts/folds.css">
+<link rel="stylesheet" href="/css/parts/places.css">
+<link rel="stylesheet" href="/css/settings.css">
+<script src="/js/components.js" data-manual></script>
+<script src="/js/common.js"></script>
+<script src="/js/settings-core.js" defer></script>
+<script src="/js/settings-home.js" defer></script>
+</head>
+<body class="page-settings with-rail">
+<!-- shell:start (filled in by starboard/shell.py; edit the menus there) -->
+<!-- shell:end -->
+<main id="main" tabindex="-1">
+<div class="page page--settings">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1 id="home-title">Group</h1>
+      <p class="page-head__summary" id="home-summary">Everything in this group.</p>
+    </div>
+  </div>
+  <form class="settings-home__search" role="search" aria-label="Settings" id="home-search" action="/settings-home.html">
+    <div class="search-field">
+      <label class="visually-hidden" for="home-q">Search settings</label>
+      <input class="input" id="home-q" name="q" type="search" placeholder="Search, such as vpn or hours" autocomplete="off" aria-describedby="home-count">
+      <button type="submit" class="search-field__btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="visually-hidden">Search settings</span></button>
+    </div>
+    <p class="small muted" id="home-count" role="status" aria-live="polite"></p>
+  </form>
+  <div class="settings-home" aria-busy="true" id="home-body">
+    <nav class="side-tree settings-home__tree" id="home-tree" aria-label="Settings groups"></nav>
+    <div class="settings-home__main" id="home-main"></div>
+  </div>
+</div>
+</main>
+</body>
+</html>

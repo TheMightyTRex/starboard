@@ -10,6 +10,14 @@ add features.
 ### Added
 - **Indexers are easy to find.** The sites Reelix searches are now called **Indexers (sites to search)** on the Reelix tab, in its list, buttons and help. A search for "indexer", "torrent site" or "Usenet site" finds them. **Settings**, **General** has **Open indexers (sites to search)**, which goes straight to the list (DASH-775).
 - **A dead indexer says so.** One that has failed five or more searches in a row shows **Not working**, with how many times and why, and a **Turn off** button. It uses what Starboard already reads with your Reelix password and adds no background work. Reelix would need to share its failure counts for the Apps card to name the dead one (DASH-776).
+- **A Settings home.** Settings now opens on a home with a search box, a side menu and a card for each of eight groups. The groups follow the order of the set-up guide.
+  - The first four are Set up your server, Find and download, Watch and listen, and Apps and plug-ins.
+  - The last four are People and access, Display and alerts, Keep it healthy, and More settings and about.
+  - The side menu keeps the levels: a group, then its settings. Each card lists the settings people change most, and every group has a page of its own.
+  - Nothing moved. Each setting opens the page it was on, and the old addresses and the row of areas work as before (DASH-777).
+- **Search in Settings.** Enter a word such as `vpn`, `hours` or `indexers` and the list narrows as you enter it, with the number of matches said aloud. It searches names, other words people use and the plug-ins you have added. A setting under **More settings** says so, and opening it from a result turns **More settings** on (DASH-778, finishing DASH-225).
+- **Breadcrumbs on every Settings page.** A trail such as Settings / Find and download / VPN sits before the heading. The first two parts link back to the Settings home and to the group (DASH-777).
+- The list behind the home is one file, `web/settings-registry.json`. The server reads it once for the breadcrumbs. The browser reads it for the home and search. There is no new work in the background.
 
 ### Fixed
 - **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).

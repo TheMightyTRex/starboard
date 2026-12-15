@@ -1,0 +1,784 @@
+{
+"groups": [
+{
+"id": "setup",
+"title": "Set up your server",
+"icon": "server-cog",
+"summary": "Your install, media folders, bringing in media and naming your server."
+},
+{
+"id": "find",
+"title": "Find and download",
+"icon": "download",
+"summary": "Sites to search, download apps, VPN, Usenet, quality and hours."
+},
+{
+"id": "watch",
+"title": "Watch and listen",
+"icon": "tv",
+"summary": "Your media server, audiobooks, radio, Live TV and lists."
+},
+{
+"id": "apps",
+"title": "Apps and plug-ins",
+"icon": "app-window",
+"summary": "Your apps, categories, plug-ins and the catalogue."
+},
+{
+"id": "people",
+"title": "People and access",
+"icon": "users",
+"summary": "People, passwords, sign-in methods and API keys."
+},
+{
+"id": "look",
+"title": "Display and alerts",
+"icon": "sun",
+"summary": "Appearance, long lists and alerts."
+},
+{
+"id": "health",
+"title": "Keep it healthy",
+"icon": "heart-pulse",
+"summary": "Updates, backups, restore, performance and logs."
+},
+{
+"id": "adv",
+"title": "More settings and about",
+"icon": "info",
+"summary": "Releases, about, and the settings that are rarely changed."
+}
+],
+"items": [
+{
+"id": "guide",
+"title": "Set-up guide",
+"group": "setup",
+"page": "settings-general.html#gn-guide",
+"important": true,
+"advanced": true,
+"owner": "starboard",
+"step": "start",
+"keywords": "wizard first run begin guide"
+},
+{
+"id": "install",
+"title": "Your install",
+"group": "setup",
+"page": "settings-install.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "apps",
+"keywords": "what runs install size lite full reelix version"
+},
+{
+"id": "folders",
+"title": "Media folders",
+"group": "setup",
+"page": "settings-reelix.html#rx-folders",
+"important": true,
+"advanced": true,
+"owner": "reelix",
+"step": "folders",
+"keywords": "library paths movies series music books where media is"
+},
+{
+"id": "bring-in",
+"title": "Bring in media you already have",
+"group": "setup",
+"page": "bring-in.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "bring",
+"keywords": "import copy move existing files"
+},
+{
+"id": "name",
+"title": "Name your server",
+"group": "setup",
+"page": "settings-general.html#gn-name",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "dashboard name server name title"
+},
+{
+"id": "find-apps",
+"title": "Search for new apps",
+"group": "setup",
+"page": "settings.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "apps",
+"keywords": "scan detect discover apps"
+},
+{
+"id": "indexers",
+"title": "Indexers (sites to search)",
+"group": "find",
+"page": "settings-reelix.html#rx-indexers",
+"important": true,
+"advanced": false,
+"owner": "reelix",
+"step": "sites",
+"keywords": "indexers sites to search trackers prowlarr torrent usenet sites failing dead"
+},
+{
+"id": "download-apps",
+"title": "Download apps",
+"group": "find",
+"page": "settings-reelix.html#rx-downloadclients",
+"important": true,
+"advanced": true,
+"owner": "reelix",
+"step": "sites",
+"keywords": "qbittorrent nzbget sabnzbd clients downloaders"
+},
+{
+"id": "vpn",
+"title": "VPN",
+"group": "find",
+"page": "settings-downloads.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "vpn",
+"keywords": "gluetun privacy wireguard openvpn location"
+},
+{
+"id": "usenet",
+"title": "Usenet providers",
+"group": "find",
+"page": "settings-downloads-usenet.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "usenet",
+"keywords": "newsgroup provider server nzb"
+},
+{
+"id": "quality",
+"title": "Language and picture quality",
+"group": "find",
+"page": "settings-reelix.html#rx-basics",
+"important": true,
+"advanced": false,
+"owner": "reelix",
+"step": "films",
+"keywords": "language 4k 1080p quality profile resolution"
+},
+{
+"id": "tmdb",
+"title": "Films and series information",
+"group": "find",
+"page": "settings-reelix.html#rx-information",
+"important": false,
+"advanced": true,
+"owner": "reelix",
+"step": "films",
+"keywords": "tmdb key metadata posters"
+},
+{
+"id": "hours",
+"title": "Download hours",
+"group": "find",
+"page": "settings-downloads-hours.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "hours",
+"keywords": "schedule night quiet times when downloads run"
+},
+{
+"id": "speed",
+"title": "Speed limits",
+"group": "find",
+"page": "settings-downloads-speed.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "bandwidth throttle slow limit"
+},
+{
+"id": "media-server",
+"title": "Media server (Jellyfin, Plex or Emby)",
+"group": "watch",
+"page": "settings-jellyfin.html",
+"important": true,
+"advanced": false,
+"owner": "media server",
+"step": "extras",
+"keywords": "jellyfin plex emby libraries users devices"
+},
+{
+"id": "books-audio",
+"title": "Audiobooks and podcasts",
+"group": "watch",
+"page": "settings-audiobookshelf.html",
+"important": true,
+"advanced": false,
+"owner": "audiobookshelf",
+"step": "",
+"keywords": "audiobookshelf listening progress"
+},
+{
+"id": "radio",
+"title": "Radio and podcast shows",
+"group": "watch",
+"page": "settings-radio.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "radio stations podcasts sources shows"
+},
+{
+"id": "radio-link",
+"title": "Add a show from a link",
+"group": "watch",
+"page": "settings-radio-link.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "podcast feed url follow rss"
+},
+{
+"id": "live-tv",
+"title": "Live TV",
+"group": "watch",
+"page": "settings-dispatcharr.html",
+"important": false,
+"advanced": false,
+"owner": "dispatcharr",
+"step": "",
+"keywords": "dispatcharr channels iptv"
+},
+{
+"id": "convert",
+"title": "Video conversion",
+"group": "watch",
+"page": "settings-tdarr.html",
+"important": false,
+"advanced": false,
+"owner": "tdarr",
+"step": "",
+"keywords": "tdarr transcode shrink convert"
+},
+{
+"id": "lists",
+"title": "Lists and Discover rows",
+"group": "watch",
+"page": "settings-general-lists.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "discover rows lists coming up browse"
+},
+{
+"id": "import-lists",
+"title": "Reelix import lists",
+"group": "watch",
+"page": "settings-reelix.html#rx-importlists",
+"important": false,
+"advanced": true,
+"owner": "reelix",
+"step": "",
+"keywords": "trakt imdb lists follow"
+},
+{
+"id": "rx-media",
+"title": "Reelix media server connections",
+"group": "watch",
+"page": "settings-reelix.html#rx-mediaservers",
+"important": false,
+"advanced": true,
+"owner": "reelix",
+"step": "",
+"keywords": "link jellyfin plex emby to reelix"
+},
+{
+"id": "your-apps",
+"title": "Your apps",
+"group": "apps",
+"page": "settings.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "apps",
+"keywords": "add change remove order apps addresses api keys"
+},
+{
+"id": "categories",
+"title": "Categories",
+"group": "apps",
+"page": "settings-general.html#gn-cat",
+"important": false,
+"advanced": true,
+"owner": "starboard",
+"step": "",
+"keywords": "groups apps categories order"
+},
+{
+"id": "cards",
+"title": "App cards",
+"group": "apps",
+"page": "settings-general.html#gn-card",
+"important": false,
+"advanced": true,
+"owner": "starboard",
+"step": "",
+"keywords": "what cards show status"
+},
+{
+"id": "copy",
+"title": "Copy settings from one app to another",
+"group": "apps",
+"page": "copy-settings.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "clone copy settings"
+},
+{
+"id": "plugins",
+"title": "Plug-ins you have added",
+"group": "apps",
+"page": "settings-plugins.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "extensions add on manage remove"
+},
+{
+"id": "catalogue",
+"title": "Plug-in catalogue and sources",
+"group": "apps",
+"page": "settings-plugins-catalogue.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "store add plug-in find"
+},
+{
+"id": "reelix",
+"title": "Reelix",
+"group": "apps",
+"page": "settings-reelix.html",
+"important": false,
+"advanced": false,
+"owner": "reelix",
+"step": "",
+"keywords": "reelix all settings films series"
+},
+{
+"id": "people",
+"title": "People",
+"group": "people",
+"page": "settings-people.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "people",
+"keywords": "users accounts family passwords in each app"
+},
+{
+"id": "requests",
+"title": "Requests (let other people ask)",
+"group": "people",
+"page": "settings-reelix.html#rx-requests",
+"important": false,
+"advanced": true,
+"owner": "reelix",
+"step": "people",
+"keywords": "request approval seerr"
+},
+{
+"id": "who",
+"title": "Who can open the dashboard",
+"group": "people",
+"page": "settings-security.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "password",
+"keywords": "access network login lan public"
+},
+{
+"id": "password",
+"title": "Password",
+"group": "people",
+"page": "settings-security-password.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "password",
+"keywords": "change password"
+},
+{
+"id": "sign-in",
+"title": "Sign-in methods",
+"group": "people",
+"page": "settings-security-signin.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "two-step code 2fa totp single sign-on sso"
+},
+{
+"id": "api-keys",
+"title": "API keys",
+"group": "people",
+"page": "settings-security-keys.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "keys",
+"keywords": "token api access"
+},
+{
+"id": "ai",
+"title": "Connect an AI tool",
+"group": "people",
+"page": "settings-security-ai.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "mcp claude assistant"
+},
+{
+"id": "sign-out",
+"title": "Sign out everywhere",
+"group": "people",
+"page": "settings-security-sessions.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "sessions devices logout"
+},
+{
+"id": "appearance",
+"title": "Appearance",
+"group": "look",
+"page": "settings-general-appearance.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "theme colours dark light text size accessibility contrast"
+},
+{
+"id": "design",
+"title": "Default design",
+"group": "look",
+"page": "settings-general.html#gn-design",
+"important": false,
+"advanced": true,
+"owner": "starboard",
+"step": "",
+"keywords": "apps page design"
+},
+{
+"id": "long-lists",
+"title": "Long lists",
+"group": "look",
+"page": "settings-general.html#gn-scroll",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "infinite scroll load more pages"
+},
+{
+"id": "alerts",
+"title": "Alerts",
+"group": "look",
+"page": "settings-general-alerts.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "alerts",
+"keywords": "notifications email telegram discord push"
+},
+{
+"id": "rx-notify",
+"title": "Reelix notifications",
+"group": "look",
+"page": "settings-reelix.html#rx-notifications",
+"important": false,
+"advanced": true,
+"owner": "reelix",
+"step": "alerts",
+"keywords": "reelix alerts messages"
+},
+{
+"id": "updates",
+"title": "Updates",
+"group": "health",
+"page": "settings-updates.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "updates",
+"keywords": "update starboard apps automatic version"
+},
+{
+"id": "plugin-updates",
+"title": "Plug-in updates",
+"group": "health",
+"page": "settings-updates-plugins.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "updates",
+"keywords": "update plug-ins"
+},
+{
+"id": "backups",
+"title": "Backups, logs and feedback",
+"group": "health",
+"page": "settings-general-backup.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "backup schedule copies logs send feedback"
+},
+{
+"id": "restore",
+"title": "Restore a saved copy",
+"group": "health",
+"page": "settings-restore.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "restore recover go back earlier version"
+},
+{
+"id": "performance",
+"title": "Performance",
+"group": "health",
+"page": "settings-general-performance.html",
+"important": true,
+"advanced": false,
+"owner": "starboard",
+"step": "preset",
+"keywords": "memory processor lighter lean pictures cache background"
+},
+{
+"id": "releases",
+"title": "Release notes",
+"group": "adv",
+"page": "settings-releases.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "releases what changed changelog"
+},
+{
+"id": "about",
+"title": "About Starboard",
+"group": "adv",
+"page": "settings-updates.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "version about licence access lean affiliate"
+},
+{
+"id": "rx-extras",
+"title": "Reelix extras (naming, files, books, music)",
+"group": "adv",
+"page": "settings-reelix.html#rx-library",
+"important": false,
+"advanced": true,
+"owner": "reelix",
+"step": "",
+"keywords": "naming files path mappings tags"
+},
+{
+"id": "ms-extras",
+"title": "Media server extras",
+"group": "adv",
+"page": "settings-jellyfin.html#jf-defaults",
+"important": false,
+"advanced": true,
+"owner": "media server",
+"step": "",
+"keywords": "user defaults watch history import"
+}
+],
+"pages": {
+"settings-general.html": [
+"setup",
+"General"
+],
+"setup-guide.html": [
+"setup",
+"Set-up guide"
+],
+"upgrade.html": [
+"setup",
+"Upgrade"
+],
+"settings-install.html": [
+"setup",
+"Your install"
+],
+"settings-downloads.html": [
+"find",
+"VPN"
+],
+"settings-downloads-usenet.html": [
+"find",
+"Usenet providers"
+],
+"settings-downloads-hours.html": [
+"find",
+"Download hours"
+],
+"settings-general-hours.html": [
+"find",
+"Download hours"
+],
+"settings-downloads-speed.html": [
+"find",
+"Speed limits"
+],
+"settings-jellyfin.html": [
+"watch",
+"Media server"
+],
+"settings-audiobookshelf.html": [
+"watch",
+"Audiobooks and podcasts"
+],
+"settings-radio.html": [
+"watch",
+"Radio and podcast shows"
+],
+"settings-radio-link.html": [
+"watch",
+"Add a show from a link"
+],
+"settings-radio-library.html": [
+"watch",
+"Your podcast library"
+],
+"settings-radio-logos.html": [
+"watch",
+"Station logos"
+],
+"settings-dispatcharr.html": [
+"watch",
+"Live TV"
+],
+"settings-tdarr.html": [
+"watch",
+"Video conversion"
+],
+"settings-general-lists.html": [
+"watch",
+"Lists and Discover rows"
+],
+"settings.html": [
+"apps",
+"Your apps"
+],
+"copy-settings.html": [
+"apps",
+"Copy settings"
+],
+"settings-reelix.html": [
+"apps",
+"Reelix"
+],
+"settings-plugins.html": [
+"apps",
+"Plug-ins"
+],
+"settings-plugins-catalogue.html": [
+"apps",
+"Plug-in catalogue"
+],
+"settings-plugin.html": [
+"apps",
+"Plug-in settings"
+],
+"settings-people.html": [
+"people",
+"People"
+],
+"settings-security.html": [
+"people",
+"Who can open the dashboard"
+],
+"settings-security-password.html": [
+"people",
+"Password"
+],
+"settings-security-signin.html": [
+"people",
+"Sign-in methods"
+],
+"settings-security-keys.html": [
+"people",
+"API keys"
+],
+"settings-security-ai.html": [
+"people",
+"Connect an AI tool"
+],
+"settings-security-sessions.html": [
+"people",
+"Sign out everywhere"
+],
+"settings-general-appearance.html": [
+"look",
+"Appearance"
+],
+"settings-general-alerts.html": [
+"look",
+"Alerts"
+],
+"settings-updates.html": [
+"health",
+"Updates"
+],
+"settings-updates-plugins.html": [
+"health",
+"Plug-in updates"
+],
+"settings-restore.html": [
+"health",
+"Restore"
+],
+"settings-general-performance.html": [
+"health",
+"Performance"
+],
+"settings-general-backup.html": [
+"health",
+"Backups, logs and feedback"
+],
+"settings-releases.html": [
+"adv",
+"Release notes"
+]
+}
+}
