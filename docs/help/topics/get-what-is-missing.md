@@ -28,6 +28,9 @@ and stop following the ones you no longer want.
      appears under the page heading, with **Stop**, and a summary when it ends. It carries on if you leave the page.
      **Find all wanted** is also at the top of each Library tab.
 
+     It searches at any hour, even while [download hours](set-download-hours.md) pause downloads. Anything it finds
+     waits in the download app until the hours open.
+
    ![Activity, Wanted with example films, with Wanted (step 1), Films (step 2) and Search again beside one film (step 3) outlined](../images/get-what-is-missing-1-missing.png)
 
 4. Starboard says what Reelix is doing. What Reelix finds appears in **Activity**, then **Downloads**. Read
@@ -49,6 +52,9 @@ with a link to the type's own page.
    longest ago go first.
 2. Select **Search again for** and the number to start. The progress says which types are done and which is now,
    with **Stop**. It carries on if you leave the page.
+
+   It searches at any hour, even while [download hours](set-download-hours.md) pause downloads. Anything it finds
+   waits in the download app until the hours open.
 3. To search one type, select **Search again** on its card. To search one item, select **Search again** beside it.
 
 One artist or author can make up most of a list. The card and the type's page then say so, such as **About 4,100 by

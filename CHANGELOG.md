@@ -7,6 +7,12 @@ add features.
 
 ## [Unreleased]
 
+### Fixed
+- **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).
+
+### Deprecated
+- **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
+
 ## [0.45.0] (14 December 2026)
 
 ### Added

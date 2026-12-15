@@ -79,13 +79,16 @@ class FindWantedTest(unittest.TestCase):
         self.assertEqual(done["state"], "stopped")
         self.assertLess(done["searched"], 35)
 
-    def test_download_hours_make_it_wait_then_carry_on(self):
-        hours = iter([True, True, False] + [False] * 20)
-        with mock.patch.object(fw.wanted, "search") as search, mock.patch.object(fw, "HOURS_POLL", 0.01):
-            fw.start({}, self.data, "tv", paused=lambda: next(hours))
+    def test_it_searches_while_download_hours_pause_downloads(self):
+        # DASH-787: a search costs almost nothing, and any grab waits in the download app, so the run never waits.
+        with mock.patch.object(fw.wanted, "search") as search:
+            fw.start({}, self.data, "tv")
+            self.assertFalse(fw.status()["waiting_for_hours"])
             done = wait_done(8)
         self.assertEqual(done["state"], "done")
         self.assertEqual(search.call_count, 4)
+        self.assertFalse(done["waiting_for_hours"])
+        self.assertFalse(hasattr(fw, "HOURS_POLL"))
 
     def test_a_failure_says_so_and_leaves_the_rest(self):
         with mock.patch.object(fw.wanted, "search", side_effect=fw.services.ServiceError("Reelix is down")):
