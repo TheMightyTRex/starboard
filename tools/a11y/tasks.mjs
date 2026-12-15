@@ -1307,14 +1307,13 @@ if (sitesLink) {
     await settle();
     const show = page.getByRole("button", { name: "Show indexers (sites to search)" });
     if (await show.count()) {
-      await show.focus();
-      await page.keyboard.press("Enter");
-      await page.waitForTimeout(500);
+      await show.click();
+      await page.locator("#rx-password").waitFor({ timeout: 8000 }).catch(() => {});
       if (await page.locator("#rx-password").count()) { await page.locator("#rx-password").fill("made-up"); await page.locator("dialog button[value=ok]").click(); }
       await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 10000 }).catch(() => {});
       const row = page.locator("section[aria-labelledby=rx-indexers-h] .rows li", { hasText: "YTS" });
       const rowText = await row.first().innerText({ timeout: 5000 }).catch(() => "");
-      check("T-INDEXERS", "a dead indexer says Not working with the reason", /Not working/.test(rowText) && /Failed 412 times in a row: the site has moved/.test(rowText), rowText || (await page.locator("main").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 300));
+      check("T-INDEXERS", "a dead indexer says Not working with the reason", /Not working/.test(rowText) && /Failed 412 times in a row: the site has moved/.test(rowText), rowText || (await page.locator("main").innerText().catch(() => "")).replace(/\s+/g, " ").slice(-300));
       const off = row.getByRole("button", { name: "Turn off YTS" });
       check("T-INDEXERS", "it offers Turn off, named for the indexer", await off.count() === 1);
       await off.focus();
