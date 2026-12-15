@@ -29,6 +29,7 @@ add features.
 
 ### Deprecated
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
+- **A folder of many series is one Group card on the Series pages.** In Library, Audiobooks and Books, Series now shows one **Group** card for each folder in Audiobookshelf that holds 8 or more series (for example a publisher's 60 series), above **Other series**. Select it to show its series with a path back; a search also finds series inside a group, under **In** and the group's name. Series Reelix adds later join by the Audiobookshelf publisher, or by a name list. Settings, Apps, Audiobookshelf, **Series groups** turns it off, sets the number of series, renames a group and adds series by name. No new request: the groups come from the series list Starboard already reads (DASH-824, 826, 827).
 
 ## [0.45.0] (14 December 2026)
 

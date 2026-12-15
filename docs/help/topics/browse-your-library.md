@@ -77,6 +77,14 @@ go to **Settings**, then **General**, then **Lists**, and select **Reset Library
   Read [Search for and add films, series, music and books](search-and-add.md).
 - **Networks**, **Collections**, **Stations**, **Series** and **Authors** group the same titles another way.
   Select a group to show its titles on the wall.
+- **A publisher's folder of series is one card.** When Audiobookshelf keeps many series in one folder, for example
+  60 series from a publisher in one folder, the **Series** page in Audiobooks and Books shows one **Group** card
+  for that folder, with the number of series and audiobooks, before **Other series**. Select the card to show its series.
+  To go back, select **Series** in the path at the top of the page. A search on the page also finds the series inside a
+  group, listed under **In** and the group's name.
+- To change how groups work, go to **Settings**, then **Apps**, then **Audiobookshelf**, and find **Series groups**.
+  You can turn grouping off, choose how many series make a group (8 by default), give a group another name and add
+  series by name. A series Reelix adds later joins its group when its publisher names the group.
 - Something added in the last few minutes may take a moment to appear. Starboard reads the list again from
   Reelix when it is more than five minutes old.
 - Covers come through Starboard, so your browser never contacts the image sites. To show plain tiles instead,

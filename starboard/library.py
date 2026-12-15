@@ -1852,7 +1852,7 @@ def handle(h, method, path):
         found = groups(index, tab, _by(q, tab))
         if tab in ("films", "audiobooks", "books") and not _by(q, tab):
             try:  # whole collections and series, with what is missing (12 November 2026)
-                found = group_complete.banners(tab, found, reelix, cfg.data["services"])
+                found = group_complete.banners(tab, found, reelix, cfg.data["services"], cfg.data.get("series_groups"))
             except Exception:  # noqa: BLE001 - the groups still show what you have
                 pass
         if tab == "radio" and not q.get("by"):  # station logos, from the owner's own files (12 November 2026)
@@ -1869,7 +1869,10 @@ def handle(h, method, path):
             for g in found:
                 g["logo"] = f"/api/library/network-logo?tab=tv&name={urllib.parse.quote(g['name'])}" if (have.get(g["name"].lower()) or {}).get("url") else ""
                 g["logo_tone"] = (have.get(g["name"].lower()) or {}).get("tone", "") if g["logo"] else ""
-        return h.json(200, {"groups": found,
+        extra = {}
+        if tab in ("audiobooks", "books") and not _by(q, tab):  # the folders that are groups, for Settings (DASH-826)
+            extra["folders"] = group_complete.group_folders(group_complete.abs_series(cfg.data["services"]), cfg.data.get("series_groups"))
+        return h.json(200, {"groups": found, **extra,
                             "label": GROUPS.get(f"{tab}-{_by(q, tab)}" if _by(q, tab) else tab, "Group")})
     if path == "/api/library/watched" and method == "POST":
         from .mediaservers.jellyfin import watched as _watched

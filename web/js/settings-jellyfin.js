@@ -306,6 +306,56 @@ const LISTEN_HINT = {
   audiobookshelf: "An admin's API key from that server's Settings, API Keys. Every user is read.",
 };
 
+// Settings, Audiobookshelf, Series groups (DASH-826, 827): a folder with many series is one Group card on the Series pages. A switch,
+// how many series make a group, a shown name for each group, and series names added to a group (a series Reelix adds later
+// lands in its author's folder, so it joins by publisher, or by name here). Each change is kept at once.
+async function seriesGroupsSection() {
+  let cfg, found;
+  try {
+    [cfg, found] = await Promise.all([api("/api/config"), api("/api/library/groups?tab=audiobooks")]);
+  } catch (e) { return section("sg", "Series groups", null, notice("info", "Series groups could not be loaded", e.message)); }
+  const mine = cfg.series_groups || { on: true, min: 8, names: {}, also: {} };
+  const save = async (change, control, undo) => {
+    try { const out = await api("/api/config/general", { method: "PUT", body: { series_groups: change } }); Object.assign(mine, out.series_groups || change); settingSaved(); }
+    catch (e) { problem(e.message, control); undo?.(); }
+  };
+  const on = el("input", { type: "checkbox", role: "switch", checked: mine.on, "aria-labelledby": "sg-on-l" });
+  on.addEventListener("change", () => save({ on: on.checked }, on, () => { on.checked = !on.checked; }));
+  const least = el("select", { class: "select", id: "sg-min", "aria-labelledby": "sg-min-l" },
+    [5, 8, 10, 15, 20, 30].map((n) => el("option", { value: n, text: `${n} series`, selected: n === Number(mine.min) })));
+  least.addEventListener("change", () => save({ min: Number(least.value) }, least));
+  const rows = [
+    settingRow("Group series by folder", "A folder with many series, such as a publisher's, shows as one Group card on the Series pages.",
+      el("label", { class: "switch" }, on), "sg-on-l"),
+    settingRow("Series a folder needs to be a group", "Smaller folders stay as plain series.", least, "sg-min-l"),
+  ];
+  const folders = found.folders || [];
+  const forms = folders.map((f, i) => {
+    const name = el("input", { class: "input", id: `sg-name-${i}`, value: mine.names?.[f.folder] || "", placeholder: f.folder, autocomplete: "off" });
+    const also = el("textarea", { class: "input", id: `sg-also-${i}`, rows: 4, spellcheck: "false" });
+    also.value = (mine.also?.[f.folder] || []).join("\n");
+    const button = el("button", { type: "submit", class: "btn" }, "Save");
+    const form = el("form", { class: "form-stack", novalidate: true },
+      el("h3", { text: f.name }),
+      el("div", { class: "form-grid" },
+        field("Shown name", name, { hint: `The folder is ${f.folder}. Leave empty to use the folder's name.`, span: true }),
+        field("Also in this group", also, { hint: "One series name on each line. A series Reelix adds later joins by its publisher, or by name here.", span: true })),
+      el("div", { class: "actions" }, button));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const names = { ...(mine.names || {}) }; const list = { ...(mine.also || {}) };
+      if (name.value.trim()) names[f.folder] = name.value.trim(); else delete names[f.folder];
+      const lines = also.value.split("\n").map((t) => t.trim()).filter(Boolean);
+      if (lines.length) list[f.folder] = lines; else delete list[f.folder];
+      await save({ names, also: list }, button);
+    });
+    return form;
+  });
+  return section("sg", "Series groups", "How the Series pages in Library, Audiobooks and Books gather a folder of series into one card.",
+    el("ul", { class: "settings-rows" }, rows), ...forms,
+    mine.on && !folders.length ? el("p", { class: "small muted", text: "No folder has enough series to make a group yet." }) : null);
+}
+
 async function startListening() {
   const root = $("#listening-sections");
   let d;
@@ -412,6 +462,7 @@ async function startListening() {
   root.removeAttribute("aria-busy");
   root.replaceChildren(...[
     top,
+    d.abs && !d.abs_problem ? await seriesGroupsSection() : null,
     section("ls-copy", "Copy listening progress", "Where everyone is in each audiobook, and what they finished, into Audiobookshelf. Copy it once Audiobookshelf has scanned in your books.",
       readForm, readResult, imported, mapping, matchSame ? el("div", { class: "actions" }, matchSame) : null, applyRows,
       el("div", { class: "actions" }, jobRun(d.job), applyNow), scanNow ? el("div", { class: "actions" }, scanNow) : null, scanSaid, rules),

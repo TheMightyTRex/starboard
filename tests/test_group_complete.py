@@ -65,3 +65,67 @@ class Complete(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _many(folder, n, publisher=""):
+    return {gc.fold(f"{folder} {k}"): {"name": f"{folder} {k}", "books": [], "f": folder, "p": publisher} for k in range(n)}
+
+
+class SeriesGroups(unittest.TestCase):
+    """Big Finish on the Series page (DASH-824, 826, 827): a folder with enough series is one group."""
+
+    def test_folder_with_enough_series_is_a_group(self):
+        series = {**_many("Big Finish", 9), **_many("Terry Pratchett", 3), "loose": {"name": "Loose", "books": [], "f": "", "p": ""}}
+        got = gc.series_groups(series)
+        self.assertEqual({v for v in got.values()}, {"Big Finish"})
+        self.assertEqual(len(got), 9)  # a folder under the threshold and a series in no folder stay plain series
+
+    def test_threshold_name_and_off(self):
+        series = {**_many("Big Finish", 9), **_many("Terry Pratchett", 3)}
+        self.assertEqual(len(gc.series_groups(series, {"min": 3})), 12)
+        self.assertEqual(set(gc.series_groups(series, {"names": {"Big Finish": "BF"}}).values()), {"BF"})
+        self.assertEqual(gc.series_groups(series, {"on": False}), {})
+        self.assertEqual([f["folder"] for f in gc.group_folders(series, {})], ["Big Finish"])
+
+    def test_later_series_join_by_publisher_then_by_name(self):
+        series = {**_many("Big Finish", 8),
+                  "tlv": {"name": "Time Lord Victorious", "books": [], "f": "Alan Barnes", "p": "Big Finish Productions"},
+                  "named": {"name": "Named", "books": [], "f": "Someone", "p": ""},
+                  "other": {"name": "Other", "books": [], "f": "Someone", "p": "SPV"}}
+        got = gc.series_groups(series, {"also": {"Big Finish": ["Named"]}})
+        self.assertEqual(got["tlv"], "Big Finish")  # the publisher names the group
+        self.assertEqual(got["named"], "Big Finish")  # the name list
+        self.assertNotIn("other", got)
+
+    def test_majority_folder_from_the_series_answer(self):
+        def book(rel, publisher=""):
+            return {"relPath": rel, "media": {"metadata": {"title": rel, "authorName": "A", "publisher": publisher}}}
+        answer = {"results": [{"name": "Mixed", "books": [book("Big Finish/Range/One", "Big Finish Productions"), book("Big Finish/Range/Two"),
+                                                          book("Author/Three")]}], "total": 1}
+        with mock.patch.object(gc, "_abs", return_value={"url": "http://x", "api_key": "k"}), \
+                mock.patch.object(gc, "_abs_get", side_effect=[{"libraries": [{"id": "l", "mediaType": "book"}]}, answer]), \
+                mock.patch.object(services, "cached", side_effect=lambda key, secs, fn: fn()):
+            got = gc.abs_series([{"type": "audiobookshelf"}])["mixed"]
+        self.assertEqual((got["f"], got["p"]), ("Big Finish", "Big Finish Productions"))
+
+    @mock.patch.object(services, "cached", side_effect=lambda key, secs, fn: fn())
+    @mock.patch.object(gc, "audible_known", return_value=[])
+    def test_banners_mark_the_group(self, *_):
+        series = _many("Big Finish", 8)
+        found = [{"name": "Big Finish 1", "count": 1, "have": 1}, {"name": "Elsewhere", "count": 1, "have": 1}]
+        with mock.patch.object(gc, "abs_series", return_value=series):
+            out = gc.banners("audiobooks", found, {}, [], {"min": 8})
+        self.assertEqual(out[0]["grp"], "Big Finish")
+        self.assertNotIn("grp", out[1])
+
+
+class SeriesGroupSettings(unittest.TestCase):
+    def test_clean(self):
+        from starboard import config
+        cur = {"on": True, "min": 8, "names": {}, "also": {}}
+        out = config.clean_series_groups({"min": 5, "also": {"Big Finish": [" A ", "", "B"]}, "names": {"Big Finish": "BF "}}, cur)
+        self.assertEqual((out["min"], out["also"], out["names"]), (5, {"Big Finish": ["A", "B"]}, {"Big Finish": "BF"}))
+        with self.assertRaises(config.ConfigError):
+            config.clean_series_groups({"min": 1}, cur)
+        with self.assertRaises(config.ConfigError):
+            config.clean_series_groups({"also": {"x": "not a list"}}, cur)

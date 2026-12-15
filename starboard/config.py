@@ -93,6 +93,9 @@ DEFAULTS = {
     "plugins_auto_update": False,
     "jellyfin_plugins_auto_update": False,
     "auto_update_hours": "download",
+    # Series groups (DASH-824, 826): a folder with `min` or more series is one card on the Series pages. `names`: a shown name
+    # for a folder; `also`: series names added to a folder's group (Reelix adds new series elsewhere than the folder).
+    "series_groups": {"on": True, "min": 8, "names": {}, "also": {}},
     "infinite_scroll": True,  # long lists load more as you near the end; False keeps the Show more button (DASH-277)
     # The dashboard (DASH-239): the layout, and its cards when changed from the layout's own (None = the layout's).
     "dashboard": {"layout": "glance", "cards": None},
@@ -412,6 +415,7 @@ class Config:
             "jellyfin_plugins_auto_update": d.get("jellyfin_plugins_auto_update", False),
             "auto_update_hours": d.get("auto_update_hours", "download"),
             "infinite_scroll": d.get("infinite_scroll", True),
+            "series_groups": d.get("series_groups") or DEFAULTS["series_groups"],
             "dashboard": d.get("dashboard") or {"layout": "glance", "cards": None},
             "upcoming_view": d["upcoming_view"],
             "upcoming_days": d["upcoming_days"],
@@ -521,6 +525,8 @@ class Config:
                 d["performance"]["preset"] = matching_preset(d)  # a change by hand is Custom, unless it matches one
             if "logs" in incoming:
                 d["logs"] = clean_logs(incoming["logs"], d["logs"])
+            if "series_groups" in incoming:
+                d["series_groups"] = clean_series_groups(incoming["series_groups"], d.get("series_groups") or DEFAULTS["series_groups"])
             if "backup_schedule" in incoming:
                 if incoming["backup_schedule"] not in BACKUP_SCHEDULES:
                     raise ConfigError("Choose Off, Manual, Weekly or Nightly")
@@ -551,7 +557,7 @@ GENERAL_RIGHTS = {
     "site_name": "manage", "server_name": "manage", "design": "manage", "own_colours": "manage", "shadows_off": "manage", "shadows_note": "manage", "groups": "manage", "move_apps": "manage",
     "dashboard": "manage", "upcoming_view": "manage", "upcoming_days": "manage", "show_home_address": "manage",
     "show_outside_address": "manage", "fetch_icons": "manage", "show_posters": "manage", "settings_advanced": "manage",
-    "infinite_scroll": "manage", "download_hours": "manage", "preset": "manage", "performance": "manage",
+    "infinite_scroll": "manage", "series_groups": "manage", "download_hours": "manage", "preset": "manage", "performance": "manage",
     "setup_guide_done": "manage",
     # What Starboard does by itself or reaches out to
     "update_check": "admin", "ux_notes": "admin", "reelix_auto_update": "admin", "starboard_auto_update": "admin", "apps_auto_update": "admin",
@@ -658,6 +664,40 @@ def clean_performance(incoming, current):
             if value not in choices:
                 raise ConfigError("Choose a value from the list")
             out[key] = value
+    return out
+
+
+def clean_series_groups(incoming, current):
+    """Settings, Library, Series groups (DASH-826): on or off, the series a folder needs, a shown name for a folder, and
+    series names added to a folder's group. Each text is kept short; a folder or name that is empty is dropped."""
+    if not isinstance(incoming, dict):
+        raise ConfigError("Send the series group settings as an object")
+    out = {"on": bool(current.get("on", True)), "min": int(current.get("min") or 8), "names": dict(current.get("names") or {}),
+           "also": {k: list(v) for k, v in (current.get("also") or {}).items()}}
+    if "on" in incoming:
+        out["on"] = bool(incoming["on"])
+    if "min" in incoming:
+        try:
+            least = int(incoming["min"])
+        except (TypeError, ValueError):
+            least = 0
+        if not 2 <= least <= 100:
+            raise ConfigError("Choose a number of series from 2 to 100")
+        out["min"] = least
+    for key, size in (("names", 60), ("also", 60)):
+        if key in incoming:
+            if not isinstance(incoming[key], dict) or len(incoming[key]) > 50:
+                raise ConfigError("Send at most 50 folders")
+            if key == "names":
+                out[key] = {str(k).strip()[:120]: str(v).strip()[:size] for k, v in incoming[key].items() if str(k).strip() and str(v).strip()}
+            else:
+                out[key] = {}
+                for k, v in incoming[key].items():
+                    if not isinstance(v, list) or len(v) > 200:
+                        raise ConfigError("Send at most 200 series names for a group")
+                    names = [str(n).strip()[:200] for n in v if str(n).strip()]
+                    if str(k).strip() and names:
+                        out[key][str(k).strip()[:120]] = names
     return out
 
 

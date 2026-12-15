@@ -93,6 +93,35 @@ for i, t in enumerate(_titles(40, 3), 1):
                   "overview": "A made-up book for the preview.", "genres": [["Fantasy", "Mystery", "History", "Science fiction"][i % 4]],
                   "language": ["eng", "eng", "fre", "ger"][i % 4],
                   "series": [{"id": 1, "title": "The Glass Harbour", "position": str(i // 4 + 1)}] if i % 4 == 0 else []})
+# Series groups (DASH-824, EXAMPLE_SERIES_GROUPS=1): a made-up folder of 20 series that becomes a Group card, 4 series from a
+# small folder and 3 loose ones, as Audiobookshelf lists them (ABS_SERIES, for the example server's /abs). The names follow
+# the real pattern of a publisher's ranges. One series is new from Reelix: in an author's folder, with its publisher named.
+GROUP_FOLDER = "Big Finish"
+GROUP_RANGES = ["Doctor Who - Main Range", "Doctor Who - Short Trips", "Doctor Who - The Companion Chronicles", "Bernice Summerfield", "Torchwood",
+                "Doctor Who - The Fourth Doctor Adventures", "Jago & Litefoot", "Doctor Who - The Eighth Doctor Adventures", "Gallifrey",
+                "Doctor Who - The Lost Stories", "UNIT - The New Series", "The Diary of River Song", "Iris Wildthyme", "Dalek Empire",
+                "Counter-Measures", "The War Master", "Vienna", "Graceless", "Sarah Jane Smith", "The Churchill Years"]
+SMALL_FOLDER = ("Terry Pratchett", ["Discworld - Witches", "Discworld - Death", "Discworld - City Watch", "Discworld - Rincewind"])
+LOOSE = [("Rivers of London", "Ben Aaronovitch"), ("The Murderbot Diaries", "Martha Wells"), ("Hercule Poirot", "Agatha Christie")]
+NEW_FROM_REELIX = ("Doctor Who - Time Lord Victorious", "Alan Barnes", "Big Finish Productions")
+ABS_SERIES = []
+if os.environ.get("EXAMPLE_SERIES_GROUPS") == "1":
+    plan = [(r, GROUP_FOLDER + "/" + r, "Big Finish Cast", "") for r in GROUP_RANGES]
+    plan += [(n, SMALL_FOLDER[0] + "/" + n, SMALL_FOLDER[0], "") for n in SMALL_FOLDER[1]]
+    plan += [(n, a + "/" + n, a, "") for n, a in LOOSE]
+    plan += [(NEW_FROM_REELIX[0], NEW_FROM_REELIX[1] + "/" + NEW_FROM_REELIX[0], NEW_FROM_REELIX[1], NEW_FROM_REELIX[2])]
+    for k, (name, rel, author, maker) in enumerate(plan):
+        books = []
+        for n in (1, 2):
+            bid = 1000 + k * 2 + n
+            title = f"{name}: Part {n}"
+            BOOKS.append({"id": bid, "title": title, "sort_title": "", "year": 2000 + k, "release_date": f"{2000 + k}-05-01", "author_name": author,
+                          "images": {"poster": _poster(bid)}, "added": _added(bid), "monitored_ebook": False, "monitored_audiobook": True,
+                          "ebook_file": None, "audiobook_file": {"id": bid, "narrator": NARRATORS[k % 4], "cutoff_met": True},
+                          "overview": "A made-up audiobook for the preview.", "genres": ["Science fiction"], "language": "eng", "series": []})
+            books.append({"relPath": f"{rel}/{title}", "sequence": str(n), "media": {"metadata": {
+                "title": title, "authorName": author, "seriesName": f"{name} #{n}", "publisher": maker}}})
+        ABS_SERIES.append({"name": name, "books": books})
 ARTISTS = [{"id": i, "name": t, "sort_name": "", "images": {"poster": _poster(i + 300)}, "added": _added(i + 7), "country": "GB",
             "genres": [["Folk", "Jazz", "Electronic"][i % 3]], "monitored": i % 7 != 0,
             "statistics": {"album_count": 1 + i % 4, "track_count": 10 + i, "track_file_count": 10 + i if i % 3 else 6}}

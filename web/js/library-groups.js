@@ -40,10 +40,90 @@ function collectionCard(g, href) {
       ring));
 }
 
+// Series groups (DASH-824): the server marks each series that sits in a group (a folder with many series, such as Big Finish) with
+// `grp`. The page draws one Group card for each, then the other series; opening a group shows its series in the same grid.
+// Nothing more is asked for: the groups come from the one list. The address ?in=<group> is the opened group.
+let openGroup = "";
+const hasGroups = () => allGroups.some((g) => g.grp);
+const membersOf = (name) => allGroups.filter((g) => g.grp === name);
+const groupNames = () => [...new Set(allGroups.filter((g) => g.grp).map((g) => g.grp))].sort((a, b) => a.localeCompare(b, "en-GB"));
+const groupHref = (name) => `${location.pathname}?in=${encodeURIComponent(name)}`;
+const plainClick = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button);
+
+function groupCard(name) {
+  const members = membersOf(name);
+  const books = members.reduce((n, g) => n + (g.have || 0), 0);
+  const covers = members.filter((g) => g.poster).slice(0, 4);
+  const art = el("div", { class: "collection-card__art", "aria-hidden": "true" },
+    covers.length ? el("img", { class: "collection-card__back", src: covers[0].poster, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null,
+    el("div", { class: "collection-card__posters" }, covers.map((g) => el("img", { class: "collection-card__poster", src: g.poster, alt: "", loading: "lazy",
+      onerror: (e) => e.target.replaceWith(el("span", { class: "collection-card__poster is-missing" })) }))));
+  const counts = `${gCount(members.length, ["series", "series"])} · ${gCount(books, G_NOUN[G_TAB])}`;
+  const link = el("a", { class: "collection-card__link", href: groupHref(name), "data-group-card": name, text: name,
+    "aria-label": `${name}, ${gCount(members.length, ["series", "series"])}, ${gCount(books, G_NOUN[G_TAB])}` });
+  link.addEventListener("click", (e) => { if (plainClick(e)) { e.preventDefault(); showGroup(name); } });
+  return el("li", { class: "collection-card collection-card--group" }, art,
+    el("div", { class: "collection-card__body" },
+      el("div", { class: "collection-card__words" }, el("h3", { class: "collection-card__name" }, link), el("p", { class: "collection-card__meta", text: counts })),
+      el("span", { class: "chip", "data-tone": "info", text: "Group" })));
+}
+
+// Open or close a group without leaving the page: the address changes (Back works), and focus goes to the heading when a group
+// opens and to the group's card when it closes.
+function showGroup(name, { push = true } = {}) {
+  const was = openGroup;
+  openGroup = name || "";
+  if (push) history.pushState({}, "", openGroup ? groupHref(openGroup) : location.pathname);
+  $("#groups-q").value = "";
+  drawGroups("");
+  if (openGroup) $("h1").focus();
+  else if (was) $$("[data-group-card]").find((a) => a.dataset.groupCard === was)?.focus();
+}
+
 function drawGroups(words) {
   const box = $("#groups");
-  const shown = allGroups.filter((g) => !words || g.name.toLowerCase().includes(words.toLowerCase()));
+  const grouped = hasGroups();
+  if (openGroup && !membersOf(openGroup).length) openGroup = "";
+  const pool = !grouped ? allGroups : openGroup ? membersOf(openGroup) : allGroups.filter((g) => !g.grp);
+  const has = (name) => !words || name.toLowerCase().includes(words.toLowerCase());
+  const shown = pool.filter((g) => has(g.name));
+  if (grouped) {  // the page's own heading and way back, so an opened group reads as a page of its own
+    const h1 = $("h1");
+    const sum = $(".page-head__summary");
+    h1.dataset.was ||= h1.textContent;
+    sum.dataset.was ||= sum.textContent;
+    h1.textContent = openGroup || h1.dataset.was;
+    h1.tabIndex = -1;
+    sum.textContent = openGroup ? `${gCount(pool.length, ["series", "series"])}, from the ${openGroup} folder in your library.` : sum.dataset.was;
+    if (!$("#groups-crumbs")) $(".page-head").before(el("nav", { class: "breadcrumbs", id: "groups-crumbs", "aria-label": "Breadcrumb", hidden: true }));
+    const crumbs = $("#groups-crumbs");
+    crumbs.hidden = !openGroup;
+    const back = el("a", { href: location.pathname, text: h1.dataset.was });
+    back.addEventListener("click", (e) => { if (plainClick(e)) { e.preventDefault(); showGroup(""); } });
+    crumbs.replaceChildren(el("ol", {}, el("li", {}, back), el("li", { "aria-current": "page", text: openGroup })));
+    document.title = [openGroup || h1.dataset.was, ...document.title.split(" · ").slice(1)].join(" · ");
+  }
   box.replaceChildren();
+  if (grouped && !openGroup) {  // the Group cards, then what is not in a group; a search also lists the series inside a group
+    const cards = groupNames().filter((n) => has(n));
+    if (cards.length) {
+      box.append(el("h2", { class: "wall-letter", id: "groups-cards-h", text: "Groups" }),
+        el("ul", { class: "collection-grid", "aria-labelledby": "groups-cards-h" }, cards.map(groupCard)));
+    }
+    if (words) {
+      for (const n of groupNames()) {
+        const hits = membersOf(n).filter((g) => has(g.name));
+        if (!hits.length) continue;
+        const id = `found-${n.replace(/\W+/g, "-")}`;
+        box.append(el("section", { class: "lib-group", "aria-labelledby": id },
+          el("h2", { class: "wall-letter", id, text: `In ${n}` }),
+          el("ul", { class: "rows" }, hits.map((g) => el("li", { class: "row row--opens lib-row" },
+            el("div", {}, el("h3", { class: "row__title" }, el("a", { href: `/${G_WALL[G_TAB]}?group=${encodeURIComponent(g.name)}${G_BY ? `&by=${G_BY}` : ""}`, text: g.name })),
+              el("div", { class: "row__meta", text: gCount(g.count, G_NOUN[G_TAB]) })))))));
+      }
+    }
+    if (pool.length) box.append(el("h2", { class: "wall-letter", id: "groups-other-h", text: "Other series" }));
+  }
   let ul = null;
   let current = "";
   // TV networks: one grid of square cards, A to Z, the A to Z bar jumping to each letter's first card (owner,
@@ -94,8 +174,8 @@ function drawGroups(words) {
   const nav = $("#lib-az");
   nav.hidden = !shown.length;
   window.SharedComponents.azJump(nav, new Set(shown.map((g) => g.letter)));
-  $("#groups-count").textContent = shown.length ? `${shown.length.toLocaleString("en-GB")} of ${allGroups.length.toLocaleString("en-GB")}` : "";
-  if (!shown.length) {
+  $("#groups-count").textContent = shown.length ? `${shown.length.toLocaleString("en-GB")} of ${pool.length.toLocaleString("en-GB")}` : "";
+  if (!shown.length && !box.querySelector(".collection-card--group, .found-in")) {
     box.append(el("div", { class: "empty" }, el("p", { text: allGroups.length ? "Nothing matches. Check the spelling." : "There is nothing to group yet." })));
   }
 }
@@ -105,7 +185,9 @@ startPage().then(async () => {
   try {
     const data = await api(`/api/library/groups?tab=${G_TAB}${G_BY ? `&by=${G_BY}` : ""}`);
     allGroups = data.groups;
+    openGroup = new URLSearchParams(location.search).get("in") || "";
     drawGroups("");
+    window.addEventListener("popstate", () => showGroup(new URLSearchParams(location.search).get("in") || "", { push: false }));
   } catch (e) {
     $("#groups").replaceChildren(el("div", { class: "empty" }, el("p", {
       text: e.status === 409 ? "Starboard shows your library from Reelix. Add Reelix with its key first." : e.message }),
