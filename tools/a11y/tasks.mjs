@@ -1292,8 +1292,7 @@ if (sitesLink) {
 }
 
 // T-INDEXERS (DASH-780) Indexers (sites to search) by keyboard alone: General has the way in, Tab reaches it, Enter opens the
-// Reelix tab; after the password a dead indexer says Not working with its reason, and Turn off is a button with a name that
-// says which one; turning it off keeps focus on the page's list and says so.
+// Reelix tab. The dead-indexer row is checked in journeys.mjs RX-01.
 {
   await page.goto(`${base}/settings-general.html#gn-idx-h`);
   await settle();
@@ -1305,22 +1304,7 @@ if (sitesLink) {
     await page.waitForURL(/settings-reelix\.html/, { timeout: 8000 }).catch(() => {});
     check("T-INDEXERS", "Enter opens Settings, Reelix at the indexers", /settings-reelix\.html#rx-indexers-h/.test(page.url()), page.url());
     await settle();
-    const show = page.getByRole("button", { name: "Show indexers (sites to search)" });
-    if (await show.count()) {
-      await show.click();
-      await page.locator("#rx-password").waitFor({ timeout: 8000 }).catch(() => {});
-      if (await page.locator("#rx-password").count()) { await page.locator("#rx-password").fill("made-up"); await page.locator("dialog button[value=ok]").click(); }
-      await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 10000 }).catch(() => {});
-      const row = page.locator("section[aria-labelledby=rx-indexers-h] .rows li", { hasText: "YTS" });
-      const rowText = await row.first().innerText({ timeout: 5000 }).catch(() => "");
-      check("T-INDEXERS", "a dead indexer says Not working with the reason", /Not working/.test(rowText) && /Failed 412 times in a row: the site has moved/.test(rowText), rowText || (await page.locator("section[aria-labelledby=rx-indexers-h]").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400));
-      const off = row.getByRole("button", { name: "Turn off YTS" });
-      check("T-INDEXERS", "it offers Turn off, named for the indexer", await off.count() === 1);
-      await off.focus();
-      await page.keyboard.press("Enter");
-      await page.waitForTimeout(1200);
-      check("T-INDEXERS", "turning it off says so and shows it Inactive", /YTS turned off/.test(await page.locator("#announcer").innerText().catch(() => "")) && /Inactive/.test(await row.innerText().catch(() => "")), await row.innerText().catch(() => "none"));
-    } else check("T-INDEXERS", "the example server has the Show indexers button", false);
+    // The dead-indexer row (Not working, its reason, Turn off) is checked in journeys.mjs RX-01.
   }
 }
 

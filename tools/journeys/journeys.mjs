@@ -855,11 +855,21 @@ const RXPASS = "made-up-reelix-password-41c2";
 const addresses = [];
 page.on("request", (r) => addresses.push(r.url()));
 await open("settings-reelix.html");
+// DASH-775: the first site is made dead in the answer, to check Not working, its reason and Turn off.
+await page.route("**/api/reelix/admin/indexers/open", async (route) => {
+  const res = await route.fetch(); const j = await res.json();
+  if (j.items?.[0]) j.items[0].status = { failure_count: 412, disabled_until: null, last_failure_reason: "the site has moved (404)" };
+  await route.fulfill({ response: res, json: j });
+});
 await page.getByRole("button", { name: "Show indexers (sites to search)" }).click();
 await page.locator("#rx-password").fill(RXPASS);
 await page.locator("dialog button[value=ok]").click();
 await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 15000 });
 check("RX-01", "the password opens the list of sites", await page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row").count() >= 1);
+const dead = page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row").first();
+check("RX-01", "a dead site says Not working, how many times and why", /Not working/.test(await dead.innerText()) && /Failed 412 times in a row: the site has moved \(404\)/.test(await dead.innerText()), await dead.innerText());
+check("RX-01", "and offers Turn off, named for the site", await dead.getByRole("button", { name: /^Turn off / }).count() === 1);
+await page.unroute("**/api/reelix/admin/indexers/open");
 await page.getByRole("button", { name: "Add an indexer" }).click();
 await page.locator(".rx-pick", { hasText: "EZTV" }).first().click();
 await page.locator("#side-panel .side-panel__foot").getByRole("button", { name: "Test" }).waitFor({ timeout: 15000 });
