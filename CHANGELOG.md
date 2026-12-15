@@ -18,6 +18,10 @@ add features.
 - **Search in Settings.** Enter a word such as `vpn`, `hours` or `indexers` and the list narrows as you enter it, with the number of matches said aloud. It searches names, other words people use and the plug-ins you have added. A setting under **More settings** says so, and opening it from a result turns **More settings** on (DASH-778, finishing DASH-225).
 - **Breadcrumbs on every Settings page.** A trail such as Settings / Find and download / VPN sits before the heading. The first two parts link back to the Settings home and to the group (DASH-777).
 - The list behind the home is one file, `web/settings-registry.json`. The server reads it once for the breadcrumbs. The browser reads it for the home and search. There is no new work in the background.
+- **A folder of many series is one Group card on the Series pages.** In Library, Audiobooks and Books, a folder in Audiobookshelf with 8 or more series shows as one **Group** card above **Other series**. Select it to show its series. A search also finds series inside a group.
+  - A series Reelix adds later joins by its Audiobookshelf publisher, or by a name list.
+  - Settings, Apps, Audiobookshelf, **Series groups** turns grouping off, sets the number of series, renames a group and adds series by name.
+  - No new request: the groups come from the series list Starboard already reads (DASH-824, 826, 827).
 
 ### Fixed
 - **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).
@@ -29,7 +33,6 @@ add features.
 
 ### Deprecated
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
-- **A folder of many series is one Group card on the Series pages.** In Library, Audiobooks and Books, Series now shows one **Group** card for each folder in Audiobookshelf that holds 8 or more series (for example a publisher's 60 series), above **Other series**. Select it to show its series with a path back; a search also finds series inside a group, under **In** and the group's name. Series Reelix adds later join by the Audiobookshelf publisher, or by a name list. Settings, Apps, Audiobookshelf, **Series groups** turns it off, sets the number of series, renames a group and adds series by name. No new request: the groups come from the series list Starboard already reads (DASH-824, 826, 827).
 
 ## [0.45.0] (14 December 2026)
 

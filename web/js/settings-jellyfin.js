@@ -325,7 +325,7 @@ async function seriesGroupsSection() {
     [5, 8, 10, 15, 20, 30].map((n) => el("option", { value: n, text: `${n} series`, selected: n === Number(mine.min) })));
   least.addEventListener("change", () => save({ min: Number(least.value) }, least));
   const rows = [
-    settingRow("Group series by folder", "A folder with many series, such as a publisher's, shows as one Group card on the Series pages.",
+    settingRow("Group series by folder", "One Group card on the Series pages stands for a folder with many series, such as a publisher's.",
       el("label", { class: "switch" }, on), "sg-on-l"),
     settingRow("Series a folder needs to be a group", "Smaller folders stay as plain series.", least, "sg-min-l"),
   ];
@@ -339,7 +339,7 @@ async function seriesGroupsSection() {
       el("h3", { text: f.name }),
       el("div", { class: "form-grid" },
         field("Shown name", name, { hint: `The folder is ${f.folder}. Leave empty to use the folder's name.`, span: true }),
-        field("Also in this group", also, { hint: "One series name on each line. A series Reelix adds later joins by its publisher, or by name here.", span: true })),
+        field("Also in this group", also, { hint: "One series name on each line. A series that Reelix adds later joins by its publisher, or by name here.", span: true })),
       el("div", { class: "actions" }, button));
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
