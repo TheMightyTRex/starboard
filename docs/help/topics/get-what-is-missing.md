@@ -26,6 +26,8 @@ and stop following the ones you no longer want.
      that you can stop. Select the button in the question to start. Starboard asks for 10 at a time, with a minute
      between groups, and at most 100 in one go. It leaves out anything it searched for in the last day. Its progress
      appears under the page heading, with **Stop**, and a summary when it ends. It carries on if you leave the page.
+     It searches at any hour, even while [download hours](set-download-hours.md) pause downloads. Anything it finds
+     waits in the download app until the hours open.
      **Find all wanted** is also at the top of each Library tab.
 
    ![Activity, Wanted with example films, with Wanted (step 1), Films (step 2) and Search again beside one film (step 3) outlined](../images/get-what-is-missing-1-missing.png)
@@ -48,7 +50,9 @@ with a link to the type's own page.
    One run covers 100 at most, shared fairly between the types, so one long list cannot fill it. The ones searched
    longest ago go first.
 2. Select **Search again for** and the number to start. The progress says which types are done and which is now,
-   with **Stop**. It carries on if you leave the page.
+   with **Stop**. It carries on if you leave the page. It searches at any hour, even while
+   [download hours](set-download-hours.md) pause downloads. Anything it finds waits in the download app until the
+   hours open.
 3. To search one type, select **Search again** on its card. To search one item, select **Search again** beside it.
 
 One artist or author can make up most of a list. The card and the type's page then say so, such as **About 4,100 by

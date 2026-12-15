@@ -98,8 +98,7 @@ function findShow(tab, button, first) {
       const per = tab === "all" ? Object.entries(run.per_tab || {}) : [];
       const finished = per.filter(([t, c]) => c.searched >= c.total && t !== run.now_tab).map(([t]) => FIND_TYPE[t].toLowerCase());
       const where = per.length ? `: ${finished.length ? `${finished.join(", ")} done, ` : ""}${(FIND_TYPE[run.now_tab] || "").toLowerCase()} now` : "";
-      const text = run.waiting_for_hours ? "Waiting for download hours to start. The search carries on then."
-        : `Searched ${run.searched} of ${findPlural(run.total, unit)}${where}.${run.next_in ? ` The next group starts in ${run.next_in} seconds.` : ""}`;
+      const text = `Searched ${run.searched} of ${findPlural(run.total, unit)}${where}.${run.next_in ? ` The next group starts in ${run.next_in} seconds.` : ""}`;
       if (!panel.querySelector("#find-bar")) {
         panel.replaceChildren(el("h2", { class: "lib-panel-heading", id: "find-panel-h", text: tab === "all" ? "Searching again for everything" : tab === "radio" ? "Finding wanted episodes" : `Finding wanted ${noun[1]}` }),
           el("p", { id: "find-text", role: "status" }),
@@ -108,7 +107,7 @@ function findShow(tab, button, first) {
             e.currentTarget.disabled = true; api("/api/find-wanted", { method: "POST", body: { action: "stop" } }).catch(() => {}); } }, icon("pause"), "Stop"),
           el("span", { class: "small muted", text: "You can leave this page. Starboard carries on." })));
       }
-      if (run.searched !== last || run.waiting_for_hours) { $("#find-text").textContent = text; last = run.searched; }
+      if (run.searched !== last) { $("#find-text").textContent = text; last = run.searched; }
       const bar = $("#find-bar");
       bar.setAttribute("aria-valuenow", String(pct)); bar.setAttribute("aria-label", `Searched ${run.searched} of ${findPlural(run.total, unit)}`);
       bar.firstElementChild.style.width = `${pct}%`;

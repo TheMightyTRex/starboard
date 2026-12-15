@@ -2026,8 +2026,7 @@ class Handler(BaseHTTPRequestHandler):
                     b = self.body()
                     if str(b.get("action")) == "stop":
                         return self.json(200, {"run": find_wanted.stop()})
-                    run = find_wanted.start(cfg.data["services"], app.data_dir, str(b.get("tab", "")),
-                                            paused=lambda: app.schedule.status().get("mode") == "pause")
+                    run = find_wanted.start(cfg.data["services"], app.data_dir, str(b.get("tab", "")))
                     logs.event("info", "wanted", f"Find all wanted started on {b.get('tab')}")
                     return self.json(200, {"run": run})
                 except ValueError as e:

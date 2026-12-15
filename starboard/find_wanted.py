@@ -7,7 +7,8 @@ The limits (the owner's, 26 November 2026), each one a number below:
   MAX_RUN   at most 100 things in one run (the rest wait for the next run)
   RECENT    anything searched in the last 24 hours is left out
   REST      15 minutes after a run before the next
-  one run at a time, and while Download hours pause downloads the run waits, then carries on
+  one run at a time. Download hours do not stop the run (DASH-787, 15 December 2026): a search costs almost nothing,
+  and any grab waits in the download app's own queue, which Download hours pause, until the hours open
 
 Search again for everything (DASH-758, 12 December 2026): the tab "all" is one run across every type, with the 100
 shared fairly (each type gets an even share, and what a short list does not use goes to the longer ones), the ones
@@ -34,7 +35,6 @@ MAX_RUN = 100
 RECENT = 24 * 3600
 KEEP = 30 * 24 * 3600  # search times are kept this long, for Last searched
 REST = 15 * 60
-HOURS_POLL = 30  # seconds between looks at Download hours while the run waits
 MAX_PAGES = 10  # pages of 50 read to find what to search
 
 KIND = {"films": "movie", "tv": "episode", "music": "album", "books": "ebook", "audiobooks": "audiobook"}
@@ -208,7 +208,7 @@ def stop():
     return status()
 
 
-def start(all_services, data_dir, tab, paused=lambda: False, sleep=time.sleep):
+def start(all_services, data_dir, tab, sleep=time.sleep):
     """Starts a run in a thread and returns its state at once. One run at a time, and a rest after each."""
     if tab not in NOUN:
         raise ValueError("Choose a Library tab")
@@ -226,9 +226,10 @@ def start(all_services, data_dir, tab, paused=lambda: False, sleep=time.sleep):
         _run.clear()
         _run.update({"state": "running", "tab": tab, "noun": list(NOUN[tab]), "units": "shows" if tab == "radio" else NOUN[tab][1],
                      "total": len(todo), "wanted": sum(p[0] for p in per.values()), "searched": 0, "started": time.time(),
-                     "next_at": 0, "waiting_for_hours": False, "now_tab": todo[0][0],
+                     "next_at": 0, "waiting_for_hours": False,  # always false, kept for old clients (deprecated)
+                     "now_tab": todo[0][0],
                      "per_tab": {t: {"total": take[t], "searched": 0} for t in per if take[t]}})
-    threading.Thread(target=_work, args=(all_services, data_dir, tab, todo, paused, sleep), daemon=True).start()
+    threading.Thread(target=_work, args=(all_services, data_dir, tab, todo, sleep), daemon=True).start()
     return status()
 
 
@@ -280,18 +281,13 @@ def _groups(todo):
     return out
 
 
-def _work(all_services, data_dir, tab, todo, paused, sleep):
+def _work(all_services, data_dir, tab, todo, sleep):
     global _last_end
     state, said = "done", ""
     groups = _groups(todo)
     try:
         for n, (t, group) in enumerate(groups):
-            while paused() and not _stop.is_set():  # Download hours: wait, then carry on
-                with _lock:
-                    _run["waiting_for_hours"] = True
-                _nap(HOURS_POLL, sleep)
             with _lock:
-                _run["waiting_for_hours"] = False
                 _run["now_tab"] = t
             if _stop.is_set():
                 state = "stopped"
