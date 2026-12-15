@@ -10,17 +10,20 @@ function fileSection(status) {
   const send = el("button", { type: "submit", class: "btn btn--primary" }, icon("upload"), "Send to the download app");
   // One general category, the same set as Recently finished and the Queue. Starboard works out the download category your apps
   // use for it (read from Sonarr, Radarr, Lidarr, Readarr and Reelix); Other, or none set up, sends the file without one.
-  const general = status.categories || [{ id: "film", name: "Films" }, { id: "series", name: "Series" }, { id: "music", name: "Music" }, { id: "book", name: "Books" }, { id: "other", name: "Other" }];
+  const general = status.categories || [{ id: "film", name: "Films" }, { id: "series", name: "Series" }, { id: "music", name: "Music" }, { id: "book", name: "Books" }, { id: "audiobook", name: "Audiobooks" }, { id: "radio", name: "Radio series" }, { id: "other", name: "Other" }];
   const category = el("select", { class: "select", id: "dl-category" }, general.map((c) => el("option", { value: c.id, text: c.name })));
   const categoryHint = el("p", { class: "small muted", id: "dl-category-hint", "aria-live": "polite" });
   category.setAttribute("aria-describedby", "dl-category-hint");
   const kindOf = () => (/\.nzb$/i.test(file.files[0]?.name || "") ? "nzb" : "torrent");
   const sayCategory = () => {
-    const k = kindOf(), name = status[k]?.map?.[category.value], label = general.find((c) => c.id === category.value)?.name || "";
+    const k = kindOf(), map = status[k]?.map || {}, id = category.value, label = (general.find((c) => c.id === id)?.name || "").toLowerCase();
+    const name = map[id] || (id === "audiobook" ? map.book : ""), same = id === "audiobook" && !map.audiobook && map.book;
+    const more = id === "book" ? " Audiobooks have their own choice." : "";
     categoryHint.textContent = !status[k]?.app ? ""
-      : category.value === "other" ? "The file is sent without a category."
-      : name ? `Your apps use the category ${name} for ${label.toLowerCase()}.`
-      : `No category is set up in your apps for ${label.toLowerCase()}, so the file is sent without one. An app may not import it.`;
+      : id === "other" ? "Starboard sends the file without a category."
+      : same ? `Your apps have no separate category for audiobooks, so Starboard sends the file with the books category ${name}.`
+      : name ? `Starboard sends the file with the category ${name}, which your apps use for ${label}.${more}`
+      : `Your apps have no category for ${label}, so Starboard sends the file without one. An app may not import it.${more}`;
   };
   const chooseFirst = (k) => {  // when your apps use categories for only one kind, that kind is chosen
     const set = Object.keys(status[k]?.map || {});

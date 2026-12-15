@@ -1014,8 +1014,8 @@ IMPORTED = {"sonarr": (3, {"includeSeries": "true", "includeEpisode": "true"}), 
 
 
 # The one general set of categories, in the order shown, used by Recently finished, the Queue and From a link (DASH-677):
-# the page words are these names. Other is last and is what an app without a category of its own (such as radio) gets.
-CATEGORIES = [("film", "Films"), ("series", "Series"), ("music", "Music"), ("book", "Books"), ("other", "Other")]
+# the page words are these names. Audiobooks are sent to a book download app too and use the books category when your apps have none of their own. Other is last and is what an app without a category of its own (such as radio) gets.
+CATEGORIES = [("film", "Films"), ("series", "Series"), ("music", "Music"), ("book", "Books"), ("audiobook", "Audiobooks"), ("radio", "Radio series"), ("other", "Other")]
 KIND_OF_APP = {"sonarr": "series", "radarr": "film", "lidarr": "music", "readarr": "book"}  # the category each app handles
 
 

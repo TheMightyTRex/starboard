@@ -179,8 +179,25 @@ class Categories(unittest.TestCase):
     def test_the_page_gets_the_general_set_and_what_each_maps_to(self):
         with mock.patch("starboard.services._api", side_effect=self.answer):
             st = download_file.status(SERVICES + self.ARR)
-        self.assertEqual([c["name"] for c in st["categories"]], ["Films", "Series", "Music", "Books", "Other"])
+        self.assertEqual([c["name"] for c in st["categories"]], ["Films", "Series", "Music", "Books", "Audiobooks", "Radio series", "Other"])
         self.assertEqual(st["torrent"]["map"], {"series": "sonarr-cat", "film": "radarr-cat", "music": "lidarr-cat"})
+
+    def test_audiobooks_have_their_own_category_or_use_the_books_one(self):
+        def client(*fields):
+            return lambda service, path, *a, **k: [{"implementation": "QBittorrent", "fields": [{"name": n, "value": v} for n, v in fields]}]
+        both = client(("bookCategory", "books"), ("audiobookCategory", "audio"))
+        with mock.patch("starboard.services._api", side_effect=both):
+            cmap = download_file.category_map("torrent", SERVICES + self.ARR[:1])
+        self.assertEqual(cmap, {"book": "books", "audiobook": "audio"})
+        self.assertEqual(download_file.category_for(cmap, "audiobook"), "audio")
+        with mock.patch("starboard.services._api", side_effect=client(("bookCategory", "books"))):
+            cmap = download_file.category_map("torrent", SERVICES + self.ARR[:1])
+        self.assertEqual((download_file.category_for(cmap, "audiobook"), download_file.category_for(cmap, "book")), ("books", "books"))
+        self.assertEqual(download_file.category_for({"film": "m"}, "audiobook"), "")
+        with mock.patch("starboard.services._api", side_effect=client(("bookCategory", "books"), ("radioCategory", "radio"))):
+            cmap = download_file.category_map("torrent", SERVICES + self.ARR[:1])
+        self.assertEqual((download_file.category_for(cmap, "radio"), cmap["book"]), ("radio", "books"))
+        self.assertEqual(download_file.category_for({"book": "books"}, "radio"), "")  # no fall back: sent with none
 
     def test_a_general_category_is_mapped_and_nothing_else_is_sent(self):
         seen = []

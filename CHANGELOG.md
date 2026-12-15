@@ -9,6 +9,11 @@ add features.
 
 ### Fixed
 - **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).
+- **From a link now has Audiobooks and Radio series in its Category list.** Downloads, From a link, **A torrent file or a newsgroup file** offered only Films, Series, Music, Books and Other (DASH-774, issue #505).
+  - **Audiobooks** uses the audiobook category from your apps. If they have none, it uses the books category.
+  - **Radio series** uses a radio category if an app has one. If none has, Starboard sends the file with no category.
+  - The line under the list names the download category Starboard sends, and says Books and Audiobooks are separate choices.
+  - Recently finished and the Queue use the same list. The public API is unchanged.
 
 ### Deprecated
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).

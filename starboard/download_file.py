@@ -205,7 +205,7 @@ def status(all_services):
     return out
 
 
-KIND_FIELDS = {"tv": "series", "movie": "film", "music": "music", "book": "book", "audiobook": "book"}
+KIND_FIELDS = {"tv": "series", "movie": "film", "music": "music", "book": "book", "audiobook": "audiobook", "radio": "radio"}
 ARR_KIND = {"sonarr": "series", "radarr": "film", "lidarr": "music", "readarr": "book"}
 
 
@@ -256,6 +256,12 @@ def category_map(kind, all_services):
     for c in categories(kind, all_services)["categories"]:
         found.setdefault(c["kind"], c["name"])
     return found
+
+
+def category_for(cmap, general):
+    """The download category for one general category from category_map. Audiobooks use the books category when your apps
+    have none of their own."""
+    return cmap.get(general) or (cmap.get("book", "") if general == "audiobook" else "")
 
 
 def _multipart(field, filename, data, content_type, extra=None):
@@ -321,8 +327,8 @@ def hand_over(kind, filename, data, all_services, category=""):
     general = str(category or "other")
     words = dict(services.CATEGORIES)
     if general not in words:
-        raise FileProblem("Choose Films, Series, Music, Books or Other")
-    category = category_map(kind, all_services).get(general, "") if general != "other" else ""
+        raise FileProblem("Choose Films, Series, Music, Books, Audiobooks, Radio series or Other")
+    category = category_for(category_map(kind, all_services), general) if general != "other" else ""
     ADD[app["type"]](app, clean_name(filename), data, category)
     what = f"“{info['title']}”" if info["title"] else "the file"
     return {"app": app["name"], "title": info["title"], "files": info["files"],
