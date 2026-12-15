@@ -1,0 +1,39 @@
+kind,name,image,containers,mem_median_mib,mem_min_mib,mem_max_mib,cpu_median_pct,cpu_mean_pct,pids,start_ready_s,start_healthy_s,running_at_end,load_avg_start,memavail_mib,date
+plugin,style-eras,Style eras 0.2.0,0,0,0,0,0,0,0,,,no container (styles only),,,2026-12-15
+plugin,styles,Styles 1.6.1,0,0,0,0,0,0,0,,,no container (styles only),,,2026-12-15
+plugin,calibre-web,Calibre-Web 1.2.1,app,207.9,,207.9,0.01,0.007,5,,,true,1.55 2.19 1.88,8366,2026-12-15
+plugin,tdarr,Tdarr 1.1.2,server,320.6,,321.2,0.25,0.174,51,,,true,1.55 2.19 1.88,8366,2026-12-15
+plugin,backups-watch,Backups watch 0.1.2,main,12.05,,12.05,0,0.0,1,,,true,1.55 2.19 1.88,8366,2026-12-15
+plugin,dns-blocking,Ad blocking 1.1.6,main,12.0,,12.0,0,0.0,1,,,true,1.55 2.19 1.88,8366,2026-12-15
+plugin,library-health,Library health 1.1.6,main,12.07,,12.07,0,0.0,2,,,true,1.55 2.19 1.88,8366,2026-12-15
+plugin,outside-services,Uptime and status 2.1.2,main,16.01,,16.25,0,0.002,2,,,true,1.55 2.19 1.88,8366,2026-12-15
+plugin,themearr,Themearr 1.0.3,main + app,66.07,,67.76,0.595,0.781,17,,,true true,1.55 2.19 1.88,8366,2026-12-15
+plugin,watching-now,Watching now 1.1.6,main,12.02,,12.02,0,0.0,1,,,true,1.55 2.19 1.88,8366,2026-12-15
+plugin,jellystat,Jellystat 1.1.6,db + main + app,218.0,,219.31,0.56,0.408,34,,,true true true,2.06 2.22 2.03,8102,2026-12-15
+plugin,uptime-kuma,Uptime Kuma 1.1.2,app,179.7,,180.0,0,0.069,12,,,true,2.06 2.22 2.03,8102,2026-12-15
+plugin,calibre-library,Calibre library maker 1.0.2,main,25.8,,25.98,0,0.0,1,,,true,2.06 2.22 2.03,8102,2026-12-15
+plugin,download-summary,Download summary 1.1.6,main,13.18,,13.19,0,0.004,2,,,true,2.06 2.22 2.03,8102,2026-12-15
+plugin,line-speed,Line speed 1.1.6,main,12.06,,12.06,0,0.0,2,,,true,2.06 2.22 2.03,8102,2026-12-15
+plugin,philips-hue,Philips Hue 0.1.3,main,19.14,,19.14,0,0.0,1,,,true,2.06 2.22 2.03,8102,2026-12-15
+plugin,tv-station,Create your own TV channel 1.0.0,main,41.19,,41.21,0,0.0,1,,,true,2.06 2.22 2.03,8102,2026-12-15
+plugin,kavita,Kavita 1.1.4,app,341.2,,341.8,0.74,1.133,26,,,true,2.92 2.99 2.53,8404,2026-12-15
+plugin,wizarr,Wizarr 1.1.2,app,132.3,,132.3,0.02,0.187,11,,,true,2.92 2.99 2.53,8404,2026-12-15
+plugin,checkrr,Checkrr 1.0.2,main + app,19.95,,19.95,0,0.002,17,,,true true,2.92 2.99 2.53,8404,2026-12-15
+plugin,home-assistant,Home Assistant 1.1.6,main,12.02,,12.02,0,0.0,1,,,true,2.92 2.99 2.53,8404,2026-12-15
+plugin,most-watched,Most watched 1.1.6,main,12.07,,12.07,0,0.0,2,,,true,2.92 2.99 2.53,8404,2026-12-15
+plugin,picture-shrinker,Picture shrinker 1.2.5,main,15.11,,15.11,0,0.0,1,,,true,2.92 2.99 2.53,8404,2026-12-15
+plugin,ups-power,UPS and power 0.2.2,main,13.23,,13.24,0,0.005,2,,,true,2.92 2.99 2.53,8404,2026-12-15
+plugin,maintainerr,Maintainerr 1.1.2,app,170.5,,171.3,0,0.113,11,,,true,2.70 3.41 3.05,8927,2026-12-15
+plugin,audio-description,Audio description 1.5.3,main,14.77,,14.77,0,0.0,1,,,true,2.70 3.41 3.05,8927,2026-12-15
+plugin,direct-play,Direct play 1.0.5,main,16.14,,16.14,0,0.002,2,,,true,2.70 3.41 3.05,8927,2026-12-15
+plugin,immich,Immich 0.2.1,main,12.04,,12.04,0,0.0,1,,,true,2.70 3.41 3.05,8927,2026-12-15
+plugin,navidrome,Navidrome 1.1.2,app,34.58,,34.69,0.165,0.047,9,,,true,2.70 3.41 3.05,8927,2026-12-15
+plugin,remote-access,Remote access 1.1.6,main,19.16,,19.55,0,0.002,2,,,true,2.70 3.41 3.05,8927,2026-12-15
+plugin,vpn-check,VPN check 1.1.6,main,13.17,,13.17,0,0.0,2,,,true,2.70 3.41 3.05,8927,2026-12-15
+plugin,seerr,Seerr 1.1.2,app,211.0,,211.0,0,0.001,22,,,true,3.56 4.30 3.88,8814,2026-12-15
+plugin,audio-description-tracks,Audio description tracks 1.2.3,main,17.04,,17.04,0,0.0,1,,,true,3.56 4.30 3.88,8814,2026-12-15
+plugin,disk-forecast,Disk forecast 1.1.6,main,13.18,,13.18,0,0.0,2,,,true,3.56 4.30 3.88,8814,2026-12-15
+plugin,library-cleanup,Library clean-up 1.1.0,main,14.49,,14.49,0,0.0,1,,,true,3.56 4.30 3.88,8814,2026-12-15
+plugin,notifications,Notifications 1.5.0,main,12.3,,12.3,0,0.0,1,,,true,3.56 4.30 3.88,8814,2026-12-15
+plugin,single-sign-on,Single sign-on 0.1.2,main,12.02,,12.02,0,0.0,1,,,true,3.56 4.30 3.88,8814,2026-12-15
+plugin,watch-stats,Watch statistics 1.1.6,main,12.05,,12.05,0,0.0,1,,,true,3.56 4.30 3.88,8814,2026-12-15

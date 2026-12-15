@@ -53,14 +53,14 @@ Converting video comes on top of the figures in [At a glance](#at-a-glance):
 
 | App | Memory idle | Memory at load | Processor idle | Processor at load |
 |---|---|---|---|---|
-| Starboard | 20 to 25 MB | 37 MB (measured, every page open) | about 0 | a few seconds for every page |
+| Starboard | about 15 MB (measured, 0.45.0, 15 December 2026) | 37 MB (measured, every page open) | about 0 | a few seconds for every page |
 | Docker | about 80 MB | about 100 MB | about 0 | low |
-| Reelix Lite | At rest: 37 MB empty, 80 MB with 257 films and 227 series (measured) | While working: 120 to 200 MB scanning a small library (measured); with a large library, as the full Reelix | under 1% at rest (measured) | 1 core in bursts while scanning |
-| Reelix full | At rest: 10 to 30 MB more than Lite | While working with a large library: 350 to 380 MB (measured 13 November 2026); 100 to 300 MB more during a YouTube or Spotify download | 3 to 18% while working (measured) | +1 core while converting a download |
+| Reelix Lite | At rest: about 16 MB empty (15 December 2026), 80 MB with 257 films and 227 series (measured earlier) | While working: 120 to 200 MB scanning a small library (measured); with a large library, as the full Reelix | under 1% at rest (measured) | 1 core in bursts while scanning |
+| Reelix full | At rest: about 27 MB empty, 10 MB more than Lite (15 December 2026) | While working with a large library: 350 to 380 MB (measured 13 November 2026); 100 to 300 MB more during a YouTube or Spotify download | 3 to 18% while working (measured) | +1 core while converting a download |
 | Jellyfin | Depends on library size: 150 to 300 MB with a small library; 590 to 920 MB with a large one (measured 4 and 13 November 2026), much of it cache | 300 to 500 MB more playing directly; +1 GB converting | 1 to 3% (measured) | almost none playing directly; 3 to 4 cores converting 1080p |
 | Audiobookshelf | 80 to 150 MB | 150 to 250 MB scanning | under 1% | 1 core briefly while scanning |
 | Bazarr | 120 to 200 MB | 200 to 300 MB | under 1% | short bursts while searching |
-| qBittorrent | 15 MB (measured) | 50 to 150 MB with active torrents | under 1% (measured) | 5 to 20% of a core at 100 Mbit/s |
+| qBittorrent | about 8 MB (measured, 15 December 2026) | 50 to 150 MB with active torrents | under 1% (measured) | 5 to 20% of a core at 100 Mbit/s |
 | NZBGet | 20 to 50 MB | 50 to 150 MB | under 1% | 1 to 2 cores briefly, repairing and unpacking |
 | SABnzbd (if chosen) | 96 MB (measured) | 150 to 300 MB | under 1% (measured) | 2 to 3 cores briefly, repairing and unpacking |
 | Gluetun (VPN) | 37 MB (measured) | 40 to 60 MB | under 1% (measured) | up to 10% of a core at 100 Mbit/s |
