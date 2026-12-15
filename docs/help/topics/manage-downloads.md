@@ -17,9 +17,11 @@ all downloads, remove one download or several at once, or ask an app to find a d
 
 ### Check what is downloading
 
-1. Go to **Activity**, then **Downloads**, then **Queue**. Each download shows its name, its app, its size and
-   the time left. Its state, such as **Downloading**, **Waiting** or **Needs attention**, is a chip before how far
-   it has got.
+1. Go to **Activity**, then **Downloads**, then **Queue**. The queue is a list with the columns **Name**, **Progress**,
+   **Done**, **Size**, **Time left** and **State**. Every progress bar starts and ends in the same place.
+
+   The state, such as **Downloading**, **Waiting** or **Needs attention**, is a chip at the end of the row. On a phone each row
+   stacks: the name and state, then the bar with how much is done, then the size and time left.
 2. Optional: to show only one state, select its filter, such as **Needs attention**. Select it again to show
    everything.
 3. Optional: select **Sort** to change the order: **Needs you first**, **Time left**, **Name** or **Queue order**.
