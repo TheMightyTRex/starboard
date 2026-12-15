@@ -47,7 +47,7 @@ hours. It takes about 10 minutes, plus the time to download the apps.
 
 8. **Usenet:** your Usenet provider's details, or **Not now: torrents are enough for now** if you have none.
 9. **Sites to search** and **Films and series**, when you have Reelix: the sites to use, such as `1,4`, and
-   a free TMDB key, which you can leave empty. Read
+   a free TMDB key, optional. Read
    [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md).
 10. **How much it does:** Balanced, Small server or Everything. The recommended one is first. Small server is
     recommended on a computer with less than 1 GB of memory. Straight after it, **Remove drop shadows?** asks the
