@@ -46,7 +46,7 @@ hours. It takes about 10 minutes, plus the time to download the apps.
    ![The VPN step in the terminal, with the Ad note and the list of VPN providers and their websites (step 7) outlined](../images/set-up-in-the-terminal-2-vpn.png)
 
 8. **Usenet:** your Usenet provider's details, or **Not now: torrents are enough for now** if you have none.
-9. **Sites to search** and **Films and series**, when you have Reelix: the sites Reelix searches, such as `1,4`, and
+9. **Sites to search** and **Films and series**, when you have Reelix: the sites to use, such as `1,4`, and
    a free TMDB key, which you can leave empty. Read
    [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md).
 10. **How much it does:** Balanced, Small server or Everything. The recommended one is first. Small server is
