@@ -1765,6 +1765,23 @@ def handle(h, method, path):
         except LookupError as e:
             return h.error(404, str(e))
         return h.json(200, out)
+    if path.startswith("/api/library/series-missing") and tab in ("books", "audiobooks"):  # the books a series is missing (DASH-788)
+        from . import series_missing
+        if path == "/api/library/series-missing" and method == "GET":
+            try:
+                return h.json(200, series_missing.check(data_dir, reelix, cfg.data["services"], tab, q.get("group", "")[:200]))
+            except services.ServiceError as e:
+                return h.error(502, f"Reelix did not answer: {e}")
+        if path == "/api/library/series-missing" and method == "POST":
+            try:
+                body = h.body()
+                return h.json(200, series_missing.start(data_dir, reelix, cfg.data["services"], tab, body.get("ids") or [], str(body.get("group") or "")[:200]))
+            except ValueError as e:
+                return h.error(409, str(e))
+            except services.ServiceError as e:
+                return h.error(502, f"Reelix did not answer: {e}")
+        if path == "/api/library/series-missing/progress" and method == "GET":
+            return h.json(200, series_missing.progress())
     if path == "/api/library/discover" and method == "GET":  # Discover by area (12 November 2026)
         from . import discover_feeds
         try:

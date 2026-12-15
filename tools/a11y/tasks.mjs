@@ -2184,6 +2184,40 @@ await page.goto(crumbGroup);
 await settle();
 check("T-SETHOME", "the group in the breadcrumbs opens the group page, named in its heading and its title", await page.evaluate(() => document.querySelector("main h1").textContent === "Find and download" && /^Find and download/.test(document.title) && document.querySelector("nav.breadcrumbs li[aria-current=page]").textContent === "Find and download"));
 
+// T-SERIES (DASH-788) Add the missing books in every series by keyboard: Tab reaches the button, Enter opens a dialog with
+// focus inside it, Tab walks every book then Add to Wanted and Cancel, Escape gives focus back to the button, and Add to
+// Wanted says the result in the polite status with focus kept on the page (never lost to the top).
+await page.goto(`${base}/library-books-series.html`);
+await settle();
+await page.locator("main h1").focus();
+const serBtn = await tabTo((f) => /^Add missing books in every series/.test(f.text), 40);
+check("T-SERIES", "Tab reaches Add missing books in every series", !!serBtn, serBtn ? serBtn.text : "not reached");
+await page.keyboard.press("Enter");
+await page.getByRole("dialog", { name: /^Add \d+ ebooks? to Wanted\?$/ }).waitFor({ timeout: 10000 }).catch(() => {});
+const serIn = await focus();
+check("T-SERIES", "the dialog opens with focus inside it", serIn.inPanel, JSON.stringify(serIn));
+const serBoxes = await page.locator("dialog input[type=checkbox]").count();
+check("T-SERIES", "every book has a labelled tick, all ticked", serBoxes > 0 && await page.evaluate(() => [...document.querySelectorAll("dialog input[type=checkbox]")].every((c) => c.checked && c.labels.length === 1 && c.labels[0].textContent.trim())), `${serBoxes}`);
+const serSaid = await page.locator("dialog [role=status]").first().textContent();
+check("T-SERIES", "a polite status counts the books chosen", /^\d+ of \d+ chosen$/.test(serSaid.trim()), serSaid);
+const serNames = [];
+for (let i = 0; i < serBoxes + 3; i++) { await page.keyboard.press("Tab"); const f = await focus(); serNames.push(f.text.slice(0, 30)); if (/^Cancel$/.test(f.text)) break; }
+check("T-SERIES", "Tab walks the books, then Add to Wanted, then Cancel, inside the dialog", serNames.some((n) => /^Add to Wanted$/.test(n)) && /^Cancel$/.test(serNames.at(-1)), serNames.join(" > "));
+await page.keyboard.press("Escape");
+await page.waitForTimeout(400);
+const serBack = await focus();
+check("T-SERIES", "Escape closes it and focus returns to the button", /^Add missing books in every series/.test(serBack.text), serBack.text);
+await page.keyboard.press("Enter");
+await page.getByRole("dialog", { name: /^Add \d+ ebooks? to Wanted\?$/ }).waitFor({ timeout: 10000 }).catch(() => {});
+await page.locator("dialog input[type=checkbox]").first().focus();
+await page.keyboard.press("Space");
+check("T-SERIES", "Space unticks a book and the status follows", /^\d+ of \d+ chosen$/.test((await page.locator("dialog [role=status]").first().textContent()).trim()) && !(await page.locator("dialog input[type=checkbox]").first().isChecked()));
+await page.getByRole("button", { name: "Add to Wanted" }).focus();
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => /added to Wanted/.test(document.querySelector("#series-missing-status")?.textContent || ""), null, { timeout: 15000 }).catch(() => {});
+const serDone = await focus();
+check("T-SERIES", "the result is said in the polite status and focus is not lost", !serDone.lost && /added to Wanted/.test(await page.locator("#series-missing-status").textContent()), JSON.stringify(serDone));
+
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -263,6 +263,7 @@ async function groupComplete() {
   if (!d.total) { box.remove(); return; }
   const noun = TAB === "films" ? ["film", "films"] : ["book", "books"];
   const add = el("button", { type: "button", class: "btn btn--primary" }, icon("plus"), `Add the rest (${d.missing})`);
+  const seriesTab = TAB === "books" || TAB === "audiobooks";  // DASH-788: a series has its own button (series-missing.js)
   add.disabled = !d.missing;
   add.addEventListener("click", async () => {
     const titles = d.items.filter((i) => !i.have && !i.wanted).map((i) => i.title);
@@ -287,7 +288,7 @@ async function groupComplete() {
     el("span", { class: "group-complete__title", text: i.title }),
     el("span", { class: "small muted", text: [i.when, i.have ? "" : i.wanted ? STATUS.wanted[0] : "Not added"].filter(Boolean).join(" · ") }))));
   // Add the rest at the right of the heading's line (issue #14), where a page's own buttons go.
-  $(".page-head").append(el("div", { class: "actions", id: "lib-add-missing" }, add));
+  if (!seriesTab) $(".page-head").append(el("div", { class: "actions", id: "lib-add-missing" }, add));
   box.replaceChildren(
     titleChip(el("p", { class: "group-complete__count", text: `${d.have} of ${d.total} ${d.total === 1 ? noun[0] : noun[1]} in your library` }), ring),
     shelfScroller(strip, "the whole collection"),

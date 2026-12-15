@@ -62,6 +62,22 @@ Tick some, then select **Follow** or **Stop following**. Films, series, artists,
 **Delete**. A radio show cannot be deleted here. Starboard changes up to 100 at a time. Select **Done** when you have
 finished.
 
+### Add the books a series is missing
+
+Use this when a series on **Books** or **Audiobooks** has gaps. It replaces **Add the rest** on a series page.
+
+1. Go to **Library**, then **Books** or **Audiobooks**, then **Series**.
+2. To check every series, select **Add missing books in every series**. For one series, open it and select **Add missing books in this series**.
+3. A question lists the books, grouped by series, with every book ticked. Untick any book you do not want. The list also says:
+   - Where each book came from: **from Reelix**, or **from Audible** for a book Reelix does not know yet.
+   - **Not out yet** and the date, for a book that is not released.
+   - How many books it left out: box sets, books with no place in the series and other editions of a book you hold. It also leaves out books by an author Reelix does not follow.
+4. Select **Add to Wanted**. The page says how many are done and carries on if you leave it. The books join **Wanted** for the format of the tab you are on: ebooks from **Books**, audiobooks from **Audiobooks**.
+
+Reelix searches for the books that are out, 10 at a time with a minute between groups, up to 100 in one run. It does not wait for Download hours. Books not out yet are followed, and Reelix searches when a release appears. Search from **Wanted** for any the run did not reach.
+
+A series counts for a format only when you already have or follow a book of it in that format. An ebook series does not add audiobooks. Books from Audible need your Audiobookshelf series. If your Reelix is too old to say which books are missing, the page says to update Reelix and changes nothing.
+
 ## Keep your favourite view
 
 When you change the order, the layout, the cover size or a filter, **Save this view as default** appears. Select

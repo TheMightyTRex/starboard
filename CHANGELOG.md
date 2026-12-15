@@ -39,6 +39,11 @@ add features.
 
 ### Deprecated
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
+- **Add the books a series is missing (DASH-788).** On **Library**, **Books** or **Audiobooks**, **Series**, **Add missing books in every series** finds the gaps in your series. An opened series has **Add missing books in this series**. These replace **Add the rest** on a series page; **Add the rest** stays for film collections.
+  - Reelix's own series are used first. Books Reelix does not know come from Audible, through your Audiobookshelf series, as **Add the rest** did, and are looked up and added.
+  - A list opens with every book ticked, grouped by series. Each book says where it came from, **from Reelix** or **from Audible**, and **Not out yet** with its date. It also says how many books were left out and why. Untick any you do not want, then select **Add to Wanted**.
+  - The books join **Wanted** for the format of the tab you are on. Books that are out are searched for in groups of 10, a minute apart, up to 100 a run, without waiting for Download hours. Books not out yet are followed, and Reelix searches when a release appears.
+  - The page shows how far it has got and carries on if you leave it. With an older Reelix the page says to update Reelix and changes nothing.
 
 ### Changed
 - **Help figures brought up to date.** Four help topics now give the 15 December 2026 readings: How lean Starboard is, What you need, What is Reelix and What each install has. They replace older readings (DASH-791).
