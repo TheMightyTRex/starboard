@@ -92,7 +92,8 @@ startPage().then(async () => {
     s.days = data.days;
     s.categories = data.categories;
     s.links = new Map(cfg.services.filter((x) => x.link).map((x) => [x.name, x.link]));
-    $("#finished-errors").replaceChildren(...data.errors.map((e) => notice("warning", "An app did not answer", e.message)));
+    $("#finished-errors").replaceChildren(...data.errors.map((e) => e.kind === "update_reelix"
+      ? notice("info", "Reelix needs an update", e.message) : notice("warning", "An app did not answer", e.message)));
     holder.removeAttribute("aria-busy");
     if (!data.apps.length) {
       $("#finished-summary").textContent = "Nothing to read yet.";

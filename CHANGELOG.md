@@ -29,6 +29,7 @@ add features.
   - No new request: the groups come from the series list Starboard already reads (DASH-824, 826, 827).
 
 ### Fixed
+- **Recently finished says what is wrong with an older Reelix.** An older Reelix has no finished list for books and music, and the page said "sent something that is not JSON". It now shows a notice titled "Reelix needs an update", and the other apps still list. An app that answers a web page is told to check its address in Settings (DASH-820).
 - **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).
 - **From a link now has Audiobooks and Radio series in its Category list.** Downloads, From a link, **A torrent file or a newsgroup file** offered only Films, Series, Music, Books and Other (DASH-774, issue #505).
   - **Audiobooks** uses the audiobook category from your apps. If they have none, it uses the books category.

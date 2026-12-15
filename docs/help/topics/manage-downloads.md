@@ -206,6 +206,8 @@ If you have no app for that kind of file, the section says so and offers **Add a
   it. Read [Download without a VPN](download-without-a-vpn.md).
 - **Recently finished** lists what your apps imported in the last 31 days. Starboard asks each app for its newest 100,
   so on a very busy server the oldest ones may be missing, and the page says so.
+- If a notice says **Reelix needs an update**, your Reelix is older than the one that lists finished books and music.
+  The other apps still list. Update Reelix, then open the page again.
 - Pausing all downloads pauses qBittorrent, NZBGet, SABnzbd and Soulseek. Seeding is left alone.
 
 ## If it does not work
