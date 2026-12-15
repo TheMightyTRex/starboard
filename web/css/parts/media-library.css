@@ -121,6 +121,14 @@
   .collection-card { position: relative; display: grid; border: 1px solid var(--color-divider); border-radius: var(--radius);
     overflow: hidden; background: var(--color-surface-raised, var(--color-surface)); }
   .collection-card:hover { border-color: var(--color-border); }
+  /* Group variant (DASH-825, 15 December 2026): the same card for a folder of series (Big Finish: 60 series). A Group chip and
+     counts take the place of the completion ring, and two stacked edges show there is more inside. Same height and parts as a series card. */
+  .collection-card--group { margin-bottom: var(--space-1, 4px);
+    box-shadow: 0 var(--space-1, 4px) 0 -1px var(--color-surface-raised, var(--color-surface)), 0 calc(var(--space-1, 4px) + 1px) 0 -1px var(--color-divider); }
+  .collection-card--group .collection-card__body { min-height: calc(46px + 2 * var(--space-3, 12px)); }  /* as tall as a card with the ring */
+  .collection-card--group .collection-card__body > .chip { flex: none; }
+  :root[data-shadows="off"] .collection-card--group { box-shadow: none; }
+  @media (forced-colors: active) { .collection-card--group { border-width: 2px; box-shadow: none; } }
   .collection-card__art { position: relative; height: 128px; overflow: hidden; background: var(--color-surface-sunken); }
   /* The posters sit on the darkened backdrop in every theme, so their outlines and shadow use the dark scheme's
      canvas colours rather than written-out ones. */

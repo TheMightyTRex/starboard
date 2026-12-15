@@ -1808,6 +1808,10 @@ class FakeArr(BaseHTTPRequestHandler):
                 return self.send_json({"app": "audiobookshelf", "serverVersion": "2.37.2"})
             if p.startswith("/abs/api/users"):
                 return self.send_json({"users": [{"id": "u1", "username": "sam"}, {"id": "u2", "username": "alex"}, {"id": "u3", "username": "jo"}]})
+            if example_library.ABS_SERIES:  # DASH-824: the series a group card is made from (EXAMPLE_SERIES_GROUPS=1)
+                if p.startswith("/abs/api/libraries/"):
+                    return self.send_json({"results": example_library.ABS_SERIES, "total": len(example_library.ABS_SERIES)})
+                return self.send_json({"libraries": [{"id": "lib-books", "mediaType": "book"}]})
             return self.send_json({"libraries": []})
         if p.startswith("/reelix/api/v1/") and not self.headers.get("X-Api-Key"):
             return self.reelix_admin("GET")

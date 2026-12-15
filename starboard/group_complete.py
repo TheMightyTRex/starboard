@@ -76,20 +76,73 @@ def abs_series(all_services):
             while page < 20:
                 got = _abs_get(svc, f"/api/libraries/{lib['id']}/series?limit=100&page={page}")
                 for s in got.get("results") or []:
-                    books = []
+                    books, folders, makers = [], {}, {}
                     for b in s.get("books") or []:
                         md = (b.get("media") or {}).get("metadata") or {}
+                        parts = (b.get("relPath") or "").replace("\\", "/").strip("/").split("/")
+                        if len(parts) > 1:  # the first folder under the audiobook root (15 December 2026, DASH-824)
+                            folders[parts[0]] = folders.get(parts[0], 0) + 1
+                        if md.get("publisher"):
+                            makers[md["publisher"]] = makers.get(md["publisher"], 0) + 1
                         m = re.search(r"#\s*([\d.]+)", md.get("seriesName") or "")
                         books.append({"title": md.get("title") or "", "author": md.get("authorName") or "",
                                       "seq": b.get("sequence") or (m.group(1) if m else ""),
                                       "key": fold(md.get("title")) + "|" + fold((md.get("authorName") or "").split(",")[0])})
                     books.sort(key=lambda x: _num(x["seq"]))
-                    out[fold(s.get("name"))] = {"name": s.get("name") or "", "books": books}
+                    # "f": the folder most of its books are in; "p": the publisher most of them name (both short strings)
+                    out[fold(s.get("name"))] = {"name": s.get("name") or "", "books": books,
+                                                "f": max(folders, key=folders.get) if folders else "",
+                                                "p": max(makers, key=makers.get) if makers else ""}
                 if (page + 1) * 100 >= int(got.get("total") or 0):
                     break
                 page += 1
         return out
     return services.cached("complete:abs-series", KEEP_OWN, ask)
+
+
+GROUP_MIN = 8  # a folder with this many series becomes a group (Settings, Library can change it)
+
+
+def group_folders(series, opts=None):
+    """The folders that are groups now: [{folder, name}], for Settings, Library, Series groups."""
+    o = opts or {}
+    if not series or o.get("on") is False:
+        return []
+    least, names, count = int(o.get("min") or GROUP_MIN), o.get("names") or {}, {}
+    for v in series.values():
+        if v.get("f"):
+            count[v["f"]] = count.get(v["f"], 0) + 1
+    return [{"folder": f, "name": names.get(f) or f, "series": n} for f, n in sorted(count.items()) if n >= least]
+
+
+def series_groups(series, opts=None):
+    """{folded series name: group name} (DASH-824, 826, 827). A series joins the group of the folder most of its books are in
+    (a folder with GROUP_MIN or more series is a group), else the group its publisher names, else the group whose name list has
+    it. `opts` is the Settings, Library choice: {on, min, names: {folder: shown name}, also: {folder: [series names]}}."""
+    o = opts or {}
+    if not series or o.get("on") is False:
+        return {}
+    least = int(o.get("min") or GROUP_MIN)
+    names, also = o.get("names") or {}, o.get("also") or {}
+    count = {}
+    for v in series.values():
+        if v.get("f"):
+            count[v["f"]] = count.get(v["f"], 0) + 1
+    groups = {f for f, n in count.items() if n >= least}
+    def words(text):
+        return " ".join(re.findall(r"[a-z0-9]+", str(text or "").lower().replace("&", "and")))
+    shown = {words(names.get(f) or f): f for f in groups} | {words(f): f for f in groups}
+
+    def by_publisher(maker):  # "Big Finish Productions" names the group "Big Finish"
+        maker = words(maker)
+        return next((f for key, f in shown.items() if key and (maker == key or maker.startswith(key + " "))), None) if maker else None
+    listed = {fold(n): f for f, ns in also.items() if f in groups for n in ns or []}
+    out = {}
+    for key, v in series.items():
+        f = v.get("f") if v.get("f") in groups else by_publisher(v.get("p")) or listed.get(key)
+        if f:
+            out[key] = names.get(f) or f
+    return out
 
 
 def audible_series(name, opener=None):
@@ -125,7 +178,7 @@ def audible_known(name):
     return hit[1] if hit and time.monotonic() - hit[0] < KEEP_AUDIBLE else None
 
 
-def banners(tab, found, reelix, all_services):
+def banners(tab, found, reelix, all_services, group_opts=None):
     """Completes the Collections and Series banners: every film in a collection, and each series' books with the
     missing ones Audible lists (when already kept)."""
     from .library import poster_allowed, small
@@ -146,6 +199,7 @@ def banners(tab, found, reelix, all_services):
                      films=[{"title": f["title"], "year": str(f["year"] or ""), "have": f["have"], "poster": pic(f["poster"])} for f in films[:6]])
     elif tab in ("audiobooks", "books"):
         series = abs_series(all_services)
+        mine = series_groups(series, group_opts)
         for g in found:
             s = series.get(fold(g["name"]))
             if not s:
@@ -154,6 +208,9 @@ def banners(tab, found, reelix, all_services):
             have_seq = {_num(b["seq"]) for b in s["books"] if b["seq"]}
             extra = [a for a in known if not (a["seq"] and _num(a["seq"]) in have_seq)]
             g.update(count=len(s["books"]) + len(extra), have=len(s["books"]))
+        for g in found:  # the group each series sits in, if any: the browser draws a group card from these (DASH-824)
+            if mine.get(fold(g["name"])):
+                g["grp"] = mine[fold(g["name"])]
     return found
 
 
