@@ -74,6 +74,23 @@ function setProgress(bar, item, label) {
 
 // Rows ---------------------------------------------------------------------
 
+// A short time left for the column: "4 min", "2 h 10 min", "1 d 3 h" ("" when the app gives none).
+function timeLeftShort(text) {
+  const s = secondsLeft(text);
+  if (!Number.isFinite(s)) return "";
+  if (s < 60) return "< 1 min";
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d) return `${d} d ${h} h`;
+  if (h) return `${h} h ${m} min`;
+  return `${m} min`;
+}
+
+// The queue is the design system's rows with columns (DASH-793): name, progress, done, size, time left and state,
+// one grid so every bar starts and ends in the same place. On a phone each row stacks.
+const QUEUE_HEADS = [["lead", "Select"], ["name", "Name"], ["bar", "Progress"], ["done", "Done"], ["size", "Size"], ["time", "Time left"], ["state", "State"]];
+
+function cell(cls, ...kids) { return el("div", { class: cls, role: "cell" }, ...kids); }
+
 function buildRow() {
   const pick = el("input", { type: "checkbox", class: "dl-pick__box" });
   pick.addEventListener("click", (e) => pickRow(pick.closest("[data-key]").dataset.key, pick.checked, e.shiftKey));
@@ -82,11 +99,16 @@ function buildRow() {
   const meta = el("div", { class: "row__meta" });
   const reason = el("div", { class: "row__meta dl-reason" });
   const pct = el("span", { class: "numeric" });
-  const side = el("div", { class: "row__side" }, pct);
+  const size = cell("row__size");
+  const time = cell("row__time");
+  const state = cell("row__state");
   const bar = newBar();
-  const li = el("li", { class: "row row--opens dl-row" }, el("label", { class: "dl-pick" }, pick),
-    el("div", {}, el("div", { class: "row__title" }, button), meta, reason), side, bar);
-  li.parts = { pick, button, meta, reason, pct, side, bar, chip: null };
+  const li = el("div", { class: "row row--grid row--opens dl-row", role: "row" },
+    cell("row__lead", el("label", { class: "dl-pick" }, pick)),
+    cell("row__name", el("div", { class: "row__title" }, button), meta, reason),
+    cell("row__bar", bar), cell("row__done numeric", pct),
+    el("div", { class: "row__facts" }, size, time), state);
+  li.parts = { pick, button, meta, reason, pct, size, time, state, bar, chip: null };
   return li;
 }
 
@@ -100,12 +122,17 @@ function renderRow(item, old) {
   p.pick.parentElement.classList.toggle("dl-pick--none", !can);
   p.pick.checked = chosen.has(item.key);
   p.pick.setAttribute("aria-label", `Select ${item.title}`);
-  p.meta.textContent = [grouped ? "" : item.service_name, item.client, formatBytes(item.size), timeLeftWords(item.time_left)].filter(Boolean).join(" · ");
+  p.meta.textContent = [grouped ? "" : item.service_name, item.client].filter(Boolean).join(" · ");
+  p.meta.hidden = !p.meta.textContent;
   p.reason.textContent = item.problem && item.messages.length ? item.messages[0] : "";
   p.reason.hidden = !p.reason.textContent;
   p.pct.textContent = `${percent(item)}%`;
+  p.size.textContent = item.size ? formatBytes(item.size) : "";
+  const left = timeLeftShort(item.time_left);
+  p.time.textContent = left;
+  p.time.title = timeLeftWords(item.time_left);
   const next = chip(label, tone);
-  if (p.chip) p.chip.replaceWith(next); else p.side.prepend(next); // the state first in row__side, then the percentage (R1)
+  if (p.chip) p.chip.replaceWith(next); else p.state.append(next);
   p.chip = next;
   setProgress(p.bar, item, `${item.title}, ${percent(item)}% downloaded`);
   return li;
@@ -122,8 +149,13 @@ function sorted(list) {
   return [...list].sort(by);
 }
 
+function queueHead() {
+  return el("div", { class: "rows__head", role: "row" }, QUEUE_HEADS.map(([col, h]) =>
+    el("span", { class: `row__${col}`, role: "columnheader" }, col === "lead" ? el("span", { class: "visually-hidden", text: h }) : h)));
+}
+
 function buildGroup(name) {
-  const list = el("ul", { class: "rows" });
+  const list = el("div", { class: "rows rows--grid", role: "table" }, queueHead());
   if (!name) {
     list.setAttribute("aria-label", "Queue");
     return el("section", { class: "media-section" }, list);
@@ -147,7 +179,7 @@ function renderRows() {
   if (box.dataset.grouped !== String(grouped)) { box.replaceChildren(); box.dataset.grouped = String(grouped); }
   renderKeyed(box, groups, (g) => `group:${g.name}`, (g, old) => {
     const section = old || buildGroup(g.name);
-    renderKeyed($("ul", section), g.rows, (i) => i.key, renderRow);
+    renderKeyed($(".rows", section), g.rows, (i) => i.key, renderRow);
     return section;
   });
   let empty = $("#queue-empty");

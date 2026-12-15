@@ -1037,11 +1037,12 @@ function menuButton(label, items, { iconName = "ellipsis", text = "" } = {}) {
 // added or removed, so the row or button you are on is still there afterwards.
 // renderKeyed(list, items, key, render) where render(item, oldNode) returns the row node (reuse oldNode if you can).
 function renderKeyed(list, items, key, render) {
-  const old = new Map([...list.children].map((n) => [n.dataset.key, n]));
+  const kept = [...list.children].filter((n) => n.dataset.key !== undefined); // a heading row (no key) stays first
+  const old = new Map(kept.map((n) => [n.dataset.key, n]));
   const focused = document.activeElement;
   const focusedRow = list.contains(focused) ? focused.closest("[data-key]") : null;
   const focusPath = focusedRow ? [...focusedRow.querySelectorAll("button, a, input, select")].indexOf(focused) : -1;
-  let before = list.firstElementChild;
+  let before = kept[0] || null;
   for (const item of items) {
     const k = String(key(item));
     const prev = old.get(k);
