@@ -271,3 +271,11 @@ body > .loading-bar--top { position: fixed; top: 0; bottom: auto; z-index: 100; 
 :is(.pref-text-125, .pref-text-150, .pref-text-175) .search-field { flex-wrap: wrap; }
 :is(.pref-text-125, .pref-text-150, .pref-text-175) .search-field > .input { flex: 1 1 17em; }
 :is(.pref-text-125, .pref-text-150, .pref-text-175) .input[type="number"] { padding-inline: var(--space-2); }
+
+/* Breadcrumbs on every Settings page (DASH-777): Settings / group / item, between the header and the page, as wide as the page. */
+.crumbs { max-width: var(--content-max); margin: 0 auto; padding: var(--space-4) var(--space-8) 0; }
+.crumbs + main .page { padding-block-start: var(--space-3); }
+@media (max-width: 1100px) { .crumbs { padding-inline: var(--space-6); } }
+@media (max-width: 720px) { .crumbs { padding-inline: var(--space-4); } }
+/* Inside a slide-out (a step's page in a frame) there is no trail: it would open the Settings home inside the frame. */
+.in-panel .crumbs, .panel-only .crumbs { display: none; }

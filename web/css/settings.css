@@ -241,3 +241,26 @@ body:not(.show-advanced) :is([data-advanced]:has(:target), [data-advanced]:targe
   .sign-in-card table { border-collapse: collapse; width: 100%; margin: 12pt 0; }
   .sign-in-card th, .sign-in-card td { border: 1px solid #000; padding: 6pt 8pt; text-align: start; overflow-wrap: anywhere; }
 }
+
+/* Settings home and group pages (DASH-777): the side menu beside the search and the cards; one pattern each from the library
+   (side tree, cards with shared rows, chip). The tree stays in view while the page scrolls on a computer. */
+.settings-home { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.settings-home__tree { position: sticky; top: var(--space-4); max-height: calc(100vh - var(--space-8)); overflow-y: auto; }
+.settings-home__main { min-width: 0; display: grid; gap: var(--space-4); }
+.settings-home__search { max-width: 640px; display: grid; gap: var(--space-1); }
+.settings-home__cards { --card-rows: 4; }
+.settings-home__list { list-style: none; margin: 0; padding: 0; align-self: start; }
+.settings-home__list a { display: flex; align-items: center; min-height: var(--control-h); border-top: 1px solid var(--color-divider); }
+.settings-home__list li:first-child a { border-top: 0; }
+.settings-home__rows { list-style: none; margin: 0; padding: 0; }
+.settings-home__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: center; min-height: var(--control-h);
+  padding: var(--space-2) var(--space-3); border-top: 1px solid var(--color-divider); color: var(--color-text); text-decoration: none; }
+.settings-home__rows li:first-child .settings-home__row { border-top: 0; }
+.settings-home__row:hover { background: var(--color-hover); }
+.settings-home__name { font-weight: var(--weight-strong); }
+.settings-home__meta { grid-column: 1; }
+.settings-home__row .chip { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 720px) {
+  .settings-home { grid-template-columns: minmax(0, 1fr); }
+  .settings-home__tree { position: static; max-height: none; overflow: visible; }
+}

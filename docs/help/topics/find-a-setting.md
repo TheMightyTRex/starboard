@@ -8,11 +8,21 @@ where a setting lives.
 
 ## Find your way
 
-1. Select **Settings** in the side menu. **Sign out** is in the side menu too, under **Feedback**.
-2. In the row of icons at the top, select an area: **General**, **Apps**, **Downloads**, **Radio**,
-   **Security**, **Plug-ins** or **Updates**. Each icon's name shows when you point at it or move
-   to it with the keyboard.
-3. In the row under it, select a page, such as **Lists** under **General**.
+1. Select **Settings** in the side menu. It opens the **Settings home**. **Sign out** is in the side menu too, under **Feedback**.
+2. On the Settings home, find a setting in one of three ways.
+   - Search: enter a word in **Search settings**, such as `vpn` or `hours`. The list narrows as you enter it,
+     and Starboard says the number of matches aloud.
+   - Side menu: open a group. The group comes first and its settings are under it.
+   - Cards: each card lists the settings people change most in that group, with a button to the whole group.
+
+   A setting under **More settings** says so. Opening it from a search result turns **More settings** on for you.
+
+   ![Settings home with example data: the search field and the side menu of eight groups (step 2) outlined, with a card for each group beside them](../images/find-a-setting-0-home.png)
+
+3. Every other Settings page has two rows at the top.
+   - The row of icons is the area, such as **General**, **Apps**, **Downloads**, **Radio**, **Security**, **Plug-ins** or **Updates**. Each icon's name shows when you point at it or move to it with the keyboard.
+   - The row under it is the page, such as **Lists** under **General**.
+   - Before each page's heading, a trail such as **Settings / Find and download / VPN** shows where you are. The first two parts are links back to the Settings home and to the group.
 
    ![Settings, General, Lists with example data, with Settings in the side menu (step 1) and Lists in the row of pages (step 3) outlined](../images/find-a-setting-1-menus.png)
 
@@ -27,6 +37,20 @@ where a setting lives.
    ![Settings, General with only its basic settings, with More settings inactive (step 5) outlined](../images/find-a-setting-3-basic.png)
 
    ![Settings, General with More settings active (step 5): its tabs now include Categories, App cards and Set-up guide, both outlined](../images/find-a-setting-4-advanced.png)
+
+## The eight groups
+
+The groups follow the order of the set-up guide. Each setting is still on the page it was on before, so an old link or
+bookmark keeps working.
+
+- **Set up your server:** your install, media folders, bringing in media you already have and your server's name.
+- **Find and download:** indexers (sites to search), download apps, the VPN, Usenet providers, language and picture quality, and download hours.
+- **Watch and listen:** your media server, audiobooks and podcasts, radio, Live TV, video conversion and the lists you browse.
+- **Apps and plug-ins:** your apps, categories, plug-ins and the catalogue.
+- **People and access:** people, who can open the dashboard, your password, sign-in methods and API keys.
+- **Display and alerts:** appearance, long lists and alerts.
+- **Keep it healthy:** updates, backups, restore and performance.
+- **More settings and about:** release notes, About, and settings that are rarely changed.
 
 ## General
 

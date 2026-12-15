@@ -14,6 +14,7 @@ side menu is hidden and the menu drawer holds the sections with their level 1 pa
 """
 
 import functools
+import json
 import os
 import re
 
@@ -84,6 +85,9 @@ MENU = [
         ("Logs", "scroll-text", [("system-logs.html", "Logs", "scroll-text")]),
     ]),
     ("settings", "Settings", "settings", [
+        # The Settings home (DASH-777, owner, 15 December 2026): search and the eight groups in the wizard's order. The rest of
+        # this menu is as it was: the groups are in the side tree on the home and the breadcrumbs of every Settings page.
+        ("Settings home", "house", [("settings-home.html", "Settings home", "house")]),
         # Level 2 (owner, 13 November 2026: "The general sub menu should be on menu 2"; DASH-389).
         ("General", "sliders-horizontal", [("settings-general.html", "General", "tags"),
                                            ("settings-general-appearance.html", "Appearance", "sun"),
@@ -177,6 +181,8 @@ HELP = {
     "history-apps.html": ("topics/check-what-happened-across-your-apps.md", "checking what was added, failed and upgraded across your apps"),
     "system.html": ("README.md#your-server", "your server"),
     "system-monitor.html": ("topics/monitor-apps.md", "finding out what each app is using"),
+    "settings-home.html": ("topics/find-a-setting.md", "finding a setting"),
+    "settings-group.html": ("topics/find-a-setting.md", "finding a setting"),
     "settings-people.html": ("topics/add-the-people-who-use-your-apps.md", "adding the people who use your apps"),
     "system-busy.html": ("topics/find-out-what-is-using-the-processor.md", "finding out what is using the processor"),
     "index.html": ("README.md#apps", "apps"),
@@ -241,7 +247,7 @@ for key, _, _, items in MENU:
             PAGES[page] = (key, n)
 # Pages with no tab of their own show the page they open from as current: the guides open from Settings,
 # General, and Copy settings from Manage apps.
-TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html",
+TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
           # An item's page shows its Library tab as current.
           "library-film.html": "library-films.html", "library-tv-show.html": "library-tv.html", "library-artist.html": "library-music.html",
           "library-radio-show.html": "library-radio.html", "library-book.html": "library-books.html",
@@ -249,6 +255,28 @@ TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "
           "bring-in.html": "library-films.html"}  # Bring in media (DASH-455): opened from Library and Still to set up
 for page, parent in TAB_OF.items():
     PAGES[page] = PAGES[parent]
+
+
+@functools.cache
+def _registry():
+    """The Settings registry (DASH-777): web/settings-registry.json, one static list that the home, its search and these breadcrumbs read."""
+    with open(os.path.join(WEB, "settings-registry.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def breadcrumbs(page):
+    """Settings / group / item on every Settings page; the group page's own name is put in by settings-home.js."""
+    reg = _registry()
+    groups = {g["id"]: g["title"] for g in reg["groups"]}
+    if page == "settings-home.html":
+        trail = [("Settings", "")]
+    elif page == "settings-group.html":
+        trail = [("Settings", "/settings-home.html"), ("Group", "")]
+    else:
+        gid, name = reg["pages"][page]
+        trail = [("Settings", "/settings-home.html"), (groups[gid], f"/settings-group.html?group={gid}"), (name, "")]
+    items = "".join(f'<li><a href="{href}">{label}</a></li>' if href else f'<li aria-current="page">{label}</li>' for label, href in trail)
+    return f'<nav class="breadcrumbs crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
 
 
 def icon(name, size=18):
@@ -279,6 +307,7 @@ LOGO = ('<svg viewBox="0 0 32 32" width="{s}" height="{s}" aria-hidden="true" fo
 
 
 def shell(current):
+    page = current
     key, at = PAGES[current]
     help_path, help_about = HELP[current]
     current = TAB_OF.get(current, current)
@@ -393,7 +422,8 @@ def shell(current):
       </fieldset>
   </form>
 </template>
-<div id="announcer" class="visually-hidden" aria-live="polite"></div>'''
+<div id="announcer" class="visually-hidden" aria-live="polite"></div>
+{breadcrumbs(page) if key == "settings" else ""}'''
 
 
 def block(page):

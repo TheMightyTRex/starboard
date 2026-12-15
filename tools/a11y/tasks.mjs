@@ -2145,6 +2145,45 @@ await settle();
 check("T-STORE", "Manage puts the Store page link under the name, in the same cell as the plug-in's own link", await page.evaluate(() => { const l = document.querySelector("#plugin-updates a[data-store-link]"); const c = l?.closest("td, th"); return !!c && !!c.querySelector("a[href^='/settings-plugin.html']"); }));
 check("T-STORE", "Manage shows no Store page link on a plug-in the store does not list", await page.evaluate(() => { const r = [...document.querySelectorAll("#plugin-updates tbody tr")].find((x) => /Network check/.test(x.textContent)); return !!r && !r.querySelector("a[data-store-link]"); }));
 
+// T-SETHOME (DASH-777, DASH-778) The Settings home by keyboard alone: search says its count aloud, the side menu folds open with the
+// keyboard and keeps its levels (group, then item), a result opens its page, and the page has breadcrumbs back to the home.
+await page.goto(`${base}/settings-home.html`);
+await settle();
+check("T-SETHOME", "the home has a search field, a side menu of groups and a card for each group", await page.evaluate(() => !!document.querySelector("form[role=search] input[type=search]") && document.querySelectorAll("#home-tree details").length === 8 && document.querySelectorAll(".settings-home__cards > .card").length === 8));
+check("T-SETHOME", "the side menu is named and the breadcrumbs name the page", await page.evaluate(() => document.querySelector("#home-tree").getAttribute("aria-label") === "Settings groups" && document.querySelector("nav.breadcrumbs li[aria-current=page]")?.textContent === "Settings"));
+await page.locator("#main").focus();
+const homeSearch = await tabTo((f) => f.id === "home-q", 12);
+check("T-SETHOME", "Tab reaches the search field", !!homeSearch, homeSearch ? homeSearch.text : "not reached");
+await page.keyboard.type("hours");
+await page.waitForTimeout(500);
+check("T-SETHOME", "typing says how many settings match, politely", await page.evaluate(() => { const c = document.querySelector("#home-count"); return c.getAttribute("role") === "status" && /^\d+ settings? match/.test(c.textContent); }), await said());
+check("T-SETHOME", "focus stays in the search field while results change", (await focus()).id === "home-q");
+await page.fill("#home-q", "zzzzqq");
+await page.waitForTimeout(500);
+check("T-SETHOME", "no match says so in words", await page.evaluate(() => /^No settings match/.test(document.querySelector("#home-count").textContent)));
+await page.fill("#home-q", "");
+await page.waitForTimeout(400);
+const fold = await tabTo((f) => f.tag === "SUMMARY", 12);
+check("T-SETHOME", "Tab reaches the first group in the side menu", !!fold, fold ? fold.text : "not reached");
+await page.keyboard.press("Enter");
+check("T-SETHOME", "Enter opens the group and focus stays on it", await page.evaluate(() => document.activeElement.tagName === "SUMMARY" && document.activeElement.parentElement.open));
+const inGroup = await tabTo((f) => f.tag === "A" && /All of/.test(f.text), 3);
+check("T-SETHOME", "the next Tab stop is its overview, then its items", !!inGroup, inGroup ? inGroup.text : "not reached");
+await page.goto(`${base}/settings-home.html?q=vpn`);
+await settle();
+await page.waitForTimeout(400);
+const vpnLink = page.locator(".settings-home__row", { hasText: "VPN" }).first();
+await vpnLink.focus();
+await page.keyboard.press("Enter");
+await page.waitForURL(/settings-downloads\.html/, { timeout: 8000 }).catch(() => {});
+await settle();
+check("T-SETHOME", "Enter on a result opens that page", /settings-downloads\.html/.test(page.url()), page.url());
+check("T-SETHOME", "the page has breadcrumbs: Settings, group, item", await page.evaluate(() => [...document.querySelectorAll("nav.breadcrumbs li")].map((l) => l.textContent).join("/") === "Settings/Find and download/VPN"));
+const crumbGroup = await page.evaluate(() => document.querySelector("nav.breadcrumbs li:nth-child(2) a").href);
+await page.goto(crumbGroup);
+await settle();
+check("T-SETHOME", "the group in the breadcrumbs opens the group page, named in its heading and its title", await page.evaluate(() => document.querySelector("main h1").textContent === "Find and download" && /^Find and download/.test(document.title) && document.querySelector("nav.breadcrumbs li[aria-current=page]").textContent === "Find and download"));
+
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
