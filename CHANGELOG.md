@@ -8,6 +8,11 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **How light is it, on the README and in the help centre.** On 15 December 2026, each app alone, idle, with an empty library, used: Starboard 0.45.0 15.0 MiB, Reelix Lite 16.3 and the full Reelix 26.5. Sonarr, Radarr, Lidarr, Prowlarr and Seerr used 605.0 together.
+  - Starboard and Reelix Lite idle in about 31 MiB, in 2 containers. The five apps need about 19 times as much, in 5 containers.
+  - It has a chart, the figures for Jellyfin, Emby, Bazarr and the downloaders, and the plug-ins' idle memory.
+  - Whole-stack totals are not published, because Docker's figure includes file cache. They will be measured again after the next release, on a quiet server.
+  - The readings and scripts are in `tools/bench/2026-12-15` (DASH-791).
 - **Indexers are easy to find.** The sites Reelix searches are now called **Indexers (sites to search)** on the Reelix tab, in its list, buttons and help. A search for "indexer", "torrent site" or "Usenet site" finds them. **Settings**, **General** has **Open indexers (sites to search)**, which goes straight to the list (DASH-775).
 - **A dead indexer says so.** One that has failed five or more searches in a row shows **Not working**, with how many times and why, and a **Turn off** button. It uses what Starboard already reads with your Reelix password and adds no background work. Reelix would need to share its failure counts for the Apps card to name the dead one (DASH-776).
 - **A Settings home.** Settings now opens on a home with a search box, a side menu and a card for each of eight groups. The groups follow the order of the set-up guide.
@@ -35,6 +40,7 @@ add features.
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
 
 ### Changed
+- **Help figures brought up to date.** Four help topics now give the 15 December 2026 readings: How lean Starboard is, What you need, What is Reelix and What each install has. They replace older readings (DASH-791).
 - **The download queue has its progress bar on the same line as the name.** Activity, Downloads, Queue is now a list with columns: Name, Progress, Done, Size, Time left and State (DASH-793).
   - Every bar starts and ends in the same place instead of sitting under the row. It uses the design system's new Rows with columns part.
   - Ticking, opening a download, bulk actions and live updates work as before.

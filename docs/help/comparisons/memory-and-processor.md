@@ -7,6 +7,11 @@ These are the memory and processor figures from the comparison tests of 13 Novem
 for each whole stack. Every app ran on a fresh, empty set-up, so the figures show what an app costs when it is idle,
 before it has a library. [How the tests were run](how-the-tests-were-run.md) has the method and how to repeat it.
 
+Newer readings of each app on its own, from 15 December 2026 on Starboard 0.45.0, are in
+[How lean Starboard is](../topics/how-lean-starboard-is.md). They show Starboard and Reelix Lite together at about
+31 MiB, against about 605 MiB for Sonarr, Radarr, Lidarr, Prowlarr and Seerr. The figures on this page are the older ones
+of 13 November 2026, and do not change.
+
 ## In short
 
 - **Starboard and Reelix Lite together idle in about 35 MiB.** The apps they replace (Radarr, Sonarr, Lidarr,

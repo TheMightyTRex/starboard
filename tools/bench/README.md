@@ -1,5 +1,8 @@
 # Idle benchmark
 
+The newer readings, of 15 December 2026, are in [`2026-12-15/`](2026-12-15/README.md): each app alone, and each plug-in.
+The scripts below took the readings of 13 November 2026.
+
 The scripts behind the help centre's comparison tests
 ([How the tests were run](../../docs/help/comparisons/how-the-tests-were-run.md)). They measure how much memory and
 processor each app uses when it is idle, then add the apps up into whole stacks.

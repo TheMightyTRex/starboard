@@ -32,7 +32,7 @@ These are measured, with 20 apps added and every page opened in a browser.
 
 | | Starboard needs | Measured |
 |---|---|---|
-| Memory | 32 MB | 15 to 27 MB when idle, 37 MB at its busiest. It ran without problems when Docker limited it to 24 MB. The compose files cap it at 512 MB, for room to read a large watch history. |
+| Memory | 32 MB | About 15 MB when idle on its own and about 30 MB with typical use (Starboard 0.45.0, 15 December 2026), and 37 MB at its busiest (an earlier version, every page open). Read [How lean Starboard is](how-lean-starboard-is.md). It ran without problems when Docker limited it to 24 MB. The compose files cap it at 512 MB, for room to read a large watch history. |
 | Processor | Any | 2 seconds of processor time to open every page once. Close to nothing when nobody has it open. |
 | Disk space | 150 MB | The image is 117 MB. Settings, logs and history add about 3 MB. |
 | Download | 30 MB | 29 MB for 64-bit computers and 64-bit Raspberry Pi systems, 21 MB for 32-bit Raspberry Pi systems. |
