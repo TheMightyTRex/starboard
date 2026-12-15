@@ -35,7 +35,7 @@ add features.
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
 
 ### Changed
-- **The download queue has its progress bar on the same line as the name.** Activity, Downloads, Queue is now a list with the columns Name, Progress, Done, Size, Time left and State, so every bar starts and ends in the same place instead of sitting under the row (DASH-793). It uses the design system's new Rows with columns part. Ticking, opening a download, bulk actions and the live updates work as before. On a phone each row stacks, as before.
+- **The download queue has its progress bar on the same line as the name.** Activity, Downloads, Queue is now a list with columns. They are Name, Progress, Done, Size, Time left and State. Every bar starts and ends in the same place instead of sitting under the row (DASH-793). It uses the design system's new Rows with columns part. Ticking, opening a download, bulk actions and live updates work as before.
 
 ## [0.45.0] (14 December 2026)
 
