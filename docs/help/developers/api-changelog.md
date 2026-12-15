@@ -15,7 +15,7 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
-## Plug-in API 1.27.0 (next Starboard release), 13 December 2026
+## Plug-in API 1.27.0 (Starboard 0.45.0), 13 December 2026
 
 - **Added:** the manifest field `provides`, with the value `media-server`, and the block `media_server`. A plug-in with its own container can be Starboard's media server.
   - It answers the media server contract over HTTP at `/media-server/` on its first container's port. Read [A media server in its own container](plugin-manifest-reference.md#a-media-server-in-its-own-container-provides-and-media_server).
@@ -25,7 +25,7 @@ the next major version.
 - Starboard's API (`/api/v1`) did not change. `GET /api/media-server` lists an added media server plug-in with the built-in ones.
 - Nothing was taken away. Name `>=1.27` in `starboard_api` to use it.
 
-## Starboard API 1.14.1 (next Starboard release), 12 December 2026
+## Starboard API 1.14.1 (Starboard 0.45.0), 12 December 2026
 
 - **Changed, not breaking:** `GET /api/v1/extras` lists `livetv` only on an install where Live TV still runs inside Starboard. Everywhere else Live TV is the Live TV plug-in, with its own status card.
 - **Changed, not breaking:** `POST /api/v1/extras/livetv/run` runs the Live TV plug-in's own **Run Live TV now** while the plug-in is active. It answers `404` when Live TV is not added. `404` was already one of its answers.
