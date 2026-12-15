@@ -125,6 +125,7 @@
      counts take the place of the completion ring, and two stacked edges show there is more inside. Same height and parts as a series card. */
   .collection-card--group { margin-bottom: var(--space-1, 4px);
     box-shadow: 0 var(--space-1, 4px) 0 -1px var(--color-surface-raised, var(--color-surface)), 0 calc(var(--space-1, 4px) + 1px) 0 -1px var(--color-divider); }
+  .collection-card--group .collection-card__body { min-height: calc(46px + 2 * var(--space-3, 12px)); }  /* as tall as a card with the ring */
   .collection-card--group .collection-card__body > .chip { flex: none; }
   :root[data-shadows="off"] .collection-card--group { box-shadow: none; }
   @media (forced-colors: active) { .collection-card--group { border-width: 2px; box-shadow: none; } }

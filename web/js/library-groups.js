@@ -82,6 +82,7 @@ function showGroup(name, { push = true } = {}) {
 
 function drawGroups(words) {
   const box = $("#groups");
+  const nav = $("#lib-az");  // taken first: with Groups on, the letter row sits under the Other series heading, inside the box
   const grouped = hasGroups();
   if (openGroup && !membersOf(openGroup).length) openGroup = "";
   const pool = !grouped ? allGroups : openGroup ? membersOf(openGroup) : allGroups.filter((g) => !g.grp);
@@ -171,7 +172,8 @@ function drawGroups(words) {
           el("h3", { class: "row__title" }, el("a", { href, text: g.name })),
           el("div", { class: "row__meta", text: meta }))));
   }
-  const nav = $("#lib-az");
+  const other = $("#groups-other-h");
+  if (other) other.after(nav); else $("#groups-h").before(nav);  // the letters belong to the series list below them
   nav.hidden = !shown.length;
   window.SharedComponents.azJump(nav, new Set(shown.map((g) => g.letter)));
   $("#groups-count").textContent = shown.length ? `${shown.length.toLocaleString("en-GB")} of ${pool.length.toLocaleString("en-GB")}` : "";
