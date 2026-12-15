@@ -20,10 +20,10 @@ function fileSection(status) {
     const name = map[id] || (id === "audiobook" ? map.book : ""), same = id === "audiobook" && !map.audiobook && map.book;
     const more = id === "book" ? " Audiobooks have their own choice." : "";
     categoryHint.textContent = !status[k]?.app ? ""
-      : id === "other" ? "The file is sent without a category."
-      : same ? `Your apps have no separate category for audiobooks, so the file is sent with the books category ${name}.`
-      : name ? `The file is sent with the category ${name}, which your apps use for ${label}.${more}`
-      : `No category is set up in your apps for ${label}, so the file is sent without one. An app may not import it.${more}`;
+      : id === "other" ? "Starboard sends the file without a category."
+      : same ? `Your apps have no separate category for audiobooks, so Starboard sends the file with the books category ${name}.`
+      : name ? `Starboard sends the file with the category ${name}, which your apps use for ${label}.${more}`
+      : `Your apps have no category for ${label}, so Starboard sends the file without one. An app may not import it.${more}`;
   };
   const chooseFirst = (k) => {  // when your apps use categories for only one kind, that kind is chosen
     const set = Object.keys(status[k]?.map || {});
