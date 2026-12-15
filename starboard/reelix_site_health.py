@@ -8,7 +8,7 @@ Which Reelix call gives the numbers (checked in the Reelix source, crates/reelix
 - GET /api/v1/indexers/stats and GET /api/v1/indexers give every site and its failure count, but need Reelix's admin
   rights; the manager key is refused (403), so Starboard cannot ask in the background.
 So the failing sites come from /system/health when the card refreshes, and the total from the last time the admin
-password was used on Settings, Reelix, Sites to search (kept in data/reelix-sites.json, trusted for a week, as
+password was used on Settings, Reelix, Indexers (sites to search) (kept in data/reelix-sites.json, trusted for a week, as
 reelix_direct_health does for direct downloads). Without a total the line says "3 sites failing". When Reelix does not
 answer, or answers with anything unexpected, there is no line at all rather than a wrong number. Nothing here changes
 Reelix or its interface, and nothing is asked more often than the card refreshes (once a minute at most).

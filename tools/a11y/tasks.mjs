@@ -1278,7 +1278,7 @@ if (r34) {
     && /^Restore the full backup from /.test(h34.text) && !h34.lost, h34.text);
 }
 // T-REELIXSITES (DASH-559) The Reelix card's line about failing sites by keyboard alone: the link is in the Tab order inside
-// the card, has a name that says what it does, and Enter goes to Sites to search.
+// the card, has a name that says what it does, and Enter goes to Indexers (sites to search).
 await page.goto(`${base}/index.html`);
 await settle();
 await page.waitForFunction(() => document.querySelector(".card__activity a[href*=rx-indexers]"), null, { timeout: 10000 }).catch(() => {});
@@ -1289,6 +1289,39 @@ if (sitesLink) {
   await page.keyboard.press("Enter");
   await page.waitForURL(/settings-reelix\.html/, { timeout: 8000 }).catch(() => {});
   check("T-REELIXSITES", "Enter opens Settings, Reelix", /settings-reelix\.html#rx-indexers/.test(page.url()), page.url());
+}
+
+// T-INDEXERS (DASH-780) Indexers (sites to search) by keyboard alone: General has the way in, Tab reaches it, Enter opens the
+// Reelix tab; after the password a dead indexer says Not working with its reason, and Turn off is a button with a name that
+// says which one; turning it off keeps focus on the page's list and says so.
+{
+  await page.goto(`${base}/settings-general.html`);
+  await settle();
+  await page.locator("#gn-idx-h").waitFor({ timeout: 10000 }).catch(() => {});
+  const way = await tabTo((f) => f.tag === "A" && /^Open indexers \(sites to search\)$/.test(f.text), 60);
+  check("T-INDEXERS", "General has Open indexers (sites to search) in the Tab order", !!way, way ? way.text : "");
+  if (way) {
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/settings-reelix\.html/, { timeout: 8000 }).catch(() => {});
+    check("T-INDEXERS", "Enter opens Settings, Reelix at the indexers", /settings-reelix\.html#rx-indexers-h/.test(page.url()), page.url());
+    await settle();
+    const show = page.getByRole("button", { name: "Show indexers (sites to search)" });
+    if (await show.count()) {
+      await show.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(500);
+      if (await page.locator("input[type=password]").count()) { await page.keyboard.type("made-up"); await page.keyboard.press("Enter"); }
+      await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 10000 }).catch(() => {});
+      const row = page.locator("section[aria-labelledby=rx-indexers-h] .rows li", { hasText: "YTS" });
+      check("T-INDEXERS", "a dead indexer says Not working with the reason", /Not working/.test(await row.innerText().catch(() => "")) && /Failed 412 times in a row: the site has moved/.test(await row.innerText().catch(() => "")), await row.innerText().catch(() => "none"));
+      const off = row.getByRole("button", { name: "Turn off YTS" });
+      check("T-INDEXERS", "it offers Turn off, named for the indexer", await off.count() === 1);
+      await off.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(1200);
+      check("T-INDEXERS", "turning it off says so and shows it Inactive", /YTS turned off/.test(await page.locator("#announcer").innerText().catch(() => "")) && /Inactive/.test(await row.innerText().catch(() => "")), await row.innerText().catch(() => "none"));
+    } else check("T-INDEXERS", "the example server has the Show indexers button", false);
+  }
 }
 
 // T35 Reelix's backup settings (DASH-385, DASH-386) by keyboard alone: the selects change with the arrow keys and

@@ -102,6 +102,18 @@ class FormsTest(StandInTest):
             media = reelix_admin.catalogue(reelix, "mediaservers", self.base)
             self.assertIn("fields", media[0])  # short lists come with their fields
 
+    def test_turn_off_a_dead_indexer_keeps_its_secret(self):
+        # Turn off on a Not working indexer (DASH-780) saves the list's own masked settings with enabled false.
+        site = self.state.add("indexers", "torznab", "Dead", {"base_url": "https://dead.example/api", "api_key": "abc"})
+        site["status"]["failure_count"] = 412
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            listed = reelix_admin.listing(reelix, "indexers")["items"][0]
+            self.assertEqual(listed["status"]["failure_count"], 412)
+            reelix_admin.save(reelix, "indexers", {"id": listed["id"], "implementation": listed["implementation"], "name": listed["name"],
+                                                   "enabled": False, "priority": listed["priority"], "settings": listed["settings"]})
+        self.assertFalse(self.state.items["indexers"][0]["enabled"])
+        self.assertEqual(self.state.items["indexers"][0]["settings"]["api_key"], "abc")
+
     def test_test_save_change_and_remove(self):
         with reelix_admin.Visit(self.base, PASSWORD) as reelix:
             item = {"implementation": "torznab", "name": "Mine", "settings": {"base_url": "https://mine.example/api", "api_key": "abc"}}
@@ -147,7 +159,7 @@ class SitesTest(StandInTest):
         with reelix_admin.Visit(self.base, PASSWORD) as reelix:
             done = reelix_sites.add_sites(reelix, choice)
         self.assertIn("gone is not in this Reelix's list of sites", done[0])
-        self.assertIn("Turn on Addresses on your network in Settings, Reelix, Sites to search", done[1])
+        self.assertIn("Turn on Addresses on your network in Settings, Reelix, Indexers (sites to search)", done[1])
 
     def test_choices_are_checked(self):
         for bad in ({"builtin": ["rm -rf /"]}, {"own": [{"url": "file:///etc/passwd"}]}, {"own": [{"kind": "ftp", "url": "http://a/"}]}):

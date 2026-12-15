@@ -199,7 +199,7 @@ HELP = {
     "sites": "Reelix searches these sites for what you want, then hands the best copy to the download app. The ones listed "
              "need no account. Torznab and Newznab are the ways such sites answer searches. Use your own address if "
              "you run Jackett or Prowlarr, or have an account with a Usenet search site. You can add, test and remove "
-             "sites later in Starboard, Settings, Reelix, Sites to search.",
+             "sites later in Starboard, Settings, Reelix, Indexers (sites to search).",
     "shadows": "Drop shadows give cards, covers and menus some depth, and they cost a little processor on every scroll. "
                "Removing them helps small and older computers; borders stay, so nothing loses its edge. Reelix Lite "
                "starts with them removed, any other install with them kept. Change it later in Starboard, Display.",

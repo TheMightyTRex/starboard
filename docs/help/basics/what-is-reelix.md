@@ -9,13 +9,13 @@ Sonarr, Lidarr, Readarr, Prowlarr and Seerr.
 
 ## Why Starboard installs it
 
-- **One app instead of six.** One place to search, one list of sites to search, one set of quality settings and
+- **One app instead of six.** One place to search, one list of indexers (sites to search), one set of quality settings and
   one queue.
 - **Light.** Reelix Lite rests in about 40 MB of memory with an empty library and about 80 MB with a few hundred
   films and series, where the six apps it replaces take about 900 MB together. While it works on a large library
   it uses more: the full Reelix read 350 to 380 MB on 13 November 2026.
 - **Set up for you.** Install apps installs Reelix and sets it up: the admin account, a key for Starboard, your
-  library folders, your download apps, the sites to search and your TMDB key. Read
+  library folders, your download apps, the indexers (sites to search) and your TMDB key. Read
   [Install apps with Starboard](../topics/install-apps.md).
 
 ## The two versions
@@ -34,8 +34,8 @@ You can change from one version to the other later, either way: read [Switch bet
 - Reelix appears on the **Apps** page like any other app, with its queue, what is coming up and its health.
 - Before Reelix updates, **What is new** lists its changes from Reelix's own changelog. Read
   [Update your apps](../topics/update-your-apps.md).
-- **Settings**, **Apps**, **Reelix** changes its sites to search, download apps and media servers. Read
-  [Choose the sites Reelix searches](../topics/choose-sites-to-search.md).
+- **Settings**, **Apps**, **Reelix** changes its indexers (sites to search), download apps and media servers. Read
+  [Choose Reelix's indexers (sites to search)](../topics/choose-sites-to-search.md).
 - **Settings**, **Apps**, **Your install** changes the version of Reelix, the download apps and the install. Read
   [Change your install](../topics/change-your-install.md).
 - Reelix is a separate project, with its own licence (GPL-3.0). Starboard talks to it only through its API.

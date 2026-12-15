@@ -377,7 +377,7 @@ def set_up(cfg, data_dir, password, log=lambda line: None, opener=None, qbit=Non
             reelix_sites.set_vpn(admin, data_dir, True)
             done.append("Reelix searches through the VPN")
         except (ReelixError, OSError, ValueError) as e:
-            done.append(f"Reelix does not search through the VPN yet ({e}). Turn on Search through the VPN in Settings, Reelix, Sites to search")
+            done.append(f"Reelix does not search through the VPN yet ({e}). Turn on Search through the VPN in Settings, Reelix, Indexers (sites to search)")
 
     # 4d1. Reelix's own updates: it may check, but never installs itself; Starboard updates the Reelix image on
     # Apps, Updates (DASH-187). Reelix's default is already off; this keeps it so.
@@ -398,7 +398,7 @@ def set_up(cfg, data_dir, password, log=lambda line: None, opener=None, qbit=Non
     try:
         done += reelix_sites.add_sites(admin, reelix_sites.clean_choice(info.get("sites")))
     except (ReelixError, OSError, ValueError) as e:
-        done.append(f"The sites to search were not added ({e}). Add them in Settings, Reelix, Sites to search")
+        done.append(f"The sites to search were not added ({e}). Add them in Settings, Reelix, Indexers (sites to search)")
 
     # 4e2. Reelix's radio into Audiobookshelf's Radio library, made by the first run at step 0 (DASH-181).
     if "radio" in groups:

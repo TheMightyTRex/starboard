@@ -91,7 +91,7 @@
    "what": "import lists, sync and exclusions"
   },
   "indexers": {
-   "starboard": "Settings, Reelix, Sites to search, with each site's results (DASH-155), and Site list updates (DASH-204); Search, Search the sites (DASH-213)"
+   "starboard": "Settings, Reelix, Indexers (sites to search), with each site's results (DASH-155), and Site list updates (DASH-204); Search, Search the sites (DASH-213)"
   },
   "issues": {
    "task": "DASH-208",
@@ -203,7 +203,7 @@
    "what": "Library series (read in DASH-163), follow and change"
   },
   "settings": {
-   "starboard": "Settings, Reelix, Sites to search (indexer settings) and Site list updates (definitions, DASH-204); the rest in DASH-188, 193, 195, 197, 200"
+   "starboard": "Settings, Reelix, Indexers (sites to search) (indexer settings) and Site list updates (definitions, DASH-204); the rest in DASH-188, 193, 195, 197, 200"
   },
   "setup": {
    "starboard": "The set-up (reelix_setup.py)"

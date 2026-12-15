@@ -56,7 +56,7 @@ and other choices are in [Other installs and choices](#other-installs-and-choice
    [Choose a Usenet provider and add it](choose-a-usenet-provider.md). Select **Continue**.
 8. On **Sites to search**, tick the sites Reelix should search. Nothing is ticked for you, and none needs an
    account. To add your own Torznab or Newznab address, choose it and enter its address and API key. Read
-   [Choose the sites Reelix searches](choose-sites-to-search.md). Select **Continue**.
+   [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md). Select **Continue**.
 
    ![The Sites to search step with example data, with the built-in sites (step 8) outlined and two of them ticked](../images/install-apps-4-sites.png)
 

@@ -97,7 +97,7 @@ go to **Settings**, then **General**, then **Lists**, and select **Reset Library
   **Search** and add them.
 - **A cover shows only the title:** the image site did not send a picture, or covers are inactive.
 - **Reelix could not search** in **Choose a download**: read the message under it. Check that Reelix has sites
-  to search. Read [Choose the sites Reelix searches](choose-sites-to-search.md).
+  to search. Read [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md).
 
 ## Find out more
 

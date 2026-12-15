@@ -47,7 +47,7 @@ class SettingsMenusTest(unittest.TestCase):
     }
 
     BEFORE = {
-        "General": ["gn-name", "gn-cat", "gn-card", "gn-up", "gn-dh", "gn-guide", "gn-logs", "gn-design", "gn-style", "gn-test", "gn-scroll",
+        "General": ["gn-name", "gn-idx", "gn-cat", "gn-card", "gn-up", "gn-dh", "gn-guide", "gn-logs", "gn-design", "gn-style", "gn-test", "gn-scroll",
                     "pf-now", "pf-preset", "pf-bg", "pf-pages", "pf-pictures", "pf-danger"],  # Performance's parts moved in (DASH-584)
         "Downloads": ["dl-vpn", "dl-usenet", "dl-hours"],
         "Radio": ["radio-sources", "radio-link", "radio-library", "radio-logos"],

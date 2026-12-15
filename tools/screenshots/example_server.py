@@ -1616,12 +1616,12 @@ today = dt.date.today()
 # Reelix's admin settings (Settings, Reelix), with made-up sites and media servers. Any password is taken.
 REELIX_ADMIN = StandIn(any_password=True)
 for _name, _impl, _state in (("Internet Archive", "definition:internetarchive", 0), ("1337x", "definition:1337x", 0),
-                             ("YTS", "definition:yts", 2), ("My Jackett", "torznab", 0)):
+                             ("YTS", "definition:yts", 412), ("My Jackett", "torznab", 0)):
     _site = REELIX_ADMIN.add("indexers", _impl, _name, {"base_url": "https://example.invalid/"}, enabled=_name != "My Jackett")
     _site["status"]["failure_count"] = _state
     if _state:
-        _site["status"]["last_failure_reason"] = "connection: the site took too long to answer"
-# How many sites the made-up Reelix has, as the last visit to Settings, Reelix, Sites to search would have kept it (DASH-559).
+        _site["status"]["last_failure_reason"] = "the site has moved (404)"
+# How many sites the made-up Reelix has, as the last visit to Settings, Reelix, Indexers (sites to search) would have kept it (DASH-559).
 from starboard import reelix_site_health  # noqa: E402
 os.makedirs(DATA, exist_ok=True)
 reelix_site_health.record(str(DATA), [{"enabled": True}, {"enabled": True}, {"enabled": True}, {"enabled": False}])

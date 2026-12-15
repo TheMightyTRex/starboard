@@ -22,7 +22,7 @@ import urllib.parse
 from . import reelix_setup, reelix_sites, stack
 
 KINDS = {
-    "indexers": "Sites to search",
+    "indexers": "Indexers (sites to search)",
     "downloadclients": "Download apps",
     "mediaservers": "Media servers",
     "notifications": "Notifications",
