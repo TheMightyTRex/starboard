@@ -1313,7 +1313,7 @@ if (sitesLink) {
       await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 10000 }).catch(() => {});
       const row = page.locator("section[aria-labelledby=rx-indexers-h] .rows li", { hasText: "YTS" });
       const rowText = await row.first().innerText({ timeout: 5000 }).catch(() => "");
-      check("T-INDEXERS", "a dead indexer says Not working with the reason", /Not working/.test(rowText) && /Failed 412 times in a row: the site has moved/.test(rowText), rowText || (await page.locator("main").innerText().catch(() => "")).replace(/\s+/g, " ").slice(-300));
+      check("T-INDEXERS", "a dead indexer says Not working with the reason", /Not working/.test(rowText) && /Failed 412 times in a row: the site has moved/.test(rowText), rowText || (await page.locator("section[aria-labelledby=rx-indexers-h]").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400));
       const off = row.getByRole("button", { name: "Turn off YTS" });
       check("T-INDEXERS", "it offers Turn off, named for the indexer", await off.count() === 1);
       await off.focus();
