@@ -860,7 +860,7 @@ await page.locator("#rx-password").fill(RXPASS);
 await page.locator("dialog button[value=ok]").click();
 await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 15000 });
 check("RX-01", "the password opens the list of sites", await page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row").count() >= 1);
-await page.getByRole("button", { name: "Add a site to search" }).click();
+await page.getByRole("button", { name: "Add an indexer" }).click();
 await page.locator(".rx-pick", { hasText: "EZTV" }).first().click();
 await page.locator("#side-panel .side-panel__foot").getByRole("button", { name: "Test" }).waitFor({ timeout: 15000 });
 await page.locator("#side-panel .side-panel__foot").getByRole("button", { name: "Test" }).click();

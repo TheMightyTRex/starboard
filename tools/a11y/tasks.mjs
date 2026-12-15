@@ -1295,7 +1295,7 @@ if (sitesLink) {
 // Reelix tab; after the password a dead indexer says Not working with its reason, and Turn off is a button with a name that
 // says which one; turning it off keeps focus on the page's list and says so.
 {
-  await page.goto(`${base}/settings-general.html`);
+  await page.goto(`${base}/settings-general.html#gn-idx-h`);
   await settle();
   await page.locator("#gn-idx-h").waitFor({ timeout: 10000 }).catch(() => {});
   const way = await tabTo((f) => f.tag === "A" && /^Open indexers \(sites to search\)$/.test(f.text), 200);
