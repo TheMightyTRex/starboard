@@ -1968,8 +1968,90 @@
     align-items: center;
     gap: var(--space-2);
   }
-  .row .progress {
+  /* Rows with columns (DASH-793, TheMightyTRexUK, 15 December 2026, option D): a list of things that each have a name and a
+     progress bar, such as the download queue. The list is one grid and every row is a subgrid of it, so the bars start
+     and end in the same place and the columns line up from row to row. The columns are optional: a lead (a tick box),
+     a name, a bar, the done percentage, the size, the speed, the time left and the state. A column nobody fills takes no
+     width (:has). The semantics are a table (role="table", "row", "columnheader", "cell") so a screen reader reads the
+     column names. On a phone the heads go and each row stacks: the name and state, then the bar with its percentage,
+     then the facts in one line. Built on .rows, .row and .progress; nothing else draws a bar in a row. */
+  .rows--grid {
+    --grid-lead: 0px;
+    --grid-speed: 0px;
+    --grid-size: 0px;
+    --grid-time: 0px;
+    --grid-done: 0px;
+    display: grid;
+    border-top: 0;
+    grid-template-columns: var(--grid-lead) minmax(9rem, 1.4fr) minmax(5rem, 1fr) var(--grid-done) var(--grid-size) var(--grid-speed) var(--grid-time) minmax(8.5rem, auto);
+  }
+  .rows--grid:has(.row__lead) { --grid-lead: var(--control-h); }
+  .rows--grid:has(.row__done) { --grid-done: 3.5rem; }
+  .rows--grid:has(.row__size) { --grid-size: 5rem; }
+  .rows--grid:has(.row__speed) { --grid-speed: 5.5rem; }
+  .rows--grid:has(.row__time) { --grid-time: 6rem; }
+  .rows--grid > .rows__head,
+  .rows--grid > .row--grid {
+    display: grid;
     grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    column-gap: 0;
+  }
+  .rows--grid > .rows__head {
+    padding: var(--space-2) 0;
+    border-bottom: 2px solid var(--color-divider);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+  }
+  .rows--grid > .rows__head > *,
+  .rows--grid > .row--grid > * {
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+  .rows--grid > .rows__head > :first-child,
+  .rows--grid > .row--grid > :first-child { padding-inline-start: 0; }
+  /* Each cell sits in its own column, whichever columns the list has. */
+  .rows--grid .row__lead { grid-column: 1; }
+  .rows--grid .row__name { grid-column: 2; }
+  .rows--grid .row__bar { grid-column: 3; }
+  .rows--grid .row__done { grid-column: 4; text-align: right; }
+  .rows--grid .row__size { grid-column: 5; text-align: right; }
+  .rows--grid .row__speed { grid-column: 6; text-align: right; }
+  .rows--grid .row__time { grid-column: 7; text-align: right; }
+  .rows--grid .row__state { grid-column: 8; }
+  .rows--grid .row__facts { display: contents; }
+  .rows--grid .row__bar > .progress { width: 100%; }
+  @media (max-width: 720px) {
+    .rows--grid { display: block; border-top: 1px solid var(--color-divider); }
+    .rows--grid > .rows__head { display: none; }
+    .rows--grid > .row--grid {
+      grid-template-columns: var(--control-h) minmax(0, 1fr) auto;
+      grid-template-areas: "lead name state" "lead bar done" "lead facts facts";
+      row-gap: var(--space-1);
+      column-gap: var(--space-3);
+    }
+    .rows--grid:not(:has(.row__lead)) > .row--grid {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "name state" "bar done" "facts facts";
+    }
+    .rows--grid > .row--grid > * { padding-inline: 0; }
+    .rows--grid .row__lead { grid-area: lead; }
+    .rows--grid .row__name { grid-area: name; }
+    .rows--grid .row__bar { grid-area: bar; }
+    .rows--grid .row__done { grid-area: done; }
+    .rows--grid .row__state { grid-area: state; }
+    .rows--grid .row__facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-2);
+      grid-area: facts;
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+    .rows--grid .row__facts > * { grid-column: auto; text-align: left; padding: 0; }
+    .rows--grid .row__facts > :empty { display: none; }
   }
   /* A row that opens a slide-out: the title is the link, the whole row is the target. */
   .row--opens {
