@@ -66,7 +66,7 @@ class FinishedSource(unittest.TestCase):
         self.assertNotIn("Far Too Old", [t[0] for t in titles])  # forty days ago: outside the 31 days
         self.assertEqual([i["when"] for i in out["items"]], sorted((i["when"] for i in out["items"]), reverse=True))
         self.assertEqual(out["apps"], ["Radarr", "Sonarr"])
-        self.assertEqual([c["name"] for c in out["categories"]], ["Films", "Series", "Music", "Books", "Other"])
+        self.assertEqual([c["name"] for c in out["categories"]], ["Films", "Series", "Music", "Books", "Audiobooks", "Radio series", "Other"])
 
     def test_the_dashboard_and_public_api_list_is_unchanged(self):
         out = services.recent(self.apps)

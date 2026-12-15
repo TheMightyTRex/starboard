@@ -169,8 +169,11 @@ version of Reelix.
 1. Go to **Activity**, then **Downloads**, then **From a link**.
 2. In **A torrent file or a newsgroup file**, select **Choose a file** and choose the file. You can also drop the
    file on that section.
-3. In **Category**, choose **Films**, **Series**, **Music**, **Books** or **Other**. Starboard sends the file with the
-   download category that your apps already use for it. **Other** sends it with none.
+3. In **Category**, choose **Films**, **Series**, **Music**, **Books**, **Audiobooks**, **Radio series** or
+   **Other**. Starboard sends the file with the download category that your apps already use for it, and the line under
+   the list says which one. Choose **Audiobooks** for an audiobook. If your apps have no category of their own for
+   audiobooks, Starboard uses the one for books. A **Radio series** is sent with its own category only if one of your
+   apps has a radio download category. If not, the line says the file is sent without one. **Other** sends the file with no category.
 4. Select **Send to the download app**.
 
    ![From a link with example data, with Choose a file (step 2), Category (step 3) and Send to the download app (step 4) outlined](../images/manage-downloads-9-file.png)
