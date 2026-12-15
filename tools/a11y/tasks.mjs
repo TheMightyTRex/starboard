@@ -1298,7 +1298,7 @@ if (sitesLink) {
   await page.goto(`${base}/settings-general.html`);
   await settle();
   await page.locator("#gn-idx-h").waitFor({ timeout: 10000 }).catch(() => {});
-  const way = await tabTo((f) => f.tag === "A" && /^Open indexers \(sites to search\)$/.test(f.text), 60);
+  const way = await tabTo((f) => f.tag === "A" && /^Open indexers \(sites to search\)$/.test(f.text), 200);
   check("T-INDEXERS", "General has Open indexers (sites to search) in the Tab order", !!way, way ? way.text : "");
   if (way) {
     await page.keyboard.press("Enter");

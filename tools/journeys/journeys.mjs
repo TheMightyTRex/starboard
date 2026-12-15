@@ -855,7 +855,7 @@ const RXPASS = "made-up-reelix-password-41c2";
 const addresses = [];
 page.on("request", (r) => addresses.push(r.url()));
 await open("settings-reelix.html");
-await page.getByRole("button", { name: "Show sites to search" }).click();
+await page.getByRole("button", { name: "Show indexers (sites to search)" }).click();
 await page.locator("#rx-password").fill(RXPASS);
 await page.locator("dialog button[value=ok]").click();
 await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 15000 });

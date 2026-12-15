@@ -4,9 +4,10 @@
 # Choose Reelix's indexers (sites to search)
 
 Reelix finds films, series, books and music by searching indexers, which are sites that list them, such as a torrent
-site or a Usenet site. It then hands the best copy to your download app. Nothing is added unless you add it. Add, test,
-turn off and remove indexers in **Settings**, **Apps**, **Reelix**, under **Indexers (sites to search)**. From
-**Settings**, **General**, select **Open indexers (sites to search)** to go straight there.
+site or a Usenet site. It then hands the best copy to your download app. Nothing is added unless you add it.
+
+Add, test, turn off and remove indexers in **Settings**, **Apps**, **Reelix**, under **Indexers (sites to search)**.
+From **Settings**, **General**, select **Open indexers (sites to search)** to go straight there.
 
 ## Before you begin
 

@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **Indexers are easy to find.** The sites Reelix searches are now called **Indexers (sites to search)** on the Reelix tab, in its list, buttons and help, so a search for "indexer", "torrent site" or "Usenet site" finds them. **Settings**, **General** has **Open indexers (sites to search)**, which goes straight to the list (DASH-775).
+- **Indexers are easy to find.** The sites Reelix searches are now called **Indexers (sites to search)** on the Reelix tab, in its list, buttons and help. A search for "indexer", "torrent site" or "Usenet site" finds them. **Settings**, **General** has **Open indexers (sites to search)**, which goes straight to the list (DASH-775).
 - **A dead indexer says so.** One that has failed five or more searches in a row shows **Not working**, with how many times and why, and a **Turn off** button. It uses what Starboard already reads with your Reelix password and adds no background work. Reelix would need to share its failure counts for the Apps card to name the dead one (DASH-776).
 
 ### Fixed
