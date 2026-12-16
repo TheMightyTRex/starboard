@@ -33,7 +33,7 @@ def _reelix(svcs):
 
 
 def _forget_old(now):
-    for k in [k for k, (t, _) in _kept.items() if now - t > KEEP_FOR]:
+    for k in [k for k, v in _kept.items() if now - v[0] > KEEP_FOR]:
         del _kept[k]
     while len(_kept) >= KEEP_AT_MOST:
         del _kept[min(_kept, key=lambda k: _kept[k][0])]
@@ -71,8 +71,24 @@ def search(svcs, q, kind="all", site=None):
     token = secrets.token_urlsafe(12)
     with _lock:
         _forget_old(now)
-        _kept[token] = (now, releases)
+        _kept[token] = (now, releases, kind)
     return {"token": token, "q": q, "kind": kind, "results": rows, "sites": outcome}
+
+
+def _what_it_is(release, searched):
+    """What a raw grab says about the release so Reelix files it in the right download category (DASH-812): `content_kind`
+    (ebook, audiobook or music; the search has no radio kind) when it is certain, and the site's own `categories`, which
+    Reelix reads only to infer a kind. Films and series get no `content_kind`: Reelix's movie category is what they have
+    always used. A Reelix from before 15 December 2026 ignores both."""
+    cats = [int(c) for c in release.get("categories") or [] if isinstance(c, int) and not isinstance(c, bool) and 0 < c < 1_000_000][:20]
+    out = {"categories": cats} if cats else {}
+    if 3030 in cats:
+        out["content_kind"] = "audiobook"
+    elif any(7000 <= c < 8000 for c in cats) or searched == "books":
+        out["content_kind"] = "ebook"
+    elif searched == "music" or 3040 in cats:
+        out["content_kind"] = "music"
+    return out
 
 
 def _safe_url(url):
@@ -95,6 +111,7 @@ def grab(svcs, token, n):
     if not link:
         raise ValueError("This site gave no link to download it with")
     body = {"guid": str(r["guid"]), "indexer_id": int(r["indexer_id"]), "download_url": link, "title": str(r.get("title") or "")}
+    body.update(_what_it_is(r, kept[2]))
     try:
         out = services._api(_reelix(svcs), "/releases/grab", method="POST", body=body, timeout=60) or {}
     except services.ServiceError as e:

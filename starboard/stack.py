@@ -243,7 +243,9 @@ DATA_FOLDERS = {"movies": ["media/movies"], "tv": ["media/tv"], "music": ["media
                 # tv-reelix under the save path, NZBGet's are movies and tv under completed. Made before the apps
                 # start, so Reelix does not warn they cannot be reached and suggest a remote path mapping.
                 "downloads": ["downloads/torrents", "downloads/torrents/movies-reelix", "downloads/torrents/tv-reelix",
+                              "downloads/torrents/audiobooks", "downloads/torrents/radio",  # DASH-812
                               "downloads/usenet", "downloads/usenet/completed/movies", "downloads/usenet/completed/tv",
+                              "downloads/usenet/completed/audiobooks", "downloads/usenet/completed/radio",
                               "downloads/direct",  # YouTube and Spotify with the full version of Reelix (DASH-216)
                               "downloads/soulseek", "downloads/soulseek/incomplete"]}  # Soulseek (DASH-94)
 

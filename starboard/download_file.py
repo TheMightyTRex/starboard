@@ -233,7 +233,8 @@ def categories(kind, all_services):
     mine = found[0]["type"] if found else ""
     seen, out = set(), []
     for arr in all_services:
-        if not arr.get("enabled", True) or arr["type"] not in ARR_KIND or not found:
+        # A Reelix has no /downloadclient in its compatible API: it is asked below, for what it sends itself (DASH-812).
+        if not arr.get("enabled", True) or arr["type"] not in ARR_KIND or not found or arr.get("icon") == "reelix":
             continue
         try:
             clients = services._api(arr, "/downloadclient", timeout=8) or []
@@ -246,7 +247,44 @@ def categories(kind, all_services):
                 if name not in seen:
                     seen.add(name)
                     out.append({"name": name, "kind": k})
+    # Reelix says what it sends itself, with no *arr app needed (DASH-812). An older Reelix has no such route: skipped.
+    if found:
+        have = {(c["name"], c["kind"]) for c in out}
+        for name, k in reelix_categories(PROTOCOL[kind], all_services):
+            if (name, k) not in have:
+                have.add((name, k))
+                out.append({"name": name, "kind": k})
     return {"categories": out}
+
+
+PROTOCOL = {"torrent": "torrent", "nzb": "usenet"}  # what Reelix calls the download apps for each kind of file
+REELIX_KINDS = {"movie": "film", "tv": "series", "book": "book", "audiobook": "audiobook", "music": "music", "radio": "radio"}
+
+
+def reelix_categories(protocol, all_services):
+    """(name, kind) pairs from each Reelix's own list of the categories it sends to its download apps
+    (GET /downloadclients/categories, the manager key is enough): [(name, general kind)]. It uses `effective`, what a grab
+    would send after Reelix's own fall backs, so audiobooks and radio series get the category Reelix tracks. When Reelix has
+    no separate audiobook category the books one is not listed again: category_for falls back to it and the page says so.
+    A Reelix that has no such route (older) or does not answer gives nothing. One small request, only when a page asks."""
+    pairs = []
+    for reelix in services.reelix_native(all_services):
+        try:
+            clients = services._api(reelix, "/downloadclients/categories", timeout=8)
+        except services.ServiceError:
+            continue
+        for c in clients if isinstance(clients, list) else []:
+            if not isinstance(c, dict) or c.get("protocol") != protocol:
+                continue
+            own, now = c.get("categories") or {}, c.get("effective") or {}
+            for field, kind in REELIX_KINDS.items():
+                name = str(now.get(field) or "").strip()[:80]
+                if not name:
+                    continue
+                if field == "audiobook" and not str(own.get("audiobook") or "").strip():
+                    continue  # no category of its own: the books one is used, and the page says so
+                pairs.append((name, kind))
+    return pairs
 
 
 def category_map(kind, all_services):

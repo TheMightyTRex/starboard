@@ -32,6 +32,11 @@ import urllib.request
 from . import tls
 
 ADMIN = "admin"
+# The download categories a new Reelix install gets for audiobooks and radio series (DASH-812), beside Reelix's own for
+# films and series, so each has its own folder in the download app. Only clients the set-up adds new are given them: an
+# install that exists keeps what its owner set.
+AUDIOBOOKS = "audiobooks"
+RADIO = "radio"
 MANAGER = "starboard"
 # Reelix's folders for each kind, inside the shared media folder (Reelix sees it as /data), matching stack.DATA_FOLDERS.
 FOLDERS = [
@@ -295,7 +300,8 @@ def set_up(cfg, data_dir, password, log=lambda line: None, opener=None, qbit=Non
                 admin.call("POST", "/downloadclients", {
                     "implementation": "qbittorrent", "name": "qBittorrent", "enabled": True, "priority": 25, "tags": [],
                     "settings": {"host": info.get("qbittorrent_host", "qbittorrent"), "port": 8080, "use_ssl": False,
-                                 "username": "admin", "password": lasting}})
+                                 "username": "admin", "password": lasting,
+                                 "audiobook_category": AUDIOBOOKS, "radio_category": RADIO}})
                 done.append("Connected Reelix to qBittorrent")
             _, profiles = admin.call("GET", "/delayprofiles")
             default = next((p for p in (profiles or []) if not p.get("tags")), None)
@@ -318,7 +324,8 @@ def set_up(cfg, data_dir, password, log=lambda line: None, opener=None, qbit=Non
                 admin.call("POST", "/downloadclients", {
                     "implementation": "nzbget", "name": "NZBGet", "enabled": True, "priority": 1, "tags": [],
                     "settings": {"host": info.get("usenet_host", "nzbget"), "port": 6789, "use_ssl": False,
-                                 "username": user, "password": pw}})
+                                 "username": user, "password": pw,
+                                 "audiobook_category": AUDIOBOOKS, "radio_category": RADIO}})
                 done.append("Connected Reelix to NZBGet")
             _, profiles = admin.call("GET", "/delayprofiles")
             default = next((p for p in (profiles or []) if not p.get("tags")), None)
@@ -340,7 +347,7 @@ def set_up(cfg, data_dir, password, log=lambda line: None, opener=None, qbit=Non
                 admin.call("POST", "/downloadclients", {
                     "implementation": "sabnzbd", "name": "SABnzbd", "enabled": True, "priority": 1, "tags": [],
                     "settings": {"host": info.get("usenet_host", "sabnzbd"), "port": stack.SABNZBD_PORT, "use_ssl": False,
-                                 "api_key": key}})
+                                 "api_key": key, "audiobook_category": AUDIOBOOKS, "radio_category": RADIO}})
                 done.append("Connected Reelix to SABnzbd")
             _, profiles = admin.call("GET", "/delayprofiles")
             default = next((p for p in (profiles or []) if not p.get("tags")), None)

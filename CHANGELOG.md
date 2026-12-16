@@ -8,6 +8,15 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **Audiobooks and radio series have their own download categories with Reelix.** From a link now asks Reelix which category it sends for each kind. **Audiobooks** and **Radio series** then use the categories of Reelix's download app, with Reelix alone and no Sonarr or Readarr.
+  - An older Reelix cannot answer. Starboard then keeps the old fall back: the books category for audiobooks, none for radio series.
+  - A new Reelix install set up by Starboard, in the browser or the terminal, fills in `audiobooks` and `radio` for qBittorrent, NZBGet and SABnzbd. It also makes their folders.
+  - An install that exists keeps what its owner set.
+  - Get this one, in a search of the sites, tells Reelix what a book, audiobook or album is. Reelix then files it in the right category. An older Reelix ignores this.
+  - There is no new request in the background and no new route in Starboard's API (DASH-812).
+- **A saved check of every route Starboard asks a Reelix.** `tests/test_reelix_compat_routes.py` lists each Sonarr, Radarr, Readarr and Lidarr style call Starboard makes. It checks each against Reelix's compatible routes, so a missing one fails a test and not a page.
+  - Known gaps are listed with their reasons: author and artist lookup and add, the Readarr and Lidarr calendar, and Copy settings between two Reelix apps.
+  - When Reelix closes a gap, the test fails until the gap is taken off the list (DASH-823, #521).
 - **How light is it, on the README and in the help centre.** On 15 December 2026, each app alone, idle, with an empty library, used: Starboard 0.45.0 15.0 MiB, Reelix Lite 16.3 and the full Reelix 26.5. Sonarr, Radarr, Lidarr, Prowlarr and Seerr used 605.0 together.
   - Starboard and Reelix Lite idle in about 31 MiB, in 2 containers. The five apps need about 19 times as much, in 5 containers.
   - It has a chart, the figures for Jellyfin, Emby, Bazarr and the downloaders, and the plug-ins' idle memory.
@@ -46,6 +55,7 @@ add features.
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
 
 ### Changed
+- An app that answers with a web page now says so plainly. For a Reelix it suggests an update. It no longer says 'sent something that is not JSON' (DASH-823).
 - **Help figures brought up to date.** Four help topics now give the 15 December 2026 readings: How lean Starboard is, What you need, What is Reelix and What each install has. They replace older readings (DASH-791).
 - **The download queue has its progress bar on the same line as the name.** Activity, Downloads, Queue is now a list with columns: Name, Progress, Done, Size, Time left and State (DASH-793).
   - Every bar starts and ends in the same place instead of sitting under the row. It uses the design system's new Rows with columns part.

@@ -180,6 +180,8 @@ class ReelixSetupTest(unittest.TestCase):
         self.assertEqual((nz["settings"]["username"], nz["settings"]["password"]), ("starboard", "made-up"))
         self.assertEqual(self.fake.profiles[0]["preferred_protocol"], "usenet")
         self.assertIn("Connected Reelix to NZBGet", done)
+        # A new install gets its own audiobook and radio categories (DASH-812)
+        self.assertEqual((nz["settings"]["audiobook_category"], nz["settings"]["radio_category"]), ("audiobooks", "radio"))
 
     def test_sabnzbd_is_connected_on_8085_with_the_made_up_key(self):
         os.makedirs(os.path.join(self.tmp.name, "stack"), exist_ok=True)
@@ -191,6 +193,16 @@ class ReelixSetupTest(unittest.TestCase):
         sab = next(c for c in self.fake.clients if c["implementation"] == "sabnzbd")
         self.assertEqual((sab["settings"]["host"], sab["settings"]["port"], sab["settings"]["api_key"]), ("gluetun", 8085, "a" * 32))
         self.assertIn("Connected Reelix to SABnzbd", done)
+        self.assertEqual((sab["settings"]["audiobook_category"], sab["settings"]["radio_category"]), ("audiobooks", "radio"))
+
+    def test_qbittorrent_is_made_with_audiobook_and_radio_categories_only_when_new(self):
+        reelix_setup.set_up(Services(), self.tmp.name, "correct horse battery", qbit=lambda t: "lasting-pw")
+        q = next(c for c in self.fake.clients if c["implementation"] == "qbittorrent")
+        self.assertEqual((q["settings"]["audiobook_category"], q["settings"]["radio_category"]), ("audiobooks", "radio"))
+        q["settings"]["audiobook_category"] = "mine"  # an owner's own choice stays when the set-up runs again
+        self.write({"url": self.base, "groups": ["movies"]})
+        reelix_setup.set_up(Services(), self.tmp.name, "correct horse battery", qbit=lambda t: "lasting-pw")
+        self.assertEqual([c["settings"]["audiobook_category"] for c in self.fake.clients if c["implementation"] == "qbittorrent"], ["mine"])
 
     def test_running_it_again_changes_nothing_twice(self):
         cfg = Services()
