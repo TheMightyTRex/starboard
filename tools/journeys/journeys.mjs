@@ -647,6 +647,8 @@ await page.locator("#sites-table button", { hasText: "Get this one" }).first().c
 await page.locator("#sites-table .chip", { hasText: "Sent to" }).waitFor({ timeout: 5000 }).catch(() => {});
 check("SRCH-02", "Get this one sends it and says where", await page.locator("#sites-table .chip", { hasText: "Sent to NZBGet" }).count() === 1);
 check("SRCH-02", "focus stays on that row", await page.evaluate(() => document.activeElement?.closest("tr")?.querySelector(".chip") !== null));
+check("SRCH-02", "Audiobooks is a kind to search for and the choice stays in the address", await page.locator("input[name=sites-kind][value=audiobooks]").count() === 1 && (await page.locator("input[name=sites-kind][value=audiobooks]").check(), await page.locator("#sites-form").evaluate((f) => f.requestSubmit()), await page.waitForURL(/kind=audiobooks/, { timeout: 5000 }).then(() => true, () => false)));
+check("SRCH-02", "the page points to Discover, Radio, which has the radio search", await page.locator("#sites-about a[href='/discover-radio.html']").count() === 1);
 
 // RAD-12: Settings, Radio: a show from a link, and files matched by hand (DASH-212)
 console.log("\n== RAD-12 radio library review and a show from a link");
