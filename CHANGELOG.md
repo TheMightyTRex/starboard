@@ -67,6 +67,7 @@ add features.
 - **The download queue has its progress bar on the same line as the name.** Activity, Downloads, Queue is now a list with columns: Name, Progress, Done, Size, Time left and State (DASH-793).
   - Every bar starts and ends in the same place instead of sitting under the row. It uses the design system's new Rows with columns part.
   - Ticking, opening a download, bulk actions and live updates work as before.
+- **README and help brought up to date for the next release.** The README describes Search the sites, series groups, All wanted, the Settings home and Indexers. The help centre, the API changelog and the plug-in manifest reference match plug-in API 1.28.0 and Starboard API 1.15.0 (DASH-833).
 
 ## [0.45.0] (14 December 2026)
 
