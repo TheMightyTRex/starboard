@@ -146,6 +146,13 @@ covers with an A to Z list and filters. Each title has its own page with episode
 radio. Starboard keeps a small list of each kind and reads Reelix again only while you use the Library, so it stays
 light on small servers.
 
+**Search the sites** finds films, series, music, books and audiobooks, and Get this one sends the file to your download app. A
+series of books can add the books it is missing in one step, and a folder of many series is one **Group** card. **Wanted**
+opens on **All wanted**, with a card for each type and **Search again**.
+
+**Settings** opens on a home with a search box and eight groups. Every page has a breadcrumb trail, and **Indexers (sites
+to search)** names a dead one with **Not working**.
+
 | | |
 |---|---|
 | ![The Films wall with example data: covers A to Z, the letter row, filters, sort and cover size](docs/screenshots/library.png) | ![A series page with example data: its name, progress, and the episodes with their status](docs/screenshots/library-item.png) |
