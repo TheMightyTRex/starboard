@@ -12,7 +12,7 @@ add features.
 ### Fixed
 - **One real series for each book (DASH-838):** the Series page no longer lists a publisher, an edition, an award or a sales label. Names in other languages and the author's own name are gone too. Each book keeps one real series, such as Discworld or Miss Marple.
   - Marketing and award labels, such as Best seller, are no longer shown as genre chips either.
-  - The Books and Audiobooks lists are rebuilt once: the first time you open each Library tab after updating, Starboard shows the old list at once and builds the new one in the background (index version 5). Nothing in your files or settings changes.
+  - Each Library tab is rebuilt once in the background the first time you open it. Nothing in your files or settings changes.
 
 ## [0.46.0] (16 December 2026)
 
