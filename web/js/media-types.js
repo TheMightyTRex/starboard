@@ -35,6 +35,7 @@ function mediaType(id) {
   if (c) return { ...c, tag: c.label, group: c.group, place: c.area };
   const p = mediaPlugin.find((t) => t.id === id);
   if (p) return { ...mediaGeneric(id), ...p, tag: p.label, group: p.plural, place: p.area, one: p.label.toLowerCase(), many: p.plural.toLowerCase() };
+  if (!mediaPlugged) loadMediaTypes();  // an id the page does not know: ask once, so the next draw has the plug-in's words
   return mediaGeneric(id);
 }
 
