@@ -30,8 +30,8 @@ These are readings of one server, so yours will differ.
 | Reelix Lite | 0.8.7 | 16.3 | 0.08 | 426 MB |
 | Reelix, full | 0.8.7 | 26.5 | 0.09 | 1.11 GB |
 
-On 16 December 2026 the readings were 14.4 MiB for Starboard, 15.0 to 15.4 for Reelix Lite and 26.6 for the full Reelix, so
-Starboard and Reelix Lite together took about 30 MiB (29.5 by Docker, 27.6 anon). The chart and the first table keep the
+On 16 December 2026 the readings were 14.4 MiB for Starboard, 15.0 to 15.4 for Reelix Lite and 26.6 for the full Reelix.
+Together, Starboard and Reelix Lite took about 30 MiB (29.5 by Docker, 27.6 anon). The chart and the first table keep the
 15 December readings.
 
 ![Memory when idle for each app, from the smallest to the largest: Starboard 15.0 MiB, Reelix Lite 16.3, Reelix full 26.5, Jellyfin 149.8, Seerr 259.0](../images/idle-memory.svg)
@@ -55,7 +55,8 @@ and takes requests. Together they do the work of the five apps in this table:
 | **The five together** | 5 containers | **605.0** | **1.42** |
 | **Starboard and Reelix Lite together** | 2 containers | **31.3** | **0.13** |
 
-On 15 December the five used about 19 times the memory of Starboard and Reelix Lite together, in 5 containers instead of 2. Read as memory the programs hold themselves (anon), the five held 342 MiB, about 12 times as much as the 27.6 MiB of the two. Docker's figure counts file cache, so it swings; the anon figure is steady. Overseerr
+On 15 December the five used about 19 times the memory of Starboard and Reelix Lite together, in 5 containers instead of 2.
+On 16 December the memory the programs hold themselves (anon) was 342 MiB for the five, about 12 times the 27.6 MiB of the two. Overseerr
 1.35.0, which Seerr follows, idled in 241.2 MiB. Readarr has no image to pull, so it is not in the sum.
 
 Be fair to the five. They are separate apps, each with its own settings and its own page, and some people prefer that.

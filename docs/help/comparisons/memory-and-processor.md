@@ -9,7 +9,7 @@ before it has a library. [How the tests were run](how-the-tests-were-run.md) has
 
 Newer readings of each app on its own, from 15 and 16 December 2026 on Starboard 0.45.0, are in
 [How lean Starboard is](../topics/how-lean-starboard-is.md). They show Starboard and Reelix Lite together at about
-30 MiB, against 340 to 890 MiB for Sonarr, Radarr, Lidarr, Prowlarr and Seerr, depending on how it is measured. The figures on this page are the older ones
+30 MiB. Sonarr, Radarr, Lidarr, Prowlarr and Seerr used 340 to 890 MiB, depending on how you measure. The figures on this page are the older ones
 of 13 November 2026, and do not change.
 
 ## In short

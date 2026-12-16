@@ -121,7 +121,7 @@ Measured on one server on 15 December 2026, each app alone in Docker, **idle, wi
 | qBittorrent / NZBGet | 7.8 / 7.0 | 0.03 / 0.01 | Downloads. Starboard sets them up and shows them |
 
 Starboard and Reelix Lite together idled in about 30 MiB. The five apps they replace used 340 to 890 MiB, depending on
-how it is measured (605 MiB on 15 December 2026), in 5 containers instead of 2. Of the 36 plug-ins that run a container,
+how you measure, in 5 containers instead of 2. Of the 36 plug-ins that run a container,
 22 idled in 12 to 20 MiB.
 
 ![Memory when idle for each app measured, from the smallest to the largest](docs/help/images/idle-memory.svg)

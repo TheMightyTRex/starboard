@@ -62,7 +62,7 @@ add features.
 - **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
 
 ### Changed
-- **Memory figures brought up to date.** About shows the readings of 16 December 2026 on 0.45.0 (container 21.3 MiB, process 19.1 MiB, image 110 MB), and the README and help use the release gate readings: Starboard and Reelix Lite together about 30 MiB, Basics about 0.5 GB at the low end (DASH-833).
+- **Memory figures brought up to date.** About shows the readings of 16 December 2026 on 0.45.0. The README and help use the release gate readings: about 30 MiB for Starboard and Reelix Lite together, and about 0.5 GB at the low end for Basics (DASH-833).
 - An app that answers with a web page now says so plainly. For a Reelix it suggests an update. It no longer says 'sent something that is not JSON' (DASH-823).
 - **Help figures brought up to date.** Four help topics now give the 15 December 2026 readings: How lean Starboard is, What you need, What is Reelix and What each install has. They replace older readings (DASH-791).
 - **The download queue has its progress bar on the same line as the name.** Activity, Downloads, Queue is now a list with columns: Name, Progress, Done, Size, Time left and State (DASH-793).
