@@ -7,6 +7,8 @@ add features.
 
 ## [Unreleased]
 
+## [0.46.0] (16 December 2026)
+
 ### Added
 - **Audiobooks on Search the sites.** The kind choice now has **Audiobooks**, which asks Reelix for audiobooks only. **Books** still lists both. The choice stays in the address, and Get this one tells Reelix it is an audiobook.
   - Reelix cannot search the sites for radio, so the page points to Discover, Radio. An older Reelix may ignore the filter and list ebooks too (DASH-835).
@@ -49,18 +51,6 @@ add features.
   - The books join **Wanted** for the format of the tab you are on. Books that are out are searched for in groups of 10, a minute apart, up to 100 a run, without waiting for Download hours. Books not out yet are followed, and Reelix searches when a release appears.
   - The page shows how far it has got and carries on if you leave it. With an older Reelix the page says to update Reelix and changes nothing.
 
-### Fixed
-- **Recently finished says what is wrong with an older Reelix.** An older Reelix has no finished list for books and music, and the page said "sent something that is not JSON". It now shows a notice titled "Reelix needs an update", and the other apps still list. An app that answers a web page is told to check its address in Settings (DASH-820).
-- **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).
-- **From a link now has Audiobooks and Radio series in its Category list.** Downloads, From a link, **A torrent file or a newsgroup file** offered only Films, Series, Music, Books and Other (DASH-774, issue #505).
-  - **Audiobooks** uses the audiobook category from your apps. If they have none, it uses the books category.
-  - **Radio series** uses a radio category if an app has one. If none has, Starboard sends the file with no category.
-  - The line under the list names the download category Starboard sends, and says Books and Audiobooks are separate choices.
-  - Recently finished and the Queue use the same list. The public API is unchanged.
-
-### Deprecated
-- **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
-
 ### Changed
 - **Memory figures brought up to date.** About shows the readings of 16 December 2026 on 0.45.0. The README and help use the release gate readings. Starboard and Reelix Lite take about 30 MiB together (DASH-833).
 - An app that answers with a web page now says so plainly. For a Reelix it suggests an update. It no longer says 'sent something that is not JSON' (DASH-823).
@@ -69,6 +59,18 @@ add features.
   - Every bar starts and ends in the same place instead of sitting under the row. It uses the design system's new Rows with columns part.
   - Ticking, opening a download, bulk actions and live updates work as before.
 - **README and help brought up to date for the next release.** The README describes Search the sites, series groups, All wanted, the Settings home and Indexers. The help centre, the API changelog and the plug-in manifest reference match plug-in API 1.28.0 and Starboard API 1.15.0 (DASH-833).
+
+### Deprecated
+- **`waiting_for_hours` in the Find all wanted status is always `false`.** Nothing waits for download hours now. The field stays so older pages keep working, and will go in a later release (DASH-787).
+
+### Fixed
+- **Recently finished says what is wrong with an older Reelix.** An older Reelix has no finished list for books and music, and the page said "sent something that is not JSON". It now shows a notice titled "Reelix needs an update", and the other apps still list. An app that answers a web page is told to check its address in Settings (DASH-820).
+- **Find all wanted and Search again no longer wait for download hours.** On the Library tabs, Activity, Wanted and Search again for everything, a search used to wait for download hours to open. Searches cost almost nothing, so they now always run. Anything they find waits in the download app's own queue, which download hours pause, and starts when the hours open (DASH-787).
+- **From a link now has Audiobooks and Radio series in its Category list.** Downloads, From a link, **A torrent file or a newsgroup file** offered only Films, Series, Music, Books and Other (DASH-774, issue #505).
+  - **Audiobooks** uses the audiobook category from your apps. If they have none, it uses the books category.
+  - **Radio series** uses a radio category if an app has one. If none has, Starboard sends the file with no category.
+  - The line under the list names the download category Starboard sends, and says Books and Audiobooks are separate choices.
+  - Recently finished and the Queue use the same list. The public API is unchanged.
 
 ## [0.45.0] (14 December 2026)
 
@@ -2028,7 +2030,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.45.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.0...HEAD
+[0.46.0]: https://github.com/TheMightyTRex/starboard/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/TheMightyTRex/starboard/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/TheMightyTRex/starboard/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/TheMightyTRex/starboard/compare/v0.42.0...v0.43.0

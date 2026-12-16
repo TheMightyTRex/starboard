@@ -1,0 +1,44 @@
+{
+  "shots": [
+    {
+      "topic": "find-a-setting",
+      "file": "find-a-setting-5-search.png",
+      "page": "settings-home.html?q=vpn",
+      "width": 1280,
+      "height": 800,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const until = async (f) => { for (let i = 0; i < 80 && !f(); i++) await wait(250); }; await until(() => document.querySelector('#home-count').textContent.trim()); await wait(800);",
+      "marks": [
+        {
+          "t": "$#home-q",
+          "step": 2,
+          "side": "right",
+          "tail": 80
+        }
+      ],
+      "steps": [
+        2
+      ],
+      "alt": "Settings home with example data after entering vpn, with the search field (step 2) outlined and the number of matches said under it"
+    },
+    {
+      "topic": "find-a-setting",
+      "file": "find-a-setting-6-trail.png",
+      "page": "settings-general-lists.html",
+      "width": 1280,
+      "height": 800,
+      "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const until = async (f) => { for (let i = 0; i < 80 && !f(); i++) await wait(250); }; await until(() => document.querySelector('nav.breadcrumbs')); await wait(800);",
+      "marks": [
+        {
+          "t": "$nav.breadcrumbs ol",
+          "step": 3,
+          "side": "bottom",
+          "tail": 40
+        }
+      ],
+      "steps": [
+        3
+      ],
+      "alt": "Settings, General, Lists with example data, with the trail before the heading (step 3) outlined"
+    }
+  ]
+}
