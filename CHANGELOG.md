@@ -27,6 +27,11 @@ add features.
   - A series Reelix adds later joins by its Audiobookshelf publisher, or by a name list.
   - Settings, Apps, Audiobookshelf, **Series groups** turns grouping off, sets the number of series, renames a group and adds series by name.
   - No new request: the groups come from the series list Starboard already reads (DASH-824, 826, 827).
+- **Add the books a series is missing (DASH-788).** On **Library**, **Books** or **Audiobooks**, **Series**, **Add missing books in every series** finds the gaps in your series. An opened series has **Add missing books in this series**. These replace **Add the rest** on a series page; **Add the rest** stays for film collections.
+  - Reelix's own series are used first. Books Reelix does not know come from Audible, through your Audiobookshelf series, as **Add the rest** did, and are looked up and added.
+  - A list opens with every book ticked, grouped by series. Each book says where it came from, **from Reelix** or **from Audible**, and **Not out yet** with its date. It also says how many books were left out and why. Untick any you do not want, then select **Add to Wanted**.
+  - The books join **Wanted** for the format of the tab you are on. Books that are out are searched for in groups of 10, a minute apart, up to 100 a run, without waiting for Download hours. Books not out yet are followed, and Reelix searches when a release appears.
+  - The page shows how far it has got and carries on if you leave it. With an older Reelix the page says to update Reelix and changes nothing.
 
 ### Fixed
 - **Recently finished says what is wrong with an older Reelix.** An older Reelix has no finished list for books and music, and the page said "sent something that is not JSON". It now shows a notice titled "Reelix needs an update", and the other apps still list. An app that answers a web page is told to check its address in Settings (DASH-820).

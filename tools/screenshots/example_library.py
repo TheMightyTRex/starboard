@@ -322,6 +322,19 @@ def answer(path, q):
         a = int(q.get("artist_id", "1"))
         return {"items": [{"id": a * 10 + n, "title": f"{WORDS_A[(a + n) % 20]} {WORDS_B[n]}", "release_date": f"{2010 + n * 3}-06-01",
                            "statistics": {"track_count": 10, "track_file_count": 10 if n else 6}} for n in range(1 + a % 4)], "total": 1 + a % 4}
+    if path == "/bookseries/missing":  # DASH-788: books a series is missing (made up; followed ones drop off the list)
+        gone = CHANGED.setdefault("followed_books", set())
+        want = int(q["series_id"]) if q.get("series_id") else None
+        made = [(1, "The Glass Harbour", [(1001, "The Lantern Keepers", "Ada North", "11", ["ebook", "audiobook"]),
+                                         (1002, "The Salt Archive", "Ada North", "12", ["ebook", "audiobook"]),
+                                         (1003, "The Last Tide", "Ada North", "13", ["ebook"], True)]),
+                (2, "Northern Signals", [(1011, "Quiet Signal", "Ben Hale", "2", ["ebook", "audiobook"]),
+                                         (1012, "Distant Signal", "Ben Hale", "3", ["audiobook"])])]
+        out = [{"id": sid, "title": t, "books": [{"book_id": b, "title": n, "author_name": au, "position": pos, "release_date": "2027-05-01" if nr else "2024-05-01", "not_released": bool(nr), "formats": f}
+                                                for b, n, au, pos, f, *nr in rows if b not in gone]} for sid, t, rows in made if want in (None, sid)]
+        out = [x for x in out if x["books"]]
+        return {"series": out, "book_count": len({b["book_id"] for x in out for b in x["books"]}), "series_count": len(out),
+                "left_out": {"author_not_monitored": 0, "box_sets": 1, "no_position": 2, "not_released": 1, "duplicates": 1}}
     if path == "/bookseries":
         return [{"id": 1, "title": "The Glass Harbour", "books": [[str(n + 1), (n + 1) * 4] for n in range(10)]}]
     if path == "/collections":
@@ -490,6 +503,9 @@ def change(method, path, body, q):
                     if path == "/movies/bulk" and not x["monitored"]:  # Wanted, Stop following (DASH-524): it leaves the lists
                         CHANGED.setdefault("unfollowed", set()).add(x["id"])
         return {}
+    if path == "/books/monitor":  # DASH-788
+        CHANGED.setdefault("followed_books", set()).update(body.get("book_ids") or [])
+        return []
     if path == "/episodes/monitor":
         for e in body.get("episode_ids") or []:
             CHANGED["episodes"][e] = bool(body.get("monitored"))
