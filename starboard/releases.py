@@ -2297,6 +2297,18 @@ RELEASES = [
         "security": [],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.45.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "0.46.1", "date": "16 December 2026",
+        "added": [],
+        "changed": [],
+        "deprecated": [],
+        "fixed": [
+            ["One real series for each book", "The Series pages and the genre chips no longer show a publisher's imprint, an edition, an award or a sales label (such as Best seller), the author's own name, or a name in another language. Each book keeps one real series, such as Discworld or Miss Marple, and a series named in Audiobookshelf is used for audiobooks. The Books and Audiobooks lists are rebuilt once: the first time you open each Library tab after updating, Starboard shows the old list at once and builds the new one in the background. Nothing in your files, apps or settings changes."],
+        ],
+        "security": [],
+        "review": [],
+        "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.46.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
 ]
 

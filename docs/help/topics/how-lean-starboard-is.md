@@ -26,7 +26,7 @@ These are readings of one server, so yours will differ.
 
 | App | Version | Memory when idle (MiB) | Processor, mean (% of one core) | Image on disk |
 |---|---|---|---|---|
-| Starboard | 0.46.0 | 14.4 | 0.05 | 110 MB |
+| Starboard | 0.46.1 | 14.4 | 0.05 | 110 MB |
 | Reelix Lite | 0.8.7 | 15.2 (15.0 to 15.4) | 0.08 | 426 MB |
 | Reelix, full | 0.8.7 | 26.6 | 0.09 | 1.11 GB |
 
