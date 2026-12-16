@@ -80,12 +80,10 @@ loaded so far, so a row further down is filtered as it appears.
 - To get what you follow but do not have yet, use **Activity**, then **Wanted**. Read
   [Find and get what is missing](get-what-is-missing.md).
 - Covers come through Starboard, so your browser never contacts the image sites.
-- Starboard has six types: Films, TV, Music, Radio, Books and Audiobooks. Not every place can offer all six, and where
-  one is missing, the page says why. Audiobooks are found with Books and added as an audiobook, an ebook or both.
-  Radio shows are followed, not searched on download sites, so Radio is not a choice in **Search the sites**: use
-  **Discover**, then **Radio**. **Requests** takes only films and series, the two types Seerr asks for.
-- A plug-in may add a type of its own, such as comics. It appears with its own words and icon wherever Starboard names
-  a type. Starboard's six cannot be changed by a plug-in.
+- Starboard has six types: Films, TV, Music, Radio, Books and Audiobooks. A page that cannot offer all six says why.
+  Search finds audiobooks with Books. Follow radio shows from **Discover**, then **Radio**.
+- **Requests** takes films and series only.
+- A plug-in may add a type of its own, such as comics, with its own words and icon. It cannot change Starboard's six.
 
 ## Search the sites directly
 

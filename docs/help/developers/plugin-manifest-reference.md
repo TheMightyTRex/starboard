@@ -31,7 +31,7 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `capabilities` | no | Optional parts it needs or uses, by name (API 1.22) | An object with `needs` and `uses`, each up to 12 names from [Capabilities](#capabilities-api-122). A plug-in that needs a name this Starboard does not have is not added, and a catalogue version that needs one is not offered |
 | `provides` | no | What it is for Starboard itself: `media-server` for a media server with its own container (API 1.27) | The text `media-server`, with the permission `slot:media-server` and a `media_server` block. Read [A media server in its own container](#a-media-server-in-its-own-container-provides-and-media_server) |
 | `media_server` | no | What that media server offers (API 1.27) | An object with `capabilities`, `limits`, `keys` and `name`. Read [A media server in its own container](#a-media-server-in-its-own-container-provides-and-media_server) |
-| `media_types` | no | Up to four media types it adds to Starboard's list (API 1.28) | A list of objects with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type](#adding-a-media-type-media_types) |
+| `media_types` | no | Up to four more media types for Starboard's list (API 1.28) | A list of objects with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type](#adding-a-media-type-media_types) |
 | `permissions` | yes | What it may do | A list from [Permissions](#permissions); may be empty |
 | `containers` | no | The small apps Starboard runs for it | One to four; none only for a plug-in with only `styles` |
 | `resources` | no | Memory and processor for each container | Read [Resources](#resources) |
@@ -870,13 +870,13 @@ four more, such as comics or podcasts, with `media_types`. It needs no permissio
 
 How Starboard treats a type:
 
-- `GET /api/media-types` (Starboard's own pages) and `GET /api/v1/media-types` (a key with the `library` scope) list the six core
-  types first, then each added type with `core: false` and the plug-in's id in `plugin`. Only plug-ins that are turned on add types.
-- A core type can never be changed or replaced. If two plug-ins use the same id, the one whose plug-in id comes first in the
-  alphabet keeps it, and the other is left out.
-- In API 1.28 Starboard only lists the type, draws its words and icon wherever a page meets its id, and passes its
-  `capabilities` on in the API. The other parts of Starboard do not act on them yet; a plug-in shows its own items on its own pages.
-- A page or a client that meets an id it does not know shows the id as words with the puzzle piece, and every filter keeps working.
+- `GET /api/media-types` (for Starboard's pages) and `GET /api/v1/media-types` (a key with the `library` scope) list the six core
+  types first. Each added type follows, with `core: false` and the plug-in's id in `plugin`. Only plug-ins that are on add types.
+- A core type can never be changed or replaced. If two plug-ins use the same id, the plug-in whose id comes first in the
+  alphabet keeps it. Starboard leaves out the other.
+- In API 1.28 Starboard lists the type and draws its words and icon wherever a page meets its id. It passes the
+  `capabilities` on in the API but does not act on them yet. A plug-in shows its own items on its own pages.
+- A page that meets an unknown id shows it as words with the puzzle piece. Every filter keeps working.
 
 Name `>=1.28` in `starboard_api` to use it.
 
@@ -981,7 +981,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.25 | 28 November 2026 | The `fetch` permission and manifest field (named sites Starboard fetches from, `POST /api/v1/plugin/fetch`, a record under What it fetched); `handoff:send`, `handoff:receive` and the `handoff/<kind>:send` and `handoff/<kind>:receive` volumes |
 | 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 | 1.27 | 13 December 2026 | `provides: "media-server"` and the `media_server` block: a media server with its own container answers the contract over HTTP at `/media-server/`; `slot:media-server` is no longer only for plug-ins that come with Starboard |
-| 1.28 | 16 December 2026 | `media_types`: up to four media types a plug-in adds to Starboard's list (id, label, plural, icon, capabilities), listed by `GET /api/media-types` and `GET /api/v1/media-types`; the six core types cannot be replaced |
+| 1.28 | 16 December 2026 | `media_types`: up to four more media types for Starboard's list (id, label, plural, icon, capabilities), listed by `GET /api/media-types` and `GET /api/v1/media-types`; the six core types cannot be replaced |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog](api-changelog.md).

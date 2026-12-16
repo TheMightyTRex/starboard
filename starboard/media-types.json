@@ -13,7 +13,7 @@
    "group": "Films",
    "note": "Adds to Films.",
    "finds": "a video file",
-   "wants": "One film. It appears on Wanted, Films until it is found.",
+   "wants": "One film. It appears on Wanted, Films until Reelix finds it.",
    "arrives": "It appears in Films",
    "capabilities": [
     "library",
@@ -39,7 +39,7 @@
    "group": "Series",
    "note": "Adds to TV.",
    "finds": "a video file for each episode",
-   "wants": "Every episode, old and new. Episodes appear on Wanted, TV until they are found.",
+   "wants": "Every episode, old and new. Episodes appear on Wanted, TV until Reelix finds them.",
    "arrives": "Its episodes appear in TV",
    "capabilities": [
     "library",
@@ -91,7 +91,7 @@
    "group": "Radio shows",
    "note": "Follows in Radio.",
    "finds": "the episodes you choose",
-   "wants": "The episodes you choose in Get. They appear in Radio as they are found.",
+   "wants": "The episodes you choose in Get. They appear in Radio as Reelix finds them.",
    "arrives": "Its episodes appear in Radio",
    "capabilities": [
     "library",
@@ -115,7 +115,7 @@
    "group": "Books and audiobooks",
    "note": "Adds to Books, Audiobooks or both.",
    "finds": "an ebook or audiobook file",
-   "wants": "This book as an ebook, an audiobook or both. It appears on Wanted, Books or Wanted, Audiobooks until it is found.",
+   "wants": "This book as an ebook, an audiobook or both. It appears on Wanted, Books or Wanted, Audiobooks until Reelix finds it.",
    "arrives": "It appears there",
    "capabilities": [
     "library",
@@ -141,7 +141,7 @@
    "group": "Audiobooks",
    "note": "Adds to Audiobooks.",
    "finds": "an audiobook file",
-   "wants": "This audiobook. It appears on Wanted, Audiobooks until it is found.",
+   "wants": "This audiobook. It appears on Wanted, Audiobooks until Reelix finds it.",
    "arrives": "It appears in Audiobooks",
    "capabilities": [
     "library",
