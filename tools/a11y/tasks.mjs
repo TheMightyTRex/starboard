@@ -2052,6 +2052,10 @@ if (time1) {
   await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft");  // Today
   await page.waitForTimeout(300);
   check("T-FINISHED", "All lists at least as many as Today", all >= (await rowsNow()), `${all} and ${await rowsNow()}`);
+  // Today starts at midnight, so in the first hours of the day the made-up imports (1 and 2 hours old) are not in it and the
+  // category check below would find no rows. Go back to the last 7 days, which always holds them.
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(300);
 }
 const kind1 = await tabTo((f) => f.tag === "INPUT" && /^finished-category-/.test(f.id), 8);
 check("T-FINISHED", "Tab goes on to the Category choices", !!kind1, kind1 ? kind1.id : "not reached");
