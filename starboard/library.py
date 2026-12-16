@@ -25,7 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import logs, services
+from . import logs, series_names, services
 from . import tls
 
 TABS = ("films", "tv", "music", "radio", "books", "audiobooks")  # the same as media-types.json (tests/test_media_types.py checks)
@@ -36,7 +36,7 @@ REFRESH = 1800  # while in use, every 30 minutes
 IN_USE = 3600  # the Library counts as in use for an hour after it was last opened
 ITEM_SECONDS = 60
 WALL_MAX = 200  # at most this many covers in one answer
-INDEX_VERSION = 4  # 2: the facts Search filters by (DASH-301); 3: audiobook narrators (DASH-261); 4: films' Jellyfin ids (DASH-480)
+INDEX_VERSION = 5  # 5: one real series for each book (DASH-838); 2: the facts Search filters by (DASH-301); 3: audiobook narrators (DASH-261); 4: films' Jellyfin ids (DASH-480)
 SEARCH_MAX = 500  # Search sends at most this many of each kind, with their facts, so the browser can filter them
 LABELS = {"films": "Films", "tv": "TV", "music": "Music", "radio": "Radio", "books": "Books", "audiobooks": "Audiobooks"}  # the area words in media-types.json
 NOUNS = {"films": ("film", "films"), "tv": ("series", "series"), "music": ("artist", "artists"),
@@ -512,6 +512,7 @@ def build(reelix, tab, jellyfin_ids=None):
         fmt = "ebook" if tab == "books" else "audiobook"
         for page in _pages(reelix, "/books"):
             out.extend(e for e in (_book(b, fmt, today) for b in page) if e)
+        series_names.tidy(out)  # one real series for each book: no imprints, marketing or other languages (DASH-838)
     elif tab == "music":
         for page in _pages(reelix, "/artists", {"sort": "sort_name"}):
             out.extend(_artist(a) for a in page)

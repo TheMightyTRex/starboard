@@ -15,7 +15,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from . import services
+from . import series_names, services
 from . import tls
 
 AUDIBLE = "https://api.audible.co.uk/1.0/catalog/products"
@@ -229,7 +229,8 @@ def tag_audiobooks(index, all_services):
     for e in index["items"]:
         author = fold((e.get("au") or e.get("m") or "").split(",")[0])
         names = by_book.get(fold(e.get("t")) + "|" + author) or by_book.get(fold(e.get("t")) + "|")
-        items.append({**e, "g": sorted(set((e.get("g") or []) + names))} if names else e)
+        names = [n for n in names or [] if not series_names.junk(n, e.get("au") or e.get("m"))]
+        items.append({**e, "g": sorted(set(names))} if names else e)  # Audiobookshelf's own series win (DASH-838)
     return {**{k: v for k, v in index.items() if k != "_folded"}, "items": items}  # the Library's own index is shared
 
 
