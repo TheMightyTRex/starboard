@@ -185,13 +185,16 @@ version of Reelix.
 A .torrent file goes to qBittorrent. An .nzb file goes to NZBGet, or to SABnzbd if you do not have NZBGet. Starboard
 says which app took it. Open that app to follow the download.
 
-Starboard reads the download categories from the download settings of Sonarr, Radarr, Lidarr and Readarr, and asks
-Reelix which category it sends for each kind, so Reelix needs no other app. A Reelix set up by Starboard for the first
-time has the categories `audiobooks` and `radio` as well as its own for films and series. Change them in Reelix, under
-**Download apps**. An older Reelix cannot say, and Starboard then falls back to the books category for
-audiobooks and to none for radio series. The download app files the download under that category, so the app can import it. When it does, the download is listed in
-**Recently finished**. If your apps have no category for what you chose, Starboard says so and sends the file without
-one.
+Starboard reads the download categories from the download settings of Sonarr, Radarr, Lidarr and Readarr. It also asks
+Reelix which category it sends for each kind, so Reelix needs no other app.
+
+A Reelix that Starboard sets up for the first time has the categories `audiobooks` and `radio`, as well as its own for
+films and series. Change them in Reelix, under **Download apps**. An older Reelix cannot say. Starboard then uses the
+books category for audiobooks and none for radio series.
+
+The download app files the download under that category, so the app can import it. When it does, the download is
+listed in **Recently finished**. If your apps have no category for what you chose, Starboard says so and sends the file
+without one.
 
 Starboard checks the file first. It must be a real torrent file of up to 5 MB or a real newsgroup file of up to
 25 MB. Starboard does not save the file: it passes it on and forgets it.
