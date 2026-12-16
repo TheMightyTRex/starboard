@@ -14,7 +14,7 @@ it needs. You can change from one to another later, either way: read [Change you
 |---|---|---|---|
 | Who it is for | Most homes: a complete media server that stays light | A household that wants watch statistics, logs and smaller files | Someone who wants every app Starboard offers |
 | Apps | 7 | 10 | 17 |
-| Memory when idle | about 0.6 to 1.6 GB | about 1.1 to 2.6 GB | about 1.9 to 3.4 GB |
+| Memory when idle | about 0.5 to 1.6 GB | about 1.1 to 2.6 GB | about 1.9 to 3.4 GB |
 | Memory at load | about 1.2 to 2.3 GB | about 2.6 to 4.1 GB | about 3.7 to 4.9 GB |
 | Processor when idle | under 5% of one core | under 10% of one core | under 10% of one core |
 | Processor at load | 1 to 2 cores in bursts | 2 cores, or every core while Tdarr converts | 2 cores, or every core while Tdarr converts |
