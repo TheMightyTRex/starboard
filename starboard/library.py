@@ -25,10 +25,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import logs, media_types, services
+from . import logs, services
 from . import tls
 
-TABS = media_types.core_ids()  # films, tv, music, radio, books, audiobooks (media_types.py, DASH-836)
+TABS = ("films", "tv", "music", "radio", "books", "audiobooks")  # the same as media-types.json (tests/test_media_types.py checks)
 PAGE = 250  # items per request while building: about 0.35 MB of Reelix's answer, far under the 8 MB read cap,
 # and small enough that reading it costs little memory (each Reelix list request costs about the same at any size)
 STALE = 300  # a tab opened with an index older than this is refreshed in the background
@@ -38,7 +38,7 @@ ITEM_SECONDS = 60
 WALL_MAX = 200  # at most this many covers in one answer
 INDEX_VERSION = 4  # 2: the facts Search filters by (DASH-301); 3: audiobook narrators (DASH-261); 4: films' Jellyfin ids (DASH-480)
 SEARCH_MAX = 500  # Search sends at most this many of each kind, with their facts, so the browser can filter them
-LABELS = media_types.labels()
+LABELS = {"films": "Films", "tv": "TV", "music": "Music", "radio": "Radio", "books": "Books", "audiobooks": "Audiobooks"}  # the area words in media-types.json
 NOUNS = {"films": ("film", "films"), "tv": ("series", "series"), "music": ("artist", "artists"),
          "radio": ("show", "shows"), "books": ("book", "books"), "audiobooks": ("audiobook", "audiobooks")}
 STATUS = {  # Storyarr's status words: label and tone

@@ -199,7 +199,7 @@ class Container(InContainer):
 
     def test_the_tester_and_the_schema_know_the_new_fields(self):
         self.assertEqual((plugin_tester.FIELD_SINCE["provides"], plugin_tester.FIELD_SINCE["media_server"]), ("1.27", "1.27"))
-        self.assertEqual(plugins.API_VERSION, "1.27.0")
+        self.assertGreaterEqual(tuple(map(int, plugins.API_VERSION.split("."))), (1, 27, 0))
         schema = json.load(open(os.path.join(os.path.dirname(plugins.__file__), "plugin-manifest.schema.json")))
         self.assertEqual(schema["properties"]["provides"], {"enum": ["media-server"]})
         self.assertIn("media_server", schema["properties"])

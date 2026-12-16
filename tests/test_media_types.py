@@ -29,7 +29,7 @@ class Core(unittest.TestCase):
     def test_the_six_types_in_order(self):
         self.assertEqual(list(media_types.core_ids()), SIX)
         self.assertEqual(list(library.TABS), SIX)
-        self.assertEqual(library.LABELS["tv"], "TV")
+        self.assertEqual(library.LABELS, media_types.labels())
 
     def test_every_type_has_its_words_icon_and_pages(self):
         icons = plugins.icon_names()
