@@ -159,6 +159,58 @@
    "type": "string",
    "pattern": "^[a-z0-9-]+$"
   },
+  "media_types": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "plural"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,23}$"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "pattern": "^[^<>`\\r\\n]+$"
+     },
+     "plural": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "pattern": "^[^<>`\\r\\n]+$"
+     },
+     "icon": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+     },
+     "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "enum": [
+        "library",
+        "discover",
+        "search",
+        "add",
+        "wanted",
+        "upcoming",
+        "downloads",
+        "site_search"
+       ]
+      }
+     }
+    }
+   }
+  },
   "provides": {
    "enum": [
     "media-server"

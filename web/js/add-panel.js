@@ -3,22 +3,7 @@
 // Media types (DASH-756, DASH-757, 12 December 2026): the slide-out, its button and the toast name the type and the
 // place it goes, and a same name of another type in the results is said, with Add the artist instead.
 
-// What each type is called, its icon, where it goes and what Reelix then wants. Search's tags and groups use it too.
-const MEDIA_TYPE = {
-  films: { one: "film", tag: "Film", group: "Films", many: "films", icon: "film", place: "Films", page: "library-films.html",
-    note: "Adds to Films.", finds: "a video file", wants: "One film. It appears on Wanted, Films until it is found.", arrives: "It appears in Films" },
-  tv: { one: "series", tag: "Series", group: "Series", many: "series", icon: "tv", place: "TV", page: "library-tv.html",
-    note: "Adds to TV.", finds: "a video file for each episode", wants: "Every episode, old and new. Episodes appear on Wanted, TV until they are found.", arrives: "Its episodes appear in TV" },
-  music: { one: "artist", tag: "Music artist", group: "Music artists", many: "music artists", icon: "mic", place: "Music", page: "library-music.html",
-    note: "Adds to Music.", finds: "the audio files of every album", wants: "Every album by this artist, old and new. Albums appear on Wanted, Music.", arrives: "Albums appear in Music and on Wanted, Music" },
-  books: { one: "book", tag: "Book", group: "Books and audiobooks", many: "books and audiobooks", icon: "book-open", place: "Books", page: "library-books.html",
-    note: "Adds to Books, Audiobooks or both.", finds: "an ebook or audiobook file", wants: "This book as an ebook, an audiobook or both. It appears on Wanted, Books or Wanted, Audiobooks until it is found.", arrives: "It appears there" },
-  audiobooks: { one: "audiobook", tag: "Audiobook", group: "Audiobooks", many: "audiobooks", icon: "headphones", place: "Audiobooks", page: "library-audiobooks.html",
-    note: "Adds to Audiobooks.", finds: "an audiobook file", wants: "This audiobook. It appears on Wanted, Audiobooks until it is found.", arrives: "It appears in Audiobooks" },
-  radio: { one: "radio show", tag: "Radio show", group: "Radio shows", many: "radio shows", icon: "radio", place: "Radio", page: "library-radio.html",
-    note: "Follows in Radio.", finds: "the episodes you choose", wants: "The episodes you choose in Get. They appear in Radio as they are found.", arrives: "Its episodes appear in Radio" },
-};
-const mediaType = (kind) => MEDIA_TYPE[kind] || MEDIA_TYPE.films;
+// What each type is called, its icon, where it goes and what Reelix then wants: media-types.js (DASH-836), the one list.
 const withArticle = (words) => `${/^[aeiou]/i.test(words) ? "an" : "a"} ${words}`;
 
 // The media type tag: the type's icon and word (design system part media-types).
@@ -108,7 +93,7 @@ function addPanel(r, button, opts = {}) {
       const added = chip(radio ? "Following in Radio" : `Added to ${where}`, "success");
       button.replaceWith(added);
       // The toast names the type and the place, with a way to open it.
-      const page = r.kind === "books" && where === "Audiobooks" ? MEDIA_TYPE.audiobooks.page : t.page;
+      const page = r.kind === "books" && where === "Audiobooks" ? mediaType("audiobooks").page : t.page;
       toast(radio ? `Following the radio show ${r.title} in Radio` : `Added the ${t.one} ${r.title} to ${where}`,
         { detail: `${r.kind === "books" ? `It appears in ${where}` : t.arrives} within a few minutes.`,
           action: { label: `Open ${where === "Books and Audiobooks" ? "Books" : where}`, run: () => location.assign(`/${page}`) } });

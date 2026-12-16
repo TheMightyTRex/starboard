@@ -45,7 +45,7 @@ import urllib.parse
 
 from . import deprecations, plugin_capabilities
 
-API_VERSION = "1.14.1"  # 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
+API_VERSION = "1.15.0"  # 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 # 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
 # 1.14.0 (28 November 2026, DASH-655): three more read-only MCP tools (read_logs, list_apps_and_updates, explain_error), every MCP answer masked and marked untrusted, new audit lines (key_used, mcp_error, mcp_refused, mcp_turned_on and mcp_turned_off, and more in mcp_call and key_created); no route changed. 1.13.0 (28 November 2026, DASH-620, plug-in API 1.25): POST /plugin/fetch, a fetch from a named site for a plug-in with fetch, answered only to its own key. 1.12.0 (27 November 2026, DASH-572, plug-in API 1.24): POST /plugin/hold, a hold on heavy work from a plug-in with power:hold, answered only to its own key; /download-hours says what is held. 1.11.0 (26 November 2026, DASH-603): capabilities in GET /, the names of the optional plug-in parts this Starboard has. 1.10.0 (26 November 2026, DASH-603): deprecations in GET /, Deprecation and Sunset headers on a route that is going, 410 gone once removed. 1.9.0 (26 November 2026): several backup places in /backup/copies (destinations, safe, settings_zip), the test for each, and POST /backup/settings-copy. 1.8.0 (20 November 2026, plug-in API 1.17): POST /plugin/alerts, alerts from a plug-in with alerts:send, answered only to its own key. 1.7.0 (19 November 2026, DASH-464): /mcp, read-only tools for AI assistants, off until turned on. 1.6.0 (16 November 2026, DASH-452): /backup/copies and its test. 1.5.0: Install all updates (DASH-454). 1.4.0 (16 November 2026, DASH-451): /logs/limits and /logs/delete. 1.3.0 (15 November 2026, DASH-434): /downloads/issues. 1.2.0 (DASH-424): updates
 KEYS_FILE = "api-keys.json"
 RIGHTS = ("read", "manage")  # manage: read, and the everyday actions (DASH-274). "admin" stays with the pages
@@ -581,6 +581,10 @@ def routes():
         items, nxt = page(scrub(library.search_library(cfg.data_dir, words, reelix=reelix)), q)
         return {"items": items, "next_cursor": nxt}
 
+    def media_types_list(h, m, q):  # API 1.15.0 (DASH-836): the registry, the six core types and any a plug-in adds
+        from . import media_types
+        return media_types.registry(h.app.config.data_dir)
+
     def library_status(h, m, q):
         return library.status(h.app.config.data_dir)
 
@@ -698,6 +702,7 @@ def routes():
         (r"^/api/v1/library$", "library", 60, library_overview),
         (r"^/api/v1/library/search$", "library", 60, library_search),
         (r"^/api/v1/library/status$", "library", 60, library_status),
+        (r"^/api/v1/media-types$", "library", 60, media_types_list),
         (r"^/api/v1/uptime$", "apps", 60, uptime),
         (r"^/api/v1/app-updates$", "apps", 600, app_updates),
         (r"^/api/v1/numbers$", "apps", 60, numbers),

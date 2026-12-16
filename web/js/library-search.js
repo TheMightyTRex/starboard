@@ -110,7 +110,8 @@ async function searchLibrary(q) {
   return libGroups.reduce((n, g) => n + g.count, 0);
 }
 
-const LOOK_KINDS = [["films", "Films"], ["tv", "TV"], ["books", "Books"], ["music", "Music"], ["radio", "Radio"]];
+// Audiobooks are looked up with Books (Reelix finds the work, Add chooses ebook, audiobook or both), so the Books group is named for both.
+const LOOK_KINDS = ["films", "tv", "books", "music", "radio"].map((id) => [id, mediaType(id).area]);
 let lookOrder = LOOK_KINDS.map(([kind]) => kind);  // best match first, set once every type has answered (DASH-756)
 
 // How well a type's best result matches the words: the same name, then starts with, then contains (DASH-756).
@@ -253,8 +254,7 @@ async function lookupReelix(q) {
 // language, rating and, for radio, the source. They combine; each choice shows how many it would leave (counted with
 // the other filters on); a filter with nothing to tell apart is left out. Remembered for the account on the server.
 // Books and Audiobooks in the kind list are the ebook or audiobook filter. Nothing is searched again.
-const FILTER_KINDS = [["all", "Everything"], ["films", "Films"], ["tv", "Series"], ["music", "Music"], ["radio", "Radio"],
-  ["books", "Books"], ["audiobooks", "Audiobooks"]];
+const FILTER_KINDS = [["all", "Everything"], ...["films", "tv", "music", "radio", "books", "audiobooks"].map((id) => [id, id === "tv" ? "Series" : mediaType(id).area])];
 const NO_FILTERS = { where: "all", kind: "all", decade: "", genre: "", status: [], release: "", followed: "", language: "", rating: "", source: "", more: false };
 let filters = { ...NO_FILTERS, status: [] };
 const STATUS_WORDS = [["have", "In library"], ["missing", "Wanted"], ["downloading", "Downloading"], ["below", "Below quality"]];

@@ -45,6 +45,7 @@ Every address starts with `/api/v1`. The [API reference](api-reference.md) gives
 |---|---|---|
 | Read the Library's counts and recently added; search it | `GET /library`, `/library/search` | read, `library` |
 | Read each tab's index; build a tab again | `GET /library/status`; `POST /library/refresh` | read and manage, `library` |
+| Read the media types, Starboard's six and any a plug-in adds | `GET /media-types` | read, `library` |
 | Read recently added and what is playing | `GET /recent`, `/playing` | read, `media` |
 | Read the Jellyfin and Audiobookshelf jobs; run one now | `GET /extras`; `POST /extras/{name}/run` | read and manage, `media` |
 | Add a title to Reelix, change or delete one, saved views | Not yet | |

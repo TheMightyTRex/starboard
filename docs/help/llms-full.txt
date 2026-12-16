@@ -447,7 +447,7 @@ Source: docs/help/developers/api-reference.md
 
 # API reference
 
-This page is made from Starboard's API description, `starboard/openapi.json` (version 1.14.1), by `tools/make_api_reference.py`. It lists every address in version 1 of the API.
+This page is made from Starboard's API description, `starboard/openapi.json` (version 1.15.0), by `tools/make_api_reference.py`. It lists every address in version 1 of the API.
 
 - Every address starts with `/api/v1` on your Starboard, such as `http://192.168.1.20:8095/api/v1/apps`.
 - Every request except the description itself needs a key, sent as `Authorization: Bearer` and the key. Addresses that change something are `POST` and need a key made with **Read and manage**. Read [Authentication and keys].
@@ -2350,6 +2350,48 @@ with urllib.request.urlopen(req, timeout=10) as r:
     print(json.load(r))
 ```
 
+### GET /api/v1/media-types
+
+The media types: Films, TV, Music, Radio, Books and Audiobooks, and any a plug-in adds.
+
+Each type has an id, a label (one item), a plural, an area word (the menu name), an icon, capabilities (what the type takes part in) and core (true for the six Starboard has, which a plug-in cannot replace). A plug-in's types have its id in plugin. A client that meets an id it does not know should show the label with a generic icon (API 1.15.0).
+
+- **Key:** any key whose scopes are empty or include `library` (the Library). A key without it gets `404 not_found`.
+- **Fresh for:** 60 seconds (`Cache-Control: private, max-age=60`).
+- **Operation id:** `getMediaTypes`.
+
+The answer:
+
+| Field | What it is | Always there |
+|---|---|---|
+| `items` | a list of an object | yes |
+| `capabilities` | a list of text | yes |
+| `generic_icon` | text | yes |
+
+Other answers:
+
+- **304:** Not changed since the ETag sent in If-None-Match.
+
+Errors:
+
+- **401:** [`key_needed`].
+- **429:** [`too_many_attempts`], [`rate_limited`].
+
+Example:
+
+```bash
+curl -s -H "Authorization: Bearer $STARBOARD_KEY" "http://192.168.1.20:8095/api/v1/media-types"
+```
+
+```python
+import json, os, urllib.request
+
+req = urllib.request.Request("http://192.168.1.20:8095/api/v1/media-types",
+                             headers={"Authorization": "Bearer " + os.environ["STARBOARD_KEY"]})
+with urllib.request.urlopen(req, timeout=10) as r:
+    print(json.load(r))
+```
+
 ### POST /api/v1/library/refresh
 
 Build one tab's index again, in the background.
@@ -3209,6 +3251,14 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
+## Plug-in API 1.28.0 and Starboard API 1.15.0 (not yet released), 16 December 2026
+
+- **Added:** the manifest field `media_types`: up to four more media types for Starboard's list, each with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type].
+  - Starboard's six types (Films, TV, Music, Radio, Books and Audiobooks) cannot be replaced. Starboard keeps the first plug-in's id and ignores a repeat.
+  - An unknown kind gets its words and a generic icon, and every filter keeps working.
+- **Added:** `GET /api/v1/media-types` (scope `library`), the media types with `core`, `plugin` and `capabilities`. Starboard's own pages use `GET /api/media-types`.
+- Starboard took nothing away. Name `>=1.28` in `starboard_api` to use the manifest field.
+
 ## Plug-in API 1.27.0 (Starboard 0.45.0), 13 December 2026
 
 - **Added:** the manifest field `provides`, with the value `media-server`, and the block `media_server`. A plug-in with its own container can be Starboard's media server.
@@ -3986,7 +4036,7 @@ Source: docs/help/developers/plugin-manifest-reference.md
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.27.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.28.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -4013,6 +4063,7 @@ runs it too. For a first plug-in, read [Make your first plug-in].
 | `capabilities` | no | Optional parts it needs or uses, by name (API 1.22) | An object with `needs` and `uses`, each up to 12 names from [Capabilities]. A plug-in that needs a name this Starboard does not have is not added, and a catalogue version that needs one is not offered |
 | `provides` | no | What it is for Starboard itself: `media-server` for a media server with its own container (API 1.27) | The text `media-server`, with the permission `slot:media-server` and a `media_server` block. Read [A media server in its own container] |
 | `media_server` | no | What that media server offers (API 1.27) | An object with `capabilities`, `limits`, `keys` and `name`. Read [A media server in its own container] |
+| `media_types` | no | Up to four more media types for Starboard's list (API 1.28) | A list of objects with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type] |
 | `permissions` | yes | What it may do | A list from [Permissions]; may be empty |
 | `containers` | no | The small apps Starboard runs for it | One to four; none only for a plug-in with only `styles` |
 | `resources` | no | Memory and processor for each container | Read [Resources] |
@@ -4830,6 +4881,37 @@ checks the name against the set: a name that is not in it is refused by the plug
 is ignored, and the tab shows the puzzle piece. A plug-in that names no icon gets the one Starboard knows for it, or the
 puzzle piece. Name `>=1.23` in `starboard_api` to use it.
 
+## Adding a media type (media_types)
+
+Starboard has six media types of its own: Films, TV, Music, Radio, Books and Audiobooks. From API 1.28 a plug-in may add up to
+four more, such as comics or podcasts, with `media_types`. It needs no permission: the list only names and describes the type.
+
+```json
+"media_types": [
+  { "id": "comics", "label": "Comic", "plural": "Comics", "icon": "book-open", "capabilities": ["library", "search"] }
+]
+```
+
+| Field | Needed | What it is |
+|---|---|---|
+| `id` | yes | 3 to 24 lower case letters, numbers or hyphens, starting with a letter. It cannot be one of Starboard's own (`films`, `tv`, `music`, `radio`, `books`, `audiobooks`) or a word for one of them (`film`, `series`, `book`, `audiobook`, `all`, `other` and a few more) |
+| `label` | yes | One item, such as `Comic`, up to 30 characters, with no `<`, `>` or back quotes |
+| `plural` | yes | Many items and the menu word, such as `Comics`, up to 30 characters |
+| `icon` | no | One icon from Starboard's set. Without one, or with a name that is not in the set, Starboard draws the puzzle piece |
+| `capabilities` | no | What the type takes part in, each once: `library`, `discover`, `search`, `add`, `wanted`, `upcoming`, `downloads`, `site_search` |
+
+How Starboard treats a type:
+
+- `GET /api/media-types` (for Starboard's pages) and `GET /api/v1/media-types` (a key with the `library` scope) list the six core
+  types first. Each added type follows, with `core: false` and the plug-in's id in `plugin`. Only plug-ins that are on add types.
+- A core type can never be changed or replaced. If two plug-ins use the same id, the plug-in whose id comes first in the
+  alphabet keeps it. Starboard leaves out the other.
+- In API 1.28 Starboard lists the type and draws its words and icon wherever a page meets its id. It passes the
+  `capabilities` on in the API but does not act on them yet. A plug-in shows its own items on its own pages.
+- A page that meets an unknown id shows it as words with the puzzle piece. Every filter keeps working.
+
+Name `>=1.28` in `starboard_api` to use it.
+
 ## A media server in its own container (provides and media_server)
 
 Jellyfin, Emby and Plex come with Starboard and run inside it (API 1.27). Any other media server is a plug-in with a container that
@@ -4931,6 +5013,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.25 | 28 November 2026 | The `fetch` permission and manifest field (named sites Starboard fetches from, `POST /api/v1/plugin/fetch`, a record under What it fetched); `handoff:send`, `handoff:receive` and the `handoff/<kind>:send` and `handoff/<kind>:receive` volumes |
 | 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 | 1.27 | 13 December 2026 | `provides: "media-server"` and the `media_server` block: a media server with its own container answers the contract over HTTP at `/media-server/`; `slot:media-server` is no longer only for plug-ins that come with Starboard |
+| 1.28 | 16 December 2026 | `media_types`: up to four more media types for Starboard's list (id, label, plural, icon, capabilities), listed by `GET /api/media-types` and `GET /api/v1/media-types`; the six core types cannot be replaced |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog].

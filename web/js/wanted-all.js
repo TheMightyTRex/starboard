@@ -3,14 +3,13 @@
 // One request when the page opens (the server asks Reelix once a type, cached for a minute). Search again for
 // everything is find-wanted.js's counted, limited run over every type, with the 100 shared fairly.
 
-const AW_TYPE = {
-  films: { label: "Films", icon: "film", tag: "Film", kind: "movie", page: "wanted-films.html" },
-  tv: { label: "TV", icon: "tv", tag: "Episode", kind: "episode", page: "wanted-tv.html" },
-  music: { label: "Music", icon: "disc-3", tag: "Album", kind: "album", page: "wanted-music.html" },
-  books: { label: "Books", icon: "book-open", tag: "Book", kind: "ebook", page: "wanted-books.html" },
-  audiobooks: { label: "Audiobooks", icon: "headphones", tag: "Audiobook", kind: "audiobook", page: "wanted-audiobooks.html" },
-  radio: { label: "Radio", icon: "radio", tag: "Radio show", kind: "", page: "library-radio.html" },
-};
+// The wanted item each type counts, as Wanted and Reelix name it; the rest (words, icon, page) is from media-types.js.
+const AW_ITEM = { films: ["Film", "movie"], tv: ["Episode", "episode"], music: ["Album", "album"], books: ["Book", "ebook"],
+  audiobooks: ["Audiobook", "audiobook"], radio: ["Radio show", ""] };
+const AW_TYPE = Object.fromEntries(["films", "tv", "music", "books", "audiobooks", "radio"].map((id) => {
+  const t = mediaType(id);
+  return [id, { label: t.area, icon: t.icon, tag: AW_ITEM[id][0], kind: AW_ITEM[id][1], page: t.wanted || t.page }];
+}));
 const awCount = (n, [one, many]) => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 
 // "Today at 08:30", "Yesterday at 22:10", "9 December at 22:10" (with the year when it is not this year), "Never".
