@@ -8,6 +8,8 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **Audiobooks on Search the sites.** The kind choice now has **Audiobooks**, which asks Reelix for audiobooks only. **Books** still lists both. The choice stays in the address, and Get this one tells Reelix it is an audiobook.
+  - Reelix cannot search the sites for radio, so the page points to Discover, Radio. An older Reelix may ignore the filter and list ebooks too (DASH-835).
 - **Audiobooks and radio series have their own download categories with Reelix.** From a link now asks Reelix which category it sends for each kind. **Audiobooks** and **Radio series** then use the categories of Reelix's download app, with Reelix alone and no Sonarr or Readarr.
   - An older Reelix cannot answer. Starboard then keeps the old fall back: the books category for audiobooks, none for radio series.
   - A new Reelix install set up by Starboard, in the browser or the terminal, fills in `audiobooks` and `radio` for qBittorrent, NZBGet and SABnzbd. It also makes their folders.

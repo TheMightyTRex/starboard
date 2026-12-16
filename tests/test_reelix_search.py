@@ -44,6 +44,12 @@ class Search(unittest.TestCase):
         self.assertFalse(out["results"][1]["can_get"])
         self.assertEqual(out["sites"][1], {"id": 6, "name": "Slow", "count": 0, "seconds": 30.0, "error": "timed out"})
 
+    def test_audiobooks_is_the_book_kind_with_the_audiobook_format(self):
+        reelix_search.search(REELIX, "Dune", "audiobooks")
+        self.assertEqual(self.calls[0][2], {"q": "Dune", "kind": "book", "format": "audiobook", "limit": 100})
+        reelix_search.search(REELIX, "Dune", "books")
+        self.assertNotIn("format", self.calls[1][2], "Books still searches ebooks and audiobooks")
+
     def test_words_and_kinds_are_checked_first(self):
         for q, kind in (("a", "all"), ("x" * 201, "all"), ("dune", "games")):
             with self.assertRaises(ValueError):
@@ -69,6 +75,7 @@ class Search(unittest.TestCase):
         self.assertEqual(what({}, "music"), {"content_kind": "music"})
         self.assertEqual(what({"categories": [3000]}, "all"), {"categories": [3000]})  # ambiguous: Reelix is not told a kind
         self.assertEqual(what({"categories": [2000]}, "films"), {"categories": [2000]})  # never a kind for films or series
+        self.assertEqual(what({}, "audiobooks"), {"content_kind": "audiobook"})  # DASH-835
         self.assertEqual(what({"categories": ["x", True, -1, 99999999]}, "all"), {})
 
     def test_the_kind_searched_for_is_sent_with_the_grab(self):

@@ -15,7 +15,10 @@ import time
 
 from . import services
 
-KINDS = {"all": "basic", "films": "movie", "tv": "tv", "books": "book", "music": "music"}
+KINDS = {"all": "basic", "films": "movie", "tv": "tv", "books": "book", "audiobooks": "book", "music": "music"}
+# Reelix's search has no audiobook kind: it is the book kind with its `format` filter (DASH-835). It has no radio kind
+# at all, so Radio is not offered here; Discover, Radio searches the radio directories instead.
+FORMATS = {"audiobooks": "audiobook"}
 KEEP_FOR = 1800  # seconds a search's results can still be got
 KEEP_AT_MOST = 5  # searches kept at once
 SHOWN = 100  # results asked of Reelix
@@ -46,6 +49,8 @@ def search(svcs, q, kind="all", site=None):
     if kind not in KINDS:
         raise ValueError("Choose what to search for from the list")
     params = {"q": q, "kind": KINDS[kind], "limit": SHOWN}
+    if kind in FORMATS:
+        params["format"] = FORMATS[kind]
     if site not in (None, "", "all"):
         try:
             params["ids"] = str(int(site))
@@ -82,7 +87,7 @@ def _what_it_is(release, searched):
     always used. A Reelix from before 15 December 2026 ignores both."""
     cats = [int(c) for c in release.get("categories") or [] if isinstance(c, int) and not isinstance(c, bool) and 0 < c < 1_000_000][:20]
     out = {"categories": cats} if cats else {}
-    if 3030 in cats:
+    if 3030 in cats or searched == "audiobooks":
         out["content_kind"] = "audiobook"
     elif any(7000 <= c < 8000 for c in cats) or searched == "books":
         out["content_kind"] = "ebook"

@@ -81,6 +81,17 @@ loaded so far, so a row further down is filtered as it appears.
   [Find and get what is missing](get-what-is-missing.md).
 - Covers come through Starboard, so your browser never contacts the image sites.
 
+## Search the sites directly
+
+**Search the sites**, next to **Search**, asks every site Reelix searches for one release, so you can compare size,
+seeders and age. Choose **All**, **Films**, **TV**, **Books**, **Audiobooks** or **Music**.
+
+- **Books** lists ebooks and audiobooks together. **Audiobooks** lists audiobooks only.
+- The choice is in the address as `kind=audiobooks`, so you can bookmark it.
+- There is no choice for radio, because Reelix cannot search the sites for radio.
+- To find a radio show, select **Discover**, then **Radio**. Read [Follow radio shows and podcasts](follow-radio-shows.md).
+- An older Reelix may ignore the audiobook filter and list ebooks as well.
+
 ## Without Reelix
 
 When Starboard has no Reelix with a key, Search uses every Sonarr, Radarr, Lidarr and Readarr you have added.
