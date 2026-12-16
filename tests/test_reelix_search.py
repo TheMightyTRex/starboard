@@ -60,6 +60,25 @@ class Search(unittest.TestCase):
         self.assertEqual((method, path), ("POST", "/releases/grab"))
         self.assertEqual(body, {"guid": "a", "indexer_id": 4, "download_url": "https://site.invalid/get?passkey=secret", "title": "Example.2160p"})
 
+    def test_a_raw_grab_says_what_a_book_or_album_is(self):
+        """DASH-812: content_kind (and the site's categories) so Reelix files it in the audiobook, book or music category."""
+        what = reelix_search._what_it_is
+        self.assertEqual(what({"categories": [3000, 3030]}, "all"), {"categories": [3000, 3030], "content_kind": "audiobook"})
+        self.assertEqual(what({"categories": [7020]}, "all"), {"categories": [7020], "content_kind": "ebook"})
+        self.assertEqual(what({"categories": [8000]}, "books"), {"categories": [8000], "content_kind": "ebook"})
+        self.assertEqual(what({}, "music"), {"content_kind": "music"})
+        self.assertEqual(what({"categories": [3000]}, "all"), {"categories": [3000]})  # ambiguous: Reelix is not told a kind
+        self.assertEqual(what({"categories": [2000]}, "films"), {"categories": [2000]})  # never a kind for films or series
+        self.assertEqual(what({"categories": ["x", True, -1, 99999999]}, "all"), {})
+
+    def test_the_kind_searched_for_is_sent_with_the_grab(self):
+        answer = {"releases": [{"guid": "g", "title": "A Book", "indexer_id": 4, "download_url": "https://s.invalid/x", "categories": [3030]}]}
+        with mock.patch.object(services, "_api", side_effect=lambda s, path, *a, **k: answer if path == "/indexers/search" else {"download_client": "q"}) as api:
+            out = reelix_search.search(REELIX, "a book", "books")
+            reelix_search.grab(REELIX, out["token"], 0)
+        body = api.call_args.kwargs["body"]
+        self.assertEqual((body["content_kind"], body["categories"]), ("audiobook", [3030]))
+
     def test_get_this_one_needs_a_live_token_and_a_link(self):
         out = reelix_search.search(REELIX, "dune")
         with self.assertRaises(ValueError):

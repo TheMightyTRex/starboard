@@ -65,7 +65,7 @@ class TooOldReelix(unittest.TestCase):
     def test_other_places_keep_the_plain_error(self):
         with self.assertRaises(services.ServiceError) as c:
             services._api(self.books, "/history")
-        self.assertIn("not JSON", str(c.exception))
+        self.assertIn("answered with a web page", str(c.exception))
 
     def test_the_page_words_it_as_a_notice_with_a_title_not_as_a_fault(self):
         js = (WEB / "js" / "downloads-finished.js").read_text()

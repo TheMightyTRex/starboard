@@ -226,6 +226,63 @@ class Categories(unittest.TestCase):
         self.assertIn("cat=sab-tv", seen[0].full_url)
 
 
+class ReelixCategories(unittest.TestCase):
+    """DASH-812: Reelix says its own audiobook and radio categories, so From a link works with Reelix alone."""
+    REELIX = {"id": "rx", "name": "Reelix", "type": "link", "icon": "reelix", "enabled": True, "url": "http://rx:7700", "api_key": "k"}
+    ANSWER = [{"id": 1, "name": "qBittorrent", "protocol": "torrent",
+               "categories": {"movie": "", "tv": "", "book": "books", "audiobook": "audiobooks", "music": "", "radio": "radio"},
+               "effective": {"movie": "movies-reelix", "tv": "tv-reelix", "book": "books", "audiobook": "audiobooks", "music": "books", "radio": "radio"}},
+              {"id": 2, "name": "NZBGet", "protocol": "usenet",
+               "categories": {"movie": "", "tv": "", "book": "", "audiobook": "", "music": "", "radio": ""},
+               "effective": {"movie": "movies", "tv": "tv", "book": "movies", "audiobook": "movies", "music": "movies", "radio": "movies"}},
+              {"id": 3, "name": "Soulseek", "protocol": "soulseek", "categories": {}, "effective": {"radio": "no"}}]
+
+    def run_with(self, answer, kind="torrent", services_=None):
+        calls = []
+
+        def fake(service, path, *a, **k):
+            calls.append(path)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        with mock.patch("starboard.services._api", side_effect=fake):
+            return download_file.category_map(kind, services_ or SERVICES + [self.REELIX]), calls
+
+    def test_audiobooks_and_radio_use_what_reelix_sends(self):
+        cmap, calls = self.run_with(self.ANSWER)
+        self.assertEqual(cmap, {"film": "movies-reelix", "series": "tv-reelix", "book": "books", "audiobook": "audiobooks",
+                                "music": "books", "radio": "radio"})
+        self.assertEqual(calls, ["/downloadclients/categories"])  # one small request, and /downloadclient is not asked of a Reelix
+
+    def test_each_kind_of_file_uses_that_protocol(self):
+        cmap, _ = self.run_with(self.ANSWER, "nzb")
+        self.assertEqual((cmap["film"], cmap["radio"]), ("movies", "movies"))
+        self.assertNotIn("audiobook", cmap)  # no category of its own: the page says the books one is used
+        self.assertEqual(download_file.category_for(cmap, "audiobook"), "movies")
+
+    def test_an_older_reelix_or_one_that_does_not_answer_gives_nothing_and_keeps_the_fall_back(self):
+        err = services.ServiceError("not found")
+        for answer in (err, {"not": "a list"}, []):
+            cmap, _ = self.run_with(answer)
+            self.assertEqual(cmap, {})
+        arr = [{"id": "b", "type": "readarr", "name": "Readarr", "url": "http://r", "api_key": "k", "enabled": True}]
+        seen = lambda s, path, *a, **k: [{"implementation": "QBittorrent", "fields": [{"name": "category", "value": "books"}]}]
+        with mock.patch("starboard.services._api", side_effect=seen):
+            cmap = download_file.category_map("torrent", SERVICES + arr)
+        self.assertEqual(download_file.category_for(cmap, "audiobook"), "books")  # as in 0.45.0 (#515)
+
+    def test_nothing_is_asked_without_a_download_app_and_no_key_no_request(self):
+        cmap, calls = self.run_with(self.ANSWER, services_=[self.REELIX])
+        self.assertEqual((cmap, calls), ({}, []))
+        cmap, calls = self.run_with(self.ANSWER, services_=SERVICES + [dict(self.REELIX, api_key="")])
+        self.assertEqual(calls, [])
+
+    def test_a_reelix_icon_app_in_the_arr_list_is_not_asked_for_its_download_apps(self):
+        compat = {"id": "c", "type": "sonarr", "name": "Reelix series", "icon": "reelix", "url": "http://rx:7700/sonarr", "api_key": "k", "enabled": True}
+        _, calls = self.run_with([], services_=SERVICES + [compat])
+        self.assertEqual(calls, ["/downloadclients/categories"])  # Reelix's own list, never the missing /downloadclient
+
+
 class FakeQbit(BaseHTTPRequestHandler):
     got = []
 

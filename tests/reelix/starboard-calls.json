@@ -1,0 +1,540 @@
+{
+ "about": "Every compatible-API call Starboard makes (services._api with an app, in starboard/) and the apps it is made on. tests/test_reelix_compat_routes.py checks each against tests/reelix/compat-routes.json. known_missing: calls Reelix does not answer yet, with the reason and the task; 'empty' means the route answers an empty list. Add a call here when the code gets one.",
+ "calls": [
+  {
+   "method": "GET",
+   "path": "/system/status",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Test the connection and read the version"
+  },
+  {
+   "method": "GET",
+   "path": "/health",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Health notices on the Apps and dashboard pages"
+  },
+  {
+   "method": "GET",
+   "path": "/queue",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "The Queue (also queue_files.py and queue_issues.py)"
+  },
+  {
+   "method": "DELETE",
+   "path": "/queue/{id}",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Remove, block or block and search from the Queue"
+  },
+  {
+   "method": "GET",
+   "path": "/calendar",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Coming up"
+  },
+  {
+   "method": "GET",
+   "path": "/history",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Recently finished (what each app imported)"
+  },
+  {
+   "method": "GET",
+   "path": "/wanted/missing",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "The wanted count on each app card"
+  },
+  {
+   "method": "GET",
+   "path": "/qualityprofile",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Add dialog: quality profiles"
+  },
+  {
+   "method": "GET",
+   "path": "/rootfolder",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Add dialog: root folders"
+  },
+  {
+   "method": "GET",
+   "path": "/metadataprofile",
+   "apps": [
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Add dialog: metadata profiles"
+  },
+  {
+   "method": "GET",
+   "path": "/series/lookup",
+   "apps": [
+    "sonarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Search and Add: find a series"
+  },
+  {
+   "method": "GET",
+   "path": "/movie/lookup",
+   "apps": [
+    "radarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Search and Add: find a film"
+  },
+  {
+   "method": "GET",
+   "path": "/artist/lookup",
+   "apps": [
+    "lidarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Search and Add: find an artist"
+  },
+  {
+   "method": "GET",
+   "path": "/author/lookup",
+   "apps": [
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Search and Add: find an author"
+  },
+  {
+   "method": "POST",
+   "path": "/series",
+   "apps": [
+    "sonarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Add a series"
+  },
+  {
+   "method": "POST",
+   "path": "/movie",
+   "apps": [
+    "radarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Add a film"
+  },
+  {
+   "method": "POST",
+   "path": "/artist",
+   "apps": [
+    "lidarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Add an artist"
+  },
+  {
+   "method": "POST",
+   "path": "/author",
+   "apps": [
+    "readarr"
+   ],
+   "file": "starboard/services.py",
+   "what": "Add an author"
+  },
+  {
+   "method": "GET",
+   "path": "/downloadclient",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "file": "starboard/download_file.py",
+   "what": "From a link: the categories the app uses (not asked of a Reelix since DASH-812; Reelix's own list is read instead)"
+  },
+  {
+   "method": "GET",
+   "path": "/tag",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read tags"
+  },
+  {
+   "method": "GET",
+   "path": "/customformat",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read custom formats"
+  },
+  {
+   "method": "GET",
+   "path": "/qualityprofile",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read quality profiles"
+  },
+  {
+   "method": "GET",
+   "path": "/rootfolder",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read root folders"
+  },
+  {
+   "method": "GET",
+   "path": "/downloadclient",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read download apps"
+  },
+  {
+   "method": "GET",
+   "path": "/remotepathmapping",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read path mappings"
+  },
+  {
+   "method": "GET",
+   "path": "/config/naming",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read naming"
+  },
+  {
+   "method": "GET",
+   "path": "/config/mediamanagement",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read media management"
+  },
+  {
+   "method": "POST",
+   "path": "/tag",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: add a tag"
+  },
+  {
+   "method": "POST",
+   "path": "/customformat",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: add a custom format"
+  },
+  {
+   "method": "POST",
+   "path": "/qualityprofile",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: add a quality profile"
+  },
+  {
+   "method": "POST",
+   "path": "/rootfolder",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: add a root folder"
+  },
+  {
+   "method": "POST",
+   "path": "/downloadclient",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: add a download app"
+  },
+  {
+   "method": "POST",
+   "path": "/remotepathmapping",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: add a path mapping"
+  },
+  {
+   "method": "PUT",
+   "path": "/config/naming/{id}",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: change naming"
+  },
+  {
+   "method": "PUT",
+   "path": "/config/mediamanagement/{id}",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: change media management"
+  },
+  {
+   "method": "GET",
+   "path": "/metadataprofile",
+   "apps": [
+    "lidarr"
+   ],
+   "file": "starboard/copyset.py",
+   "what": "Copy settings: read metadata profiles"
+  }
+ ],
+ "known_missing": [
+  {
+   "call": "GET /author/lookup",
+   "apps": [
+    "readarr"
+   ],
+   "reason": "Reelix has no author lookup in its Readarr-compatible API, so Search and Add for books answers a web page or an error (being added in Reelix)",
+   "task": "DASH-821"
+  },
+  {
+   "call": "GET /artist/lookup",
+   "apps": [
+    "lidarr"
+   ],
+   "reason": "Reelix has no artist lookup in its Lidarr-compatible API (being added in Reelix)",
+   "task": "DASH-821"
+  },
+  {
+   "call": "POST /author",
+   "apps": [
+    "readarr"
+   ],
+   "reason": "Reelix has no add author route in its Readarr-compatible API (being added in Reelix)",
+   "task": "DASH-821"
+  },
+  {
+   "call": "POST /artist",
+   "apps": [
+    "lidarr"
+   ],
+   "reason": "Reelix has no add artist route in its Lidarr-compatible API (being added in Reelix)",
+   "task": "DASH-821"
+  },
+  {
+   "call": "GET /calendar",
+   "apps": [
+    "readarr",
+    "lidarr"
+   ],
+   "empty": true,
+   "reason": "The route is there but always answers an empty list, so Coming up shows no books or albums from a Reelix (being fixed in Reelix)",
+   "task": "DASH-822"
+  },
+  {
+   "call": "GET /downloadclient",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr",
+    "readarr"
+   ],
+   "reason": "Not asked of a Reelix-icon app: download_file.py skips them and reads Reelix's own GET /api/v1/downloadclients/categories (DASH-812)",
+   "task": "DASH-812"
+  },
+  {
+   "call": "GET /customformat",
+   "apps": [
+    "lidarr"
+   ],
+   "reason": "Custom formats exist for films and series only, in Reelix as in Lidarr itself; Copy settings asks it of Lidarr too (a real Lidarr answers an error that Starboard shows)"
+  },
+  {
+   "call": "GET /remotepathmapping",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "POST /remotepathmapping",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "GET /config/naming",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "GET /config/mediamanagement",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "PUT /config/naming/{id}",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "PUT /config/mediamanagement/{id}",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "POST /rootfolder",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "POST /downloadclient",
+   "apps": [
+    "sonarr",
+    "radarr",
+    "lidarr"
+   ],
+   "reason": "Copy settings between two apps of the same kind can be chosen for a Reelix, and Reelix's compatible API has no such route. Found by this test on 16 December 2026; nothing is planned yet."
+  },
+  {
+   "call": "POST /customformat",
+   "apps": [
+    "lidarr"
+   ],
+   "reason": "Custom formats exist for films and series only, in Reelix as in Lidarr itself; Copy settings asks it of Lidarr too (a real Lidarr answers an error that Starboard shows)"
+  }
+ ],
+ "elsewhere": {
+  "/update": "Not asked of a Reelix: services.py skips apps with the Reelix icon, whose updates come from the image's registry",
+  "/indexer": "Prowlarr only: the card's number of indexers",
+  "/indexerstatus": "Prowlarr only: the card's failing indexers",
+  "/status": "Apps that are not Sonarr, Radarr, Lidarr or Readarr (the connection test)",
+  "/libraries": "Audiobookshelf only: the connection test"
+ }
+}

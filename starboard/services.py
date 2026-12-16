@@ -213,7 +213,8 @@ def _api(service, path, params=None, method="GET", body=None, timeout=TIMEOUT):
         logs.detail("apps", f"{service['name']} {method} {path} not reached: {e}")
         raise ServiceError(f"Cannot reach {service['name']}") from None
     except ValueError:
-        err = ServiceError(f"{service['name']} sent something that is not JSON")
+        err = ServiceError(f"{service['name']} answered with a web page instead of data. Check its address in Settings"
+                           + (", or update Reelix if it is an older one" if service.get("icon") == "reelix" else ""))
         err.not_json = True  # an app that answers with a web page: the caller may know why (DASH-820)
         raise err from None
 
