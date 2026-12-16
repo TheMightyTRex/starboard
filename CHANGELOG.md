@@ -7,6 +7,9 @@ add features.
 
 ## [Unreleased]
 
+### Fixed
+- **One real series for each book (DASH-838):** the Series page no longer lists a publisher, an edition, an award or a sales label. Names in other languages and the author's own name are gone too. Each book keeps one real series, such as Discworld or Miss Marple.
+
 ## [0.46.0] (16 December 2026)
 
 ### Added

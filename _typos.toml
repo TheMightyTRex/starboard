@@ -3,6 +3,11 @@
 extend-exclude = ["web/js/snaglist.js", "web/fonts", "docs/help/images", "*.svg", "*.lock"]
 
 [default.extend-words]
+serie = "serie"        # Spanish, French and Italian for series, in the series name rules
+berkley = "berkley"    # the Berkley paperback imprint, in the series name rules
+steamline = "steamline"  # the Steamline paperback imprint, in the series name rules
+millenium = "millenium"  # a Spanish imprint's spelling, in the series name rules
+Gam = "Gam"            # "The Gam3", a series name, in its test
 # Each of these is right where it is used.
 Canva = "Canva"      # the design app, named in the TV channel help
 Als = "Als"          # German, "Als Nächstes", in the TV channel help

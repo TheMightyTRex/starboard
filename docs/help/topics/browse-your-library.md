@@ -99,6 +99,7 @@ go to **Settings**, then **General**, then **Lists**, and select **Reset Library
 
 ![Library, Audiobooks, Series with example data, with the Group card for a publisher's folder of 20 series outlined](../images/browse-your-library-5-group.png)
 
+- **Each book has one real series.** Open Library files a book under every series it ever had, such as an imprint or an edition. Starboard keeps one real series for each book, for example Discworld. A book with no real series shows under its author only, and a series named in Audiobookshelf is used.
 - To change how groups work, go to **Settings**, then **Apps**, then **Audiobookshelf**, and find **Series groups**.
   You can turn grouping off, choose how many series make a group (8 by default), give a group another name and add
   series by name. A series Reelix adds later joins its group when its publisher names the group.
