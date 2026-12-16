@@ -72,6 +72,8 @@ Use this when a series on **Books** or **Audiobooks** has gaps. It replaces **Ad
    - Where each book came from: **from Reelix**, or **from Audible** for a book Reelix does not know yet.
    - **Not out yet** and the date, for a book that is not released.
    - How many books it left out: box sets, books with no place in the series and other editions of a book you hold. It also leaves out books by an author Reelix does not follow.
+   ![The question Add books to Wanted with example books grouped by series, each ticked, the count of books chosen (step 3) and Add to Wanted (step 4) outlined](../images/browse-your-library-6-missing.png)
+
 4. Select **Add to Wanted**. The page says how many are done and carries on if you leave it. The books join **Wanted** for the format of the tab you are on: ebooks from **Books**, audiobooks from **Audiobooks**.
 
 Reelix searches for the books that are out, 10 at a time with a minute between groups, up to 100 in one run. It does not wait for Download hours. Books not out yet are followed, and Reelix searches when a release appears. Search from **Wanted** for any the run did not reach.
@@ -94,6 +96,9 @@ go to **Settings**, then **General**, then **Lists**, and select **Reset Library
 - **Networks**, **Collections**, **Stations**, **Series** and **Authors** group the same titles another way.
   Select a group to show its titles on the wall.
 - **A publisher's folder of series is one card.** When Audiobookshelf keeps many series in one folder, the **Series** page shows one **Group** card for it, with the counts. Select the card to show its series. To go back, select **Series** in the path at the top; a search also lists series inside a group.
+
+![Library, Audiobooks, Series with example data, with the Group card for a publisher's folder of 20 series outlined](../images/browse-your-library-5-group.png)
+
 - To change how groups work, go to **Settings**, then **Apps**, then **Audiobookshelf**, and find **Series groups**.
   You can turn grouping off, choose how many series make a group (8 by default), give a group another name and add
   series by name. A series Reelix adds later joins its group when its publisher names the group.

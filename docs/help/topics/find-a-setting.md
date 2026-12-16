@@ -15,6 +15,8 @@ where a setting lives.
    - Side menu: open a group. The group comes first and its settings are under it.
    - Cards: each card lists the settings people change most in that group, with a button to the whole group.
 
+   ![Settings home with example data after entering vpn, with the search field (step 2) outlined and the number of matches said under it](../images/find-a-setting-5-search.png)
+
    A setting under **More settings** says so. Opening it from a search result turns **More settings** on for you.
 
    ![Settings home with example data: the search field and the side menu of eight groups (step 2) outlined, with a card for each group beside them](../images/find-a-setting-0-home.png)
@@ -23,6 +25,8 @@ where a setting lives.
    - The row of icons is the area, such as **General**, **Apps**, **Downloads**, **Radio**, **Security**, **Plug-ins** or **Updates**. Each icon's name shows when you point at it or move to it with the keyboard.
    - The row under it is the page, such as **Lists** under **General**.
    - Before each page's heading, a trail such as **Settings / Find and download / VPN** shows where you are. The first two parts are links back to the Settings home and to the group.
+
+   ![Settings, General, Lists with example data, with the trail before the heading (step 3) outlined](../images/find-a-setting-6-trail.png)
 
    ![Settings, General, Lists with example data, with Settings in the side menu (step 1) and Lists in the row of pages (step 3) outlined](../images/find-a-setting-1-menus.png)
 

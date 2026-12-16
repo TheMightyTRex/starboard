@@ -90,6 +90,8 @@ loaded so far, so a row further down is filtered as it appears.
 **Search the sites**, next to **Search**, asks every site Reelix searches for one release, so you can compare size,
 seeders and age. Choose **All**, **Films**, **TV**, **Books**, **Audiobooks** or **Music**.
 
+![Search the sites with example data, with the kind choice at Audiobooks outlined](../images/search-and-add-5-sites.png)
+
 - **Books** lists ebooks and audiobooks together. **Audiobooks** lists audiobooks only.
 - The choice is in the address as `kind=audiobooks`, so you can bookmark it.
 - There is no choice for radio, because Reelix cannot search the sites for radio.

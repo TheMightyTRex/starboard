@@ -26,15 +26,16 @@ These are readings of one server, so yours will differ.
 
 | App | Version | Memory when idle (MiB) | Processor, mean (% of one core) | Image on disk |
 |---|---|---|---|---|
-| Starboard | 0.45.0 | 15.0 | 0.05 | 110 MB |
-| Reelix Lite | 0.8.7 | 16.3 | 0.08 | 426 MB |
-| Reelix, full | 0.8.7 | 26.5 | 0.09 | 1.11 GB |
+| Starboard | 0.46.0 | 14.4 | 0.05 | 110 MB |
+| Reelix Lite | 0.8.7 | 15.2 (15.0 to 15.4) | 0.08 | 426 MB |
+| Reelix, full | 0.8.7 | 26.6 | 0.09 | 1.11 GB |
 
-On 16 December 2026 the readings were 14.4 MiB for Starboard, 15.0 to 15.4 for Reelix Lite and 26.6 for the full Reelix.
-Together, Starboard and Reelix Lite took about 30 MiB (29.5 by Docker, 27.6 anon). The chart and the first table keep the
-15 December readings.
+Starboard and the two Reelix apps were read again on 16 December 2026, so the first three rows are those readings. On 15 December they were 15.0 MiB, 16.3 and 26.5.
+Reelix Lite read between 15.0 and 15.4 in three stacks. Together, Starboard and Reelix Lite took about 30 MiB (29.5 by Docker, 27.6 anon).
 
-![Memory when idle for each app, from the smallest to the largest: Starboard 15.0 MiB, Reelix Lite 16.3, Reelix full 26.5, Jellyfin 149.8, Seerr 259.0](../images/idle-memory.svg)
+The chart has the same three readings and the other apps' readings of 15 December.
+
+![Memory when idle for each app, from the smallest to the largest: Starboard 14.4 MiB, Reelix Lite 15.2, Reelix full 26.6, Jellyfin 149.8, Seerr 259.0](../images/idle-memory.svg)
 
 The chart shows each app measured that day, from the smallest to the largest. It leaves out Plex, because its reading
 was not steady. The apps do different work, so a small figure does not make a better app. The next sections say what

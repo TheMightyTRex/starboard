@@ -20,12 +20,15 @@ OURS_KEYS = {"starboard", "reelix-lite", "reelix-full"}
 
 def main():
     rows = [(r["name"], float(r["mem_median_mib"])) for r in csv.DictReader(SRC.open()) if r["name"] in NAMES]
+    # The three readings of 16 December 2026 (design/GATE-FIGURES-2026-12-16.md): Reelix Lite read 15.0 to 15.4.
+    latest = {"starboard": 14.4, "reelix-lite": 15.2, "reelix-full": 26.6}
+    rows = [(n, latest.get(n, m)) for n, m in rows]
     rows.sort(key=lambda r: r[1])
     w, left, top, rh = 760, 150, 60, 28
     scale = (w - left - 130) / 260
     h = top + rh * len(rows) + 50
     out = ['<text x="20" y="28" font-size="18" font-weight="700">Memory when idle, empty library (MiB)</text>',
-           f'<text x="20" y="48" font-size="13" fill="{MUTED}">Each app alone in Docker, Starboard 0.45.0, measured on one server on 15 December 2026</text>']
+           f'<text x="20" y="48" font-size="13" fill="{MUTED}">Each app alone in Docker, measured on one server on 15 December 2026 (Starboard, Reelix Lite and Reelix on 16 December)</text>']
     for i, (name, mib) in enumerate(rows):
         y = top + i * rh
         ours = name in OURS_KEYS
