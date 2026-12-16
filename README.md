@@ -108,7 +108,7 @@ In the help centre: [Everything Starboard does](https://themightytrex.github.io/
 
 ## How light is it
 
-Measured on one server on 15 and 16 December 2026, each app alone in Docker, **idle, with an empty library** (Starboard, Reelix Lite and Reelix again on 16 December):
+Measured on one server on 15 and 16 December 2026, each app alone in Docker, **idle, with an empty library**. Starboard and both Reelix apps were read again on 16 December:
 
 | App | Memory (MiB) | Processor (% of one core) | What it does |
 |---|---|---|---|

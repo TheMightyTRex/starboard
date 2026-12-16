@@ -18,7 +18,7 @@ idle on 15 December 2026, and what that means for a small server. It also gives 
 
 ![Settings, Updates, About, with How lean Starboard is outlined, with example data](../images/how-lean-starboard-is-1-about.png)
 
-On 15 December 2026, and for Starboard and the two Reelix apps again on 16 December, each app ran alone in Docker on the home server that runs Starboard. Each had a new, empty
+On 15 December 2026, each app ran alone in Docker on the home server that runs Starboard. Each had a new, empty
 volume and no way out to the internet. The server was busy with its normal work.
 Every figure is **idle**, with **an empty library**, so a real library, a scan or a download uses more.
 
@@ -30,8 +30,9 @@ These are readings of one server, so yours will differ.
 | Reelix Lite | 0.8.7 | 15.2 (15.0 to 15.4) | 0.08 | 426 MB |
 | Reelix, full | 0.8.7 | 26.6 | 0.09 | 1.11 GB |
 
-The first three rows are the readings of 16 December 2026 (on 15 December they were 15.0 MiB for Starboard, 16.3 for Reelix Lite and 26.5 for the full Reelix).
+Starboard and the two Reelix apps were read again on 16 December 2026, so the first three rows are those readings. On 15 December they were 15.0 MiB, 16.3 and 26.5.
 Reelix Lite read between 15.0 and 15.4 in three stacks. Together, Starboard and Reelix Lite took about 30 MiB (29.5 by Docker, 27.6 anon).
+
 The chart has the same three readings and the other apps' readings of 15 December.
 
 ![Memory when idle for each app, from the smallest to the largest: Starboard 14.4 MiB, Reelix Lite 15.2, Reelix full 26.6, Jellyfin 149.8, Seerr 259.0](../images/idle-memory.svg)
