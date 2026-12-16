@@ -5,7 +5,7 @@ async function drawLibraryViews() {
   if (!box) return;
   let views = {};
   try { views = (await api("/api/library/views")).views; } catch { return; }
-  const names = { films: "Films", tv: "TV", music: "Music", radio: "Radio", books: "Books", audiobooks: "Audiobooks" };
+  const names = Object.fromEntries(MEDIA_CORE.map((t) => [t.id, t.area]));
   const sorts = { az: "A to Z", added: "Recently added", year: "Year" };
   const saved = Object.entries(views).filter(([tab, v]) => names[tab] && Object.keys(v).length);
   const words = (v) => [sorts[v.sort || "az"], v.layout === "list" ? "list" : `${v.size || "medium"} covers`, v.chip ? "with a filter" : ""].filter(Boolean).join(", ");
@@ -31,7 +31,7 @@ async function drawLibraryViews() {
 // DASH-396 (owner, 13 November 2026: "might need a separate section for each in the settings"): its own level 2 page,
 // Settings, General, Discover, with one section per area in the Discover menu's order, so topic tabs show one
 // area at a time. An area asks Reelix for its rows only when its section is shown (lightweight rule).
-const DISCOVER_AREAS = [["films", "Films"], ["tv", "TV"], ["music", "Music"], ["radio", "Radio"], ["books", "Books"], ["audiobooks", "Audiobooks"]];
+const DISCOVER_AREAS = MEDIA_CORE.filter((t) => t.capabilities.includes("discover")).map((t) => [t.id, t.area]);
 
 function drawDiscoverAreas() {
   const box = $("#discover-areas");

@@ -1,5 +1,5 @@
 {
- "api_version": "1.27.0",
+ "api_version": "1.28.0",
  "card_types": [
   "stat",
   "list",
@@ -77,6 +77,7 @@
   "logo",
   "manifest_version",
   "media_server",
+  "media_types",
   "name",
   "needs",
   "needs_plugins",
@@ -500,6 +501,24 @@
    "required_in": [],
    "right": null,
    "scope": null
+  },
+  "GET /api/v1/media-types": {
+   "answer": [
+    "capabilities",
+    "generic_icon",
+    "items",
+    "items.[].area",
+    "items.[].capabilities",
+    "items.[].core",
+    "items.[].icon",
+    "items.[].id",
+    "items.[].label",
+    "items.[].plugin",
+    "items.[].plural"
+   ],
+   "required_in": [],
+   "right": null,
+   "scope": "library"
   },
   "GET /api/v1/numbers": {
    "answer": [

@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Starboard API",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "description": "Make a key in Starboard: Settings, Security, API keys. Send it as Authorization: Bearer sb_read_... or sb_manage_... A read key reads; a manage key also does the everyday actions (each POST, marked x-right: manage). x-scope is the scope a key needs. Errors are RFC 9457 problem details. Lists use limit and cursor. Answers carry an ETag; send If-None-Match to get 304.",
   "license": {
    "name": "MIT",
@@ -1660,6 +1660,107 @@
           "errors": {
            "type": "object",
            "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Not changed since the ETag sent in If-None-Match."
+     },
+     "401": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "429": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/v1/media-types": {
+   "get": {
+    "operationId": "getMediaTypes",
+    "tags": [
+     "Library"
+    ],
+    "x-scope": "library",
+    "summary": "The media types: Films, TV, Music, Radio, Books and Audiobooks, and any a plug-in adds",
+    "description": "Each type has an id, a label (one item), a plural, an area word (the menu name), an icon, capabilities (what the type takes part in) and core (true for the six Starboard has, which a plug-in cannot replace). A plug-in's types have its id in plugin. A client that meets an id it does not know should show the label with a generic icon (API 1.15.0).",
+    "responses": {
+     "200": {
+      "description": "It worked.",
+      "headers": {
+       "ETag": {
+        "$ref": "#/components/headers/ETag"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "items",
+          "capabilities",
+          "generic_icon"
+         ],
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "id",
+             "label",
+             "plural",
+             "area",
+             "icon",
+             "capabilities",
+             "core",
+             "plugin"
+            ],
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "label": {
+              "type": "string"
+             },
+             "plural": {
+              "type": "string"
+             },
+             "area": {
+              "type": "string"
+             },
+             "icon": {
+              "type": "string"
+             },
+             "capabilities": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             },
+             "core": {
+              "type": "boolean"
+             },
+             "plugin": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "capabilities": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "generic_icon": {
+           "type": "string"
           }
          }
         }

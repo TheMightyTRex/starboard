@@ -2,8 +2,7 @@
 // its list (episodes, reading order, albums, the collection) and About. Read from Reelix one item at a time.
 
 const ITEM_TAB = document.querySelector("[data-library-item]")?.dataset.libraryItem;
-const WALL = { films: ["library-films.html", "Films"], tv: ["library-tv.html", "TV"], music: ["library-music.html", "Music"],
-  radio: ["library-radio.html", "Radio"], books: ["library-books.html", "Books"], audiobooks: ["library-audiobooks.html", "Audiobooks"] };
+const WALL = Object.fromEntries(MEDIA_CORE.map((t) => [t.id, [t.page, t.area]]));
 
 // DASH-276, DASH-206: Find it, Follow, Stop following and Delete, through Starboard (Reelix's own routes). The page
 // draws itself again with Reelix's answer, and says what was done.

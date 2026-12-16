@@ -15,6 +15,14 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.28.0 and Starboard API 1.15.0 (not yet released), 16 December 2026
+
+- **Added:** the manifest field `media_types`: up to four media types a plug-in adds to Starboard's list, each with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type](plugin-manifest-reference.md#adding-a-media-type-media_types).
+  - Starboard's six types (Films, TV, Music, Radio, Books and Audiobooks) cannot be replaced. An id that is already taken is left out.
+  - A page or client that meets a type it does not know draws it with its words and a generic icon, and no filter breaks.
+- **Added:** `GET /api/v1/media-types` (scope `library`), the list of media types with `core`, `plugin` and `capabilities`, and `GET /api/media-types` for Starboard's own pages.
+- Nothing was taken away. Name `>=1.28` in `starboard_api` to use the manifest field.
+
 ## Plug-in API 1.27.0 (Starboard 0.45.0), 13 December 2026
 
 - **Added:** the manifest field `provides`, with the value `media-server`, and the block `media_server`. A plug-in with its own container can be Starboard's media server.

@@ -3705,6 +3705,9 @@ class Handler(BaseHTTPRequestHandler):
                                                          words=[app.config.data.get("site_name", ""), app.config.data.get("server_name", ""), socket.gethostname()]))
                 except LookupError as e:
                     return self.error(404, str(e))
+            if path == "/api/media-types" and method == "GET":  # the media types registry (DASH-836)
+                from . import media_types
+                return self.json(200, media_types.registry(app.data_dir))
             if path == "/api/styles" and method == "GET":  # styles from plug-ins that are on (DASH-284)
                 from . import plugins_admin
                 return self.json(200, {"styles": plugins_admin.styles(app.data_dir)})

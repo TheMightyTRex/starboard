@@ -62,7 +62,7 @@ the scopes of the read permissions the person approved. Read
 | `apps` | **Apps** | `/apps`, `/apps/{id}`, `/status`, `/health`, `/uptime`, `/app-updates`, `/numbers` and `/containers`; checking for container updates |
 | `downloads` | **Downloads** | `/downloads`, `/downloads/issues`, `/transfer`, `/download-hours` and `/history`; download actions and download hours |
 | `media` | **Media** | `/recent`, `/playing`, `/calendar` and `/extras`; running a Jellyfin or Audiobookshelf job |
-| `library` | **Library** | `/library`, `/library/search` and `/library/status`; building a tab again |
+| `library` | **Library** | `/library`, `/library/search`, `/library/status` and `/media-types`; building a tab again |
 | `requests` | **Requests** | `/requests`; approving and declining |
 | `system` | **System** | `/system`, `/system/history` and `/version`; sending a test alert |
 | `logs` | **Logs** | `/logs`: Starboard's log, with addresses, names and keys taken out, and `/logs/limits`. With Read and manage, also change the log limits and delete all logs. Only a key with `logs` ticked has it: a key with no scopes does not |

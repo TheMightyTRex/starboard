@@ -1,0 +1,41 @@
+{
+ "manifest_version": 1,
+ "id": "media-types-example",
+ "name": "Comics and zines",
+ "version": "1.0.0",
+ "description": "A made-up plug-in that adds two media types, for tests.",
+ "author": "Test",
+ "licence": "MIT",
+ "homepage": "https://example.invalid/comics",
+ "support_url": "https://example.invalid/comics/help",
+ "starboard_api": ">=1.28 <2.0",
+ "permissions": [],
+ "containers": [
+  {
+   "name": "app",
+   "image": "example.invalid/comics@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+   "port": 8080
+  }
+ ],
+ "media_types": [
+  {
+   "id": "comics",
+   "label": "Comic",
+   "plural": "Comics",
+   "icon": "book-open",
+   "capabilities": [
+    "library",
+    "search",
+    "add"
+   ]
+  },
+  {
+   "id": "zines",
+   "label": "Zine",
+   "plural": "Zines",
+   "capabilities": [
+    "library"
+   ]
+  }
+ ]
+}

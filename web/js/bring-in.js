@@ -402,7 +402,7 @@ async function bringNames(ctx) {
     else { listBox.querySelector(":scope > button")?.remove(); if (more) listBox.append(more); }
   };
   const nodes = [top, space, filterBox, listBox, el("p", { class: "help-links" },
-    helpButton("Where does each file go?", { body: [el("p", { text: "Films go in Films as Title (Year). Series go in Series as Title (Year), Season 01, Title - S01E01. Music goes by artist and album. Books and audiobooks go by author and title. These are the names Reelix and Jellyfin match best. Once copied, Reelix adds each one and gives every file Reelix's own name." })], title: "Where does each file go?" }),
+    helpButton("Where does each file go?", { body: [el("p", { text: "Films go in Films as Title (Year). Series go in Series as Title (Year), Season 01, Title - S01E01. Music goes by artist and album. Books and audiobooks go by author and title. Radio is not in this list: follow a show in Radio and its episodes come through Audiobookshelf. These are the names Reelix and Jellyfin match best. Once copied, Reelix adds each one and gives every file Reelix's own name." })], title: "Where does each file go?" }),
     helpButton("Why are some left where they are?", { body: [el("p", { text: "Samples, extras and files that are not media stay where they are. So do titles already in your library and second copies of a title (the source higher in the list wins). Exact copies of the same file are brought in once." })], title: "Why are some left where they are?" }))];
   (async () => {
     try {
