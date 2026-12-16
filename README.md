@@ -89,7 +89,7 @@ In the help centre: [Quick start guide](https://themightytrex.github.io/starboar
   all of this in a browser or entirely in the terminal.
 - **One dashboard.** It shows every app's status and your library from Reelix. It also has one search that checks your
   library first, downloads, what is coming up, requests, storage, disk health, alerts and backups.
-- **Lightweight first.** Starboard idles in about 15 MB of memory on its own and about 30 MB with typical use. It uses almost no processor time (measured on 0.45.0, 14 and 15 December 2026; [the figures](#how-light-is-it)). You can pause or slow
+- **Lightweight first.** Starboard idles in about 14 MB of memory on its own and about 30 MB with typical use. It uses almost no processor time (measured on 0.45.0, 14 to 16 December 2026; [the figures](#how-light-is-it)). You can pause or slow
   every piece of background work.
 - **Accessible to everyone.** Starboard follows WCAG 2.2 AA. It works keyboard first, with screen readers, with text
   up to 175% and in high contrast. A plain terminal mode suits software that reads text aloud.
@@ -120,8 +120,9 @@ Measured on one server on 15 December 2026, each app alone in Docker, **idle, wi
 | Bazarr 1.6.3 | 216.3 | 0.10 | Subtitles. Reelix does not get them, so every install keeps Bazarr |
 | qBittorrent / NZBGet | 7.8 / 7.0 | 0.03 / 0.01 | Downloads. Starboard sets them up and shows them |
 
-Starboard and Reelix Lite together idled in about 31 MiB. The five apps they replace used about 605 MiB, which is about
-19 times as much, in 5 containers instead of 2. Of the 36 plug-ins that run a container, 24 idled in 12 to 20 MiB.
+Starboard and Reelix Lite together idled in about 30 MiB. The five apps they replace used 340 to 890 MiB, depending on
+how it is measured (605 MiB on 15 December 2026), in 5 containers instead of 2. Of the 36 plug-ins that run a container,
+22 idled in 12 to 20 MiB.
 
 ![Memory when idle for each app measured, from the smallest to the largest](docs/help/images/idle-memory.svg)
 
@@ -172,7 +173,7 @@ install sends downloads through a VPN. An app that needs another app brings it t
 | For | Most homes: complete and light | Statistics, logs and smaller files | Every app Starboard offers |
 | Reelix | Reelix Lite | With YouTube and Spotify downloads | With YouTube and Spotify downloads |
 | Apps | Reelix, Jellyfin, Audiobookshelf, Bazarr, qBittorrent, NZBGet, Gluetun | Basics, plus Jellystat, Dozzle, FlareSolverr, Tdarr and disk health (Wizarr and Dispatcharr are add-ons); SABnzbd in place of NZBGet if you choose | Full install, plus Kapowarr |
-| Memory when idle | about 0.6 to 1.6 GB | about 1.1 to 2.6 GB | about 1.9 to 3.4 GB |
+| Memory when idle | about 0.5 to 1.6 GB | about 1.1 to 2.6 GB | about 1.9 to 3.4 GB |
 | Recommended computer | 4 cores, 4 GB, or a Raspberry Pi 5 | 4 cores, 8 GB | 4 or more cores, 8 GB or more |
 
 Change it later, in either direction, in **Settings**, **Apps**, **Your install**.
@@ -183,7 +184,7 @@ In the help centre: [What each install has](https://themightytrex.github.io/star
 
 [Reelix](https://github.com/demonzoned/Reelix) is one app that finds, downloads and sorts films, series, music and
 books, and takes requests. It does the work of Radarr, Sonarr, Lidarr, Readarr, Prowlarr and Seerr. Idle with an
-empty library, Reelix Lite uses about 16 MiB and the full Reelix about 27 MiB (measured 15 December 2026).
+empty library, Reelix Lite uses about 15 MiB and the full Reelix about 27 MiB (measured 16 December 2026).
 
 Starboard
 installs it, sets it up through its own API and shows it like any other app.

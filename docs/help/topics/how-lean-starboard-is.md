@@ -30,6 +30,10 @@ These are readings of one server, so yours will differ.
 | Reelix Lite | 0.8.7 | 16.3 | 0.08 | 426 MB |
 | Reelix, full | 0.8.7 | 26.5 | 0.09 | 1.11 GB |
 
+On 16 December 2026 the readings were 14.4 MiB for Starboard, 15.0 to 15.4 for Reelix Lite and 26.6 for the full Reelix, so
+Starboard and Reelix Lite together took about 30 MiB (29.5 by Docker, 27.6 anon). The chart and the first table keep the
+15 December readings.
+
 ![Memory when idle for each app, from the smallest to the largest: Starboard 15.0 MiB, Reelix Lite 16.3, Reelix full 26.5, Jellyfin 149.8, Seerr 259.0](../images/idle-memory.svg)
 
 The chart shows each app measured that day, from the smallest to the largest. It leaves out Plex, because its reading
@@ -51,7 +55,7 @@ and takes requests. Together they do the work of the five apps in this table:
 | **The five together** | 5 containers | **605.0** | **1.42** |
 | **Starboard and Reelix Lite together** | 2 containers | **31.3** | **0.13** |
 
-The five used about 19 times the memory of Starboard and Reelix Lite together, in 5 containers instead of 2. Overseerr
+On 15 December the five used about 19 times the memory of Starboard and Reelix Lite together, in 5 containers instead of 2. Read as memory the programs hold themselves (anon), the five held 342 MiB, about 12 times as much as the 27.6 MiB of the two. Docker's figure counts file cache, so it swings; the anon figure is steady. Overseerr
 1.35.0, which Seerr follows, idled in 241.2 MiB. Readarr has no image to pull, so it is not in the sum.
 
 Be fair to the five. They are separate apps, each with its own settings and its own page, and some people prefer that.
@@ -95,7 +99,7 @@ The larger figures vary more from run to run, because Docker counts some file ca
 ## What does this mean for a small server
 
 - **On a Raspberry Pi or an old laptop, the dashboard and the apps that find your files cost little.** Starboard and
-  Reelix Lite together idled in about 31 MiB, which leaves the memory for your media server, downloads and plug-ins.
+  Reelix Lite together idled in about 30 MiB, which leaves the memory for your media server, downloads and plug-ins.
 - **Your media server and your downloads are the big spend, not Starboard.** On this server, Jellyfin idled in about 150
   MiB with an empty library. That is about five times Starboard and Reelix Lite together, and it grows with a library.
 - **Choose plug-ins as you would choose apps.** A small helper adds about 12 to 20 MiB. A whole app such as Kavita adds
@@ -111,17 +115,17 @@ To be sure for your server, [measure it yourself](#how-to-measure-your-own-serve
 
 ![The table of measured figures on About, outlined, with example data](../images/how-lean-starboard-is-2-table.png)
 
-The table on **About** has older readings, from 17:56 UTC on 22 November 2026, on Starboard 0.26.0. About does not yet
-show the 15 December readings.
+The table on **About** has readings from 15:48 UTC on 16 December 2026, on Starboard 0.45.0, taken on the live server.
+The page size is the one from 22 November 2026.
 
 | What | Measured | How |
 |---|---|---|
-| Memory of Starboard's container | 33.6 MiB | The memory column of `docker stats`, six readings 5 seconds apart, all the same |
-| Memory of Starboard's process | 36.1 MiB | The resident size (RSS) of its one Python process, from `docker top` |
+| Memory of Starboard's container | 21.3 MiB | The memory column of `docker stats`, six readings 5 seconds apart, all the same |
+| Memory of Starboard's process | 19.1 MiB | The resident size (RSS) of its one Python process, from `docker top` |
 | Processor, six readings | 0.00% five times, 0.01% once | The processor column of `docker stats`, as a percentage of one processor |
-| Processor over 3 hours 38 minutes | 16.3 seconds, 0.12% of one processor | The container's total processor time (`usage_usec` in its control group's `cpu.stat`) divided by the time since it started |
-| Starboard's image | 102 MB | `docker images`, which shows the size on disk, uncompressed |
-| Median page, compressed | 132,649 bytes | Read [Page size](#page-size) |
+| Processor over 34 hours 18 minutes | 252.8 seconds, 0.20% of one processor | The container's total processor time (`usage_usec` in its control group's `cpu.stat`) divided by the time since it started |
+| Starboard's image | 110 MB | `docker images`, which shows the size on disk, uncompressed |
+| Median page, compressed (22 November 2026) | 132,649 bytes | Read [Page size](#page-size) |
 
 These readings are of the live server with its real data, so they are not a like-for-like comparison with the empty
 readings of 15 December.

@@ -11,7 +11,7 @@ Sonarr, Lidarr, Readarr, Prowlarr and Seerr.
 
 - **One app instead of six.** One place to search, one list of indexers (sites to search), one set of quality settings and
   one queue.
-- **Light.** Reelix Lite rests in about 16 MB of memory with an empty library, and the full Reelix in about 27 MB. With a
+- **Light.** Reelix Lite rests in about 15 MB of memory with an empty library, and the full Reelix in about 27 MB. With a
   few hundred films and series, Reelix Lite uses about 80 MB. On 15 December 2026, Sonarr, Radarr, Lidarr, Prowlarr and
   Seerr together took about 605 MB with an empty library.
 
