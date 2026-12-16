@@ -2058,6 +2058,7 @@ check("T-FINISHED", "Tab goes on to the Category choices", !!kind1, kind1 ? kind
 if (kind1) {
   await page.keyboard.press("ArrowRight");  // the first type
   await page.waitForTimeout(300);
+  await page.waitForFunction(() => document.querySelectorAll("#finished-list tbody tr td[data-label=Category]").length > 0 && !document.querySelector("#finished-list [aria-busy=true]"), null, { timeout: 8000 }).catch(() => {});
   const k = await focus();
   check("T-FINISHED", "an arrow key chooses a category and focus stays on it", /^finished-category-/.test(k.id) && k.id !== "finished-category-all", k.id);
   const typeRows = await page.locator("#finished-list tbody tr td[data-label=Category]").allInnerTexts();
