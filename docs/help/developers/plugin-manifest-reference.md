@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.28.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.29.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -32,6 +32,7 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `provides` | no | What it is for Starboard itself: `media-server` for a media server with its own container (API 1.27) | The text `media-server`, with the permission `slot:media-server` and a `media_server` block. Read [A media server in its own container](#a-media-server-in-its-own-container-provides-and-media_server) |
 | `media_server` | no | What that media server offers (API 1.27) | An object with `capabilities`, `limits`, `keys` and `name`. Read [A media server in its own container](#a-media-server-in-its-own-container-provides-and-media_server) |
 | `media_types` | no | Up to four more media types for Starboard's list (API 1.28) | A list of objects with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type](#adding-a-media-type-media_types) |
+| `discover` | no | A Discover page of its own, drawn by Starboard from the plug-in's answers (API 1.29) | An object with `label`, `path` and `views`. Read [A Discover page](#a-discover-page-discover) |
 | `permissions` | yes | What it may do | A list from [Permissions](#permissions); may be empty |
 | `containers` | no | The small apps Starboard runs for it | One to four; none only for a plug-in with only `styles` |
 | `resources` | no | Memory and processor for each container | Read [Resources](#resources) |
@@ -880,6 +881,35 @@ How Starboard treats a type:
 
 Name `>=1.28` in `starboard_api` to use it.
 
+## A Discover page (discover)
+
+From API 1.29 a plug-in with a container may add a page to Discover, such as a plug-in that keeps its own list of audiobooks. Starboard
+draws the page with its own parts: a search box, the views, rows of covers and Add. It asks the plug-in's first container for what to show,
+only while the page is open. It needs no permission of its own: the plug-in never gets Reelix's key, because Starboard does the Add.
+
+```json
+"discover": {
+  "label": "AudioBookBay", "icon": "headphones", "media_type": "audiobooks", "summary": "Audiobooks, kept on your server.",
+  "path": "/discover", "add": "/item", "search": true,
+  "views": [{"id": "newest", "label": "Newest", "kind": "items"}, {"id": "categories", "label": "Categories", "kind": "groups"}],
+  "image_hosts": ["m.media-amazon.com"]
+}
+```
+
+| Field | Needed | What it is |
+|---|---|---|
+| `label` | yes | The page's name and its menu item, up to 30 characters, with no `<`, `>` or back quotes |
+| `path` | yes | The path on the first container that answers the page. Read [A Discover page](plugin-api-reference.md#a-discover-page-api-129) |
+| `views` | yes | One to six views, each with an `id` (2 to 24 lower case letters, numbers or hyphens), a `label` and a `kind`: `items` (rows of covers) or `groups` (a list such as categories or authors, each opening into items) |
+| `search` | no | `true` shows a search box. The plug-in is sent the view `search` |
+| `add` | no | The path that gives Add its link. Without it the page has no Add button |
+| `icon` | no | One icon from Starboard's set for the menu item. Without one, a compass |
+| `media_type` | no | Which of Starboard's media kinds the page is about, such as `audiobooks` |
+| `summary` | no | One sentence under the page's title, up to 160 characters |
+| `image_hosts` | no | Up to eight host names the covers may come from, over https. Starboard fetches them itself and never from any other host |
+
+Starboard shows the page in the Discover menu, named for the plug-in, once the plug-in is turned on. Name `>=1.29` in `starboard_api` to use it.
+
 ## A media server in its own container (provides and media_server)
 
 Jellyfin, Emby and Plex come with Starboard and run inside it (API 1.27). Any other media server is a plug-in with a container that
@@ -982,6 +1012,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 | 1.27 | 13 December 2026 | `provides: "media-server"` and the `media_server` block: a media server with its own container answers the contract over HTTP at `/media-server/`; `slot:media-server` is no longer only for plug-ins that come with Starboard |
 | 1.28 | 16 December 2026 | `media_types`: up to four more media types for Starboard's list (id, label, plural, icon, capabilities), listed by `GET /api/media-types` and `GET /api/v1/media-types`; the six core types cannot be replaced |
+| 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog](api-changelog.md).

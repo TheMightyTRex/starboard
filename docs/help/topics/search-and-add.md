@@ -98,6 +98,17 @@ seeders and age. Choose **All**, **Films**, **TV**, **Books**, **Audiobooks** or
 - To find a radio show, select **Discover**, then **Radio**. Read [Follow radio shows and podcasts](follow-radio-shows.md).
 - An older Reelix may ignore the audiobook filter and list ebooks as well.
 
+## A Discover page from a plug-in
+
+A plug-in can add a page to Discover of its own. The first is AudioBookBay (cached), in the plug-ins collection. Once the plug-in is turned on, its name appears in the Discover menu.
+
+1. Go to **Discover**, then the plug-in's name.
+2. Choose a view, such as **Newest**, **Categories**, **Authors** or **Series**. A list of categories, authors or series opens into its books when you choose one.
+3. To search, type at least 2 letters in the search box and select **Search**.
+4. Select **Add** on a book. Starboard sends it to Reelix as an audiobook and says where it went. If Reelix has no torrent site turned on, it tells you.
+
+The covers and the list come from the plug-in, which keeps its own copy on your server. Starboard does not ask the plug-in anything until you open its page.
+
 ## Without Reelix
 
 When Starboard has no Reelix with a key, Search uses every Sonarr, Radarr, Lidarr and Readarr you have added.

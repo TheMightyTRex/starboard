@@ -2088,6 +2088,24 @@ const PLUGIN_TAB_ICONS = {
   "remote-access": "network", "seerr": "inbox", "styles": "palette", "tdarr": "film", "themearr": "star", "tv-station": "monitor",
   "uptime-kuma": "activity", "vpn-check": "shield-check", "watch-stats": "eye", "watching-now": "users", "wizarr": "user-plus",
 };
+// A Discover page a plug-in adds (API 1.29, DASH-840): its menu item shows, named for the plug-in when there is one.
+function pluginDiscover(list) {
+  const items = $$("[data-plugin-discover]");
+  if (!list.length || !items.length) return;
+  const one = list.length === 1 ? list[0] : null;
+  for (const n of items) {
+    n.hidden = false;
+    const a = n.matches("a") ? n : $("a", n);
+    if (!a) continue;
+    if (one) {
+      a.href = `/discover-plugin.html?plugin=${encodeURIComponent(one.id)}`;
+      const words = a.querySelector(".menu-tabs__label") || a.querySelector("span:not(.visually-hidden)");
+      if (words) words.textContent = one.discover.label;
+      a.querySelector("svg")?.replaceWith(icon(one.discover.icon || "compass"));
+    }
+  }
+}
+
 function pluginTabs(list) {
   const nav = $('.site-header__tabs nav[aria-label="Plug-ins"]');
   if (!nav || !list.length) return;
@@ -2215,6 +2233,7 @@ async function startPage() {
     // Menu items that belong to a plug-in show only once it is added (owner, 12 November 2026).
     const added = new Set((session.plugins || []).map((p) => p.id));
     $$("[data-plugin]").forEach((n) => { n.hidden = !added.has(n.dataset.plugin); });
+    pluginDiscover((session.plugins || []).filter((p) => p.discover));
     pluginTabs(session.plugins || []);
     mediaServerTab(session.media_server, session.media_server_added);
     showVersion(session.version, session.repo, session.latest);

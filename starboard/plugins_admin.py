@@ -266,7 +266,9 @@ def added(data_dir):
     for p in names:
         m = _read_kept(os.path.join(folder(data_dir, p), "manifest.json")) if re.match(plugins.ID, p) else None
         if isinstance(m, dict) and not is_media_server(m):  # a media server plug-in shows in Manage and the Catalogue only (DASH-565)
-            out.append({"id": p, "name": str(m.get("name") or p)[:40], "icon": plugins.clean_icon(m.get("icon"))})  # icon: API 1.23 (DASH-604)
+            out.append({"id": p, "name": str(m.get("name") or p)[:40], "icon": plugins.clean_icon(m.get("icon")),  # icon: API 1.23 (DASH-604)
+                        **({"discover": {"label": str((m.get("discover") or {}).get("label") or "")[:30], "icon": str((m.get("discover") or {}).get("icon") or "compass")}}
+                           if isinstance(m.get("discover"), dict) else {})})  # a Discover page (API 1.29, DASH-840)
     return sorted(out, key=lambda x: x["name"].lower())
 
 
