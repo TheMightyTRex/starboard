@@ -199,6 +199,18 @@ class IndexTest(unittest.TestCase):
         self.assertEqual([(g["name"], g["count"], g["letter"]) for g in library.groups(index, "films")], [("The Saga", 2, "S")])
         self.assertEqual(library.wall(index, "films", group="the saga")["shown"], 2)
 
+    def test_the_books_series_lists_only_the_books_you_own(self):  # 17 December 2026: wanted books stay off Series
+        def book(i, title, status, series):
+            return library._entry(i, title, "", 1951, "", status, "", "2026-01-01T00:00:00Z", [status], "", [series])
+        index = {"items": [book(1, "Foundation", "in_library", "Foundation"), book(2, "Foundation and Empire", "wanted", "Foundation"),
+                           book(3, "Dune", "in_library", "Dune"), book(4, "Dune Messiah", "wanted", "Dune"),
+                           book(5, "Robot Stories", "wanted", "Robots")]}
+        self.assertEqual([(g["name"], g["count"]) for g in library.groups(index, "books")], [("Dune", 1), ("Foundation", 1)])
+        self.assertEqual([c["title"] for c in library.wall(index, "books", group="foundation")["items"]], ["Foundation"])
+        self.assertEqual(library.wall(index, "books", group="robots")["shown"], 0)
+        self.assertEqual(library.wall(index, "books")["shown"], 5)  # the Books library tab keeps every book
+        self.assertEqual(len(library.groups(index, "books", "authors")), 0)  # authors are blank here, so nothing to count
+
     def test_episodes_are_grouped_by_season_newest_open_specials_last(self):
         row = lambda s, e, have: {"season_number": s, "episode_number": e, "title": f"S{s}E{e}", "air_date": "2020-01-01",
                                   "has_file": have}

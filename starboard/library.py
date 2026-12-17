@@ -718,6 +718,8 @@ def wall(index, tab, q="", chip="", sort="az", group="", offset=0, limit=40, unt
     """One page of a wall: the covers, the letters there are, the chips with counts and how many match."""
     items = index["items"]
     total = len(items)
+    if tab == "books" and group and by != "authors":  # an opened series lists only the books you own (17 December 2026)
+        items = [e for e in items if e.get("w") == "in_library"]
     if group:
         g = group.lower()
         if by == "authors":
@@ -757,6 +759,8 @@ def groups(index, tab, kind=""):
     """The groups of a tab (collections, networks, stations, book series, authors) with how many items each."""
     found = {}
     for e in index["items"]:
+        if tab == "books" and kind != "authors" and e.get("w") != "in_library":  # the Series page: only books you own (17 December 2026)
+            continue
         names = [e.get("au", "")] if kind == "authors" else e.get("na") or [] if kind == "narrators" else e.get("g") or []
         for name in names:
             if name:
