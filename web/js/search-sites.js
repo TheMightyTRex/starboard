@@ -5,6 +5,7 @@
 // button. The release links stay on the server (starboard/reelix_search.py).
 
 let found = null; // the last answer: { token, results, sites }
+let showHidden = false; // results the page hid because they do not match the words (DASH-839)
 const sent = new Map(); // row number -> download app it went to
 
 const ageOf = (iso) => {
@@ -19,10 +20,12 @@ const ageOf = (iso) => {
 
 function sortedRows() {
   const site = $("#sites-site").value;
-  const rows = found.results.filter((r) => !site || String(r.site_id) === site);
+  const rows = found.results.filter((r) => (!site || String(r.site_id) === site) && (showHidden || !r.hidden));
   const by = $("#sites-sort").value;
   const num = (v) => (typeof v === "number" ? v : -1);
-  if (by === "seeders") rows.sort((a, b) => num(b.seeders) - num(a.seeders));
+  if (by === "best") rows.sort((a, b) => (b.full - a.full) || (!a.hidden - !b.hidden) || (num(b.seeders) - num(a.seeders))
+    || String(b.published || "").localeCompare(String(a.published || "")));
+  else if (by === "seeders") rows.sort((a, b) => num(b.seeders) - num(a.seeders));
   else if (by === "small") rows.sort((a, b) => (a.size ?? Infinity) - (b.size ?? Infinity));
   else if (by === "large") rows.sort((a, b) => num(b.size) - num(a.size));
   else rows.sort((a, b) => String(b.published || "").localeCompare(String(a.published || "")));
@@ -62,12 +65,32 @@ async function getOne(r, btn) {
   }
 }
 
+function drawHidden() {
+  const n = found.results.filter((r) => r.hidden).length;
+  const words = found.hidden?.words || 0;
+  const kind = found.hidden?.kind || 0;
+  if (!n) { $("#sites-hidden").replaceChildren(); return; }
+  const what = [];
+  if (words) what.push(`${words} ${words === 1 ? "result does" : "results do"} not match the words`);
+  if (kind) what.push(`${kind} ${kind === 1 ? "is" : "are"} not ${found.kind === "audiobooks" ? "an audiobook" : "the kind you chose"}`);
+  const btn = el("button", { type: "button", class: "btn", "aria-pressed": String(showHidden), text: showHidden ? "Hide them again" : "Show them" });
+  btn.addEventListener("click", () => {
+    showHidden = !showHidden;
+    drawHidden();
+    drawTable();
+    $("#sites-hidden button").focus();
+    announce(showHidden ? `${n} hidden results are now shown` : `${n} results are hidden again`);
+  });
+  $("#sites-hidden").replaceChildren(el("p", { class: "small muted", text: `${n} ${n === 1 ? "result" : "results"} hidden: ${what.join(", ")}.` }), btn);
+}
+
 function drawTable() {
   const rows = sortedRows();
-  $("#sites-count").textContent = `${rows.length} of ${found.results.length}`;
+  const total = found.results.filter((r) => showHidden || !r.hidden).length;
+  $("#sites-count").textContent = `${rows.length} of ${total}`;
   if (!rows.length) {
-    $("#sites-table").replaceChildren(emptyState(found.results.length ? "Nothing from this site" : "Nothing found",
-      found.results.length ? "Choose All sites to show the rest." : "Try fewer words, or All instead of one kind. Sites that did not answer are listed on this page."));
+    $("#sites-table").replaceChildren(emptyState(total ? "Nothing from this site" : "Nothing found",
+      total ? "Choose All sites to show the rest." : "Try fewer words, or All instead of one kind. Sites that did not answer are listed on this page."));
     return;
   }
   const head = ["Release", "Site", "Size", "Seeders", "Age"];
@@ -112,16 +135,19 @@ async function runSearch() {
   $("#sites-results").setAttribute("aria-busy", "true");
   $("#sites-said").replaceChildren(el("p", { class: "muted", text: "Asking every site. This can take up to a minute." }));
   $("#sites-table").replaceChildren();
+  $("#sites-hidden").replaceChildren();
   $("#sites-answers").replaceChildren();
   announce("Searching the sites. This can take up to a minute.");
   try {
     found = await api(`/api/reelix/sites/search?q=${encodeURIComponent(q)}&kind=${encodeURIComponent(kind)}`);
     sent.clear();
+    showHidden = false;
     const site = $("#sites-site");
     site.replaceChildren(el("option", { value: "", text: "All sites" }),
       ...found.sites.filter((s) => s.count).map((s) => el("option", { value: String(s.id), text: `${s.name} ${s.count}` })));
     $("#sites-refine").hidden = !found.results.length;
     $("#sites-said").replaceChildren();
+    drawHidden();
     drawTable();
     drawAnswers();
     $("#sites-summary").textContent = `Results for "${found.q}"`;

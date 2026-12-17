@@ -52,6 +52,7 @@
     <div class="toolbar__row" id="sites-refine" hidden>
       <div class="field"><select class="select" id="sites-site" aria-label="Site"></select></div>
       <div class="field"><select class="select" id="sites-sort" aria-label="Sort by">
+        <option value="best">Best match first</option>
         <option value="new">Newest first</option>
         <option value="seeders">Most seeders first</option>
         <option value="small">Smallest first</option>
@@ -62,6 +63,7 @@
   </div>
   <p class="small muted" id="sites-about">For a particular release, or when Search does not find it. For radio shows, use <a href="/discover-radio.html">Discover, Radio</a>. A release you get here is not tied to a film or an episode. When it finishes, Reelix waits on Activity, Downloads for you to say what it is.</p>
   <div id="sites-said"></div>
+  <div id="sites-hidden"></div>
   <section id="sites-results" aria-labelledby="sites-results-h" aria-busy="false" hidden>
     <h2 id="sites-results-h" class="visually-hidden">Results</h2>
     <div id="sites-table"></div>
