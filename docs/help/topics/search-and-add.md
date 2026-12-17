@@ -97,6 +97,13 @@ seeders and age. Choose **All**, **Films**, **TV**, **Books**, **Audiobooks** or
 - There is no choice for radio, because Reelix cannot search the sites for radio.
 - To find a radio show, select **Discover**, then **Radio**. Read [Follow radio shows and podcasts](follow-radio-shows.md).
 - An older Reelix may ignore the audiobook filter and list ebooks as well.
+- Some sites answer with their newest items whatever you typed. Starboard hides what does not match. **Audiobooks**
+  keeps a release from a spoken-word category, or one whose name says audiobook, M4B, unabridged, read by or narrated.
+  **Audiobooks** and **Books** keep a release only when its name has every word you searched for (small words such as
+  "the" and "of" do not count). The other kinds hide a release only when it has none of your words.
+- The page says how many results it hid and why. Select **Show them** to list them, and **Hide them again** to put
+  them away.
+- **Best match first** puts releases with every word first, then the ones with most seeders.
 
 ## Without Reelix
 
