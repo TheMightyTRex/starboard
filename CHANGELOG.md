@@ -7,6 +7,8 @@ add features.
 
 ## [Unreleased]
 
+## [0.46.2] (17 December 2026)
+
 ### Fixed
 - **Search the sites gives matching results (DASH-839):** a search for "star trek" under **Audiobooks** listed about a hundred ebooks and courses. They had nothing to do with the words. Some sites answer with their newest items, and the audiobook filter does not remove every ebook category.
   - **Audiobooks** keeps a release from a spoken-word category, or one named audiobook, M4B, unabridged, read by or narrated. **Audiobooks** and **Books** keep a release only when its name has every word you searched for. Films, TV and Music hide a release only when it has none of them.
@@ -2050,7 +2052,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.1...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.2...HEAD
+[0.46.2]: https://github.com/TheMightyTRex/starboard/compare/v0.46.1...v0.46.2
 [0.46.1]: https://github.com/TheMightyTRex/starboard/compare/v0.46.0...v0.46.1
 [0.46.0]: https://github.com/TheMightyTRex/starboard/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/TheMightyTRex/starboard/compare/v0.44.0...v0.45.0

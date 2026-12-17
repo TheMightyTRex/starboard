@@ -2309,6 +2309,21 @@ RELEASES = [
         "security": [],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.46.0. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "0.46.2", "date": "17 December 2026",
+        "added": [
+            ["Tidy new audiobooks", "python3 -m starboard.audiobook_tidy cleans the details of books added to Audiobookshelf since a date, through its own API. It shows what it would change first, keeps a list of every change and can put the old values back. It never moves, renames or tags a file."],
+            ["A Discover page from a plug-in", "A plug-in may name a page of its own in discover (plug-in API 1.29). Starboard draws it from the plug-in's answers and sends Add to Reelix, so the plug-in never has Reelix's key."],
+        ],
+        "changed": [],
+        "deprecated": [],
+        "fixed": [
+            ["Search the sites gives matching results", "A search for \"star trek\" under Audiobooks no longer lists about a hundred unrelated ebooks and courses. Audiobooks and Books keep a release only when its name has every word you searched for. The page says how many results it hid, with Show them, and Best match first is the new default order."],
+        ],
+        "security": [],
+        "review": [],
+        "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.46.1. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
 ]
 
