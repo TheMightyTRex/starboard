@@ -7,6 +7,13 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Tidy new audiobooks (DASH-837):** `python3 -m starboard.audiobook_tidy` cleans the details of books added to Audiobookshelf since a date, through its own API.
+  - It removes store codes, years and "Unabridged" from titles, and subtitles that only repeat the series. It gives each author one spelling and fills in the language, the narrator and a series when the book states its own number.
+  - It shows what it would change first, keeps a list of every change and can put the old values back.
+  - It never moves, renames or tags a file and never starts a scan, so a book that is still downloading or seeding is safe.
+  - `starboard/audiobook_meta.py` holds the rules as plain functions for the Reelix import and plug-ins to share.
+
 ## [0.46.1] (16 December 2026)
 
 ### Fixed
