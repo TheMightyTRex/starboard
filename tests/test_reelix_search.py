@@ -50,6 +50,34 @@ class Search(unittest.TestCase):
         reelix_search.search(REELIX, "Dune", "books")
         self.assertNotIn("format", self.calls[1][2], "Books still searches ebooks and audiobooks")
 
+    def test_audiobooks_hide_ebooks_and_titles_without_every_word(self):
+        rel = lambda g, title, cats, seeders=None: {"guid": g, "title": title, "categories": cats, "seeders": seeders,
+                                                     "indexer_id": 1, "indexer": "S", "download_url": "https://x.invalid/" + g}
+        answer = {"releases": [
+            rel("a", "Udemy.Cyber.Security.Ethical.Hacking", [7020]),
+            rel("b", "Star Trek Picard No Man's Land", [7020]),
+            rel("c", "Star Trek Discovery Drastic Measures (Unabridged) M4B AudioBook", [3000, 3030], 4),
+            rel("d", "Star Trek Titan Folge 01", [3000], 9),
+            rel("e", "Star.Trek.Voyager.Unabridged", [7020]),
+            rel("f", "Dune", [3030])], "indexers": []}
+        with mock.patch.object(services, "_api", return_value=answer):
+            out = reelix_search.search(REELIX, "Star Trek", "audiobooks")
+        why = {r["title"][:12]: r["hidden"] for r in out["results"]}
+        self.assertEqual(why, {"Udemy.Cyber.": "kind", "Star Trek Pi": "kind", "Star Trek Di": "", "Star Trek Ti": "",
+                               "Star.Trek.Vo": "", "Dune": "words"})
+        self.assertEqual(out["hidden"], {"words": 1, "kind": 2})
+        with mock.patch.object(services, "_api", return_value=answer):
+            books = reelix_search.search(REELIX, "the star trek", "books")
+        self.assertEqual([r["hidden"] for r in books["results"]], ["words", ""] + [""] * 3 + ["words"])
+        self.assertTrue(all(r["full"] for r in books["results"] if not r["hidden"]))
+
+    def test_films_hide_a_title_that_shares_no_word_and_keep_part_matches(self):
+        answer = {"releases": [{"guid": "a", "title": "Blue.Whale.2020", "indexer_id": 1}, {"guid": "b", "title": "Cats.2019", "indexer_id": 1}],
+                  "indexers": []}
+        with mock.patch.object(services, "_api", return_value=answer):
+            out = reelix_search.search(REELIX, "Blue Planet", "films")
+        self.assertEqual([(r["hidden"], r["full"]) for r in out["results"]], [("", False), ("words", False)])
+
     def test_words_and_kinds_are_checked_first(self):
         for q, kind in (("a", "all"), ("x" * 201, "all"), ("dune", "games")):
             with self.assertRaises(ValueError):

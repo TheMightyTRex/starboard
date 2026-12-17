@@ -9,9 +9,11 @@ The release links (which can hold a private site's key) stay on the server: the 
 them and a token, and Get this one sends the token and the row's number back. The last few searches are kept in
 memory for 30 minutes, then dropped (lightweight rule). 13 November 2026.
 """
+import re
 import secrets
 import threading
 import time
+import unicodedata
 
 from . import services
 
@@ -24,6 +26,10 @@ KEEP_AT_MOST = 5  # searches kept at once
 SHOWN = 100  # results asked of Reelix
 FLAGS = {"freeleech": "Free to download", "halfleech": "Half counts", "double_upload": "Double upload", "internal": "Site's own release",
          "scene": "Scene", "nuked": "Nuked", "free_upload_slot": "Free upload slot"}
+# Words that do not count when a title is matched against what was searched (DASH-839). Kept short on purpose.
+STOPWORDS = frozenset("a an and the of in on at to for by with from or is are".split())
+# A title that says it is spoken. Used for the Audiobooks kind, together with the site's own 3000 to 3999 categories.
+SPOKEN = re.compile(r"audio\s?books?|\bm4b\b|unabridged|\bread by\b|\bnarrated\b|\bnarrator\b", re.I)
 _kept = {}
 _lock = threading.Lock()
 
@@ -40,6 +46,31 @@ def _forget_old(now):
         del _kept[k]
     while len(_kept) >= KEEP_AT_MOST:
         del _kept[min(_kept, key=lambda k: _kept[k][0])]
+
+
+def _words(text):
+    """Lower case words without accents or apostrophes, so Man's and Mans match and dots in a release name split."""
+    text = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower()
+    return re.findall(r"[a-z0-9]+", text.replace("'", ""))
+
+
+def _judge(release, wanted, kind):
+    """(hidden reason or "", full match). Some sites answer a book search with their latest items whatever the words
+    were, and the audiobook filter does not remove every ebook category (DASH-839). Books and Audiobooks need every
+    word searched; the other kinds hide a release only when it shares none of them."""
+    title = str(release.get("title") or "")
+    have = set(_words(title))
+    full = all(w in have for w in wanted)
+    if kind == "audiobooks":
+        cats = [c for c in release.get("categories") or [] if isinstance(c, int) and not isinstance(c, bool)]
+        if cats and not any(3000 <= c < 4000 for c in cats) and not SPOKEN.search(title):
+            return "kind", full
+    if kind in ("books", "audiobooks"):
+        if not full:
+            return "words", full
+    elif wanted and not any(w in have for w in wanted):
+        return "words", full
+    return "", full
 
 
 def search(svcs, q, kind="all", site=None):
@@ -62,9 +93,11 @@ def search(svcs, q, kind="all", site=None):
     except services.ServiceError as e:
         raise ValueError(f"Reelix could not search: {e}") from None
     releases = [r for r in answer.get("releases") or [] if isinstance(r, dict) and r.get("guid") and r.get("indexer_id") is not None]
+    wanted = [w for w in _words(q) if w not in STOPWORDS] or _words(q)
     rows = []
     for i, r in enumerate(releases):
-        rows.append({"n": i, "title": str(r.get("title") or ""), "site": str(r.get("indexer") or ""), "site_id": r.get("indexer_id"),
+        hidden, full = _judge(r, wanted, kind)
+        rows.append({"hidden": hidden, "full": full, "n": i, "title": str(r.get("title") or ""), "site": str(r.get("indexer") or ""), "site_id": r.get("indexer_id"),
                      "protocol": "usenet" if r.get("protocol") == "usenet" else "torrent", "size": r.get("size"),
                      "seeders": r.get("seeders"), "peers": r.get("peers"), "grabs": r.get("grabs"), "published": r.get("publish_date"),
                      "flags": [FLAGS[f] for f in r.get("indexer_flags") or [] if f in FLAGS], "info_url": _safe_url(r.get("info_url")),
@@ -77,7 +110,8 @@ def search(svcs, q, kind="all", site=None):
     with _lock:
         _forget_old(now)
         _kept[token] = (now, releases, kind)
-    return {"token": token, "q": q, "kind": kind, "results": rows, "sites": outcome}
+    return {"token": token, "q": q, "kind": kind, "results": rows, "sites": outcome,
+            "hidden": {k: sum(1 for r in rows if r["hidden"] == k) for k in ("words", "kind")}}
 
 
 def _what_it_is(release, searched):
