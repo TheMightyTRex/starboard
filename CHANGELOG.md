@@ -7,6 +7,9 @@ add features.
 
 ## [Unreleased]
 
+### Changed
+- Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
+
 ## [0.46.2] (17 December 2026)
 
 ### Fixed
