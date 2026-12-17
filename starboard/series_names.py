@@ -27,7 +27,8 @@ KNOWN = (
     (("marple",), "Miss Marple"),
     (("tommy and tuppence", "tommy tuppence"), "Tommy and Tuppence"),
     (("foundation", "fundacao", "fondation", "fundacion"), "Foundation"),
-    (("space odyssey", "odisseia no espaco", "odisea espacial", "time odyssey"), None),  # keep each as written below
+    (("forever war",), "The Forever War"),  # Haldeman: Audiobookshelf names it "The Forever War", not "Forever War"
+    (("space odyssey", "odisseia no espaco", "odisea espacial"), "Space Odyssey"),  # Clarke: "Odyssey" alone is an imprint word
     (("rivers of london", "peter grant"), "Rivers of London"),
     (("commonwealth saga", "naufragos du commonwealth"), "Commonwealth Saga"),
     (("night s dawn", "nights dawn"), "The Night's Dawn Trilogy"),

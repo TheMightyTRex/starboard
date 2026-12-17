@@ -69,3 +69,17 @@ class Series(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_asimov_foundation_labels_are_one_series(self):
+        for label in ("The Foundation Series", "Foundation, Part II", "Fundação", "Foundation"):
+            self.assertEqual(sn.canonical([label], "Isaac Asimov"), "Foundation", label)
+        self.assertEqual(sn.canonical(["Galactic Empire"], "Isaac Asimov"), "Galactic Empire")
+
+    def test_publisher_imprint_is_never_a_series(self):
+        self.assertEqual(sn.canonical(["A Fawcett Crest book"], "Joe Haldeman"), "")
+        self.assertEqual(sn.canonical(["The Forever War #1", "A Fawcett Crest book"], "Joe Haldeman"), "The Forever War")
+        self.assertEqual(sn.canonical(["Forever War, Part 2"], "Joe Haldeman"), "The Forever War")
+
+    def test_space_odyssey_is_kept(self):
+        self.assertFalse(sn.junk("Space Odyssey #1", "Arthur C. Clarke"))
+        self.assertEqual(sn.canonical(["Space Odyssey #1"], "Arthur C. Clarke"), "Space Odyssey")
