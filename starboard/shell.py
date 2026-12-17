@@ -61,6 +61,8 @@ MENU = [
         ("Audiobooks", "headphones", [("discover-audiobooks.html", "Audiobooks", "headphones")]),
         ("Coming up", "calendar-days", [("upcoming.html", "Coming up", "calendar-days")]),
         ("On demand history", "history", [("discover-ondemand.html", "On demand history", "history")]),
+        # A Discover page a plug-in adds (API 1.29, DASH-840): hidden until a plug-in with one is added; common.js names it
+        ("Plug-in pages", "puzzle", [("discover-plugin.html", "Plug-in pages", "puzzle")]),
     ]),
     ("activity", "Activity", "activity", [
         ("Downloads", "download", [("downloads.html", "Queue", "download"), ("downloads-finished.html", "Recently finished", "history"),
@@ -137,6 +139,8 @@ PLUGIN_PAGES = {"discover-ondemand.html": "on-demand"}
 
 
 def plugin_attr(page):
+    if page == "discover-plugin.html":
+        return " data-plugin-discover hidden"
     pid = PLUGIN_PAGES.get(page)
     return f' data-plugin="{pid}" hidden' if pid else ""
 
@@ -166,6 +170,7 @@ HELP = {
        for a in ("films", "tv", "music", "radio", "books", "audiobooks")},
     "upcoming.html": ("topics/coming-up.md", "finding out what is coming up"),
     "discover-ondemand.html": ("topics/search-and-add.md", "searching for and adding films, series, music and books"),
+    "discover-plugin.html": ("topics/search-and-add.md", "discovering and adding from a plug-in's page"),
     "downloads.html": ("topics/manage-downloads.md", "pausing, resuming and removing downloads"),
     "downloads-finished.html": ("topics/manage-downloads.md", "pausing, resuming and removing downloads"),
     "wanted-all.html": ("topics/get-what-is-missing.md", "finding and getting what is missing"),

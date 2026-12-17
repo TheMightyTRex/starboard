@@ -368,6 +368,34 @@ Starboard reads the whole sentence aloud, in plain words, after a change.
 
 Starboard draws a page that uses none of these as before.
 
+## A Discover page (API 1.29)
+
+A plug-in with `discover` in its manifest gets a Discover page. Starboard calls the first container with a `POST` to the manifest's
+`path`, with the key in `X-Api-Key`, and a 30 second limit. The body is `{"view": "newest", "q": "", "key": "", "page": 1}`.
+
+- `view` is the id of one of the manifest's views, or `search` when `search` is `true`.
+- `q` holds the words for `search`.
+- `key` is the group a person opened.
+- `page` starts at 1.
+
+Answer with one of:
+
+```json
+{"kind": "items", "page": 1, "pages": 9, "total": 200, "note": "",
+ "items": [{"id": "42", "title": "Never Dead", "detail": "Joe Scipione", "extra": "M4B · 580 MB", "image": "https://m.media-amazon.com/a.jpg",
+            "link": "https://example.invalid/never-dead", "categories": ["Horror"], "has_link": true}]}
+{"kind": "entries", "page": 1, "pages": 2, "total": 70, "entries": [{"key": "Sci-Fi", "label": "Sci-Fi", "count": 18}]}
+```
+
+Starboard keeps up to 100 items or 200 entries, and cuts each text to length. It keeps an `image` only when it is https on a host in `image_hosts`, and serves that cover itself. It keeps a `link` only when it is http or https. The answer may be up to 256 KB.
+
+**Add.** When a person presses Add, Starboard sends `{"id": "42"}` to the manifest's `add` path. Answer with
+`{"title": "...", "magnet": "magnet:?xt=urn:btih:<40 hex>&dn=...", "categories": [3030], "content_kind": "audiobook"}`.
+
+- Starboard checks the magnet and finds a torrent site in Reelix, one named for the plug-in's site when there is one.
+- It sends Reelix a raw grab with the magnet, the categories and `content_kind`, as Search the sites does. `content_kind` is `ebook`, `audiobook`, `music` or `radio`.
+- An error answer (`{"error": "..."}`, status 400 or more) is shown in words next to the book.
+
 ## Health
 
 Answer GET on the `health` path with status 200 while the plug-in works. Keep it cheap. Starboard asks it when

@@ -180,7 +180,7 @@ def small(url, size="wall"):
     return url
 
 
-def poster_allowed(url, reelix_base=""):
+def poster_allowed(url, reelix_base="", hosts=()):
     """Only https from the image sites Reelix uses, or Reelix's own address (an image it serves itself)."""
     try:
         u = urllib.parse.urlsplit(url)
@@ -188,7 +188,7 @@ def poster_allowed(url, reelix_base=""):
         return False
     if u.username or u.password:
         return False
-    if u.scheme == "https" and (u.hostname or "").lower() in IMAGE_HOSTS:
+    if u.scheme == "https" and ((u.hostname or "").lower() in IMAGE_HOSTS or (u.hostname or "").lower() in hosts):  # hosts: a plug-in's own (API 1.29)
         return True
     if reelix_base:
         r = urllib.parse.urlsplit(reelix_base)
@@ -209,11 +209,11 @@ class _ImagesOnly(urllib.request.HTTPRedirectHandler):
 _image_opener = tls.opener(_ImagesOnly)
 
 
-def poster(data_dir, url, reelix=None, size="wall"):
+def poster(data_dir, url, reelix=None, size="wall", hosts=()):
     """(bytes, content type) of a small poster, kept on disk, or None. url is the address from the index."""
     base = (reelix or {}).get("url", "").rsplit("/api/v1", 1)[0]
     url = small(url, size)
-    if not poster_allowed(url, base):
+    if not poster_allowed(url, base, hosts):
         return None
     folder = os.path.join(data_dir, "posters", "library")
     os.makedirs(folder, mode=0o700, exist_ok=True)

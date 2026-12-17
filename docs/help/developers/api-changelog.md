@@ -15,6 +15,12 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.29.0 (Starboard 0.46.1), 16 December 2026
+
+- **Added:** the manifest field `discover`: a Discover page of the plug-in's own, with views, search and Add. Read [A Discover page](plugin-manifest-reference.md#a-discover-page-discover) and [how Starboard asks the plug-in](plugin-api-reference.md#a-discover-page-api-129).
+  - Starboard draws the page and serves the covers from the hosts the manifest names. It sends Add to Reelix itself, so the plug-in never gets Reelix's key.
+- Starboard's API (`/api/v1`) did not change. Nothing was taken away. Name `>=1.29` in `starboard_api` to use it.
+
 ## Plug-in API 1.28.0 and Starboard API 1.15.0 (Starboard 0.46.0), 16 December 2026
 
 - **Added:** the manifest field `media_types`: up to four more media types for Starboard's list, each with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type](plugin-manifest-reference.md#adding-a-media-type-media_types).

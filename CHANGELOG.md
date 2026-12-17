@@ -18,6 +18,7 @@ add features.
   - It shows what it would change first, keeps a list of every change and can put the old values back.
   - It never moves, renames or tags a file and never starts a scan, so a book that is still downloading or seeding is safe.
   - `starboard/audiobook_meta.py` holds the rules as plain functions for the Reelix import and plug-ins to share.
+- **A Discover page from a plug-in (DASH-840, plug-in API 1.29):** a plug-in may name a page of its own in `discover`. Starboard draws it from the plug-in's answers and sends Add to Reelix, so the plug-in never has Reelix's key. The first to use it is the AudioBookBay (cached) plug-in. Read [A Discover page](docs/help/developers/plugin-manifest-reference.md#a-discover-page-discover).
 
 ## [0.46.1] (16 December 2026)
 

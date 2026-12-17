@@ -3251,6 +3251,12 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
+## Plug-in API 1.29.0 (Starboard 0.46.1), 16 December 2026
+
+- **Added:** the manifest field `discover`: a Discover page of the plug-in's own, with views, search and Add. Read [A Discover page] and [how Starboard asks the plug-in].
+  - Starboard draws the page and serves the covers from the hosts the manifest names. It sends Add to Reelix itself, so the plug-in never gets Reelix's key.
+- Starboard's API (`/api/v1`) did not change. Nothing was taken away. Name `>=1.29` in `starboard_api` to use it.
+
 ## Plug-in API 1.28.0 and Starboard API 1.15.0 (Starboard 0.46.0), 16 December 2026
 
 - **Added:** the manifest field `media_types`: up to four more media types for Starboard's list, each with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type].
@@ -4036,7 +4042,7 @@ Source: docs/help/developers/plugin-manifest-reference.md
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.28.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.29.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -4064,6 +4070,7 @@ runs it too. For a first plug-in, read [Make your first plug-in].
 | `provides` | no | What it is for Starboard itself: `media-server` for a media server with its own container (API 1.27) | The text `media-server`, with the permission `slot:media-server` and a `media_server` block. Read [A media server in its own container] |
 | `media_server` | no | What that media server offers (API 1.27) | An object with `capabilities`, `limits`, `keys` and `name`. Read [A media server in its own container] |
 | `media_types` | no | Up to four more media types for Starboard's list (API 1.28) | A list of objects with `id`, `label`, `plural`, `icon` and `capabilities`. Read [Adding a media type] |
+| `discover` | no | A Discover page of its own, drawn by Starboard from the plug-in's answers (API 1.29) | An object with `label`, `path` and `views`. Read [A Discover page] |
 | `permissions` | yes | What it may do | A list from [Permissions]; may be empty |
 | `containers` | no | The small apps Starboard runs for it | One to four; none only for a plug-in with only `styles` |
 | `resources` | no | Memory and processor for each container | Read [Resources] |
@@ -4912,6 +4919,35 @@ How Starboard treats a type:
 
 Name `>=1.28` in `starboard_api` to use it.
 
+## A Discover page (discover)
+
+From API 1.29 a plug-in with a container may add a page to Discover, such as a plug-in that keeps its own list of audiobooks. Starboard
+draws the page with its own parts: a search box, the views, rows of covers and Add. It asks the plug-in's first container for what to show,
+only while the page is open. It needs no permission of its own: the plug-in never gets Reelix's key, because Starboard does the Add.
+
+```json
+"discover": {
+  "label": "AudioBookBay", "icon": "headphones", "media_type": "audiobooks", "summary": "Audiobooks, kept on your server.",
+  "path": "/discover", "add": "/item", "search": true,
+  "views": [{"id": "newest", "label": "Newest", "kind": "items"}, {"id": "categories", "label": "Categories", "kind": "groups"}],
+  "image_hosts": ["m.media-amazon.com"]
+}
+```
+
+| Field | Needed | What it is |
+|---|---|---|
+| `label` | yes | The page's name and its menu item, up to 30 characters, with no `<`, `>` or back quotes |
+| `path` | yes | The path on the first container that answers the page. Read [A Discover page] |
+| `views` | yes | One to six views, each with an `id` (2 to 24 lower case letters, numbers or hyphens), a `label` and a `kind`: `items` (rows of covers) or `groups` (a list such as categories or authors, each opening into items) |
+| `search` | no | `true` shows a search box. The plug-in is sent the view `search` |
+| `add` | no | The path that gives Add its link. Without it the page has no Add button |
+| `icon` | no | One icon from Starboard's set for the menu item. Without one, a compass |
+| `media_type` | no | Which of Starboard's media kinds the page is about, such as `audiobooks` |
+| `summary` | no | One sentence under the page's title, up to 160 characters |
+| `image_hosts` | no | Up to eight host names the covers may come from, over https. Starboard fetches them itself and never from any other host |
+
+Starboard shows the page in the Discover menu, named for the plug-in, once the plug-in is turned on. Name `>=1.29` in `starboard_api` to use it.
+
 ## A media server in its own container (provides and media_server)
 
 Jellyfin, Emby and Plex come with Starboard and run inside it (API 1.27). Any other media server is a plug-in with a container that
@@ -5014,6 +5050,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.26 | 28 November 2026 | Pages made of the shared parts: a custom page may answer with the one shared wizard (`type: wizard`), a sentence with selects (`type: sentence`), media cards with a preview played only when pressed (`layout: media`), rows behind **Show more settings** (`more_switch`, `more`), a preview pane (`preview`) and a desktop notice (`desktop_only`). Nothing in the manifest changes; name `>=1.26` in `starboard_api` to use them |
 | 1.27 | 13 December 2026 | `provides: "media-server"` and the `media_server` block: a media server with its own container answers the contract over HTTP at `/media-server/`; `slot:media-server` is no longer only for plug-ins that come with Starboard |
 | 1.28 | 16 December 2026 | `media_types`: up to four more media types for Starboard's list (id, label, plural, icon, capabilities), listed by `GET /api/media-types` and `GET /api/v1/media-types`; the six core types cannot be replaced |
+| 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog].
@@ -5397,6 +5434,34 @@ Starboard reads the whole sentence aloud, in plain words, after a change.
 | `desktop_only` | `true` on any answer: a plain notice that the page is not made for phones, on windows narrower than 768 pixels. Use it only for a page that cannot work on a phone |
 
 Starboard draws a page that uses none of these as before.
+
+## A Discover page (API 1.29)
+
+A plug-in with `discover` in its manifest gets a Discover page. Starboard calls the first container with a `POST` to the manifest's
+`path`, with the key in `X-Api-Key`, and a 30 second limit. The body is `{"view": "newest", "q": "", "key": "", "page": 1}`.
+
+- `view` is the id of one of the manifest's views, or `search` when `search` is `true`.
+- `q` holds the words for `search`.
+- `key` is the group a person opened.
+- `page` starts at 1.
+
+Answer with one of:
+
+```json
+{"kind": "items", "page": 1, "pages": 9, "total": 200, "note": "",
+ "items": [{"id": "42", "title": "Never Dead", "detail": "Joe Scipione", "extra": "M4B · 580 MB", "image": "https://m.media-amazon.com/a.jpg",
+            "link": "https://example.invalid/never-dead", "categories": ["Horror"], "has_link": true}]}
+{"kind": "entries", "page": 1, "pages": 2, "total": 70, "entries": [{"key": "Sci-Fi", "label": "Sci-Fi", "count": 18}]}
+```
+
+Starboard keeps up to 100 items or 200 entries, and cuts each text to length. It keeps an `image` only when it is https on a host in `image_hosts`, and serves that cover itself. It keeps a `link` only when it is http or https. The answer may be up to 256 KB.
+
+**Add.** When a person presses Add, Starboard sends `{"id": "42"}` to the manifest's `add` path. Answer with
+`{"title": "...", "magnet": "magnet:?xt=urn:btih:<40 hex>&dn=...", "categories": [3030], "content_kind": "audiobook"}`.
+
+- Starboard checks the magnet and finds a torrent site in Reelix, one named for the plug-in's site when there is one.
+- It sends Reelix a raw grab with the magnet, the categories and `content_kind`, as Search the sites does. `content_kind` is `ebook`, `audiobook`, `music` or `radio`.
+- An error answer (`{"error": "..."}`, status 400 or more) is shown in words next to the book.
 
 ## Health
 

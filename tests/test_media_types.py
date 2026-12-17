@@ -80,7 +80,7 @@ class Manifest(unittest.TestCase):
         self.assertEqual(props["media_types"]["items"]["properties"]["capabilities"]["items"]["enum"], list(media_types.CAPABILITIES))
         from starboard import plugin_tester
         self.assertEqual(plugin_tester.FIELD_SINCE["media_types"], "1.28")
-        self.assertEqual(plugins.API_VERSION, "1.28.0")
+        self.assertTrue(plugins.API_VERSION >= "1.28.0")
 
     def test_a_plugin_without_the_block_works_as_before(self):
         self.assertEqual(plugins.check(ON_DEMAND), [])

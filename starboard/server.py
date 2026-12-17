@@ -4232,6 +4232,32 @@ class Handler(BaseHTTPRequestHandler):
             if method == "POST" and out.get("said"):
                 logs.event("info", "plug-ins", f"{mx.group(1)}: {out['said']}")
             return self.json(200, out)
+        if path == "/api/plugin-discover" and method == "GET":  # the Discover pages plug-ins add (API 1.29, DASH-840)
+            from . import plugin_discover
+            return self.json(200, {"pages": plugin_discover.pages(app.data_dir)})
+        md = re.match(r"^/api/plugin-discover/([a-z0-9-]{3,40})/(view|add|image)$", path)
+        if md:
+            from . import library, plugin_discover
+            pid, what = md.group(1), md.group(2)
+            try:
+                if what == "view" and method == "POST":
+                    return self.json(200, plugin_discover.view(app.data_dir, pid, self.body()))
+                if what == "add" and method == "POST":
+                    out = plugin_discover.add(app.data_dir, app.config.data["services"], pid, self.body().get("id"))
+                    logs.event("info", "plug-ins", f"{pid}: {out['done'].lower()}: {out['title']}")
+                    return self.json(200, out)
+                if what == "image" and method == "GET":
+                    src = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("src", [""])[0]
+                    _, m = plugin_discover._one(app.data_dir, pid)
+                    found = library.poster(app.data_dir, src, hosts=tuple((m["discover"].get("image_hosts") or []))) \
+                        if app.config.data["show_posters"] and plugin_discover.image_allowed(m, src) else None
+                    if not found or found is library.BUSY:
+                        return self.send(404, b"", "text/plain; charset=utf-8", {"Cache-Control": "no-store" if found is library.BUSY else "private, max-age=3600"})
+                    return self.send(200, found[0], found[1], {"Cache-Control": "private, max-age=604800", "X-Content-Type-Options": "nosniff"})
+            except LookupError as e:
+                return self.error(404, str(e))
+            except ValueError as e:
+                return self.error(400, str(e))
         if path == "/api/plugins/stop-all" and method == "POST":
             from . import mediaserver
             stopped = pa.stop_all(app.data_dir, keep={mediaserver.active_id(app.config.data)})  # the media server in use stays (DASH-565)
