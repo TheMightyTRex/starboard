@@ -8,9 +8,9 @@ add features.
 ## [Unreleased]
 
 ### Fixed
-- **Search the sites gives matching results (DASH-839):** a search for "star trek" under **Audiobooks** listed about a hundred ebooks, courses and newspapers that had nothing to do with the words, because some sites answer with their newest items and the audiobook filter does not remove every ebook category.
-  - **Audiobooks** now keeps a release from a spoken-word category, or one whose name says audiobook, M4B, unabridged, read by or narrated. **Audiobooks** and **Books** keep a release only when its name has every word you searched for. Films, TV and Music hide a release only when it has none of them.
-  - The page says how many results it hid and why, with **Show them** to list them. **Best match first** is the new default order: every word first, then seeders.
+- **Search the sites gives matching results (DASH-839):** a search for "star trek" under **Audiobooks** listed about a hundred ebooks and courses that had nothing to do with the words. Some sites answer with their newest items, and the audiobook filter does not remove every ebook category.
+  - **Audiobooks** keeps a release from a spoken-word category, or one named audiobook, M4B, unabridged, read by or narrated. **Audiobooks** and **Books** keep a release only when its name has every word you searched for. Films, TV and Music hide a release only when it has none of them.
+  - The page says how many results it hid and why, with **Show them** to list them. **Best match first** is the new default order.
 
 ## [0.46.1] (16 December 2026)
 
