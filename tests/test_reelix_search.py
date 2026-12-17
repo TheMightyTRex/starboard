@@ -133,3 +133,93 @@ class Search(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+CACHED = [{"id": 7, "title": "Dune - Frank Herbert", "size": 900, "published": "2026-01-02", "info_url": "https://audiobookbay.lu/dune",
+           "can_get": True}]
+
+
+class CacheFirst(unittest.TestCase):
+    """Audiobooks ask the AudioBookBay (cached) plug-in first; Reelix's sites are the fallback (DASH-840)."""
+    def setUp(self):
+        reelix_search._kept.clear()
+        self.calls = []
+
+        def fake(service, path, params=None, method="GET", body=None, timeout=None):
+            self.calls.append((method, path, params, body))
+            if path == "/indexers/search":
+                return ANSWER
+            return {"queue_id": 9, "download_client": "qBittorrent", "download_id": "x"}
+        self.patch = mock.patch.object(services, "_api", side_effect=fake)
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+
+    def test_cache_answers_first_and_reelix_is_not_asked(self):
+        with mock.patch.object(reelix_search, "_cache_ready", return_value={"containers": [{}]}), \
+                mock.patch("starboard.plugin_discover._ask", return_value={"results": CACHED}) as ask:
+            out = reelix_search.search(REELIX, "Dune", "audiobooks", data_dir="/d")
+        self.assertEqual(ask.call_args[0][1:4][0], "audiobookbay")
+        self.assertEqual(ask.call_args[0][3:5], ("/search", {"q": "Dune", "limit": 100}))
+        self.assertEqual(self.calls, [], "the cache answered, so Reelix is not asked")
+        self.assertEqual(out["source"], "cache")
+        self.assertFalse(out["fallback"])
+        self.assertEqual(out["results"][0]["site"], "AudioBookBay (cached)")
+        self.assertEqual(out["results"][0]["source"], "cache")
+        self.assertEqual(out["results"][0]["size"], 900)
+        self.assertTrue(out["results"][0]["can_get"])
+
+    def test_empty_cache_falls_back_to_reelix_and_says_so(self):
+        with mock.patch.object(reelix_search, "_cache_ready", return_value={"containers": [{}]}), \
+                mock.patch("starboard.plugin_discover._ask", return_value={"results": []}):
+            out = reelix_search.search(REELIX, "Dune", "audiobooks", data_dir="/d")
+        self.assertEqual(self.calls[0][1], "/indexers/search")
+        self.assertEqual(self.calls[0][2]["format"], "audiobook")
+        self.assertEqual(out["source"], "reelix")
+        self.assertTrue(out["fallback"])
+        self.assertEqual(out["note"], "Not in the cache; searched the sites through Reelix")
+        self.assertEqual({r["source"] for r in out["results"]}, {"reelix"})
+
+    def test_cache_down_falls_back_with_the_reason(self):
+        with mock.patch.object(reelix_search, "_cache_ready", return_value={"containers": [{}]}), \
+                mock.patch("starboard.plugin_discover._ask", side_effect=ValueError("AudioBookBay (cached) did not answer within 30 seconds")):
+            out = reelix_search.search(REELIX, "Dune", "audiobooks", data_dir="/d")
+        self.assertEqual(self.calls[0][1], "/indexers/search")
+        self.assertEqual(out["note"], "Not in the cache; searched the sites through Reelix. AudioBookBay (cached) did not answer within 30 seconds.")
+
+    def test_cache_not_turned_on_falls_back_without_asking_it(self):
+        with mock.patch.object(reelix_search, "_cache_ready", return_value=None), \
+                mock.patch("starboard.plugin_discover._ask") as ask:
+            out = reelix_search.search(REELIX, "Dune", "audiobooks", data_dir="/d")
+        ask.assert_not_called()
+        self.assertTrue(out["fallback"])
+        self.assertTrue(out["note"].endswith("The AudioBookBay cache is not turned on."))
+
+    def test_other_kinds_and_one_chosen_site_do_not_ask_the_cache(self):
+        with mock.patch.object(reelix_search, "_cache_ready", return_value={"containers": [{}]}), \
+                mock.patch("starboard.plugin_discover._ask") as ask:
+            films = reelix_search.search(REELIX, "Dune", "films", data_dir="/d")
+            one = reelix_search.search(REELIX, "Dune", "audiobooks", site="4", data_dir="/d")
+        ask.assert_not_called()
+        self.assertFalse(films["fallback"])
+        self.assertEqual(one["note"], "")
+        self.assertEqual(self.calls[-1][2]["ids"], "4")
+
+    def test_without_a_data_dir_the_audiobook_search_is_as_before(self):
+        out = reelix_search.search(REELIX, "Dune", "audiobooks")
+        self.assertFalse(out["fallback"])
+        self.assertEqual(out["note"], "")
+        self.assertEqual(out["source"], "reelix")
+
+    def test_get_a_cache_row_goes_through_the_plugin(self):
+        with mock.patch.object(reelix_search, "_cache_ready", return_value={"containers": [{}]}), \
+                mock.patch("starboard.plugin_discover._ask", return_value={"results": CACHED}):
+            token = reelix_search.search(REELIX, "Dune", "audiobooks", data_dir="/d")["token"]
+        done = {"done": "Sent to qBittorrent", "title": "Dune - Frank Herbert", "client": "qBittorrent"}
+        with mock.patch("starboard.plugin_discover.add", return_value=done) as add:
+            out = reelix_search.grab(REELIX, token, 0, data_dir="/d")
+        add.assert_called_once_with("/d", REELIX, "audiobookbay", "7")
+        self.assertEqual(out["done"], "Sent to qBittorrent")
+        self.assertFalse([c for c in self.calls if c[1] == "/releases/grab"], "Reelix is not asked for a cache row directly")
+
