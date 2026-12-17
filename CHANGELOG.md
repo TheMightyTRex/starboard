@@ -7,8 +7,12 @@ add features.
 
 ## [Unreleased]
 
+## [0.46.1] (16 December 2026)
+
 ### Fixed
 - **One real series for each book (DASH-838):** the Series page no longer lists a publisher, an edition, an award or a sales label. Names in other languages and the author's own name are gone too. Each book keeps one real series, such as Discworld or Miss Marple.
+  - Marketing and award labels, such as Best seller, are no longer shown as genre chips either.
+  - Each Library tab is rebuilt once in the background the first time you open it. Nothing in your files or settings changes.
 
 ## [0.46.0] (16 December 2026)
 
@@ -2033,7 +2037,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.1...HEAD
+[0.46.1]: https://github.com/TheMightyTRex/starboard/compare/v0.46.0...v0.46.1
 [0.46.0]: https://github.com/TheMightyTRex/starboard/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/TheMightyTRex/starboard/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/TheMightyTRex/starboard/compare/v0.43.0...v0.44.0

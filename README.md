@@ -112,7 +112,7 @@ Measured on one server on 15 and 16 December 2026, each app alone in Docker, **i
 
 | App | Memory (MiB) | Processor (% of one core) | What it does |
 |---|---|---|---|
-| **Starboard 0.46.0** | **14.4** | 0.05 | Set-up, dashboard, alerts, backups, plug-ins |
+| **Starboard 0.46.1** | **14.4** | 0.05 | Set-up, dashboard, alerts, backups, plug-ins |
 | **Reelix Lite 0.8.7** | **15.2** (15.0 to 15.4) | 0.08 | Finds, downloads and sorts films, series, music and books; takes requests |
 | **Reelix 0.8.7, full** | **26.6** | 0.09 | The same, with YouTube and Spotify downloads |
 | Sonarr, Radarr, Lidarr, Prowlarr, Seerr | 605.0 together (73.1, 89.0, 103.2, 80.7, 259.0) | 1.42 together | The same jobs, as 5 separate apps |
