@@ -13,6 +13,8 @@ A weekly summary goes out on Monday morning if it is turned on.
 Alerts go to ntfy, Gotify or any webhook (a JSON post). Their token stays on the server.
 """
 
+import hashlib
+import hmac
 import json
 import os
 import socket
@@ -58,6 +60,16 @@ def _size(n):
 
 # Sending ---------------------------------------------------------------------------
 
+WEBHOOK_REPLAY_SECONDS = 300  # a receiver refuses a signed post older than this (DASH-768)
+
+
+def webhook_signature(token, body, timestamp):
+    """The X-Starboard-Signature header for a signed webhook: HMAC-SHA256 of "timestamp.body", keyed with the
+    channel's token. The receiver recomputes it and refuses a timestamp more than WEBHOOK_REPLAY_SECONDS old."""
+    mac = hmac.new(token.encode("utf-8"), f"{timestamp}.".encode("ascii") + body, hashlib.sha256)
+    return f"t={timestamp},v1={mac.hexdigest()}"
+
+
 def send(channel, title, message, level="info"):
     """Sends one alert. Raises ValueError with words a person can act on when it fails."""
     kind, url, token = channel.get("kind"), channel.get("url", ""), channel.get("token", "")
@@ -80,8 +92,12 @@ def send(channel, title, message, level="info"):
         headers["Content-Type"] = "application/json"
         if token:
             headers["Authorization"] = f"Bearer {token}"
-        req = urllib.request.Request(url, data=json.dumps({"title": title, "message": message, "level": level,
-                                                           "source": "Starboard"}).encode(), headers=headers, method="POST")
+        body = json.dumps({"title": title, "message": message, "level": level, "source": "Starboard"}).encode()
+        if token:  # signed (DASH-768): the Bearer header stays for existing receivers
+            stamp = int(time.time())
+            headers["X-Starboard-Timestamp"] = str(stamp)
+            headers["X-Starboard-Signature"] = webhook_signature(token, body, stamp)
+        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:  # alert addresses are checked to be http(s) when saved (config.clean_watch)  # nosec B310
             resp.read(1000)
