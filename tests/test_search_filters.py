@@ -17,6 +17,9 @@ class FactsTest(unittest.TestCase):
         services.forget()
         self.dir = tempfile.TemporaryDirectory()
         self.data = self.dir.name
+        warm = mock.patch.object(library, "warm")  # no poster thread left running past the test (it raced the cleanup and the exit)
+        warm.start()
+        self.addCleanup(warm.stop)
 
     def tearDown(self):
         self.dir.cleanup()
