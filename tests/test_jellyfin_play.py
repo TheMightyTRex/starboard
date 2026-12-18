@@ -61,6 +61,9 @@ class FilmIdsTest(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.data = self.dir.name
         self.asked = []
+        warm = mock.patch.object(library, "warm")  # no poster thread left running past the test (it crashed the process at exit)
+        warm.start()
+        self.addCleanup(warm.stop)
 
     def tearDown(self):
         self.dir.cleanup()
