@@ -29,13 +29,7 @@ function statusCell(row) {
   const item = jobItem(row);
   if (item) {
     const words = item.phase === "downloading" ? `${PHASE.downloading}, ${Math.round(item.pct)}%` : PHASE[item.phase] || item.phase;
-    let bar = null;
-    if (item.phase === "downloading") {
-      bar = el("div", { class: "progress", role: "progressbar", "aria-label": `Downloading ${row.name}`,
-        "aria-valuenow": String(Math.round(item.pct)), "aria-valuemin": "0", "aria-valuemax": "100" }, el("span"));
-      bar.firstChild.style.width = `${item.pct}%`;  // set in script: the page's policy blocks style attributes
-    }
-    return [chip(words, "info"), bar];
+    return chip(words, "info");
   }
   const done = lastResult(row);
   // The chip holds no version (DASH-309, R3): the version is in the small line beside it.
@@ -47,6 +41,15 @@ function statusCell(row) {
   if (data.checked_at && !row.unknown) return chip(...STATUS.upToDate);
   if (data.checked_at) return chip("Cannot check", "muted");
   return chip(...STATUS.notChecked);
+}
+
+// The Progress column: the shared bar for a download in progress (DASH-803). The chip keeps the words and the percent.
+function progressCell(row) {
+  const item = jobItem(row);
+  if (!item || item.phase !== "downloading") return null;
+  const bar = SharedComponents.progress({ label: `Downloading ${row.name}`, value: item.pct, max: 100 });
+  SharedComponents.setProgress(bar, item.pct, `${Math.round(item.pct)}%`);
+  return bar;
 }
 
 function actionCell(row) {
@@ -80,12 +83,14 @@ function selectionBar() {
 
 function tableFor(rows, caption) {
   // The same table every list of updates uses (update-table.js); Apps has an Image column as well.
-  return updateTable({ caption, nameLabel: "App", extra: [{ key: "image", label: "Image" }], rows: rows.map((r) => {
+  // The Progress column is there while an update runs (DASH-803).
+  const extra = [{ key: "image", label: "Image" }, ...(busy() ? [{ key: "progress", label: "Progress" }] : [])];
+  return updateTable({ caption, nameLabel: "App", extra, rows: rows.map((r) => {
     const c = r.container;
     return { id: r.id, thId: `update-${r.id}`,
       name: updateName({ tick: chooseBox(r), spacer: rows.some((x) => x.update && !jobItem(x)), picture: appIcon(r, "app-icon app-icon--compact"), name: r.name,
         sub: c ? `${c.name} · ${c.status || c.state}` : "Choose its container in Manage apps" }),
-      extra: { image: c ? el("code", { text: c.image }) : "None" },
+      extra: { image: c ? el("code", { text: c.image }) : "None", progress: progressCell(r) },
       installed: c ? (c.version || (c.created ? `Built ${formatDate(c.created)}` : "Not known")) : "",
       latest: r.latest || "", latestWords: !r.latest && r.update ? "A newer build is waiting" : "", status: statusCell(r), actions: actionCell(r) };
   }) });
