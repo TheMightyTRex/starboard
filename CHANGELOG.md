@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
-- **Search the sites asks the AudioBookBay cache first for audiobooks (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in when it is turned on, and its matches are shown with the source named. When it has nothing for the words, is not turned on or does not answer, the search goes to Reelix's sites as before and the page says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
+- **Search the sites asks the AudioBookBay cache first (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in first and names its source. If it has nothing, is off or does not answer, the search goes to Reelix's sites as before. The page then says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
 
 ## [0.46.2] (17 December 2026)
 
