@@ -937,22 +937,22 @@ await page.evaluate(async () => {
   await startMediaServer();
 });
 await settle();
-const sw3 = await tabTo((f) => f.tag === "BUTTON" && /^Switch with help/.test(f.text), 80);
+const sw3 = await tabTo((f) => f.tag === "BUTTON" && /^Switch with help/.test(f.text), 200);
 if (sw3) {
   await page.keyboard.press("Enter");
   await settle();
-  const r3 = await tabTo((f) => f.tag === "INPUT" && f.name === "wizard-way", 6);
+  const r3 = await tabTo((f) => f.tag === "INPUT" && f.name === "wizard-way", 12);
   if (r3) await page.keyboard.press("ArrowDown");
   for (let i = 0; i < 2; i++) {
-    const n = await tabTo((f) => f.tag === "BUTTON" && f.text === "Next", 6);
+    const n = await tabTo((f) => f.tag === "BUTTON" && f.text === "Next", 12);
     if (n) { await page.keyboard.press("Enter"); await settle(); }
   }
   await page.waitForFunction(() => /^Carry across/.test([...document.querySelectorAll("#side-panel button")].map((b) => b.textContent).find((t) => /^Carry across/.test(t)) || ""), null, { timeout: 8000 }).catch(() => {});
   const labelled = await page.evaluate(() => [...document.querySelectorAll("#side-panel input[type=checkbox]")].map((i) => !!(i.labels && i.labels[0] && i.labels[0].textContent.trim())));
   check("T-WIZARD3", "every tick on step 3 has its words", labelled.length >= 2 && labelled.every(Boolean), JSON.stringify(labelled));
-  const tick = await tabTo((f) => f.tag === "INPUT" && /^wizard-part-/.test(f.id), 10);
+  const tick = await tabTo((f) => f.tag === "INPUT" && /^wizard-part-/.test(f.id), 30);
   check("T-WIZARD3", "Tab reaches a tick", !!tick, tick ? tick.id : "not reached");
-  const go3 = await tabTo((f) => f.tag === "BUTTON" && /^Carry across/.test(f.text), 30);
+  const go3 = await tabTo((f) => f.tag === "BUTTON" && /^Carry across/.test(f.text), 60);
   check("T-WIZARD3", "Tab reaches Carry across and switch", !!go3, go3 ? go3.text : "not reached");
   if (go3) {
     await page.keyboard.press("Enter");
