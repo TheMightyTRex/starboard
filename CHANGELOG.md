@@ -10,6 +10,11 @@ add features.
 ### Changed
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
+## [0.46.3] (17 December 2026)
+
+### Fixed
+- **Audiobook series are right (T1713):** Space Odyssey is no longer dropped from the Series page, and The Forever War is named as Audiobookshelf names it.
+
 ## [0.46.2] (17 December 2026)
 
 ### Fixed
@@ -2055,7 +2060,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.2...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.3...HEAD
+[0.46.3]: https://github.com/TheMightyTRex/starboard/compare/v0.46.2...v0.46.3
 [0.46.2]: https://github.com/TheMightyTRex/starboard/compare/v0.46.1...v0.46.2
 [0.46.1]: https://github.com/TheMightyTRex/starboard/compare/v0.46.0...v0.46.1
 [0.46.0]: https://github.com/TheMightyTRex/starboard/compare/v0.45.0...v0.46.0
