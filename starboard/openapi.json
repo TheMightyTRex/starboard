@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Starboard API",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "description": "Make a key in Starboard: Settings, Security, API keys. Send it as Authorization: Bearer sb_read_... or sb_manage_... A read key reads; a manage key also does the everyday actions (each POST, marked x-right: manage). x-scope is the scope a key needs. Errors are RFC 9457 problem details. Lists use limit and cursor. Answers carry an ETag; send If-None-Match to get 304.",
   "license": {
    "name": "MIT",
@@ -2059,6 +2059,80 @@
           "next_cursor": {
            "type": [
             "string",
+            "null"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Not changed since the ETag sent in If-None-Match."
+     },
+     "401": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "429": {
+      "$ref": "#/components/responses/Problem"
+     }
+    }
+   }
+  },
+  "/api/v1/widget": {
+   "get": {
+    "operationId": "getWidget",
+    "summary": "Five counts for Homepage and Homarr: apps up and down, updates waiting, downloads active and Jellyfin streams playing",
+    "tags": [
+     "Apps"
+    ],
+    "x-scope": "apps",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/limit"
+     },
+     {
+      "$ref": "#/components/parameters/cursor"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "It worked.",
+      "headers": {
+       "ETag": {
+        "$ref": "#/components/headers/ETag"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "apps_up",
+          "apps_down",
+          "updates_waiting",
+          "downloads_active",
+          "jellyfin_streams"
+         ],
+         "properties": {
+          "apps_up": {
+           "type": "integer"
+          },
+          "apps_down": {
+           "type": "integer"
+          },
+          "updates_waiting": {
+           "type": "integer"
+          },
+          "downloads_active": {
+           "type": "integer"
+          },
+          "jellyfin_streams": {
+           "type": [
+            "integer",
             "null"
            ]
           }

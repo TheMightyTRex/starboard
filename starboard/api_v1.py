@@ -45,7 +45,7 @@ import urllib.parse
 
 from . import deprecations, plugin_capabilities
 
-API_VERSION = "1.15.0"  # 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 # 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
+API_VERSION = "1.16.0"  # 1.16.0 (18 December 2026, DASH-767): GET /widget, five counts for Homepage and Homarr (scope apps). 1.15.0 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 # 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
 # 1.14.0 (28 November 2026, DASH-655): three more read-only MCP tools (read_logs, list_apps_and_updates, explain_error), every MCP answer masked and marked untrusted, new audit lines (key_used, mcp_error, mcp_refused, mcp_turned_on and mcp_turned_off, and more in mcp_call and key_created); no route changed. 1.13.0 (28 November 2026, DASH-620, plug-in API 1.25): POST /plugin/fetch, a fetch from a named site for a plug-in with fetch, answered only to its own key. 1.12.0 (27 November 2026, DASH-572, plug-in API 1.24): POST /plugin/hold, a hold on heavy work from a plug-in with power:hold, answered only to its own key; /download-hours says what is held. 1.11.0 (26 November 2026, DASH-603): capabilities in GET /, the names of the optional plug-in parts this Starboard has. 1.10.0 (26 November 2026, DASH-603): deprecations in GET /, Deprecation and Sunset headers on a route that is going, 410 gone once removed. 1.9.0 (26 November 2026): several backup places in /backup/copies (destinations, safe, settings_zip), the test for each, and POST /backup/settings-copy. 1.8.0 (20 November 2026, plug-in API 1.17): POST /plugin/alerts, alerts from a plug-in with alerts:send, answered only to its own key. 1.7.0 (19 November 2026, DASH-464): /mcp, read-only tools for AI assistants, off until turned on. 1.6.0 (16 November 2026, DASH-452): /backup/copies and its test. 1.5.0: Install all updates (DASH-454). 1.4.0 (16 November 2026, DASH-451): /logs/limits and /logs/delete. 1.3.0 (15 November 2026, DASH-434): /downloads/issues. 1.2.0 (DASH-424): updates
 KEYS_FILE = "api-keys.json"
 RIGHTS = ("read", "manage")  # manage: read, and the everyday actions (DASH-274). "admin" stays with the pages
@@ -600,6 +600,24 @@ def routes():
         items, nxt = page(scrub(out.get("items") or []), q)
         return {"items": items, "errors": scrub(out.get("errors") or []), "next_cursor": nxt}
 
+    def widget(h, m, q):
+        """A tiny summary for Homepage and Homarr (DASH-767): counts only, no app names. Apps scope."""
+        cfg = h.app.config
+        sv = cfg.data["services"]
+        rows = services.cached("status", 15, lambda: services.status_all(sv))
+        waiting = services.cached("app-updates", 600, lambda: services.app_updates(sv))
+        queued = services.cached("queue", 10, lambda: services.queue(sv))
+        try:
+            j = services.cached("jellyfin", 20, lambda: services.jellyfin(sv))
+            streams = len(j["playing"]) if j.get("configured") else None
+        except services.ServiceError:
+            streams = None
+        return {"apps_up": sum(1 for r in rows if r.get("state") == "up"),
+                "apps_down": sum(1 for r in rows if r.get("state") == "down"),
+                "updates_waiting": len(waiting.get("items") or []),
+                "downloads_active": len(queued.get("items") or []),
+                "jellyfin_streams": streams}
+
     def numbers(h, m, q):
         cfg = h.app.config
         found = services.cached("numbers", 60, lambda: services.numbers(cfg.data["services"]))
@@ -706,6 +724,7 @@ def routes():
         (r"^/api/v1/uptime$", "apps", 60, uptime),
         (r"^/api/v1/app-updates$", "apps", 600, app_updates),
         (r"^/api/v1/numbers$", "apps", 60, numbers),
+        (r"^/api/v1/widget$", "apps", 15, widget),
         (r"^/api/v1/containers$", "apps", 60, container_list),
         (r"^/api/v1/version$", "system", 3600, version),
         (r"^/api/v1/system/history$", "system", 60, system_history),

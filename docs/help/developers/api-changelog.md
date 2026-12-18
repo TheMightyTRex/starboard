@@ -15,6 +15,11 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Starboard API 1.16.0 (18 December 2026)
+
+- **Added:** `GET /api/v1/widget` (scope `apps`): five counts for Homepage and Homarr. `apps_up` and `apps_down` count the apps that answer, `updates_waiting` counts app updates, `downloads_active` counts the download queue, and `jellyfin_streams` counts the streams playing (`null` when Jellyfin is not set up). It names no app and answers in about 15 seconds at most.
+- Starboard's API did not otherwise change. Nothing was taken away.
+
 ## Plug-in API 1.29.0 (Starboard 0.46.1), 16 December 2026
 
 - **Added:** the manifest field `discover`: a Discover page of the plug-in's own, with views, search and Add. Read [A Discover page](plugin-manifest-reference.md#a-discover-page-discover) and [how Starboard asks the plug-in](plugin-api-reference.md#a-discover-page-api-129).
