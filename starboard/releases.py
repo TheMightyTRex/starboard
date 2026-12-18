@@ -2324,6 +2324,18 @@ RELEASES = [
         "security": [],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.46.1. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "0.46.3", "date": "17 December 2026",
+        "added": [],
+        "changed": [],
+        "deprecated": [],
+        "fixed": [
+            ["Audiobook series are right", "Space Odyssey is no longer dropped from the Series page, and The Forever War is named as Audiobookshelf names it."],
+        ],
+        "security": [],
+        "review": [],
+        "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.46.2. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
 ]
 
