@@ -11,6 +11,9 @@ add features.
 - **Search the sites asks the AudioBookBay cache first (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in first and names its source. If it has nothing, is off or does not answer, the search goes to Reelix's sites as before. The page then says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
+### Fixed
+- **Discover pages from plug-ins load (DASH-840):** a plug-in's Discover page, such as AudioBookBay's, said "This page did not load, Not found". Starboard did not send /api/plugin-discover to the plug-in routes.
+
 ## [0.46.3] (17 December 2026)
 
 ### Fixed
