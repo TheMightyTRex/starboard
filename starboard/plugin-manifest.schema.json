@@ -681,6 +681,12 @@
      "build": {
       "const": true
      },
+     "build_network": {
+      "enum": [
+       "none",
+       "internet"
+      ]
+     },
      "port": {
       "type": "integer",
       "minimum": 1,
