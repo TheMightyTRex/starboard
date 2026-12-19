@@ -12,7 +12,7 @@ async function startSecurity() {
   const showNetwork = () => {
     access.checked = network.network_access;
     result.textContent = network.network_access
-      ? "Active: phones and other computers on your home network can reach the sign-in page."
+      ? "Active: phones and other computers on your home network can open the sign-in page, and need your password to go further."
       : "Inactive: only the computer Starboard runs on can open it.";
     const rows = [["This computer", `http://localhost:${network.port}`]];
     if (network.network_access) for (const a of network.addresses) rows.push(["Phones and other computers", `http://${a}:${network.port}`]);
@@ -123,7 +123,8 @@ async function startSecurity() {
   const holder = $("#security-sections");
   holder.removeAttribute("aria-busy");
   holder.replaceChildren(...onlyParts(holder, [
-    section("sc-who", "Who can open the dashboard", "When this is off, only the computer Starboard runs on can open it.",
+    // Owner, 19 December 2026 (S-EXPOSE): the home network by default, and sign-in for every device, the server too.
+    section("sc-who", "Who can open the dashboard", "Every device needs your password, the server itself too. When this is off, only the computer Starboard runs on can open it.",
       el("ul", { class: "settings-rows" },
         settingRow("Phones and other computers on your home network", result, el("label", { class: "switch" }, access), "net-l")),
       addresses, forced),
