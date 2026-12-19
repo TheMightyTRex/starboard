@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
+- **Design in Settings changes your own design (issue #283):** Settings, General, Appearance, **Design** changes the Apps page for you at once, the same as **Design** in Display. Tick **Make it the default design** to make it the design for everyone who has not chosen their own.
 - **Search the sites asks the AudioBookBay cache first (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in first and names its source. If it has nothing, is off or does not answer, the search goes to Reelix's sites as before. The page then says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
