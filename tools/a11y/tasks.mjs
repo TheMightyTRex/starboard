@@ -1830,8 +1830,18 @@ if (showAll) {
   await page.waitForTimeout(1200);
   const f2 = await page.evaluate(() => { const a = document.activeElement; return { row: a?.closest("tr")?.dataset.key || "", text: a?.textContent?.trim() || "" }; });
   check("T-PLU", "Manage: after Turn off, focus stays on that plug-in's row (its button now says Turn on)", f2.row === "plugin:network-check" && /Turn on/.test(f2.text), JSON.stringify(f2));
-  await page.locator("#plugin-updates tbody tr", { hasText: "Network check" }).getByRole("button", { name: /Turn on/ }).click();  // put it back
+  // S-PERM: Turn on first shows what the plug-in may do, in a slide-out that has focus; Turn on there puts it back.
+  await page.locator("#plugin-updates tbody tr", { hasText: "Network check" }).getByRole("button", { name: /Turn on/ }).click();
+  await page.waitForTimeout(600);
+  const perm = page.getByRole("dialog", { name: "Turn on Network check?" });
+  const permText = (await perm.count()) ? await perm.innerText() : "";
+  check("T-PERM", "Turn on shows what the plug-in can read, change and reach before it is on", /It can read/.test(permText) && /It can reach/.test(permText) && /It can never reach/.test(permText), permText.slice(0, 200));
+  const inPanel = await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]"));
+  check("T-PERM", "focus is in the Turn on slide-out when it opens", inPanel, "");
+  if (await perm.count()) await perm.getByRole("button", { name: "Turn on Network check" }).click();  // put it back
   await page.waitForTimeout(800);
+  const f3 = await page.evaluate(() => { const a = document.activeElement; return { row: a?.closest("tr")?.dataset.key || "", text: a?.textContent?.trim() || "" }; });
+  check("T-PERM", "after Turn on in the slide-out, focus is back on that plug-in's row", f3.row === "plugin:network-check", JSON.stringify(f3));
 }
 
 // T-SPEED Speed limits by keyboard alone (DASH-578): Tab reaches Download limit with its label, a figure typed and left is

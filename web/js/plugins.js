@@ -57,9 +57,6 @@ function installWarning(s, { builtin = false, opener, verb = "Install" } = {}) {
   return new Promise((resolve) => {
     const w = s.warning;
     let answer = null;
-    const group = (title, ic, items, empty) => el("section", { class: "stack-2", "aria-label": title },
-      el("h3", {}, icon(ic), ` ${title}`),
-      items.length ? el("ul", { class: "install-warning__list" }, items.map((t) => el("li", { text: t }))) : el("p", { class: "small muted", text: empty }));
     const pw = el("input", { class: "input", type: "password", id: "pl-install-password", autocomplete: "current-password", required: true });
     const install = el("button", { type: "submit", class: "btn btn--primary", form: "pl-install-form" }, `${verb} ${s.name}`);
     const cancel = el("button", { type: "button", class: "btn" }, "Cancel");
@@ -88,13 +85,7 @@ function installWarning(s, { builtin = false, opener, verb = "Install" } = {}) {
         s.new_permissions?.length ? el("div", { class: "notice", "data-tone": "warning", role: "note" }, icon("triangle-alert"),
           el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: "This version asks for more" }),
             el("ul", {}, s.permissions.filter((x) => s.new_permissions.includes(x.permission)).map((x) => el("li", { text: `New: ${x.words}` }))))) : null,
-        group("It can read", "eye", w.see, "Nothing of yours."),
-        group("It can change", "pencil", w.change, "Nothing: it has no folder and no keys."),
-        group("It can reach", "globe", w.reach, "Nothing: it runs no containers."),
-        w.runs.length ? group("It runs", "server", w.runs, "") : null,
-        w.notices?.length ? group("Notices", "info", w.notices, "") : null,
-        w.buttons.length ? el("p", { class: "small", text: `Its buttons: ${w.buttons.join(", ")}.` }) : null,
-        el("p", { class: "small muted" }, el("strong", { text: "It can never reach " }), w.never),
+        ...warningGroups(w),
         form],
       foot: [install, cancel],
     });
@@ -107,6 +98,46 @@ function installWarning(s, { builtin = false, opener, verb = "Install" } = {}) {
       panel.close();
     });
     // Focus stays at the top (the shared slide-out's own start), so the warning is read before the password.
+  });
+}
+
+// What a plug-in may do, in plain words (the install warning's groups): what it can read, change and reach, what it runs
+// (containers and background jobs), its notices and what it can never reach. The install, update and Turn on
+// confirmations all draw it from here (S-PERM), so they always say the same.
+function warningGroups(w) {
+  const group = (title, ic, items, empty) => el("section", { class: "stack-2", "aria-label": title },
+    el("h3", {}, icon(ic), ` ${title}`),
+    items.length ? el("ul", { class: "install-warning__list" }, items.map((t) => el("li", { text: t }))) : el("p", { class: "small muted", text: empty }));
+  return [
+    group("It can read", "eye", w.see, "Nothing of yours."),
+    group("It can change", "pencil", w.change, "Nothing: it has no folder and no keys."),
+    group("It can reach", "globe", w.reach, "Nothing: it runs no containers."),
+    w.runs.length ? group("It runs", "server", w.runs, "") : null,
+    w.notices?.length ? group("Notices", "info", w.notices, "") : null,
+    w.buttons.length ? el("p", { class: "small", text: `Its buttons: ${w.buttons.join(", ")}.` }) : null,
+    el("p", { class: "small muted" }, el("strong", { text: "It can never reach " }), w.never)];
+}
+
+// Before Turn on (S-PERM): a plug-in that was turned off gets its access back, so the same words as the install
+// warning are shown first. No password: it was given at install. Resolves true for Turn on.
+function enableConfirm(p, opener) {
+  return new Promise((resolve) => {
+    const w = p.warning;
+    if (!w) { resolve(true); return; }
+    let answer = false;
+    const go = el("button", { type: "button", class: "btn btn--primary" }, `Turn on ${p.name}`);
+    const cancel = el("button", { type: "button", class: "btn" }, "Cancel");
+    const panel = sidePanel({
+      title: `Turn on ${p.name}?`, opener, wide: true, onClose: () => resolve(answer),
+      body: [
+        el("div", { class: "install-warning__head" }, pluginLogo(p, { compact: true }), el("strong", { text: `${p.name} ${p.version || ""}` }),
+          w.risk ? chip(`${RISK[w.risk][0]} risk`, RISK[w.risk][1]) : null),
+        el("p", { text: "When it is on, it has this access again." }),
+        ...warningGroups(w)],
+      foot: [go, cancel],
+    });
+    go.addEventListener("click", () => { answer = true; panel.close(); });
+    cancel.addEventListener("click", () => panel.close());
   });
 }
 
@@ -440,6 +471,7 @@ function stateButton(p, redraw, primary = false, ms = null) {
   const b = el("button", { type: "button", class: what === "enable" && primary ? "btn btn--primary" : "btn" }, what === "enable" ? "Turn on" : "Turn off",
     el("span", { class: "visually-hidden", text: ` ${p.name}` }));
   b.addEventListener("click", async () => {
+    if (what === "enable" && !await enableConfirm(p, b)) return;  // S-PERM: what it may do, before it may do it
     b.disabled = true;
     try {
       try { await api(`/api/plugins/${p.id}/${what}`, { method: "POST" }); }
