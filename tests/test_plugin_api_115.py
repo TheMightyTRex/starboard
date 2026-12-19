@@ -252,7 +252,7 @@ class BuildLimits(unittest.TestCase):
         self.assertEqual(q["memory"], [str(2048 * 1024 * 1024)])
         self.assertEqual(q["memswap"], q["memory"])  # no swap beyond the memory
         self.assertEqual(q["cpuquota"], ["200000"])
-        self.assertEqual(q["networkmode"], ["default"])  # never the host's network
+        self.assertEqual(q["networkmode"], ["none"])  # no network at all unless it asks (issue #559)
         self.assertNotIn("buildargs", q)
         self.assertEqual(json.loads(q["labels"][0])["starboard.plugin"], "on-demand")
         self.assertTrue(sent["closed"])
@@ -281,7 +281,7 @@ class BuildLimits(unittest.TestCase):
 
     def test_the_warning_says_what_the_build_may_do(self):
         w = plugins.install_warning(built())
-        self.assertTrue(any("builds its image, local/on-demand:0.9.2" in r and "2 GB" in r and "20 minutes" in r for r in w["runs"]))
+        self.assertTrue(any("builds its image, local/on-demand:0.9.2" in r and "2 GB" in r and "20 minutes" in r and "no network" in r for r in w["runs"]))
         self.assertTrue(any("(built here from the zip)" in r for r in w["runs"]))
 
 

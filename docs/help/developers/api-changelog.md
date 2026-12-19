@@ -15,6 +15,13 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.30.0, 19 December 2026
+
+- **Added:** the container field `build_network`, `none` or `internet`, for a container built from a zip. Read [Built from a zip file](plugin-manifest-reference.md#built-from-a-zip-file).
+- **Changed:** a build from a zip now has no network by default. A build that downloads packages needs `"build_network": "internet"`, which uses Starboard's checked proxy to public sites only.
+- **Changed:** a build may write up to 6 GB to disk. Starboard stops a build that goes over and removes what it made.
+- Starboard's API (`/api/v1`) did not change. Name `>=1.30` in `starboard_api` to use `build_network`.
+
 ## Starboard API 1.16.0 (19 December 2026)
 
 - **Added:** `GET /api/v1/widget` (scope `apps`): five counts for Homepage and Homarr. It names no app.

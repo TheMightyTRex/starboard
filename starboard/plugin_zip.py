@@ -14,7 +14,9 @@ What Starboard checks before anything is shown (read, below):
   image by name, never a variable or another plug-in's local/ image.
 
 Then the same warning as for an address (What it may do) and the password. The build runs through Docker's own
-builder with limits: 2 GB of memory with no swap beyond it, 2 processor cores, 20 minutes, no build arguments or
+builder with limits: 2 GB of memory with no swap beyond it, 2 processor cores, 6 GB of disk (issue #558, followed
+each second, with what a failed build made removed), 20 minutes, no network unless the plug-in asks for the internet
+(issue #559: then only Starboard's checked proxy to public sites, build_proxy.py), no other build arguments or
 secrets, and only the zip's own files to build from (a tar Starboard writes from the checked files, so a link in the
 zip could never point outside it). The image is tagged local/<id>:<version>, so Roll back finds the version before
 without a download; the zip is kept beside the plug-in (zips/<version>.zip, the current and the previous) so a
@@ -50,6 +52,7 @@ UPLOAD_HOURS = 1
 BUILD_MEMORY_MB = 2048
 BUILD_CPUS = 2
 BUILD_MINUTES = 20
+BUILD_DISK_MB = 6 * 1024  # issue #558: everything one build may write, its layers and each step's container
 MAX_IMAGE = 3 * 1024 ** 3
 MAX_STAGES = 6
 KEPT_ZIPS = "zips"
@@ -351,11 +354,14 @@ def check_dockerfile(text):
 
 
 def build_words(manifest):
-    """The line in What it may do for a plug-in that builds its own image (API 1.15)."""
-    return (f"Starboard builds its image, {plugins.built_image(manifest)}, from the Dockerfile in the zip. The build can "
-            f"fetch what the Dockerfile names from the internet, with up to {BUILD_MEMORY_MB // 1024} GB of memory and "
-            f"{BUILD_CPUS} processor cores for up to {BUILD_MINUTES} minutes, and reads only the zip's own files: never "
-            "your folders, other apps or Docker")
+    """The line in What it may do for a plug-in that builds its own image (API 1.15; its network, API 1.30)."""
+    net = ("can fetch from public internet sites, on ports 80 and 443 through Starboard's checked proxy, which refuses "
+           "this computer, your home network and cloud metadata addresses. Each site it reaches goes in the log. It "
+           if build_network(manifest) == "internet" else "has no network at all. It ")
+    return (f"Starboard builds its image, {plugins.built_image(manifest)}, from the Dockerfile in the zip. The build "
+            f"{net}has up to {BUILD_MEMORY_MB // 1024} GB of memory, {BUILD_CPUS} processor cores and "
+            f"{_disk_words()} of disk for up to {BUILD_MINUTES} minutes, and reads only the zip's own files: "
+            "never your folders, other apps or Docker")
 
 
 def logo_of(path, manifest):
@@ -397,6 +403,165 @@ def _context(path, out):
     return out.tell()
 
 
+def build_network(manifest):
+    """What a zip's build may reach (issue #559, API 1.30): "none" unless its container asks for "internet"."""
+    return "internet" if any(c.get("build_network") == "internet" for c in plugins.builds(manifest)) else "none"
+
+
+def _q(x):
+    return urllib.parse.quote(x, safe="")
+
+
+class _Egress:
+    """The way out for a build that asks for the internet (issue #559): a network of its own with no route out and no
+    address on this computer, and Starboard's checked proxy (build_proxy.py) as its only neighbour. Removed after."""
+
+    def __init__(self, containers, pid):
+        self.c, self.pid = containers, pid
+        self.name = f"starboard-build-{secrets.token_hex(6)}"
+        self.proxy = None
+
+    def __enter__(self):
+        from . import plugins_admin
+        image = plugins_admin.own_image()
+        if not image:
+            raise BuildFailed("This build needs the internet, and Starboard could not start its checked proxy for it")
+        labels = {"starboard.build": self.pid}
+        try:
+            self.c.docker("POST", "/networks/create", {
+                "Name": self.name, "Driver": "bridge", "Internal": True, "Labels": labels,
+                "Options": {"com.docker.network.bridge.inhibit_ipv4": "true"}})
+            self.proxy = self.c.docker("POST", f"/containers/create?name={self.name}-proxy", {
+                "Image": image, "Entrypoint": ["python", "-m", "starboard.build_proxy"], "Cmd": [], "Tty": True,
+                "User": "10001:10001", "Labels": labels, "Env": [],
+                "HostConfig": {"NetworkMode": "bridge", "ReadonlyRootfs": True, "CapDrop": ["ALL"],
+                               "SecurityOpt": ["no-new-privileges:true"], "Memory": 64 * 1024 ** 2,
+                               "MemorySwap": 64 * 1024 ** 2, "PidsLimit": 48, "NanoCpus": 500_000_000}})["Id"]
+            self.c.docker("POST", f"/networks/{self.name}/connect", {"Container": self.proxy})
+            self.c.docker("POST", f"/containers/{self.proxy}/start")
+            info = self.c.docker("GET", f"/containers/{self.proxy}/json")
+            ip = ((info.get("NetworkSettings") or {}).get("Networks") or {}).get(self.name, {}).get("IPAddress")
+        except self.c.DockerError as e:
+            self.__exit__()
+            raise BuildFailed(f"Starboard could not start its checked proxy for this build: {e}") from None
+        if not ip:
+            self.__exit__()
+            raise BuildFailed("Starboard could not start its checked proxy for this build")
+        url = f"http://{ip}:3128"
+        self.args = {k: url for k in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")}
+        self.args.update(NO_PROXY="", no_proxy="")
+        return self
+
+    def where(self):
+        """The hosts the build reached or was refused, from the proxy's own lines."""
+        try:
+            raw = self.c.docker("GET", f"/containers/{self.proxy}/logs?stdout=1&stderr=1&tail=400", raw=True, timeout=5)
+        except self.c.DockerError:
+            return []
+        text = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+        return [ln.strip() for ln in text.splitlines() if ln.startswith(("allowed ", "refused "))]
+
+    def __exit__(self, *exc):
+        if self.proxy:
+            try:
+                self.c.docker("DELETE", f"/containers/{self.proxy}?force=1")
+            except self.c.DockerError:
+                pass
+        try:
+            self.c.docker("DELETE", f"/networks/{self.name}")
+        except self.c.DockerError:
+            pass
+
+
+def _disk_words():
+    return f"{BUILD_DISK_MB // 1024} GB" if BUILD_DISK_MB % 1024 == 0 else f"{BUILD_DISK_MB} MB"
+
+
+class _DiskWatch:
+    """The build's hard disk limit (issue #558). Docker's builder has no quota of its own, so Starboard follows each
+    step: the container a RUN step runs in (Running in <id>) and the layers already made (---> <id>). Their written
+    size is checked every second; past BUILD_DISK_MB the step's container is killed and the build ends. Whatever the
+    build made is removed after a failure, a time out or a stop: the step's container and the layers before it."""
+
+    def __init__(self, containers, limit_mb):
+        self.c, self.limit = containers, limit_mb * 1024 * 1024
+        self.running, self.current, self.done, self.layers, self.over = None, 0, 0, [], False
+        self.lock = threading.Lock()
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+
+    def line(self, text):
+        m = re.match(r"^\s*---> Running in ([0-9a-f]{12,64})\s*$", text)
+        if m:
+            self._finish()
+            with self.lock:
+                self.running = m.group(1)
+            self.check()
+            return
+        if re.match(r"^\s*Removing intermediate container ", text):
+            self._finish()
+            return
+        m = re.match(r"^\s*---> ([0-9a-f]{12,64})\s*$", text)
+        if m:
+            self._finish()
+            self.layers.append(m.group(1))
+
+    def _size(self, cid):
+        try:
+            return int(self.c.docker("GET", f"/containers/{cid}/json?size=1", timeout=10).get("SizeRw") or 0)
+        except self.c.DockerError:
+            return None
+
+    def _finish(self):
+        """A step ended: what its container wrote now stays as a layer, so it counts towards the build's total."""
+        cid = self.running
+        if cid:
+            size = self._size(cid)
+            with self.lock:
+                self.done += max(self.current, size or 0)
+                self.running, self.current = None, 0
+
+    def check(self):
+        cid = self.running
+        size = self._size(cid) if cid else None
+        with self.lock:
+            if cid and cid == self.running and size is not None:
+                self.current = max(self.current, size)
+            used = self.done + self.current
+        if used > self.limit and cid:
+            self.over = True
+            try:
+                self.c.docker("POST", f"/containers/{cid}/kill")
+            except self.c.DockerError:
+                pass
+        return used
+
+    def _loop(self):
+        while not self.stop.wait(1):
+            self.check()
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.stop.set()
+
+    def tidy(self):
+        """After a failure: the step's container and the layers made, newest first (Docker removes the untagged layers
+        beneath, never an image something else is tagged with)."""
+        if self.running:
+            try:
+                self.c.docker("DELETE", f"/containers/{self.running}?force=1")
+            except self.c.DockerError:
+                pass
+        for layer in reversed(self.layers):
+            try:
+                self.c.docker("DELETE", f"/images/{layer}")
+            except self.c.DockerError:
+                pass
+
+
 def build(data_dir, pid, manifest, path, say=None, deadline_seconds=None):
     """Builds local/<id>:<version> from the zip's Dockerfile with Docker's own builder and the limits above. Returns
     the last lines of the build. Raises BuildFailed."""
@@ -407,16 +572,26 @@ def build(data_dir, pid, manifest, path, say=None, deadline_seconds=None):
     os.makedirs(uploads(data_dir), mode=0o700, exist_ok=True)
     lines, error = [], ""
     limit = BUILD_MINUTES * 60 if deadline_seconds is None else deadline_seconds
+    egress = _Egress(containers, pid) if build_network(manifest) == "internet" else None
+    watch = _DiskWatch(containers, BUILD_DISK_MB)
+    ok = False
     try:
-        with open(os.open(tmp, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600), "w+b") as ctx:
+        if egress:
+            egress.__enter__()
+        with open(os.open(tmp, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600), "w+b") as ctx, watch:
             size = _context(path, ctx)
             ctx.seek(0)
-            query = urllib.parse.urlencode({
+            fields = {
                 "t": tag, "dockerfile": DOCKERFILE, "version": "1",  # Docker's own builder, which honours the limits below
                 "memory": BUILD_MEMORY_MB * 1024 * 1024, "memswap": BUILD_MEMORY_MB * 1024 * 1024,
-                "cpuperiod": 100000, "cpuquota": BUILD_CPUS * 100000, "rm": "1", "forcerm": "1", "networkmode": "default",
+                "cpuperiod": 100000, "cpuquota": BUILD_CPUS * 100000, "rm": "1", "forcerm": "1",
+                # No network at all, unless the plug-in asks for the internet: then only the checked proxy (#559)
+                "networkmode": egress.name if egress else "none",
                 "labels": json.dumps({"starboard.plugin": pid, "starboard.built-from": "zip",
-                                      "org.opencontainers.image.version": str(manifest.get("version"))})})
+                                      "org.opencontainers.image.version": str(manifest.get("version"))})}
+            if egress:
+                fields["buildargs"] = json.dumps(egress.args)  # only the proxy's address, never a value from the zip
+            query = urllib.parse.urlencode(fields)
             # One wait as long as the whole build may take: a quiet step (a long compile) is not cut short, and a
             # build past its time ends when the wait does.
             conn = containers._UnixConnection(max(5, limit))
@@ -429,6 +604,8 @@ def build(data_dir, pid, manifest, path, say=None, deadline_seconds=None):
                 while True:
                     if time.monotonic() - started > limit:
                         raise BuildFailed(f"The build took longer than {max(1, limit // 60)} minutes, so Starboard stopped it")
+                    if watch.over:
+                        break
                     raw = r.readline(1 << 16)
                     if not raw:
                         break
@@ -440,6 +617,7 @@ def build(data_dir, pid, manifest, path, say=None, deadline_seconds=None):
                         error = str(msg["error"]).strip()
                     text = str(msg.get("stream") or msg.get("status") or "").rstrip()
                     for ln in text.splitlines():
+                        watch.line(ln)
                         if ln.strip():
                             lines.append(ln[:300])
                             say(ln[:300])
@@ -450,17 +628,31 @@ def build(data_dir, pid, manifest, path, say=None, deadline_seconds=None):
                 raise BuildFailed(f"The build stopped: {e}") from None
             finally:
                 conn.close()  # leaving early ends the build on Docker's side too
+        if watch.over or watch.check() > watch.limit:
+            raise BuildFailed(f"The build wrote more than {_disk_words()} to disk, so Starboard stopped it "
+                              "and removed what it made")
+        if error:
+            if "no space left" in error.lower():
+                raise BuildFailed("Docker ran out of disk space during the build, so Starboard stopped it and removed "
+                                  "what it made. Free some space, then try again")
+            raise BuildFailed(f"The build failed: {error[:300]}")
+        ok = True
     finally:
         _drop(tmp)
-    if error:
-        raise BuildFailed(f"The build failed: {error[:300]}")
+        if not ok:
+            watch.tidy()
+        if egress:
+            where = egress.where()
+            egress.__exit__()
+            if where:
+                logs.event("info", "plug-ins", f"The build of {tag} used the internet: " + "; ".join(where[-40:]))
     try:
-        info = containers.docker("GET", f"/images/{urllib.parse.quote(tag, safe='')}/json")
+        info = containers.docker("GET", f"/images/{_q(tag)}/json")
     except containers.DockerError:
         raise BuildFailed("The build finished without an image") from None
     if int(info.get("Size") or 0) > MAX_IMAGE:
         try:
-            containers.docker("DELETE", f"/images/{urllib.parse.quote(tag, safe='')}")  # Starboard's own build, just made
+            containers.docker("DELETE", f"/images/{_q(tag)}")  # Starboard's own build, just made
         except containers.DockerError:
             pass
         raise BuildFailed(f"The image is {int(info['Size']) / 1024 ** 3:.1f} GB; a plug-in's image may be up to 3 GB")

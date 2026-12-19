@@ -192,6 +192,7 @@ settings, events and jobs.
 | `command` | The command it runs | Only plug-ins built into Starboard may set it |
 | `entrypoint` | The program it starts, in place of the image's own (API 1.13) | A list of one to 20 words, each up to 300 characters, such as `["python3", "app.py"]` |
 | `files` | Small files Starboard writes once into the container's data folder, such as a settings file an app needs before it starts | An object of one to four file names (letters, numbers, `.`, `_` and `-`, up to 61 characters, starting with a letter or number) with the text of each, up to 16 KB each. The container needs a `data` or `data:<path>` volume to write them into |
+| `build_network` | What the build may reach (API 1.30) | `none` (the default: no network at all) or `internet` (public sites through Starboard's checked proxy). Only with `build`. Read [Built from a zip file](#built-from-a-zip-file) |
 | `build` | Its image is built by Starboard from the `Dockerfile` in the plug-in's zip file (API 1.15) | `true` or left out. With it, `image` must be `local/<id>:<version>`, such as `local/on-demand:0.9.2`, and the plug-in installs only from a zip file. Read [Built from a zip file](#built-from-a-zip-file) |
 
 The container's name on the server is `plugin-<id>-<name>`, such as `plugin-hello-card-main`.
@@ -267,9 +268,19 @@ climb out with `..` or start with `/`, no backslashes, no two files with the sam
 - no `VOLUME` or `ONBUILD`;
 - `FROM` names its image in full (no variables), never an image built on the computer (`local/...`), at most 6 times.
 
-**The build.** Docker's own builder, with up to 2 GB of memory (and no swap beyond it), 2 processor cores and 20
-minutes. The build can reach the internet to fetch what the Dockerfile names, never the server's own network, folders,
-Docker or other apps. No build arguments or secrets are passed. An image over 3 GB is refused. The image is tagged
+**The build.** Docker's own builder, with up to 2 GB of memory (and no swap beyond it), 2 processor cores, 6 GB of disk
+and 20 minutes. The 6 GB counts every layer the build makes and what each step writes. Starboard checks it every second,
+stops a build that goes over it and removes what that build made. A build that fails, runs out of time or runs out of
+disk is tidied the same way.
+
+**The build's network (API 1.30).** By default the build has no network at all, so a `RUN` step cannot reach the
+internet, this computer, your home network or Docker. A plug-in whose build must download packages adds
+`"build_network": "internet"` to its built container. Then the build reaches public internet sites on ports 80 and 443,
+only through Starboard's checked proxy, which Docker hands to the build as `HTTP_PROXY` and `HTTPS_PROXY` (package tools
+such as apk, apt, pip, npm and go follow them). The proxy refuses this computer, your home network, every other private
+address and cloud metadata addresses, and checks every address a name has. The install warning says the build uses the
+internet, and Starboard writes each site the build reached or was refused to its log. No other build arguments or
+secrets are passed. An image over 3 GB is refused. The image is tagged
 `local/<id>:<version>`, so **Roll back** finds the version before without a download, and Starboard keeps the zips of
 the current and the previous version beside the plug-in, so an image that has gone is built again on **Turn on**.
 
