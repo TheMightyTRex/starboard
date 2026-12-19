@@ -32,9 +32,10 @@ is ready to use.
    **Cancel**: nothing is installed.
 5. The plug-in's own tab opens, under **Settings**, then **Plug-ins**, and Starboard turns it on: its state is
    **Active**. A plug-in that needs settings first says what to enter: save them, then select **Turn on**. To
-   stop it later, select **Turn off** in **General**, **State**. When you turn a plug-in on again, Starboard first
-   shows what it can read, change and reach, and what it runs. Select **Turn on** there to give it that access
-   again.
+   stop it later, select **Turn off** in **General**, **State**.
+
+   When you turn a plug-in on again, Starboard first shows what it can read, change and reach, and what it runs.
+   Select **Turn on** there to give it that access again.
 
    ![The Styles plug-in's own tab, with its state and Turn off (step 5) outlined](../images/add-a-plugin-2-active.png)
 

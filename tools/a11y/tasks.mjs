@@ -1838,7 +1838,7 @@ if (showAll) {
   check("T-PERM", "Turn on shows what the plug-in can read, change and reach before it is on", /It can read/.test(permText) && /It can reach/.test(permText) && /It can never reach/.test(permText), permText.slice(0, 200));
   const inPanel = await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]"));
   check("T-PERM", "focus is in the Turn on slide-out when it opens", inPanel, "");
-  if (await perm.count()) await perm.getByRole("button", { name: "Turn on Network check" }).click();  // put it back
+  if (await perm.count()) await perm.getByRole("button", { name: "Turn on Network check", exact: true }).click();  // put it back
   await page.waitForTimeout(800);
   const f3 = await page.evaluate(() => { const a = document.activeElement; return { row: a?.closest("tr")?.dataset.key || "", text: a?.textContent?.trim() || "" }; });
   check("T-PERM", "after Turn on in the slide-out, focus is back on that plug-in's row", f3.row === "plugin:network-check", JSON.stringify(f3));
