@@ -7,6 +7,9 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
+
 ### Changed
 - **Design system brought up to date (19 December 2026):** text now meets the preferred 7:1 contrast in every theme and style. Secondary text, links and status words are stronger, and accents are lighter in the dark themes. Each moving part follows Reduce motion on its own, and collection cards line up. In Windows Contrast themes the focus ring uses the system highlight colour.
 - **Design in Settings changes your own design (issue #283):** in Settings, General, Appearance, **Design** changes the Apps page for you at once. Tick **Make it the default design** to use it for everyone who has not chosen their own.
