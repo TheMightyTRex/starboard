@@ -10,7 +10,7 @@ The section is there while Tdarr is active. When it is not, it says to turn on T
 | Setting | What it does | Default |
 |---|---|---|
 | **Libraries** | **Films** and **Series**: the folders Tdarr works on. Inside its container they are `/media/movies` and `/media/tv`. | Both |
-| **What Tdarr does** | **Save space** converts to H.265 and keeps the new file only when it is smaller. **Check files only** finds damaged files and changes nothing. **Off** means Tdarr does nothing until you choose again. | Not checked |
+| **What Tdarr does** | **Save space** converts to H.265 and keeps the new file only when it is smaller. **Check files only** finds damaged files and changes nothing. **Off** means Tdarr does nothing until you choose again. | Save space |
 | **Conversions at once** | From **1 at a time (lightest)** to **4 at a time**. Each one uses about one processor core while it runs. | 1 at a time |
 | **When** | **Any time** starts on new files straight away. **In quiet hours** converts in Starboard's download hours when they are set, otherwise 01:00 to 06:00, so the server stays quick in the day. | In quiet hours |
 
