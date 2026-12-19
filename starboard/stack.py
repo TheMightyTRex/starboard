@@ -162,7 +162,7 @@ APPS = {
                            "PUID": "${PUID}", "PGID": "${PGID}"},
                    "volumes": [f"{CFG}/jellystat2/backups:/app/backups"], "memory": 250, "default": False,
                    "notes": "Watch statistics for Jellyfin. The maintained Jellystat, with its own new database.",
-                   "db": {"service": "jellystat2-db", "image": JELLYSTAT_V2_DB_IMAGE, "shm_size": "1g",
+                   "db": {"service": "jellystat2-db", "image": JELLYSTAT_V2_DB_IMAGE, "shm_size": "1g", "healthy": True,
                           "volume": f"{CFG}/jellystat2-db:/var/lib/postgresql",
                           "env": {"POSTGRES_DB": "jellystat", "POSTGRES_USER": "jellystat", "POSTGRES_PASSWORD": "${JELLYSTAT2_DB_PASSWORD}"},
                           "secret": "JELLYSTAT2_DB_PASSWORD", "secret2": "JELLYSTAT2_JWT_KEY"}},
@@ -786,6 +786,10 @@ def build(choice):
             # Reelix searches through Gluetun's proxy, so it starts once the VPN is up: after a restart its sites
             # failed for five minutes while Gluetun connected (reboot test, 9 November 2026; DASH-262).
             lines += ["    depends_on:", "      gluetun:", "        condition: service_healthy"]
+        elif depends and a.get("db", {}).get("healthy"):
+            # The app waits until its database answers (Jellystat 2 stops, and starts again, if it asks too early).
+            lines += ["    depends_on:"] + [f"      {d}:\n        condition: service_healthy" if d == a["db"]["service"] else f"      {d}:\n        condition: service_started"
+                                           for d in depends]
         elif depends:
             lines += ["    depends_on:"] + [f"      - {d}" for d in depends]
         if through_vpn or a.get("gluetun"):  # Gluetun's own ports (its control server) join the ones it carries
@@ -824,6 +828,9 @@ def build(choice):
                       f"    container_name: {db['service']}", "    restart: unless-stopped", *app_logs.compose_logging()]
             if db.get("shm_size"):
                 lines.append(f"    shm_size: {db['shm_size']}")
+            if db.get("healthy"):
+                lines += ["    healthcheck:", f'      test: ["CMD-SHELL", "pg_isready -U {db["env"]["POSTGRES_USER"]} -d {db["env"]["POSTGRES_DB"]}"]',
+                          "      interval: 5s", "      timeout: 5s", "      retries: 12"]
             lines.append("    environment:")
             db_env = {k: _yaml_value(v) for k, v in db["env"].items()}
             db_env.update(_kept_env(dkeep, kept_vars))
