@@ -555,7 +555,9 @@ def listing(data_dir):
                         "from_zip": bool(plugins.builds(m)) or os.path.isdir(os.path.join(where, "zips")),
                         "media_server": is_media_server(m),  # DASH-565: it fills the media server slot
                         "fetch": [h for h in m.get("fetch") or [] if isinstance(h, str)] if "fetch" in (m.get("permissions") or []) else [],  # API 1.25 (DASH-620)
-                        "libraries": st.get("libraries")})
+                        "libraries": st.get("libraries"),
+                        # API 1.31 (DASH-786): it offers to add itself to Reelix, after the person agrees
+                        "reelix_offer": "reelix:offer" in (m.get("permissions") or []) and isinstance(m.get("reelix_offer"), dict)})
     return out
 
 

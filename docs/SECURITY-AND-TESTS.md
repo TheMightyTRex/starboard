@@ -146,6 +146,27 @@ threat, its control and its result, needs no secrets and touches only what it ma
 - With the Docker socket, Starboard itself is as strong as root (issue #187). The least-access profile is the way
   round it, at the cost above.
 
+### A plug-in adding itself to Reelix: the security look (DASH-786, 20 December 2026)
+
+Plug-in API 1.31 lets a plug-in offer to add itself to Reelix. It goes through the same admin gate as Reelix's settings in
+Starboard, with these limits:
+
+- Only a plug-in with the permission `reelix:offer` (in its install warning, medium risk) that is turned on. The plug-in
+  cannot start it: the person selects **Review**, then gives Reelix's admin password in the slide-out.
+- Only download apps and sites to search. Never notifications, where Reelix's Custom Script could run a command, and
+  never any other part of Reelix.
+- Exactly what was shown: Starboard keeps a SHA-256 fingerprint of the offer it showed, asks the plug-in again when the
+  person agrees, and adds nothing if the two differ. The browser sends only the fingerprint, never the values.
+- Only the fields Reelix's own form names, each as the kind of value it gives. One Reelix already has by the same kind
+  and name is left alone, never changed.
+- The password goes in the request body, counts towards Starboard's limit on password attempts, is used once to sign
+  in and is not kept. Starboard signs out of Reelix after the change. The plug-in never gets Reelix's key or password.
+- Secrets in the offer are said to be there but never shown or sent back to the browser, and the result is read back
+  from Reelix, which hides secrets itself.
+
+What it cannot stop: a plug-in the person trusts may offer an address that is not its own. The address is shown in full
+before anything is added.
+
 ## The security review, November 2026
 
 We made two passes on Starboard 0.3.4. One was an independent code review by a reviewer who had not seen the other

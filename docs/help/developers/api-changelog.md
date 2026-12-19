@@ -15,6 +15,12 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.31.0, 20 December 2026
+
+- **Added:** the permission `reelix:offer` and the manifest field `reelix_offer`: a plug-in may offer to add itself to Reelix as a download app or a site to search. Read [Adding itself to Reelix](plugin-manifest-reference.md#adding-itself-to-reelix-reelix_offer) and [how Starboard asks the plug-in](plugin-api-reference.md#adding-itself-to-reelix-api-130).
+  - Starboard shows the person exactly what would be added, and adds it only after they agree and give Reelix's admin password. The plug-in never gets Reelix's key.
+- Starboard's API (`/api/v1`) did not change. Nothing was taken away. Name `>=1.31` in `starboard_api` to use it.
+
 ## Plug-in API 1.30.0, 19 December 2026
 
 - **Added:** the container field `build_network`, `none` or `internet`, for a container built from a zip. Read [Built from a zip file](plugin-manifest-reference.md#built-from-a-zip-file).

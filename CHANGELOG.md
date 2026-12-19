@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **A plug-in can add itself to Reelix, when you agree (DASH-786):** a plug-in that offers it, such as a download app, has **Add to Reelix** on its page. **Review** shows, in a slide-out, exactly what it would add to Reelix, with any key hidden. Starboard adds it only after you give Reelix's admin password, then shows what Reelix has now. It never adds anything you did not read, and leaves alone one Reelix already has. Plug-in API 1.30.0.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
