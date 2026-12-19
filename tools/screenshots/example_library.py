@@ -88,7 +88,7 @@ BOOKS = []
 for i, t in enumerate(_titles(40, 3), 1):
     BOOKS.append({"id": i, "title": t, "sort_title": "", "year": 1990 + i % 36, "release_date": f"{1990 + i % 36}-05-01",
                   "author_name": AUTHORS[i % 5], "images": {"poster": _poster(i + 200)}, "added": _added(i + 5),
-                  "monitored_ebook": i % 3 != 0, "monitored_audiobook": i % 2 == 0, "ebook_file": {"id": i, "quality_name": "EPUB"} if i % 4 else None,
+                  "monitored_ebook": i % 3 != 0, "monitored_audiobook": i % 2 == 0, "ebook_file": {"id": i, "quality_name": "EPUB"} if i % 4 or i == 4 else None,  # book 4 is owned, so its series lists on Series (17 December 2026)
                   "audiobook_file": {"id": i, "narrator": NARRATORS[(i // 6) % 4], "cutoff_met": i != 18} if i % 6 == 0 else None,
                   "overview": "A made-up book for the preview.", "genres": [["Fantasy", "Mystery", "History", "Science fiction"][i % 4]],
                   "language": ["eng", "eng", "fre", "ger"][i % 4],
