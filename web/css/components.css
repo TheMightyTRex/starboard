@@ -110,6 +110,11 @@
     outline: var(--focus-w) solid var(--color-focus);
     outline-offset: 2px;
   }
+  /* Windows Contrast themes (forced colours): the focus ring is the system's Highlight colour and always solid (issue 87).
+     The parts that draw the ring round the card or field that holds the focus do the same at the end of this file. */
+  @media (forced-colors: active) {
+    :focus-visible { outline: var(--focus-w) solid Highlight; outline-offset: 2px; }
+  }
   /* Mica's corners (owner, 18 November 2026, DASH-479): every control, card, panel, menu, message and dialog, and
      every item inside a menu, takes --radius (6px). :where() keeps this as weak as can be, so a part that must stay
      square or round (a slide-out at the window's edge, an avatar) says so in its own rule. */
@@ -4890,7 +4895,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :root:not(.pref-motion-off) :is(.skeleton, .side-panel, .phone-menu),
+    :root:not(.pref-motion-off) :is(.skeleton, .side-panel, .side-panel-backdrop, .phone-menu, .tooltip),
     :root:not(.pref-motion-off) .loading-bar[data-active]::before,
     :root:not(.pref-motion-off) .loading-bar[data-active]::after {
       animation: none;
@@ -4908,7 +4913,9 @@
   :root.pref-motion .skeleton,
   :root.pref-motion .loading-bar[data-active]::after,
   :root.pref-motion .side-panel,
-  :root.pref-motion .phone-menu {
+  :root.pref-motion .side-panel-backdrop,
+  :root.pref-motion .phone-menu,
+  :root.pref-motion .tooltip {
     animation: none;
   }
   :root.pref-motion .loading-bar[data-active]::before {
@@ -5724,6 +5731,18 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
     transition: none;
   }
 
+  /* Forced colours: the rings drawn round a card, a row or a field take Highlight like every other focus ring
+     (issue 87). Here, after the rules that draw them, so the system colour wins. */
+  @media (forced-colors: active) {
+    :is(.file-field__button, .option-card, .tag-input):has(:focus-visible),
+    .collection-card:has(.collection-card__link:focus-visible),
+    :is(.card, .network-card, .series-head__follow):focus-within,
+    .media-card:focus-within .cover,
+    .table--list tbody tr:focus-within,
+    .wall-letter:focus-visible {
+      outline-color: Highlight;
+    }
+  }
   /* 12. Print (owner, 9 December 2026, DASH-716, UX proposal U6) -------------------------------------------
      Help, release notes, a slide-out and any content page print as a plain document: the side menu, header, footer,
      page topics, banner, toasts, the slide-out's backdrop, Close and its footer buttons are left out, a slide-out
@@ -5757,6 +5776,12 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
     .card, .device-code__card, .table-wrap { box-shadow: none !important; border-color: #000 !important; }  /* a sign-in card and tables print in black on white (DASH-700) */
     thead { display: table-header-group; }
     :is(.side-panel, .prose) a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; overflow-wrap: anywhere; }
-    * { animation: none !important; transition: none !important; }
+    /* Paper does not move: the parts that animate are still (targeted, not every element; issue 87). */
+    :is(.rail__version .update-dot, .progress > span, .wait__mark, .btn[aria-busy="true"]::before, .skeleton,
+        .loading-bar[data-active]::before, .loading-bar[data-active]::after, .toast, .side-panel-backdrop, .phone-menu,
+        .tooltip, .gauge__fill, .combobox__toggle svg, .side-tree__chev, .preview-stage__caption) {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }

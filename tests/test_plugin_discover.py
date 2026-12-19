@@ -1,13 +1,15 @@
 """A Discover page from a plug-in (DASH-840, 16 December 2026; plug-in API 1.29): the manifest field is checked, the page is listed only
 while its plug-in is on, a plug-in's answer is reduced to what the page draws, covers come only from the hosts the manifest names,
 and Add sends a magnet link to Reelix as an audiobook through a raw grab."""
+import http.client
 import json
 import os
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
-from starboard import plugin_discover as pd, plugins, plugins_admin as pa
+from starboard import auth, plugin_discover as pd, plugins, plugins_admin as pa
 from tests.test_plugins import ON_DEMAND
 
 GOOD = {"label": "AudioBookBay", "icon": "headphones", "media_type": "audiobooks", "summary": "Audiobooks, kept on your server.", "path": "/discover",
@@ -158,6 +160,50 @@ class Add(unittest.TestCase):
         with mock.patch.object(pd, "_ask", return_value={"title": "T", "magnet": MAGNET, "content_kind": "film", "categories": [True, 3030, "x"]}):
             got = pd.add_link(self.d, "abb-test", "1")
         self.assertEqual((got["content_kind"], got["categories"]), ("", [3030]))
+
+
+class Route(unittest.TestCase):
+    """The page's own calls reach plugin_discover over HTTP: /api/plugin-discover answered Not found on a live server
+    because only paths that start with /api/plugins were sent to the plug-in routes."""
+
+    @classmethod
+    def setUpClass(cls):
+        from starboard.server import make_server
+        cls.tmp = tempfile.TemporaryDirectory()
+        auth.ITERATIONS = 1000
+        for k in ("STARBOARD_HISTORY", "STARBOARD_SCHEDULE", "STARBOARD_WATCH", "STARBOARD_JOBS"):
+            os.environ[k] = "0"
+        os.environ["STARBOARD_DOCKER"] = "/nonexistent/docker.sock"
+        cls.server, cls.app = make_server("127.0.0.1", 0, cls.tmp.name)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        _, _, headers = cls.call("POST", "/api/setup", {"token": cls.app.setup_token, "password": "correct horse battery"})
+        cls.cookie = [v.split(";")[0] for k, v in headers if k.lower() == "set-cookie" and v.startswith("starboard_session=")][0]
+        put(cls.app.data_dir)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.tmp.cleanup()
+
+    @classmethod
+    def call(cls, method, path, body=None, cookie=None):
+        conn = http.client.HTTPConnection("127.0.0.1", cls.server.server_address[1], timeout=15)
+        h = {"Content-Type": "application/json", "X-Starboard": "1", **({"Cookie": cookie} if cookie else {})}
+        conn.request(method, path, json.dumps(body) if body is not None else None, h)
+        r = conn.getresponse()
+        raw = r.read()
+        conn.close()
+        return r.status, json.loads(raw or b"{}"), r.getheaders()
+
+    def test_the_list_and_a_view_are_routed(self):
+        status, out, _ = self.call("GET", "/api/plugin-discover", cookie=self.cookie)
+        self.assertEqual(status, 200, out)
+        self.assertEqual([p["plugin"] for p in out["pages"]], ["abb-test"])
+        with mock.patch.object(pd, "_ask", return_value={"kind": "items", "items": []}):
+            status, out, _ = self.call("POST", "/api/plugin-discover/abb-test/view", {"view": "newest"}, cookie=self.cookie)
+        self.assertEqual(status, 200, out)
+        status, out, _ = self.call("POST", "/api/plugin-discover/not-there/view", {"view": "newest"}, cookie=self.cookie)
+        self.assertEqual((status, out.get("error", "")[:18]), (404, "That page is not t"))
 
 
 if __name__ == "__main__":

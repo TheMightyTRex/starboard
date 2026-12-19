@@ -3,3 +3,4 @@ starboard/plugins.py	When a disk is erased, added to the pool	Old permission wor
 starboard/plugins.py	Real-time monitoring is deactivated	An existing message of the plug-in check, not changed here
 starboard/plugins_admin.py	Jellyfin was added as the media server plug-in	An existing log line, not changed here
 starboard/plugins_admin.py	This plug-in cannot be added	An existing message, not changed here
+plugins/catalogue.json	Makes your films and series play directly on the devices you choose	Old catalogue wording; a JSON file is read whole, so any change to the file shows it (DASH-581)
