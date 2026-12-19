@@ -132,8 +132,8 @@ def remove_secrets(text):
     """text without its keys, passwords, tokens, cookies and secret headers, but with its addresses and names kept: for an
     error message a person reads on their own server (S-SECRETS). redact() does this first and removes personal details too."""
     text = str(text)
-    for secret in [*_hidden, *_known_keys()]:  # first, before any pattern can split it
-        text = text.replace(secret, "[removed]")
+    for value in [*_hidden, *_known_keys()]:  # first, before any pattern can split it
+        text = text.replace(value, "[removed]")
     text = _SECRET_HEADER.sub(lambda m: f"{m.group(1)}{m.group(2)}[removed]", text)  # the whole line of a secret header
     text = _USERINFO.sub(lambda m: f"{m.group(1)}[removed]@", text)  # http://user:password@host
     text = _BEARER.sub(lambda m: f"{m.group(1)} [removed]", text)  # before pairs, so "Authorization: Bearer x" loses x
