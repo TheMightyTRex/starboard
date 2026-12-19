@@ -11,12 +11,14 @@ add features.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
+- **Design system brought up to date (19 December 2026):** text now meets the preferred 7:1 contrast in every theme and style. Secondary text, links and status words are stronger, and accents are lighter in the dark themes. Each moving part follows Reduce motion on its own, and collection cards line up. In Windows Contrast themes the focus ring uses the system highlight colour.
 - **Search the sites asks the AudioBookBay cache first (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in first and names its source. If it has nothing, is off or does not answer, the search goes to Reelix's sites as before. The page then says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
 ### Fixed
 - **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.
   - Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.
+- **Discover pages from plug-ins load (DASH-840):** a plug-in's Discover page, such as AudioBookBay's, said "This page did not load, Not found". Starboard did not send /api/plugin-discover to the plug-in routes.
 
 ## [0.46.3] (17 December 2026)
 

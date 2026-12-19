@@ -1810,9 +1810,9 @@ function resetStyle() {
 // only on the pages that show them. Blue, Mica's accent and the default since DASH-479, is tokens.css, so its colours are here.
 const BLUE = { label: "Blue", suits: "Mica's accent, Starboard's standard colour",
   light: { "color-bg": "#f3f3f3", "color-header": "#f3f3f3", "color-surface-raised": "#ffffff", "color-surface-sunken": "#ebebeb", "color-text": "#1a1a1a",
-    "color-text-muted": "#5d5d5d", "color-border": "#767676", "color-accent": "#005fb8", "color-accent-text": "#ffffff" },
+    "color-text-muted": "#424242", "color-border": "#767676", "color-accent": "#004779", "color-accent-text": "#ffffff" },
   dark: { "color-bg": "#202020", "color-header": "#202020", "color-surface-raised": "#323232", "color-surface-sunken": "#1c1c1c", "color-text": "#ffffff",
-    "color-text-muted": "#c5c5c5", "color-border": "#949494", "color-accent": "#60cdff", "color-accent-text": "#000000" } };
+    "color-text-muted": "#dedede", "color-border": "#949494", "color-accent": "#aee7ff", "color-accent-text": "#000000" } };
 const PALETTE_LABELS = { blue: "Blue", teal: "Teal", dusk: "Dusk", lime: "Lime", rose: "Rose", amber: "Amber", graphite: "Graphite" };
 function ownColoursLabel() { return PALETTE_LABELS[ownColours] || "Teal"; }
 let paletteList = null;
