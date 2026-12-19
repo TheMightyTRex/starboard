@@ -62,7 +62,8 @@ in each version is in [CHANGELOG.md](https://github.com/TheMightyTRex/starboard-
 
 ## Add it
 
-Needs Starboard with plug-in API 1.15, Jellyfin, and Reelix to stop it being downloaded again. In Starboard, open
+Needs Starboard with plug-in API 1.15 or later, and Jellyfin. Reelix is optional: with it, something moved to holding
+is not downloaded again. In Starboard, open
 **Settings**, **Plug-ins**, **Catalogue**: it is under **Jellyfin**. Starboard never adds it by itself. Or give this
 address under **Add a plug-in**:
 
