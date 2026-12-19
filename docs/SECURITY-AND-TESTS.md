@@ -88,10 +88,11 @@ answers and the exports.
 | Session cookies | Only their SHA-256 hashes, in `sessions.json` | Never | `Cookie` and `Set-Cookie` lines lose their whole value |
 
 What changed with the audit:
-- Every line Starboard writes, and the problem report, lose the whole value of a secret header (`Cookie`, `Set-Cookie`,
-  `Authorization`, `X-Emby-Authorization`, `X-Emby-Token`, `X-MediaBrowser-Token`, `X-Api-Key`, `Proxy-Authorization`), a
-  password in an address (`http://user:password@host`), quoted tokens (`Token="..."`), passphrases, session ids and
-  credentials, and every app key saved in Starboard.
+- Every line Starboard writes, and the problem report, lose the whole value of a secret header. These are `Cookie`,
+  `Set-Cookie`, `Authorization`, `X-Emby-Authorization`, `X-Emby-Token`, `X-MediaBrowser-Token`, `X-Api-Key` and
+  `Proxy-Authorization`.
+- They also lose a password in an address (`http://user:password@host`), quoted tokens (`Token="..."`), passphrases,
+  session ids, credentials and every app key saved in Starboard.
 - Error answers from Starboard's own API lose the same secrets. Addresses and names stay in them, because the person
   reading an error is signed in to their own server.
 

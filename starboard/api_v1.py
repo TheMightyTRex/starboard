@@ -649,7 +649,6 @@ def routes():
         top of what each line had taken out when written (addresses, hosts, emails, keys, the site's and computer's
         names). Only for keys that ticked Logs."""
         import socket
-        from . import logs
         level = (q.get("level") or ["all"])[0]
         if level not in ("all", "problems"):
             raise ValueError("Choose level from all or problems")
@@ -662,7 +661,7 @@ def routes():
 
     def log_limits(h, m, q):
         """The log limits, what the logs take now and the apps' own limit from Docker (DASH-451)."""
-        from . import app_logs, logs
+        from . import app_logs
         return logs.limits_answer(h.app, app_logs.limits())
 
     def update_list(h, m, q):
@@ -833,7 +832,7 @@ QUEUE_ACTIONS = ("remove", "block", "block-search", "import", "ignore")
 # STARBOARD-CAPABILITIES-2026-11-09.md) that call only apps already set up and change no setting.
 
 def actions():
-    from . import containers, library, logs, services, watch
+    from . import containers, library, services, watch
 
     def download_action(h, m, q, b):
         cfg = h.app.config
