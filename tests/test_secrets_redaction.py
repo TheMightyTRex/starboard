@@ -24,7 +24,7 @@ class RemoveSecretsTest(unittest.TestCase):
             "Authorization: Digest username=sam": ("username=sam",),
         }
         for text, secrets in cases.items():
-            out = logs.scrub(text)
+            out = logs.clean_text(text)
             for s in secrets:
                 self.assertNotIn(s, out, text)
             self.assertIn("[removed]", out)
@@ -39,25 +39,25 @@ class RemoveSecretsTest(unittest.TestCase):
             "sid=abcabc": "abcabc",
         }
         for text, secret in cases.items():
-            self.assertNotIn(secret, logs.scrub(text), text)
+            self.assertNotIn(secret, logs.clean_text(text), text)
 
     def test_addresses_and_ordinary_words_stay(self):
         text = "Cannot reach http://192.168.1.5:8096: the sidebar said Author: Sam, Session ended"
-        self.assertEqual(logs.scrub("Cannot reach http://192.168.1.5:8096"), "Cannot reach http://192.168.1.5:8096")
-        out = logs.scrub(text)
+        self.assertEqual(logs.clean_text("Cannot reach http://192.168.1.5:8096"), "Cannot reach http://192.168.1.5:8096")
+        out = logs.clean_text(text)
         self.assertIn("192.168.1.5", out)
         self.assertIn("sidebar", out)
 
     def test_a_saved_app_key_is_removed_wherever_it_turns_up(self):
         logs.keys_from(lambda: ["0123456789abcdef", "nzbuser:nzbpass9", "", None, "abc"])
-        out = logs.scrub("Sonarr said: key 0123456789abcdef refused; NZBGet nzbpass9 wrong; abc fine")
+        out = logs.clean_text("Sonarr said: key 0123456789abcdef refused; NZBGet nzbpass9 wrong; abc fine")
         self.assertNotIn("0123456789abcdef", out)
         self.assertNotIn("nzbpass9", out)
         self.assertIn("abc fine", out)  # too short to remove safely
 
     def test_a_settings_source_that_fails_never_loses_the_line(self):
         logs.keys_from(lambda: 1 / 0)
-        self.assertEqual(logs.scrub("plain words"), "plain words")
+        self.assertEqual(logs.clean_text("plain words"), "plain words")
 
     def test_redact_removes_secrets_first(self):
         logs.keys_from(lambda: ["key-key-key-1"])
