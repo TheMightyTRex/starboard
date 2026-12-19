@@ -56,6 +56,7 @@ APPS=(
 "dashy|lissy93/dashy@sha256:e054ad2407fe16ca687e5bb910664bf46b309cd444e4c92feb448423f993c9f4|/app/user-data||"
 "tautulli|lscr.io/linuxserver/tautulli@sha256:5e8f80cc18f03c606a3567c8a9b37d80812ed8017d2e2f8ff2e2a91b54a3aef1|/config||"
 "jellystat|cyfershepard/jellystat@sha256:e61c759ec706da378bc8374e797da1dfd298ab30f804cefd82d192c301a888c7|/app/backend/backup-data|-e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=$DBPASS -e POSTGRES_IP=bench-jellystat-db -e POSTGRES_PORT=5432 -e JWT_SECRET=$JWT|"
+"jellystat2|ghcr.io/jellystat/jellystat-api-core@sha256:20fb0c6d4a2cfcb8032846f3979f9f470b067eac3efeb89aa4f7eefd7a79ae57|/app/backups|-e DB_HOST=bench-jellystat2-db -e DB_PORT=5432 -e DB_NAME=jellystat -e DB_USERNAME=postgres -e DB_PASSWORD=$DBPASS -e JWT_KEY=$JWT|"
 "navidrome|deluan/navidrome@sha256:38dc2727bfcfd5ede290f8ada114fc90368146f265ae4701ddddbcbe2a44ee52|/data|-v bench-navidrome-music:/music:ro|"
 "kavita|jvmilazz0/kavita@sha256:31181a32f0dda73cae68721867028a7253d57881b58bea5754cd9e578e75421a|/kavita/config||"
 "wizarr|ghcr.io/wizarrrr/wizarr@sha256:08f2c6de534ec7d36d39a4f55b7c5c379021ca881dc519c702aad0ddafbdc67a|/data||"
@@ -68,6 +69,7 @@ APPS=(
 # The On demand plug-in has no published image yet; give its image to measure it.
 [ -n "${ON_DEMAND_IMAGE:-}" ] && APPS+=("on-demand|$ON_DEMAND_IMAGE|/data|-e ONDEMAND_CONFIG=/data|")
 DB_IMAGE=postgres@sha256:78a275d4c891f7b3a33d3f1a78eda9f1d744954d9e20122bfdc97cdda25cddaf
+DB_IMAGE_18=postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 
 net() { docker network inspect $NET >/dev/null 2>&1 || docker network create --internal $NET >/dev/null; }
 
@@ -80,6 +82,13 @@ start() { # name image mount extra cmd
     docker rm -f bench-jellystat-db >/dev/null 2>&1; docker volume rm -f bench-jellystat-db >/dev/null 2>&1
     docker run -d --name bench-jellystat-db --network $NET -e POSTGRES_PASSWORD=$DBPASS \
       -v bench-jellystat-db:/var/lib/postgresql/data $DB_IMAGE >/dev/null
+    sleep 15
+  fi
+  if [ "$1" = jellystat2 ]; then
+    # Jellystat version 2 (DASH-870) and its own PostgreSQL 18 database, measured together.
+    docker rm -f bench-jellystat2-db >/dev/null 2>&1; docker volume rm -f bench-jellystat2-db >/dev/null 2>&1
+    docker run -d --name bench-jellystat2-db --network $NET --shm-size 1g -e POSTGRES_PASSWORD=$DBPASS -e POSTGRES_DB=jellystat \
+      -v bench-jellystat2-db:/var/lib/postgresql $DB_IMAGE_18 >/dev/null
     sleep 15
   fi
   if [ "$1" = on-demand ]; then

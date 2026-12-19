@@ -149,8 +149,11 @@ Read [Basics, Full install and Everything](install-types.md#at-a-glance) to comp
 - **An app is missing from your apps after 30 minutes:** it had not answered by then. Read
   [Search for apps already on your server](search-for-new-apps.md).
 - **Jellystat keeps restarting, and its log says "no pg_hba.conf entry":** its database did not finish setting
-  up. Stop Jellystat and jellystat-db, and move the `jellystat-db` folder from the apps' settings folder to a holding
+  up. Stop Jellystat and its database (jellystat2 and jellystat2-db, or jellystat and jellystat-db on an older install),
+  and move the database folder (`jellystat2-db`, or `jellystat-db`) from the apps' settings folder to a holding
   folder. Then start the apps again: the database sets itself up afresh.
+- **Jellystat restarts once or twice when it first starts:** it starts before its database is ready and tries again by
+  itself. Wait a minute.
 - **Reelix stops at once, and its log says "disk I/O error" (code 5386):** its settings folder is on a pool made
   with mergerfs, which Reelix's database cannot use. Put the apps' settings folder on a single disk, such as
   `/srv/config`, and keep only the media on the pool.
@@ -179,3 +182,19 @@ does not host or provide any files, and you are responsible for what you downloa
 **Need help?** Ask on the [Starboard Discord support server](https://discord.gg/xN9bf2H4vv).
 
 <!-- /footer -->
+
+## Move from the old Jellystat to the new one
+
+The Jellystat that older installs have (version 1) is no longer developed. New installs get the maintained version 2,
+which is a new program with its own new database. An install that has the old one keeps it and changes nothing until you
+choose to move. **Apps, Updates** then shows **Move to the maintained Jellystat**.
+
+1. Choose **Move to the new Jellystat** and enter your Starboard password. Starboard asks the old Jellystat for a backup
+   first and keeps a copy in its holding folder. If the backup cannot be made, nothing changes.
+2. Starboard starts the new Jellystat beside the old one, on the next free port (3001 when the old one has 3000). It sets up
+   the new one with your Starboard sign-in, connects it to Jellyfin and starts the restore of your watch history.
+3. Open the new Jellystat and check your figures. When they are right, choose **Finish the move**. The old Jellystat
+   stops. Its folders (`jellystat` and `jellystat-db` in your settings folder) are kept: Starboard never deletes them.
+
+**What is kept:** your watch history. **What is lost:** Jellystat accounts, settings and API keys; make them again in the
+new Jellystat. Users, libraries and items are read from Jellyfin again, which takes a while on a large library.

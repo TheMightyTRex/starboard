@@ -246,6 +246,46 @@ def jellystat_first_run(base, password, jellyfin_key, user=ADMIN, jellyfin_insid
     return key, done, {}
 
 
+def jellystat2_first_run(base, password, jellyfin_key, user=ADMIN, jellyfin_inside="http://jellyfin:8096", have_key=None, opener=None):
+    """Jellystat version 2 (DASH-870): makes its admin when it has none, signs in, connects Jellyfin (its address as
+    Jellystat reaches it, inside the stack, and key) and makes a key for Starboard. Version 2 keeps only a hash of a
+    key, so a key made earlier cannot be read again: `have_key` is the one Starboard saved. Returns (key, lines, {})."""
+    done = []
+    info = _call(base, "GET", "/System/Info", opener=opener) or {}
+    creds = {"username": user, "password": password}
+    token = None
+    if str(info.get("state", "")).lower() == "unconfigured":
+        try:
+            token = (_call(base, "POST", "/auth/CreateUser", creds, opener=opener) or {}).get("token")
+            done.append(f"Set up Jellystat with the account {user} and your Starboard password")
+        except AppSetupError:
+            token = None  # an account exists already: signing in is tried next
+    if not token:
+        try:
+            token = (_call(base, "POST", "/auth/Login", creds, opener=opener) or {}).get("token")
+        except AppSetupError as e:
+            raise AppSetupError("Jellystat was set up before with another account, so Starboard cannot sign in. Add "
+                                f"Jellystat's API key in Settings, Apps, Manage apps ({e})") from None
+    if not token:
+        raise AppSetupError("Jellystat did not give Starboard a sign-in")
+    auth = {"Authorization": f"Bearer {token}"}
+    if str((_call(base, "GET", "/System/Info", opener=opener) or {}).get("state", "")).lower() != "configured":
+        if not jellyfin_key:
+            raise AppSetupError("Jellyfin is not set up yet, so Jellystat has nothing to read")
+        _call(base, "POST", "/api/UpdateConfig", {"URL": jellyfin_inside, "APIKey": jellyfin_key}, headers=auth, opener=opener)
+        done.append("Connected Jellystat to Jellyfin")
+    listed = _call(base, "GET", "/ApiKeys/List", headers=auth, opener=opener) or []
+    if any(isinstance(k, dict) and k.get("name") == KEY_NAME for k in listed):
+        if have_key:
+            return have_key, done, {}
+        raise AppSetupError("Jellystat has a key for Starboard that Starboard did not keep. Make a new key in Jellystat, "
+                            "Settings, API keys, and add it in Settings, Apps, Manage apps")
+    made = _call(base, "POST", "/ApiKeys/Create", {"name": KEY_NAME, "permission": "Administrator"}, headers=auth, opener=opener) or {}
+    if not made.get("key"):
+        raise AppSetupError("Jellystat did not make an API key for Starboard")
+    return made["key"], done, {}
+
+
 # Together --------------------------------------------------------------------------------------------------------
 
 def country_from_tz(tz):
@@ -313,6 +353,18 @@ def first_runs(cfg, data_dir, password, groups, log=lambda line: None, opener=No
         jellyfin_key = jellyfin_key or next((s.get("api_key") for s in cfg.data["services"] if s.get("type") == "jellyfin"), None)
         try:
             api_key, lines, _ = _when_ready(lambda: jellystat_first_run(base, password, jellyfin_key, opener=opener), log, "Jellystat", wait)
+            done += lines
+            _save_key(cfg, "jellystat", "Jellystat", base, api_key)
+            log("Jellystat ready")
+        except AppSetupError as e:
+            done.append(f"Jellystat is not set up yet: {e}")
+    # Jellystat version 2 (DASH-870): as version 1, after Jellyfin, whose key it needs. Its address is on its host port.
+    base = stack.app_url(data_dir, "jellystat2", 8080) if "jellystat2" in keys else None
+    if base:
+        jellyfin_key = jellyfin_key or next((s.get("api_key") for s in cfg.data["services"] if s.get("type") == "jellyfin"), None)
+        kept = next((s.get("api_key") for s in cfg.data["services"] if s.get("type") == "jellystat"), None)
+        try:
+            api_key, lines, _ = _when_ready(lambda: jellystat2_first_run(base, password, jellyfin_key, have_key=kept, opener=opener), log, "Jellystat", wait)
             done += lines
             _save_key(cfg, "jellystat", "Jellystat", base, api_key)
             log("Jellystat ready")

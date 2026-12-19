@@ -34,7 +34,7 @@ class InstallChoicesTest(unittest.TestCase):
         groups = {g["key"] for g in cat["groups"] if g["default"]}
         ticked = {a["key"] for a in cat["apps"] if a["default"] and set(a["groups"]) & groups}
         self.assertEqual(ticked, set(stack.INSTALLS["basics"]["apps"]))
-        for later in ("flaresolverr", "kavita", "tdarr", "jellystat", "dozzle", "kapowarr", "storyarr"):
+        for later in ("flaresolverr", "kavita", "tdarr", "jellystat2", "dozzle", "kapowarr", "storyarr"):
             self.assertNotIn(later, ticked)
 
     def test_the_set_ups_say_films_not_movies(self):
@@ -47,7 +47,7 @@ class InstallChoicesTest(unittest.TestCase):
         c = stack.install_choice("full", check=downloadable)
         self.assertEqual(c["reelix_edition"], "full")
         self.assertTrue(c["disk_health"])
-        for k in ("flaresolverr", "jellystat", "tdarr"):
+        for k in ("flaresolverr", "jellystat2", "tdarr"):
             self.assertIn(k, c["apps"])
         for k in ("wizarr", "dispatcharr", "dozzle"):  # add-ons (DASH-222, DASH-230, DASH-223)  # add-ons since 9 November 2026 (DASH-222, DASH-230)
             self.assertNotIn(k, c["apps"])

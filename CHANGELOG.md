@@ -9,6 +9,7 @@ add features.
 
 ### Added
 - **A plug-in can add itself to Reelix, when you agree (DASH-786):** a plug-in that offers it has **Add to Reelix** on its page. **Review** lists exactly what it would add, with any key hidden. Starboard adds it only after you give Reelix's admin password, then shows what Reelix has now. Plug-in API 1.31.0.
+- **The maintained Jellystat, and a guided move (DASH-870, issue #596):** Jellystat version 1 (`cyfershepard/jellystat`) is archived. New installs get Jellystat version 2 (`ghcr.io/jellystat/jellystat-api-core`, pinned by digest) with its own new PostgreSQL 18 database. An install that has version 1 keeps it, unchanged. Apps, Updates offers the move in words: it makes a backup of the old Jellystat, starts the new one beside it, brings the watch history across and stops the old one only when you say the new one works. Nothing is deleted. Starboard API unchanged.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
