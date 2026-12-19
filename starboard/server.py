@@ -3711,7 +3711,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/styles" and method == "GET":  # styles from plug-ins that are on (DASH-284)
                 from . import plugins_admin
                 return self.json(200, {"styles": plugins_admin.styles(app.data_dir)})
-            if path.startswith("/api/plugins"):  # Settings, Plug-ins (DASH-149)
+            # Settings, Plug-ins (DASH-149), and the Discover pages plug-ins add (DASH-840): /api/plugin-discover does not
+            # start with /api/plugins, so it is named here too, or it ends at Not found.
+            if path.startswith("/api/plugins") or path == "/api/plugin-discover" or path.startswith("/api/plugin-discover/"):
                 return self.plugins_route(method, path)
             if path == "/api/ai-tools" or path.startswith("/api/ai-tools/"):  # Connect an AI tool (DASH-655)
                 from . import ai_tools
