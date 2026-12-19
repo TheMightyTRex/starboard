@@ -31,7 +31,7 @@ KEPT = ["Your watch history, brought into the new Jellystat from a backup of the
         "the old one only stops, and its folders stay in your settings folder (jellystat and jellystat-db).",
         "A copy of the backup, in Starboard's holding folder."]
 LOST = ["Jellystat accounts, settings and API keys do not come across. Starboard sets up the new Jellystat with your "
-        "Starboard sign-in and connects it to Jellyfin; anything else you set in the old one, you set again.",
+        "Starboard sign-in and connects it to Jellyfin. Anything else you set in the old one, you set again.",
         "Users, libraries and items are read from Jellyfin again, which takes a while on a large library."]
 
 
@@ -149,7 +149,7 @@ def start_backup(data_dir, v1_base, v1_key, opener=None, now=None):
         raise MoveError("There is nothing to move: this install has no old Jellystat, or already has the new one")
     if not v1_key:
         raise MoveError("Starboard has no key for the old Jellystat, so it cannot ask it for a backup. Add its key in "
-                        "Settings, Apps, Manage apps, or make a backup in Jellystat, Settings, Backup, and tell Starboard")
+                        "Settings, Apps, Manage apps")
     path = v1_backup(v1_base, v1_key, data_dir, opener, now)
     _save(data_dir, {"state": "backing", "backup": path, "time": int(now or time.time())})
     return path

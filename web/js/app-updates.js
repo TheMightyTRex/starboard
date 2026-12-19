@@ -219,7 +219,7 @@ async function showJellystatMove() {
     try {
       await api(url, { method: "POST", body: { password: pw.value } });
       announce("Started. This takes a few minutes");
-      setTimeout(showJellystatMove, 4000);
+      slot.prepend(el("p", { class: "small", role: "status", text: "Started. This takes a few minutes. Open this page again then." }));
     } catch (e) { slot.prepend(el("p", { class: "small", role: "alert", text: e.message })); }
   };
   const body = [el("span", { class: "notice__title", text: st.title || "Jellystat" }), el("p", { text: st.words || "" })];
@@ -228,7 +228,7 @@ async function showJellystatMove() {
       el("p", { class: "small" }, el("strong", { text: "What is lost" })), list(st.lost || []));
     const go = el("button", { type: "button", class: "btn btn--primary", text: "Move to the new Jellystat" });
     go.addEventListener("click", () => act("/api/jellystat/move/start", "Move to the new Jellystat?",
-      "Starboard makes a backup of the old Jellystat first, then starts the new one beside it. The old one keeps running.", "Start the move"));
+      "Starboard first asks the old Jellystat for a backup, then starts the new one beside it. The old one keeps running.", "Start the move"));
     body.push(el("div", { class: "actions" }, go));
   } else if (st.state === "started") {
     if (st.v2_url) body.push(el("p", { class: "small" }, "The new Jellystat is at ", el("a", { href: st.v2_url.replace("127.0.0.1", location.hostname), text: st.v2_url.replace("127.0.0.1", location.hostname) }), "."));
