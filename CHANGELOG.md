@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Changed
+- **Design system brought up to date (19 December 2026):** text meets the preferred 7:1 contrast in every theme and style, so secondary text, links and status words are stronger (lighter accents in the dark themes). Moving parts each follow Reduce motion on their own, the focus ring uses the system highlight colour in Windows Contrast themes, and collection cards line up.
 - **Search the sites asks the AudioBookBay cache first (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in first and names its source. If it has nothing, is off or does not answer, the search goes to Reelix's sites as before. The page then says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
