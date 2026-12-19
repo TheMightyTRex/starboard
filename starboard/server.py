@@ -2909,7 +2909,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, body, "text/plain; charset=utf-8",
                                  {"Content-Disposition": f'attachment; filename="starboard-log-{time.strftime("%Y-%m-%d")}.txt"'})
             if path == "/api/logs/report" and method == "GET":
-                return self.send(200, logs.report(app, app.log).encode(), "text/plain; charset=utf-8")
+                # S-DIAG: the same report as one file to attach to an issue, with ?download=1.
+                wanted = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("download", [""])[0] == "1"
+                extra = {"Cache-Control": "no-store"}
+                if wanted:
+                    extra["Content-Disposition"] = f'attachment; filename="starboard-diagnostics-{time.strftime("%Y-%m-%d")}.md"'
+                return self.send(200, logs.report(app, app.log).encode(), "text/plain; charset=utf-8", extra)
             if path == "/api/logs/limits" and method == "GET":
                 # Settings, General, Backup/Logs (DASH-451): the limits, what the logs take now, and the apps'
                 # own limit read from Docker (asked only here, kept 10 minutes).

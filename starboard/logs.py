@@ -471,6 +471,15 @@ class Log:
         return "\n".join(lines) + "\n"
 
 
+def _diagnostics(app):
+    """The diagnostics bundle (S-DIAG) as Markdown; a line saying why when it could not be made, never a failed report."""
+    try:
+        from . import diagnostics
+        return diagnostics.text(diagnostics.bundle(app))
+    except Exception as e:  # noqa: BLE001
+        return f"## Diagnostics\n\nThe diagnostics could not be made ({type(e).__name__}).\n"
+
+
 def report(app, log):
     """Everything an issue needs, with personal details removed: versions, how it runs, what is switched on,
     the kinds of apps, and the last problems and detailed entries."""
@@ -501,6 +510,7 @@ def report(app, log):
         f"- Apps: {', '.join(f'{k} ({n})' for k, n in sorted(kinds.items())) or 'none'}",
         f"- Detailed logging: {'on' if log.detailed() else 'off'}",
         "",
+        _diagnostics(app),
         "## Recent problems and detail (personal details removed)",
         "",
         "```",
