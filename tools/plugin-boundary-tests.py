@@ -102,7 +102,9 @@ def running(work):
     """A plug-in container as Starboard writes it, with a manifest that asks for nothing special."""
     m = copy.deepcopy(ON_DEMAND)
     m["id"] = "adv-boundary"
-    m["containers"] = [{**m["containers"][0], "image": BASE, "command": ["sleep", "600"], "network": "default",
+    digest = "docker.io/library/" + sh("docker", "image", "inspect", BASE, "-f", "{{index .RepoDigests 0}}").stdout.strip()
+    m["resources"] = {"main": {"memory": 64, "cpus": 0.25}}
+    m["containers"] = [{**m["containers"][0], "image": digest, "command": ["sleep", "600"], "network": "default",
                         "volumes": ["data", "media:ro"]}]
     m["containers"][0].pop("env", None)
     for k in ("files", "publish", "port", "start", "idle_stop_minutes"):
@@ -156,8 +158,12 @@ def main():
     sh("docker", "pull", "-q", BASE)
     try:
         proxy_image(work)
-        builds(work)
-        running(work)
+        if os.environ.get("ONLY") != "running":
+            builds(work)
+        try:
+            running(work)
+        except Exception as e:  # a crash is a failed row, never a missing one
+            row("Plug-in container starts", "plugins.compose", "starts", False, repr(e))
     finally:
         sh("docker", "rmi", "-f", PROXY_IMAGE)
     table = ["| Threat | Control | Expected | Result | Detail |", "|---|---|---|---|---|"]
