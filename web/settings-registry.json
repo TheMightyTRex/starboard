@@ -481,14 +481,14 @@
 },
 {
 "id": "design",
-"title": "Default design",
+"title": "Design",
 "group": "look",
 "page": "settings-general.html#gn-design",
 "important": false,
 "advanced": true,
 "owner": "starboard",
 "step": "",
-"keywords": "apps page design"
+"keywords": "apps page design default layout"
 },
 {
 "id": "long-lists",

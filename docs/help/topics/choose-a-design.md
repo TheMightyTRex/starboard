@@ -16,14 +16,14 @@ their own in the Display panel.
 
 ## Steps
 
-### Set the design for everyone
+### Set the design for you and for everyone
 
 1. Go to **Settings**, then **General**, then **Appearance**, and turn on **More settings**.
-2. Find **Default design**.
-3. Choose a design, such as **Tiles**. The change applies at once, and Starboard confirms with **Default
-   design: Tiles**.
+2. Find **Design**.
+3. Choose a design, such as **Tiles**. The Apps page changes for you at once.
+4. To make it the design for everyone who has not chosen their own, tick **Make it the default design**. With the tick cleared, the design changes for you only.
 
-   ![Settings, General, Appearance, with Default design (step 2) and Tiles (step 3) outlined, with example data](../images/choose-a-design-1-default.png)
+   ![Settings, General, Appearance, with Design (step 2) and Tiles (step 3) outlined, with example data](../images/choose-a-design-1-default.png)
 
 ### Choose your own design
 
@@ -41,8 +41,8 @@ To go back to the design for everyone, choose **Use the dashboard's default** un
 ## Things to note
 
 - Your own choice in **Display** applies to this browser only. On another phone or computer, choose it again.
-- Your own choice wins over the default. If you chose a design in **Display**, changing **Default design** does
-  not change what the page shows.
+- Your own choice wins over the default. Choosing a design with **Make it the default design** ticked changes the
+  default. Your own choice in **Display** then goes back to the default.
 - **Reset** in the Display panel sets every display choice back to the default, including the design.
 - A design sets how the Apps page is laid out. A style from a plug-in changes colours and shape on every page. Read
   [Choose a style from a plug-in](display-and-accessibility.md#choose-a-style-from-a-plug-in).

@@ -1148,7 +1148,8 @@ check("MENU2-01", "General has General, Appearance, Lists, Discover, Hours, Aler
   (await level2("settings-general.html")) === "General|Appearance|Lists|Hours|Alerts|Performance|Backup/Logs", await level2("settings-general.html"));
 check("MENU2-01", "each page shows only its own parts", (await headings()) === "Names|Indexers (sites to search)|Categories|App cards|Set-up guide", await headings());
 await open("settings-general-appearance.html");
-check("MENU2-02", "Appearance holds style and colours, the default design and accessibility", (await headings()) === "Style and colours|Default design|Accessibility", await headings());
+check("MENU2-02", "Appearance holds style and colours, the design and accessibility", (await headings()) === "Style and colours|Design|Accessibility", await headings());
+check("MENU2-02", "Design has the tick that makes it the default design (#283)", await page.getByLabel("Make it the default design").count() === 1);
 check("MENU2-02", "and Style is called Appearance on the menu", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Appearance");
 await page.locator("#ap-pref-underline").check();
 await page.waitForTimeout(300);
