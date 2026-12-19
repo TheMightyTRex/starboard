@@ -102,9 +102,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const list = el("div", { class: "rows" });
   const body = () => ({ url: link.value.trim(), mode: mode.value, playlist: true });
   const showQueue = (r) => {
-    if (!r.items.length) { list.className = "rows"; list.replaceChildren(el("div", { class: "empty", text: "Nothing downloaded from a link yet." })); return; }
+    if (!r.items.length) { list.className = "rows"; list.removeAttribute("role"); list.removeAttribute("aria-labelledby"); list.replaceChildren(el("div", { class: "empty", text: "Nothing downloaded from a link yet." })); return; }
     list.className = "rows rows--grid";
     list.setAttribute("role", "table");
+    list.setAttribute("aria-labelledby", "dl-queue-h");
     const heads = [["name", "Link"], ["bar", "Progress"], ["done", "Done"], ["state", "State"]];
     const head = el("div", { class: "rows__head", role: "row" }, heads.map(([col, h]) => el("span", { class: `row__${col}`, role: "columnheader", text: h })));
     list.replaceChildren(head, ...r.items.map((d) => {
