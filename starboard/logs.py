@@ -128,12 +128,12 @@ def _known_keys():
     return sorted((k for k in out if len(k) >= 6), key=len, reverse=True)
 
 
-def clean_text(text):
+def remove_secrets(text):
     """text without its keys, passwords, tokens, cookies and secret headers, but with its addresses and names kept: for an
     error message a person reads on their own server (S-SECRETS). redact() does this first and removes personal details too."""
     text = str(text)
-    for value in [*_hidden, *_known_keys()]:  # first, before any pattern can split it
-        text = text.replace(value, "[removed]")
+    for secret in [*_hidden, *_known_keys()]:  # first, before any pattern can split it
+        text = text.replace(secret, "[removed]")
     text = _SECRET_HEADER.sub(lambda m: f"{m.group(1)}{m.group(2)}[removed]", text)  # the whole line of a secret header
     text = _USERINFO.sub(lambda m: f"{m.group(1)}[removed]@", text)  # http://user:password@host
     text = _BEARER.sub(lambda m: f"{m.group(1)} [removed]", text)  # before pairs, so "Authorization: Bearer x" loses x
@@ -141,7 +141,7 @@ def clean_text(text):
 
 
 def redact(text, words=()):
-    text = clean_text(text)
+    text = remove_secrets(text)
     text = _EMAIL.sub("[email]", text)
     text = _URL_HOST.sub(lambda m: f"{m.group(1)}[host]", text)
     text = _IPV4.sub("[address]", text)
