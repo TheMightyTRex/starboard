@@ -172,8 +172,8 @@
   {
    "id": "line-speed",
    "name": "Line speed",
-   "description": "Tests your internet download speed once a night, outside download hours, and keeps a week of results.",
-   "replaces_or_adds": "Adds to Starboard: a nightly internet speed test, outside download hours.",
+   "description": "Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results.",
+   "replaces_or_adds": "Adds to Starboard: a nightly internet speed test, at 04:00 unless you choose another hour.",
    "kind": "Network",
    "author": "TheMightyTRexUK",
    "permissions": [
