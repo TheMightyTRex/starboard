@@ -19,7 +19,7 @@ add features.
 
 ### Security
 - **Plug-in builds have no network by default (issue #559):** a plug-in built from a zip now builds with no network at all. A build that must download packages asks with `"build_network": "internet"` (plug-in API 1.30). It then reaches public sites on ports 80 and 443 only, through Starboard's checked proxy, never this computer, the home network or cloud metadata addresses. The install warning says so, and each site the build reached goes in the log.
-- **A hard disk limit for plug-in builds (issue #558):** a build from a zip may write up to 6 GB, counting every layer and each step's container. Starboard checks it every second and stops a build that goes over. A build that fails, runs out of time or runs out of disk has its leftovers removed, and a full disk is reported in plain words.
+- **A hard disk limit for plug-in builds (issue #558):** a build from a zip may write up to 6 GB in all. Starboard checks it every second and stops a build that goes over. Starboard removes what a failed, timed-out or stopped build made. A full disk is reported in plain words.
 
 ### Fixed
 - **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.

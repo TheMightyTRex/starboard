@@ -8,7 +8,7 @@ import unittest
 import urllib.parse
 from unittest import mock
 
-from starboard import build_proxy, containers, plugin_zip, plugins
+from starboard import build_proxy, plugin_zip, plugins
 from tests.test_plugin_api_115 import DOCKERFILE, built, make_zip
 
 

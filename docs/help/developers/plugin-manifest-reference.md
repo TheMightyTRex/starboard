@@ -269,20 +269,24 @@ climb out with `..` or start with `/`, no backslashes, no two files with the sam
 - `FROM` names its image in full (no variables), never an image built on the computer (`local/...`), at most 6 times.
 
 **The build.** Docker's own builder, with up to 2 GB of memory (and no swap beyond it), 2 processor cores, 6 GB of disk
-and 20 minutes. The 6 GB counts every layer the build makes and what each step writes. Starboard checks it every second,
-stops a build that goes over it and removes what that build made. A build that fails, runs out of time or runs out of
-disk is tidied the same way.
+and 20 minutes. Starboard checks the disk every second and stops a build that goes over. After a failed, stopped or
+timed-out build, Starboard removes every layer and container it made.
 
-**The build's network (API 1.30).** By default the build has no network at all, so a `RUN` step cannot reach the
+**The build's network (API 1.30).** By default the build has no network at all. A `RUN` step cannot reach the
 internet, this computer, your home network or Docker. A plug-in whose build must download packages adds
-`"build_network": "internet"` to its built container. Then the build reaches public internet sites on ports 80 and 443,
-only through Starboard's checked proxy, which Docker hands to the build as `HTTP_PROXY` and `HTTPS_PROXY` (package tools
-such as apk, apt, pip, npm and go follow them). The proxy refuses this computer, your home network, every other private
-address and cloud metadata addresses, and checks every address a name has. The install warning says the build uses the
-internet, and Starboard writes each site the build reached or was refused to its log. No other build arguments or
-secrets are passed. An image over 3 GB is refused. The image is tagged
-`local/<id>:<version>`, so **Roll back** finds the version before without a download, and Starboard keeps the zips of
-the current and the previous version beside the plug-in, so an image that has gone is built again on **Turn on**.
+`"build_network": "internet"` to its built container.
+
+With it, the build reaches public sites on ports 80 and 443 through Starboard's checked proxy, and nothing else.
+Docker hands the proxy to the build as `HTTP_PROXY` and `HTTPS_PROXY`, which apk, apt, pip, npm and go follow. The
+proxy refuses this computer, your home network, other private addresses and cloud metadata addresses. It checks every
+address a name has.
+
+The install warning says the build uses the internet. Starboard writes each site the build reached or was refused to
+its log. Starboard passes no other build arguments and no secrets, and refuses an image over 3 GB.
+
+Starboard tags the image `local/<id>:<version>`, so **Roll back** finds the version before without a download. It
+keeps the zips of the current and the previous version beside the plug-in. On **Turn on**, it builds a missing image
+again.
 
 People read before they add it: "Starboard builds its image, local/on-demand:0.9.2, from the Dockerfile in the zip",
 with the limits and the image it starts from. Make the zip from your committed files, as On demand's
