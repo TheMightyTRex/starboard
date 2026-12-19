@@ -23,7 +23,7 @@ add features.
 - **Discover pages from plug-ins load (DASH-840):** a plug-in's Discover page, such as AudioBookBay's, said "This page did not load, Not found". Starboard did not send /api/plugin-discover to the plug-in routes.
 
 ### Security
-- **Sign-in for every device (S-EXPOSE):** a new install opens on your home network, and every device needs your password, the server itself too. An existing install keeps its choice. Settings, Security and the help topic Choose who can open Starboard say so and list the few addresses open before sign-in, which a new test keeps fixed.
+- **Sign-in for every device (S-EXPOSE):** a new install opens on your home network, and every device needs your password, the server itself too. An existing install keeps its choice. Settings, Security and its help topic say so, and list the few addresses open before sign-in. A new test keeps that list fixed.
 
 ## [0.46.3] (17 December 2026)
 
