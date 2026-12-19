@@ -661,6 +661,13 @@ def last_check():
         return {"at": _state["checked_at"], "restored": bool(_state["restored"])} if _state["checked_at"] else None
 
 
+def updates_waiting():
+    """How many apps the last check found an update for (the widget route, DASH-767). Asks nothing new."""
+    _restore()
+    with _lock:
+        return sum(1 for r in _state["check"].values() if isinstance(r, dict) and r.get("update"))
+
+
 def apps(services):
     """Every app on the Apps page with its container and what the last check found, in the Apps order."""
     _restore()
