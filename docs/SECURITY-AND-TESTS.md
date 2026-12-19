@@ -95,32 +95,34 @@ What Starboard does instead:
 ### Plug-ins and the Docker host (issues #558, #559, #560 and #570)
 
 Starboard manages Docker for you, and by default it uses host networking. Both are a trade-off for a home server.
-The Docker socket is full control of the computer (the known risk above), and host networking lets Starboard reach
-your apps at `127.0.0.1` and choose who can connect. What keeps plug-ins on their side of that line:
+The Docker socket is full control of the computer, as the known risk above says. Host networking lets Starboard reach
+your apps at `127.0.0.1` and choose who can connect.
 
-- **Every plug-in container** runs as a user other than root, with a read-only system, every Linux capability
-  dropped, no new privileges, a process cap, a memory cap, a processor share and a capped log. It gets only its own
-  data folder, the media folders its permissions name and its own key for Starboard's API. It never gets the
-  Docker socket, Starboard's settings or keys, the host's network or another container's network. A manifest that
-  asks for any of these is refused before install.
-- **A build from a zip** has no network at all, unless its container says `"build_network": "internet"`. Then the
-  build runs on a network of its own with no route out and no address on this computer, and its only neighbour is
-  Starboard's checked proxy. The proxy allows ports 80 and 443 to public addresses only, never this computer, your
-  home network or cloud metadata addresses. Each site the build reached or was refused goes in the log, and the
-  install warning says which kind of build it is.
-- **A build may write up to 6 GB.** Starboard checks it every second, stops a build that goes over and removes what
-  it made. A build that fails or runs out of time is tidied the same way, and a full disk is reported in plain words.
+What keeps plug-ins on their side of that line:
+
+- **Every plug-in container** runs as a user other than root, with a read-only system. Starboard drops every Linux
+  capability, allows no new privileges and caps its processes, memory, processor share and log. The container gets
+  only its own data folder, the media folders its permissions name and its own key for Starboard's API. Starboard
+  refuses, before install, a manifest that asks for the Docker socket, Starboard's settings or keys, the host's
+  network or another container's network.
+- **A build from a zip** has no network unless its container says `"build_network": "internet"`. That build runs
+  on a network of its own, with no route out and no address on this computer, beside Starboard's checked proxy. The
+  proxy allows ports 80 and 443 to public addresses only, never this computer, your home
+  network or cloud metadata. Starboard logs each site it let through or turned away.
+- **A build may write up to 6 GB.** Starboard checks it every second and stops a build that goes over. It removes
+  what a failed, stopped or timed-out build made, and reports a full disk in plain words.
 
 **The least-access profile.** `compose.bridge.yaml` runs Starboard with no Docker socket and its own network instead
 of the host's. Nothing in Starboard can then control Docker, so a stolen password cannot take over the computer. You
 give up Apps, Updates, plug-ins with a container and finding apps by themselves. Starboard reaches your apps by this
-computer's address or `host.docker.internal`, and the published port decides who can connect. CI starts this
-profile on every change and checks it has no socket and no host network.
+computer's address or `host.docker.internal`, and the published port decides who can connect.
 
-**Tests.** `tests/test_plugin_adversarial.py` holds the hostile manifests, zips and Dockerfiles, and checks that every
-container Starboard writes keeps the defaults above. `tools/plugin-boundary-tests.py` runs the hostile builds and a
-plug-in container against real Docker in its own CI job (adversarial), with a table of each threat, its control and
-its result in the job's summary. It needs no secrets and touches only what it makes.
+CI starts this profile on every change and checks it has no socket and no host network.
+
+**Tests.** The unit tests in `tests/test_plugin_adversarial.py` hold the hostile manifests, zips and Dockerfiles, and
+check every container Starboard writes. The script `tools/plugin-boundary-tests.py` runs the hostile builds and a
+plug-in container against real Docker, in a CI job of its own (adversarial). The job's summary lists each
+threat, its control and its result, needs no secrets and touches only what it makes.
 
 | Threat | Control | Test |
 |---|---|---|
@@ -137,8 +139,8 @@ its result in the job's summary. It needs no secrets and touches only what it ma
 **Known gaps.**
 - A build has no process cap of its own: Docker's builder takes none. Its memory, processor share and time limit
   bound it.
-- The disk limit is checked every second, so a very fast step may write a little past it before it is stopped.
-  Base images named by `FROM` are downloaded by Docker and count only towards the 3 GB image limit.
+- Starboard checks the disk limit every second, so a very fast step may write a little past it before Starboard
+  stops it. Docker downloads the base images that `FROM` names, and they count only towards the 3 GB image limit.
 - A plug-in container on its own network can reach the services this computer offers on its address, as any app
   in a container can. Apps such as Jellystat need some of them. Turn off a plug-in you do not trust.
 - With the Docker socket, Starboard itself is as strong as root (issue #187). The least-access profile is the way
