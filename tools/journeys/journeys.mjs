@@ -1335,7 +1335,7 @@ await page.locator("input[name=pl-own-colours][value=lime]").check();
 await page.waitForTimeout(500);
 check("OWN-01", "choosing Lime saves it for the server and uses its colours here",
   (await api("/api/config")).own_colours === "lime" && await page.evaluate(() => document.documentElement.dataset.palette) === "lime"
-  && (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim())) === "#3a5700");
+  && (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim())) === "#324b00");
 check("OWN-01", "the saved note says so beside the choice", /Saved/.test(await page.locator("#pl-own-colours-saved").textContent()));
 await page.locator(".style-gallery button", { hasText: "Use this style" }).first().click();
 await page.waitForTimeout(300);
