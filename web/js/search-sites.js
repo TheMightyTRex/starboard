@@ -114,6 +114,7 @@ function drawAnswers() {
   const list = el("ul", { class: "small" }, found.sites.map((s) => el("li", {
     text: s.error ? `${s.name}: did not answer (${s.error})` : `${s.name}: ${s.count} ${s.count === 1 ? "result" : "results"} in ${s.seconds} s` })));
   $("#sites-answers").replaceChildren(
+    found.note ? notice("info", found.note, "") : null,
     failed.length ? notice("warning", `${failed.length} of ${found.sites.length} sites did not answer`,
       `${failed.map((s) => s.name).join(", ")}. Their results are missing. Settings, Reelix, Indexers (sites to search) shows why.`,
       el("a", { class: "btn", href: "/settings-reelix.html#rx-indexers-h" }, "Indexers (sites to search)")) : null,
