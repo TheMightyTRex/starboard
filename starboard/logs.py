@@ -128,7 +128,7 @@ def _known_keys():
     return sorted((k for k in out if len(k) >= 6), key=len, reverse=True)
 
 
-def remove_secrets(text):
+def scrub(text):
     """text without its keys, passwords, tokens, cookies and secret headers, but with its addresses and names kept: for an
     error message a person reads on their own server (S-SECRETS). redact() does this first and removes personal details too."""
     text = str(text)
@@ -141,7 +141,7 @@ def remove_secrets(text):
 
 
 def redact(text, words=()):
-    text = remove_secrets(text)
+    text = scrub(text)
     text = _EMAIL.sub("[email]", text)
     text = _URL_HOST.sub(lambda m: f"{m.group(1)}[host]", text)
     text = _IPV4.sub("[address]", text)

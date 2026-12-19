@@ -960,7 +960,7 @@ def actions():
             try:
                 results[d["id"]] = backup_copies.test(h.app.data_dir, d["id"])
             except backup_copies.CopyError as e:
-                results[d["id"]] = {"ok": False, "error": logs.remove_secrets(str(e))}
+                results[d["id"]] = {"ok": False, "error": logs.scrub(str(e))}
         first = results[places[0]["id"]]
         if len(places) == 1 and first.get("error") and "running already" in first["error"]:
             raise Conflict(first["error"], "cannot_test")
