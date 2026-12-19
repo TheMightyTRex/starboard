@@ -98,15 +98,33 @@ document.addEventListener("DOMContentLoaded", async () => {
   const seen = el("div", { "aria-live": "polite" });
   const look = el("button", { type: "button", class: "btn" }, "Show what it holds");
   const get = el("button", { type: "button", class: "btn btn--primary" }, icon("download"), "Download");
-  const list = el("ul", { class: "rows" });
+  // The queue is the rows with columns (DASH-802, like the download queue's DASH-793): link, bar, done, state and the buttons.
+  const list = el("div", { class: "rows" });
   const body = () => ({ url: link.value.trim(), mode: mode.value, playlist: true });
-  const showQueue = (r) => list.replaceChildren(...(r.items.length ? r.items.map((d) => {
-    const act = (what, label) => { const b = el("button", { type: "button", class: "btn btn--quiet btn--compact" }, label);
-      b.addEventListener("click", async () => { try { const o = await rxCall("direct", "change", { id: d.id, what }, "change a download"); if (o) showQueue(o); } catch (e) { problem(e.message, b); } }); return b; };
-    return el("li", { class: "row row--no-lead" }, el("div", {}, el("div", { class: "row__title", text: d.url }),
-      el("div", { class: "row__meta", text: [d.source === "spotify" ? "Spotify" : "YouTube", d.state, d.progress != null ? `${Math.round(d.progress * 100)}%` : "", d.message].filter(Boolean).join(" · ") })),
-      el("div", { class: "row__side" }, ["queued", "running", "downloading"].includes(d.state) ? act("cancel", "Cancel") : d.state === "failed" ? act("retry", "Try again") : null));
-  }) : [el("li", { class: "empty", text: "Nothing downloaded from a link yet." })]));
+  const showQueue = (r) => {
+    if (!r.items.length) { list.className = "rows"; list.removeAttribute("role"); list.removeAttribute("aria-labelledby"); list.replaceChildren(el("div", { class: "empty", text: "Nothing downloaded from a link yet." })); return; }
+    list.className = "rows rows--grid";
+    list.setAttribute("role", "table");
+    list.setAttribute("aria-labelledby", "dl-queue-h");
+    const heads = [["name", "Link"], ["bar", "Progress"], ["done", "Done"], ["state", "State"]];
+    const head = el("div", { class: "rows__head", role: "row" }, heads.map(([col, h]) => el("span", { class: `row__${col}`, role: "columnheader", text: h })));
+    list.replaceChildren(head, ...r.items.map((d) => {
+      const act = (what, label) => { const b = el("button", { type: "button", class: "btn btn--quiet btn--compact" }, label);
+        b.addEventListener("click", async () => { try { const o = await rxCall("direct", "change", { id: d.id, what }, "change a download"); if (o) showQueue(o); } catch (e) { problem(e.message, b); } }); return b; };
+      const pct = Math.round((d.progress || 0) * 100);
+      const bar = SharedComponents.progress({ label: `${d.url}, ${pct}% downloaded`, value: pct, max: 100 });
+      SharedComponents.setProgress(bar, pct, `${pct}% downloaded`);
+      const label = d.state ? d.state.charAt(0).toUpperCase() + d.state.slice(1) : "";
+      const tone = d.state === "failed" ? "danger" : d.state === "done" ? "success" : "info";
+      const buttons = ["queued", "running", "downloading"].includes(d.state) ? act("cancel", "Cancel") : d.state === "failed" ? act("retry", "Try again") : null;
+      return el("div", { class: "row row--grid", role: "row" },
+        el("div", { class: "row__name", role: "cell" }, el("div", { class: "row__title", text: d.url }),
+          el("div", { class: "row__meta", text: [d.source === "spotify" ? "Spotify" : "YouTube", d.message].filter(Boolean).join(" · ") })),
+        el("div", { class: "row__bar", role: "cell" }, bar),
+        el("div", { class: "row__done numeric", role: "cell", text: `${pct}%` }),
+        el("div", { class: "row__state", role: "cell" }, chip(label, tone), buttons ? el("div", { class: "actions" }, buttons) : null));
+    }));
+  };
   look.addEventListener("click", async () => {
     setError(link, "");
     try { const r = await rxCall("direct", "preview", body(), "read the link"); if (r) seen.replaceChildren(el("p", {}, el("strong", { text: r.title || "Found" })),
