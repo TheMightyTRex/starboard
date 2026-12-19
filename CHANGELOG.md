@@ -12,7 +12,8 @@ add features.
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
 ### Fixed
-- **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin, and VPN check says it needs Gluetun. Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.
+- **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.
+  - Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.
 
 ## [0.46.3] (17 December 2026)
 
