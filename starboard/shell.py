@@ -106,7 +106,10 @@ MENU = [
         ("Apps", "app-window", [("settings.html", "Manage apps", "app-window"), ("settings-install.html", "Your install", "layers"),
                                 ("settings-reelix.html", "Reelix", "film"),
                                 ("settings-jellyfin.html", "Jellyfin", "tv"), ("settings-audiobookshelf.html", "Audiobookshelf", "headphones"),
-                                ("settings-tdarr.html", "Tdarr", "cpu"), ("settings-dispatcharr.html", "Dispatcharr", "radio")]),
+                                # Owner, 19 December 2026 (DASH-584): the media server and Reelix get a tab here; every other app is a
+                                # plug-in. Tdarr is one, so its choices are on its plug-in's page (Settings, Plug-ins, Tdarr); the old
+                                # page stays for older links and Still to set up, under Plug-ins (TAB_OF).
+                                ("settings-dispatcharr.html", "Dispatcharr", "radio")]),
         # Level 2 (owner, 13 November 2026: "VPN, Usenet and Download hours should be on menu 2"; DASH-390).
         ("Downloads", "download", [("settings-downloads.html", "VPN", "lock"), ("settings-downloads-usenet.html", "Usenet", "server"),
                                    ("settings-downloads-hours.html", "Download hours", "clock"),
@@ -252,7 +255,7 @@ for key, _, _, items in MENU:
             PAGES[page] = (key, n)
 # Pages with no tab of their own show the page they open from as current: the guides open from Settings,
 # General, and Copy settings from Manage apps.
-TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
+TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "settings-tdarr.html": "settings-plugins.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
           # An item's page shows its Library tab as current.
           "library-film.html": "library-films.html", "library-tv-show.html": "library-tv.html", "library-artist.html": "library-music.html",
           "library-radio-show.html": "library-radio.html", "library-book.html": "library-books.html",

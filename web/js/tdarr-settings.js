@@ -1,4 +1,4 @@
-// Settings, Apps, Tdarr (owner, 10 November 2026, DASH-306): Tdarr's basic choices from Starboard, which gives Tdarr
+// Tdarr (owner, 10 November 2026, DASH-306; a plug-in, so no Settings, Apps tab since DASH-584): Tdarr's basic choices from Starboard, which gives Tdarr
 // its key, so nobody signs in to Tdarr. Libraries, what it does, how many at once and when; what it has done so far.
 // The same choices are the Settings topic of the Tdarr plug-in's page (owner, 13 November 2026: "Your plug-ins needs
 // to take into account a settings page"), drawn there by tdDraw(said, box, true) inside that page's own section.
