@@ -370,10 +370,12 @@ Starboard draws a page that uses none of these as before.
 
 ## Adding itself to Reelix (API 1.31)
 
-A plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` is asked what it offers. Starboard calls the
-first container with a `POST` to the manifest's `path`, with the key in `X-Api-Key`, an empty JSON object as the body and a
-30 second limit. Starboard asks when the person selects **Review**, and again when they select **Add to Reelix**. If the two
-answers differ, nothing is added.
+Starboard asks a plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` what it offers. It sends a
+`POST` to the manifest's `path` in the first container, with the key in `X-Api-Key`. The body is an empty JSON object, and
+the limit is 30 seconds.
+
+Starboard asks when the person selects **Review**, and again when they select **Add to Reelix**. If the two answers
+differ, Starboard adds nothing.
 
 ```json
 {"items": [
@@ -382,10 +384,10 @@ answers differ, nothing is added.
 ]}
 ```
 
-- `kind` is `downloadclients` or `indexers`. Anything else is left out.
+- `kind` is `downloadclients` or `indexers`. Starboard leaves out anything else.
 - `implementation` is the name Reelix gives that kind of download app or site, as in its `/{kind}/schema`.
-- `fields` holds the values for Reelix's form. Only the fields Reelix's form names are sent, each as the kind of value it
-  gives. Up to four items, and up to 30 fields in each.
+- `fields` holds the values for Reelix's form. Starboard sends only the fields Reelix's form names, each as the kind
+  of value it gives. It takes up to four items, and up to 30 fields in each.
 
 ## A Discover page (API 1.29)
 

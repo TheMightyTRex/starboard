@@ -641,8 +641,8 @@ function reelixOfferSection(p) {
         const out = await api(`/api/plugins/${p.id}/reelix-offer`, { method: "POST",
           body: { password: pw.value, user: user.value.trim() || "admin", fingerprint: offer.fingerprint } });
         pw.value = "";
-        const words = out.added.length ? `Added to Reelix: ${out.added.join(", ")}.` : "Nothing new was added.";
-        const kept = out.already.length ? ` Reelix already had ${out.already.join(", ")}, so it was left as it is.` : "";
+        const words = out.added.length ? `Starboard added to Reelix: ${out.added.join(", ")}.` : "Starboard added nothing new.";
+        const kept = out.already.length ? ` Reelix already had ${out.already.join(", ")}, so Starboard left it as it is.` : "";
         const head = el("h3", { tabindex: "-1", text: "What Reelix has now" });
         body.replaceChildren(el("p", { role: "status", text: words + kept }), head,
           el("p", { class: "small muted", text: "Read back from Reelix just now. Reelix hides secrets itself." }), ...items(out.items, "h4"));

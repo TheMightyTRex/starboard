@@ -158,8 +158,8 @@ Some plug-ins, such as a download app, can add themselves to Reelix. Their page 
    signs out.
 3. The slide-out shows what Reelix has now, read back from Reelix.
 
-Starboard adds only what the slide-out listed. If the plug-in changes what it offers in between, nothing is added and you
-are asked to review it again.
+Starboard adds only what the slide-out listed. If the plug-in changes what it offers in between, Starboard adds nothing and asks
+you to review it again.
 
 ## Test a plug-in
 

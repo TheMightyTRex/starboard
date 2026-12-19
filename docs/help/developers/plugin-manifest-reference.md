@@ -928,8 +928,8 @@ Starboard shows the page in the Discover menu, named for the plug-in, once the p
 
 ## Adding itself to Reelix (reelix_offer)
 
-From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix, as a download
-app (`downloadclients`), a site to search (`indexers`) or both. Its page in Starboard then has **Add to Reelix**.
+From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix. It may be a
+download app (`downloadclients`), a site to search (`indexers`) or both. Its page in Starboard then has **Add to Reelix**.
 
 ```json
 "permissions": ["reelix:offer"],

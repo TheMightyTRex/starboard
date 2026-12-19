@@ -17,9 +17,9 @@ the next major version.
 
 ## Plug-in API 1.31.0, 20 December 2026
 
-- **Added:** the permission `reelix:offer` and the manifest field `reelix_offer`: a plug-in may offer to add itself to Reelix as a download app or a site to search. Read [Adding itself to Reelix](plugin-manifest-reference.md#adding-itself-to-reelix-reelix_offer) and [how Starboard asks the plug-in](plugin-api-reference.md#adding-itself-to-reelix-api-130).
-  - Starboard shows the person exactly what would be added, and adds it only after they agree and give Reelix's admin password. The plug-in never gets Reelix's key.
-- Starboard's API (`/api/v1`) did not change. Nothing was taken away. Name `>=1.31` in `starboard_api` to use it.
+- **Added:** the permission `reelix:offer` and the manifest field `reelix_offer`. A plug-in may offer to add itself to Reelix as a download app or a site to search. Read [Adding itself to Reelix](plugin-manifest-reference.md#adding-itself-to-reelix-reelix_offer) and [how Starboard asks the plug-in](plugin-api-reference.md#adding-itself-to-reelix-api-130).
+  - Starboard shows the person exactly what it would add. It adds it only after they agree and give Reelix's admin password. The plug-in never gets Reelix's key.
+- Starboard's API (`/api/v1`) did not change, and nothing went. Name `>=1.31` in `starboard_api` to use it.
 
 ## Plug-in API 1.30.0, 19 December 2026
 

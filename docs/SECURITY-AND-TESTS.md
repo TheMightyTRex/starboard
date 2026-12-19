@@ -151,21 +151,22 @@ threat, its control and its result, needs no secrets and touches only what it ma
 Plug-in API 1.31 lets a plug-in offer to add itself to Reelix. It goes through the same admin gate as Reelix's settings in
 Starboard, with these limits:
 
-- Only a plug-in with the permission `reelix:offer` (in its install warning, medium risk) that is turned on. The plug-in
-  cannot start it: the person selects **Review**, then gives Reelix's admin password in the slide-out.
+- Only a plug-in that has the permission `reelix:offer` and that the person turned on. Its install warning names the
+  permission, at medium risk. The plug-in cannot start it: the person selects **Review**, then gives Reelix's admin
+  password in the slide-out.
 - Only download apps and sites to search. Never notifications, where Reelix's Custom Script could run a command, and
   never any other part of Reelix.
-- Exactly what was shown: Starboard keeps a SHA-256 fingerprint of the offer it showed, asks the plug-in again when the
-  person agrees, and adds nothing if the two differ. The browser sends only the fingerprint, never the values.
-- Only the fields Reelix's own form names, each as the kind of value it gives. One Reelix already has by the same kind
-  and name is left alone, never changed.
-- The password goes in the request body, counts towards Starboard's limit on password attempts, is used once to sign
-  in and is not kept. Starboard signs out of Reelix after the change. The plug-in never gets Reelix's key or password.
-- Secrets in the offer are said to be there but never shown or sent back to the browser, and the result is read back
-  from Reelix, which hides secrets itself.
+- Exactly what the person read: Starboard keeps a SHA-256 fingerprint of the offer it showed. When the person agrees,
+  Starboard asks the plug-in again and adds nothing if the two differ. The browser sends only the fingerprint.
+- Only the fields Reelix's own form names, each as the kind of value it gives. Starboard never changes one that Reelix
+  already has by the same kind and name.
+- The password goes in the request body and counts towards Starboard's limit on password attempts. Starboard uses it
+  once to sign in, keeps nothing and signs out after the change. The plug-in never gets Reelix's key or password.
+- Starboard says a secret in the offer is there, but never shows it or sends it back to the browser. It reads the
+  result back from Reelix, which hides secrets itself.
 
-What it cannot stop: a plug-in the person trusts may offer an address that is not its own. The address is shown in full
-before anything is added.
+What it cannot stop: a plug-in the person trusts may offer an address that is not its own. Starboard shows the address
+in full before it adds anything.
 
 ## The security review, November 2026
 

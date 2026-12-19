@@ -3303,9 +3303,9 @@ the next major version.
 
 ## Plug-in API 1.31.0, 20 December 2026
 
-- **Added:** the permission `reelix:offer` and the manifest field `reelix_offer`: a plug-in may offer to add itself to Reelix as a download app or a site to search. Read [Adding itself to Reelix] and [how Starboard asks the plug-in].
-  - Starboard shows the person exactly what would be added, and adds it only after they agree and give Reelix's admin password. The plug-in never gets Reelix's key.
-- Starboard's API (`/api/v1`) did not change. Nothing was taken away. Name `>=1.31` in `starboard_api` to use it.
+- **Added:** the permission `reelix:offer` and the manifest field `reelix_offer`. A plug-in may offer to add itself to Reelix as a download app or a site to search. Read [Adding itself to Reelix] and [how Starboard asks the plug-in].
+  - Starboard shows the person exactly what it would add. It adds it only after they agree and give Reelix's admin password. The plug-in never gets Reelix's key.
+- Starboard's API (`/api/v1`) did not change, and nothing went. Name `>=1.31` in `starboard_api` to use it.
 
 ## Plug-in API 1.30.0, 19 December 2026
 
@@ -5038,8 +5038,8 @@ Starboard shows the page in the Discover menu, named for the plug-in, once the p
 
 ## Adding itself to Reelix (reelix_offer)
 
-From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix, as a download
-app (`downloadclients`), a site to search (`indexers`) or both. Its page in Starboard then has **Add to Reelix**.
+From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix. It may be a
+download app (`downloadclients`), a site to search (`indexers`) or both. Its page in Starboard then has **Add to Reelix**.
 
 ```json
 "permissions": ["reelix:offer"],
@@ -5545,10 +5545,12 @@ Starboard draws a page that uses none of these as before.
 
 ## Adding itself to Reelix (API 1.31)
 
-A plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` is asked what it offers. Starboard calls the
-first container with a `POST` to the manifest's `path`, with the key in `X-Api-Key`, an empty JSON object as the body and a
-30 second limit. Starboard asks when the person selects **Review**, and again when they select **Add to Reelix**. If the two
-answers differ, nothing is added.
+Starboard asks a plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` what it offers. It sends a
+`POST` to the manifest's `path` in the first container, with the key in `X-Api-Key`. The body is an empty JSON object, and
+the limit is 30 seconds.
+
+Starboard asks when the person selects **Review**, and again when they select **Add to Reelix**. If the two answers
+differ, Starboard adds nothing.
 
 ```json
 {"items": [
@@ -5557,10 +5559,10 @@ answers differ, nothing is added.
 ]}
 ```
 
-- `kind` is `downloadclients` or `indexers`. Anything else is left out.
+- `kind` is `downloadclients` or `indexers`. Starboard leaves out anything else.
 - `implementation` is the name Reelix gives that kind of download app or site, as in its `/{kind}/schema`.
-- `fields` holds the values for Reelix's form. Only the fields Reelix's form names are sent, each as the kind of value it
-  gives. Up to four items, and up to 30 fields in each.
+- `fields` holds the values for Reelix's form. Starboard sends only the fields Reelix's form names, each as the kind
+  of value it gives. It takes up to four items, and up to 30 fields in each.
 
 ## A Discover page (API 1.29)
 
