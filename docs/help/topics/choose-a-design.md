@@ -41,8 +41,8 @@ To go back to the design for everyone, choose **Use the dashboard's default** un
 ## Things to note
 
 - Your own choice in **Display** applies to this browser only. On another phone or computer, choose it again.
-- Your own choice wins over the default. If you chose a design in **Display**, choosing a design with **Make it
-  the default design** ticked changes the default, and your own choice in **Display** goes back to the default.
+- Your own choice wins over the default. Choosing a design with **Make it the default design** ticked changes the
+  default. Your own choice in **Display** then goes back to the default.
 - **Reset** in the Display panel sets every display choice back to the default, including the design.
 - A design sets how the Apps page is laid out. A style from a plug-in changes colours and shape on every page. Read
   [Choose a style from a plug-in](display-and-accessibility.md#choose-a-style-from-a-plug-in).
