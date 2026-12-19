@@ -161,17 +161,40 @@ function startGeneral() {
     return el("label", { class: "switch" }, input);
   };
 
-  // Default design
-  // Default design: a choice, so it saves as soon as it changes (the design system's save rule).
-  const designForm = el("form", {},
-    el("fieldset", {}, el("legend", { class: "visually-hidden", text: "Default design" }),
+  // Design (issue #283, owner, 23 November 2026): the choice changes the design for you, the same as Display's Design.
+  // With Make it the default ticked it is also the default for everyone who has not chosen their own, and you follow
+  // the default (Display's "Use the dashboard's default"). A choice, so it saves as soon as it changes.
+  const ownDesign = () => (DESIGNS[readPrefs().design] ? readPrefs().design : "");
+  const defaultTick = el("input", { type: "checkbox", id: "gn-design-default" });
+  const designForm = el("form", { class: "stack-4" },
+    el("fieldset", {}, el("legend", { class: "visually-hidden", text: "Design" }),
       el("div", { class: "option-cards option-cards--row" }, Object.entries(DESIGNS).map(([k, [label, help]]) => el("label", { class: "option-card" },
-        el("input", { type: "radio", name: "design", value: k, checked: config.design === k }), el("strong", { text: label }), el("small", { text: help }), designPicture(k))))));
+        el("input", { type: "radio", name: "design", value: k }), el("strong", { text: label }), el("small", { text: help }), designPicture(k))))),
+    el("label", { class: "check", for: "gn-design-default" }, defaultTick, el("span", { class: "check__text" },
+      el("strong", { text: "Make it the default design" }),
+      el("span", { class: "check__hint", text: "For everyone who has not chosen their own design in Display." }))));
+  const designShow = () => {
+    designForm.design.value = ownDesign() || config.design;
+    defaultTick.checked = !ownDesign();  // ticked: you follow the default, so the default is what you chose
+  };
+  designShow();
+  const useDesign = (own) => {
+    const prefs = { ...readPrefs(), design: own };
+    writePrefs(prefs);
+    applyPrefs(prefs);
+    document.dispatchEvent(new CustomEvent("prefschange"));  // the Display panel shows it too
+  };
   designForm.addEventListener("change", async () => {
-    const before = config.design;
-    try { await saveGeneral({ design: designForm.design.value }, true); }
-    catch (err) { designForm.design.value = before; problem(err.message); }
+    const chosen = designForm.design.value;
+    if (!defaultTick.checked) { useDesign(chosen); return; }
+    try {
+      if (chosen !== config.design) await saveGeneral({ design: chosen }, true);
+      serverDesign = chosen;  // common.js: what "the dashboard's default" draws
+      useDesign("");
+    } catch (err) { defaultTick.checked = false; useDesign(chosen); problem(err.message); }
   });
+  document.addEventListener("prefschange", designShow);  // chosen in Display
+  addEventListener("storage", designShow);  // changed in another tab
 
   // Style (owner, 10 November 2026): the plug-in style this browser uses, and Reset style back to the standard colours.
   const styleSaid = el("p", { "aria-live": "polite" });
@@ -232,7 +255,7 @@ function startGeneral() {
     // Appearance (owner, 13 November 2026: "Change the word Style to Appearance and add the accessibility options
     // there as well"): the own style and its colours, the default design and accessibility, together.
     styleForm && section("gn-style", "Style and colours", "A style from a plug-in is chosen in Display, for this browser only. Reset style goes back to Starboard's own style, in the colours chosen in this section, and keeps your other Display choices.", styleForm),
-    section("gn-design", "Default design", "This design applies to everyone who has not chosen their own in Display.", designForm),
+    section("gn-design", "Design", "How the Apps page is laid out for you. It applies at once, the same as Design in Display.", designForm),
     wants(holder, "gn-access") ? section("gn-access", "Accessibility", "Theme, text size, motion, contrast, links and spacing for this browser, the same choices as in Display. They apply at once.", accessibilityForm()) : null,
     el("div", { id: "testing" }, section("gn-test", "Send feedback", "Report a problem or suggest something from any page. On unless you turn it off.",
       el("ul", { class: "settings-rows" },
