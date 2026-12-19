@@ -25,6 +25,7 @@ add features.
 - **Plug-in boundary tests and a least-access profile (issues #560 and #570):** hostile manifests, zips, Dockerfiles and builds are now regression tests. A CI job runs them against real Docker and lists each threat and its result. The new file `compose.bridge.yaml` runs Starboard with no Docker socket and no host networking, and CI starts it on every change. The security page explains what plug-ins can reach, and the known gaps.
 
 ### Fixed
+- **Secrets stay out of logs and error messages (S-SECRETS):** Starboard's log, the problem report and its error messages now remove the whole of a cookie or sign-in header, a password written in an address, quoted tokens and every app key saved in Starboard, even when an app repeats one back. Docs, Security lists where each secret is kept and where it can go.
 - **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.
   - Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.
 - **Discover pages from plug-ins load (DASH-840):** a plug-in's Discover page, such as AudioBookBay's, said "This page did not load, Not found". Starboard did not send /api/plugin-discover to the plug-in routes.
