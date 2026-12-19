@@ -317,6 +317,20 @@ class ApiV1Test(unittest.TestCase):
         r, body = self.get("/api/v1/backup/copies", key=other)
         self.assertEqual(r.status, 404)  # without the system scope the route is not there for this key
 
+    def test_the_widget_gives_counts_only(self):  # DASH-767, API 1.16.0: Homepage and Homarr
+        from starboard import containers
+        checked = {"sonarr": {"update": True}, "radarr": {"update": False}, "jellyfin": {"update": True}}
+        with mock.patch.dict(containers._state, {"check": checked, "loaded": True}):
+            r, body = self.get("/api/v1/widget")
+        self.assertEqual(r.status, 200, body)
+        self.assertEqual(set(body), {"apps_up", "apps_down", "updates_waiting", "downloads_active", "jellyfin_streams"})
+        self.assertEqual(body["updates_waiting"], 2)
+        self.assertEqual(body["apps_up"] + body["apps_down"], 1)  # the one made-up Sonarr, which does not answer
+        self.assertIsNone(body["jellyfin_streams"])  # no Jellyfin set up
+        self.assertNotIn("Made-up", json.dumps(body))
+        r, _ = self.get("/api/v1/widget", key=api_v1.create_key(self.tmp.name, "No apps", "read", ["downloads"], 90)[0])
+        self.assertEqual(r.status, 404)  # a key without the apps scope does not see the route
+
     def test_the_library_needs_reelix(self):
         r, body = self.get("/api/v1/library")
         self.assertEqual((r.status, body["code"]), (409, "not_set_up"))
