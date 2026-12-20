@@ -1216,9 +1216,9 @@
     return box;
   }
 
-  /* Progress builder: progress({ label, value, max, tone, busy, valuetext, decorative, img, labelledby, id }) returns a
+  /* Progress builder: progress({ label, value, max, tone, busy, running, valuetext, decorative, img, labelledby, id }) returns a
      .progress with the right role. A count or share: role="progressbar" with aria-valuenow. busy: the striped band, for a
-     wait with no count (aria-valuetext "Waiting"). img: a bar that shows how full something is, not a task, so
+     wait with no count (aria-valuetext "Waiting"). running: the striped count bar that creepProgress() moves. img: a bar that shows how full something is, not a task, so
      role="img" with the value in its label ("79% used"). decorative: aria-hidden, when words beside it say the same.
      setProgress(bar, value, valuetext) moves it (the width is set in script: a page's policy can block style attributes). */
   function setProgress(bar, value, valuetext) {
@@ -1230,7 +1230,7 @@
   }
   function progress(options = {}) {
     const bar = document.createElement("div");
-    bar.className = options.busy ? "progress progress--busy" : "progress";
+    bar.className = options.busy ? "progress progress--busy" : options.running ? "progress progress--running" : "progress";
     bar._max = options.max || 100;
     if (options.tone) bar.dataset.tone = options.tone;
     if (options.id) bar.id = options.id;
