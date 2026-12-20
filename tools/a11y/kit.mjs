@@ -70,7 +70,11 @@ export async function start() {
       const ringOf = (n) => { const c = getComputedStyle(n); return (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 2) || (c.boxShadow && c.boxShadow !== "none"); };
       const card = e.closest(".row, li, label, .card");
       if (!e.__tid) e.__tid = (window.__tids = (window.__tids || 0) + 1);  // one identity per element, so a redrawn control counts as a different stop
-      return { inside: !!root?.contains(e), n: e.__tid, x: r.left, y: r.top + scrollY, b: r.bottom + scrollY,
+      // B8 (T-WSTEPS): the place in the page, not on the screen. A slide-out scrolls by itself as focus moves down it, so the
+      // scroll of every box around the stop is added, not only the window's; otherwise a stop after a scroll looked higher up.
+      let off = scrollY;
+      for (let n = e.parentElement; n; n = n.parentElement) off += n.scrollTop;
+      return { inside: !!root?.contains(e), n: e.__tid, x: r.left, y: r.top + off, b: r.bottom + off,
         ring: ringOf(e) || (!!card && ringOf(card)) || e.matches("input[type=radio], input[type=checkbox]") && !!e.closest("label") && ringOf(e.closest("label")),
         hidden: r.width === 0 || r.height === 0 || s.visibility === "hidden",
         label: (e.getAttribute("aria-label") || e.textContent || e.name || e.id || "").trim().replace(/\s+/g, " ").slice(0, 40) };
