@@ -27,6 +27,9 @@ add features.
   - Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.
 - **Discover pages from plug-ins load (DASH-840):** a plug-in's Discover page, such as AudioBookBay's, said "This page did not load, Not found". Starboard did not send /api/plugin-discover to the plug-in routes.
 
+### Security
+- **Sign-in for every device (S-EXPOSE):** a new install opens on your home network, and every device needs your password, the server itself too. An existing install keeps its choice. Settings, Security and its help topic say so, and list the few addresses open before sign-in. A new test keeps that list fixed.
+
 ## [0.46.3] (17 December 2026)
 
 ### Fixed
