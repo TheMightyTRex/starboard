@@ -139,16 +139,19 @@ def running(work):
         env = ex("env").stdout
         row("Inherits Starboard's settings or keys", "#560 no management credentials", "none",
             "STARBOARD_PORT" not in env and "PASSWORD" not in env and "DOCKER_HOST" not in env)
-        ex("i=0; while [ $i -lt 300 ]; do sleep 60 & i=$((i+1)); done")
-        procs = len([p for p in ex("ls /proc").stdout.split() if p.isdigit()])
-        row("Starts hundreds of processes", "#560 pids_limit", "capped", procs <= 80, f"{procs} processes")
         mem = ex("cat /sys/fs/cgroup/memory.max").stdout.strip()
-        row("Takes all the memory", "#560 mem_limit", "capped", mem not in ("", "max"), mem)
+        row("Takes all the memory", "#560 mem_limit", "capped", mem.isdigit(), mem)
         priv = ex("grep NoNewPrivs /proc/self/status").stdout.split()
         row("Gains rights through a set-user program", "#560 no-new-privileges", "refused", priv[-1:] == ["1"], " ".join(priv))
         mounts = ex("cat /proc/mounts").stdout
         row("Sees the host's disks or Docker's folder", "#560 only its own folders", "absent",
             "/var/lib/docker" not in mounts and " /host" not in mounts)
+        # Last: once the process cap is reached, docker exec itself cannot start anything more
+        # Counted from outside with docker top: once the cap is reached, docker exec cannot start anything more
+        ex("i=0; while [ $i -lt 300 ]; do sleep 60 2>/dev/null & i=$((i+1)); done")
+        top = sh("docker", "top", name).stdout.strip().splitlines()
+        procs = len(top) - 1
+        row("Starts hundreds of processes", "#560 pids_limit", "capped", 0 < procs <= 80, f"{procs} processes")
     finally:
         sh("docker", "compose", "-p", "adv-boundary", "-f", path, "down", "-t", "1")
 
