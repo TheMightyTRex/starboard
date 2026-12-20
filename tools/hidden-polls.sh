@@ -2,7 +2,8 @@
 # A hidden tab asks for nothing (DASH-694): tools/hidden-polls.sh. Runs tools/journeys/hidden-polls.mjs in the Playwright image, as tools/journeys.sh does.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PORT="${HIDDEN_POLLS_PORT:-${JOURNEYS_PORT:-18794}}"
+. tools/ports.sh  # PORT: free ports picked at run time, or HIDDEN_POLLS_PORT when set
+reserve_ports "${HIDDEN_POLLS_PORT:-${JOURNEYS_PORT:-}}"
 PLAYWRIGHT="1.63.0"
 # Playwright's node modules from a cache folder when there is one (PLAYWRIGHT_NPM_CACHE), as tools/screenshots.sh does.
 cache="${PLAYWRIGHT_NPM_CACHE:-/mnt/pool/build-cache/npm-playwright-1.63}"

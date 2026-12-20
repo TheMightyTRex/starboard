@@ -84,7 +84,18 @@ file, or **Copy** to paste them somewhere else.
    happen.
 6. When you have finished, set **Detailed logging** back to **Off**.
 
-To check what will be copied before you share it, select **Show what will be copied**.
+To check the details before you share them, select **Show the details**. To attach them to the issue as a file
+instead, select **Download the details**.
+
+The details start with the diagnostics, in this order:
+
+- the versions of Starboard, the plug-in API, Python and the system, and of each app
+- whether each app answered and how long it took, with apps named by kind and number (such as "sonarr 1")
+- the last error Starboard logged
+- each plug-in's version and state, and why it or its last job failed
+
+Starboard removes passwords, API keys, cookies, sign-in headers, addresses and the names you gave it from all of
+it.
 
 ## Limit how much is kept
 

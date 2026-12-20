@@ -9,7 +9,8 @@
 # Needs Docker and network access the first time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PORT="${A11Y_PORT:-18796}"
+. tools/ports.sh  # PORT: free ports picked at run time, or A11Y_PORT when set
+reserve_ports "${A11Y_PORT:-}"
 PLAYWRIGHT="1.63.0"
 AXE_VERSION="4.14.0"
 work="$(mktemp -d)"

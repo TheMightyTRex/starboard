@@ -2776,6 +2776,11 @@ console.log("\n== CLD Connect a cloud service, Test connection, Monthly");
 const standin = base.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 2}`);
 const placesBefore = (await api("/api/backup/copies")).destinations.map((d) => d.id);
 const announced = () => page.evaluate(() => document.querySelector("#announcer")?.textContent || "");
+// B8 (CLD-17): the announcement is made a moment after the next step is drawn, so wait for it (up to 8 seconds) before reading it.
+const announcedSoon = async (re) => {
+  await page.waitForFunction((src) => new RegExp(src).test(document.querySelector("#announcer")?.textContent || ""), re.source, { timeout: 8000 }).catch(() => {});
+  return announced();
+};
 const activeId = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.className || "");
 await open("settings-general-backup.html#bk-copies-h");
 const addDrive = page.locator("#place-add-drive");
@@ -2888,7 +2893,8 @@ const hitBody = await catchHit.text();
 check("CLD-15", "the page the browser is sent to is Starboard's own and plain: no code, no state, no rclone", catchHit.status() === 200 && /Go back to Starboard/.test(hitBody)
   && /You can close this tab/.test(hitBody) && !/made|rclone|state/i.test(hitBody) && !/<script/.test(hitBody), hitBody.slice(0, 200));
 await page.locator("[data-step=folder]").waitFor({ timeout: 15000 });
-check("CLD-15", "this page moves on by itself, and says so", /Signed in to Dropbox/.test(await announced()), await announced());
+const finished15 = await announcedSoon(/Signed in to Dropbox/);
+check("CLD-15", "this page moves on by itself, and says so", /Signed in to Dropbox/.test(finished15), finished15);
 await closeWizard();
 state15 = await startDropbox();
 const catchBad = await page.request.get(`${catchAt}/?state=SomeoneElse123&code=x`);
@@ -2912,7 +2918,8 @@ check("CLD-17", "an address from another sign-in is not sent by itself either", 
 const rightPaste = await pasteInto(signinAddress(state15));
 check("CLD-17", "the right address pasted into the box goes on by itself, and is not left in the box", rightPaste.prevented && rightPaste.value === "");
 await page.locator("[data-step=folder]").waitFor({ timeout: 15000 });
-check("CLD-17", "and the sign-in finishes", /Signed in to Dropbox/.test(await announced()), await announced());
+const finished17 = await announcedSoon(/Signed in to Dropbox/);
+check("CLD-17", "and the sign-in finishes", /Signed in to Dropbox/.test(finished17), finished17);
 await closeWizard();
 state15 = await startDropbox();
 check("CLD-18", "Paste from the clipboard is a button beside the box", await page.locator("#cloud-answer-clipboard").count() === 1
@@ -3496,7 +3503,8 @@ check("PEOPLE-10", "a password under 10 characters is refused and the dialog sta
 await page.fill("#acct-jellyfin-own", "my own journey password");
 await page.locator("dialog[open] button[value=ok]").click();
 await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 8000 }).catch(() => {});
-await page.waitForTimeout(500);
+// B8: the account is drawn again after the dialog closes; wait for it (up to 8 seconds) rather than a fixed half second.
+await page.waitForFunction(() => /Password made, not set/.test(document.querySelector("#acct-jellyfin-more")?.innerText || ""), null, { timeout: 8000 }).catch(() => {});
 check("PEOPLE-11", "after a reset the account is made, not set in the app, and says it was chosen by you", /Password made, not set/.test(await page.locator("#acct-jellyfin-more").innerText()) && /Chosen by you/.test(await page.locator("#acct-jellyfin-reveal").evaluate((n) => n.parentElement.innerText)));
 await page.locator("#acct-jellyfin-show").click();
 await page.waitForSelector("dialog[open] #acct-jellyfin-pw", { timeout: 8000 });

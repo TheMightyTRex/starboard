@@ -43,7 +43,7 @@ import threading
 import time
 import urllib.parse
 
-from . import deprecations, plugin_capabilities
+from . import deprecations, logs, plugin_capabilities
 
 API_VERSION = "1.16.0"  # 1.16.0 (19 December 2026, DASH-767): GET /widget, five counts for Homepage and Homarr (scope apps). 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
 # 1.14.0 (28 November 2026, DASH-655): three more read-only MCP tools (read_logs, list_apps_and_updates, explain_error), every MCP answer masked and marked untrusted, new audit lines (key_used, mcp_error, mcp_refused, mcp_turned_on and mcp_turned_off, and more in mcp_call and key_created); no route changed. 1.13.0 (28 November 2026, DASH-620, plug-in API 1.25): POST /plugin/fetch, a fetch from a named site for a plug-in with fetch, answered only to its own key. 1.12.0 (27 November 2026, DASH-572, plug-in API 1.24): POST /plugin/hold, a hold on heavy work from a plug-in with power:hold, answered only to its own key; /download-hours says what is held. 1.11.0 (26 November 2026, DASH-603): capabilities in GET /, the names of the optional plug-in parts this Starboard has. 1.10.0 (26 November 2026, DASH-603): deprecations in GET /, Deprecation and Sunset headers on a route that is going, 410 gone once removed. 1.9.0 (26 November 2026): several backup places in /backup/copies (destinations, safe, settings_zip), the test for each, and POST /backup/settings-copy. 1.8.0 (20 November 2026, plug-in API 1.17): POST /plugin/alerts, alerts from a plug-in with alerts:send, answered only to its own key. 1.7.0 (19 November 2026, DASH-464): /mcp, read-only tools for AI assistants, off until turned on. 1.6.0 (16 November 2026, DASH-452): /backup/copies and its test. 1.5.0: Install all updates (DASH-454). 1.4.0 (16 November 2026, DASH-451): /logs/limits and /logs/delete. 1.3.0 (15 November 2026, DASH-434): /downloads/issues. 1.2.0 (DASH-424): updates
@@ -649,7 +649,6 @@ def routes():
         top of what each line had taken out when written (addresses, hosts, emails, keys, the site's and computer's
         names). Only for keys that ticked Logs."""
         import socket
-        from . import logs
         level = (q.get("level") or ["all"])[0]
         if level not in ("all", "problems"):
             raise ValueError("Choose level from all or problems")
@@ -662,7 +661,7 @@ def routes():
 
     def log_limits(h, m, q):
         """The log limits, what the logs take now and the apps' own limit from Docker (DASH-451)."""
-        from . import app_logs, logs
+        from . import app_logs
         return logs.limits_answer(h.app, app_logs.limits())
 
     def update_list(h, m, q):
@@ -833,7 +832,7 @@ QUEUE_ACTIONS = ("remove", "block", "block-search", "import", "ignore")
 # STARBOARD-CAPABILITIES-2026-11-09.md) that call only apps already set up and change no setting.
 
 def actions():
-    from . import containers, library, logs, services, watch
+    from . import containers, library, services, watch
 
     def download_action(h, m, q, b):
         cfg = h.app.config
@@ -961,7 +960,7 @@ def actions():
             try:
                 results[d["id"]] = backup_copies.test(h.app.data_dir, d["id"])
             except backup_copies.CopyError as e:
-                results[d["id"]] = {"ok": False, "error": str(e)}
+                results[d["id"]] = {"ok": False, "error": logs.redact_secrets(str(e))}
         first = results[places[0]["id"]]
         if len(places) == 1 and first.get("error") and "running already" in first["error"]:
             raise Conflict(first["error"], "cannot_test")

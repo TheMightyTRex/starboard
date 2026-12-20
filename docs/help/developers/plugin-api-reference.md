@@ -368,6 +368,27 @@ Starboard reads the whole sentence aloud, in plain words, after a change.
 
 Starboard draws a page that uses none of these as before.
 
+## Adding itself to Reelix (API 1.31)
+
+Starboard asks a plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` what it offers. It sends a
+`POST` to the manifest's `path` in the first container, with the key in `X-Api-Key`. The body is an empty JSON object, and
+the limit is 30 seconds.
+
+Starboard asks when the person selects **Review**, and again when they select **Add to Reelix**. If the two answers
+differ, Starboard adds nothing.
+
+```json
+{"items": [
+  {"kind": "downloadclients", "implementation": "Slskd", "name": "Soulseek",
+   "fields": {"host": "slskd.example", "port": 5030, "apiKey": "..."}}
+]}
+```
+
+- `kind` is `downloadclients` or `indexers`. Starboard leaves out anything else.
+- `implementation` is the name Reelix gives that kind of download app or site, as in its `/{kind}/schema`.
+- `fields` holds the values for Reelix's form. Starboard sends only the fields Reelix's form names, each as the kind
+  of value it gives. It takes up to four items, and up to 30 fields in each.
+
 ## A Discover page (API 1.29)
 
 A plug-in with `discover` in its manifest gets a Discover page. Starboard calls the first container with a `POST` to the manifest's

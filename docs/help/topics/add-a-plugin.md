@@ -147,6 +147,20 @@ Some plug-ins come with an installer. Run it on any computer with Python, such a
 your Starboard's address, such as `http://192.168.1.20:8095`. Your browser opens the **Catalogue** page with the
 plug-in already shown under **Add one from elsewhere**. Select **Install** and its name, then carry on from step 3.
 
+
+### Add a plug-in to Reelix
+
+Some plug-ins, such as a download app, can add themselves to Reelix. Their page has **Add to Reelix**.
+
+1. Select **Review what it adds**. A slide-out lists each thing it would add to Reelix, with every value. A key or
+   password is said to be there, but not shown.
+2. Enter your Reelix password, then select **Add to Reelix**. Starboard signs in to Reelix for this change only, then
+   signs out.
+3. The slide-out shows what Reelix has now, read back from Reelix.
+
+Starboard adds only what the slide-out listed. If the plug-in changes what it offers in between, Starboard adds nothing and asks
+you to review it again.
+
 ## Test a plug-in
 
 If you make plug-ins, test one before you share it. In **Settings**, then **Plug-ins**, then **Catalogue**, under **Test a plug-in**,

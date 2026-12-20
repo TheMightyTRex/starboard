@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.30.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.31.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -154,6 +154,7 @@ people read every one, and the plug-in's API key gets only the read permissions 
 | `network:vpn` | Run inside your VPN connection | medium | none |
 | `jellyfin:key` | Use Jellyfin's API key, kept by Starboard | high | none |
 | `reelix:key` | Use Reelix's API key, kept by Starboard (API 1.6) | high | none |
+| `reelix:offer` | Offer to add itself to Reelix as a download app or a site to search, only when you agree and give Reelix's admin password (API 1.31) | medium | none |
 | `usenet:servers` | Use your news server's address and sign-in, from NZBGet or SABnzbd (API 1.6) | high | none |
 | `network:port` | Open its own web page on your home network, at a port Starboard chooses (API 1.13) | medium | none |
 | `appearance:styles` | Add styles to Display: colours, corners, a font and shadows, checked for accessibility | low | none |
@@ -925,6 +926,24 @@ only while the page is open. It needs no permission of its own: the plug-in neve
 
 Starboard shows the page in the Discover menu, named for the plug-in, once the plug-in is turned on. Name `>=1.29` in `starboard_api` to use it.
 
+## Adding itself to Reelix (reelix_offer)
+
+From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix. It may be a
+download app (`downloadclients`), a site to search (`indexers`) or both. Its page in Starboard then has **Add to Reelix**.
+
+```json
+"permissions": ["reelix:offer"],
+"reelix_offer": {"path": "/reelix-offer"}
+```
+
+- `path` is the address in the plug-in's first container that Starboard asks what to add.
+- Starboard shows the person every field and value first. A field whose name holds key, password, secret or token is said
+  to be there, never shown.
+- Starboard adds it only after the person agrees and gives Reelix's admin password. It signs in to Reelix for that one
+  change, then signs out. It sends only the fields Reelix's own form names, and leaves alone one Reelix already has by the
+  same kind and name. Then it reads each one back from Reelix and shows it.
+- The plug-in never gets Reelix's key or password.
+
 ## A media server in its own container (provides and media_server)
 
 Jellyfin, Emby and Plex come with Starboard and run inside it (API 1.27). Any other media server is a plug-in with a container that
@@ -1028,6 +1047,8 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.27 | 13 December 2026 | `provides: "media-server"` and the `media_server` block: a media server with its own container answers the contract over HTTP at `/media-server/`; `slot:media-server` is no longer only for plug-ins that come with Starboard |
 | 1.28 | 16 December 2026 | `media_types`: up to four more media types for Starboard's list (id, label, plural, icon, capabilities), listed by `GET /api/media-types` and `GET /api/v1/media-types`; the six core types cannot be replaced |
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
+| 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
+| 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog](api-changelog.md).

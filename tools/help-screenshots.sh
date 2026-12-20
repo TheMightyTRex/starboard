@@ -7,7 +7,8 @@
 # KEEP_FAILED=1 keeps the pictures that fail the mark-up check, to look at, in KEEP_FAILED_DIR (default /tmp/help-shots-failed).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PORT="${SHOTS_PORT:-18792}"
+. tools/ports.sh  # PORT: free ports picked at run time, or SHOTS_PORT when set
+reserve_ports "${SHOTS_PORT:-}"
 PLAYWRIGHT="1.63.0"
 # Playwright's node modules from a cache folder when there is one (PLAYWRIGHT_NPM_CACHE), so a run needs no download.
 cache="${PLAYWRIGHT_NPM_CACHE:-/mnt/pool/build-cache/npm-playwright-1.63}"

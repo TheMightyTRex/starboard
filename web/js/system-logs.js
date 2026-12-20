@@ -122,8 +122,10 @@ function renderReport() {
       window.SharedComponents.savedHere(note, "Copied. Paste it into the issue.");
     } catch { problem("Could not copy. Use Download instead"); }
   });
+  // S-DIAG: the same details as one file, for an issue that takes an attachment.
+  const download = el("a", { class: "btn", href: "/api/logs/report?download=1", download: "" }, icon("download"), "Download the details");
   const preview = el("pre", { class: "code-block", text: "Loading…" });
-  const details = el("details", {}, el("summary", { text: "Show what will be copied" }), preview);
+  const details = el("details", {}, el("summary", { text: "Show the details" }), preview);
   details.addEventListener("toggle", async () => {
     if (details.open) preview.textContent = await (await fetch("/api/logs/report", { credentials: "same-origin" })).text();
   });
@@ -138,7 +140,7 @@ function renderReport() {
         el("div", { class: "field field--short" }, el("label", { for: "detail-choice", text: "Detailed logging" }), detailSelect)),
       el("li", {}, el("strong", { text: "Do the thing that went wrong again. " })),
       el("li", {}, el("strong", { text: "Copy the details and open an issue. " }), "Paste them in, and say what you expected to happen. ",
-        el("div", { class: "actions" }, copy, issue))),
+        el("div", { class: "actions" }, copy, download, issue))),
     el("p", { class: "small muted", text: "Starboard removes personal details before it writes anything to its log. These are passwords, API keys and tokens, IP addresses, host and computer names, email addresses, the user name in folder paths and the dashboard's name. Read the text before you post it all the same." }),
     details);
 }

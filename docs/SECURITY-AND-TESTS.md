@@ -73,6 +73,29 @@ Latest results: 9 December 2026 (Starboard 0.43.0). The table at the end has eve
   by Starboard itself (`frame-ancestors 'self'`). Every other page refuses any frame.
 - **Home network** can be switched off, so nothing else on the network can connect at all.
 
+### Where secrets are kept and where they go (S-SECRETS, 19 December 2026)
+
+An audit of every secret Starboard holds, and every way out of Starboard: the logs, the problem report, the API, error
+answers and the exports.
+
+| Secret | Kept in | Settings backup | Logs, problem report, error answers |
+|---|---|---|---|
+| Jellyfin, Reelix and other apps' API keys, NZBGet's user and password | `config.json` (`services[].api_key`), readable by Starboard only (0600) | Yes, so a restore works; the backup holds keys and is kept like the settings | Never: each saved key is removed wherever it turns up, even when an app repeats it back |
+| Indexer and download app passwords | In the apps themselves; Starboard keeps only the app's key | No | Removed by name (`password=`, `credentials=`) and as a saved key |
+| Plug-in secret settings and plug-in keys | `plugins/<id>/settings.json` and `state.json` (0600) | Never: a secret setting is left out | Never |
+| VPN keys and passwords | The Install apps files on the server | Never | Never |
+| Sign-in password, recovery codes, two-step and single sign-on secrets | `config.json` under `auth`, as hashes where possible | Never | Never |
+| Session cookies | Only their SHA-256 hashes, in `sessions.json` | Never | `Cookie` and `Set-Cookie` lines lose their whole value |
+
+What changed with the audit:
+- Every line Starboard writes, and the problem report, lose the whole value of a secret header. These are `Cookie`,
+  `Set-Cookie`, `Authorization`, `X-Emby-Authorization`, `X-Emby-Token`, `X-MediaBrowser-Token`, `X-Api-Key` and
+  `Proxy-Authorization`.
+- They also lose a password in an address (`http://user:password@host`), quoted tokens (`Token="..."`), passphrases,
+  session ids, credentials and every app key saved in Starboard.
+- Error answers from Starboard's own API lose the same secrets. Addresses and names stay in them, because the person
+  reading an error is signed in to their own server.
+
 ### A known risk: Starboard's user is as strong as root (issue #187, accepted 19 November 2026)
 
 Starboard updates and runs your apps through Docker. The installer therefore gives it Docker's control socket, and
@@ -145,6 +168,28 @@ threat, its control and its result, needs no secrets and touches only what it ma
   in a container can. Apps such as Jellystat need some of them. Turn off a plug-in you do not trust.
 - With the Docker socket, Starboard itself is as strong as root (issue #187). The least-access profile is the way
   round it, at the cost above.
+
+### A plug-in adding itself to Reelix: the security look (DASH-786, 20 December 2026)
+
+Plug-in API 1.31 lets a plug-in offer to add itself to Reelix. It goes through the same admin gate as Reelix's settings in
+Starboard, with these limits:
+
+- Only a plug-in that has the permission `reelix:offer` and that the person turned on. Its install warning names the
+  permission, at medium risk. The plug-in cannot start it: the person selects **Review**, then gives Reelix's admin
+  password in the slide-out.
+- Only download apps and sites to search. Never notifications, where Reelix's Custom Script could run a command, and
+  never any other part of Reelix.
+- Exactly what the person read: Starboard keeps a SHA-256 fingerprint of the offer it showed. When the person agrees,
+  Starboard asks the plug-in again and adds nothing if the two differ. The browser sends only the fingerprint.
+- Only the fields Reelix's own form names, each as the kind of value it gives. Starboard never changes one that Reelix
+  already has by the same kind and name.
+- The password goes in the request body and counts towards Starboard's limit on password attempts. Starboard uses it
+  once to sign in, keeps nothing and signs out after the change. The plug-in never gets Reelix's key or password.
+- Starboard says a secret in the offer is there, but never shows it or sends it back to the browser. It reads the
+  result back from Reelix, which hides secrets itself.
+
+What it cannot stop: a plug-in the person trusts may offer an address that is not its own. Starboard shows the address
+in full before it adds anything.
 
 ## The security review, November 2026
 

@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **A plug-in can add itself to Reelix, when you agree (DASH-786):** a plug-in that offers it has **Add to Reelix** on its page. **Review** lists exactly what it would add, with any key hidden. Starboard adds it only after you give Reelix's admin password, then shows what Reelix has now. Plug-in API 1.31.0.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
@@ -15,6 +16,7 @@ add features.
 - **One settings renderer, starting with Reelix (DASH-856):** Reelix's Information, Files, Requests, Books and Music settings each come from one schema, drawn by the settings form. One server checker (`settings_schema.py`) checks every value. Choices save at once, typed boxes save with Save changes, and keys show Saved and Replace. The page, its address and its help stay the same.
 - **Tdarr leaves Settings, Apps (DASH-584):** Settings, Apps has a tab for Reelix and one for your media server (Jellyfin, Plex or Emby). Tdarr is a plug-in, so its choices are on its own page under Settings, Plug-ins. Older links to the Tdarr page still open it.
 - **Turn on says what a plug-in may do (S-PERM):** turning a plug-in on again now shows the install warning's plain words first. It says what the plug-in can read, change and reach, such as the network, folders and Jellyfin. It also says what it runs, such as containers and background jobs, and what it can never reach.
+- **The problem report holds the diagnostics (S-DIAG):** **Copy the details** in System, Logs, Report a problem now starts with the diagnostics. These are the versions, whether each app answered, the last error and each plug-in's state. **Download the details** saves the same as one file to attach to an issue. Secrets and personal details are removed from all of it.
 - **A progress bar in each row of Downloads, From a link (DASH-802):** the links queue now has columns, as the download queue has. They are Link, Progress, Done and State. Every bar starts and ends in the same place. Cancel and Try again sit with the state.
 - **Design system brought up to date (19 December 2026):** text now meets the preferred 7:1 contrast in every theme and style. Secondary text, links and status words are stronger, and accents are lighter in the dark themes. Each moving part follows Reduce motion on its own, and collection cards line up. In Windows Contrast themes the focus ring uses the system highlight colour.
 - **Design in Settings changes your own design (issue #283):** in Settings, General, Appearance, **Design** changes the Apps page for you at once. Tick **Make it the default design** to use it for everyone who has not chosen their own.
@@ -27,6 +29,7 @@ add features.
 - **Plug-in boundary tests and a least-access profile (issues #560 and #570):** hostile manifests, zips, Dockerfiles and builds are now regression tests. A CI job runs them against real Docker and lists each threat and its result. The new file `compose.bridge.yaml` runs Starboard with no Docker socket and no host networking, and CI starts it on every change. The security page explains what plug-ins can reach, and the known gaps.
 
 ### Fixed
+- **Secrets stay out of logs and error messages (S-SECRETS):** Starboard's log, the problem report and its error messages now remove more secrets. These are the whole of a cookie or sign-in header, a password written in an address, quoted tokens and every app key saved in Starboard. Starboard removes an app key even when an app repeats it back. Docs, Security lists where Starboard keeps each secret and where each can go.
 - **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.
   - Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.
 - **Discover pages from plug-ins load (DASH-840):** a plug-in's Discover page, such as AudioBookBay's, said "This page did not load, Not found". Starboard did not send /api/plugin-discover to the plug-in routes.
