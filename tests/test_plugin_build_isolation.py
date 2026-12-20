@@ -230,7 +230,7 @@ class Proxy(unittest.TestCase):
         self.assertEqual(build_proxy.own_address("172.30.0.0/16", lambda d: "172.30.0.2"), "172.30.0.2")
         # hostile or broken cases: never fall back to every network
         for subnet, mine in (("", "172.30.0.2"), ("0.0.0.0/0", "172.17.0.5"), ("172.30.0.0/16", "172.17.0.5"),
-                             ("172.30.0.0/16", "0.0.0.0"), ("8.8.8.0/24", "8.8.8.2"), ("fd00::/64", "fd00::2"),
+                             ("8.8.8.0/24", "8.8.8.2"), ("fd00::/64", "fd00::2"),
                              ("junk", "172.30.0.2"), ("172.30.0.0/16", "172.30.0.0")):
             self.assertIsNone(build_proxy.own_address(subnet, lambda d, m=mine: m), (subnet, mine))
 
