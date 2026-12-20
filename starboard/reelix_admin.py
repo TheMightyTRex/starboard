@@ -278,7 +278,7 @@ def route(handler, method, path):
     if method != "POST" or not m:
         return handler.error(404, "Not found")
     kind, action = m.group("kind"), m.group("action")
-    if kind not in KINDS and kind not in ("search", "library", "basics", "quality", "radio", "form", "folders", "people", "system", "direct", "extras"):
+    if kind not in KINDS and kind not in ("search", "library", "basics", "quality", "radio", "folders", "people", "system", "direct", "extras"):
         return handler.error(404, "Starboard does not change that part of Reelix")
     body = handler.body()
     address = handler.client_address_text()
@@ -339,15 +339,6 @@ def _act(app, reelix, base, kind, action, body):
             from . import reelix_backup_place  # where the backups are kept, and whether another disk is on offer (DASH-386)
             out["place"] = reelix_backup_place.place(app.data_dir, out.get("folder"))
         return out
-    if kind == "form":  # Information, Files, Requests, Books, Music (DASH-193, 195, 197)
-        from . import reelix_forms
-        if action == "open":
-            return reelix_forms.open_form(reelix, str(body.get("name", "")))
-        if action == "save":
-            out = reelix_forms.save_form(reelix, str(body.get("name", "")), body.get("values") or {})
-            logs.event("info", "reelix", f"{out['title']} saved")
-            return out
-        raise ValueError("Not something Starboard does")
     if kind == "folders":  # library folders after set-up (DASH-194)
         from . import reelix_folders
         if action == "open":

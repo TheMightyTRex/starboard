@@ -43,12 +43,17 @@ async function rxAskPassword(what, error = "") {
 // One call to Reelix's admin settings through Starboard. Asks for the password when none is held, and again when
 // Reelix refuses it. Returns the answer, or null when the person cancelled.
 async function rxCall(kind, action, body, what) {
+  return rxPost(`/api/reelix/admin/${kind}/${action}`, body, what);
+}
+
+// The same, for any Starboard route that signs in to Reelix for one request (the settings pages drawn from a schema).
+async function rxPost(path, body, what) {
   let error = "";
   for (let tries = 0; tries < 4; tries++) {
     let creds = rxHeld.password ? { password: rxHeld.password, user: rxHeld.user } : await rxAskPassword(what, error);
     if (!creds) return null;
     try {
-      const out = await api(`/api/reelix/admin/${kind}/${action}`, { method: "POST", body: { ...body, ...creds } });
+      const out = await api(path, { method: "POST", body: { ...body, ...creds } });
       rxHold(creds.password, creds.user);
       return out;
     } catch (e) {
@@ -637,76 +642,26 @@ function rxBasicsSection() {
 }
 
 // A section that opens behind the Reelix password (the same pattern as the others), drawn by `draw(answer, body)`.
-function rxLockedSection(id, title, about, kind, openBody, draw, what, openAction = "open") {
+function rxLockedSection(id, title, about, kind, openBody, draw, what, openAction = "open", opener = null) {
   const body = el("div", { class: "stack-4" });
   const unlock = () => el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), `Show ${title.toLowerCase()}`));
   const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
   async function open() {
     body.replaceChildren(el("p", { class: "muted", text: "Asking Reelix…" }));
-    try { const r = await rxCall(kind, openAction, openBody, what); if (!r) { locked(); return; } draw(r, body); }
+    try { const r = opener ? await opener() : await rxCall(kind, openAction, openBody, what); if (!r) { locked(); return; } draw(r, body); }
     catch (e) { body.replaceChildren(notice("danger", "Reelix could not be asked", e.message), unlock()); }
   }
   locked();
   return section(id, title, about, body);
 }
 
-// Information, Files, Requests, Books and Music (DASH-193, 195, 197): one form each, from Reelix's own settings.
+// Information, Files, Requests, Books and Music (DASH-193, 195, 197): one schema each, drawn by the shared settings
+// renderer (settings-schema.js, DASH-856) behind the Reelix password, which each request sends to sign in to Reelix.
 function rxFormSection(name, title, about) {
-  // Settings patterns 2 and 5: switches, choices and folders apply at once and say so beside themselves; typed text
-  // (numbers, words, keys) is one form with one Save at its foot.
-  const draw = (r, body) => {
-    const read = [];
-    const now = async (key, value, control, undo) => {
-      try {
-        const out = await rxCall("form", "save", { name, values: { [key]: value } }, `change ${title.toLowerCase()}`);
-        if (out) settingSaved(); else undo();
-      } catch (e) { undo(); problem(e.message, control); }
-    };
-    const rows = [], places = [], typed = [];
-    for (const f of r.fields) {
-      const id = `rx-${name}-${f.key}`;
-      if (f.type === "bool") {
-        const input = el("input", { type: "checkbox", role: "switch", id, "aria-labelledby": `${id}-l`, checked: !!f.value });
-        input.addEventListener("change", () => now(f.key, input.checked, input, () => { input.checked = !input.checked; }));
-        rows.push(settingRow(f.label, f.hint, el("label", { class: "switch" }, input), `${id}-l`));
-      } else if (f.type === "select") {
-        const select = el("select", { class: "select", id, "aria-labelledby": `${id}-l` }, f.choices.map((c) => el("option", { value: c.value, text: c.label, selected: c.value === f.value })));
-        let was = select.value;
-        select.addEventListener("change", () => { const v = select.value; now(f.key, v, select, () => { select.value = was; }).then(() => { was = select.value; }); });
-        rows.push(settingRow(f.label, f.hint, select, `${id}-l`));
-      } else if (f.type === "path") {  // pattern 4: a location, as Reelix sees it
-        let was = f.value ?? "";
-        const picker = locationPicker({ id, label: f.label, value: was, app: "reelix", hint: f.hint,
-          onChange: (v) => now(f.key, v, picker.input, () => { picker.input.value = was; picker.refresh(); }).then(() => { was = picker.input.value; }) });
-        places.push(picker.node);
-      } else if (f.type === "list") {
-        const tags = tagInput(f.label, listWords(f.value), id);
-        read.push(() => [f.key, tags.read()]);
-        typed.push(field(f.label, tags.node, { hint: [f.hint, TAG_HINT].filter(Boolean).join(" ") }));
-      } else {
-        const input = el("input", { class: "input", id, type: f.type === "secret" ? "password" : "text", autocomplete: "off", spellcheck: "false",
-          inputmode: f.type.includes("number") ? "numeric" : null, value: f.value ?? "" });
-        read.push(() => [f.key, input.value]);
-        typed.push(field(f.label, f.unit ? unitInput(input, f.unit) : input, { hint: f.hint }));
-      }
-    }
-    let form = null;
-    if (typed.length) {
-      const save = el("button", { type: "submit", class: "btn btn--primary" }, "Save");
-      form = el("form", { class: "form-stack", novalidate: true }, ...typed, el("div", { class: "actions" }, save, SharedComponents.savedSlot(`rx-${name}-saved`)));
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        save.disabled = true;
-        try {
-          const out = await rxCall("form", "save", { name, values: Object.fromEntries(read.map((fn) => fn())) }, `change ${title.toLowerCase()}`);
-          if (out) { draw(out, body); SharedComponents.savedHere(`rx-${name}-saved`); }
-        } catch (err) { problem(err.message, save); }
-        finally { save.disabled = false; }
-      });
-    }
-    body.replaceChildren(...[rows.length ? el("ul", { class: "settings-rows" }, rows) : null, ...places, form].filter(Boolean));
-  };
-  return rxLockedSection(`rx-${name}`, title, about, "form", { name }, draw, `show ${title.toLowerCase()}`);
+  const send = (action, body, what) => rxPost(settingsRoute("reelix", name, action), body, what);
+  const draw = (form, body) => body.replaceChildren(form);
+  return rxLockedSection(`rx-${name}`, title, about, null, null, draw, `show ${title.toLowerCase()}`, null,
+    () => schemaForm({ app: "reelix", page: name, send, folderApp: "reelix", what: `change ${title.toLowerCase()}` }));
 }
 
 // Folders (DASH-194): the library folders for each kind, as a list that opens (settings pattern 8). Edit opens the

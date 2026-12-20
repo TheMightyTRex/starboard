@@ -1,0 +1,128 @@
+/* settings-fields: a part of the shared components. Load it after components.css, on the pages that use it.
+ * Made by tools/parts.py from components.css in github.com/TheMightyTRex/design-system: change it there, not here. */
+@layer shared {
+  /* Fields for settings pages (DASH-855): the key and value list, the test connection field and the dependent group. */
+  .pairs {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .pairs__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .pairs__table caption {
+    margin-bottom: var(--space-2);
+    font-weight: var(--weight-strong);
+    text-align: left;
+  }
+  .pairs__table th {
+    padding: 0 var(--space-2) var(--space-1) 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    text-align: left;
+  }
+  .pairs__table td {
+    padding: var(--space-1) var(--space-2) var(--space-1) 0;
+    vertical-align: middle;
+  }
+  .pairs__table .input {
+    width: 100%;
+    min-width: 0;
+  }
+  .pairs__actions {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .pairs__actions .btn {
+    min-width: var(--control-h);
+  }
+  .pairs__actions .btn[aria-disabled="true"] {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+  .pairs__empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+  .pairs__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  /* A narrow box: each row is a card of its two fields, named by their column, with the buttons under them. */
+  @container (max-width: 34rem) {
+    .pairs__table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .pairs__table tr {
+      display: grid;
+      gap: var(--space-2);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .pairs__table td {
+      display: grid;
+      gap: var(--space-1);
+      padding: 0;
+    }
+    .pairs__table td[data-label]::before {
+      content: attr(data-label);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-strong);
+    }
+    .pairs__actions {
+      width: auto;
+      white-space: normal;
+    }
+    .pairs__actions {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+  }
+  .test-field {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .test-field__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .test-field__row > .input {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+  .test-field__row > .btn {
+    flex: none;
+  }
+  .test-field .tested:empty {
+    display: none;
+  }
+  .test-field .tested a {
+    font-weight: var(--weight-strong);
+  }
+  /* A dependent group sits after its controlling field, set in a little and ruled, so it reads as part of it. */
+  .dependent {
+    display: grid;
+    gap: var(--space-4);
+    margin-left: var(--space-2);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--color-divider);
+  }
+  .dependent[hidden] {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    .dependent { border-left-color: CanvasText; }
+    .pairs__actions .btn[aria-disabled="true"] { color: GrayText; }
+  }
+}

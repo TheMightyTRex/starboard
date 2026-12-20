@@ -12,6 +12,7 @@ add features.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
+- **One settings renderer, starting with Reelix (DASH-856):** Reelix's Information, Files, Requests, Books and Music settings each come from one schema, drawn by the settings form. One server checker (`settings_schema.py`) checks every value. Choices save at once, typed boxes save with Save changes, and keys show Saved and Replace. The page, its address and its help stay the same.
 - **Tdarr leaves Settings, Apps (DASH-584):** Settings, Apps has a tab for Reelix and one for your media server (Jellyfin, Plex or Emby). Tdarr is a plug-in, so its choices are on its own page under Settings, Plug-ins. Older links to the Tdarr page still open it.
 - **Turn on says what a plug-in may do (S-PERM):** turning a plug-in on again now shows the install warning's plain words first. It says what the plug-in can read, change and reach, such as the network, folders and Jellyfin. It also says what it runs, such as containers and background jobs, and what it can never reach.
 - **A progress bar in each row of Downloads, From a link (DASH-802):** the links queue now has columns, as the download queue has. They are Link, Progress, Done and State. Every bar starts and ends in the same place. Cancel and Try again sit with the state.

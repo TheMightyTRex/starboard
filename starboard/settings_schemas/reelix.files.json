@@ -1,0 +1,102 @@
+{
+ "schema": 1,
+ "id": "reelix.files",
+ "title": "Files",
+ "about": "How Reelix moves finished downloads into your library.",
+ "app": "Reelix",
+ "gate": "app-admin",
+ "groups": [
+  {
+   "id": "moving",
+   "title": "Moving files in",
+   "about": "How a finished download becomes a file in your library.",
+   "fields": [
+    {
+     "key": "import_mode",
+     "kind": "choice",
+     "label": "How finished files move in",
+     "hint": "A hard link adds the file without a copy, so torrents keep sharing.",
+     "choices": [
+      {
+       "value": "hardlink_or_copy",
+       "label": "Hard link, or copy when it cannot (recommended)"
+      },
+      {
+       "value": "copy",
+       "label": "Always copy"
+      },
+      {
+       "value": "move",
+       "label": "Move"
+      }
+     ]
+    },
+    {
+     "key": "delete_empty_folders",
+     "kind": "switch",
+     "label": "Delete empty folders",
+     "hint": "After the last file in a folder is deleted."
+    },
+    {
+     "key": "unmonitor_deleted",
+     "kind": "switch",
+     "label": "Stop following what you delete",
+     "hint": "When a file is deleted outside Reelix, Reelix stops searching for it."
+    },
+    {
+     "key": "import_extra_files",
+     "kind": "switch",
+     "label": "Bring in extra files",
+     "hint": "Subtitles and other files that come with a download."
+    },
+    {
+     "key": "analyze_video_files",
+     "kind": "switch",
+     "label": "Read each file's details",
+     "hint": "Resolution, sound and length, during scans."
+    },
+    {
+     "key": "recycle_bin_path",
+     "kind": "folder",
+     "label": "Recycle bin folder",
+     "hint": "Deleted and replaced files go here. Empty deletes them for good."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "title": "Space and extra files",
+   "about": "Free space to keep, how long recycled files stay and which extra files come in.",
+   "fields": [
+    {
+     "key": "minimum_free_space_mb",
+     "kind": "number",
+     "label": "Space to keep free",
+     "hint": "Reelix stops adding files when a library folder has less free than this.",
+     "min": 0,
+     "max": 10000000,
+     "required": false,
+     "unit": "MB"
+    },
+    {
+     "key": "recycle_bin_retention_days",
+     "kind": "number",
+     "label": "Keep recycled files for",
+     "hint": "0 keeps them for ever.",
+     "min": 0,
+     "max": 3650,
+     "required": false,
+     "unit": "days"
+    },
+    {
+     "key": "extra_file_extensions",
+     "kind": "list",
+     "label": "Extra file types",
+     "hint": "Such as srt and nfo.",
+     "max_items": 50,
+     "max_length": 40
+    }
+   ]
+  }
+ ]
+}
