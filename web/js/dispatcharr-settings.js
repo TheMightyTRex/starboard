@@ -41,53 +41,22 @@ function dpConnect(s) {
   return section("dp-connect", "Set up Dispatcharr", `Dispatcharr is installed at ${s.address}. Starboard makes its admin and a key for itself.`, form);
 }
 
+// Your IPTV source (DASH-856): drawn by the shared settings renderer from Dispatcharr's schema. The addresses and the
+// Xtream Codes password ask for Starboard's password before they are saved (the owner's rule for addresses and secrets).
+// After a save, Channels and Jellyfin are drawn again from the answer; the form stays, so focus stays on Save changes.
 function dpSource(s) {
-  const src = s.source || { kind: "m3u", url: "", username: "", max_streams: 0 };
-  const kind = (value, label, hint) => el("label", { class: "option-card" },
-    el("input", { type: "radio", name: "dp-kind", id: `dp-kind-${value}`, value, checked: src.kind === value }),
-    el("strong", { text: label }), el("small", { text: hint }));
-  const kinds = el("fieldset", { class: "stack-2" }, el("legend", { class: "field__label", text: "What your provider gave you" }),
-    el("div", { class: "option-cards" },
-      kind("m3u", "Playlist address", "One address that ends in .m3u or .m3u8, or has get.php in it."),
-      kind("xc", "Xtream Codes", "A server address with a user name and password.")));
-  const url = el("input", { class: "input", id: "dp-url", type: "url", value: src.url, autocomplete: "off", spellcheck: "false", inputmode: "url" });
-  const user = el("input", { class: "input", id: "dp-user", value: src.username, autocomplete: "off", spellcheck: "false" });
-  const pass = el("input", { class: "input", id: "dp-pass", type: "password", autocomplete: "new-password",
-    placeholder: s.source?.kind === "xc" ? "Set. Leave empty to keep it" : "" });
-  const guide = el("input", { class: "input", id: "dp-guide", type: "url", value: s.guide?.url || "", autocomplete: "off", spellcheck: "false", inputmode: "url" });
-  const most = el("input", { class: "input", id: "dp-most", type: "number", min: "0", max: "50", step: "1", value: String(src.max_streams || 0) });
-  const urlField = field("Playlist address", url, { required: true });
-  const userField = field("User name", user, { required: true });
-  const passField = field("Password", pass, { hint: "Dispatcharr keeps it. Starboard does not." });
-  const save = el("button", { type: "submit", class: "btn btn--primary", id: "dp-save" }, "Save");
-  const form = el("form", { class: "form-stack", novalidate: true }, kinds, urlField, userField, passField,
-    field("Guide address (optional)", guide, { hint: "An XMLTV address, often ending in .xml or .xml.gz, or xmltv.php. Without one, channels have no programmes." }),
-    field("Streams at once", most, { short: true, hint: "How many your provider lets you watch at the same time. 0 means no limit." }),
-    el("div", { class: "actions" }, save));
-  const show = () => {
-    const xc = form.querySelector("input[name=dp-kind]:checked")?.value === "xc";
-    userField.hidden = !xc;
-    passField.hidden = !xc;
-    urlField.querySelector("label").firstChild.textContent = xc ? "Server address" : "Playlist address";
-  };
-  form.addEventListener("change", (e) => { if (e.target.name === "dp-kind") show(); });
-  show();
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const xc = form.querySelector("input[name=dp-kind]:checked").value === "xc";
-    const wrong = [];
-    if (!url.value.trim()) wrong.push([url, xc ? "Enter your IPTV server's address" : "Enter your playlist address"]);
-    if (xc && !user.value.trim()) wrong.push([user, "Enter the user name your IPTV provider gave you"]);
-    formErrors(form, wrong);
-    if (wrong.length) return;
-    save.disabled = true;
-    await dpSend("/api/dispatcharr", "PUT", { kind: xc ? "xc" : "m3u", url: url.value.trim(), username: user.value.trim(), password: pass.value,
-      guide: guide.value.trim(), max_streams: Number(most.value || 0) }, save);
-    save.disabled = false;
-  });
+  const holder = el("div", { class: "stack-4", "aria-busy": "true" }, SharedComponents.wait("Loading your IPTV source"));
   const status = s.source && s.source.message
     ? notice(s.source.status === "error" ? "warning" : "info", "What Dispatcharr says about your playlist", s.source.message) : null;
-  return section("dp-source", "Your IPTV source", "Your provider's playlist and guide. Starboard adds them to Dispatcharr.", status, form);
+  schemaForm({ app: "dispatcharr", page: "source", heading: 2, id: "dp", what: "save your IPTV source",
+    onSaved: async (out) => {
+      if (out.done?.length) SharedComponents.say(out.done.join(". "));  // the saved note beside Save says Saved; this says what was done
+      const now = await api("/api/dispatcharr").catch(() => null);
+      if (now) { $("#dp-channels")?.replaceWith(dpChannels(now)); $("#dp-jellyfin")?.replaceWith(dpJellyfin(now)); }
+    } })
+    .then((form) => { holder.removeAttribute("aria-busy"); holder.replaceChildren(...[status, form].filter(Boolean)); })
+    .catch((e) => { holder.removeAttribute("aria-busy"); holder.replaceChildren(notice("danger", "Your IPTV source could not be read", e.message)); });
+  return holder;
 }
 
 function dpChannels(s) {
@@ -102,7 +71,9 @@ function dpChannels(s) {
   const say = !s.source ? "Add your IPTV source first."
     : s.channels ? "Choose and order channels in Dispatcharr, Channels. Jellyfin shows what Dispatcharr offers."
       : `Jellyfin shows channels, not streams. Make channels turns up to ${s.most_channels} streams into channels; choose fewer in Dispatcharr later.`;
-  return section("dp-channels", "Channels", say, facts, action);
+  const out = section("dp-channels", "Channels", say, facts, action);
+  out.id = "dp-channels";
+  return out;
 }
 
 function dpJellyfin(s) {
@@ -119,7 +90,9 @@ function dpJellyfin(s) {
       el("p", { text: j.tuner ? "Jellyfin has the tuner but not the guide yet." : "Jellyfin does not have Dispatcharr yet. Saving your source adds it." }),
       el("div", { class: "actions" }, add));
   }
-  return section("dp-jellyfin", "Jellyfin", "Dispatcharr as a tuner in Jellyfin, with its guide.", body);
+  const out = section("dp-jellyfin", "Jellyfin", "Dispatcharr as a tuner in Jellyfin, with its guide.", body);
+  out.id = "dp-jellyfin";
+  return out;
 }
 
 function dpDraw(s, focusId) {

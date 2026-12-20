@@ -140,11 +140,6 @@ async function startJellyfin() {
     } catch (err) { importError.replaceChildren(notice("danger", "Not started", err.message)); }
   });
   const users = h.jellyfin_users;
-  const whoPick = el("select", { class: "select", id: "jf-you-pick" },
-    el("option", { value: "", text: "Jellyfin's first admin (the one Starboard made)" }),
-    users.map((u) => el("option", { value: u, text: u, selected: (config.extras.jellyfin_user || "") === u })));
-  whoPick.addEventListener("change", () => saveGeneral({ extras: { jellyfin_user: whoPick.value } }, true).catch((e) => problem(e.message)));
-  const whose = field("Show what this user has watched", whoPick);
   const mapping = h.accounts.length ? accountRows(h.accounts, users, {
     caption: "Accounts and the Jellyfin user each one goes to", app: "Jellyfin", none: "Do not import", userOf: (a) => a.jellyfin_user,
     counts: (a) => `${countWords(a.films, "film", "films")}, ${countWords(a.episodes, "episode", "episodes")}, ${a.applied} applied`,
@@ -173,10 +168,14 @@ async function startJellyfin() {
     last.unmatched_count > last.unmatched.length ? el("p", { class: "small muted", text: `Showing the first ${last.unmatched.length} of ${last.unmatched_count}.` }) : null) : null;
 
   // User defaults
+  // User defaults and Your Jellyfin user: the plain parts, drawn by the shared settings renderer (DASH-856). Each group is
+  // the page's section; the defaults job's last run and Run now follow its switch.
   const df = jobs.defaults;
-  const defaultRows = el("ul", { class: "settings-rows" },
-    settingRow("Give every Jellyfin user the defaults", withCost("Every hour, users who have not chosen otherwise get: Live TV opens on the Guide. New users get it too.", "defaults"),
-      sw("df-on-l", x().defaults, (on) => save({ defaults: on })), "df-on-l"));
+  const plain = (page, after = []) => schemaForm({ app: "jellyfin", page, heading: 2, id: "jf" })
+    .then((form) => { form.querySelector(".settings-form__group")?.append(...after); return form; })
+    .catch((e) => notice("danger", "Could not load these settings", e.message));
+  const [defaultsForm, whoseForm] = await Promise.all([plain("defaults", [el("div", { class: "actions" }, jobRun(df), runNow("defaults", "Defaults"))]),
+    users.length ? plain("you") : null]);
 
   const plugins = el("div", { class: "stack-4", "aria-busy": "true", id: "jf-plugins-list" }, el("p", { class: "muted", text: "Asking Jellyfin…" }));
   drawJellyfinPlugins(plugins);
@@ -194,9 +193,8 @@ async function startJellyfin() {
     missing,
     section("jf-plugins", "Recommended plug-ins", "Skip intros and credits, play statistics, one item for each film with several versions, and Trakt. Installed and set up through Jellyfin, one choice each.", plugins),
     section("jf-metadata", "Pictures and details", "Where Jellyfin keeps the posters, photos and details it saves.", metadataBox),
-    section("jf-defaults", "User defaults", null, defaultRows, el("div", { class: "actions" }, jobRun(df), runNow("defaults", "Defaults"))),
-    users.length ? section("jf-you", "Your Jellyfin user",
-      "The Library shows what this Jellyfin user has watched, and Mark as watched changes it for them.", whose) : null,
+    defaultsForm,
+    whoseForm,
   ].filter(Boolean));
 }
 

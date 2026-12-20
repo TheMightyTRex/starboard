@@ -10,11 +10,6 @@ function tdSection(id, title, desc, ...content) {
     ...content.filter(Boolean));
 }
 
-function tdChoice(name, value, label, hint, checked) {
-  return el("label", { class: "option-card" }, el("input", { type: "radio", name, value, checked }), el("strong", { text: label }),
-    el("small", { text: hint }));
-}
-
 async function tdDraw(said, box = $("#tdarr-sections"), inPlugin = false) {
   const again = (words) => tdDraw(words, box, inPlugin);
   let s;
@@ -50,37 +45,11 @@ async function tdDraw(said, box = $("#tdarr-sections"), inPlugin = false) {
     box.replaceChildren(notice("info", "Tdarr is not connected yet", "Connect gives Tdarr a key Starboard keeps, so you never sign in to Tdarr; it restarts once.", go));
     return;
   }
-  // Every choice applies at once and says so beside itself (settings pattern 2): there is nothing to type here.
-  const form = el("form", { class: "stack-4", novalidate: true });
-  let saved = s;
-  const send = async (control) => {
-    try {
-      await api("/api/tdarr", { method: "PUT", body: { mode: form.mode.value, at_once: Number(atOnce.value), night: form.when.value === "night",
-        libraries: { films: form["lib-films"].checked, series: form["lib-series"].checked } } });
-      settingSaved();
-    } catch (err) { problem(err.message, control); again(); }
-  };
-  const libs = el("fieldset", { class: "stack-2" }, el("legend", { class: "field__label", text: "Libraries" }),
-    ...[["films", "Films", "/media/movies"], ["series", "Series", "/media/tv"]].map(([k, label, folder]) => el("label", { class: "check" },
-      el("input", { type: "checkbox", name: `lib-${k}`, checked: saved.libraries[k] || !Object.values(saved.libraries).some(Boolean) }),
-      el("span", { class: "check__text" }, el("strong", { text: label }), el("span", { class: "check__hint", text: `Tdarr names it ${folder}` })))));
-  const mode = el("fieldset", { class: "stack-2" }, el("legend", { class: "field__label", text: "What Tdarr does" }),
-    el("div", { class: "option-cards" },
-      tdChoice("mode", "save_space", "Save space", "Converts to H.265 and keeps the new file only when it is smaller. Same picture, often half the size.", s.mode === "save_space"),
-      tdChoice("mode", "check_only", "Check files only", "Finds damaged files and changes nothing.", s.mode === "check_only"),
-      tdChoice("mode", "off", "Off", "Tdarr does nothing until you choose again.", s.mode === "off")));
-  const atOnce = el("select", { class: "select", id: "td-at-once", "aria-labelledby": "td-at-once-l" }, [1, 2, 3, 4].map((n) =>
-    el("option", { value: String(n), text: n === 1 ? "1 at a time (lightest)" : `${n} at a time`, selected: (s.at_once || 1) === n })));
-  const when = el("fieldset", { class: "stack-2" }, el("legend", { class: "field__label", text: "When" }),
-    el("div", { class: "option-cards" },
-      tdChoice("when", "any", "Any time", "Starts on new files straight away.", !s.night),
-      tdChoice("when", "night", "In quiet hours", `${s.quiet_hours || "01:00 to 06:00"}${s.quiet_from_download_hours ? ", your download hours" : ""}, so the server stays quick in the day.`, s.night)));
-  form.append(libs, mode, el("ul", { class: "settings-rows" }, el("li", { class: "setting" },
-    el("div", { class: "setting__text" }, el("span", { class: "setting__label", id: "td-at-once-l", text: "Conversions at once" }),
-      el("span", { class: "setting__hint", text: "Each one uses about one processor core while it runs." })),
-    el("div", { class: "setting__control" }, atOnce))), when);
-  form.addEventListener("change", (e) => send(e.target));
-  form.addEventListener("submit", (e) => e.preventDefault());
+  // Every choice applies at once and says so beside itself (settings pattern 2): there is nothing to type here. Drawn
+  // by the shared settings renderer from Tdarr's schema (settings-schema.js, DASH-856).
+  let form;
+  try { form = await schemaForm({ app: "tdarr", page: "choices", heading: inPlugin ? 3 : 2, id: "td", what: "change what Tdarr does" }); }
+  catch (e) { box.removeAttribute("aria-busy"); box.replaceChildren(notice("danger", "Tdarr's settings could not be read", e.message)); return; }
   const done = el("dl", { class: "facts" }, ...[["Files Tdarr knows", s.files], ["Converted", s.converted], ["Checked", s.checked],
     ["Space saved", `${s.saved_gb} GB`]].flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: String(v) })]));
   box.removeAttribute("aria-busy");
@@ -92,7 +61,7 @@ async function tdDraw(said, box = $("#tdarr-sections"), inPlugin = false) {
   }
   box.replaceChildren(...[
     said ? notice("success", said) : null,
-    tdSection("td-choices", "What Tdarr does", "Starboard writes these into Tdarr; Tdarr's own page still shows everything.", form),
+    form,
     tdSection("td-done", "So far", others, done)].filter(Boolean));  // replaceChildren would write an empty notice as "null"
 }
 

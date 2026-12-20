@@ -1,0 +1,81 @@
+{
+ "schema": 1,
+ "id": "dispatcharr.source",
+ "title": "Your IPTV source",
+ "app": "Dispatcharr",
+ "about": "Your provider's playlist and guide. Starboard adds them to Dispatcharr.",
+ "groups": [
+  {
+   "id": "source",
+   "title": "Your IPTV source",
+   "about": "Your provider's playlist and guide. Starboard adds them to Dispatcharr.",
+   "fields": [
+    {
+     "key": "kind",
+     "kind": "choice",
+     "label": "What your provider gave you",
+     "default": "m3u",
+     "choices": [
+      {
+       "value": "m3u",
+       "label": "Playlist address",
+       "hint": "One address that ends in .m3u or .m3u8, or has get.php in it."
+      },
+      {
+       "value": "xc",
+       "label": "Xtream Codes",
+       "hint": "A server address with a user name and password."
+      }
+     ]
+    },
+    {
+     "key": "url",
+     "kind": "address",
+     "label": "Playlist or server address",
+     "required": true,
+     "hint": "The playlist address, or for Xtream Codes the server's address, starting http:// or https://.",
+     "max_length": 2000
+    },
+    {
+     "key": "username",
+     "kind": "text",
+     "label": "User name",
+     "hint": "The user name your IPTV provider gave you.",
+     "max_length": 200,
+     "show_if": {
+      "key": "kind",
+      "value": "xc"
+     }
+    },
+    {
+     "key": "guide",
+     "kind": "address",
+     "label": "Guide address (optional)",
+     "hint": "An XMLTV address, often ending in .xml or .xml.gz, or xmltv.php. Without one, channels have no programmes.",
+     "max_length": 2000
+    },
+    {
+     "key": "max_streams",
+     "kind": "number",
+     "label": "Streams at once",
+     "min": 0,
+     "max": 50,
+     "default": 0,
+     "hint": "How many your provider lets you watch at the same time. 0 means no limit.",
+     "unit": "streams"
+    },
+    {
+     "key": "password",
+     "kind": "secret",
+     "label": "Xtream Codes password",
+     "hint": "Dispatcharr keeps it. Starboard does not.",
+     "max_length": 200,
+     "show_if": {
+      "key": "kind",
+      "value": "xc"
+     }
+    }
+   ]
+  }
+ ]
+}

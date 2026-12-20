@@ -550,7 +550,11 @@ function appSettingsSection(p) {
   if (!app) return null;
   if (p.state !== "enabled") return section(`pl-${p.id}-app`, "Settings", `Turn on ${p.name} on State to change its settings.`);
   const box = el("div", { class: "stack-4", "aria-busy": "true" }, el("p", { class: "muted", text: "Loading…" }));
-  loadScript(app.script).then(() => window[app.draw]("", box, true))
+  // The shared settings renderer and the design system parts it draws with load only here, when a page needs them (DASH-856).
+  const parts = ["error-summary", "secret-field", "schedule", "settings-fields", "people-grid", "settings-form"];
+  parts.forEach((p) => { if (!$(`link[href="/css/parts/${p}.css"]`)) document.head.append(el("link", { rel: "stylesheet", href: `/css/parts/${p}.css` })); });
+  parts.reduce((go, p) => go.then(() => ($(`script[src="/js/parts/${p}.js"]`) ? null : loadScript(`/js/parts/${p}.js`))), Promise.resolve())
+    .then(() => loadScript("/js/settings-schema.js")).then(() => loadScript(app.script)).then(() => window[app.draw]("", box, true))
     .catch((err) => { box.removeAttribute("aria-busy"); box.replaceChildren(el("p", { class: "field-error", text: err.message })); });
   return section(`pl-${p.id}-app`, "Settings", app.about, box);
 }
