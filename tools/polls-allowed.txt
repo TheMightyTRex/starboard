@@ -29,3 +29,4 @@ web/js/system-network.js	renderNoip	one request a minute after a click
 web/js/system-pool.js	i < 10 \? 500 : 1500	waits at most 90 turns (about 2 minutes) for the pool helper, then stops
 web/js/system.js	setTimeout\(loadJobs, 1500\)	one request 1.5 seconds after a click
 web/js/tdarr-settings.js	setTimeout\(r, 3000\)	waits at most 30 turns (90 seconds) for Tdarr to restart, then stops
+web/js/parts/settings-fields.js	Nothing answered the test	the test connection field gives up after 30 seconds of one test a person started; no request
