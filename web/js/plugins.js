@@ -484,7 +484,10 @@ function stateButton(p, redraw, primary = false, ms = null) {
       if (what === "disable") dropStyleOf(p);
       announce(`${p.name} ${what === "enable" ? "turned on" : "turned off"}`); redraw();
     }
-    catch (err) { problem(err.message, b); b.disabled = false; }
+    catch (err) {
+      problem(err.message, b); b.disabled = false;
+      if (!document.activeElement || document.activeElement === document.body) b.focus();  // disabling it dropped focus: back to the button, with the error beside it
+    }
   });
   return b;
 }
