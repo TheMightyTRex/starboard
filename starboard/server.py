@@ -1094,7 +1094,7 @@ class Handler(BaseHTTPRequestHandler):
     def error(self, status, message, **extra):
         # S-SECRETS: an error can carry what an app said back, which may repeat a header, a cookie or a key. Secrets go;
         # addresses and names stay, because the person reading it is on their own server.
-        self.json(status, {"error": logs.remove_secrets(message) if isinstance(message, str) else message, **extra})
+        self.json(status, {"error": logs.redact_secrets(message) if isinstance(message, str) else message, **extra})
 
     def body(self, limit=MAX_BODY):
         length = self.content_length()
