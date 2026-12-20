@@ -645,7 +645,7 @@ function reelixOfferSection(p) {
         const kept = out.already.length ? ` Reelix already had ${out.already.join(", ")}, so Starboard left it as it is.` : "";
         const head = el("h3", { tabindex: "-1", text: "What Reelix has now" });
         body.replaceChildren(el("p", { role: "status", text: words + kept }), head,
-          el("p", { class: "small muted", text: "Read back from Reelix just now. Reelix hides secrets itself." }), ...items(out.items, "h4"));
+          el("p", { class: "small muted", text: "Read back from Reelix a moment ago. Reelix hides secrets itself." }), ...items(out.items, "h4"));
         close.textContent = "Close";
         add.replaceWith(close);
         cancel.remove();
