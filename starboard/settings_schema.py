@@ -41,7 +41,10 @@ ID = re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 SCHEMA_ID = re.compile(r"^[a-z][a-z0-9_-]{0,47}(\.[a-z][a-z0-9_-]{0,47}){0,2}$")
 KEY = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")
 TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
-ADDRESS = re.compile(r"^(https?://)?[A-Za-z0-9._~%-]+(\.[A-Za-z0-9._~%-]+)*(:\d{1,5})?(/[^\s]*)?$")
+# One run of host characters (dots included), then an optional port and path: no nested or overlapping repeats, so a
+# long hostile string fails in one pass (CodeQL py/redos, alert 94). The length is also bounded before it is matched.
+ADDRESS = re.compile(r"^(?:https?://)?[A-Za-z0-9._~%-]{1,253}(?::\d{1,5})?(?:/\S*)?$")
+ADDRESS_MAX = 2000
 SECRET_MASKS = ("", "********")  # what older pages sent back for "keep it"; both keep the saved secret
 FIELD_PROPS = {"key", "kind", "label", "hint", "help", "required", "default", "min", "max", "pattern", "max_length", "unit",
                "choices", "advanced", "show_if", "needs_restart", "gate", "test", "cost", "risky", "inherits", "confirm",
@@ -414,7 +417,7 @@ def _clean_one(f, value, current):
         if not text.startswith("/") or "\x00" in text or len(text) > 4096 or re.search(r"[\r\n]", text):
             raise ValueError(f"Enter {label} as a folder that starts with /")
     elif kind == "address":
-        if len(text) > 2000 or not ADDRESS.match(text):
+        if len(text) > ADDRESS_MAX or not ADDRESS.match(text):
             raise ValueError(f"Enter {label} as an address, such as http://jellyfin:8096")
     elif kind == "secret":
         if len(text) > f.get("max_length", 500) or re.search(r"[\x00-\x1f]", text):
