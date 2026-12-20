@@ -46,7 +46,7 @@ class Manifest(unittest.TestCase):
     def test_the_tester_checks_it_and_wants_a_container(self):
         m = {**ON_DEMAND, "starboard_api": ">=1.29 <2.0", "discover": {**GOOD, "views": []}}
         self.assertTrue(any("views" in p for p in plugins.check(m)))
-        self.assertTrue(plugins.API_VERSION.startswith("1.29"))
+        self.assertGreaterEqual(tuple(int(x) for x in plugins.API_VERSION.split(".")[:2]), (1, 29))
         no_box = {**ON_DEMAND, "discover": GOOD}
         no_box.pop("containers", None)
         self.assertTrue(any("container" in p for p in plugins.check(no_box)))

@@ -18,6 +18,10 @@ add features.
 - **Search the sites asks the AudioBookBay cache first (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in first and names its source. If it has nothing, is off or does not answer, the search goes to Reelix's sites as before. The page then says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
+### Security
+- **Plug-in builds have no network by default (issue #559):** a plug-in built from a zip now builds with no network at all. A build that must download packages asks with `"build_network": "internet"` (plug-in API 1.30). It then reaches public sites on ports 80 and 443 only, through Starboard's checked proxy, never this computer, the home network or cloud metadata addresses. The install warning says so, and each site the build reached goes in the log.
+- **A hard disk limit for plug-in builds (issue #558):** a build from a zip may write up to 6 GB in all. Starboard checks it every second and stops a build that goes over. Starboard removes what a failed, timed-out or stopped build made. A full disk is reported in plain words.
+
 ### Fixed
 - **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.
   - Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.
