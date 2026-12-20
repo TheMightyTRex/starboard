@@ -72,9 +72,14 @@ export async function start() {
       if (!e.__tid) e.__tid = (window.__tids = (window.__tids || 0) + 1);  // one identity per element, so a redrawn control counts as a different stop
       // B8 (T-WSTEPS): the place in the page, not on the screen. A slide-out scrolls by itself as focus moves down it, so the
       // scroll of every box around the stop is added, not only the window's; otherwise a stop after a scroll looked higher up.
-      let off = scrollY;
-      for (let n = e.parentElement; n; n = n.parentElement) off += n.scrollTop;
-      return { inside: !!root?.contains(e), n: e.__tid, x: r.left, y: r.top + off, b: r.bottom + off,
+      // Places in different scrolling boxes (a slide-out's body and its footer of buttons) are not compared: sc names the box (0: the page).
+      let off = scrollY, box = null;
+      for (let n = e.parentElement; n; n = n.parentElement) {
+        off += n.scrollTop;
+        if (!box && n.scrollHeight > n.clientHeight && /auto|scroll/.test(getComputedStyle(n).overflowY)) box = n;
+      }
+      if (box && !box.__sid) box.__sid = (window.__sids = (window.__sids || 0) + 1);
+      return { inside: !!root?.contains(e), n: e.__tid, sc: box ? box.__sid : 0, x: r.left, y: r.top + off, b: r.bottom + off,
         ring: ringOf(e) || (!!card && ringOf(card)) || e.matches("input[type=radio], input[type=checkbox]") && !!e.closest("label") && ringOf(e.closest("label")),
         hidden: r.width === 0 || r.height === 0 || s.visibility === "hidden",
         label: (e.getAttribute("aria-label") || e.textContent || e.name || e.id || "").trim().replace(/\s+/g, " ").slice(0, 40) };
@@ -90,7 +95,7 @@ export async function start() {
       forward.push(f);
     }
     const noRing = forward.filter((f) => !f.ring).map((f) => f.label);
-    const jumps = forward.filter((f, i) => i && f.b < forward[i - 1].y - 40 && f.x <= forward[i - 1].x + 10).map((f) => f.label);
+    const jumps = forward.filter((f, i) => i && f.sc === forward[i - 1].sc && f.b < forward[i - 1].y - 40 && f.x <= forward[i - 1].x + 10).map((f) => f.label);
     const hidden = forward.filter((f) => f.hidden).map((f) => f.label);
     check(id, `${what}: ${forward.length} Tab stops, every one shows focus`, forward.length > 0 && noRing.length === 0 && hidden.length === 0, `no ring: ${noRing.join(", ")}; hidden: ${hidden.join(", ")}`);
     check(id, `${what}: Tab never jumps back up the page`, jumps.length === 0, jumps.join(", "));

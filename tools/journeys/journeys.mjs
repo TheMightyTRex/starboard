@@ -3490,7 +3490,8 @@ check("PEOPLE-10", "a password under 10 characters is refused and the dialog sta
 await page.fill("#acct-jellyfin-own", "my own journey password");
 await page.locator("dialog[open] button[value=ok]").click();
 await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 8000 }).catch(() => {});
-await page.waitForTimeout(500);
+// B8: the account is drawn again after the dialog closes; wait for it (up to 8 seconds) rather than a fixed half second.
+await page.waitForFunction(() => /Password made, not set/.test(document.querySelector("#acct-jellyfin-more")?.innerText || ""), null, { timeout: 8000 }).catch(() => {});
 check("PEOPLE-11", "after a reset the account is made, not set in the app, and says it was chosen by you", /Password made, not set/.test(await page.locator("#acct-jellyfin-more").innerText()) && /Chosen by you/.test(await page.locator("#acct-jellyfin-reveal").evaluate((n) => n.parentElement.innerText)));
 await page.locator("#acct-jellyfin-show").click();
 await page.waitForSelector("dialog[open] #acct-jellyfin-pw", { timeout: 8000 });
