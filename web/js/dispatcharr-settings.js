@@ -50,7 +50,7 @@ function dpSource(s) {
     ? notice(s.source.status === "error" ? "warning" : "info", "What Dispatcharr says about your playlist", s.source.message) : null;
   schemaForm({ app: "dispatcharr", page: "source", heading: 2, id: "dp", what: "save your IPTV source",
     onSaved: async (out) => {
-      dpDone(out.done);
+      if (out.done?.length) SharedComponents.say(out.done.join(". "));  // the saved note beside Save says Saved; this says what was done
       const now = await api("/api/dispatcharr").catch(() => null);
       if (now) { $("#dp-channels")?.replaceWith(dpChannels(now)); $("#dp-jellyfin")?.replaceWith(dpJellyfin(now)); }
     } })

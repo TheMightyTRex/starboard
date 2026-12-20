@@ -1143,7 +1143,7 @@ await dpSave();
 await page.locator("#dp-jellyfin-h").locator("xpath=ancestor::section").getByText("Jellyfin has Dispatcharr").waitFor({ timeout: 10000 });
 check("DISP-03", "saving adds Dispatcharr to Jellyfin as a tuner with its guide", true);
 check("DISP-03", "the saved note is beside Save, and focus stays on Save changes",
-  /Saved/.test(await page.locator("#dp-source .save-bar .saved-note").innerText())
+  /Saved/.test(await page.locator("#dp-source-saved").innerText())
   && await page.evaluate(() => document.activeElement.textContent.trim()) === "Save changes");
 await page.click("#dp-make");
 await page.locator("#dp-make").waitFor({ state: "detached", timeout: 10000 });
