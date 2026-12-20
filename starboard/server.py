@@ -69,11 +69,11 @@ places = _Later("places")  # location and keyboard, both set-ups' first question
 library = _Later("library")  # the Library and Search from Reelix (DASH-163, DASH-162)
 vpn_location = _Later("vpn_location")  # where the VPN connects to (DASH-678)
 (shadows, access, activity_log, auth, backup, oidc, signin, helpdocs, setup_left, reelix_admin, reelix_move, reelix_setup,
- reelix_version, reelix_waiting, requests_route, tasklist, takeover, usenet_move, changes, containers, copyset, discovery,
+ reelix_version, reelix_waiting, requests_route, tasklist, takeover, usenet_move, jellystat_move, changes, containers, copyset, discovery,
  icons, jobs, listening, migrate, pool, posters, releases, schedule, stack, sysinfo, uxnotes, watch) = map(_Later, (
     "shadows", "access", "activity_log", "auth", "backup", "oidc", "signin", "helpdocs", "setup_left", "reelix_admin",
     "reelix_move", "reelix_setup", "reelix_version", "reelix_waiting", "requests_route", "tasklist", "takeover",
-    "usenet_move", "changes", "containers", "copyset", "discovery", "icons", "jobs", "listening", "migrate",
+    "usenet_move", "jellystat_move", "changes", "containers", "copyset", "discovery", "icons", "jobs", "listening", "migrate",
     "pool", "posters", "releases", "schedule", "stack", "sysinfo", "uxnotes", "watch"))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1525,7 +1525,7 @@ class Handler(BaseHTTPRequestHandler):
         return Handler._upgrade["value"]
 
     CHANGES_STACK = {"/api/install/change", "/api/downloads/vpn", "/api/downloads/vpn/location", "/api/downloads/vpn/remove", "/api/noip", "/api/stack/write", "/api/stack/start", "/api/reelix/edition",
-                     "/api/takeover/start", "/api/takeover/rollback", "/api/takeover/clear", "/api/takeover/clear-away"}
+                     "/api/takeover/start", "/api/takeover/rollback", "/api/takeover/clear", "/api/takeover/clear-away", "/api/jellystat/move/start", "/api/jellystat/move/finish"}
 
     def api(self, method, path):
         if method == "POST" and path in self.CHANGES_STACK:
@@ -2531,6 +2531,16 @@ class Handler(BaseHTTPRequestHandler):
                 logs.event("info", "downloads", "VPN location changed")
                 return self.rewrite_vpn(app, choice, new, "Saved. Gluetun is starting again in the new place",
                                         "Saved. Run the command on the server to start Gluetun in the new place")
+            if path == "/api/jellystat/move" and method == "GET":
+                # DASH-870: the offer to move from Jellystat version 1 (archived) to the maintained version 2
+                return self.json(200, jellystat_move.offer(app.data_dir))
+            if path in ("/api/jellystat/move/start", "/api/jellystat/move/finish") and method == "POST":
+                body = self.body()
+                self.check_password(body)
+                job = stack.job()
+                if job and not job.get("finished"):
+                    raise ValueError("The apps are already starting. Wait until they finish, then try again")
+                return self.json(200, self.jellystat_move(app, path.endswith("/start"), body.get("password", "")))
             if path == "/api/install/change" and method == "POST":
                 # Change to another install, Usenet app or Reelix: rewrite the set-up file and start the apps.
                 body = self.body()
@@ -4451,6 +4461,61 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             return {"measured": False, "asked": 0, "answered": 0, "best": [],
                     "reason": "This computer does not let Starboard measure how quickly a server answers"}
+
+    def jellystat_move(self, app, starting, password):
+        """The two steps of the move from Jellystat version 1 to version 2 (jellystat_move.py). Starting: the old one's
+        backup first (nothing changes if it fails), then the new one beside it. Finishing: only after the person said the
+        new one works; the old one stops and its folders stay."""
+        data_dir = app.data_dir
+        if starting:
+            v1 = next((s for s in app.config.data["services"] if s.get("type") == "jellystat"), {})
+            try:
+                jellystat_move.start_backup(data_dir, stack.app_url(data_dir, "jellystat", 3000) or v1.get("url", ""), v1.get("api_key"))
+            except jellystat_move.MoveError as e:
+                raise ValueError(str(e)) from None
+            plan = stack.plan_change(data_dir, outside=self.outside_apps(), add=["jellystat2"])
+        else:
+            if jellystat_move.read(data_dir).get("state") != "started":
+                raise ValueError("The new Jellystat is not running beside the old one yet")
+            plan = stack.plan_change(data_dir, outside=self.outside_apps(), drop=["jellystat"])
+        built = stack.build(plan["choice"])
+        if plan["own"]:
+            built = {**built, "compose": built["compose"].rstrip() + "\n" + "".join(plan["own"])}
+        stack.write(data_dir, built)
+        logs.event("info", "jellystat", "Moving Jellystat: starting the new one beside the old one" if starting
+                   else "Moving Jellystat: the new one works, stopping the old one")
+        try:
+            started = self.start_stack()
+        except ValueError:
+            return {"started": None, "command": "cd ~/starboard && ./install.sh --start-apps", "add": plan["add"], "remove": plan["remove"]}
+
+        def follow():
+            began = time.time()
+            while not stack.job().get("finished"):
+                if time.time() - began > 3600:
+                    return
+                time.sleep(5)
+            if not stack.job().get("ok"):
+                return
+            cfg = app.config
+            try:
+                if starting:
+                    from . import app_setup
+                    base = stack.app_url(data_dir, "jellystat2", 8080)
+                    jf = next((s.get("api_key") for s in cfg.data["services"] if s.get("type") == "jellyfin"), None)
+                    app_setup._when_ready(lambda: jellystat_move.set_up_v2(data_dir, base, password, jf), lambda line: None, "Jellystat")
+                    logs.event("info", "jellystat", "The new Jellystat runs beside the old one")
+                else:
+                    state = jellystat_move.finish(data_dir)
+                    for s in [s for s in cfg.data["services"] if s.get("type") == "jellystat"]:
+                        cfg.upsert_service({**s, "url": state.get("v2_url") or s.get("url"), "api_key": state.get("v2_key") or "",
+                                            "id": s["id"]})
+                    services.forget()
+                    logs.event("info", "jellystat", "The old Jellystat stopped; its folders are kept")
+            except Exception as e:  # shown on the page by the offer's note; the move can be tried again
+                logs.event("warn", "jellystat", f"The Jellystat move is not finished: {e}")
+        threading.Thread(target=follow, name="jellystat-move", daemon=True).start()
+        return {"started": started, "add": plan["add"], "remove": plan["remove"]}
 
     def start_stack(self):
         """Starts the apps in data/stack: through Docker when Starboard has access, else through the Run first window

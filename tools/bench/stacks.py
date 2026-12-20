@@ -20,9 +20,9 @@ STACKS = {
     "This stack: Starboard, Reelix Lite, On demand plug-in": ["starboard", "reelix-lite", "on-demand"],
     "Classic *arr stack with Jellyseerr": ["radarr", "sonarr", "lidarr", "prowlarr", "readarr*", "jellyseerr"],
     "Dashboard-led with Homarr": ["radarr", "sonarr", "lidarr", "prowlarr", "readarr*", "jellyseerr", "homarr",
-                                  "jellystat", "jellystat-db", "unpackerr", "recyclarr"],
+                                  "jellystat", "jellystat-db", "jellystat2", "jellystat2-db", "unpackerr", "recyclarr"],
     "Dashboard-led with Homepage": ["radarr", "sonarr", "lidarr", "prowlarr", "readarr*", "jellyseerr", "homepage",
-                                    "jellystat", "jellystat-db", "unpackerr", "recyclarr"],
+                                    "jellystat", "jellystat-db", "jellystat2", "jellystat2-db", "unpackerr", "recyclarr"],
 }
 
 

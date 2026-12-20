@@ -47,7 +47,7 @@ None of these is needed. Add one when you want what it does: read [Install apps 
 
 - **The full version of Reelix** adds downloads from YouTube and Spotify.
 - **SABnzbd** downloads from Usenet in place of NZBGet, if you prefer it.
-- **Jellystat** shows who watched what, and when.
+- **Jellystat** shows who watched what, and when. It is the maintained version 2, with its own database.
 - **Tdarr** converts the library to smaller files.
 - **Kavita** reads your ebooks, comics and PDFs in the browser.
 - **Wizarr** invites people to Jellyfin with a link.

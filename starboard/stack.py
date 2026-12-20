@@ -68,6 +68,10 @@ JELLYFIN_METADATA = f"{CFG}/jellyfin-metadata:/metadata"
 # image for such an install.
 STORYARR_IMAGE = "ghcr.io/themightytrex/storyarr:v0.7.0"
 
+# Jellystat version 2 and its database, each pinned by digest (checked 19 December 2026: Jellystat 2.0.3.0, PostgreSQL 18).
+JELLYSTAT_V2_IMAGE = "ghcr.io/jellystat/jellystat-api-core@sha256:20fb0c6d4a2cfcb8032846f3979f9f470b067eac3efeb89aa4f7eefd7a79ae57"
+JELLYSTAT_V2_DB_IMAGE = "postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+
 # Reelix Lite (the fork's lite image of Reelix) is the one media manager for new installs (owner, 6 November 2026):
 # films, series, books, audiobooks, music and radio, with its own sites to search and requests. STARBOARD_REELIX_IMAGE
 # chooses another image (such as upstream's ghcr.io/mvanhare/reelix:latest).
@@ -88,7 +92,7 @@ _pullable = {}
 # The apps Reelix replaces. They are no longer offered for new installs, but a stack written with them before still
 # builds, so nothing someone already runs breaks.
 # Apps that are no longer offered at all, kept only so an install that has them still builds (stack.offered).
-RETIRED = {"storyarr"}
+RETIRED = {"storyarr", "jellystat"}  # "jellystat" is version 1, archived upstream: kept for installs that have it (JELLYSTAT_V2)
 REPLACED_BY_REELIX = {"radarr", "sonarr", "lidarr", "bookshelf", "prowlarr", "seerr", "profilarr", "decluttarr", "unpackerr",
                       "janitorr"}
 APPS = {
@@ -142,13 +146,26 @@ APPS = {
     "seerr": {"name": "Seerr", "groups": ["watching"], "image": "ghcr.io/seerr-team/seerr:latest", "ports": ["5055:5055"],
               "volumes": [f"{CFG}/seerr:/app/config"], "env": {"TZ": "${TZ}"}, "memory": 200,
               "notes": "People ask for films and series; it sends them to Radarr and Sonarr."},
-    "jellystat": {"name": "Jellystat", "groups": ["watching"], "image": "cyfershepard/jellystat:latest", "ports": ["3000:3000"],
+    "jellystat": {"name": "Jellystat (version 1)", "groups": ["watching"], "image": "cyfershepard/jellystat:latest", "ports": ["3000:3000"],
                   "env": {"POSTGRES_USER": "jellystat", "POSTGRES_PASSWORD": "${JELLYSTAT_DB_PASSWORD}", "POSTGRES_IP": "jellystat-db",
                           "POSTGRES_PORT": "5432", "JWT_SECRET": "${JELLYSTAT_JWT_SECRET}", "TZ": "${TZ}"},
                   "volumes": [f"{CFG}/jellystat/backup:/app/backend/backup-data"], "memory": 200, "default": False,
                   "db": {"service": "jellystat-db", "image": "postgres:15.2", "volume": f"{CFG}/jellystat-db:/var/lib/postgresql/data",
                          "env": {"POSTGRES_DB": "jfstat", "POSTGRES_USER": "jellystat", "POSTGRES_PASSWORD": "${JELLYSTAT_DB_PASSWORD}"},
                          "secret": "JELLYSTAT_DB_PASSWORD", "secret2": "JELLYSTAT_JWT_SECRET"}},
+    # Jellystat version 2 (DASH-870, owner, 19 December 2026): version 1 (cyfershepard/jellystat) is archived. The maintained
+    # project, Jellystat/Jellystat, is a rewrite with its own image, settings and a new PostgreSQL 18 database. Its host
+    # port is 3000 as before (the next free one while version 1 still runs beside it, during the move: jellystat_move.py).
+    "jellystat2": {"name": "Jellystat", "groups": ["watching"], "image": JELLYSTAT_V2_IMAGE, "ports": ["3000:8080"],
+                   "env": {"DB_HOST": "jellystat2-db", "DB_PORT": "5432", "DB_NAME": "jellystat", "DB_USERNAME": "jellystat",
+                           "DB_PASSWORD": "${JELLYSTAT2_DB_PASSWORD}", "JWT_KEY": "${JELLYSTAT2_JWT_KEY}", "TZ": "${TZ}",
+                           "PUID": "${PUID}", "PGID": "${PGID}"},
+                   "volumes": [f"{CFG}/jellystat2/backups:/app/backups"], "memory": 250, "default": False,
+                   "notes": "Watch statistics for Jellyfin. The maintained Jellystat, with its own new database.",
+                   "db": {"service": "jellystat2-db", "image": JELLYSTAT_V2_DB_IMAGE, "shm_size": "1g", "healthy": True,
+                          "volume": f"{CFG}/jellystat2-db:/var/lib/postgresql",
+                          "env": {"POSTGRES_DB": "jellystat", "POSTGRES_USER": "jellystat", "POSTGRES_PASSWORD": "${JELLYSTAT2_DB_PASSWORD}"},
+                          "secret": "JELLYSTAT2_DB_PASSWORD", "secret2": "JELLYSTAT2_JWT_KEY"}},
     "wizarr": {"name": "Wizarr", "groups": ["watching"], "image": "ghcr.io/wizarrrr/wizarr:latest", "ports": ["5690:5690"],
                "volumes": [f"{CFG}/wizarr:/data/database"], "env": {"TZ": "${TZ}"}, "memory": 100, "default": False,
                "notes": "Invite friends to Jellyfin with a link. An add-on: after it starts, one short step in Wizarr."},
@@ -323,7 +340,7 @@ NEEDS = {
     "gluetun": [("qbittorrent", "nzbget", "sabnzbd")],
     "flaresolverr": ["reelix"],
     "bazarr": ["reelix"],
-    "jellystat": ["jellyfin"],
+    "jellystat": ["jellyfin"], "jellystat2": ["jellyfin"],
     "wizarr": ["jellyfin"],
     "dispatcharr": ["jellyfin"],
 }
@@ -343,7 +360,7 @@ INSTALLS = {
              # Wizarr and Dispatcharr are add-ons in Install apps since 9 November 2026 (DASH-230, DASH-222):
              # invitations are not standard on a small home server, and Starboard's own Live TV is every install's.
              "apps": ["reelix", "qbittorrent", "jellyfin", "audiobookshelf", "bazarr", "gluetun", "nzbget",
-                      "flaresolverr", "jellystat", "tdarr"], "usenet_choice": True},  # Dozzle: an add-on since DASH-223
+                      "flaresolverr", "jellystat2", "tdarr"], "usenet_choice": True},  # Dozzle: an add-on since DASH-223
     "all": {"name": "Everything", "reelix_edition": "full", "disk_health": True,
             "about": "Every app Starboard offers, Kapowarr included.", "apps": None, "usenet_choice": True},
 }
@@ -769,6 +786,10 @@ def build(choice):
             # Reelix searches through Gluetun's proxy, so it starts once the VPN is up: after a restart its sites
             # failed for five minutes while Gluetun connected (reboot test, 9 November 2026; DASH-262).
             lines += ["    depends_on:", "      gluetun:", "        condition: service_healthy"]
+        elif depends and a.get("db", {}).get("healthy"):
+            # The app waits until its database answers (Jellystat 2 stops, and starts again, if it asks too early).
+            lines += ["    depends_on:"] + [f"      {d}:\n        condition: service_healthy" if d == a["db"]["service"] else f"      {d}:\n        condition: service_started"
+                                           for d in depends]
         elif depends:
             lines += ["    depends_on:"] + [f"      - {d}" for d in depends]
         if through_vpn or a.get("gluetun"):  # Gluetun's own ports (its control server) join the ones it carries
@@ -800,12 +821,17 @@ def build(choice):
         if db:
             for s in ("secret", "secret2"):
                 if db.get(s):
-                    env[db[s]] = secrets.token_urlsafe(24)
+                    env[db[s]] = secrets.token_urlsafe(36 if db[s].endswith("_JWT_KEY") else 24)  # a JWT key needs 32 or more
                     shown[db[s]] = "(made up for you)"
             dkeep = keep_all.get(db["service"]) or {}
             lines += [f"  {db['service']}:", f"    image: {dkeep.get('image') or db['image']}",
-                      f"    container_name: {db['service']}", "    restart: unless-stopped", *app_logs.compose_logging(),
-                      "    environment:"]
+                      f"    container_name: {db['service']}", "    restart: unless-stopped", *app_logs.compose_logging()]
+            if db.get("shm_size"):
+                lines.append(f"    shm_size: {db['shm_size']}")
+            if db.get("healthy"):
+                lines += ["    healthcheck:", f'      test: ["CMD-SHELL", "pg_isready -U {db["env"]["POSTGRES_USER"]} -d {db["env"]["POSTGRES_DB"]}"]',
+                          "      interval: 5s", "      timeout: 5s", "      retries: 12"]
+            lines.append("    environment:")
             db_env = {k: _yaml_value(v) for k, v in db["env"].items()}
             db_env.update(_kept_env(dkeep, kept_vars))
             lines += [f"      {k}: {v}" for k, v in db_env.items()]
@@ -1059,7 +1085,7 @@ def own_services(data_dir):
     return out
 
 
-def plan_change(data_dir, install=None, usenet=None, edition=None, check=None, outside=()):
+def plan_change(data_dir, install=None, usenet=None, edition=None, check=None, outside=(), add=(), drop=()):
     """What changing to another install, Usenet app or Reelix means: the new choice, and the apps added and taken
     away. Raises ValueError when Install apps did not write this server's apps. `outside` are apps running from the
     person's own Compose file (takeover.found): never added as new, empty apps under the same container names; they
@@ -1075,6 +1101,7 @@ def plan_change(data_dir, install=None, usenet=None, edition=None, check=None, o
         edition = edition or c["reelix_edition"]
     if usenet and usenet in USENET_APPS and usenet != next((k for k in USENET_APPS if k in apps), usenet):
         apps = [usenet if k in USENET_APPS else k for k in apps]
+    apps = [k for k in apps if k not in drop] + [k for k in add if k not in apps]  # one app added or taken away (jellystat_move.py)
     apps, _ = with_needs(apps)
     left_out = [k for k in apps if k in set(outside) and k not in now["apps"]]
     apps = [k for k in apps if k not in left_out]
@@ -1083,6 +1110,14 @@ def plan_change(data_dir, install=None, usenet=None, edition=None, check=None, o
         # Downloads, VPN, with its details.
         apps = [k for k in apps if k != "gluetun"]
     choice = {**now, "apps": apps, "reelix_edition": edition or now["reelix_edition"], "own_ports": compose_ports(data_dir)}
+    if drop and "jellystat2" in apps:
+        # Version 1 stops and version 2 stays where it is: it keeps its port instead of taking version 1's (the two would
+        # fight for it while Docker swaps them), so the address the person tested stays the same.
+        held = re.search(r":(\d+)$", app_url(data_dir, "jellystat2", 8080) or "")
+        if held:
+            keep = {**(choice.get("keep") or {})}
+            keep["jellystat2"] = {**(keep.get("jellystat2") or {}), "port_map": {"8080": held.group(1)}}
+            choice["keep"] = keep
     if choice["reelix_edition"] == "full" and "reelix" in apps:
         reelix_image("full", check)  # raises when the full Reelix cannot be downloaded
     return {"choice": choice, "own": own_services(data_dir), "add": [k for k in apps if k not in now["apps"]],

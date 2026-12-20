@@ -18,14 +18,14 @@ class MemoryAdviceTest(unittest.TestCase):
         self.assertEqual(stack.memory_advice(stack.INSTALLS["basics"]["apps"], 1900)["leave_out"], ["bazarr"])
         advice = stack.memory_advice(stack.INSTALLS["full"]["apps"], 2048)
         self.assertIn("Leave out Tdarr, FlareSolverr and Jellystat", advice["text"])
-        self.assertEqual(advice["leave_out"], ["tdarr", "flaresolverr", "jellystat"])
+        self.assertEqual(advice["leave_out"], ["tdarr", "flaresolverr", "jellystat2"])
 
     def test_never_suggests_reelix_a_download_app_or_the_vpn_and_the_players_last(self):
-        advice = stack.memory_advice(["reelix", "qbittorrent", "gluetun", "jellyfin", "jellystat"], 900)
+        advice = stack.memory_advice(["reelix", "qbittorrent", "gluetun", "jellyfin", "jellystat2"], 900)
         self.assertNotIn("reelix", advice["leave_out"])
         self.assertNotIn("qbittorrent", advice["leave_out"])
         self.assertNotIn("gluetun", advice["leave_out"])
-        self.assertEqual(advice["leave_out"][0], "jellystat")
+        self.assertEqual(advice["leave_out"][0], "jellystat2")
 
     def test_unknown_memory_gives_no_advice(self):
         self.assertIsNone(stack.memory_advice(stack.INSTALLS["full"]["apps"], 0))

@@ -205,6 +205,42 @@ async function openFor(wanted) {
   announce(row.update ? `${row.name} can be updated to ${row.latest || "a newer build"}` : `${row.name} is up to date`);
 }
 
+// Jellystat version 1 is archived: an install that has it is offered the move to the maintained version 2, in words
+// (DASH-870). Nothing changes until the person accepts, and the old one stops only when they say the new one works.
+async function showJellystatMove() {
+  const slot = $("#jellystat-move");
+  let st;
+  try { st = await api("/api/jellystat/move"); } catch { return; }
+  if (!st || st.state === "none") { slot.replaceChildren(); return; }
+  const list = (items) => el("ul", {}, ...items.map((t) => el("li", { text: t })));
+  const act = async (url, title, message, confirm) => {
+    const pw = passwordInput("jellystat-move-password");
+    if (!(await confirmDialog({ title, message, confirm, fields: [passwordField(pw)] }))) return;
+    try {
+      await api(url, { method: "POST", body: { password: pw.value } });
+      announce("Started. This takes a few minutes");
+      slot.prepend(el("p", { class: "small", role: "status", text: "Started. This takes a few minutes. Open this page again then." }));
+    } catch (e) { slot.prepend(el("p", { class: "small", role: "alert", text: e.message })); }
+  };
+  const body = [el("span", { class: "notice__title", text: st.title || "Jellystat" }), el("p", { text: st.words || "" })];
+  if (st.state === "offer") {
+    body.push(el("p", { class: "small" }, el("strong", { text: "What is kept" })), list(st.kept || []),
+      el("p", { class: "small" }, el("strong", { text: "What is lost" })), list(st.lost || []));
+    const go = el("button", { type: "button", class: "btn btn--primary", text: "Move to the new Jellystat" });
+    go.addEventListener("click", () => act("/api/jellystat/move/start", "Move to the new Jellystat?",
+      "Starboard first asks the old Jellystat for a backup, then starts the new one beside it. The old one keeps running.", "Start the move"));
+    body.push(el("div", { class: "actions" }, go));
+  } else if (st.state === "started") {
+    if (st.v2_url) body.push(el("p", { class: "small" }, "The new Jellystat is at ", el("a", { href: st.v2_url.replace("127.0.0.1", location.hostname), text: st.v2_url.replace("127.0.0.1", location.hostname) }), "."));
+    if (st.note) body.push(el("p", { class: "small", text: st.note }));
+    const done = el("button", { type: "button", class: "btn btn--primary", text: "Finish the move" });
+    done.addEventListener("click", () => act("/api/jellystat/move/finish", "The new Jellystat works?",
+      "The old Jellystat stops. Its folders and your backup are kept, nothing is deleted.", "Stop the old one"));
+    body.push(el("div", { class: "actions" }, done));
+  }
+  slot.replaceChildren(el("div", { class: "notice", role: "status" }, icon("info"), el("div", { class: "notice__body" }, ...body)));
+}
+
 startPage().then(async () => {
   config = await api("/api/config").catch(() => ({ groups: [] }));
   $("#check-updates").addEventListener("click", check);
@@ -217,6 +253,7 @@ startPage().then(async () => {
     $("#updates input.updates-choose")?.focus();
   });
   await refresh();
+  showJellystatMove();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && poll) refresh(); }); // catch up at once
   const wanted = new URLSearchParams(location.search).get("app");
   if (wanted && data.available) openFor(wanted);
