@@ -54,6 +54,7 @@ async function panelTask(id, name, { page: url, opener, opened = null, scope = "
   await page.keyboard.press("Enter");
   const inside = await focusOn((e) => !!e && !!e.closest("#side-panel, dialog[open]"));
   check(id, `${name}: Enter opens it and focus goes inside`, inside.inPanel, JSON.stringify(inside));
+  await settle();  // B8: the slide-out fills in after it opens; a control drawn again during the walk counted as a new stop (T-ADD)
   if (opened) check(id, `${name}: it opens at the right place`, opened.test(await page.evaluate(() => document.querySelector("#side-panel, dialog[open]")?.innerText || "")), "");
   await page.evaluate((sc) => { document.querySelector(sc).setAttribute("data-wizard-scope", ""); }, scope);
   await tabOrder(id, name, "[data-wizard-scope]", { modal: true, start: null });
@@ -162,6 +163,7 @@ await open("settings-jellyfin.html");
 const sw = page.getByRole("button", { name: /^Switch with help/ }).first();
 await sw.focus(); await page.keyboard.press("Enter");
 await focusOn((e) => e?.id === "wizard-step-h");
+await settle();
 for (let step = 1; step <= 2; step++) {
   await scan("T-WSTEPS", `Switch media server, step ${step}`);
   await tabOrder("T-WSTEPS", `Switch media server, step ${step}`, "#side-panel", { modal: true, start: "#wizard-step-h" });
@@ -169,6 +171,7 @@ for (let step = 1; step <= 2; step++) {
   if (!next) break;
   await page.keyboard.press("Enter");
   await page.waitForFunction((n) => new RegExp(`Step ${n} of 3`).test(document.getElementById("side-panel")?.innerText || ""), step + 1, { timeout: 8000 }).catch(() => {});
+  await settle();
 }
 await page.keyboard.press("Escape");
 await open("settings-general-backup.html#bk-copies-h");
@@ -177,6 +180,9 @@ const drive = await tabTo((f) => f.id === "place-add-drive", 10);
 if (drive) {
   await page.keyboard.press("Enter");
   await focusOn((e) => e?.id === "cloud-step-heading");
+  // B8: the sign-in card is drawn when the sign-in has started; walking it before that met a card drawn again mid-walk.
+  await page.locator("#cloud-answer").waitFor({ timeout: 10000 }).catch(() => {});
+  await settle();
   await scan("T-WSTEPS", "Connect a cloud service, sign-in step");
   await tabOrder("T-WSTEPS", "Connect a cloud service, sign-in step", "#side-panel", { modal: true, start: "#cloud-step-heading" });
   await page.keyboard.press("Escape");

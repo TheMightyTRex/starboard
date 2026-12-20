@@ -6,7 +6,8 @@
 # release. Needs Docker and network access (the first run downloads the Playwright image).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PORT="${JOURNEYS_PORT:-18794}"
+. tools/ports.sh  # PORT: free ports picked at run time, or JOURNEYS_PORT when set
+reserve_ports "${JOURNEYS_PORT:-}"
 PLAYWRIGHT="1.63.0"
 # Playwright's node modules from a cache folder when there is one (PLAYWRIGHT_NPM_CACHE), as tools/screenshots.sh does.
 cache="${PLAYWRIGHT_NPM_CACHE:-/mnt/pool/build-cache/npm-playwright-1.63}"
