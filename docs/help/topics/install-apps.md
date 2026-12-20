@@ -149,11 +149,9 @@ Read [Basics, Full install and Everything](install-types.md#at-a-glance) to comp
 - **An app is missing from your apps after 30 minutes:** it had not answered by then. Read
   [Search for apps already on your server](search-for-new-apps.md).
 - **Jellystat keeps restarting, and its log says "no pg_hba.conf entry":** its database did not finish setting
-  up. Stop Jellystat and its database. They are jellystat2 and jellystat2-db, or jellystat and jellystat-db on an older
-  install. Move the database folder (`jellystat2-db`, or `jellystat-db`) from the apps' settings folder to a holding
-  folder. Then start the apps again: the database sets itself up afresh.
-- **Jellystat restarts once or twice when it first starts:** it starts before its database is ready and tries again by
-  itself. Wait a minute.
+  up. Stop Jellystat and its database (jellystat2 and jellystat2-db, or jellystat and jellystat-db on an older install).
+  Move the database folder (`jellystat2-db` or `jellystat-db`) from the apps' settings folder to a holding folder, then
+  start the apps again so the database sets itself up afresh.
 - **Reelix stops at once, and its log says "disk I/O error" (code 5386):** its settings folder is on a pool made
   with mergerfs, which Reelix's database cannot use. Put the apps' settings folder on a single disk, such as
   `/srv/config`, and keep only the media on the pool.
