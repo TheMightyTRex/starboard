@@ -55,6 +55,9 @@ class FakeDocker:
         self.calls.append((method, path, body))
         if path.startswith("/containers/create"):
             return {"Id": "proxyid"}
+        if method == "GET" and path.startswith("/networks/"):
+            return {"IPAM": {"Config": [] if getattr(self, "no_subnet", False) else
+                             [{"Subnet": "fd00:1::/64"}, {"Subnet": "172.30.0.0/16"}]}}
         if path == "/containers/proxyid/json":
             return {"NetworkSettings": {"Networks": {body_net: {"IPAddress": "172.30.0.2"} for body_net in self.nets()}}}
         if "/logs" in path:
@@ -162,12 +165,21 @@ class Network(Base):
         self.assertTrue(host["ReadonlyRootfs"])
         self.assertNotIn("Binds", host)  # no socket, no folders
         self.assertEqual(proxy["Entrypoint"], ["python", "-m", "starboard.build_proxy"])
+        self.assertEqual(proxy["Cmd"], ["3128", "172.30.0.0/16"])  # listens only on the build network (CodeQL #93)
         calls = [(m, p) for m, p, _ in fake.calls]
         self.assertIn(("DELETE", "/containers/proxyid?force=1"), calls)  # removed after
         self.assertIn(("DELETE", f"/networks/{net}"), calls)
         logged = " ".join(str(c) for c in self.events.call_args_list)
         self.assertIn("dl-cdn.alpinelinux.org:443", logged)
         self.assertIn("refused 192.168.1.10", logged)
+
+    def test_a_build_network_without_an_address_range_starts_no_proxy(self):
+        fake = FakeDocker([{"stream": "Successfully built 1\n"}])
+        fake.no_subnet = True
+        with self.assertRaises(plugin_zip.BuildFailed):
+            self.run_build(fake, asks_internet())
+        self.assertFalse([p for m, p, b in fake.calls if p.startswith("/containers/create")])
+        self.assertIn(("DELETE", f"/networks/{fake.nets()[0]}"), [(m, p) for m, p, _ in fake.calls])
 
     def test_the_proxy_and_network_go_when_the_build_fails(self):
         fake = FakeDocker([{"error": "boom"}])
@@ -213,6 +225,25 @@ class Proxy(unittest.TestCase):
         self.assertEqual(build_proxy.resolve("x.example", 443, self.lookup("151.101.2.132", "192.168.1.5"))[0], None)
         self.assertEqual(build_proxy.resolve("x.example", 443, self.lookup("151.101.2.132"))[0], ["151.101.2.132"])
         self.assertIn("80 or 443", build_proxy.resolve("x.example", 22, self.lookup("151.101.2.132"))[1])
+
+    def test_the_proxy_listens_only_on_the_build_network(self):
+        self.assertEqual(build_proxy.own_address("172.30.0.0/16", lambda d: "172.30.0.2"), "172.30.0.2")
+        # hostile or broken cases: never fall back to every network
+        for subnet, mine in (("", "172.30.0.2"), ("0.0.0.0/0", "172.17.0.5"), ("172.30.0.0/16", "172.17.0.5"),
+                             ("8.8.8.0/24", "8.8.8.2"), ("fd00::/64", "fd00::2"),
+                             ("junk", "172.30.0.2"), ("172.30.0.0/16", "172.30.0.0")):
+            self.assertIsNone(build_proxy.own_address(subnet, lambda d, m=mine: m), (subnet, mine))
+
+        def gone(d):
+            raise OSError("no route")
+        self.assertIsNone(build_proxy.own_address("172.30.0.0/16", gone))
+        with mock.patch("socket.socket") as sock, mock.patch("builtins.print"), self.assertRaises(SystemExit):
+            build_proxy.serve(3128, "")
+        sock.assert_not_called()  # no socket at all, so nothing listens on 0.0.0.0
+
+    def test_the_real_address_lookup_finds_loopback_inside_its_range(self):
+        self.assertEqual(build_proxy.own_address("127.0.0.0/8"), None)  # loopback is not private build space
+        self.assertEqual(build_proxy.own_address("10.255.255.0/24"), None)  # a network this computer is not on
 
     def test_requests_are_read_carefully(self):
         self.assertEqual(build_proxy.target("CONNECT pypi.org:443 HTTP/1.1"), ("CONNECT", "pypi.org", 443, None))

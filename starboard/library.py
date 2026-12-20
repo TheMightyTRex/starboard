@@ -196,12 +196,34 @@ def poster_allowed(url, reelix_base="", hosts=()):
     return False
 
 
+def image_url(url, hosts=()):
+    """The address to fetch for a picture on an image site, or None when it is refused (CodeQL #91). Only https on the
+    usual port, to an image site or a host the plug-in names that is a real site name (never an address, localhost or
+    a home name), and only when every address the name points to is on the internet: never this computer, the home
+    network or link-local space such as a cloud metadata service. The host in the answer is taken from the allow-list,
+    not from the address asked for. Raises plugin_fetch.Failed when the name cannot be looked up just now."""
+    from . import plugin_fetch
+    allowed = tuple(IMAGE_HOSTS) + tuple(h for h in hosts if isinstance(h, str) and not plugin_fetch.host_problem(h))
+    try:
+        host, rest = plugin_fetch.parse(url, allowed)
+        plugin_fetch.resolve(host)
+    except plugin_fetch.Refused:
+        return None
+    return "https://" + allowed[allowed.index(host)] + rest
+
+
 class _ImagesOnly(urllib.request.HTTPRedirectHandler):
-    """Follows a redirect only to another image site (Cover Art Archive sends pictures from archive.org)."""
+    """Follows a redirect only to another image site (Cover Art Archive sends pictures from archive.org), and only when
+    that site's name points to public addresses."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        from . import plugin_fetch
         host = (urllib.parse.urlsplit(newurl).hostname or "").lower()
         if not newurl.startswith("https://") or not (host in IMAGE_HOSTS or host == "archive.org" or host.endswith(".archive.org")):
+            return None
+        try:
+            plugin_fetch.resolve(host)
+        except (plugin_fetch.Refused, plugin_fetch.Failed):
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -235,11 +257,20 @@ def poster(data_dir, url, reelix=None, size="wall", hosts=()):
     own = base and url.startswith(base + "/api/v1/")
     if own:  # a picture Reelix serves itself (radio artwork) needs the key; it never leaves Reelix's address
         headers["X-Api-Key"] = reelix.get("api_key", "")
-    req = urllib.request.Request(url, headers=headers)
+        fetch = base + url[len(base):]  # the owner's own Reelix address, set in Settings
+    else:
+        from . import plugin_fetch
+        try:
+            fetch = image_url(url, hosts)
+        except plugin_fetch.Failed:
+            return BUSY  # the name did not look up just now: try again soon
+        if not fetch:
+            return None
+    req = urllib.request.Request(fetch, headers=headers)
     data = b""
     try:
         opener = tls.opener() if own else _image_opener
-        with opener.open(req, timeout=8) as resp:  # addresses checked by poster_allowed  # nosec B310
+        with opener.open(req, timeout=8) as resp:  # checked by poster_allowed and image_url  # nosec B310
             kind = (resp.headers.get("Content-Type") or "").split(";")[0].strip()
             if kind in ("image/jpeg", "image/png", "image/webp", "image/gif"):
                 data = resp.read(POSTER_BYTES + 1)

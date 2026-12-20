@@ -17,6 +17,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import plugin_fetch
+
 KINDS = {  # Starboard's name -> (app type, path under the app's API)
     "series": ("sonarr", "/api/v3/mediacover/{id}/poster-250.jpg"),
     "movie": ("radarr", "/api/v3/mediacover/{id}/poster-250.jpg"),
@@ -137,9 +139,12 @@ def _picture(url):
     if not library.poster_allowed(url):
         return None
     try:
+        url = library.image_url(url)  # public image sites only (CodeQL #91)
+        if not url:
+            return None
         with library._image_opener.open(urllib.request.Request(url, headers={"User-Agent": "Starboard", "Accept": "image/*"}), timeout=8) as resp:  # checked  # nosec B310
             data = resp.read(MAX_BYTES + 1) if (resp.headers.get("Content-Type") or "").startswith("image/") else None
-    except (urllib.error.URLError, OSError, ValueError):
+    except (urllib.error.URLError, OSError, ValueError, plugin_fetch.Failed):
         return None
     return data if data and len(data) <= MAX_BYTES else None
 
@@ -153,7 +158,7 @@ def _own_picture(service, url):
     try:
         with urllib.request.urlopen(req, timeout=8) as resp:  # the app's own address, as above  # nosec B310
             data = resp.read(MAX_BYTES + 1) if (resp.headers.get("Content-Type") or "").startswith("image/") else None
-    except (urllib.error.URLError, OSError, ValueError):
+    except (urllib.error.URLError, OSError, ValueError, plugin_fetch.Failed):
         return None
     return data if data and len(data) <= MAX_BYTES else None
 
@@ -216,9 +221,12 @@ def _from_reelix(service, kind, item_id):
     if not library.poster_allowed(url):
         return None
     try:
+        url = library.image_url(url)  # public image sites only (CodeQL #91)
+        if not url:
+            return None
         with library._image_opener.open(urllib.request.Request(url, headers={"User-Agent": "Starboard", "Accept": "image/*"}), timeout=8) as resp:  # checked  # nosec B310
             return resp.read(MAX_BYTES + 1) if (resp.headers.get("Content-Type") or "").startswith("image/") else None
-    except (urllib.error.URLError, OSError, ValueError):
+    except (urllib.error.URLError, OSError, ValueError, plugin_fetch.Failed):
         return None
 
 
