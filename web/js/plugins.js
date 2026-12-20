@@ -472,7 +472,6 @@ function stateButton(p, redraw, primary = false, ms = null) {
     el("span", { class: "visually-hidden", text: ` ${p.name}` }));
   b.addEventListener("click", async () => {
     if (what === "enable" && !await enableConfirm(p, b)) return;  // S-PERM: what it may do, before it may do it
-    b.focus();  // back from the slide-out first, so the redraw below can find this row again
     b.disabled = true;
     try {
       try { await api(`/api/plugins/${p.id}/${what}`, { method: "POST" }); }
