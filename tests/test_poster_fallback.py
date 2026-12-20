@@ -12,6 +12,17 @@ from unittest import mock
 
 from starboard import picture_cache, posters
 
+
+_public_names = mock.patch("starboard.plugin_fetch.resolve", lambda host: ["151.101.0.1"])  # no real look-ups in tests
+
+
+def setUpModule():
+    _public_names.start()
+
+
+def tearDownModule():
+    _public_names.stop()
+
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 64
 
 

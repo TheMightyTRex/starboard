@@ -147,12 +147,42 @@ def _one(client):
         _slots.release()
 
 
-def serve(port=PORT):
+def own_address(subnet, probe=None):
+    """This container's address on the sealed build network (the subnet Docker gave it), or None. The proxy also
+    sits on Docker's default network to reach the internet, so it listens only here, never on every network (CodeQL
+    #93): other containers on the default network cannot use it."""
+    try:
+        net = ipaddress.ip_network(str(subnet), strict=False)
+    except ValueError:
+        return None
+    if net.version != 4 or net.num_addresses < 4 or not net.is_private or net.is_loopback or net.is_link_local:
+        return None
+    if probe is None:
+        def probe(dest):
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u:
+                u.connect((dest, 9))  # sends nothing: asks the kernel which address it would use to reach the network
+                return u.getsockname()[0]
+    try:
+        mine = probe(str(net.network_address + 1))
+    except OSError:
+        return None
+    try:
+        inside = ipaddress.ip_address(mine) in net
+    except ValueError:
+        return None
+    return mine if inside and mine != str(net.network_address) else None
+
+
+def serve(port=PORT, subnet=""):
+    where = own_address(subnet)
+    if not where:
+        print(f"not started: no address on the build network {str(subnet)[:40]}", flush=True)
+        raise SystemExit(2)
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    s.bind(("0.0.0.0", port))
+    s.bind((where, port))
     s.listen(64)
-    print(f"ready on {port}", flush=True)
+    print(f"ready on {where}:{port}", flush=True)
     while True:
         client, _ = s.accept()
         if not _slots.acquire(blocking=False):
@@ -162,4 +192,4 @@ def serve(port=PORT):
 
 
 if __name__ == "__main__":
-    serve(int(sys.argv[1]) if len(sys.argv) > 1 else PORT)
+    serve(int(sys.argv[1]) if len(sys.argv) > 1 else PORT, sys.argv[2] if len(sys.argv) > 2 else "")

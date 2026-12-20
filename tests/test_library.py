@@ -10,6 +10,17 @@ from unittest import mock
 
 from starboard import library, services
 
+
+_public_names = mock.patch("starboard.plugin_fetch.resolve", lambda host: ["151.101.0.1"])  # no real look-ups in tests
+
+
+def setUpModule():
+    _public_names.start()
+
+
+def tearDownModule():
+    _public_names.stop()
+
 REELIX = {"id": "reelix", "name": "Reelix", "type": "link", "url": "http://reelix:7700/api/v1", "api_key": "k", "link": "http://reelix:7700"}
 
 

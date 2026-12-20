@@ -431,8 +431,12 @@ class _Egress:
             self.c.docker("POST", "/networks/create", {
                 "Name": self.name, "Driver": "bridge", "Internal": True, "Labels": labels,
                 "Options": {"com.docker.network.bridge.inhibit_ipv4": "true"}})
+            subnet = next((c.get("Subnet") for c in ((self.c.docker("GET", f"/networks/{self.name}").get("IPAM") or {})
+                                                     .get("Config") or []) if ":" not in (c.get("Subnet") or ":")), "")
+            if not subnet:
+                raise self.c.DockerError("the build network has no address range")
             self.proxy = self.c.docker("POST", f"/containers/create?name={self.name}-proxy", {
-                "Image": image, "Entrypoint": ["python", "-m", "starboard.build_proxy"], "Cmd": [], "Tty": True,
+                "Image": image, "Entrypoint": ["python", "-m", "starboard.build_proxy"], "Cmd": ["3128", subnet], "Tty": True,
                 "User": "10001:10001", "Labels": labels, "Env": [],
                 "HostConfig": {"NetworkMode": "bridge", "ReadonlyRootfs": True, "CapDrop": ["ALL"],
                                "SecurityOpt": ["no-new-privileges:true"], "Memory": 64 * 1024 ** 2,
