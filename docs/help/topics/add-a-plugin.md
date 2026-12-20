@@ -34,6 +34,9 @@ is ready to use.
    **Active**. A plug-in that needs settings first says what to enter: save them, then select **Turn on**. To
    stop it later, select **Turn off** in **General**, **State**.
 
+   When you turn a plug-in on again, Starboard first shows what it can read, change and reach, and what it runs.
+   Select **Turn on** there to give it that access again.
+
    ![The Styles plug-in's own tab, with its state and Turn off (step 5) outlined](../images/add-a-plugin-2-active.png)
 
 6. For a plug-in with styles: select **Display** in the header of any page, then choose a style under **Style**.
