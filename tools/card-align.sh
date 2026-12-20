@@ -7,7 +7,8 @@
 # Prints "FAIL <page and row>: <what is out of line>" for each row, then "== N passed, M failed". Needs Docker.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-PORT="${CARDS_PORT:-18798}"
+. tools/ports.sh  # PORT: free ports picked at run time, or CARDS_PORT when set
+reserve_ports "${CARDS_PORT:-}" || exit 1
 PLAYWRIGHT="1.63.0"
 LIB="${STARBOARD_DESIGN_SYSTEM:-$HOME/src/design-system}"
 [ -f "$LIB/tools/check_card_align.mjs" ] || { echo "The design system's tools/check_card_align.mjs is not at $LIB (STARBOARD_DESIGN_SYSTEM)" >&2; exit 1; }

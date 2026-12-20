@@ -5,7 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT="${1:-docs/screenshots/bring-in}"
-PORT="${SHOTS_PORT:-18892}"
+. tools/ports.sh  # PORT: free ports picked at run time, or SHOTS_PORT when set
+reserve_ports "${SHOTS_PORT:-}"
 cache="${PLAYWRIGHT_NPM_CACHE:-/mnt/pool/build-cache/npm-playwright-1.63}"
 [ -d "$cache/node_modules/playwright" ] || cache=""
 work="$(mktemp -d)"

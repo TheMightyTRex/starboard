@@ -23,12 +23,17 @@ Environment:
   CHANGED_ONLY=1      with a shared script or style file changed, check the fixed sample of pages, not every page
   FULL=1              run the accessibility steps on every page whatever changed
   DONE_CHECK_OUT=DIR  where the summary and logs go (default done-check-out in the repository)
-Ports for the example servers follow A11Y_PORT and JOURNEYS_PORT, as the scripts they call do.
+Ports for the example servers are picked when the run starts (free blocks of four, locked in STARBOARD_PORT_LOCKS), so
+runs at the same time do not clash; A11Y_PORT, JOURNEYS_PORT, HIDDEN_POLLS_PORT and CARDS_PORT set them by hand.
 """
+import atexit
+import fcntl
 import json
 import os
 import pathlib
 import re
+import signal
+import socket
 import subprocess
 import sys
 import time
@@ -38,6 +43,96 @@ BASELINE = ROOT / "tools" / "done-check-baseline.json"
 LIBRARY = pathlib.Path(os.environ.get("STARBOARD_DESIGN_SYSTEM") or os.path.expanduser("~/src/design-system"))
 OUT = pathlib.Path(os.environ.get("DONE_CHECK_OUT") or ROOT / "done-check-out")
 BASE = os.environ.get("BASE", "origin/main")
+
+# Known flaky checks (B8): named in the summary so a failure of one is recognised at once. They are never skipped and
+# never hidden: a failure still fails the gate. (step, how its failures start, the name used in the summary)
+FLAKY = [
+    ("journeys", "CLD-17", "CLD-17, the Dropbox sign-in finishing after a paste"),
+    ("tasks", "T-WSTEPS", "T-WSTEPS, the wizard steps walked by keyboard"),
+    ("tasks", "T-ADD", "T-ADD, the Shift+Tab walk of the Add slide-out"),
+    ("hidden", "HID-0", "the hidden-tab timer (HID-02 and HID-03)"),
+]
+
+# Ports (B8): each step that starts an example server gets its own block of four free ports (the server, its made-up
+# apps, the sign-in stand-in and rclone's listener stand-in), reserved when the run starts and held by a lock file in
+# STARBOARD_PORT_LOCKS until it ends, as tools/ports.sh does, so runs at the same time never share a port. A port a
+# person set (A11Y_PORT, JOURNEYS_PORT, HIDDEN_POLLS_PORT, CARDS_PORT) is used as it is.
+PORT_VARS = ["JOURNEYS_PORT", "HIDDEN_POLLS_PORT", "A11Y_PORT", "CARDS_PORT"]
+_held = []  # the open lock files: closing them (when this process ends) frees the ports
+
+
+def _port_lock_dir():
+    d = pathlib.Path(os.environ.get("STARBOARD_PORT_LOCKS") or "/mnt/pool/build-cache/port-locks")
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        if os.access(d, os.W_OK):
+            return d
+    except OSError:
+        pass
+    d = pathlib.Path(os.environ.get("TMPDIR") or "/tmp") / "starboard-port-locks"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _block_free(base):
+    socks = []
+    try:
+        for p in range(base, base + 4):
+            s = socket.socket()
+            socks.append(s)
+            s.bind(("127.0.0.1", p))
+        return True
+    except OSError:
+        return False
+    finally:
+        for s in socks:
+            s.close()
+
+
+def reserve_ports():
+    """{VAR: port} for every port variable a person did not set, each the first of four free ports in a row."""
+    want = [v for v in PORT_VARS if not os.environ.get(v)]
+    got, d = {}, _port_lock_dir()
+    for base in range(19000, 20000, 4):
+        if len(got) == len(want):
+            break
+        f = open(d / f"{base}.lock", "a")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            f.close()
+            continue
+        if not _block_free(base):
+            f.close()
+            continue
+        _held.append(f)
+        got[want[len(got)]] = base
+    if len(got) < len(want):
+        sys.exit("No free ports between 19000 and 19999 for the example servers; set " + ", ".join(want) + " by hand")
+    return got
+
+
+# Clean-up (B8): each command runs in its own process group, and only that group is stopped when the run ends or is
+# stopped, so its example servers and browsers go with it and nothing of another run is touched.
+_running = []
+
+
+def _stop_running(signum=None, frame=None):
+    for proc in list(_running):
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
+            pass
+    for proc in list(_running):
+        try:
+            proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+    if signum is not None:
+        sys.exit(128 + signum)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -262,9 +357,19 @@ def run_step(spec, log_path):
         stale.unlink(missing_ok=True)  # an old result file must never stand in for this run
     out, rc = [], 0
     for cmd in spec.get("cmds") or [spec["cmd"]]:
-        done = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace")
-        out.append(f"$ {' '.join(cmd)}\n{done.stdout}{done.stderr}\n[exit {done.returncode}]\n")
-        rc = rc or done.returncode
+        proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                errors="replace", start_new_session=True)
+        _running.append(proc)
+        try:
+            stdout, stderr = proc.communicate()
+        finally:
+            _running.remove(proc)
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)  # anything the step left running in its own group (never another run's)
+            except (ProcessLookupError, PermissionError):
+                pass
+        out.append(f"$ {' '.join(cmd)}\n{stdout}{stderr}\n[exit {proc.returncode}]\n")
+        rc = rc or proc.returncode
     text = "\n".join(out)
     log_path.write_text(text)
     return rc, text
@@ -299,12 +404,19 @@ def main():
     only = [s for s in os.environ.get("ONLY", "").split(",") if s]
     skip = [s for s in os.environ.get("SKIP", "").split(",") if s]
     baseline = json.loads(BASELINE.read_text()) if BASELINE.exists() else {}
+    atexit.register(_stop_running)
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, _stop_running)
+    ports = reserve_ports()
+    os.environ.update({k: str(v) for k, v in ports.items()})
+    if ports:
+        print("ports " + ", ".join(f"{k}={v}" for k, v in ports.items()), flush=True)
     (OUT / "logs").mkdir(parents=True, exist_ok=True)
     ch = changes()
     sha = git_line("rev-parse", "--short", "HEAD")
     dirty = bool(git_line("status", "--porcelain", "--untracked-files=no"))
     started = time.time()
-    rows, failed_steps, notes_all = [], [], []
+    rows, failed_steps, notes_all, flaky_seen = [], [], [], {}
     for name, title, spec, parser in steps(ch):
         if (only and name not in only) or name in skip:
             continue
@@ -338,6 +450,13 @@ def main():
         if late:
             detail.append(f"owed at release: {sum(late.values())}")
         detail += notes
+        if re.search(r"The example server did not start|Address already in use", log):
+            detail.append("the example server did not start: a port was in use")
+        flaky_hit = [label for step, prefix, label in FLAKY if step == name and any(k.startswith(prefix) for k in new)]
+        if flaky_hit:
+            detail.append("known flaky: " + "; ".join(flaky_hit))
+        flaky_seen.update({(name, prefix): ("FAILED" if any(k.startswith(prefix) for k in new) else "passed")
+                           for step, prefix, _ in FLAKY if step == name})
         label = {"pass": "PASS", "known": "PASS (known on main)", "fail": "FAIL"}[result]
         rows.append((name, title, label, secs, str(log_path.relative_to(ROOT)) if log_path.is_relative_to(ROOT) else str(log_path), "; ".join(detail)))
         notes_all.append((name, new, old, late))
@@ -359,6 +478,8 @@ def main():
     shown = [f"- {n}: {k}" for n, _, old, _ in notes_all for k in list(old)[:6]]
     if shown:
         lines += ["", "Known on main (listed in tools/done-check-baseline.json; not caused by this change):"] + shown
+    lines += ["", "Known flaky checks (named so a failure is recognised; never skipped, and a failure still fails the gate):"]
+    lines += [f"- {label} (`{step}`): {flaky_seen.get((step, prefix), 'not run')}" for step, prefix, label in FLAKY]
     verdict = "DONE-CHECK PASSED" if not failed_steps else "DONE-CHECK FAILED: " + ", ".join(failed_steps)
     if partial and not failed_steps:
         verdict += " (partial run: not enough to call the change done)"
