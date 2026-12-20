@@ -480,17 +480,33 @@ class SectionsTest(StandInTest):
     """Information, Files, Requests, Books, Music, Folders and People in Settings, Reelix (DASH-193 to 199)."""
 
     def test_forms_keep_what_they_do_not_show(self):
-        from starboard import reelix_forms
-        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
-            form = reelix_forms.open_form(reelix, "files")
-            self.assertEqual(next(f for f in form["fields"] if f["key"] == "extra_file_extensions")["value"], "srt")
-            reelix_forms.save_form(reelix, "files", {"minimum_free_space_mb": "500", "extra_file_extensions": "srt, nfo", "delete_empty_folders": True})
-            with self.assertRaisesRegex(ValueError, "whole number"):
-                reelix_forms.save_form(reelix, "files", {"minimum_free_space_mb": "lots"})
-            reelix_forms.save_form(reelix, "information", {"tvdb_api_key": "********", "region": "GB"})
+        # Drawn from the shared settings model now (DASH-856): the schema files, settings_schema.clean and one route.
+        import types
+        from unittest import mock
+
+        from starboard import reelix_forms, settings_pages, settings_schema
+        app = types.SimpleNamespace(data_dir="/nowhere", config=types.SimpleNamespace(data={"services": []}),
+                                    limits=types.SimpleNamespace(attempt=lambda a: True, clear=lambda a: None))
+        h = types.SimpleNamespace(app=app, client_address_text=lambda: "127.0.0.1")
+        act = lambda page, action, **body: settings_pages.act(h, reelix_forms, page, action, {"password": PASSWORD, **body})  # noqa: E731
+        with mock.patch.object(reelix_admin, "base_url", return_value=self.base):
+            form = act("files", "open")
+            self.assertEqual(form["values"]["extra_file_extensions"], ["srt"])
+            self.assertEqual([g["save"] for g in form["schema"]["groups"]], ["now", "group"])
+            act("files", "save", values={"minimum_free_space_mb": "500", "extra_file_extensions": ["srt", "nfo"], "delete_empty_folders": True})
+            with self.assertRaises(settings_schema.Invalid) as e:
+                act("files", "save", values={"minimum_free_space_mb": "lots"})
+            self.assertEqual(e.exception.errors, [{"key": "minimum_free_space_mb", "message": "Enter space to keep free as a whole number"}])
+            with self.assertRaises(settings_schema.Invalid):
+                act("files", "save", values={"import_mode": "hardlink_or_copy", "rename_episodes": True})  # not on the page
+            out = act("information", "save", values={"tvdb_api_key": {"set": True}, "region": "GB"})
+            self.assertEqual(out["values"]["tvdb_api_key"], {"set": False})
+            with self.assertRaises(settings_pages.AppProblem) as e:
+                settings_pages.act(h, reelix_forms, "files", "open", {"password": "wrong"})
+            self.assertEqual((e.exception.status, e.exception.reason), (401, "password"))
         saved = self.state.other["/settings/mediamanagement"]
         self.assertEqual((saved["minimum_free_space_mb"], saved["extra_file_extensions"], saved["import_mode"]), (500, ["srt", "nfo"], "hardlink_or_copy"))
-        self.assertNotIn("tvdb_api_key", {k for k, v in self.state.metadata.items() if v})  # the shown mask keeps Reelix's own
+        self.assertNotIn("tvdb_api_key", {k for k, v in self.state.metadata.items() if v})  # nothing sent keeps Reelix's own
 
     def test_folders_and_people(self):
         from starboard import reelix_folders, reelix_people

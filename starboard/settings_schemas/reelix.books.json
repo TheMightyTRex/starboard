@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "id": "reelix.books",
+ "title": "Books",
+ "about": "How Reelix handles books and audiobooks.",
+ "app": "Reelix",
+ "gate": "app-admin",
+ "groups": [
+  {
+   "id": "files",
+   "title": "Details and covers in the files",
+   "about": "What Reelix writes into book and audiobook files.",
+   "fields": [
+    {
+     "key": "write_metadata",
+     "kind": "switch",
+     "label": "Write details into the files",
+     "hint": "Never into files that are still sharing."
+    },
+    {
+     "key": "write_covers",
+     "kind": "switch",
+     "label": "Save covers"
+    }
+   ]
+  },
+  {
+   "id": "language",
+   "title": "Language of book details",
+   "about": "The language Reelix asks for book details in.",
+   "fields": [
+    {
+     "key": "metadata_language",
+     "kind": "text",
+     "label": "Language of book details",
+     "hint": "Such as en.",
+     "pattern": "([a-z]{2,3})?"
+    }
+   ]
+  }
+ ]
+}

@@ -1658,6 +1658,9 @@ class Handler(BaseHTTPRequestHandler):
                 return reelix_search.route(self, method, path)
             if path.startswith("/api/reelix/admin/"):  # Reelix's admin settings, password each time (reelix_admin.py)
                 return reelix_admin.route(self, method, path)
+            if path.startswith("/api/settings/"):  # settings pages drawn from a schema (settings_pages.py, DASH-856)
+                from . import settings_pages
+                return settings_pages.route(self, method, path)
             if path == "/api/config" and method == "GET":
                 return self.json(200, cfg.public())
             if path == "/api/shadows/default" and method == "GET":

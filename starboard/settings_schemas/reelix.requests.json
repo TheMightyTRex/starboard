@@ -1,0 +1,102 @@
+{
+ "schema": 1,
+ "id": "reelix.requests",
+ "title": "Requests",
+ "about": "What happens when someone asks for something.",
+ "app": "Reelix",
+ "gate": "app-admin",
+ "groups": [
+  {
+   "id": "asking",
+   "title": "What people can ask for",
+   "about": "What a request can include, and when it is searched for.",
+   "fields": [
+    {
+     "key": "search_on_approve",
+     "kind": "switch",
+     "label": "Search as soon as it is approved"
+    },
+    {
+     "key": "partial_requests",
+     "kind": "switch",
+     "label": "Ask for single seasons",
+     "hint": "People can ask for some seasons of a series, not all."
+    },
+    {
+     "key": "enable_4k_movie",
+     "kind": "switch",
+     "label": "4K films can be asked for"
+    },
+    {
+     "key": "enable_4k_series",
+     "kind": "switch",
+     "label": "4K series can be asked for"
+    },
+    {
+     "key": "minimum_availability",
+     "kind": "choice",
+     "label": "When a film counts as out",
+     "choices": [
+      {
+       "value": "released",
+       "label": "When it is released to buy or stream (recommended)"
+      },
+      {
+       "value": "in_cinemas",
+       "label": "When it is in cinemas"
+      },
+      {
+       "value": "announced",
+       "label": "When it is announced"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quotas",
+   "title": "How much each person can ask for",
+   "about": "A limit for each person over a number of days.",
+   "fields": [
+    {
+     "key": "movie_quota_limit",
+     "kind": "number",
+     "label": "Films each person can ask for",
+     "hint": "Empty for no limit.",
+     "min": 1,
+     "max": 1000,
+     "required": false,
+     "unit": "films"
+    },
+    {
+     "key": "movie_quota_days",
+     "kind": "number",
+     "label": "Over (films)",
+     "min": 1,
+     "max": 365,
+     "required": false,
+     "unit": "days"
+    },
+    {
+     "key": "tv_quota_limit",
+     "kind": "number",
+     "label": "Series each person can ask for",
+     "hint": "Empty for no limit.",
+     "min": 1,
+     "max": 1000,
+     "required": false,
+     "unit": "series"
+    },
+    {
+     "key": "tv_quota_days",
+     "kind": "number",
+     "label": "Over (series)",
+     "min": 1,
+     "max": 365,
+     "required": false,
+     "unit": "days"
+    }
+   ]
+  }
+ ]
+}

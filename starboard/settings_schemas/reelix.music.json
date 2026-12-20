@@ -1,0 +1,56 @@
+{
+ "schema": 1,
+ "id": "reelix.music",
+ "title": "Music",
+ "about": "How Reelix handles albums.",
+ "app": "Reelix",
+ "gate": "app-admin",
+ "groups": [
+  {
+   "id": "files",
+   "title": "Tags and covers",
+   "about": "What Reelix writes into each album's files.",
+   "fields": [
+    {
+     "key": "write_tags",
+     "kind": "switch",
+     "label": "Write tags into the files",
+     "hint": "Never into files that are still sharing."
+    },
+    {
+     "key": "embed_cover",
+     "kind": "switch",
+     "label": "Put the cover inside each file"
+    },
+    {
+     "key": "save_cover_file",
+     "kind": "switch",
+     "label": "Save the cover as a file too"
+    }
+   ]
+  },
+  {
+   "id": "preferred",
+   "title": "Releases to prefer",
+   "about": "When an album has several releases, these come first.",
+   "fields": [
+    {
+     "key": "preferred_release_countries",
+     "kind": "list",
+     "label": "Countries to prefer",
+     "hint": "Such as GB and US.",
+     "max_items": 50,
+     "max_length": 40
+    },
+    {
+     "key": "preferred_formats",
+     "kind": "list",
+     "label": "Formats to prefer",
+     "hint": "Such as Digital Media and CD.",
+     "max_items": 50,
+     "max_length": 40
+    }
+   ]
+  }
+ ]
+}

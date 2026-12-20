@@ -1,0 +1,292 @@
+{
+ "schema": 1,
+ "id": "reelix.information",
+ "title": "Information",
+ "about": "Where Reelix finds details about films and series.",
+ "app": "Reelix",
+ "gate": "app-admin",
+ "groups": [
+  {
+   "id": "language",
+   "title": "Language and region",
+   "about": "The language and the country Reelix asks for details in.",
+   "fields": [
+    {
+     "key": "language",
+     "kind": "choice",
+     "label": "Language of details",
+     "hint": "Titles and descriptions come in this one language. Reelix uses one, so pick the one you read.",
+     "choices": [
+      {
+       "value": "en-GB",
+       "label": "English (United Kingdom), en-GB"
+      },
+      {
+       "value": "en-US",
+       "label": "English (United States), en-US"
+      },
+      {
+       "value": "en-AU",
+       "label": "English (Australia), en-AU"
+      },
+      {
+       "value": "en-CA",
+       "label": "English (Canada), en-CA"
+      },
+      {
+       "value": "en-IE",
+       "label": "English (Ireland), en-IE"
+      },
+      {
+       "value": "en-NZ",
+       "label": "English (New Zealand), en-NZ"
+      },
+      {
+       "value": "cy-GB",
+       "label": "Welsh, cy-GB"
+      },
+      {
+       "value": "ga-IE",
+       "label": "Irish, ga-IE"
+      },
+      {
+       "value": "fr-FR",
+       "label": "French (France), fr-FR"
+      },
+      {
+       "value": "fr-CA",
+       "label": "French (Canada), fr-CA"
+      },
+      {
+       "value": "de-DE",
+       "label": "German, de-DE"
+      },
+      {
+       "value": "es-ES",
+       "label": "Spanish (Spain), es-ES"
+      },
+      {
+       "value": "es-MX",
+       "label": "Spanish (Mexico), es-MX"
+      },
+      {
+       "value": "it-IT",
+       "label": "Italian, it-IT"
+      },
+      {
+       "value": "pt-PT",
+       "label": "Portuguese (Portugal), pt-PT"
+      },
+      {
+       "value": "pt-BR",
+       "label": "Portuguese (Brazil), pt-BR"
+      },
+      {
+       "value": "nl-NL",
+       "label": "Dutch, nl-NL"
+      },
+      {
+       "value": "sv-SE",
+       "label": "Swedish, sv-SE"
+      },
+      {
+       "value": "da-DK",
+       "label": "Danish, da-DK"
+      },
+      {
+       "value": "nb-NO",
+       "label": "Norwegian, nb-NO"
+      },
+      {
+       "value": "fi-FI",
+       "label": "Finnish, fi-FI"
+      },
+      {
+       "value": "pl-PL",
+       "label": "Polish, pl-PL"
+      },
+      {
+       "value": "cs-CZ",
+       "label": "Czech, cs-CZ"
+      },
+      {
+       "value": "el-GR",
+       "label": "Greek, el-GR"
+      },
+      {
+       "value": "tr-TR",
+       "label": "Turkish, tr-TR"
+      },
+      {
+       "value": "ru-RU",
+       "label": "Russian, ru-RU"
+      },
+      {
+       "value": "uk-UA",
+       "label": "Ukrainian, uk-UA"
+      },
+      {
+       "value": "ar-SA",
+       "label": "Arabic, ar-SA"
+      },
+      {
+       "value": "he-IL",
+       "label": "Hebrew, he-IL"
+      },
+      {
+       "value": "hi-IN",
+       "label": "Hindi, hi-IN"
+      },
+      {
+       "value": "ja-JP",
+       "label": "Japanese, ja-JP"
+      },
+      {
+       "value": "ko-KR",
+       "label": "Korean, ko-KR"
+      },
+      {
+       "value": "zh-CN",
+       "label": "Chinese (simplified), zh-CN"
+      },
+      {
+       "value": "zh-TW",
+       "label": "Chinese (traditional), zh-TW"
+      }
+     ],
+     "keep_current": true
+    },
+    {
+     "key": "region",
+     "kind": "choice",
+     "label": "Region",
+     "hint": "Release dates and age ratings for this one country, such as GB for the UK.",
+     "choices": [
+      {
+       "value": "",
+       "label": "Use the language's country (Reelix's own choice)"
+      },
+      {
+       "value": "GB",
+       "label": "United Kingdom, GB"
+      },
+      {
+       "value": "IE",
+       "label": "Ireland, IE"
+      },
+      {
+       "value": "US",
+       "label": "United States, US"
+      },
+      {
+       "value": "CA",
+       "label": "Canada, CA"
+      },
+      {
+       "value": "AU",
+       "label": "Australia, AU"
+      },
+      {
+       "value": "NZ",
+       "label": "New Zealand, NZ"
+      },
+      {
+       "value": "FR",
+       "label": "France, FR"
+      },
+      {
+       "value": "DE",
+       "label": "Germany, DE"
+      },
+      {
+       "value": "ES",
+       "label": "Spain, ES"
+      },
+      {
+       "value": "IT",
+       "label": "Italy, IT"
+      },
+      {
+       "value": "NL",
+       "label": "Netherlands, NL"
+      },
+      {
+       "value": "BE",
+       "label": "Belgium, BE"
+      },
+      {
+       "value": "PT",
+       "label": "Portugal, PT"
+      },
+      {
+       "value": "SE",
+       "label": "Sweden, SE"
+      },
+      {
+       "value": "DK",
+       "label": "Denmark, DK"
+      },
+      {
+       "value": "NO",
+       "label": "Norway, NO"
+      },
+      {
+       "value": "FI",
+       "label": "Finland, FI"
+      },
+      {
+       "value": "PL",
+       "label": "Poland, PL"
+      },
+      {
+       "value": "IN",
+       "label": "India, IN"
+      },
+      {
+       "value": "JP",
+       "label": "Japan, JP"
+      },
+      {
+       "value": "KR",
+       "label": "South Korea, KR"
+      },
+      {
+       "value": "BR",
+       "label": "Brazil, BR"
+      },
+      {
+       "value": "MX",
+       "label": "Mexico, MX"
+      },
+      {
+       "value": "ZA",
+       "label": "South Africa, ZA"
+      }
+     ],
+     "keep_current": true
+    }
+   ]
+  },
+  {
+   "id": "tvdb",
+   "title": "TheTVDB",
+   "about": "Optional. Only for series TheTVDB knows better than TMDB.",
+   "fields": [
+    {
+     "key": "tvdb_api_key",
+     "kind": "secret",
+     "label": "TheTVDB key",
+     "hint": "Optional. Only for series TheTVDB knows better.",
+     "pattern": "\\S{1,200}"
+    },
+    {
+     "key": "tvdb_pin",
+     "kind": "secret",
+     "label": "TheTVDB PIN",
+     "hint": "Optional. Only with a subscriber key.",
+     "pattern": "\\S{1,200}"
+    }
+   ]
+  }
+ ]
+}
