@@ -23,6 +23,8 @@ from tests.test_plugins import ON_DEMAND  # noqa: E402
 
 PROXY_IMAGE = "adv-starboard-proxy:test"
 BASE = "alpine:3.20"
+# The same Alpine pinned by digest, as a plug-in manifest must name it
+PINNED = "docker.io/library/alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
 rows = []
 
 
@@ -102,7 +104,8 @@ def running(work):
     """A plug-in container as Starboard writes it, with a manifest that asks for nothing special."""
     m = copy.deepcopy(ON_DEMAND)
     m["id"] = "adv-boundary"
-    digest = "docker.io/library/" + sh("docker", "image", "inspect", BASE, "-f", "{{index .RepoDigests 0}}").stdout.strip()
+    sh("docker", "pull", "-q", PINNED)
+    digest = PINNED
     m["resources"] = {"main": {"memory": 64, "cpus": 0.25}}
     m["containers"] = [{**m["containers"][0], "image": digest, "command": ["sleep", "600"], "network": "default",
                         "volumes": ["data", "media:ro"]}]
