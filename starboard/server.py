@@ -1215,6 +1215,33 @@ class Handler(BaseHTTPRequestHandler):
             logs.error("page", f"GET {path}: {type(e).__name__}: {e}", e)
             return self.error_page(500)
 
+    def reelix_offer(self, method, pid):
+        """GET: what the plug-in offers, as shown in the slide-out (nothing sent to Reelix). POST {password, user,
+        fingerprint}: adds it through the Reelix admin gate, as Reelix's settings do (a wrong password counts towards
+        Starboard's own limit), and answers what Reelix has now."""
+        from . import plugin_reelix_offer as ro
+        from . import reelix_admin, reelix_setup
+        app = self.app
+        try:
+            if method == "GET":
+                return self.json(200, ro.offer(app.data_dir, pid))
+            if method != "POST":
+                return self.error(405, "Not allowed")
+            body = self.body()
+            address = self.client_address_text()
+            if not app.limits.attempt(address):
+                return self.error(429, "Too many attempts. Wait 15 minutes and try again", reason="password")
+            base = reelix_admin.base_url(app.data_dir, app.config.data["services"])
+            with reelix_admin.Visit(base, str(body.get("password") or ""), str(body.get("user") or reelix_setup.ADMIN)) as reelix:
+                app.limits.clear(address)
+                return self.json(200, ro.add(app.data_dir, reelix, pid, body.get("fingerprint")))
+        except reelix_admin.WrongPassword as e:
+            return self.error(401, str(e), reason="password")
+        except LookupError as e:
+            return self.error(404, str(e))
+        except (ValueError, reelix_setup.ReelixError) as e:
+            return self.error(400, str(e))
+
     def calendar_feed(self):
         """/calendar.ics?token=sbcal_...: the one thing the calendar token opens. No session, no cookies; the token
         is checked in constant time, a refused one counts towards the lockout for this address, a good one shares the
@@ -4222,6 +4249,9 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as e:
                 return self.error(400, str(e))
             return self.send(200, raw, ctype, {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})
+        mo = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/reelix-offer$", path)
+        if mo:  # API 1.31 (DASH-786): what a plug-in offers to add to Reelix, and adding it after the person agrees
+            return self.reelix_offer(method, mo.group(1))
         mx = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/custom/([a-z][a-z0-9_]{0,40})$", path)
         if mx and method in ("GET", "POST"):  # a plug-in's own screen, drawn by Starboard (11 November 2026)
             from . import plugin_custom

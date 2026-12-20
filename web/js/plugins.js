@@ -599,6 +599,73 @@ function adoptSection(p, redraw) {
 
 // A first sign-in Starboard made for the app (API 1.20, DASH-590): shown once, after the Starboard password. The
 // password is held only in this page until it is left, and never sent again.
+// A plug-in that offers to add itself to Reelix (API 1.31, DASH-786): Review shows, in a slide-out, exactly what would be
+// added (a secret is said to be there, never shown) and asks for Reelix's admin password. Add to Reelix adds it through the
+// Reelix admin gate, then the slide-out shows what Reelix has now, read back from Reelix.
+function reelixOfferSection(p) {
+  if (!p.reelix_offer) return null;
+  const said = el("p", { class: "small", role: "status" });
+  const review = el("button", { type: "button", class: "btn btn--primary", disabled: p.state !== "enabled" }, `Review what ${p.name} adds`);
+  const facts = (it) => el("dl", { class: "facts" },
+    el("dt", { text: "Kind" }), el("dd", { text: `${it.kind_words} (${it.implementation})` }),
+    el("dt", { text: "Name" }), el("dd", { text: it.name }),
+    ...it.fields.flatMap((f) => [el("dt", { text: f.name }), el("dd", { text: f.value })]));
+  const items = (list, h) => list.map((it) => el("section", { class: "stack-2", "aria-label": `${it.kind_words}: ${it.name}` },
+    el(h, { text: `${it.kind_words}: ${it.name}` }), facts(it)));
+  review.addEventListener("click", async () => {
+    review.disabled = true;
+    said.textContent = "";
+    let offer;
+    try { offer = await api(`/api/plugins/${p.id}/reelix-offer`); }
+    catch (err) { problem(err.message, review); review.disabled = false; return; }
+    review.disabled = false;
+    const pw = el("input", { class: "input", type: "password", id: "pl-rx-password", autocomplete: "current-password", required: true });
+    const user = el("input", { class: "input", type: "text", id: "pl-rx-user", autocomplete: "username", value: "admin", spellcheck: "false" });
+    const add = el("button", { type: "submit", class: "btn btn--primary", form: "pl-rx-form" }, "Add to Reelix");
+    const cancel = el("button", { type: "button", class: "btn" }, "Cancel");
+    const form = el("form", { id: "pl-rx-form", class: "form-stack", novalidate: true },
+      field("Reelix password", pw, { hint: "If Starboard set Reelix up, it is the same as your Starboard password. Starboard signs in for this change only, then signs out, and keeps neither." }),
+      el("details", { class: "disclosure" }, el("summary", { text: "Another Reelix user" }),
+        el("div", { class: "disclosure__body" }, field("Reelix user name", user, { hint: "A Reelix user with admin rights." }))));
+    const body = el("div", { class: "stack-4" },
+      el("p", { text: `${p.name} offers to add ${offer.items.length === 1 ? "this" : "these"} to Reelix. Starboard adds exactly what is listed here and nothing else. One that Reelix already has is left as it is.` }),
+      ...items(offer.items, "h3"), form);
+    const panel = sidePanel({ title: `Add ${p.name} to Reelix?`, opener: review, wide: true, body: [body], foot: [add, cancel] });
+    cancel.addEventListener("click", () => panel.close());
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setError(pw, "");
+      if (!pw.value) { setError(pw, "Enter your Reelix password"); pw.focus(); return; }
+      add.disabled = true;
+      try {
+        const out = await api(`/api/plugins/${p.id}/reelix-offer`, { method: "POST",
+          body: { password: pw.value, user: user.value.trim() || "admin", fingerprint: offer.fingerprint } });
+        pw.value = "";
+        const words = out.added.length ? `Starboard added to Reelix: ${out.added.join(", ")}.` : "Starboard added nothing new.";
+        const kept = out.already.length ? ` Reelix already had ${out.already.join(", ")}, so Starboard left it as it is.` : "";
+        const head = el("h3", { tabindex: "-1", text: "What Reelix has now" });
+        body.replaceChildren(el("p", { role: "status", text: words + kept }), head,
+          el("p", { class: "small muted", text: "Read back from Reelix a moment ago. Reelix hides secrets itself." }), ...items(out.items, "h4"));
+        close.textContent = "Close";
+        add.replaceWith(close);
+        cancel.remove();
+        head.focus();
+        said.textContent = words + kept;
+      } catch (err) {
+        add.disabled = false;
+        if (err.status === 401) { setError(pw, err.message); pw.focus(); return; }
+        problem(err.message, add);
+      }
+    });
+    const close = el("button", { type: "button", class: "btn btn--primary" }, "Close");
+    close.addEventListener("click", () => panel.close());
+  });
+  return section(`pl-${p.id}-reelix-offer`, "Add to Reelix",
+    p.state === "enabled" ? `${p.name} can add itself to Reelix. Starboard shows exactly what it adds and asks for Reelix's password first.`
+      : `Turn on ${p.name} to add it to Reelix.`,
+    el("div", { class: "actions" }, review), said);
+}
+
 function firstSignInSection(p) {
   const f = p.first_sign_in;
   if (!f) return null;
@@ -849,6 +916,7 @@ function pluginPage(p, redraw, ms = null, read = null) {
     p.id === "calibre-web" || p.id === "kavita" ? section(`pl-${p.id}-phone`, "Read on your phone", `Apps for Android and iOS that open your ${p.name} library.`, phoneApps("h3", p.id)) : null,
     adoptSection(p, redraw),
     firstSignInSection(p),
+    reelixOfferSection(p),
     fetched,
     p.looks?.length ? section(`pl-${p.id}-styles`, "Styles", "Colours for Starboard from this plug-in. Choose one for this browser, as in Display.", styleGallery(p)) : null,
     appSettingsSection(p),
