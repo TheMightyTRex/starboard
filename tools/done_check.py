@@ -21,7 +21,7 @@ Environment:
   SKIP=a,b            leave these steps out (also labelled as partial)
   FAIL_FAST=1         stop at the first new failure
   CHANGED_ONLY=1      with a shared script or style file changed, check the fixed sample of pages, not every page
-  FULL=1              run the accessibility steps on every page whatever changed
+  FULL=1              run every step, and the accessibility steps on every page, whatever changed
   DONE_CHECK_OUT=DIR  where the summary and logs go (default done-check-out in the repository)
 Ports for the example servers are picked when the run starts (free blocks of four, locked in STARBOARD_PORT_LOCKS), so
 runs at the same time do not clash; A11Y_PORT, JOURNEYS_PORT, HIDDEN_POLLS_PORT and CARDS_PORT set them by hand.
@@ -277,6 +277,7 @@ def changes():
     pages, reasons, kinds, shared = mod.pages_for(files, sample)
     if os.environ.get("FULL"):
         pages, shared = mod.all_pages(), True
+        kinds = {k: True for k in kinds}  # every step runs, whatever changed (a change to the tools themselves included)
     return {"files": files, "pages": pages, "reasons": reasons, "kinds": kinds, "shared": shared,
             "all": shared and not sample or bool(os.environ.get("FULL")), "ok": True}
 
