@@ -1,0 +1,52 @@
+# Starboard with the least access (issue #560): no Docker socket and no host networking. Settings, sessions and API
+# keys live in ./data.
+#
+#   mkdir -p data
+#   docker compose -f compose.bridge.yaml up -d
+#   docker logs starboard            # the one-time set-up code
+#
+# What you give up, and what you keep:
+# - Without the Docker socket, Starboard cannot list, update or start your apps, install plug-ins with a container,
+#   or build plug-ins from a zip. Everything else works: the dashboard, requests, downloads it is given an address
+#   for, and plug-ins without a container. Nothing in Starboard can then control Docker, so a stolen Starboard
+#   password cannot take over this computer.
+# - Without host networking, Starboard has its own network. It reaches your apps by this computer's address on your
+#   home network (http://192.168.1.20:8989) or by host.docker.internal (http://host.docker.internal:8989), never
+#   by 127.0.0.1, and it cannot find apps by itself.
+# - Who can connect is set by the published port below, not by Home network in Settings, Security: 127.0.0.1:8095
+#   for this computer only (the default here), or 8095:8095 for everyone on your home network. Leave Home network
+#   on in Settings, or Starboard listens only inside its own container. Open it by address
+#   (http://192.168.1.20:8095); to open it by this computer's name, add the name to STARBOARD_ALLOWED_HOSTS.
+services:
+  starboard:
+    build: .
+    image: starboard:local
+    container_name: starboard
+    user: "${STARBOARD_UID:-10001}:${STARBOARD_GID:-10001}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8095:8095"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      - STARBOARD_PORT=8095
+      - STARBOARD_NETWORK=1
+      - STARBOARD_REPO=${STARBOARD_REPO:-}
+      - STARBOARD_ALLOWED_HOSTS=${STARBOARD_ALLOWED_HOSTS:-}
+    volumes:
+      - ./data:/data
+    mem_limit: 512m
+    pids_limit: 200
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"

@@ -33,6 +33,29 @@ jobs:
           docker run -d --name perm --read-only --tmpfs /tmp --tmpfs /data:uid=10001,gid=10001,mode=0700 -p 127.0.0.1:18095:8095 starboard:perm
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:18095/healthz && exit 0; sleep 2; done
           docker logs perm; exit 1
+  adversarial:
+    # The plug-in threat model against real Docker (issue #570): hostile builds and a running plug-in container on a
+    # throwaway runner, with no secrets. The table of threats, controls and results goes in the job's summary.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Hostile plug-in builds and container boundaries (#558, #559, #560)
+        run: python tools/plugin-boundary-tests.py
+      - name: The least-access profile starts, with no Docker socket and no host network (#560)
+        run: |
+          mkdir -p data && sudo chown 10001:10001 data
+          docker compose -f compose.bridge.yaml up -d --build
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8095/healthz && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8095/healthz
+          test "$(docker inspect starboard -f '{{.HostConfig.NetworkMode}}')" != host
+          ! docker inspect starboard -f '{{range .Mounts}}{{.Source}} {{end}}' | grep -q docker.sock
+          docker exec starboard sh -c 'test ! -e /var/run/docker.sock'
   oasdiff:
     # Public API changes that break an outside tool fail here (DASH-603). The baseline is the last release tag.
     runs-on: ubuntu-latest
