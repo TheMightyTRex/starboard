@@ -1,0 +1,112 @@
+/* people-grid: a part of the shared components. Load it after components.css, on the pages that use it.
+ * Made by tools/parts.py from components.css in github.com/TheMightyTRex/design-system: change it there, not here. */
+@layer shared {
+  /* People and permission grid (DASH-855): a real table; each person is a card under 40rem. */
+  .people-grid {
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .people-grid__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .people-grid__table caption {
+    margin-bottom: var(--space-2);
+    font-weight: var(--weight-strong);
+    text-align: left;
+  }
+  .people-grid__table th,
+  .people-grid__table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--list-rule);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .people-grid__table thead th {
+    background: var(--list-head-bg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+  }
+  .people-grid__table th[scope="row"],
+  .people-grid__table thead th:first-child {
+    text-align: left;
+  }
+  .people-grid__table th[scope="row"] {
+    font-weight: var(--weight-strong);
+  }
+  .people-grid__table thead th > span,
+  .people-grid__table th[scope="row"] > span {
+    display: block;
+  }
+  .people-grid__table th[scope="row"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .people-grid__table tbody tr:hover {
+    background: var(--list-hover-bg);
+  }
+  /* The box stays 24px; its label is the 44px target. */
+  .people-grid__tick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--control-h);
+    min-height: var(--control-h);
+    cursor: pointer;
+  }
+  .people-grid__tick input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+  @container (max-width: 40rem) {
+    .people-grid__table,
+    .people-grid__table caption,
+    .people-grid__table tbody,
+    .people-grid__table thead,
+    .people-grid__table tr {
+      display: block;
+    }
+    .people-grid__table tr {
+      margin-bottom: var(--space-3);
+      border: 1px solid var(--color-divider);
+      border-radius: var(--radius);
+    }
+    .people-grid__table thead tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      background: var(--list-head-bg);
+    }
+    .people-grid__table thead th:first-child {
+      grid-column: 1 / -1;
+    }
+    .people-grid__table thead th {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 0;
+      text-align: left;
+    }
+    .people-grid__table td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0;
+      text-align: left;
+    }
+    .people-grid__table td::before {
+      content: attr(data-label);
+    }
+    .people-grid__table th[scope="row"] {
+      border-bottom: 1px solid var(--list-rule);
+    }
+  }
+  @media (forced-colors: active) {
+    .people-grid__table tr { border-color: CanvasText; }
+  }
+}

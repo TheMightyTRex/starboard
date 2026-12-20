@@ -1,0 +1,55 @@
+/* settings-form: a part of the shared components. Load it after components.css, on the pages that use it.
+ * Made by tools/parts.py from components.css in github.com/TheMightyTRex/design-system: change it there, not here. */
+@layer shared {
+  /* Settings form (DASH-855): one schema drawn as sections. The pieces are the library's; this only spaces them. */
+  .settings-form {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+  .settings-form__fields {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    max-width: 44rem;
+  }
+  .settings-form__fields > .setting {
+    padding-block: var(--space-2);
+  }
+  .settings-form__set {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .settings-form__set > legend {
+    margin-bottom: var(--space-1);
+    padding: 0;
+  }
+  .settings-form__choices {
+    display: grid;
+  }
+  .settings-form__choices .check__text {
+    display: grid;
+  }
+  /* The save bar is the group's foot; it sticks to the window only while the group has unsaved changes (rule 4). */
+  .settings-form .save-bar {
+    position: static;
+    box-shadow: none;
+  }
+  .settings-form [data-dirty="true"] .save-bar {
+    position: sticky;
+    box-shadow: var(--shadow-raised);
+  }
+  .settings-form .tested:empty {
+    display: none;
+  }
+  .settings-form__custom:empty {
+    display: none;
+  }
+  .restart-notice .actions {
+    margin-top: var(--space-2);
+  }
+}
