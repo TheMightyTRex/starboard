@@ -1939,9 +1939,6 @@ class Handler(BaseHTTPRequestHandler):
                         body = self.body()
                         self.check_password(body)  # the Starboard password is Dispatcharr's admin password (DASH-234)
                         done = dispatcharr.connect(cfg, app.data_dir, str(body.get("password", "")))
-                    elif path == "/api/dispatcharr" and method == "PUT":
-                        out = dispatcharr.save(cfg, app.data_dir, self.body())
-                        done = out["done"]
                     elif path == "/api/dispatcharr/channels" and method == "POST":
                         out = dispatcharr.make_channels(cfg, app.data_dir)
                         done = out["done"]
@@ -1960,15 +1957,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self.error(400, str(e))
                 except dispatcharr.DispatcharrError as e:
                     return self.error(502, str(e))
-            if path == "/api/tdarr" and method in ("GET", "PUT"):  # Settings, Apps, Tdarr (DASH-306)
+            if path == "/api/tdarr" and method == "GET":  # Settings, Apps, Tdarr (DASH-306); saved through /api/settings/tdarr (DASH-856)
                 from . import tdarr
                 try:
-                    if method == "GET":
-                        return self.json(200, tdarr.state(cfg))
-                    out = tdarr.save(cfg, self.body())
-                    for line in out["done"]:
-                        logs.event("info", "tdarr", line)
-                    return self.json(200, out)
+                    return self.json(200, tdarr.state(cfg))
                 except LookupError as e:  # not installed (DASH-427)
                     return self.error(404, str(e), reason="not_installed")
                 except ValueError as e:

@@ -1113,25 +1113,38 @@ await open("settings-dispatcharr.html");
 await page.locator("#dp-source-h").waitFor({ timeout: 10000 });
 check("DISP-01", "Settings, Apps, Dispatcharr shows the source, channels and Jellyfin",
   (await page.locator("#dp-source-h, #dp-channels-h, #dp-jellyfin-h").count()) === 3);
-check("DISP-01", "a playlist address asks for no user name", await page.locator("#dp-user").isHidden());
-await page.check("#dp-kind-xc");
-check("DISP-01", "Xtream Codes asks for a user name and password", await page.locator("#dp-user").isVisible() && await page.locator("#dp-pass").isVisible());
-await page.click("#dp-save");
+// Drawn by the shared settings renderer since DASH-856: field ids are f-dp-source-<key>, the source saves with Save changes,
+// and its addresses and password ask for Starboard's password first (the owner's rule for addresses and secrets).
+const dpSave = async () => {
+  await page.locator("#dp-source").getByRole("button", { name: "Save changes" }).click();
+  const ask = page.locator("#sf-password-dispatcharr-source");
+  if (await ask.waitFor({ timeout: 3000 }).then(() => true).catch(() => false)) {
+    await ask.fill(password);
+    await page.locator("dialog[open]").getByRole("button", { name: "Continue" }).click();
+  }
+};
+check("DISP-01", "a playlist address asks for no user name", await page.locator("#f-dp-source-username").isHidden());
+await page.check("#f-dp-source-kind-1");
+check("DISP-01", "Xtream Codes asks for a user name and password", await page.locator("#f-dp-source-username").isVisible() && await page.locator("#dp-source [data-key=password]").isVisible());
+await page.fill("#f-dp-source-url", "https://iptv.example");
+await dpSave();
+await page.locator("#dp-source .error-summary").waitFor({ timeout: 10000 });
 // The design system's error summary (20 November 2026): "There is a problem" at the top of the form has focus, with a
 // link to each field that is wrong; the field says so too.
 check("DISP-02", "saving Xtream Codes without a user name says so at the field and in the error summary, which has focus",
-  (await page.locator("#dp-user").getAttribute("aria-invalid")) === "true" && await page.evaluate(() => document.activeElement.classList.contains("error-summary"))
-  && /There is a problem/.test(await page.locator(".error-summary").innerText()));
-await page.locator(".error-summary a[href='#dp-user']").click();
-check("DISP-02", "its link puts focus on the field", await page.evaluate(() => document.activeElement.id) === "dp-user");
-await page.check("#dp-kind-m3u");
-await page.fill("#dp-guide", "https://iptv.example/xmltv.php");
-await page.click("#dp-save");
+  (await page.locator("#f-dp-source-username").getAttribute("aria-invalid")) === "true" && await page.evaluate(() => document.activeElement.classList.contains("error-summary"))
+  && /There is a problem/.test(await page.locator("#dp-source .error-summary").innerText()));
+await page.locator("#dp-source .error-summary a[href='#f-dp-source-username']").click();
+check("DISP-02", "its link puts focus on the field", await page.evaluate(() => document.activeElement.id) === "f-dp-source-username");
+await page.check("#f-dp-source-kind");
+await page.fill("#f-dp-source-url", "https://iptv.example/get.php");
+await page.fill("#f-dp-source-guide", "https://iptv.example/xmltv.php");
+await dpSave();
 await page.locator("#dp-jellyfin-h").locator("xpath=ancestor::section").getByText("Jellyfin has Dispatcharr").waitFor({ timeout: 10000 });
 check("DISP-03", "saving adds Dispatcharr to Jellyfin as a tuner with its guide", true);
-check("DISP-03", "what was done is said beside Save, and focus stays on Save",
-  /Jellyfin: added Dispatcharr/.test(await page.locator("#dp-source-h").locator("xpath=ancestor::section").innerText())
-  && await page.evaluate(() => document.activeElement.id) === "dp-save");
+check("DISP-03", "the saved note is beside Save, and focus stays on Save changes",
+  /Saved/.test(await page.locator("#dp-source .save-bar .saved-note").innerText())
+  && await page.evaluate(() => document.activeElement.textContent.trim()) === "Save changes");
 await page.click("#dp-make");
 await page.locator("#dp-make").waitFor({ state: "detached", timeout: 10000 });
 const made = await page.locator("#dp-channels-h").locator("xpath=ancestor::section").innerText();

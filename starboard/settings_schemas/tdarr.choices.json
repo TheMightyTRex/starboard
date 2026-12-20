@@ -1,0 +1,99 @@
+{
+ "schema": 1,
+ "id": "tdarr.choices",
+ "title": "What Tdarr does",
+ "app": "Tdarr",
+ "about": "Starboard writes these into Tdarr, so you never sign in to it. Tdarr's own page still shows everything.",
+ "groups": [
+  {
+   "id": "choices",
+   "title": "What Tdarr does",
+   "about": "Starboard writes these into Tdarr; Tdarr's own page still shows everything.",
+   "fields": [
+    {
+     "key": "libraries",
+     "kind": "choices",
+     "label": "Libraries",
+     "hint": "None ticked works on both.",
+     "choices": [
+      {
+       "value": "films",
+       "label": "Films (Tdarr names it /media/movies)"
+      },
+      {
+       "value": "series",
+       "label": "Series (Tdarr names it /media/tv)"
+      }
+     ]
+    },
+    {
+     "key": "mode",
+     "kind": "choice",
+     "label": "What Tdarr does",
+     "choices": [
+      {
+       "value": "save_space",
+       "label": "Save space",
+       "hint": "Converts to H.265 and keeps the new file only when it is smaller. Same picture, often half the size."
+      },
+      {
+       "value": "check_only",
+       "label": "Check files only",
+       "hint": "Finds damaged files and changes nothing."
+      },
+      {
+       "value": "off",
+       "label": "Off",
+       "hint": "Tdarr does nothing until you choose again."
+      }
+     ]
+    },
+    {
+     "key": "at_once",
+     "kind": "choice",
+     "label": "Conversions at once",
+     "hint": "Each one uses about one processor core while it runs.",
+     "show_if": {
+      "key": "mode",
+      "value": "save_space"
+     },
+     "choices": [
+      {
+       "value": "1",
+       "label": "1 at a time (lightest)"
+      },
+      {
+       "value": "2",
+       "label": "2 at a time"
+      },
+      {
+       "value": "3",
+       "label": "3 at a time"
+      },
+      {
+       "value": "4",
+       "label": "4 at a time"
+      }
+     ]
+    },
+    {
+     "key": "when",
+     "kind": "choice",
+     "label": "When",
+     "choices": [
+      {
+       "value": "any",
+       "label": "Any time",
+       "hint": "Starts on new files straight away."
+      },
+      {
+       "value": "night",
+       "label": "In quiet hours",
+       "hint": "01:00 to 06:00, so the server stays quick in the day."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

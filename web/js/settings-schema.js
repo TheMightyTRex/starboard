@@ -7,7 +7,7 @@
 // The gate is the server's: a field gated "password" (every secret and address, and anything risky) asks for
 // Starboard's password in a dialog before the change goes, and a field with confirm words says them first, with the
 // outcome on the button and focus on Cancel. An "app-admin" page (Reelix) passes send, which signs in to the app.
-//   schemaForm({ app, page, heading = 3, send, folderApp, intro }) -> Promise of the section (or throws an Error)
+//   schemaForm({ app, page, heading = 3, send, folderApp, what, onSaved(answer), id })  id: each group is the section <id>-<group> -> Promise of the section (or throws an Error)
 //   send(action, body, what): resolves the answer or null when the person cancelled; default: Starboard's own route.
 
 const settingsRoute = (app, page, action) => `/api/settings/${encodeURIComponent(app)}/${encodeURIComponent(page)}/${action}`;
@@ -23,7 +23,7 @@ function schemaBrowse(folderApp) {
   });
 }
 
-async function schemaForm({ app, page, heading = 3, send = null, folderApp = "host", what = "" }) {
+async function schemaForm({ app, page, heading = 3, send = null, folderApp = "host", what = "", onSaved = null, id = "" }) {
   const go = send || ((action, body) => api(settingsRoute(app, page, action), { method: "POST", body }));
   const words = what || `change ${page}`;
   const view = await go("open", {}, `show ${words.replace(/^change /, "")}`);
@@ -56,6 +56,7 @@ async function schemaForm({ app, page, heading = 3, send = null, folderApp = "ho
     try {
       const out = await go("save", body, words);
       if (!out) return { ok: false, message: "Not saved: the password was not given" };
+      if (onSaved) onSaved(out);
       return { ok: true, restart_needed: out.restart_needed };
     } catch (e) {
       return { ok: false, errors: e.data?.errors, message: e.message };
@@ -67,7 +68,9 @@ async function schemaForm({ app, page, heading = 3, send = null, folderApp = "ho
     catch (e) { return { ok: false, message: e.message, key: e.data?.errors?.[0]?.key || key }; }
   }
 
-  return SharedComponents.settingsForm({ schema: view.schema, values: view.values, save, gate, heading,
+  const form = SharedComponents.settingsForm({ schema: view.schema, values: view.values, save, gate, heading, id,
     test: view.schema.groups.some((g) => g.test || g.fields.some((f) => f.test)) ? test : null,
     browse: view.schema.groups.some((g) => g.fields.some((f) => f.kind === "folder")) ? schemaBrowse(folderApp) : null });
+  if (id) form.id = `${id}-${page}-form`;  // two pages with one prefix (Jellyfin's) keep one id each
+  return form;
 }

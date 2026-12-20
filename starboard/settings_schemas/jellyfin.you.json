@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "id": "jellyfin.you",
+ "title": "Your Jellyfin user",
+ "app": "Jellyfin",
+ "groups": [
+  {
+   "id": "you",
+   "title": "Your Jellyfin user",
+   "about": "The Library shows what this Jellyfin user has watched, and Mark as watched changes it for them.",
+   "fields": [
+    {
+     "key": "jellyfin_user",
+     "kind": "choice",
+     "label": "Show what this user has watched",
+     "choices": [
+      {
+       "value": "",
+       "label": "Jellyfin's first admin (the one Starboard made)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

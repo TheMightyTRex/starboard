@@ -28,7 +28,8 @@ import re
 from . import logs, settings_schema
 
 SCHEMAS = pathlib.Path(__file__).resolve().parent / "settings_schemas"
-ADAPTERS = {"reelix": "reelix_forms"}
+ADAPTERS = {"reelix": "reelix_forms", "tdarr": "settings_page_apps:Tdarr", "dispatcharr": "settings_page_apps:Dispatcharr",
+            "jellyfin": "settings_page_apps:Jellyfin"}
 _ROUTE = re.compile(r"^/api/settings/(?P<app>[a-z][a-z0-9-]{0,30})/(?P<page>[a-z][a-z0-9-]{0,30})/(?P<action>open|save|test)$")
 
 
@@ -57,7 +58,9 @@ def adapter(app, page):
     name = ADAPTERS.get(app)
     if not name:
         raise LookupError("Starboard has no settings page for that app")
+    name, _, attr = name.partition(":")
     mod = importlib.import_module(f".{name}", __package__)
+    mod = getattr(mod, attr) if attr else mod
     if page not in mod.PAGES:
         raise LookupError("Starboard has no settings page with that name")
     return mod

@@ -1,0 +1,22 @@
+{
+ "schema": 1,
+ "id": "jellyfin.defaults",
+ "title": "User defaults",
+ "app": "Jellyfin",
+ "groups": [
+  {
+   "id": "defaults",
+   "title": "User defaults",
+   "about": "What every Jellyfin user gets unless they chose otherwise.",
+   "fields": [
+    {
+     "key": "defaults",
+     "kind": "switch",
+     "label": "Give every Jellyfin user the defaults",
+     "hint": "Every hour, users who have not chosen otherwise get: Live TV opens on the Guide. New users get it too.",
+     "cost": "Costs about: two small requests per Jellyfin user an hour. Nothing noticeable."
+    }
+   ]
+  }
+ ]
+}
