@@ -186,6 +186,19 @@ class CleanTest(unittest.TestCase):
         with self.assertRaises(ss.Invalid):
             ss.clean(s, {"lang": "eo"}, {"lang": "en-GB"})
 
+    def test_a_long_hostile_address_is_refused_quickly(self):
+        # CodeQL py/redos (alert 94): the address pattern must not backtrack on a long string that almost matches.
+        import time
+        for hostile in ("a." * 900 + "!", "a" * 1990 + ":", "http://" + "a." * 990 + " ", "a" * 50_000):
+            began = time.perf_counter()
+            self.assertIn("server", self.errors({"server": hostile}))
+            began_raw = time.perf_counter()
+            ss.ADDRESS.match(hostile)
+            self.assertLess(time.perf_counter() - began_raw, 0.05)
+            self.assertLess(time.perf_counter() - began, 0.5)
+        ok = ss.clean(self.s, {"server": "https://jellyfin.example:8096/web/index.html"})
+        self.assertEqual(ok["server"], "https://jellyfin.example:8096/web/index.html")
+
     def test_values_must_be_an_object(self):
         with self.assertRaises(ss.Invalid):
             ss.clean(self.s, ["on"])
