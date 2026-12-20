@@ -211,6 +211,7 @@ class App:
         self._feedback_keys = {}  # Snaglist's key -> the session it was given to
         self._feedback_lock = threading.Lock()
         self.log = logs.start(data_dir, lambda: self.config.data["logs"], lambda: [self.config.data.get("site_name", "")])
+        logs.keys_from(lambda: [sv.get("api_key") for sv in self.config.data.get("services", [])])  # S-SECRETS
         activity_log.start(data_dir)  # Activity, History, Across apps (DASH-68): names the folder, opens nothing
         self.sessions = auth.Sessions(data_dir)
         if os.path.exists(os.path.join(data_dir, "reset-password")):
@@ -1091,7 +1092,9 @@ class Handler(BaseHTTPRequestHandler):
         return result
 
     def error(self, status, message, **extra):
-        self.json(status, {"error": message, **extra})
+        # S-SECRETS: an error can carry what an app said back, which may repeat a header, a cookie or a key. Secrets go;
+        # addresses and names stay, because the person reading it is on their own server.
+        self.json(status, {"error": logs.redact_secrets(message) if isinstance(message, str) else message, **extra})
 
     def body(self, limit=MAX_BODY):
         length = self.content_length()

@@ -73,6 +73,29 @@ Latest results: 9 December 2026 (Starboard 0.43.0). The table at the end has eve
   by Starboard itself (`frame-ancestors 'self'`). Every other page refuses any frame.
 - **Home network** can be switched off, so nothing else on the network can connect at all.
 
+### Where secrets are kept and where they go (S-SECRETS, 19 December 2026)
+
+An audit of every secret Starboard holds, and every way out of Starboard: the logs, the problem report, the API, error
+answers and the exports.
+
+| Secret | Kept in | Settings backup | Logs, problem report, error answers |
+|---|---|---|---|
+| Jellyfin, Reelix and other apps' API keys, NZBGet's user and password | `config.json` (`services[].api_key`), readable by Starboard only (0600) | Yes, so a restore works; the backup holds keys and is kept like the settings | Never: each saved key is removed wherever it turns up, even when an app repeats it back |
+| Indexer and download app passwords | In the apps themselves; Starboard keeps only the app's key | No | Removed by name (`password=`, `credentials=`) and as a saved key |
+| Plug-in secret settings and plug-in keys | `plugins/<id>/settings.json` and `state.json` (0600) | Never: a secret setting is left out | Never |
+| VPN keys and passwords | The Install apps files on the server | Never | Never |
+| Sign-in password, recovery codes, two-step and single sign-on secrets | `config.json` under `auth`, as hashes where possible | Never | Never |
+| Session cookies | Only their SHA-256 hashes, in `sessions.json` | Never | `Cookie` and `Set-Cookie` lines lose their whole value |
+
+What changed with the audit:
+- Every line Starboard writes, and the problem report, lose the whole value of a secret header. These are `Cookie`,
+  `Set-Cookie`, `Authorization`, `X-Emby-Authorization`, `X-Emby-Token`, `X-MediaBrowser-Token`, `X-Api-Key` and
+  `Proxy-Authorization`.
+- They also lose a password in an address (`http://user:password@host`), quoted tokens (`Token="..."`), passphrases,
+  session ids, credentials and every app key saved in Starboard.
+- Error answers from Starboard's own API lose the same secrets. Addresses and names stay in them, because the person
+  reading an error is signed in to their own server.
+
 ### A known risk: Starboard's user is as strong as root (issue #187, accepted 19 November 2026)
 
 Starboard updates and runs your apps through Docker. The installer therefore gives it Docker's control socket, and
