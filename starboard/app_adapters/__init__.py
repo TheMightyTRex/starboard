@@ -35,6 +35,17 @@ IDEAS = {
     "keys": ("API keys", ("revoke",)),
 }
 
+# What every row of an idea holds (the contract suite, tests/app_adapter_contract.py, checks each adapter against it).
+ROW_KEYS = {
+    "playing": {"id", "user", "title", "device", "app", "paused", "progress", "converting"},
+    "people": {"id", "name", "admin", "paused", "hidden", "seen"},
+    "libraries": {"id", "name", "type", "folders", "count"},
+    "tasks": {"id", "name", "group", "state", "when", "last"},
+    "backups": {"id", "name", "made", "what"},
+    "devices": {"id", "name", "app", "version", "user", "seen"},
+    "keys": {"id", "app", "made", "own"},
+}
+
 # How careful each change is (the plan's safety rules). "password": Starboard's password again (a delete: removing a
 # person, revoking a key). "confirm": a plain confirmation first. Anything else goes at once. The server holds these;
 # a page can only show them.

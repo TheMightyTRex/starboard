@@ -1,0 +1,42 @@
+"""Every app adapter Starboard ships passes the shared contract suite (DASH-857), from recorded answers."""
+import unittest
+from unittest import mock
+
+from starboard import app_adapters, services
+from tests.app_adapter_contract import AdapterContract
+from tests.test_media_server_admin import PLEX_ADMIN
+from tests.test_media_servers_other import JF, PLEX, Fetch
+from tests.test_shared_pages import TABLE
+
+
+class Recorded(AdapterContract):
+    table = {}
+
+    def setUp(self):
+        self.fetch = Fetch(self.table)
+        p = mock.patch.object(services, "_fetch", side_effect=self.fetch)
+        p.start()
+        self.addCleanup(p.stop)
+        self.sent = lambda: [(m, path) for m, path, *_ in self.fetch.seen]
+
+
+class JellyfinContract(Recorded, unittest.TestCase):
+    table = {**TABLE, "/Devices": {"Items": [{"Id": "d1", "Name": "Lounge TV", "AppName": "Jellyfin Android TV"}]},
+             "/Auth/Keys": {"Items": [{"AccessToken": JF["api_key"], "AppName": "Starboard"}, {"AccessToken": "other-made-up-key", "AppName": "Old script"}]}}
+    SECRET = JF["api_key"]
+    adapter = app_adapters.load("jellyfin")
+    saved = [{**JF, "id": "j1"}]
+
+    def test_it_offers_every_idea(self):
+        self.assertEqual(set(self.adapter.ideas()), set(app_adapters.IDEAS))
+
+
+class PlexContract(Recorded, unittest.TestCase):
+    table = PLEX_ADMIN
+    SECRET = PLEX["api_key"]
+    adapter = app_adapters.load("plex")
+    saved = [PLEX]
+
+
+if __name__ == "__main__":
+    unittest.main()
