@@ -36,7 +36,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Video conversion**, **Network and remote access** and **Server name and sign-in message** are a few settings. Each choice applies at once, with a note beside it. Remote access and UPnP ask first, because turning them off can cut people off.
    - **Devices** and **API keys** are lists you tick. **Sign out** and **Revoke** ask first, and **Revoke** also asks for your Starboard password. Starboard never shows a key, only the app it was made for, and it will not let you choose the key it uses itself.
    - **Back up now** under **Backups** asks the server to back up its own data. Restoring one stays in the server's own page, because a restore restarts the server.
-5. Starboard says what it asked in a message under the heading. After a change, it reads the list again and says the old and the new state of each one, such as "Sam: active before, paused now". Each change is written to the audit log in **Settings**, **Security**.
+5. Starboard says what it asked in a message under the heading. After a change, it reads the list again. It says the old and new state of each one, such as "Sam: active before, paused now". Each change is written to the audit log in **Settings**, **Security**.
 
 ## What each part shows
 
