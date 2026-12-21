@@ -9,7 +9,7 @@ import threading
 import unittest
 from unittest import mock
 
-from starboard import auth, mediaserver, services
+from starboard import app_adapters, auth, mediaserver, services
 from starboard.mediaservers import emby, plex
 
 JF = {"id": "jellyfin", "name": "Jellyfin", "type": "jellyfin", "url": "http://127.0.0.1:8096", "api_key": "made-up-key-9915", "enabled": True}
@@ -128,17 +128,9 @@ class Offered(unittest.TestCase):
         with self.assertRaises(services.ServiceError):
             plex.Plex().admin_users([])
         data = {"extras": {"media_server": "emby"}, "services": [EMBY]}
-        with self.assertRaises(LookupError):
-            mediaserver.admin_users_change(data, ["u2"], "pause")
+        self.assertNotIn("people", app_adapters.load("emby").ideas())  # the shared People page (DASH-857)
+        self.assertIn("people", app_adapters.load("jellyfin").ideas())
         self.assertNotIn("users", mediaserver.admin_overview(data)["parts"])
-        self.assertIn("users", mediaserver.admin_overview({"extras": {}, "services": [JF]})["parts"])
-
-    def test_the_words_say_how_many(self):
-        fake = Fake()
-        with mock.patch.object(services, "_fetch", side_effect=fake):
-            data = {"extras": {}, "services": [JF]}
-            got = mediaserver.admin_users_change(data, ["u2", "u3"], "pause")
-        self.assertEqual(got["said"], "1 person paused in Jellyfin. 1 left as they were")
 
 
 class Route(unittest.TestCase):
@@ -184,25 +176,26 @@ class Route(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def test_it_needs_a_signed_in_person_and_remove_needs_confirming(self):
-        self.assertIn(self.call("POST", "/api/media-server/admin/users", {"ids": ["u2"], "what": "pause"}, cookie=False)[0], (401, 403))
-        status, got = self.call("POST", "/api/media-server/admin/users", {"ids": ["u2"], "what": "remove"})
+        self.assertIn(self.call("POST", "/api/shared/jellyfin/people/pause", {"ids": ["u2"]}, cookie=False)[0], (401, 403))
+        status, got = self.call("POST", "/api/shared/jellyfin/people/remove", {"ids": ["u2"]})
         self.assertEqual(status, 400)
         self.assertIn("Confirm", got["error"])
         self.assertEqual([c for c in self.fake.calls if c[0] != "GET"], [])
 
     def test_the_list_and_a_change_and_the_audit_line(self):
-        status, got = self.call("GET", "/api/media-server/admin/users")
+        status, got = self.call("GET", "/api/shared/jellyfin/people")
         self.assertEqual((status, [r["name"] for r in got["rows"]]), (200, ["Sam", "Alex", "Kit", "Pat"]))
-        status, got = self.call("POST", "/api/media-server/admin/users", {"ids": ["u2", "u3"], "what": "pause"})
-        self.assertEqual((status, got["changed"], got["said"]), (200, 1, "1 person paused in Jellyfin. 1 left as they were"))
+        status, got = self.call("POST", "/api/shared/jellyfin/people/pause", {"ids": ["u2", "u3"], "confirmed": True})
+        self.assertEqual((status, got["changed"]), (200, 1))
+        self.assertTrue(got["said"].startswith("Jellyfin: 1 person paused") and got["said"].endswith("1 left as they were"), got["said"])
         self.assertNotIn("done", got)
         with open(os.path.join(self.tmp.name, "logs", "audit.jsonl")) as f:
-            lines = [json.loads(x) for x in f if "media_server_user_" in x]
-        self.assertEqual([(x["what"], x["target"]) for x in lines], [("media_server_user_pause", "u2")])
+            lines = [json.loads(x) for x in f if "shared_people_" in x]
+        self.assertEqual([(x["what"], x["target"]) for x in lines], [("shared_people_pause", "u2")])
         self.assertNotIn(JF["api_key"], json.dumps(lines))
 
     def test_a_refused_change_is_a_400_in_words(self):
-        status, got = self.call("POST", "/api/media-server/admin/users", {"ids": ["u1"], "what": "pause"})
+        status, got = self.call("POST", "/api/shared/jellyfin/people/pause", {"ids": ["u1"], "confirmed": True})
         self.assertEqual(status, 400)
         self.assertIn("no administrator who can sign in", got["error"])
 

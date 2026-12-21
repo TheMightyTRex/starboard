@@ -171,7 +171,7 @@ class Coverage(unittest.TestCase):
 
     def test_the_parts_offered_follow_the_capabilities(self):
         got = mediaserver.admin_overview({"services": [PLEX], "extras": {"media_server": "plex"}})
-        self.assertEqual(got["parts"], ["libraries", "tasks", "activity"])
+        self.assertEqual(got["parts"], ["activity"])  # libraries and tasks are the shared pages (DASH-857)
         self.assertEqual(mediaserver.admin_overview({"services": [], "extras": {"media_server": ""}}), {"active": "", "name": "", "parts": [], "coverage": []})
 
 
@@ -214,41 +214,42 @@ class Routes(unittest.TestCase):
         services.forget()
 
     def test_every_route_needs_a_signed_in_person(self):
-        for method, path in (("GET", "/api/media-server/admin"), ("GET", "/api/media-server/admin/libraries"), ("POST", "/api/media-server/admin/scan"), ("POST", "/api/media-server/admin/run")):
+        for method, path in (("GET", "/api/media-server/admin"), ("GET", "/api/media-server/admin/activity"), ("POST", "/api/media-server/admin/setting")):
             self.assertIn(self.call(method, path, {}, cookie=False)[0].status, (401, 403), path)
 
     def test_the_overview_asks_the_server_nothing(self):
         with mock.patch.object(services, "_fetch", side_effect=AssertionError("nothing is asked")):
             r, got = self.call("GET", "/api/media-server/admin")
-        self.assertEqual((r.status, got["active"], got["parts"]), (200, "jellyfin", ["libraries", "tasks", "activity", "logs", "users", "playback", "devices", "network", "keys", "branding", "backups"]))
+        self.assertEqual((r.status, got["active"], got["parts"]), (200, "jellyfin", ["activity", "logs", "playback", "network", "branding"]))
         self.assertTrue(got["coverage"])
 
     def test_a_part_is_read_only_when_asked_and_a_scan_is_audited(self):
         fetch = Fetch(MB_TABLE)
         with mock.patch.object(services, "_fetch", side_effect=fetch):
-            r, got = self.call("GET", "/api/media-server/admin/libraries")
+            r, got = self.call("GET", "/api/shared/jellyfin/libraries")
             self.assertEqual((r.status, got["rows"][0]["name"]), (200, "Films"))
-            r, got = self.call("POST", "/api/media-server/admin/scan", {"id": "lib1", "how": "new"})
+            r, got = self.call("POST", "/api/shared/jellyfin/libraries/scan", {"ids": ["lib1"]})
             self.assertEqual(r.status, 200)
-            self.assertIn("asked to scan that library", got["said"])
-            self.assertEqual(self.call("POST", "/api/media-server/admin/scan", {"id": "../x", "how": "new"})[0].status, 400)
-            self.assertEqual(self.call("POST", "/api/media-server/admin/run", {"id": ""})[0].status, 400)
+            self.assertIn("1 library asked to scan for new and changed files (Films)", got["said"])
+            self.assertEqual(self.call("POST", "/api/shared/jellyfin/libraries/scan", {"ids": ["../x"]})[0].status, 400)
+            self.assertEqual(self.call("POST", "/api/shared/jellyfin/tasks/run", {"ids": []})[0].status, 400)
+            self.assertEqual(self.call("GET", "/api/media-server/admin/libraries")[0].status, 404)
             self.assertEqual(self.call("GET", "/api/media-server/admin/nonsense")[0].status, 404)
             self.assertEqual(self.call("GET", "/api/media-server/admin/log?name=../../x")[0].status, 400)
         with open(os.path.join(self.app.data_dir, "logs", "audit.jsonl")) as f:
             audit = f.read()
-        self.assertIn("media_server_scan", audit)
+        self.assertIn("shared_libraries_scan", audit)
         self.assertNotIn("made-up-jf-key", audit)
 
     def test_a_server_that_does_not_answer_says_so_in_words(self):
         with mock.patch.object(services, "_fetch", side_effect=services.ServiceError("Cannot reach Jellyfin")):
-            r, got = self.call("GET", "/api/media-server/admin/tasks")
+            r, got = self.call("GET", "/api/shared/jellyfin/tasks")
         self.assertEqual(r.status, 502)
         self.assertIn("Cannot reach Jellyfin", json.dumps(got))
 
     def test_no_media_server_means_nothing_to_read(self):
         self.app.config.data["extras"]["media_server"] = ""
-        self.assertEqual(self.call("GET", "/api/media-server/admin/libraries")[0].status, 404)
+        self.assertEqual(self.call("GET", "/api/media-server/admin/activity")[0].status, 404)
 
 
 if __name__ == "__main__":

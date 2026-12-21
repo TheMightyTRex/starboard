@@ -588,7 +588,7 @@ class Jellyfin(MediaBrowser):
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
         ("Libraries: add, rename or remove one, and change its folders and options", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Libraries.", "/web/#/dashboard/libraries"),
         ("People: their passwords", "starboard", "Settings, People makes and changes a password for each person.", ""),
-        ("People: pause or resume an account, make or end an administrator, remove an account", "starboard", "On this tab, under Administration, Users.", ""),
+        ("People: pause or resume an account, make or end an administrator, remove an account", "starboard", "On this tab, under Administration, People.", ""),
         ("People: add an account, and the libraries and rights each can use", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Users.", "/web/#/dashboard/users"),
         ("Scheduled tasks: read, and run now", "starboard", "On this tab, under Administration.", ""),
         ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Scheduled Tasks.", "/web/#/dashboard/tasks"),
@@ -848,8 +848,9 @@ def watching(data, app_id):
         return 0
 
 
-ADMIN_PARTS = {"libraries": "admin_libraries", "tasks": "admin_tasks", "activity": "admin_activity", "logs": "admin_logs", "users": "admin_users", "playback": "admin_playback",
-               "devices": "admin_devices", "network": "admin_network", "keys": "admin_keys", "branding": "admin_branding", "backups": "admin_backups"}
+# The parts the Administration tab reads here. Libraries, tasks, people, devices, keys and backups are the shared pages,
+# through the media server adapter (app_adapters/media.py, DASH-857).
+ADMIN_PARTS = {"activity": "admin_activity", "logs": "admin_logs", "playback": "admin_playback", "network": "admin_network", "branding": "admin_branding"}
 SETTING_PARTS = ("playback", "network", "branding")  # parts that are a few settings, each applied at once
 
 
@@ -878,36 +879,8 @@ def admin_read(data, part, name=""):
     return {"rows": getattr(one, "admin_" + part)(saved)}
 
 
-def admin_do(data, what, target="", how="new"):
-    """A change a person asked for: a scan of one library (or all, target ""), or running a scheduled task. Returns {said}."""
-    one = active(data)
-    if one is None:
-        raise LookupError("No media server is in use")
-    saved = (data or {}).get("services") or []
-    if what == "scan" and "admin_libraries" in one.capabilities:
-        one.admin_scan(saved, target, how)
-        return {"said": f"{one.name} was asked to scan {'that library' if target else 'every library'}" + (" and refresh all its details" if how == "all" else "")}
-    if what == "run" and "admin_tasks" in one.capabilities:
-        if not target:
-            raise ValueError("Choose a task")
-        one.admin_run_task(saved, target)
-        return {"said": f"{one.name} was asked to run the task"}
-    raise LookupError(f"{one.name} does not give Starboard that")
 
 
-def admin_users_change(data, ids, what):
-    """A change to accounts a person asked for. Returns {said, changed, skipped, names}. Raises LookupError (no server in use, or it
-    does not give this), ValueError (not allowed, in words) and services.ServiceError (it did not answer)."""
-    one = active(data)
-    if one is None:
-        raise LookupError("No media server is in use")
-    if "admin_users" not in one.capabilities:
-        raise LookupError(f"{one.name} does not give Starboard that")
-    got = one.admin_users_change((data or {}).get("services") or [], ids, what)
-    verb = {"pause": "paused", "resume": "resumed", "admin": "made an administrator", "not_admin": "no longer an administrator", "remove": "removed"}[what]
-    n = got["changed"]
-    said = f"{n} {'person' if n == 1 else 'people'} {verb} in {one.name}" + (f". {len(got['skipped'])} left as they were" if got["skipped"] else "")
-    return {"said": said, **got}
 
 
 def _active_with(data, cap):
@@ -933,23 +906,8 @@ def admin_setting(data, part, key, value, confirm=False):
     return {"said": f"{got['label']} is now {shown} in {one.name}", "setting": got, "label": got["label"]}
 
 
-def admin_items_change(data, part, ids, what):
-    """Sign devices out ("devices", "remove") or revoke API keys ("keys", "revoke"). Returns {said, changed, skipped, done}."""
-    if part not in ("devices", "keys"):
-        raise LookupError("No such part")
-    one, saved = _active_with(data, ADMIN_PARTS[part])
-    got = getattr(one, f"admin_{part}_change")(saved, ids, what)
-    n, noun = got["changed"], ("device" if part == "devices" else "key")
-    verb = "signed out" if part == "devices" else "revoked"
-    said = f"{n} {noun if n == 1 else noun + 's'} {verb} in {one.name}" + (f". {len(got['skipped'])} left as they were" if got["skipped"] else "")
-    return {"said": said, **got}
 
 
-def admin_backup(data):
-    """Asks the media server in use for a backup of its own data."""
-    one, saved = _active_with(data, "admin_backups")
-    one.admin_backup_create(saved)
-    return {"said": f"{one.name} was asked to make a backup. It shows in the list when it is done"}
 
 
 def comparison():

@@ -3842,8 +3842,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def media_admin(self, method, path):
         """The Administration part of the media server tab (DASH-568). GET /api/media-server/admin says what is offered, from the
-        settings alone; GET .../admin/<part> reads one part from the server now; POST .../admin/scan and .../admin/run do one thing
-        a person asked for, and are written to the audit log. Nothing here runs unless a person opens it."""
+        settings alone; GET .../admin/<part> reads activity, logs or a few settings from the server now; POST .../admin/setting
+        changes one setting and is written to the audit log. Libraries, tasks, people, devices, keys and backups are the shared
+        pages (/api/shared/<app>, DASH-857). Nothing here runs unless a person opens it."""
         from . import mediaserver, services as svc
         from .mediaservers.jellyfin import play as jellyfin_play
         app, cfg = self.app, self.app.config
@@ -3853,47 +3854,12 @@ class Handler(BaseHTTPRequestHandler):
             if method == "GET" and path.startswith("/api/media-server/admin/"):
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 return self.json(200, mediaserver.admin_read(cfg.data, path.rsplit("/", 1)[1], q.get("name", [""])[0][:120]))
-            if method == "POST" and path == "/api/media-server/admin/users":  # people: pause, resume, administrators, remove (#299)
-                body = self.body()
-                what = str(body.get("what") or "")
-                ids = [str(i)[:64] for i in body.get("ids") or []][:200] if isinstance(body.get("ids"), list) else []
-                if what == "remove" and body.get("confirm") is not True:
-                    return self.error(400, "Confirm the removal first")
-                got = mediaserver.admin_users_change(cfg.data, ids, what)
-                from .api_v1 import audit
-                for u in got.get("done", []):  # one line in the audit log for each person, with what was done (never a key)
-                    audit(app.data_dir, f"media_server_user_{what}", session=self.session_label(), target=u["id"])
-                logs.event("info", "media server", got["said"])
-                svc.forget("jellyfin")
-                return self.json(200, {k: v for k, v in got.items() if k != "done"})
-            if method == "POST" and path in ("/api/media-server/admin/setting", "/api/media-server/admin/devices", "/api/media-server/admin/keys",
-                                             "/api/media-server/admin/backups"):  # playback, network, name, devices, keys, backups (#299)
+            if method == "POST" and path == "/api/media-server/admin/setting":  # playback, network and name (#299); the rest are shared pages (DASH-857)
                 from .api_v1 import audit
                 body = self.body()
-                what = path.rsplit("/", 1)[1]
-                if what == "setting":
-                    part, key = str(body.get("part") or "")[:20], str(body.get("key") or "")[:40]
-                    got = mediaserver.admin_setting(cfg.data, part, key, body.get("value"), body.get("confirm") is True)
-                    audit(app.data_dir, "media_server_setting", session=self.session_label(), target=f"{part}.{key}")  # never the value: it may be a message
-                elif what == "backups":
-                    got = mediaserver.admin_backup(cfg.data)
-                    audit(app.data_dir, "media_server_backup", session=self.session_label(), target="new")
-                else:
-                    if body.get("confirm") is not True:
-                        return self.error(400, "Confirm first")
-                    ids = [str(i)[:128] for i in body.get("ids") or []][:200] if isinstance(body.get("ids"), list) else []
-                    got = mediaserver.admin_items_change(cfg.data, what, ids, str(body.get("what") or ""))
-                    for u in got.pop("done", []):
-                        audit(app.data_dir, f"media_server_{what}_{body.get('what')}", session=self.session_label(), target=u["id"])
-                logs.event("info", "media server", got["said"])
-                svc.forget("jellyfin")
-                return self.json(200, got)
-            if method == "POST" and path in ("/api/media-server/admin/scan", "/api/media-server/admin/run"):
-                body = self.body()
-                what = "scan" if path.endswith("/scan") else "run"
-                got = mediaserver.admin_do(cfg.data, what, str(body.get("id") or "")[:64], str(body.get("how") or "new"))
-                from .api_v1 import audit
-                audit(app.data_dir, f"media_server_{what}", session=self.session_label(), target=str(body.get("id") or "all")[:64])
+                part, key = str(body.get("part") or "")[:20], str(body.get("key") or "")[:40]
+                got = mediaserver.admin_setting(cfg.data, part, key, body.get("value"), body.get("confirm") is True)
+                audit(app.data_dir, "media_server_setting", session=self.session_label(), target=f"{part}.{key}")  # never the value: it may be a message
                 logs.event("info", "media server", got["said"])
                 svc.forget("jellyfin")
                 return self.json(200, got)

@@ -9,7 +9,7 @@ import threading
 import unittest
 from unittest import mock
 
-from starboard import auth, mediaserver, services
+from starboard import app_adapters, auth, mediaserver, services
 from starboard.mediaservers import emby, plex
 
 JF = {"id": "jellyfin", "name": "Jellyfin", "type": "jellyfin", "url": "http://127.0.0.1:8096", "api_key": "made-up-key-7731", "enabled": True}
@@ -179,10 +179,10 @@ class Offered(unittest.TestCase):
                 self.assertFalse(row["can"])
                 self.assertGreater(len(row["why"]), 30, (cls.name, c))
         data = {"extras": {"media_server": "plex"}, "services": [{"id": "plex", "type": "plex", "url": "http://x", "api_key": "k", "enabled": True}]}
-        for fn in (lambda: mediaserver.admin_setting(data, "playback", "hardware", "vaapi"), lambda: mediaserver.admin_items_change(data, "devices", ["d1"], "remove"),
-                   lambda: mediaserver.admin_backup(data)):
-            with self.assertRaises(LookupError):
-                fn()
+        with self.assertRaises(LookupError):
+            mediaserver.admin_setting(data, "playback", "hardware", "vaapi")
+        for idea in ("devices", "keys", "backups"):  # the shared pages offer only what the capabilities say (DASH-857)
+            self.assertNotIn(idea, app_adapters.load("plex").ideas())
 
     def test_coverage_says_where_each_part_is_done(self):
         by = {r["job"]: r for r in mediaserver.Jellyfin().admin_coverage()}
@@ -235,17 +235,18 @@ class Route(unittest.TestCase):
     def audit(self):
         try:
             with open(os.path.join(self.tmp.name, "logs", "audit.jsonl")) as f:
-                return [json.loads(x) for x in f if "media_server_" in x]
+                return [json.loads(x) for x in f if "media_server_" in x or "shared_" in x]
         except OSError:
             return []
 
     def test_every_post_needs_a_signed_in_person(self):
-        for part in ("setting", "devices", "keys", "backups"):
-            self.assertIn(self.call("POST", f"/api/media-server/admin/{part}", {}, cookie=False)[0], (401, 403))
+        self.assertIn(self.call("POST", "/api/media-server/admin/setting", {}, cookie=False)[0], (401, 403))
+        for part in ("devices/sign_out", "keys/revoke", "backups/make"):
+            self.assertIn(self.call("POST", f"/api/shared/jellyfin/{part}", {}, cookie=False)[0], (401, 403))
 
     def test_the_parts_are_read_and_no_key_is_in_any_answer(self):
-        for part in ("playback", "devices", "network", "keys", "branding", "backups"):
-            status, got = self.call("GET", f"/api/media-server/admin/{part}")
+        for part in ("media-server/admin/playback", "shared/jellyfin/devices", "media-server/admin/network", "shared/jellyfin/keys", "media-server/admin/branding", "shared/jellyfin/backups"):
+            status, got = self.call("GET", f"/api/{part}")
             self.assertEqual(status, 200, part)
             self.assertNotIn(OTHER_KEY, json.dumps(got))
             self.assertNotIn(JF["api_key"], json.dumps(got))
@@ -264,20 +265,23 @@ class Route(unittest.TestCase):
         self.assertEqual(status, 200)
 
     def test_devices_and_keys_need_confirming_and_are_audited_one_by_one(self):
-        status, got = self.call("POST", "/api/media-server/admin/devices", {"ids": ["d1"], "what": "remove"})
+        status, got = self.call("POST", "/api/shared/jellyfin/devices/sign_out", {"ids": ["d1"]})
         self.assertEqual(status, 400)
         before = len(self.audit())
-        status, got = self.call("POST", "/api/media-server/admin/devices", {"ids": ["d1", "d2"], "what": "remove", "confirm": True})
-        self.assertEqual((status, got["said"]), (200, "2 devices signed out in Jellyfin"))
+        status, got = self.call("POST", "/api/shared/jellyfin/devices/sign_out", {"ids": ["d1", "d2"], "confirmed": True})
+        self.assertEqual(status, 200)
+        self.assertTrue(got["said"].startswith("Jellyfin: 2 devices signed out"), got["said"])
         self.assertNotIn("done", got)
         self.assertEqual([x["target"] for x in self.audit()[before:]], ["d1", "d2"])
-        handle = [r["id"] for r in self.call("GET", "/api/media-server/admin/keys")[1]["rows"] if not r["own"]][0]
-        status, got = self.call("POST", "/api/media-server/admin/keys", {"ids": [handle], "what": "revoke", "confirm": True})
-        self.assertEqual((status, got["said"]), (200, "1 key revoked in Jellyfin"))
+        handle = [r["id"] for r in self.call("GET", "/api/shared/jellyfin/keys")[1]["rows"] if not r["own"]][0]
+        self.assertEqual(self.call("POST", "/api/shared/jellyfin/keys/revoke", {"ids": [handle], "confirmed": True})[0], 401)  # a delete: the password too
+        status, got = self.call("POST", "/api/shared/jellyfin/keys/revoke", {"ids": [handle], "confirmed": True, "password": "correct horse battery"})
+        self.assertEqual(status, 200)
+        self.assertTrue(got["said"].startswith("Jellyfin: 1 key revoked"), got["said"])
         self.assertNotIn(OTHER_KEY, json.dumps(self.audit()))
 
     def test_a_backup_is_asked_for(self):
-        status, got = self.call("POST", "/api/media-server/admin/backups", {})
+        status, got = self.call("POST", "/api/shared/jellyfin/backups/make", {})
         self.assertEqual(status, 200)
         self.assertIn("asked to make a backup", got["said"])
         self.assertEqual(self.fake.changes()[-1][1], "/Backup/Create")
