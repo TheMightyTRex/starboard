@@ -17,7 +17,7 @@ the next major version.
 
 ## Plug-in API 1.32.0 and Starboard API 1.17.0, 21 December 2026
 
-- **Added:** the capability `settings-schema`. A plug-in's settings can use the shared settings schema, with `help`, `advanced`, `show_if`, `needs_restart`, `test`, `pattern`, `max_length`, `cost` and the types `choices`, `pairs`, `window`, `order` and `people`. Read [Settings in the shared settings schema](plugin-manifest-reference.md#settings-in-the-shared-settings-schema-api-132).
+- **Added:** the capability `settings-schema`. A plug-in's settings can use the shared settings schema. It adds properties such as `help`, `show_if` and `test`, and five new kinds. Read [Settings in the shared settings schema](plugin-manifest-reference.md#settings-in-the-shared-settings-schema-api-132).
   - A custom page may answer `{"type": "form"}` with a schema. Starboard draws it, checks every value and sends a save to the plug-in only after that. Read [Settings and form pages](plugin-api-reference.md#settings-and-form-pages-api-132).
   - Every secret and address asks for the Starboard password. A plug-in can raise the gate, never lower it.
 - **Added:** the capability `task-progress`, the action fields `task` and `time_limit_minutes`, and `POST /api/v1/plugin/tasks/<id>` (Starboard API 1.17.0). Read [Tasks with progress](plugin-api-reference.md#tasks-with-progress-api-132).

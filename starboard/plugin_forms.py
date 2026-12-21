@@ -41,7 +41,7 @@ OLD_ROUTE_TYPES = ("schedule", "custom", "folder")  # drawn and saved as before,
 TOPIC = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 # A repeat applied to a group that itself repeats, such as (a+)+ or (a|aa)*: the shape of slow (catastrophic) matching.
 NESTED = re.compile(r"\([^()]*[*+}][^()]*\)\s*[*+{]|\([^()]*\|[^()]*\)\s*[*+{]")
-SAVE_WORDS = "This page changed since you opened it, so nothing was saved. Open it again to make the change"
+SAVE_WORDS = "This page changed since you opened it, so nothing was saved. Open it again to change it"
 
 
 class Changed(ValueError):

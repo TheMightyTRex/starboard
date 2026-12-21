@@ -3350,7 +3350,7 @@ the next major version.
 
 ## Plug-in API 1.32.0 and Starboard API 1.17.0, 21 December 2026
 
-- **Added:** the capability `settings-schema`. A plug-in's settings can use the shared settings schema, with `help`, `advanced`, `show_if`, `needs_restart`, `test`, `pattern`, `max_length`, `cost` and the types `choices`, `pairs`, `window`, `order` and `people`. Read [Settings in the shared settings schema].
+- **Added:** the capability `settings-schema`. A plug-in's settings can use the shared settings schema. It adds properties such as `help`, `show_if` and `test`, and five new kinds. Read [Settings in the shared settings schema].
   - A custom page may answer `{"type": "form"}` with a schema. Starboard draws it, checks every value and sends a save to the plug-in only after that. Read [Settings and form pages].
   - Every secret and address asks for the Starboard password. A plug-in can raise the gate, never lower it.
 - **Added:** the capability `task-progress`, the action fields `task` and `time_limit_minutes`, and `POST /api/v1/plugin/tasks/<id>` (Starboard API 1.17.0). Read [Tasks with progress].
@@ -4694,8 +4694,8 @@ Starboard draws every plug-in's settings the same way, as Starboard's own Settin
 ### Settings in the shared settings schema (API 1.32)
 
 From API 1.32, a plug-in's settings can use the same settings schema as Starboard's own Settings pages, drawn by the
-same form. Name the capability `settings-schema` in `capabilities.uses`, or use any of the new properties or kinds in this section,
-and Starboard draws the plug-in's settings on that form. The fields and types from API 1.0 to 1.31 still work.
+same form. To use it, name the capability `settings-schema` in `capabilities.uses`, or use a new property or kind from this
+section. Starboard then draws the plug-in's settings on that form. The fields and types from API 1.0 to 1.31 still work.
 
 | Field | What it is | What Starboard checks |
 |---|---|---|
@@ -4723,10 +4723,11 @@ The five new kinds of setting:
 | `order` | The `choices` in an order people set | Each choice once |
 | `people` | Each person and what they can do, from `rights` | Only the rights listed |
 
-Every label, hint and choice is one line of plain words, with no `<` or `>`, and is drawn as text. A plug-in's
-settings can have up to 200 fields in up to 20 groups, and up to 64 KB in all. The manifest check refuses anything
-over these limits when the plug-in is added. `schedule` and `folder` settings and the plug-in's `switch` stay where they were,
-beside the form.
+Every label, hint and choice is one line of plain words, with no `<` or `>`, and Starboard draws it as text. A
+plug-in's settings can have up to 200 fields in up to 20 groups, and up to 64 KB in all. The manifest check refuses
+more when someone adds the plug-in.
+
+Starboard keeps `schedule` and `folder` settings and the plug-in's `switch` beside the form, as before.
 
 ## Cards
 
@@ -5698,10 +5699,10 @@ End with `"finished": true`, `"ok": true` or `false`, and `"said"`, the result i
 - `state` is `waiting`, `running`, `done`, `failed` or `skipped`. Send the whole list of steps each time.
 - `done` is never more than `total`. Send `log` lines that are new since the last report, up to 100 at a time.
   Starboard keeps the newest 500.
-- Words only. Labels are cut to 80 characters, details and `now` to 160, log lines to 300. Starboard takes out
+- Words only. Starboard cuts labels to 80 characters, details and `now` to 160, log lines to 300. It takes out
   escape codes, control characters and markup, and masks keys, tokens and addresses, so check what you print.
-- Up to 2 tasks run at once for each plug-in. A third press is refused until one ends.
-- A task that does not report for its action's `time_limit_minutes` (10 when left out) is marked **Stopped**.
+- Up to 2 tasks run at once for each plug-in. Starboard refuses a third press until one ends.
+- Starboard marks a task **Stopped** when it does not report for its action's `time_limit_minutes` (10 when left out).
 - Starboard keeps a finished task for 10 minutes for its slide-out, then only its result line, on the plug-in's
   page. The page asks Starboard every 2 seconds only while the slide-out is open, never the plug-in.
 - An older plug-in that answers without `task` works as before: Starboard shows `said`.

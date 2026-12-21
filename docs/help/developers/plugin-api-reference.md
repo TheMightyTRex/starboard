@@ -427,10 +427,10 @@ End with `"finished": true`, `"ok": true` or `false`, and `"said"`, the result i
 - `state` is `waiting`, `running`, `done`, `failed` or `skipped`. Send the whole list of steps each time.
 - `done` is never more than `total`. Send `log` lines that are new since the last report, up to 100 at a time.
   Starboard keeps the newest 500.
-- Words only. Labels are cut to 80 characters, details and `now` to 160, log lines to 300. Starboard takes out
+- Words only. Starboard cuts labels to 80 characters, details and `now` to 160, log lines to 300. It takes out
   escape codes, control characters and markup, and masks keys, tokens and addresses, so check what you print.
-- Up to 2 tasks run at once for each plug-in. A third press is refused until one ends.
-- A task that does not report for its action's `time_limit_minutes` (10 when left out) is marked **Stopped**.
+- Up to 2 tasks run at once for each plug-in. Starboard refuses a third press until one ends.
+- Starboard marks a task **Stopped** when it does not report for its action's `time_limit_minutes` (10 when left out).
 - Starboard keeps a finished task for 10 minutes for its slide-out, then only its result line, on the plug-in's
   page. The page asks Starboard every 2 seconds only while the slide-out is open, never the plug-in.
 - An older plug-in that answers without `task` works as before: Starboard shows `said`.

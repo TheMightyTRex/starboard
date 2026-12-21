@@ -201,8 +201,8 @@ progress of a task. Both are input from the plug-in, so Starboard checks all of 
   task. The report route answers only the plug-in's own key, and only for a task id Starboard handed that plug-in. Any
   other id gets 404, and a report after the end gets 409.
 - **Words, never markup.** Labels, hints and choices are one line with no `<` or `>`, and the page draws them as
-  text. Task labels, details and log lines lose escape codes, control characters and markup, pass through `masker.py`
-  so a key, token or address printed by mistake is masked, and are cut to 80, 160 and 300 characters.
+  text. In task words, Starboard takes out escape codes, control characters and markup, and masks any key, token or
+  address with `masker.py`. It cuts labels, details and log lines to 80, 160 and 300 characters.
 - **Help links.** `help` is a topic name or one `https` address on a public site, with no user name, password or
   port. An address at home or a number address is refused.
 - **The gate only goes up.** Every secret and address needs Starboard's password, whatever the plug-in says. The gate
@@ -210,15 +210,15 @@ progress of a task. Both are input from the plug-in, so Starboard checks all of 
 - **Secrets stay with Starboard.** A secret is never sent to the browser, only whether one is set. A form's secrets
   are kept in the plug-in's `settings.json` in its 0700 folder, never taken from the plug-in's page and never sent back
   to it.
-- **Saved as seen.** Every value goes through `settings_schema.clean`, so a key the page did not show, a wrong type, a
-  number out of range or a hidden field with a bad value is refused with that field's own error. A form's save also
-  sends back the SHA-256 fingerprint of the schema it was drawn from. Starboard asks the plug-in again and saves nothing
-  if the schema changed. Addresses also pass Starboard's address check, and folders must be inside what the plug-in
-  mounts.
-- **Limits.** 200 fields, 20 groups and 64 KB a schema, refused at install. A `pattern` is up to 120 characters with no
-  repeat of a repeating group and no back reference, so a match cannot run slowly. Tasks: 2 running for each plug-in,
-  1 report a second (429 with `Retry-After`), 50 steps, 100 log lines a report and the newest 500 kept. A task that does
-  not report within its time limit is marked Stopped. A finished one is kept 10 minutes, then only its result line.
+- **Saved as seen.** Every value goes through `settings_schema.clean`, which refuses unknown keys, wrong types, numbers
+  out of range and bad hidden fields with the field's own error. A form's save sends back the SHA-256 fingerprint of the
+  schema the person saw: Starboard asks the plug-in again and saves nothing if it changed.
+- **Addresses.** They also pass Starboard's address check.
+- **Limits.** The manifest check refuses a schema over 200 fields, 20 groups or 64 KB. A `pattern` is up to 120
+  characters with no repeat of a repeating group and no back reference, so a match cannot run slowly. Tasks: 2 running
+  for each plug-in, 1 report a second (429 with `Retry-After`), 50 steps, 100 log lines a report, the newest 500 kept.
+- **Time limits.** Starboard marks a task Stopped when it does not report within its time limit. It keeps a finished
+  task 10 minutes, then only its result line.
 - **Audit.** One line when a task starts and one when it ends, with the plug-in, the action and the result, never the
   log. Each save on a plug-in's form adds one line with the keys that changed, never the values.
 - **Nothing at rest.** Schemas are read for each request. The task store is empty until a task runs, and the page asks

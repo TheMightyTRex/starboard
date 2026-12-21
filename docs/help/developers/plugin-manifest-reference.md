@@ -528,8 +528,8 @@ Starboard draws every plug-in's settings the same way, as Starboard's own Settin
 ### Settings in the shared settings schema (API 1.32)
 
 From API 1.32, a plug-in's settings can use the same settings schema as Starboard's own Settings pages, drawn by the
-same form. Name the capability `settings-schema` in `capabilities.uses`, or use any of the new properties or kinds in this section,
-and Starboard draws the plug-in's settings on that form. The fields and types from API 1.0 to 1.31 still work.
+same form. To use it, name the capability `settings-schema` in `capabilities.uses`, or use a new property or kind from this
+section. Starboard then draws the plug-in's settings on that form. The fields and types from API 1.0 to 1.31 still work.
 
 | Field | What it is | What Starboard checks |
 |---|---|---|
@@ -557,10 +557,11 @@ The five new kinds of setting:
 | `order` | The `choices` in an order people set | Each choice once |
 | `people` | Each person and what they can do, from `rights` | Only the rights listed |
 
-Every label, hint and choice is one line of plain words, with no `<` or `>`, and is drawn as text. A plug-in's
-settings can have up to 200 fields in up to 20 groups, and up to 64 KB in all. The manifest check refuses anything
-over these limits when the plug-in is added. `schedule` and `folder` settings and the plug-in's `switch` stay where they were,
-beside the form.
+Every label, hint and choice is one line of plain words, with no `<` or `>`, and Starboard draws it as text. A
+plug-in's settings can have up to 200 fields in up to 20 groups, and up to 64 KB in all. The manifest check refuses
+more when someone adds the plug-in.
+
+Starboard keeps `schedule` and `folder` settings and the plug-in's `switch` beside the form, as before.
 
 ## Cards
 
