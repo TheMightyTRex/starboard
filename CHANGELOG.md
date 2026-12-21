@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **Plug-in API 1.32: settings forms and tasks with progress (DASH-858):** a plug-in's settings, and any plug-in page, can use the settings form Starboard's own pages use. Starboard checks every value and asks for your password before a secret or address changes. A plug-in button can also be a task, with its steps, progress and log in a slide-out. The changes are in [Plug-in API 1.32](docs/help/developers/api-changelog.md#plug-in-api-1320-and-starboard-api-1170-21-december-2026).
+- **Plug-in API 1.32: settings forms and tasks with progress (DASH-858):** plug-in settings and pages can use the settings form Starboard's own pages use. Starboard checks every value and asks for your password before a secret or address changes. A plug-in button can also be a task, with its steps, progress and log in a slide-out. The changes are in [Plug-in API 1.32](docs/help/developers/api-changelog.md#plug-in-api-1320-and-starboard-api-1170-21-december-2026).
 - **App adapters for the shared pages (DASH-857):** each app gets one adapter. It says which shared ideas the app supports, such as People, Libraries, Backups and Now playing. Jellyfin is the first. One route, `/api/shared/<app>`, reads each idea only when you open it.
   - A change is read back from the app and said in words, with the old and the new state.
   - Removing a person or revoking a key needs your Starboard password. Stopping a stream, signing out a device and other risky changes ask first.
