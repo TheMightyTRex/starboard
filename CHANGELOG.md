@@ -8,6 +8,10 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **App adapters for the shared pages (DASH-857):** each app gets one adapter. It says which shared ideas the app supports, such as People, Libraries, Backups and Now playing. Jellyfin is the first. One route, `/api/shared/<app>`, reads each idea only when you open it.
+  - A change is read back from the app and said in words, with the old and the new state.
+  - Removing a person or revoking a key needs your Starboard password. Stopping a stream, signing out a device and other risky changes ask first.
+  - Every app has a Version row: the version its container runs and what the last update check found.
 - **A plug-in can add itself to Reelix, when you agree (DASH-786):** a plug-in that offers it has **Add to Reelix** on its page. **Review** lists exactly what it would add, with any key hidden. Starboard adds it only after you give Reelix's admin password, then shows what Reelix has now. Plug-in API 1.31.0.
 - **The maintained Jellystat, and a guided move (DASH-870, issue #596):** Jellystat version 1 is archived. New installs get version 2 (`ghcr.io/jellystat/jellystat-api-core`, pinned by digest) with its own new PostgreSQL 18 database.
   - An install that has version 1 keeps it, unchanged. Apps, Updates offers the move in words.

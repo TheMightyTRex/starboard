@@ -1,0 +1,86 @@
+"""App adapters (DASH-857, batch F3 of the version 1 plan): one adapter for each app says which shared ideas the app
+supports, and how it reads and changes each one. The shared pages (shared_pages.py and web/js/shared-pages.js) are
+built once and filled by every adapter that supports an idea, so People in Jellyfin and People in Emby, Audiobookshelf
+or Kavita look and behave the same.
+
+The ideas, each read only when a person asks (nothing polls at rest), and what a row holds:
+
+    people      [{id, name, admin, paused, hidden, seen}]                  pause, resume, admin, not_admin, remove
+    libraries   [{id, name, type, folders, count}]                         scan, refresh
+    tasks       [{id, name, group, state, when, last}]                     run
+    backups     [{id, name, made, what}]                                   make
+    keys        [{id, app, made, own}]  (never the key itself)             revoke
+    playing     [{id, user, title, device, app, paused, progress, converting}]  stop
+    devices     [{id, name, app, version, user, seen}]                     sign_out
+
+A read is the method named after the idea, `people(services)`; a change is `<idea>_<action>(services, ids, how)` and
+gives {changed, skipped: [{id, name, why}], done: [{id, name}]}. An adapter offers an idea when it has the read, and an
+action when it has the change: nothing else to declare, so an idea cannot be listed without the code behind it.
+
+The version row is the same for every app, with or without an adapter (shared_pages.version_row); an adapter may add
+what the app says of itself with `version(services)` -> {version, update}.
+
+Adapters are imported on the first request that needs one and kept only as classes: no state, no threads.
+"""
+import importlib
+
+# The idea, its actions, and the words a page uses for it. The order is the order the shared pages are drawn in.
+IDEAS = {
+    "playing": ("Now playing", ("stop",)),
+    "people": ("People", ("pause", "resume", "admin", "not_admin", "remove")),
+    "libraries": ("Libraries", ("scan", "refresh")),
+    "tasks": ("Scheduled tasks", ("run",)),
+    "backups": ("Backups", ("make",)),
+    "devices": ("Devices", ("sign_out",)),
+    "keys": ("API keys", ("revoke",)),
+}
+
+# How careful each change is (the plan's safety rules). "password": Starboard's password again (a delete: removing a
+# person, revoking a key). "confirm": a plain confirmation first. Anything else goes at once. The server holds these;
+# a page can only show them.
+RISK = {
+    ("people", "remove"): "password",
+    ("keys", "revoke"): "password",
+    ("people", "admin"): "confirm",
+    ("people", "not_admin"): "confirm",
+    ("people", "pause"): "confirm",
+    ("devices", "sign_out"): "confirm",
+    ("playing", "stop"): "confirm",
+    ("libraries", "refresh"): "confirm",
+}
+
+# app id: "module:Class" under starboard.app_adapters. Emby, Plex, Audiobookshelf and Kavita join in their batches.
+ADAPTERS = {"jellyfin": "jellyfin:Jellyfin"}
+
+
+class AppAdapter:
+    """The contract. `service_type` names the saved app that holds the address and key; `page` is the app's own
+    administration page (for the "in the app" links); every read and change raises services.ServiceError with a
+    sentence for people when the app does not answer."""
+
+    id = ""
+    name = ""
+    service_type = ""
+    page = ""
+
+    def ideas(self):
+        """{idea: [actions]} for every idea this adapter reads, in the shared order."""
+        out = {}
+        for idea, (_, actions) in IDEAS.items():
+            if callable(getattr(self, idea, None)):
+                out[idea] = [a for a in actions if callable(getattr(self, f"{idea}_{a}", None))]
+        return out
+
+    def find_service(self, services_list):
+        """The saved app that holds its address and key (enabled, with both), or None."""
+        return next((s for s in services_list or [] if isinstance(s, dict) and s.get("type") == self.service_type
+                     and s.get("enabled", True) and s.get("api_key") and s.get("url")), None)
+
+
+def load(app_id):
+    """The adapter for one app id, or None when the app has none yet."""
+    spec = ADAPTERS.get(app_id)
+    if not spec:
+        return None
+    module, _, cls = spec.partition(":")
+    return getattr(importlib.import_module(f"{__name__}.{module}"), cls)()
