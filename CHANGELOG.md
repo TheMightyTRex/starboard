@@ -8,7 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **App adapters for the shared pages (DASH-857):** each app gets one adapter that says which shared ideas it supports: People, Libraries, Scheduled tasks, Backups, API keys, Now playing and Devices. Jellyfin is the first. One route, `/api/shared/<app>`, reads each idea only when you open it.
+- **App adapters for the shared pages (DASH-857):** each app gets one adapter. It says which shared ideas the app supports, such as People, Libraries, Backups and Now playing. Jellyfin is the first. One route, `/api/shared/<app>`, reads each idea only when you open it.
   - A change is read back from the app and said in words, with the old and the new state.
   - Removing a person or revoking a key needs your Starboard password. Stopping a stream, signing out a device and other risky changes ask first.
   - Every app has a Version row: the version its container runs and what the last update check found.
