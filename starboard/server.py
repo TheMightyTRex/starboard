@@ -1688,6 +1688,9 @@ class Handler(BaseHTTPRequestHandler):
                 return reelix_search.route(self, method, path)
             if path.startswith("/api/reelix/admin/"):  # Reelix's admin settings, password each time (reelix_admin.py)
                 return reelix_admin.route(self, method, path)
+            if path.startswith("/api/shared/"):  # the shared pages, filled by each app's adapter (shared_pages.py, DASH-857)
+                from . import shared_pages
+                return shared_pages.route(self, method, path)
             if path.startswith("/api/settings/"):  # settings pages drawn from a schema (settings_pages.py, DASH-856)
                 from . import settings_pages
                 return settings_pages.route(self, method, path)

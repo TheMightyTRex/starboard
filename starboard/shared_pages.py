@@ -1,0 +1,194 @@
+"""The shared pages (DASH-857): People, Libraries, Tasks, Backups, Keys, Now playing and devices, and the Version row,
+built once and filled by each app's adapter (starboard/app_adapters). The browser side is web/js/shared-pages.js.
+
+    GET  /api/shared/<app>                       -> {app, name, ready, why, page, ideas: [{id, title, actions: [{id, risk}]}]}
+    GET  /api/shared/<app>/version               -> {app, name, version, latest, update, checked_at, container, said}
+    GET  /api/shared/<app>/<idea>                -> {rows}
+    POST /api/shared/<app>/<idea>/<action>       {ids, password?, confirmed?}
+                                                 -> {said, changed, skipped, changes: [{id, name, before, after}]}
+
+The overview asks the app nothing. A read asks the app only when a person opens that part. A change is checked here,
+never on the page: the risk of each one (app_adapters.RISK) decides whether it needs a plain confirmation or
+Starboard's password again; it is written to the audit log (never a key or a password); and it is read back from the
+app afterwards and said in words, with the old and the new state of each row it touched.
+"""
+import re
+
+from . import app_adapters, logs, services
+
+_ROUTE = re.compile(r"^/api/shared/(?P<app>[a-z][a-z0-9-]{0,40})(?:/(?P<idea>[a-z_]{1,20})(?:/(?P<action>[a-z_]{1,20}))?)?$")
+ID = re.compile(r"^[0-9A-Za-z._:-]{1,128}$")
+MOST_IDS = 200
+
+
+class Refused(Exception):
+    def __init__(self, status, message, **extra):
+        super().__init__(message)
+        self.status, self.message, self.extra = status, message, extra
+
+
+def overview(services_list, app_id):
+    """What the shared pages can draw for one app, from the settings alone (nothing is asked of the app)."""
+    one = app_adapters.load(app_id)
+    if one is None:
+        return {"app": app_id, "name": "", "ready": False, "why": "Starboard has no shared pages for this app yet", "page": "", "ideas": []}
+    ready = one.find_service(services_list) is not None
+    ideas = [{"id": i, "title": app_adapters.IDEAS[i][0],
+              "actions": [{"id": a, "risk": app_adapters.RISK.get((i, a), "none")} for a in acts]}
+             for i, acts in one.ideas().items()]
+    return {"app": one.id, "name": one.name, "ready": ready, "page": one.page, "ideas": ideas,
+            "why": "" if ready else f"{one.name} is not set up yet. Add it with its API key in Settings, Apps"}
+
+
+def _adapter(app_id, idea=None, action=None):
+    one = app_adapters.load(app_id)
+    if one is None:
+        raise LookupError("Starboard has no shared pages for that app")
+    offered = one.ideas()
+    if idea is not None and idea not in offered:
+        raise LookupError(f"{one.name} does not give Starboard that")
+    if action is not None and action not in offered[idea]:
+        raise LookupError(f"{one.name} does not give Starboard that")
+    return one
+
+
+def read(services_list, app_id, idea):
+    one = _adapter(app_id, idea)
+    return {"rows": getattr(one, idea)(services_list)}
+
+
+def _state(idea, row):
+    """A row's state in words, for the read back (old and new)."""
+    if row is None:
+        return "no longer listed"
+    if idea == "people":
+        return ("administrator" if row.get("admin") else "not an administrator") + (", paused" if row.get("paused") else ", active")
+    if idea == "tasks":
+        return "running" if row.get("state") == "running" else "not running"
+    if idea == "playing":
+        return "paused" if row.get("paused") else "playing"
+    return "listed"
+
+
+READ_BACK = ("people", "tasks", "playing", "devices", "keys")  # a change these ideas show in their own list
+VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("people", "admin"): "made an administrator",
+         ("people", "not_admin"): "no longer an administrator", ("people", "remove"): "removed",
+         ("libraries", "scan"): "asked to scan for new and changed files", ("libraries", "refresh"): "asked to refresh everything",
+         ("tasks", "run"): "started", ("backups", "make"): "asked to make a backup",
+         ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped"}
+NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), "tasks": ("task", "tasks"), "backups": ("backup", "backups"),
+         "devices": ("device", "devices"), "keys": ("key", "keys"), "playing": ("stream", "streams")}
+
+
+def act(handler, services_list, app_id, idea, action, body):
+    """One change a person asked for, gated by its risk, done, read back and said in words."""
+    one = _adapter(app_id, idea, action)
+    raw = body.get("ids")
+    ids = [str(i)[:128] for i in raw][:MOST_IDS] if isinstance(raw, list) else []
+    if any(not ID.match(i) for i in ids):
+        raise ValueError("That is not one of the app's own names")
+    if not ids and idea not in ("libraries", "backups"):
+        raise ValueError("Choose at least one first")
+    risk = app_adapters.RISK.get((idea, action), "none")
+    if risk in ("confirm", "password") and body.get("confirmed") is not True:
+        raise Refused(400, "Confirm the change first", reason="confirm")
+    if risk == "password":
+        handler.check_password(body)  # PasswordProblem (401 or 429), the same limit on attempts as every password check
+    before = {r["id"]: r for r in getattr(one, idea)(services_list)} if idea in READ_BACK else {}
+    got = getattr(one, f"{idea}_{action}")(services_list, ids, "")
+    after = {r["id"]: r for r in getattr(one, idea)(services_list)} if idea in READ_BACK else {}
+    changes = [{"id": d["id"], "name": d.get("name", ""),
+                **({"before": _state(idea, before.get(d["id"])), "after": _state(idea, after.get(d["id"]))} if idea in READ_BACK else {})}
+               for d in got.get("done", [])]
+    n = got.get("changed", len(changes))
+    noun = NOUNS[idea][0 if n == 1 else 1]
+    if idea == "backups":
+        said = f"{one.name} was asked to make a backup. It shows in the list when it is done"
+    elif idea == "libraries" and not ids:
+        said = f"{one.name} was asked to {'scan every library for new and changed files' if action == 'scan' else 'refresh everything in every library'}"
+    elif idea == "libraries":
+        said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]} ({', '.join(c['name'] for c in changes[:10])})"
+    else:
+        said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]}"
+    moved = [c for c in changes if c.get("before") and c["before"] != c["after"]]
+    if moved:
+        said += ". " + "; ".join(f"{c['name'] or 'one'}: {c['before']} before, {c['after']} now" for c in moved[:10])
+    if got.get("skipped"):
+        said += f". {len(got['skipped'])} left as they were"
+    from .api_v1 import audit
+    for c in changes:
+        audit(handler.app.data_dir, f"shared_{idea}_{action}", app=one.id, session=handler.session_label(), target=c["id"] or "all")
+    logs.event("info", one.id, said)
+    services.forget(one.service_type)
+    return {"said": said, "changed": n, "skipped": got.get("skipped", []), "changes": changes}
+
+
+def version_row(services_list, app_id):
+    """The Version row, the same for every app, with or without an adapter: the version the container runs and what
+    the last update check found (Apps, Updates; nothing new is asked of a registry), and what the app says of itself
+    when it has an adapter."""
+    from . import containers
+    saved = [s for s in services_list or [] if isinstance(s, dict)]
+    s = next((x for x in saved if x.get("id") == app_id), None) or next((x for x in saved if x.get("type") == app_id), None)
+    if s is None:
+        raise LookupError("No app by that name")
+    out = {"app": s["id"], "name": s.get("name") or s["id"], "version": "", "latest": "", "update": None, "checked_at": None,
+           "container": "", "said": ""}
+    if containers.available():
+        try:
+            row = next((r for r in containers.apps([s]).get("items", []) if r["id"] == s["id"]), None)
+        except containers.DockerError:
+            row = None
+        if row and row.get("container"):
+            out.update(version=row["container"].get("version") or "", container=row["container"]["name"],
+                       latest=row.get("latest") or "", update=row.get("update") if "update" in row else None)
+            last = containers.last_check()
+            out["checked_at"] = last["at"] if last else None
+    one = app_adapters.load(s.get("type") or "")
+    if one is not None and callable(getattr(one, "version", None)) and one.find_service([s]):
+        try:
+            own = one.version([s])
+        except (services.ServiceError, OSError, ValueError):
+            own = {}
+        if own.get("version"):
+            out["version"] = own["version"]
+    if not out["version"]:
+        out["said"] = f"{out['name']} does not report its version to Starboard"
+    elif out["update"] is True:
+        out["said"] = f"Version {out['latest'] or 'newer'} is ready. You have {out['version']}"
+    elif out["update"] is False:
+        out["said"] = "Up to date when last checked"
+    else:
+        out["said"] = "Not checked for updates yet"
+    return out
+
+
+def route(handler, method, path):
+    m = _ROUTE.match(path)
+    if not m:
+        return handler.error(404, "Not found")
+    app_id, idea, action = m.group("app"), m.group("idea"), m.group("action")
+    saved = handler.app.config.data.get("services") or []
+    try:
+        if method == "GET" and idea is None:
+            return handler.json(200, overview(saved, app_id))
+        if method == "GET" and idea == "version" and action is None:
+            return handler.json(200, version_row(saved, app_id))
+        if method == "GET" and action is None:
+            return handler.json(200, read(saved, app_id, idea))
+        if method == "POST" and action is not None:
+            return handler.json(200, act(handler, saved, app_id, idea, action, handler.body()))
+        return handler.error(405, "Not allowed")
+    except LookupError as e:
+        return handler.error(404, str(e))
+    except Refused as e:
+        return handler.error(e.status, e.message, **e.extra)
+    except ValueError as e:
+        return handler.error(400, str(e))
+    except services.ServiceError as e:
+        return handler.error(502, str(e))
+    except Exception as e:
+        from .server import PasswordProblem
+        if isinstance(e, PasswordProblem):
+            return handler.error(e.status, e.message, reason="password")
+        raise
