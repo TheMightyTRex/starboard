@@ -70,6 +70,20 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(len(found), 1)
 
 
+    def test_reelix_contract_failures_by_route_and_a_not_run_note(self):
+        log = ("pass  GET /settings/packs\nFAIL  GET /radio/shows/999999/releases  (GET /radio/shows/999999/releases: 500 x)\n"
+               "FAIL  POST /command ScanRadioLibrary\n9 of 11 checks passed\n")
+        found, notes = gate.parse_contract(log, {})
+        self.assertEqual(found, {"contract GET /radio/shows/999999/releases": 1, "contract POST /command ScanRadioLibrary": 1})
+        self.assertEqual(notes, ["9 of 11 Reelix routes"])
+        self.assertEqual(gate.parse_contract("Not run: no bench binary at /x\n", {}), ({}, ["Not run: no bench binary at /x"]))
+
+    def test_known_flaky_checks_are_named(self):
+        names = {(step, prefix) for step, prefix, _ in gate.FLAKY}
+        for want in [("journeys", "CLD-17"), ("journeys", "BAND-08"), ("tasks", "T-WSTEPS"), ("tasks", "T-ADD")]:
+            self.assertIn(want, names)
+
+
 class JudgeTest(unittest.TestCase):
     base = {"steps": {"unit": {"known": {"a": 1, "b": 2}}}}
 
