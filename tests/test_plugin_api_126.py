@@ -78,7 +78,7 @@ class Api126(unittest.TestCase):
 
     def test_the_version_and_what_this_starboard_draws(self):
         self.assertGreaterEqual(tuple(int(x) for x in plugins.API_VERSION.split(".")), (1, 26, 0))
-        self.assertEqual(plugin_custom.CAN, "partial,picker,cards,wizard,sentence,media,more,desktop")
+        self.assertEqual(plugin_custom.CAN, "partial,picker,cards,wizard,sentence,media,more,desktop,form")
 
     def test_a_wizard_is_cleaned_to_what_starboard_draws(self):
         out = plugin_custom.clean(WIZARD)

@@ -368,6 +368,73 @@ Starboard reads the whole sentence aloud, in plain words, after a change.
 
 Starboard draws a page that uses none of these as before.
 
+## Settings and form pages (API 1.32)
+
+A plug-in whose settings use the shared settings schema gets them drawn on the same form as Starboard's own Settings
+pages. Read [Settings in the shared settings schema](plugin-manifest-reference.md#settings-in-the-shared-settings-schema-api-132).
+Starboard checks every value against the schema and saves it in `settings.json`, as before.
+
+A custom page may also answer with a form, when Starboard sends `form` in `X-Starboard-Can`:
+
+```json
+{"type": "form", "title": "Connection",
+ "schema": {"schema": 1, "id": "plugin.connection", "title": "Connection", "groups": [
+   {"id": "main", "title": "Server", "fields": [
+     {"key": "host", "kind": "text", "label": "Server name", "max_length": 100},
+     {"key": "port", "kind": "number", "label": "Port", "min": 1, "max": 65535},
+     {"key": "password", "kind": "secret", "label": "Password"}]}]},
+ "values": {"host": "media", "port": 8096}}
+```
+
+- `schema` is the shared settings schema, with `kind` in place of `type`. The same limits apply: 200 fields, 20
+  groups and 64 KB. `levels`, `scope`, `app` and the gate `app-admin` are for Starboard's own pages.
+- Starboard sends a save as `{"action": "save", "values": {...}}` to the same path, only with values it has checked
+  and only for fields the person changed. Answer `{"said": "Saved the connection"}`, or an error in words.
+- Starboard checks the save against the schema the person saw. It asks the plug-in again first, and if the schema
+  changed, it saves nothing and asks the person to open the page again.
+- Starboard keeps a form's secrets in the plug-in's `settings.json`, under the page's key, such as
+  `{"connection": {"password": "..."}}`. It never sends them to the page, and never sends them back to the plug-in's
+  page path. Leave secrets out of `values`: Starboard ignores them there.
+- A field with `test` shows **Test**: Starboard sends `{"action": "test", "test": "<name>", "values": {...}}` and
+  shows your `{"ok": true, "message": "..."}`.
+
+For the manifest's own settings, **Test** sends a POST to the action the field's `test` names, with
+`{"test": "<action id>", "values": {...}}`, and shows the same answer.
+
+## Tasks with progress (API 1.32)
+
+An action marked `"task": true` in the manifest reports its progress. When the person presses it, Starboard makes a
+task id and sends it in the body, `{"task": "<id>"}`, and in the `X-Starboard-Task` header. Answer at once with the
+same id:
+
+```json
+{"task": "<the id Starboard sent>", "said": "Rebuilding the guide"}
+```
+
+Then report with the plug-in's own key, at most once a second:
+
+```text
+POST /api/v1/plugin/tasks/<id>
+{"steps": [{"id": "read", "label": "Read the list", "state": "done"},
+           {"id": "build", "label": "Build the guide", "state": "running", "detail": "Channel 3 of 12"}],
+ "now": "Building the guide", "done": 3, "total": 12, "log": ["Channel 3 has a guide for 7 days"]}
+```
+
+End with `"finished": true`, `"ok": true` or `false`, and `"said"`, the result in one sentence.
+
+- No permission is needed. Starboard answers only for an id it handed this plug-in; any other id gets 404, and a
+  report after the end gets 409.
+- `state` is `waiting`, `running`, `done`, `failed` or `skipped`. Send the whole list of steps each time.
+- `done` is never more than `total`. Send `log` lines that are new since the last report, up to 100 at a time.
+  Starboard keeps the newest 500.
+- Words only. Labels are cut to 80 characters, details and `now` to 160, log lines to 300. Starboard takes out
+  escape codes, control characters and markup, and masks keys, tokens and addresses, so check what you print.
+- Up to 2 tasks run at once for each plug-in. A third press is refused until one ends.
+- A task that does not report for its action's `time_limit_minutes` (10 when left out) is marked **Stopped**.
+- Starboard keeps a finished task for 10 minutes for its slide-out, then only its result line, on the plug-in's
+  page. The page asks Starboard every 2 seconds only while the slide-out is open, never the plug-in.
+- An older plug-in that answers without `task` works as before: Starboard shows `said`.
+
 ## Adding itself to Reelix (API 1.31)
 
 Starboard asks a plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` what it offers. It sends a

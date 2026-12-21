@@ -206,7 +206,7 @@ function testReport(r) {
 // (a required number stays in the form, so set-up is one Save); typed text is one form per section with one Save at
 // its foot. Returns [{group, body}].
 function pluginSettingsGroups(p, redraw) {
-  const plain = p.settings.filter((s) => s.type !== "custom");
+  const plain = p.settings.filter((s) => s.type !== "custom" && !s.form);  // s.form: on the shared form (API 1.32)
   if (!plain.length) return [];
   // API 1.21 (DASH-589): switching off a plug-in that others need says which, and asks first. A "no" is a cancel, not a failure.
   const put = async (settings) => {
@@ -545,16 +545,82 @@ function loadScript(src) {
   });
   return loadedScripts[src];
 }
+// The shared settings renderer and the design system parts it draws with load only when a page needs them (DASH-856).
+function schemaParts() {
+  const parts = ["error-summary", "secret-field", "schedule", "settings-fields", "people-grid", "settings-form"];
+  parts.forEach((p) => { if (!$(`link[href="/css/parts/${p}.css"]`)) document.head.append(el("link", { rel: "stylesheet", href: `/css/parts/${p}.css` })); });
+  return parts.reduce((go, p) => go.then(() => ($(`script[src="/js/parts/${p}.js"]`) ? null : loadScript(`/js/parts/${p}.js`))), Promise.resolve())
+    .then(() => loadScript("/js/settings-schema.js"));
+}
+
+// Plug-in API 1.32 (DASH-858): a plug-in's settings, or one of its pages that is a form, on the shared settings form.
+// Saves and tests go to Starboard, which checks them against the schema the person saw: the fingerprint the page was
+// opened with goes back with each save, and a form that changed since is not saved. Draws into `box`.
+function pluginForm(p, page, box, { heading = 3, what = "" } = {}) {
+  let fingerprint = "";
+  const send = async (action, body) => {
+    const out = await api(`/api/plugins/${p.id}/form/${page}/${action}`, { method: "POST", body: { ...body, fingerprint } });
+    if (out?.fingerprint) fingerprint = out.fingerprint;
+    return out;
+  };
+  box.setAttribute("aria-busy", "true");
+  return schemaParts().then(() => schemaForm({ app: p.id, page, heading, send, id: `pl-${p.id}-${page}`, what: what || `change ${p.name}'s settings` }))
+    .then((form) => { if (form) box.replaceChildren(form); })
+    .catch((err) => box.replaceChildren(notice("info", `${p.name}'s settings could not be drawn`, err.message)))
+    .finally(() => box.removeAttribute("aria-busy"));
+}
+function pluginFormSection(p) {
+  if (!p.settings_schema) return null;
+  const box = el("div", { class: "stack-4" }, el("p", { class: "muted", text: "Loading…" }));
+  pluginForm(p, "settings", box);
+  return section(`pl-${p.id}-form`, "Settings", "Saved for everyone who uses this Starboard.", box);
+}
+
+// Plug-in API 1.32 (DASH-858): an action that is a task, in a slide-out with its steps, a progress bar and its log.
+// The slide-out asks Starboard (never the plug-in) every 2 seconds while it is open and the tab is in view, and stops
+// when the task ends or the slide-out closes. A finished task is kept by Starboard for 10 minutes.
+const TASK_STATE = { waiting: "Waiting", running: "Running", done: "Done", failed: "Failed", skipped: "Skipped" };
+async function taskPanel(p, a, tid, opener, said) {
+  if (!$('link[href="/css/parts/log-view.css"]')) document.head.append(el("link", { rel: "stylesheet", href: "/css/parts/log-view.css" }));
+  try { if (!$('script[src="/js/parts/log-view.js"]')) await loadScript("/js/parts/log-view.js"); } catch { /* the log is left out; the steps still show */ }
+  const now = el("p", { role: "status", "aria-live": "polite" });
+  const bar = SharedComponents.progress({ label: a.label, max: 1, value: 0, valuetext: "Starting" });
+  const steps = el("ol", { class: "stack-2" });
+  const logBox = el("div");
+  const logs = SharedComponents.logView ? SharedComponents.logView(logBox, { maxLines: 500, show: 500, fileName: `${p.id}-${a.id}.log` }) : null;
+  let shown = 0, timer = null, open = true;
+  const panel = sidePanel({ title: a.label, opener, wide: true,
+    body: [now, bar, el("h3", { text: "Steps" }), steps, el("h3", { text: "Log" }), logBox],
+    onClose: () => { open = false; clearTimeout(timer); } });
+  const draw = (t) => {
+    now.textContent = t.state === "running" ? (t.now || "Running") : t.said;
+    if (t.total) {
+      bar._max = t.total;
+      bar.setAttribute("aria-valuemax", String(t.total));
+      SharedComponents.setProgress(bar, t.done || 0, `${t.done || 0} of ${t.total}`);
+    }
+    steps.replaceChildren(...t.steps.map((s) => el("li", {}, el("strong", { text: `${TASK_STATE[s.state]}: ` }), s.label, s.detail ? el("span", { class: "small muted", text: ` ${s.detail}` }) : null)));
+    if (logs && t.log.length > shown) { logs.add(t.log.slice(shown)); shown = t.log.length; }
+    if (t.state !== "running") { said.textContent = t.said; announce(t.said); }
+  };
+  const ask = () => whenVisible(async () => {
+    if (!open) return;
+    try {
+      const t = await api(`/api/plugins/${p.id}/tasks/${tid}`);
+      draw(t);
+      if (t.state === "running" && open) timer = setTimeout(ask, 2000);
+    } catch (err) { now.textContent = err.message; }
+  });
+  ask();
+  return panel;
+}
+
 function appSettingsSection(p) {
   const app = APP_SETTINGS[p.id];
   if (!app) return null;
   if (p.state !== "enabled") return section(`pl-${p.id}-app`, "Settings", `Turn on ${p.name} on State to change its settings.`);
   const box = el("div", { class: "stack-4", "aria-busy": "true" }, el("p", { class: "muted", text: "Loading…" }));
-  // The shared settings renderer and the design system parts it draws with load only here, when a page needs them (DASH-856).
-  const parts = ["error-summary", "secret-field", "schedule", "settings-fields", "people-grid", "settings-form"];
-  parts.forEach((p) => { if (!$(`link[href="/css/parts/${p}.css"]`)) document.head.append(el("link", { rel: "stylesheet", href: `/css/parts/${p}.css` })); });
-  parts.reduce((go, p) => go.then(() => ($(`script[src="/js/parts/${p}.js"]`) ? null : loadScript(`/js/parts/${p}.js`))), Promise.resolve())
-    .then(() => loadScript("/js/settings-schema.js")).then(() => loadScript(app.script)).then(() => window[app.draw]("", box, true))
+  schemaParts().then(() => loadScript(app.script)).then(() => window[app.draw]("", box, true))
     .catch((err) => { box.removeAttribute("aria-busy"); box.replaceChildren(el("p", { class: "field-error", text: err.message })); });
   return section(`pl-${p.id}-app`, "Settings", app.about, box);
 }
@@ -869,7 +935,11 @@ function pluginPage(p, redraw, ms = null, read = null) {
       if (a.confirm && !await confirmDialog({ title: `${a.label}?`, message: a.confirm, confirm: a.label, careful: true })) return;
       b.disabled = true;
       said.textContent = "";
-      try { said.textContent = (await api(`/api/plugins/${p.id}/actions/${a.id}`, { method: "POST" })).said; }
+      try {
+        const out = await api(`/api/plugins/${p.id}/actions/${a.id}`, { method: "POST" });
+        said.textContent = out.said;
+        if (out.task) taskPanel(p, a, out.task, b, said);  // API 1.32: a task with progress
+      }
       catch (err) { problem(err.message, b); }
       finally { b.disabled = false; }
     });
@@ -924,10 +994,20 @@ function pluginPage(p, redraw, ms = null, read = null) {
     fetched,
     p.looks?.length ? section(`pl-${p.id}-styles`, "Styles", "Colours for Starboard from this plug-in. Choose one for this browser, as in Display.", styleGallery(p)) : null,
     appSettingsSection(p),
+    pluginFormSection(p),
     ...groups.map((g) => section(g.id, g.group || "Settings", "Saved for everyone who uses this Starboard.", g.body)),
     ...custom.map((c) => section(`pl-${p.id}-${c.key}`, c.label, c.hint || "", customScreen(p, c))),
     buttons.length ? section(`pl-${p.id}-actions`, "Actions", p.state === "enabled" ? "Things it can do now, as well as on its own schedule." : "Turn it on to use these.",
-      el("div", { class: "actions" }, ...buttons), said) : null].filter(Boolean);
+      el("div", { class: "actions" }, ...buttons), said, taskResults(p)) : null].filter(Boolean);
+}
+
+// The last result of each task (API 1.32), kept by Starboard as a job's is: one line each.
+function taskResults(p) {
+  const rows = (p.actions || []).filter((a) => p.task_results?.[a.id]).map((a) => {
+    const r = p.task_results[a.id];
+    return el("li", {}, `${a.label}: ${r.said} (${new Date(r.ended * 1000).toLocaleString()})`);
+  });
+  return rows.length ? el("ul", { class: "small stack-1", "aria-label": "Last results" }, rows) : null;
 }
 
 // A plug-in's own screen (11 November 2026): a managed list the plug-in describes as data, drawn here. Rows grouped
@@ -1354,6 +1434,7 @@ function customScreen(p, s) {
         .catch((err) => box.replaceChildren(notice("info", `${p.name} could not be drawn`, err.message)));
       return;
     }
+    if (data.type === "form") { pluginForm(p, s.key, box, { heading: level(), what: `change ${s.label.toLowerCase()}` }); return; }  // API 1.32
     if (data.type === "wizard" || data.type === "sentence") { drawPage(data); return; }
     if (data.layout === "folds") { drawFolds(data); return; }
     const menus = data.menus || [];

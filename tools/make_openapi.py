@@ -563,6 +563,35 @@ _fetch["requestBody"]["content"]["application/json"]["example"] = {
     "url": "https://api.openverse.org/v1/audio/?q=rain&license_type=commercial", "what": "Search for music", "headers": {"Accept": "application/json"}}
 
 
+# Added in 1.17.0 (plug-in API 1.32, DASH-858): a plug-in's report on its own task with progress, answered only to its own key.
+spec["paths"]["/api/v1/plugin/tasks/{id}"] = {"post": write(
+    {"type": "object", "required": ["ok", "finished"], "properties": {
+        "ok": {"type": "boolean"}, "finished": {"type": "boolean", "description": "true once the task has ended; later reports get 409"}}},
+    "A plug-in reports the progress of a task Starboard handed it", "reportPluginTask", "Plug-ins",
+    body={"type": "object", "additionalProperties": False, "properties": {
+        "steps": {"type": "array", "maxItems": 50, "description": "Every step, in order, each time: Starboard keeps the last list sent",
+                  "items": {"type": "object", "required": ["id", "label", "state"], "additionalProperties": False, "properties": {
+                      "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,40}$"}, "label": {"type": "string", "description": "Cut to 80 characters"},
+                      "state": {"enum": ["waiting", "running", "done", "failed", "skipped"]},
+                      "detail": {"type": "string", "description": "Cut to 160 characters"}}}},
+        "now": {"type": "string", "description": "What it is doing now, in words. Cut to 160 characters"},
+        "done": {"type": "integer", "minimum": 0}, "total": {"type": "integer", "minimum": 0, "description": "done is never more than total"},
+        "log": {"type": "array", "maxItems": 100, "items": {"type": "string"}, "description": "New log lines only. Each is cut to 300 characters; the newest 500 are kept"},
+        "finished": {"type": "boolean"}, "ok": {"type": "boolean", "description": "With finished: whether it worked"},
+        "said": {"type": "string", "description": "With finished: the result in one sentence, kept as the task's result line. Cut to 160 characters"}}})
+    | {"description": "Only the plug-in's own key, while the plug-in is active, and only for a task id Starboard handed that plug-in when the "
+                      "person pressed one of its actions marked task: any other id, or another plug-in's, gets 404 not_found. No permission is "
+                      "needed. One report a second for each task (429 rate_limited with Retry-After). Words only: escape codes, control "
+                      "characters and markup are taken out, and keys, tokens and addresses are masked before anything is kept. A task that "
+                      "does not report within its action's time limit is marked Stopped; a finished one is kept 10 minutes, then only its "
+                      "result line stays. A report after the end gets 409 task_finished."}}
+_task = spec["paths"]["/api/v1/plugin/tasks/{id}"]["post"]
+_task["responses"].pop("403")  # a plug-in's key is never asked for manage
+_task["responses"]["409"] = {"$ref": "#/components/responses/Problem"}
+_task["requestBody"]["content"]["application/json"]["example"] = {
+    "steps": [{"id": "read", "label": "Read the list", "state": "done"}, {"id": "build", "label": "Build the guide", "state": "running"}],
+    "now": "Building the guide for 12 channels", "done": 3, "total": 12, "log": ["Channel 3 has a guide for 7 days"]}
+
 SAMPLES = {"id": "123", "name": "livetv"}
 RUN_ID = "0123456789ab"  # an update run's id, for /api/v1/updates/runs/{id}
 

@@ -74,11 +74,13 @@ def _check_gate(handler, schema, keys, body):
         raise Refused(409, asks[0]["message"], confirm=asks)
 
 
-def act(handler, mod, page, action, body):
-    """open, save or test one page. Raises Refused, settings_schema.Invalid or the adapter's own errors."""
+def act(handler, mod, page, action, body, check=None):
+    """open, save or test one page. Raises Refused, settings_schema.Invalid or the adapter's own errors. check is the
+    schema checker: settings_schema.check, or a stricter one for a schema from a plug-in (plugin_forms.check)."""
+    check = check or settings_schema.check
     with mod.session(handler, body) as ctx:
         current, about = mod.read(ctx, page)
-        schema = settings_schema.check(mod.schema(page, current))
+        schema = check(mod.schema(page, current))
         if action == "open":
             return settings_schema.view(schema, current, about)
         values = body.get("values")
@@ -94,7 +96,7 @@ def act(handler, mod, page, action, body):
         _check_gate(handler, schema, sent, body)
         done = mod.write(ctx, page, changes, current) or []
         current, about = mod.read(ctx, page)
-        schema = settings_schema.check(mod.schema(page, current))
+        schema = check(mod.schema(page, current))
         return {**settings_schema.view(schema, current, about), "done": done,
                 "restart_needed": settings_schema.restart_needed(schema, list(changes))}
 
@@ -104,10 +106,16 @@ def route(handler, method, path):
     if method != "POST" or not m:
         return handler.error(404, "Not found")
     app, page, action = m.group("app"), m.group("page"), m.group("action")
+    return answer(handler, app, page, action, lambda: adapter(app, page), act)
+
+
+def answer(handler, app, page, action, make, run):
+    """One request, with every refusal said in words: make() gives the adapter, run(handler, mod, page, action, body)
+    the answer. Shared by Starboard's own pages and a plug-in's (plugin_forms)."""
     try:
-        mod = adapter(app, page)
+        mod = make()
         body = handler.body()
-        out = act(handler, mod, page, action, body)
+        out = run(handler, mod, page, action, body)
     except LookupError as e:
         return handler.error(404, str(e))
     except Refused as e:

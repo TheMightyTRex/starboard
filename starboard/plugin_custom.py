@@ -51,7 +51,7 @@ from . import tls
 MAX_BYTES = 2 * 1024 * 1024  # Live TV on the owner's server: 1,616 channels, about 420 KB (13 November 2026)
 ACTIONS = ("add", "test", "test_all", "toggle", "remove", "up", "down", "choose", "bulk", "bulk_ids", "attach", "detach", "dismiss",
            "restore", "browse", "pick", "wizard")  # restore: API 1.15 (DASH-406), drawn as Put back; browse and pick: API 1.16, the picker; wizard: API 1.26
-CAN = "partial,picker,cards,wizard,sentence,media,more,desktop"  # what this Starboard draws (API 1.16 and 1.26), sent to the plug-in in X-Starboard-Can
+CAN = "partial,picker,cards,wizard,sentence,media,more,desktop,form"  # what this Starboard draws (API 1.16, 1.26 and 1.32), sent to the plug-in in X-Starboard-Can
 TONES = ("info", "success", "warning", "danger")
 MAX_IDS = 1000
 MAX_ITEMS = 4000
@@ -493,7 +493,6 @@ def upload(data_dir, pid, key, name, length, stream, item=""):
 
 def call(data_dir, pid, key, body=None, opener=None):
     """GET (body None) or POST one action to the plug-in's screen; returns the cleaned list."""
-    from . import plugin_cards, plugins_admin
     m, s = _setting(data_dir, pid, key)
     if body is not None:
         if body.get("action") not in ACTIONS:
@@ -503,6 +502,15 @@ def call(data_dir, pid, key, body=None, opener=None):
         body = {"action": body["action"], "id": _text(body.get("id"), 600), "value": _text(body.get("value"), 500), **browse,
                 **({"ids": [_text(i, 600) for i in ids[:MAX_IDS] if isinstance(i, str)]} if isinstance(ids, list) else {}),
                 **({"answers": clean_answers(body.get("answers"))} if body["action"] == "wizard" else {})}  # API 1.26: a wizard's answers
+    got = ask(data_dir, pid, m, s, body, opener)
+    if got.get("type") == "form":  # API 1.32 (DASH-858): a form in the shared settings schema, opened through plugin_forms
+        return {"type": "form", "title": _text(got.get("title"), 80)}
+    return clean_picker(got) if body is not None and body.get("action") == "browse" else clean(got)
+
+
+def ask(data_dir, pid, m, s, body=None, opener=None):
+    """One call to the plug-in's page path, with its own key: the answer as the plug-in gave it, parsed, or ValueError."""
+    from . import plugin_cards, plugins_admin
     main = m["containers"][0]
     try:
         with open(f"{plugins_admin.folder(data_dir, pid)}/key", encoding="utf-8") as f:
@@ -528,5 +536,10 @@ def call(data_dir, pid, key, body=None, opener=None):
                          f"Starboard could not reach {m.get('name', pid)}. Check that it is active on State") from None
     if len(raw) > MAX_BYTES:
         raise ValueError("The answer is too large")
-    got = json.loads(raw)
-    return clean_picker(got) if body is not None and body.get("action") == "browse" else clean(got)
+    try:
+        got = json.loads(raw)
+    except ValueError:
+        raise ValueError(f"{m.get('name', pid)} did not answer with JSON") from None
+    if not isinstance(got, dict):
+        raise ValueError(f"{m.get('name', pid)} did not answer with an object")
+    return got

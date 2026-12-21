@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.31.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.32.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -525,6 +525,43 @@ Starboard draws every plug-in's settings the same way, as Starboard's own Settin
 - Text, addresses, secrets, lists and required numbers are one form per section with one **Save** at its foot.
 - The plug-in's `actions` are buttons in an **Actions** section, after its settings and pages.
 
+### Settings in the shared settings schema (API 1.32)
+
+From API 1.32, a plug-in's settings can use the same settings schema as Starboard's own Settings pages, drawn by the
+same form. Name the capability `settings-schema` in `capabilities.uses`, or use any of the new properties or kinds in this section,
+and Starboard draws the plug-in's settings on that form. The fields and types from API 1.0 to 1.31 still work.
+
+| Field | What it is | What Starboard checks |
+|---|---|---|
+| `help` | A help topic in the plug-in's own help, such as `connect-a-server`, or one `https` address that opens in a new tab | A topic name, or an `https` address on a public site with no user name, password or port. An address at home, on `http` or a number address is refused |
+| `advanced` | `true` puts the field behind **Show more settings** | `true` or `false` |
+| `show_if` | `{"key", "value"}` or `{"key", "not"}`: the field shows only when an earlier field in the same group has that value | The key names a field before it in the same group. A hidden field is still checked when it is sent |
+| `needs_restart` | `true` or `app`: saving it says the plug-in needs a restart | `app` or `none` |
+| `test` | The `id` of one of the plug-in's `actions`. The form shows **Test**, which sends that action the values on the form | Must name an action by its id. Read [Settings and form pages](plugin-api-reference.md#settings-and-form-pages-api-132) |
+| `pattern` | The form a text value must take, such as `[a-z0-9-]+` | Up to 120 characters, with no repeat of a group that itself repeats, such as `(a+)+`, and no back reference |
+| `max_length` | The most characters for text | A whole number, 1 or more |
+| `cost` | One sentence on what the setting costs, such as more processor time | One line, up to 300 characters |
+| `gate` | `password` asks for the Starboard password before a change | A plug-in can raise the gate, never lower it: every `secret` and `address` asks for the password whatever the plug-in says. `app-admin` is refused |
+| `confirm` | `{"message", "button"}`: words said before a risky change, with the outcome on the button | Also asks for the password |
+| `columns`, `max_items` | For `pairs`: the names of the two columns, and the most rows | Two names of up to 40 characters; a whole number |
+| `rights`, `noun` | For `people`: the rights each person can have, as `{"id", "label"}` | A list of rights |
+| `decimal` | For `number`: `true` allows a decimal point | `true` or `false` |
+
+The five new kinds of setting:
+
+| Type | What people get | What Starboard checks |
+|---|---|---|
+| `choices` | Tick boxes, to choose several | Each one of `choices` |
+| `pairs` | A list of names and values, such as headers | Each name used once, one line each |
+| `window` | Two times and the days, such as 01:00 to 06:00 on weekdays | Two times and days from 0 (Sunday) to 6 |
+| `order` | The `choices` in an order people set | Each choice once |
+| `people` | Each person and what they can do, from `rights` | Only the rights listed |
+
+Every label, hint and choice is one line of plain words, with no `<` or `>`, and is drawn as text. A plug-in's
+settings can have up to 200 fields in up to 20 groups, and up to 64 KB in all. The manifest check refuses anything
+over these limits when the plug-in is added. `schedule` and `folder` settings and the plug-in's `switch` stay where they were,
+beside the form.
+
 ## Cards
 
 Each item in `cards` is a card people can add with **Edit dashboard**. Read
@@ -599,6 +636,8 @@ Each item in `actions` is a button in the plug-in's section of **Settings**, the
 | `label` | The words on the button, saying what it does, such as `Run Live TV now`. Required |
 | `path` | The path on the first container that Starboard sends a POST to. Required |
 | `confirm` | A question Starboard asks before the button runs, such as `Downloads a test file now. Continue?`, in its standard confirm box. The box starts on **Cancel**, and Escape cancels. Up to 300 characters |
+| `task` | `true` makes the button a task that reports its progress: Starboard opens a slide-out with its steps, a progress bar and its log while it runs. Needs an `id`. API 1.32. Read [Tasks with progress](plugin-api-reference.md#tasks-with-progress-api-132) |
+| `time_limit_minutes` | For a task: how long it may go without reporting before Starboard marks it **Stopped**. From 1 to 120; 10 when left out. API 1.32 |
 
 ## Health
 
@@ -1049,6 +1088,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.32 | 21 December 2026 | `settings-schema`: settings and form pages in the shared settings schema, checked by Starboard, with the password gate raised for secrets and addresses. `task-progress`: an action marked `task` reports its steps, progress and log with `POST /api/v1/plugin/tasks/<id>` |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog](api-changelog.md).

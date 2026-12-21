@@ -166,7 +166,7 @@ def summary(manifest, problems=None):
             "containers": [{"name": c.get("name"), "network": c.get("network", "default"), "volumes": c.get("volumes") or []}
                            for c in manifest.get("containers") or [] if isinstance(c, dict)],
             # confirm: the plug-in page asks first with these words (DASH-441); it was left out before.
-            "actions": [{"id": a.get("id") or str(i), "label": a.get("label", ""),
+            "actions": [{"id": a.get("id") or str(i), "label": a.get("label", ""), **({"task": True} if a.get("task") is True else {}),
                          **({"confirm": str(a["confirm"])[:300]} if isinstance(a.get("confirm"), str) and a["confirm"].strip() else {})}
                         for i, a in enumerate(manifest.get("actions") or []) if isinstance(a, dict)],
             "styles": [{"id": st.get("id"), "name": st.get("name"), "description": st.get("description", "")}
@@ -544,7 +544,7 @@ def listing(data_dir):
                       "light": x["light"], "dark": x["dark"], "radius": x.get("radius", 0), "shadow": x.get("shadow", "none"),
                       "font": fonts.get(x.get("font", "hyperlegible"), fonts["hyperlegible"])}
                      for x in m.get("styles") or [] if isinstance(x, dict)]
-            from . import plugin_life
+            from . import plugin_forms, plugin_life, plugin_tasks
             out.append({**summary(m, []), "logo": logo_info(data_dir, pid, m), "looks": looks, "builtin": bool(st.get("builtin")), "state": st.get("state", "installed"), "installed_at": st.get("installed_at"),
                         "status": plugin_life.status(data_dir, pid, m, st), "retiring": [deprecations.warning_sentence(w) for w in deprecations.for_manifest(m)], "whats_new": plugin_life.whats_new(data_dir, pid, m, st), "jobs": job_lines(data_dir, pid, m),
                         "message": st.get("message", ""), "settings": public_settings(data_dir, pid, m),
@@ -557,7 +557,10 @@ def listing(data_dir):
                         "fetch": [h for h in m.get("fetch") or [] if isinstance(h, str)] if "fetch" in (m.get("permissions") or []) else [],  # API 1.25 (DASH-620)
                         "libraries": st.get("libraries"),
                         # API 1.31 (DASH-786): it offers to add itself to Reelix, after the person agrees
-                        "reelix_offer": "reelix:offer" in (m.get("permissions") or []) and isinstance(m.get("reelix_offer"), dict)})
+                        "reelix_offer": "reelix:offer" in (m.get("permissions") or []) and isinstance(m.get("reelix_offer"), dict),
+                        # API 1.32 (DASH-858): settings on the shared form, and the last result of each task
+                        "settings_schema": plugin_forms.uses_schema(m) and bool(plugin_forms.manifest_schema(m)["groups"]),
+                        "task_results": plugin_tasks.last(pid) if any(isinstance(a, dict) and a.get("task") for a in m.get("actions") or []) else {}})
     return out
 
 
@@ -1408,6 +1411,8 @@ def uninstall(data_dir, pid, helper=None, to_holding=False, config=None):
     too (DASH-427: Tdarr stayed on Apps after it was uninstalled, 14 November 2026); its names are in the audit."""
     where = folder(data_dir, pid)
     st = _read(os.path.join(where, "state.json"), {})
+    from . import plugin_tasks
+    plugin_tasks.forget(pid)  # API 1.32: its tasks and their results go with it
     if config is not None:
         gone = []
         for s in apps_links(data_dir, pid, config.data.get("services") or []):
@@ -1504,6 +1509,8 @@ def public_settings(data_dir, pid, manifest=None):
     """Its settings for the page: secrets as set or not set, never their values (P7)."""
     m = manifest or _read_kept(os.path.join(folder(data_dir, pid), "manifest.json"), {})
     values = _read_kept(os.path.join(folder(data_dir, pid), "settings.json"), {})
+    from . import plugin_forms
+    on_form = plugin_forms.uses_schema(m)  # API 1.32: these are drawn by the shared settings form, not here
     out = []
     for s in m.get("settings") or []:
         v = values.get(s["key"])
@@ -1515,8 +1522,22 @@ def public_settings(data_dir, pid, manifest=None):
         out.append({**{k: s[k] for k in ("key", "label", "type", "hint", "min", "max", "unit", "required", "group") if k in s},
                     **({"choices": [{"value": v, "label": w} for v, w in plugins.choices(s)]} if s["type"] == "choice"
                        else {"choices": s["choices"]} if "choices" in s else {}),
-                    "value": (None if s["type"] == "secret" else shown), "set": v not in (None, "")})
+                    "value": (None if s["type"] == "secret" else shown), "set": v not in (None, ""),
+                    **({"form": True} if on_form and plugin_forms.on_form(m, s) else {})})
     return out
+
+
+def old_route_only(data_dir, pid, incoming):
+    """API 1.32 (DASH-858): a plug-in whose settings are on the shared form saves them there, where every secret and
+    address needs the password. This route keeps only its schedule settings and its on and off switch."""
+    from . import plugin_forms
+    m = _read_kept(os.path.join(folder(data_dir, pid), "manifest.json"), {}) or {}
+    if not plugin_forms.uses_schema(m):
+        return
+    spec = {s.get("key"): s for s in m.get("settings") or [] if isinstance(s, dict)}
+    for key in incoming or {}:
+        if plugin_forms.on_form(m, spec.get(key)):
+            raise ValueError(f"{spec[key].get('label', key)} is saved on its settings form")
 
 
 def save_settings(data_dir, pid, incoming):
