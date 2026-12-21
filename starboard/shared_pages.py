@@ -58,16 +58,27 @@ def read(services_list, app_id, idea):
 
 
 def _state(idea, row):
-    """A row's state in words, for the read back (old and new)."""
+    """A row's state in words, for the read back (old and new): a list, so only what changed is said."""
     if row is None:
-        return "no longer listed"
+        return ["no longer listed"]
     if idea == "people":
-        return ("administrator" if row.get("admin") else "not an administrator") + (", paused" if row.get("paused") else ", active")
+        return ["administrator" if row.get("admin") else "not an administrator", "paused" if row.get("paused") else "active"]
     if idea == "tasks":
-        return "running" if row.get("state") == "running" else "not running"
+        return ["running" if row.get("state") == "running" else "not running"]
     if idea == "playing":
-        return "paused" if row.get("paused") else "playing"
-    return "listed"
+        return ["paused" if row.get("paused") else "playing"]
+    return ["listed"]
+
+
+def _moved(idea, old, new):
+    """(before, after) in words, naming only what changed; the same words twice when nothing did."""
+    a, b = _state(idea, old), _state(idea, new)
+    if a == b:
+        return ", ".join(a), ", ".join(b)
+    if len(a) == len(b):
+        pairs = [(x, y) for x, y in zip(a, b) if x != y]
+        return ", ".join(x for x, _ in pairs), ", ".join(y for _, y in pairs)
+    return ", ".join(a), ", ".join(b)
 
 
 READ_BACK = ("people", "tasks", "playing", "devices", "keys")  # a change these ideas show in their own list
@@ -98,7 +109,7 @@ def act(handler, services_list, app_id, idea, action, body):
     got = getattr(one, f"{idea}_{action}")(services_list, ids, "")
     after = {r["id"]: r for r in getattr(one, idea)(services_list)} if idea in READ_BACK else {}
     changes = [{"id": d["id"], "name": d.get("name", ""),
-                **({"before": _state(idea, before.get(d["id"])), "after": _state(idea, after.get(d["id"]))} if idea in READ_BACK else {})}
+                **(dict(zip(("before", "after"), _moved(idea, before.get(d["id"]), after.get(d["id"])))) if idea in READ_BACK else {})}
                for d in got.get("done", [])]
     n = got.get("changed", len(changes))
     noun = NOUNS[idea][0 if n == 1 else 1]

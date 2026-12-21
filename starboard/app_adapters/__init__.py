@@ -49,8 +49,10 @@ RISK = {
     ("libraries", "refresh"): "confirm",
 }
 
-# app id: "module:Class" under starboard.app_adapters. Emby, Plex, Audiobookshelf and Kavita join in their batches.
-ADAPTERS = {"jellyfin": "jellyfin:Jellyfin"}
+# app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media
+# servers that are plug-ins) gets the media server adapter with what its capabilities allow. Audiobookshelf, Kavita and
+# the rest join in their batches.
+ADAPTERS = {"jellyfin": "media:Jellyfin"}
 
 
 class AppAdapter:
@@ -81,6 +83,11 @@ def load(app_id):
     """The adapter for one app id, or None when the app has none yet."""
     spec = ADAPTERS.get(app_id)
     if not spec:
-        return None
+        from .. import mediaserver
+        server = mediaserver.all_adapters().get(app_id)
+        if server is None:
+            return None
+        from .media import MediaServerAdapter
+        return MediaServerAdapter(server)
     module, _, cls = spec.partition(":")
     return getattr(importlib.import_module(f"{__name__}.{module}"), cls)()

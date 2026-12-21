@@ -852,24 +852,27 @@ await page.evaluate(async () => {
   const real = window.api;
   window.__adminAsked = [];
   window.api = async (p, o) => {
-    if (p.startsWith("/api/media-server/admin")) window.__adminAsked.push(`${o?.method || "GET"} ${p}`);
-    if (p === "/api/media-server/admin/libraries") return { rows: [{ id: "lib1", name: "Films", type: "movies", folders: ["/data/media/movies"], count: null }] };
-    if (p === "/api/media-server/admin/scan") return { said: "Jellyfin was asked to scan that library" };
+    if (p.startsWith("/api/media-server/admin") || p.startsWith("/api/shared/")) window.__adminAsked.push(`${o?.method || "GET"} ${p}`);
+    if (p === "/api/shared/jellyfin") return { app: "jellyfin", name: "Jellyfin", ready: true, page: "", why: "",
+      ideas: [{ id: "libraries", title: "Libraries", actions: [{ id: "scan", risk: "none" }, { id: "refresh", risk: "confirm" }] }] };
+    if (p === "/api/shared/jellyfin/version") return { app: "jellyfin", name: "Jellyfin", version: "10.11.4", latest: "", update: false, said: "Up to date when last checked" };
+    if (p === "/api/shared/jellyfin/libraries") return { rows: [{ id: "lib1", name: "Films", type: "movies", folders: ["/data/media/movies"], count: null }] };
+    if (p === "/api/shared/jellyfin/libraries/scan") return { said: "Jellyfin: 1 library asked to scan for new and changed files (Films)", skipped: [], changes: [] };
     return real(p, o);
   };
   await startMediaAdmin();
 });
 await settle();
-const asked0 = await page.evaluate(() => window.__adminAsked.filter((x) => /admin\/(libraries|tasks|activity|logs)/.test(x)).length);
+const asked0 = await page.evaluate(() => window.__adminAsked.filter((x) => /admin\/(libraries|tasks|activity|logs)|shared\/jellyfin\/(libraries|tasks|people)/.test(x)).length);
 check("T-ADMIN", "nothing is read from the server before a button is pressed", asked0 === 0, String(asked0));
 await page.locator("#topic-tabs [role=tab]", { hasText: "Administration" }).first().click();  // the part is in its own topic tab
 await page.waitForTimeout(400);
-await page.evaluate(() => { const h = document.getElementById("ma-libraries-h"); h.tabIndex = -1; h.focus(); });  // start at the part: the page has many stops before it
+await page.evaluate(() => { const h = document.getElementById("sp-jellyfin-libraries-h"); h.tabIndex = -1; h.focus(); });  // start at the part: the page has many stops before it
 const readLib = await tabTo((f) => f.tag === "BUTTON" && /^Read the libraries/.test(f.text), 4);
 check("T-ADMIN", "Tab reaches Read the libraries", !!readLib, readLib ? readLib.text : "not reached");
 if (readLib) {
   await page.keyboard.press("Enter");
-  await page.waitForSelector("[data-part=ma-libraries] .row", { timeout: 6000 }).catch(() => {});
+  await page.waitForSelector("[data-part=libraries] tbody tr", { timeout: 6000 }).catch(() => {});
   const after = await focus();
   check("T-ADMIN", "focus stays on the button that read them", /^Read the libraries/.test(after.text), JSON.stringify(after));
   const scan = await tabTo((f) => f.tag === "BUTTON" && /^Scan Films/.test(f.text), 8);

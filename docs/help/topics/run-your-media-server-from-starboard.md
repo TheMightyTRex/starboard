@@ -17,7 +17,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 
 1. Go to **Settings**, then **Apps**, then the tab named for your media server.
    ![Settings, Apps, Jellyfin, with the Jellyfin tab (step 1) outlined, with example data](../images/run-your-media-server-from-starboard-1-tab.png)
-2. Find **Administration**. It has a part for each thing the server lets Starboard do.
+2. Find **Administration**. It starts with the **Version** row: the version the server runs and what the last update check found. Then it has a part for each thing the server lets Starboard do. These parts are the same for every app Starboard runs this way.
    ![The Jellyfin page on its Administration tab, with the Administration heading (step 2) outlined, with example data](../images/run-your-media-server-from-starboard-2-administration.png)
 3. Select the button of the part you want, such as **Read the libraries**. Starboard asks the server and shows the answer.
    ![Administration, with the Read the libraries button (step 3) outlined, with example data](../images/run-your-media-server-from-starboard-3-read.png)
@@ -25,17 +25,18 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Scan** beside a library asks the server to check for new and changed files. **Scan every library** does all of them.
    - **Refresh everything** asks you first, because the server reads every file and picture again and this can take a long time.
    - **Run now** beside a scheduled task starts it at once.
+   - Under **Now playing**, choose **Read what is playing**, then tick a stream and choose **Stop**. It asks first. The stream ends for the person watching, and their device stays signed in.
    - **Show the end** beside a log file shows its last 300 lines.
    - Under **People**, choose **Read the people**, then search by name and tick one or more people. A bar appears with **Pause**, **Resume**,
-     **Make administrator**, **End administrator** and **Remove**. **Remove** asks first, because the server deletes the account and what it
+     **Make administrator**, **End administrator** and **Remove**. **Remove** asks first, then asks for your Starboard password, because the server deletes the account and what it
      has watched. Starboard never leaves the server without an administrator who can sign in: a change that would is refused before anything is sent.
      ![The People part after Read the people, with the Search people box (step 4) outlined and five example accounts listed, with example data](../images/run-your-media-server-from-starboard-4-people.png)
      ![Two people ticked in the People list, with the bar of Pause, Resume, Make administrator, End administrator and Remove (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-5-choose.png)
      ![The question asked before Remove, with the dialog (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-6-remove.png)
    - **Video conversion**, **Network and remote access** and **Server name and sign-in message** are a few settings. Each choice applies at once, with a note beside it. Remote access and UPnP ask first, because turning them off can cut people off.
-   - **Devices** and **API keys** are lists you tick. **Sign out** and **Revoke** ask first. Starboard never shows a key, only the app it was made for, and it will not let you choose the key it uses itself.
+   - **Devices** and **API keys** are lists you tick. **Sign out** and **Revoke** ask first, and **Revoke** also asks for your Starboard password. Starboard never shows a key, only the app it was made for, and it will not let you choose the key it uses itself.
    - **Back up now** under **Backups** asks the server to back up its own data. Restoring one stays in the server's own page, because a restore restarts the server.
-5. Starboard says what it asked in a message under the heading. Each change is written to the audit log in **Settings**, **Security**.
+5. Starboard says what it asked in a message under the heading. After a change, it reads the list again. It says the old and new state of each one, such as "Sam: active before, paused now". Each change is written to the audit log in **Settings**, **Security**.
 
 ## What each part shows
 
@@ -52,6 +53,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 | Server name and sign-in message | Both, changed at once | Not offered yet | Not offered |
 | Backups | List and make one (Jellyfin 10.11 or later) | Not offered: Emby has none through its interface | Not offered |
 | People | Name, rights, last active and state, with pause, resume, administrator and remove | Built, but off until it is tried on a real Emby | Not offered: Plex keeps accounts at plex.tv |
+| Now playing | What is playing, on which device, and whether it is converting, with stop | Not offered yet | Not offered yet |
 
 ## Where each job is done
 

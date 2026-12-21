@@ -1,0 +1,220 @@
+// The shared pages (DASH-857): Now playing, People, Libraries, Scheduled tasks, Backups, Devices and API keys, built once
+// and filled by each app's adapter (starboard/shared_pages.py). An app page asks for them with sharedParts(app), or with
+// an element holding data-shared-app="<app>" that startSharedPages draws as its own section. Each part reads the app
+// only when a person asks (nothing runs at rest). A change asks first when it is risky, and asks for the Starboard
+// password when it deletes; the server holds those rules and the page only shows them. What changed is said in words.
+// Everything is drawn from the design system's data list, selection bar, notices and dialogs: no part of its own.
+
+const SHARED_ACTIONS = {  // action: [button words, icon, danger]
+  stop: ["Stop", "octagon-x", true], pause: ["Pause", "pause"], resume: ["Resume", "play"], admin: ["Make administrator", "shield-check"],
+  not_admin: ["End administrator", "shield-off"], remove: ["Remove", "trash-2", true], scan: ["Scan", "search"],
+  refresh: ["Refresh everything", "refresh-cw"], run: ["Run now", "play"], make: ["Back up now", "archive"],
+  sign_out: ["Sign out", "log-out", true], revoke: ["Revoke", "trash-2", true],
+};
+
+// What a confirmation says, for the changes the server marks as risky. who: "this person" or "these 3 people".
+const SHARED_ASKS = {
+  "playing.stop": (app, who) => [`Stop ${who}?`, `The stream ends at once for the person watching. Their device stays signed in to ${app}.`],
+  "people.pause": (app, who) => [`Pause ${who}?`, `A paused account cannot sign in to ${app} until you resume it. Nothing is deleted.`],
+  "people.admin": (app, who) => [`Make ${who} an administrator?`, `An administrator can change every setting in ${app}, and add or remove people.`],
+  "people.not_admin": (app, who) => [`End administrator for ${who}?`, `Starboard keeps at least one administrator who can sign in, so you cannot lock yourself out.`],
+  "people.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} deletes the account and what it has watched. This cannot be undone. Films and series are not touched.`],
+  "devices.sign_out": (app, who) => [`Sign out ${who}?`, `Each device must sign in to ${app} again. Nothing on it changes.`],
+  "keys.revoke": (app, who) => [`Revoke ${who}?`, "The apps that use a revoked key stop working until they have a new one. This cannot be undone."],
+  "libraries.refresh": (app, who) => [`Refresh everything in ${who}?`, `${app} reads every file and every picture and detail again. This can take a long time and uses the server's processor.`],
+};
+
+const SHARED_WHEN = (iso) => (iso ? formatDate(iso) : "Never");
+
+// One entry for each idea: the words, the columns of its data list, and how a row is drawn. pick: rows are chosen with
+// tick boxes and changed from the selection bar; otherwise each row has its own buttons.
+const SHARED_IDEAS = {
+  playing: { lead: (a) => `What is playing on ${a} now. Stop ends a stream for the person watching.`, read: "Read what is playing", noun: ["stream", "streams"],
+    empty: (a) => ["Nothing is playing", `Nobody is watching or listening on ${a} now.`], pick: true,
+    name: (r) => ({ name: r.title, sub: `${r.user || "Someone"} on ${r.device || "a device"}` }),
+    columns: [["app", "App", "col-state"], ["state", "State", "col-state"]],
+    cells: (r) => ({ app: r.app, state: listStatus(r.paused ? chip("Paused", "muted", "pause") : chip(r.progress != null ? `Playing, ${r.progress}%` : "Playing", "info", "play"),
+      r.converting ? chip("Converting", "warning", "cpu") : null) }) },
+  people: { lead: (a) => `Pause or resume an account, make or end an administrator, or remove an account in ${a}. Starboard keeps at least one administrator who can sign in.`,
+    read: "Read the people", noun: ["person", "people"], empty: (a) => ["Nobody found", `${a} has no accounts.`], pick: true, search: "Search people",
+    name: (r) => ({ name: r.name, sub: `Last active: ${r.seen ? formatDate(r.seen) : "never"}` }),
+    columns: [["rights", "Rights", "col-state"], ["state", "State", "col-state"]],
+    cells: (r) => ({ rights: r.admin ? "Administrator" : "Person",
+      state: listStatus(r.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), r.hidden ? chip("Hidden", "muted", "eye-off") : null) }) },
+  libraries: { lead: () => "Each library with its folders. Scan checks for new and changed files. Refresh everything reads every file again.", read: "Read the libraries",
+    noun: ["library", "libraries"], empty: (a) => ["No libraries yet", `${a} has no libraries.`], all: { scan: "Scan every library" },
+    name: (r) => ({ name: r.name, sub: (r.folders || []).join(", ") }),
+    columns: [["type", "Kind", "col-state"], ["count", "Items", "col-state"]],
+    cells: (r) => ({ type: r.type, count: r.count != null ? r.count.toLocaleString("en-GB") : "Not counted" }) },
+  tasks: { lead: (a) => `What ${a} does by itself, and when. Run now starts one at once.`, read: "Read the scheduled tasks", noun: ["task", "tasks"],
+    empty: (a) => ["No tasks", `${a} lists no scheduled tasks.`],
+    name: (r) => ({ name: r.name, sub: [r.group, r.last ? `Last: ${r.last}` : ""].filter(Boolean).join(" · ") }),
+    columns: [["when", "Runs", "col-state"], ["state", "State", "col-state"]],
+    cells: (r) => ({ when: r.when, state: r.state === "running" ? chip("Running now", "info", "loader") : chip("Not running", "muted", "circle") }),
+    off: (r, action) => action === "run" && r.state === "running" },
+  backups: { lead: (a) => `Backups of ${a}'s own data. A restore restarts the app, so it stays in the app's own page.`, read: "Read the backups", noun: ["backup", "backups"],
+    empty: (a) => ["No backups yet", `${a} has made none.`], all: { make: "Back up now" }, rowless: true,
+    name: (r) => ({ name: r.name, sub: r.what || "" }), columns: [["made", "Made", "col-date"]], cells: (r) => ({ made: SHARED_WHEN(r.made) }) },
+  devices: { lead: (a) => `Every device that has signed in to ${a}. A device you sign out has to sign in again.`, read: "Read the devices", noun: ["device", "devices"],
+    empty: (a) => ["No devices", `${a} lists none.`], pick: true,
+    name: (r) => ({ name: r.name || r.app, sub: r.user ? `Last used by ${r.user}` : "" }),
+    columns: [["app", "App", "col-state"], ["seen", "Last active", "col-date"]], cells: (r) => ({ app: [r.app, r.version].filter(Boolean).join(" "), seen: SHARED_WHEN(r.seen) }) },
+  keys: { lead: () => "The apps that hold an API key. A key itself is never shown. The key Starboard uses cannot be chosen, so it cannot be revoked by mistake.",
+    read: "Read the API keys", noun: ["key", "keys"], empty: (a) => ["No keys", `${a} lists none.`], pick: true, canPick: (r) => !r.own,
+    name: (r) => ({ name: r.app || "An app", sub: "" }), columns: [["own", "Used by", "col-state"], ["made", "Made", "col-date"]],
+    cells: (r) => ({ own: r.own ? "Starboard" : "Another app", made: SHARED_WHEN(r.made) }) },
+};
+
+// The parts for one app, as h3 blocks to put in a section. say(tone, title, text) shows the result (a live region the
+// caller owns). Gives [] when the app has no adapter or is not set up.
+async function sharedParts(app, say, { skip = [] } = {}) {
+  const ov = await api(`/api/shared/${encodeURIComponent(app)}`);
+  if (!ov.ready) return [];
+  return ov.ideas.filter((i) => SHARED_IDEAS[i.id] && !skip.includes(i.id)).map((i) => sharedPart(ov, i, say));
+}
+
+function sharedPart(ov, idea, say) {
+  const spec = SHARED_IDEAS[idea.id];
+  const base = `/api/shared/${encodeURIComponent(ov.app)}/${idea.id}`;
+  const id = `sp-${ov.app}-${idea.id}`.replace(/[^a-z0-9-]/gi, "-");
+  const risk = Object.fromEntries(idea.actions.map((a) => [a.id, a.risk]));
+  const box = el("div", { class: "stack-2", "aria-live": "polite", id: `${id}-box` });
+  const count = (n) => `${n} ${spec.noun[n === 1 ? 0 : 1]}`;
+
+  // A change: the confirmation and the password when the server asks for them, then the change and its words.
+  const change = async (action, ids, names, btn) => {
+    const who = ids.length === 0 ? (idea.id === "libraries" ? "every library" : ov.name) : ids.length === 1 ? (names[0] || `this ${spec.noun[0]}`) : `these ${count(ids.length)}`;
+    const body = { ids };
+    if (risk[action] === "confirm" || risk[action] === "password") {
+      const [title, message] = (SHARED_ASKS[`${idea.id}.${action}`] || ((a) => [`${SHARED_ACTIONS[action][0]}?`, `This changes ${a}.`]))(ov.name, who);
+      if (!(await confirmDialog({ title, message, confirm: SHARED_ACTIONS[action][0], danger: !!SHARED_ACTIONS[action][2], careful: true }))) { btn.focus(); return false; }
+      body.confirmed = true;
+    }
+    if (risk[action] === "password") {
+      const pw = passwordInput(`${id}-password`);
+      const ok = await confirmDialog({ title: NEED_PASSWORD, confirm: "Continue", message: `${SHARED_ACTIONS[action][0]} needs your password again. Starboard checks it and keeps nothing.`, fields: [passwordField(pw)] });
+      if (!ok || !pw.value) { btn.focus(); return false; }
+      body.password = pw.value;
+    }
+    btn.disabled = true;
+    try {
+      const r = await api(`${base}/${action}`, { method: "POST", body });
+      const skipped = r.skipped?.length ? `: ${r.skipped.map((x) => `${x.name || "one"} (${x.why.toLowerCase()})`).join(", ")}` : "";
+      announce(r.said); say("success", "Done", r.said + skipped);
+      return true;
+    } catch (err) { say("danger", "That did not work", err.message); return false; }
+    finally { btn.disabled = false; }
+  };
+  const button = (action, extra = "", attrs = {}) => {
+    const [words, ic, danger] = SHARED_ACTIONS[action];
+    return el("button", { type: "button", class: danger ? "btn btn--danger" : "btn", ...attrs }, icon(ic), words, extra ? el("span", { class: "visually-hidden", text: extra }) : null);
+  };
+
+  const draw = async () => {
+    const { rows } = await api(base);
+    const chosen = new Set();
+    let query = "";
+    const tail = [];
+    for (const [action, words] of Object.entries(spec.all || {})) {
+      if (!risk[action]) continue;
+      const b = el("button", { type: "button", class: "btn" }, icon(SHARED_ACTIONS[action][1]), words);
+      b.addEventListener("click", async () => { if (await change(action, [], [], b)) await draw(); $(`#${id}-read`)?.focus(); });
+      tail.push(b);
+    }
+    const list = el("div", { class: "stack-2" });
+    const counted = el("p", { class: "small muted", role: "status", id: `${id}-count` });
+    const find = spec.search ? el("input", { type: "search", id: `${id}-find`, class: "input", autocomplete: "off" }) : null;
+    const picks = spec.pick ? idea.actions.map((a) => a.id) : [];
+    const barText = el("span", { class: "selection-bar__text", "aria-live": "polite", text: "0 selected" });
+    const bar = el("div", { class: "selection-bar", role: "region", "aria-label": `Chosen ${spec.noun[1]} in ${ov.name}`, hidden: true }, barText);
+    picks.forEach((action) => {
+      const b = button(action);
+      b.addEventListener("click", async () => {
+        const ids = [...chosen];
+        if (await change(action, ids, ids.map((k) => spec.name(rows.find((r) => r.id === k) || {}).name), b)) { await draw(); (find || $(`#${id}-read`))?.focus(); }
+      });
+      bar.append(b);
+    });
+    if (picks.length) {
+      const clear = el("button", { type: "button", class: "btn btn--quiet", text: "Clear" });
+      clear.addEventListener("click", () => { chosen.clear(); paint(); (find || $(`#${id}-read`))?.focus(); });
+      bar.append(clear);
+    }
+    const paint = () => {
+      const q = query.trim().toLowerCase();
+      const shown = rows.filter((r) => !q || spec.name(r).name.toLowerCase().includes(q));
+      if (find) counted.textContent = q ? `${shown.length} of ${count(rows.length)}` : count(rows.length);
+      const pickable = shown.filter((r) => !spec.canPick || spec.canPick(r));
+      let all = null;
+      if (picks.length && pickable.length > 1) {
+        all = el("input", { type: "checkbox", id: `${id}-all`, checked: pickable.every((r) => chosen.has(r.id)) });
+        all.indeterminate = pickable.some((r) => chosen.has(r.id)) && !all.checked;
+        all.addEventListener("change", () => { pickable.forEach((r) => (all.checked ? chosen.add(r.id) : chosen.delete(r.id))); paint(); $(`#${id}-all`)?.focus(); });
+      }
+      const [emptyTitle, emptyText] = spec.empty(ov.name);
+      list.replaceChildren(shown.length ? el("div", { class: "stack-2" },
+        all ? el("label", { class: "check" }, all, el("span", { text: "Choose all shown" })) : null,
+        dataListTable({ caption: `${idea.title} in ${ov.name}`, nameLabel: "Name", single: spec.pick || spec.rowless || idea.actions.length < 2, wide: !spec.pick && !spec.rowless && idea.actions.length > 1,
+          columns: spec.columns.map(([key, label, col]) => ({ key, label, col })),
+          rows: shown.map((r) => {
+            const words = spec.name(r);
+            let tick = null;
+            if (picks.length) {
+              const box = el("input", { type: "checkbox", "aria-label": `Choose ${words.name}`, checked: chosen.has(r.id), disabled: spec.canPick ? !spec.canPick(r) : false });
+              box.addEventListener("change", () => { if (box.checked) chosen.add(r.id); else chosen.delete(r.id); paint(); document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] input`)?.focus(); });
+              tick = el("label", { class: "list-name__pick" }, box);
+            }
+            const actions = spec.pick || spec.rowless ? [] : idea.actions.map((a) => {
+              const b = button(a.id, ` ${words.name}`, { disabled: spec.off ? spec.off(r, a.id) : false });
+              b.addEventListener("click", async () => { if (await change(a.id, [r.id], [words.name], b)) { await draw(); document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] button`)?.focus(); } });
+              return b;
+            });
+            return { key: r.id, selected: chosen.has(r.id), name: listName({ tick, name: words.name, sub: words.sub || null }), cells: spec.cells(r), actions };
+          }) })) : emptyState(q ? "Nobody found" : emptyTitle, q ? "No one has that name. Clear the search to show everyone." : emptyText));
+      barText.textContent = `${chosen.size} selected`;
+      bar.hidden = !chosen.size;
+    };
+    if (find) find.addEventListener("input", () => { query = find.value; paint(); });
+    box.replaceChildren(...[...(find ? [el("label", { for: `${id}-find`, class: "label", text: spec.search }), find, counted] : []), list,
+      picks.length ? bar : null, tail.length ? el("div", { class: "actions" }, tail) : null].filter(Boolean));
+    paint();
+  };
+
+  const read = el("button", { type: "button", class: "btn", id: `${id}-read` }, icon("refresh-cw"), spec.read);
+  read.addEventListener("click", async () => {
+    read.disabled = true;
+    box.replaceChildren(el("p", { class: "muted", text: `Asking ${ov.name}…` }));
+    try { await draw(); } catch (err) { box.replaceChildren(notice("warning", `${ov.name} did not answer`, err.message)); }
+    finally { read.disabled = false; read.focus(); }
+  });
+  return el("div", { class: "stack-2", "data-part": idea.id, "data-shared": idea.id },
+    el("h3", { id: `${id}-h`, text: idea.title }), el("p", { class: "small muted", text: spec.lead(ov.name) }), el("div", { class: "actions" }, read), box);
+}
+
+// The Version row, the same on every app page: what the container runs and what the last update check found. Read when
+// the page opens (it asks Docker, never the app's registry). Put it in with versionRow(appId) wherever an app's page is.
+function versionRow(app) {
+  const value = el("span", { class: "num", text: "Asking…" });
+  const hint = el("span", { class: "setting__hint" });
+  const row = el("li", { class: "setting", "data-shared": "version" },
+    el("div", { class: "setting__text" }, el("span", { class: "setting__label", text: "Version" }), hint), el("div", { class: "setting__control" }, value));
+  api(`/api/shared/${encodeURIComponent(app)}/version`).then((v) => {
+    value.textContent = v.version || "Not reported";
+    if (v.update === true) hint.replaceChildren(chip(v.said, "info", "circle-arrow-up"), " ", el("a", { href: "/apps-updates.html", text: "Update it in Apps, Updates" }));
+    else hint.textContent = v.said;
+  }).catch((err) => { value.textContent = "Not reported"; hint.textContent = err.message; });
+  return el("ul", { class: "settings-list", "aria-label": "Version" }, row);
+}
+
+// A page section of its own, for an element with data-shared-app (an app page that has no Administration of its own).
+async function startSharedPages() {
+  for (const root of document.querySelectorAll("[data-shared-app]")) {
+    const app = root.dataset.sharedApp;
+    const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });
+    const say = (tone, title, text) => said.replaceChildren(notice(tone, title, text));
+    let parts = [];
+    try { parts = await sharedParts(app, say); } catch (err) { root.replaceChildren(notice("danger", "Could not load this part", err.message)); continue; }
+    root.removeAttribute("aria-busy");
+    root.replaceChildren(parts.length ? section(`sp-${app}`, "Run it from Starboard", "Each part reads the app only when you ask.", said, ...parts) : "");
+  }
+}
