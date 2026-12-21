@@ -42,6 +42,10 @@ class Adapter(unittest.TestCase):
         self.assertEqual(Half().ideas(), {"libraries": []})
         self.assertIsNone(app_adapters.load("nonsense"))
 
+    def test_another_media_server_offers_only_what_its_capabilities_say(self):
+        self.assertEqual(app_adapters.load("plex").ideas(), {"libraries": ["scan", "refresh"], "tasks": ["run"]})
+        self.assertEqual(list(app_adapters.load("emby").ideas()), ["libraries", "tasks"])
+
     def test_every_risky_change_is_a_known_idea_and_action(self):
         for idea, action in app_adapters.RISK:
             self.assertIn(action, app_adapters.IDEAS[idea][1])
@@ -71,7 +75,7 @@ class Adapter(unittest.TestCase):
         risks = {(i["id"], a["id"]): a["risk"] for i in got["ideas"] for a in i["actions"]}
         self.assertEqual((risks[("people", "remove")], risks[("keys", "revoke")], risks[("tasks", "run")]), ("password", "password", "none"))
         self.assertFalse(shared_pages.overview([], "jellyfin")["ready"])
-        self.assertEqual(shared_pages.overview([], "plex")["ideas"], [])
+        self.assertEqual(shared_pages.overview([], "nonsense")["ideas"], [])
 
 
 class SharedRoutes(unittest.TestCase):
@@ -98,6 +102,7 @@ class SharedRoutes(unittest.TestCase):
         self.assertEqual((r.status, got["rows"][0]["name"]), (200, "Films"))
         self.assertEqual(self.call("GET", "/api/shared/jellyfin/nonsense")[0].status, 404)
         self.assertEqual(self.call("GET", "/api/shared/plex/people")[0].status, 404)
+        self.assertEqual(self.call("GET", "/api/shared/nonsense/people")[0].status, 404)
         self.assertEqual(self.call("POST", "/api/shared/jellyfin/libraries/delete", {})[0].status, 404)
         self.assertEqual(self.call("DELETE", "/api/shared/jellyfin/libraries")[0].status, 405)
 
@@ -106,6 +111,8 @@ class SharedRoutes(unittest.TestCase):
         self.assertEqual(r.status, 200, got)
         self.assertEqual(got["changes"], [{"id": "t1", "name": "Scan media library", "before": "not running", "after": "not running"}])
         self.assertTrue(got["said"].startswith("Jellyfin: 1 task started"))
+        self.assertEqual(shared_pages._moved("people", {"admin": True, "paused": False}, {"admin": True, "paused": True}), ("active", "paused"))
+        self.assertEqual(shared_pages._moved("people", {"admin": True, "paused": False}, None), ("administrator, active", "no longer listed"))
         self.assertIn('"shared_tasks_run"', self.audit())
         r, got = self.call("POST", "/api/shared/jellyfin/libraries/scan", {"ids": []})
         self.assertEqual(got["said"], "Jellyfin was asked to scan every library for new and changed files")

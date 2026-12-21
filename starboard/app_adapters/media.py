@@ -1,6 +1,7 @@
-"""Jellyfin, the first app on the shared pages (DASH-857). The reads and changes were already in mediaserver.MediaBrowser
-(the Administration part, DASH-568); this adapter gives them the shared names and adds Now playing with Stop. Emby asks
-the same questions under /emby, so its adapter (batch A1) is this one with another media server class."""
+"""The media servers on the shared pages (DASH-857). Their reads and changes were already in mediaserver.py (the
+Administration part, DASH-568): this adapter gives them the shared names, for any media server Starboard knows
+(Jellyfin, Emby, Plex and media servers that are plug-ins), offering only what the server's capabilities say. Jellyfin
+adds Now playing with Stop; Emby asks the same question and gets it after a test on a real Emby (batch A1)."""
 import re
 import urllib.parse
 
@@ -8,41 +9,43 @@ from .. import mediaserver
 from . import AppAdapter
 
 SESSION_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
-LIBRARY_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
-TASK_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
+ITEM_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
+
+# idea: the media server capability it needs
+NEEDS = {"people": "admin_users", "libraries": "admin_libraries", "tasks": "admin_tasks", "backups": "admin_backups",
+         "devices": "admin_devices", "keys": "admin_keys"}
 
 
-class Jellyfin(AppAdapter):
-    id = "jellyfin"
-    name = "Jellyfin"
-    service_type = "jellyfin"
-    page = "/web/#/dashboard"
-    server = mediaserver.Jellyfin
+class MediaServerAdapter(AppAdapter):
+    def __init__(self, server):
+        self.ms = server()
+        self.id, self.name, self.service_type = self.ms.id, self.ms.name, self.ms.service_type
 
-    def __init__(self):
-        self.ms = self.server()
+    def ideas(self):
+        caps = set(self.ms.capabilities)
+        return {i: a for i, a in super().ideas().items() if NEEDS.get(i) is None or NEEDS[i] in caps}
+
+    def find_service(self, services_list):
+        return self.ms.find_service(services_list)
 
     # People ---------------------------------------------------------------------------------------------------------
     def people(self, services_list):
         return self.ms.admin_users(services_list)
 
-    def _people(self, services_list, ids, what):
-        return self.ms.admin_users_change(services_list, ids, what)
-
     def people_pause(self, services_list, ids, how=""):
-        return self._people(services_list, ids, "pause")
+        return self.ms.admin_users_change(services_list, ids, "pause")
 
     def people_resume(self, services_list, ids, how=""):
-        return self._people(services_list, ids, "resume")
+        return self.ms.admin_users_change(services_list, ids, "resume")
 
     def people_admin(self, services_list, ids, how=""):
-        return self._people(services_list, ids, "admin")
+        return self.ms.admin_users_change(services_list, ids, "admin")
 
     def people_not_admin(self, services_list, ids, how=""):
-        return self._people(services_list, ids, "not_admin")
+        return self.ms.admin_users_change(services_list, ids, "not_admin")
 
     def people_remove(self, services_list, ids, how=""):
-        return self._people(services_list, ids, "remove")
+        return self.ms.admin_users_change(services_list, ids, "remove")
 
     # Libraries ------------------------------------------------------------------------------------------------------
     def libraries(self, services_list):
@@ -55,7 +58,7 @@ class Jellyfin(AppAdapter):
         rows = {r["id"]: r for r in self.libraries(services_list)}
         done, skipped = [], []
         for i in ids[:50]:
-            if not LIBRARY_ID.match(i) or i not in rows:
+            if i not in rows:
                 skipped.append({"id": i, "name": "", "why": "That library is not there any more"})
                 continue
             self.ms.admin_scan(services_list, i, how)
@@ -76,7 +79,7 @@ class Jellyfin(AppAdapter):
         rows = {r["id"]: r for r in self.tasks(services_list)}
         done, skipped = [], []
         for i in ids[:20]:
-            if not TASK_ID.match(i) or i not in rows:
+            if i not in rows:
                 skipped.append({"id": i, "name": "", "why": "That task is not there any more"})
             elif rows[i]["state"] == "running":
                 skipped.append({"id": i, "name": rows[i]["name"], "why": "It is running already"})
@@ -106,7 +109,18 @@ class Jellyfin(AppAdapter):
     def keys_revoke(self, services_list, ids, how=""):
         return self.ms.admin_keys_change(services_list, ids, "revoke")
 
-    # Now playing ----------------------------------------------------------------------------------------------------
+    # Version --------------------------------------------------------------------------------------------------------
+    def version(self, services_list):
+        got = self.ms.sign_in_check(services_list)
+        return {"version": got.get("version", "") if got.get("ok") else "", "update": None, "why": got.get("why", "")}
+
+
+class Jellyfin(MediaServerAdapter):
+    page = "/web/#/dashboard"
+
+    def __init__(self):
+        super().__init__(mediaserver.Jellyfin)
+
     def playing(self, services_list):
         """What is playing now, one row for each session with something on screen (the last 15 minutes)."""
         found = self.ms._service(services_list)
@@ -138,10 +152,3 @@ class Jellyfin(AppAdapter):
             self.ms._send(found, "POST", f"/Sessions/{urllib.parse.quote(i, safe='')}/Playing/Stop")
             done.append({"id": i, "name": f"{rows[i]['title']} for {rows[i]['user'] or 'someone'}"})
         return {"changed": len(done), "skipped": skipped, "done": done}
-
-    # Version --------------------------------------------------------------------------------------------------------
-    def version(self, services_list):
-        got = self.ms.sign_in_check(services_list)
-        if not got.get("ok"):
-            return {"version": "", "update": None, "why": got.get("why", "")}
-        return {"version": got.get("version", ""), "update": None, "why": ""}

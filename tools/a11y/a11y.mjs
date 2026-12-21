@@ -595,28 +595,42 @@ if (!pages.length || pages.some((p) => /^system\.html|settings-updates|settings-
 // (made-up answers through page routes, nothing is asked of a server), one person ticked so the selection bar shows, in Light, Dark and High contrast.
 if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
   const answers = {
-    users: { rows: [{ id: "u1", name: "Sam", admin: true, paused: false, hidden: false, seen: "2026-12-10T09:00:00Z" }, { id: "u2", name: "Alex", admin: false, paused: true, hidden: true, seen: "" }] },
+    people: { rows: [{ id: "u1", name: "Sam", admin: true, paused: false, hidden: false, seen: "2026-12-10T09:00:00Z" }, { id: "u2", name: "Alex", admin: false, paused: true, hidden: true, seen: "" }] },
+    playing: { rows: [{ id: "s1", user: "Alex", title: "Harbour: Pilot", device: "Lounge TV", app: "Jellyfin Android TV", paused: false, progress: 25, converting: true }] },
+    libraries: { rows: [{ id: "lib1", name: "Films", type: "movies", folders: ["/data/media/movies"], count: 120 }] },
+    tasks: { rows: [{ id: "t1", name: "Scan media library", group: "Library", state: "idle", when: "every day at 03:30", last: "Completed 2026-12-10 03:31" }] },
+    devices: { rows: [{ id: "d1", name: "Lounge TV", app: "Jellyfin Android TV", version: "0.18", user: "Sam", seen: "2026-12-10T09:00:00Z" }] },
+    keys: { rows: [{ id: "a1b2c3d4e5f6", app: "Starboard", made: "2026-11-01T00:00:00Z", own: true }, { id: "f6e5d4c3b2a1", app: "Old script", made: "2026-10-01T00:00:00Z", own: false }] },
+    backups: { rows: [{ id: "one.zip", name: "one.zip", made: "2026-12-08T00:00:00Z", what: "Server 10.11.1" }] },
+    version: { app: "jellyfin", name: "Jellyfin", version: "10.11.4", latest: "10.11.5", update: true, said: "Version 10.11.5 is ready. You have 10.11.4" },
+  };
+  const admin = {
     playback: { rows: [{ key: "hardware", label: "Hardware that converts video", hint: "Choose the one that matches the chip.", kind: "choice", choices: [["none", "None, use the processor"], ["vaapi", "VAAPI"]], value: "none", confirm: false },
       { key: "tone_mapping", label: "Tone mapping for HDR video", hint: "Makes HDR video look right.", kind: "switch", choices: [], value: false, confirm: false }] },
-    devices: { rows: [{ id: "d1", name: "Lounge TV", app: "Jellyfin Android TV", version: "0.18", user: "Sam", seen: "2026-12-10T09:00:00Z" }] },
     network: { rows: [{ key: "remote", label: "Allow remote access", hint: "Off stops every connection from outside.", kind: "switch", choices: [], value: true, confirm: true },
       { key: "http_port", label: "Port", hint: "Change it in the server's own page.", kind: "fact", choices: [], value: "8096", confirm: false }] },
-    keys: { rows: [{ id: "a1b2c3d4e5f6", app: "Starboard", made: "2026-11-01T00:00:00Z", own: true }, { id: "f6e5d4c3b2a1", app: "Old script", made: "2026-10-01T00:00:00Z", own: false }] },
     branding: { rows: [{ key: "name", label: "Server name", hint: "Shown when people choose a server.", kind: "text", choices: [], value: "Harbour", confirm: false }] },
-    backups: { rows: [{ name: "one.zip", made: "2026-12-08T00:00:00Z", what: "Server 10.11.1" }] },
   };
-  const handler = (part) => (route) => route.request().method() === "GET" ? route.fulfill({ contentType: "application/json", body: JSON.stringify(answers[part]) }) : route.continue();
+  const ideas = [["playing", "Now playing", [["stop", "confirm"]]], ["people", "People", [["pause", "confirm"], ["resume", "none"], ["admin", "confirm"], ["not_admin", "confirm"], ["remove", "password"]]],
+    ["libraries", "Libraries", [["scan", "none"], ["refresh", "confirm"]]], ["tasks", "Scheduled tasks", [["run", "none"]]], ["backups", "Backups", [["make", "none"]]],
+    ["devices", "Devices", [["sign_out", "confirm"]]], ["keys", "API keys", [["revoke", "password"]]]]
+    .map(([id, title, acts]) => ({ id, title, actions: acts.map(([a, risk]) => ({ id: a, risk })) }));
+  const fixed = (body) => (route) => route.request().method() === "GET" ? route.fulfill({ contentType: "application/json", body: JSON.stringify(body) }) : route.continue();
+  const shared = fixed({ app: "jellyfin", name: "Jellyfin", ready: true, why: "", page: "/web/#/dashboard", ideas });
   const overviewAdmin = async (route) => {
     const b = await (await route.fetch()).json().catch(() => ({}));
-    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...b, active: "jellyfin", name: "Jellyfin", parts: ["users", "playback", "devices", "network", "keys", "branding", "backups"], coverage: b.coverage || [], address: b.address || "" }) });
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...b, active: "jellyfin", name: "Jellyfin", parts: ["playback", "network", "branding"], coverage: b.coverage || [], address: b.address || "" }) });
   };
   try {
     await page.route(/\/api\/media-server\/admin$/, overviewAdmin);
-    for (const part of Object.keys(answers)) await page.route(new RegExp(`/api/media-server/admin/${part}$`), handler(part));
+    await page.route(/\/api\/shared\/jellyfin$/, shared);
+    for (const part of Object.keys(admin)) await page.route(new RegExp(`/api/media-server/admin/${part}$`), fixed(admin[part]));
+    for (const part of Object.keys(answers)) await page.route(new RegExp(`/api/shared/jellyfin/${part}$`), fixed(answers[part]));
     await page.goto(`${base}/settings-jellyfin.html`);
     await settle();
     await page.getByRole("tab", { name: "Administration" }).click().catch(() => {});
-    for (const label of ["Read the people", "Read the video conversion settings", "Read the devices", "Read the network settings", "Read the API keys", "Read the name and message", "Read the backups"]) {
+    for (const label of ["Read what is playing", "Read the people", "Read the libraries", "Read the scheduled tasks", "Read the backups", "Read the devices", "Read the API keys",
+      "Read the video conversion settings", "Read the network settings", "Read the name and message"]) {
       await page.getByRole("button", { name: label }).click();
       await page.waitForTimeout(400);
     }
@@ -633,6 +647,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
     await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
     console.log("checked Administration on the media server tab");
   } catch (e) { add("settings-jellyfin.html, Administration read", "page", "error", why(e)); }
+  await page.unroute(/\/api\/shared\/jellyfin$/, shared);
   await page.unroute(/\/api\/media-server\/admin$/, overviewAdmin);
 }
 
