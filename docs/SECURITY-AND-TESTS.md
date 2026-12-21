@@ -191,6 +191,39 @@ Starboard, with these limits:
 What it cannot stop: a plug-in the person trusts may offer an address that is not its own. Starboard shows the address
 in full before it adds anything.
 
+### Plug-in settings forms and tasks with progress: the security look (DASH-858, 21 December 2026)
+
+Plug-in API 1.32 lets a plug-in describe its settings and form pages in the shared settings schema, and report the
+progress of a task. Both are input from the plug-in, so Starboard checks all of it. The tests are in
+`tests/test_plugin_api_132.py`.
+
+- **No new permission.** A plug-in only describes its own settings, and only a person pressing its own button starts a
+  task. The report route answers only the plug-in's own key, and only for a task id Starboard handed that plug-in. Any
+  other id gets 404, and a report after the end gets 409.
+- **Words, never markup.** Labels, hints and choices are one line with no `<` or `>`, and the page draws them as
+  text. In task words, Starboard takes out escape codes, control characters and markup, and masks any key, token or
+  address with `masker.py`. It cuts labels, details and log lines to 80, 160 and 300 characters.
+- **Help links.** `help` is a topic name or one `https` address on a public site, with no user name, password or
+  port. An address at home or a number address is refused.
+- **The gate only goes up.** Every secret and address needs Starboard's password, whatever the plug-in says. The gate
+  `app-admin` and Starboard-only parts (`levels`, `scope`, `app`, a custom preview) are refused.
+- **Secrets stay with Starboard.** A secret is never sent to the browser, only whether one is set. A form's secrets
+  are kept in the plug-in's `settings.json` in its 0700 folder, never taken from the plug-in's page and never sent back
+  to it.
+- **Saved as seen.** Every value goes through `settings_schema.clean`, which refuses unknown keys, wrong types, numbers
+  out of range and bad hidden fields with the field's own error. A form's save sends back the SHA-256 fingerprint of the
+  schema the person saw: Starboard asks the plug-in again and saves nothing if it changed.
+- **Addresses.** They also pass Starboard's address check.
+- **Limits.** The manifest check refuses a schema over 200 fields, 20 groups or 64 KB. A `pattern` is up to 120
+  characters with no repeat of a repeating group and no back reference, so a match cannot run slowly. Tasks: 2 running
+  for each plug-in, 1 report a second (429 with `Retry-After`), 50 steps, 100 log lines a report, the newest 500 kept.
+- **Time limits.** Starboard marks a task Stopped when it does not report within its time limit. It keeps a finished
+  task 10 minutes, then only its result line.
+- **Audit.** One line when a task starts and one when it ends, with the plug-in, the action and the result, never the
+  log. Each save on a plug-in's form adds one line with the keys that changed, never the values.
+- **Nothing at rest.** Schemas are read for each request. The task store is empty until a task runs, and the page asks
+  Starboard every 2 seconds only while the task's slide-out is open.
+
 ## The security review, November 2026
 
 We made two passes on Starboard 0.3.4. One was an independent code review by a reviewer who had not seen the other

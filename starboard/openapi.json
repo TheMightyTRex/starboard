@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Starboard API",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "Make a key in Starboard: Settings, Security, API keys. Send it as Authorization: Bearer sb_read_... or sb_manage_... A read key reads; a manage key also does the everyday actions (each POST, marked x-right: manage). x-scope is the scope a key needs. Errors are RFC 9457 problem details. Lists use limit and cursor. Answers carry an ETag; send If-None-Match to get 304.",
   "license": {
    "name": "MIT",
@@ -4985,6 +4985,173 @@
      }
     },
     "description": "Only the plug-in's own key, while the plug-in is active and its approved permissions include fetch: any other key gets 404 not_found. GET only, https only, only the sites in the manifest's fetch list. Starboard checks the name itself and refuses it unless every address is public (never this computer, a home network address or a link-local one), follows at most 3 redirects and only to another listed site, asks for no compression and stops at the size and time limits. One fetch runs at a time for every plug-in together: a second waits up to 10 seconds, then gets 429 rate_limited with Retry-After. A plug-in may fetch up to 60 times a minute. A site that cannot be reached, is too slow or sends too much gets 502 fetch_failed. Every fetch, refused ones too, is recorded with its time, site, what it was for, size and result (never the path, query, header or answer), and shown on the plug-in's page under What it fetched."
+   }
+  },
+  "/api/v1/plugin/tasks/{id}": {
+   "post": {
+    "operationId": "reportPluginTask",
+    "summary": "A plug-in reports the progress of a task Starboard handed it",
+    "tags": [
+     "Plug-ins"
+    ],
+    "x-scope": null,
+    "x-right": "plugin",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idempotency"
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "steps": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "Every step, in order, each time: Starboard keeps the last list sent",
+          "items": {
+           "type": "object",
+           "required": [
+            "id",
+            "label",
+            "state"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "id": {
+             "type": "string",
+             "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+            },
+            "label": {
+             "type": "string",
+             "description": "Cut to 80 characters"
+            },
+            "state": {
+             "enum": [
+              "waiting",
+              "running",
+              "done",
+              "failed",
+              "skipped"
+             ]
+            },
+            "detail": {
+             "type": "string",
+             "description": "Cut to 160 characters"
+            }
+           }
+          }
+         },
+         "now": {
+          "type": "string",
+          "description": "What it is doing now, in words. Cut to 160 characters"
+         },
+         "done": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "done is never more than total"
+         },
+         "log": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+           "type": "string"
+          },
+          "description": "New log lines only. Each is cut to 300 characters; the newest 500 are kept"
+         },
+         "finished": {
+          "type": "boolean"
+         },
+         "ok": {
+          "type": "boolean",
+          "description": "With finished: whether it worked"
+         },
+         "said": {
+          "type": "string",
+          "description": "With finished: the result in one sentence, kept as the task's result line. Cut to 160 characters"
+         }
+        }
+       },
+       "example": {
+        "steps": [
+         {
+          "id": "read",
+          "label": "Read the list",
+          "state": "done"
+         },
+         {
+          "id": "build",
+          "label": "Build the guide",
+          "state": "running"
+         }
+        ],
+        "now": "Building the guide for 12 channels",
+        "done": 3,
+        "total": 12,
+        "log": [
+         "Channel 3 has a guide for 7 days"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "It worked.",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "finished"
+         ],
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "finished": {
+           "type": "boolean",
+           "description": "true once the task has ended; later reports get 409"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "401": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "404": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "413": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "429": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "409": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "description": "Only the plug-in's own key, while the plug-in is active, and only for a task id Starboard handed that plug-in when the person pressed one of its actions marked task: any other id, or another plug-in's, gets 404 not_found. No permission is needed. One report a second for each task (429 rate_limited with Retry-After). Words only: escape codes, control characters and markup are taken out, and keys, tokens and addresses are masked before anything is kept. A task that does not report within its action's time limit is marked Stopped; a finished one is kept 10 minutes, then only its result line stays. A report after the end gets 409 task_finished."
    }
   }
  },

@@ -4231,6 +4231,18 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as e:
                 return self.error(400, str(e))
             return self.send(200, raw, ctype, {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"})
+        mpf = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/form/([a-z][a-z0-9_]{0,40})/(open|save|test)$", path)
+        if mpf and method == "POST":  # API 1.32 (DASH-858): a plug-in's settings or form page in the shared settings schema
+            from . import plugin_forms, settings_pages
+            pid, page, action = mpf.groups()
+            return settings_pages.answer(self, pid, page, action, lambda: plugin_forms.adapter(app.data_dir, pid, page), plugin_forms.act)
+        mpt = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/tasks/([a-f0-9]{32})$", path)
+        if mpt and method == "GET":  # API 1.32 (DASH-858): a task's progress, asked only while its slide-out is open
+            from . import plugin_tasks
+            try:
+                return self.json(200, plugin_tasks.view(mpt.group(1), mpt.group(2)))
+            except LookupError as e:
+                return self.error(404, str(e))
         mo = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/reelix-offer$", path)
         if mo:  # API 1.31 (DASH-786): what a plug-in offers to add to Reelix, and adding it after the person agrees
             return self.reelix_offer(method, mo.group(1))
@@ -4279,11 +4291,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(200, {"stopped": stopped, "plugins": pa.listing(app.data_dir)})
         ma = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/actions/([A-Za-z0-9_-]{1,40})$", path)
         if ma and method == "POST":  # a button from the plug-in's manifest, such as Run Live TV now
-            from . import plugin_cards
+            from . import plugin_cards, plugin_tasks
             try:
                 return self.json(200, plugin_cards.action(app.data_dir, ma.group(1), ma.group(2)))
             except LookupError as e:
                 return self.error(404, str(e))
+            except plugin_tasks.Busy as e:  # API 1.32: two tasks running already
+                return self.error(409, str(e))
+            except ValueError as e:
+                return self.error(502, str(e))
         mfs = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/first-sign-in$", path)
         if mfs and method == "POST":  # API 1.20 (DASH-590): the password Starboard made for the app, shown once
             try:
@@ -4319,6 +4335,10 @@ class Handler(BaseHTTPRequestHandler):
                                        "Choose another one, or none, in Settings, Apps, the media server tab first")
         if what == "settings" and method == "PUT":
             body = self.body()
+            try:  # API 1.32 (DASH-858): settings on the shared form save only there, through its gate
+                pa.old_route_only(app.data_dir, pid, body.get("settings") or {})
+            except ValueError as e:
+                return self.error(400, str(e))
             deps = pa.dependents(app.data_dir, pid) if pa.switching_off(app.data_dir, pid, body.get("settings") or {}) else []
             if deps and not body.get("confirm_dependents"):  # API 1.21 (DASH-589): ask first, naming them
                 name = next(p["name"] for p in pa.basics(app.data_dir) if p["id"] == pid)

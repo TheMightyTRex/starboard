@@ -118,7 +118,7 @@ class OfferTest(unittest.TestCase):
 
 class ManifestTest(unittest.TestCase):
     def test_the_field_needs_the_permission_a_path_and_a_container(self):
-        self.assertTrue(plugins.API_VERSION.startswith("1.31"))
+        self.assertGreaterEqual(tuple(map(int, plugins.API_VERSION.split(".")[:2])), (1, 31))
         self.assertIn("reelix:offer", plugins.PERMISSIONS)
         self.assertIn("reelix:offer", plugins.CHANGES)
         bad = plugins.check({"reelix_offer": {"path": "no-slash"}})

@@ -447,7 +447,7 @@ Source: docs/help/developers/api-reference.md
 
 # API reference
 
-This page is made from Starboard's API description, `starboard/openapi.json` (version 1.16.0), by `tools/make_api_reference.py`. It lists every address in version 1 of the API.
+This page is made from Starboard's API description, `starboard/openapi.json` (version 1.17.0), by `tools/make_api_reference.py`. It lists every address in version 1 of the API.
 
 - Every address starts with `/api/v1` on your Starboard, such as `http://192.168.1.20:8095/api/v1/apps`.
 - Every request except the description itself needs a key, sent as `Authorization: Bearer` and the key. Addresses that change something are `POST` and need a key made with **Read and manage**. Read [Authentication and keys].
@@ -3069,6 +3069,53 @@ with urllib.request.urlopen(req, timeout=10) as r:
     print(json.load(r))
 ```
 
+### POST /api/v1/plugin/tasks/{id}
+
+A plug-in reports the progress of a task Starboard handed it.
+
+Only the plug-in's own key, while the plug-in is active, and only for a task id Starboard handed that plug-in when the person pressed one of its actions marked task: any other id, or another plug-in's, gets 404 not_found. No permission is needed. One report a second for each task (429 rate_limited with Retry-After). Words only: escape codes, control characters and markup are taken out, and keys, tokens and addresses are masked before anything is kept. A task that does not report within its action's time limit is marked Stopped; a finished one is kept 10 minutes, then only its result line stays. A report after the end gets 409 task_finished.
+
+- **Key:** only a plug-in's own key, while the plug-in is active and its approved permissions include `alerts:send`. Any other key gets `404 not_found`.
+- **Operation id:** `reportPluginTask`.
+
+Parameters:
+
+| Name | In | What it is |
+|---|---|---|
+| `Idempotency-Key` | header | Send the same value again to get the first answer back without doing it twice. Kept for 24 hours. |
+
+The answer:
+
+| Field | What it is | Always there |
+|---|---|---|
+| `ok` | true or false | yes |
+| `finished` | true or false | yes |
+
+Errors:
+
+- **400:** [`bad_request`].
+- **401:** [`key_needed`].
+- **404:** [`not_found`].
+- **409:** [`not_set_up`].
+- **413:** [`too_large`].
+- **429:** [`too_many_attempts`], [`rate_limited`].
+
+Example:
+
+```bash
+curl -s -H "Authorization: Bearer $STARBOARD_KEY" -X POST -H "Content-Type: application/json" -d '{"steps": [{"id": "read", "label": "Read the list", "state": "done"}, {"id": "build", "label": "Build the guide", "state": "running"}], "now": "Building the guide for 12 channels", "done": 3, "total": 12, "log": ["Channel 3 has a guide for 7 days"]}' "http://192.168.1.20:8095/api/v1/plugin/tasks/123"
+```
+
+```python
+import json, os, urllib.request
+
+req = urllib.request.Request("http://192.168.1.20:8095/api/v1/plugin/tasks/123", method="POST", data=b'{"steps": [{"id": "read", "label": "Read the list", "state": "done"}, {"id": "build", "label": "Build the guide", "state": "running"}], "now": "Building the guide for 12 channels", "done": 3, "total": 12, "log": ["Channel 3 has a guide for 7 days"]}',
+                             headers={"Authorization": "Bearer " + os.environ["STARBOARD_KEY"],
+                                      "Content-Type": "application/json"})
+with urllib.request.urlopen(req, timeout=10) as r:
+    print(json.load(r))
+```
+
 ## Objects
 
 The named objects the answers use.
@@ -3300,6 +3347,15 @@ the next major version.
   `GET /api/v1/` answers `api_version`.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
+
+## Plug-in API 1.32.0 and Starboard API 1.17.0, 21 December 2026
+
+- **Added:** the capability `settings-schema`. A plug-in's settings can use the shared settings schema. It adds properties such as `help`, `show_if` and `test`, and five new kinds. Read [Settings in the shared settings schema].
+  - A custom page may answer `{"type": "form"}` with a schema. Starboard draws it, checks every value and sends a save to the plug-in only after that. Read [Settings and form pages].
+  - Every secret and address asks for the Starboard password. A plug-in can raise the gate, never lower it.
+- **Added:** the capability `task-progress`, the action fields `task` and `time_limit_minutes`, and `POST /api/v1/plugin/tasks/<id>` (Starboard API 1.17.0). Read [Tasks with progress].
+- **Changed:** Starboard sends `form` in `X-Starboard-Can`.
+- Nothing went. Name `>=1.32` in `starboard_api` to use them.
 
 ## Plug-in API 1.31.0, 20 December 2026
 
@@ -4114,7 +4170,7 @@ Source: docs/help/developers/plugin-manifest-reference.md
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.31.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.32.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -4635,6 +4691,44 @@ Starboard draws every plug-in's settings the same way, as Starboard's own Settin
 - Text, addresses, secrets, lists and required numbers are one form per section with one **Save** at its foot.
 - The plug-in's `actions` are buttons in an **Actions** section, after its settings and pages.
 
+### Settings in the shared settings schema (API 1.32)
+
+From API 1.32, a plug-in's settings can use the same settings schema as Starboard's own Settings pages, drawn by the
+same form. To use it, name the capability `settings-schema` in `capabilities.uses`, or use a new property or kind from this
+section. Starboard then draws the plug-in's settings on that form. The fields and types from API 1.0 to 1.31 still work.
+
+| Field | What it is | What Starboard checks |
+|---|---|---|
+| `help` | A help topic in the plug-in's own help, such as `connect-a-server`, or one `https` address that opens in a new tab | A topic name, or an `https` address on a public site with no user name, password or port. An address at home, on `http` or a number address is refused |
+| `advanced` | `true` puts the field behind **Show more settings** | `true` or `false` |
+| `show_if` | `{"key", "value"}` or `{"key", "not"}`: the field shows only when an earlier field in the same group has that value | The key names a field before it in the same group. A hidden field is still checked when it is sent |
+| `needs_restart` | `true` or `app`: saving it says the plug-in needs a restart | `app` or `none` |
+| `test` | The `id` of one of the plug-in's `actions`. The form shows **Test**, which sends that action the values on the form | Must name an action by its id. Read [Settings and form pages] |
+| `pattern` | The form a text value must take, such as `[a-z0-9-]+` | Up to 120 characters, with no repeat of a group that itself repeats, such as `(a+)+`, and no back reference |
+| `max_length` | The most characters for text | A whole number, 1 or more |
+| `cost` | One sentence on what the setting costs, such as more processor time | One line, up to 300 characters |
+| `gate` | `password` asks for the Starboard password before a change | A plug-in can raise the gate, never lower it: every `secret` and `address` asks for the password whatever the plug-in says. `app-admin` is refused |
+| `confirm` | `{"message", "button"}`: words said before a risky change, with the outcome on the button | Also asks for the password |
+| `columns`, `max_items` | For `pairs`: the names of the two columns, and the most rows | Two names of up to 40 characters; a whole number |
+| `rights`, `noun` | For `people`: the rights each person can have, as `{"id", "label"}` | A list of rights |
+| `decimal` | For `number`: `true` allows a decimal point | `true` or `false` |
+
+The five new kinds of setting:
+
+| Type | What people get | What Starboard checks |
+|---|---|---|
+| `choices` | Tick boxes, to choose several | Each one of `choices` |
+| `pairs` | A list of names and values, such as headers | Each name used once, one line each |
+| `window` | Two times and the days, such as 01:00 to 06:00 on weekdays | Two times and days from 0 (Sunday) to 6 |
+| `order` | The `choices` in an order people set | Each choice once |
+| `people` | Each person and what they can do, from `rights` | Only the rights listed |
+
+Every label, hint and choice is one line of plain words, with no `<` or `>`, and Starboard draws it as text. A
+plug-in's settings can have up to 200 fields in up to 20 groups, and up to 64 KB in all. The manifest check refuses
+more when someone adds the plug-in.
+
+Starboard keeps `schedule` and `folder` settings and the plug-in's `switch` beside the form, as before.
+
 ## Cards
 
 Each item in `cards` is a card people can add with **Edit dashboard**. Read
@@ -4709,6 +4803,8 @@ Each item in `actions` is a button in the plug-in's section of **Settings**, the
 | `label` | The words on the button, saying what it does, such as `Run Live TV now`. Required |
 | `path` | The path on the first container that Starboard sends a POST to. Required |
 | `confirm` | A question Starboard asks before the button runs, such as `Downloads a test file now. Continue?`, in its standard confirm box. The box starts on **Cancel**, and Escape cancels. Up to 300 characters |
+| `task` | `true` makes the button a task that reports its progress: Starboard opens a slide-out with its steps, a progress bar and its log while it runs. Needs an `id`. API 1.32. Read [Tasks with progress] |
+| `time_limit_minutes` | For a task: how long it may go without reporting before Starboard marks it **Stopped**. From 1 to 120; 10 when left out. API 1.32 |
 
 ## Health
 
@@ -5159,6 +5255,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.32 | 21 December 2026 | `settings-schema`: settings and form pages in the shared settings schema, checked by Starboard, with the password gate raised for secrets and addresses. `task-progress`: an action marked `task` reports its steps, progress and log with `POST /api/v1/plugin/tasks/<id>` |
 
 Use the lowest version that has what you use in `starboard_api`, such as `">=1.4 <2.0"` for a plug-in with jobs.
 Read [API changelog].
@@ -5542,6 +5639,73 @@ Starboard reads the whole sentence aloud, in plain words, after a change.
 | `desktop_only` | `true` on any answer: a plain notice that the page is not made for phones, on windows narrower than 768 pixels. Use it only for a page that cannot work on a phone |
 
 Starboard draws a page that uses none of these as before.
+
+## Settings and form pages (API 1.32)
+
+A plug-in whose settings use the shared settings schema gets them drawn on the same form as Starboard's own Settings
+pages. Read [Settings in the shared settings schema].
+Starboard checks every value against the schema and saves it in `settings.json`, as before.
+
+A custom page may also answer with a form, when Starboard sends `form` in `X-Starboard-Can`:
+
+```json
+{"type": "form", "title": "Connection",
+ "schema": {"schema": 1, "id": "plugin.connection", "title": "Connection", "groups": [
+   {"id": "main", "title": "Server", "fields": [
+     {"key": "host", "kind": "text", "label": "Server name", "max_length": 100},
+     {"key": "port", "kind": "number", "label": "Port", "min": 1, "max": 65535},
+     {"key": "password", "kind": "secret", "label": "Password"}]}]},
+ "values": {"host": "media", "port": 8096}}
+```
+
+- `schema` is the shared settings schema, with `kind` in place of `type`. The same limits apply: 200 fields, 20
+  groups and 64 KB. `levels`, `scope`, `app` and the gate `app-admin` are for Starboard's own pages.
+- Starboard sends a save as `{"action": "save", "values": {...}}` to the same path, only with values it has checked
+  and only for fields the person changed. Answer `{"said": "Saved the connection"}`, or an error in words.
+- Starboard checks the save against the schema the person saw. It asks the plug-in again first, and if the schema
+  changed, it saves nothing and asks the person to open the page again.
+- Starboard keeps a form's secrets in the plug-in's `settings.json`, under the page's key, such as
+  `{"connection": {"password": "..."}}`. It never sends them to the page, and never sends them back to the plug-in's
+  page path. Leave secrets out of `values`: Starboard ignores them there.
+- A field with `test` shows **Test**: Starboard sends `{"action": "test", "test": "<name>", "values": {...}}` and
+  shows your `{"ok": true, "message": "..."}`.
+
+For the manifest's own settings, **Test** sends a POST to the action the field's `test` names, with
+`{"test": "<action id>", "values": {...}}`, and shows the same answer.
+
+## Tasks with progress (API 1.32)
+
+An action marked `"task": true` in the manifest reports its progress. When the person presses it, Starboard makes a
+task id and sends it in the body, `{"task": "<id>"}`, and in the `X-Starboard-Task` header. Answer at once with the
+same id:
+
+```json
+{"task": "<the id Starboard sent>", "said": "Rebuilding the guide"}
+```
+
+Then report with the plug-in's own key, at most once a second:
+
+```text
+POST /api/v1/plugin/tasks/<id>
+{"steps": [{"id": "read", "label": "Read the list", "state": "done"},
+           {"id": "build", "label": "Build the guide", "state": "running", "detail": "Channel 3 of 12"}],
+ "now": "Building the guide", "done": 3, "total": 12, "log": ["Channel 3 has a guide for 7 days"]}
+```
+
+End with `"finished": true`, `"ok": true` or `false`, and `"said"`, the result in one sentence.
+
+- No permission is needed. Starboard answers only for an id it handed this plug-in; any other id gets 404, and a
+  report after the end gets 409.
+- `state` is `waiting`, `running`, `done`, `failed` or `skipped`. Send the whole list of steps each time.
+- `done` is never more than `total`. Send `log` lines that are new since the last report, up to 100 at a time.
+  Starboard keeps the newest 500.
+- Words only. Starboard cuts labels to 80 characters, details and `now` to 160, log lines to 300. It takes out
+  escape codes, control characters and markup, and masks keys, tokens and addresses, so check what you print.
+- Up to 2 tasks run at once for each plug-in. Starboard refuses a third press until one ends.
+- Starboard marks a task **Stopped** when it does not report for its action's `time_limit_minutes` (10 when left out).
+- Starboard keeps a finished task for 10 minutes for its slide-out, then only its result line, on the plug-in's
+  page. The page asks Starboard every 2 seconds only while the slide-out is open, never the plug-in.
+- An older plug-in that answers without `task` works as before: Starboard shows `said`.
 
 ## Adding itself to Reelix (API 1.31)
 

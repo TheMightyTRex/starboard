@@ -15,6 +15,15 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.32.0 and Starboard API 1.17.0, 21 December 2026
+
+- **Added:** the capability `settings-schema`. A plug-in's settings can use the shared settings schema. It adds properties such as `help`, `show_if` and `test`, and five new kinds. Read [Settings in the shared settings schema](plugin-manifest-reference.md#settings-in-the-shared-settings-schema-api-132).
+  - A custom page may answer `{"type": "form"}` with a schema. Starboard draws it, checks every value and sends a save to the plug-in only after that. Read [Settings and form pages](plugin-api-reference.md#settings-and-form-pages-api-132).
+  - Every secret and address asks for the Starboard password. A plug-in can raise the gate, never lower it.
+- **Added:** the capability `task-progress`, the action fields `task` and `time_limit_minutes`, and `POST /api/v1/plugin/tasks/<id>` (Starboard API 1.17.0). Read [Tasks with progress](plugin-api-reference.md#tasks-with-progress-api-132).
+- **Changed:** Starboard sends `form` in `X-Starboard-Can`.
+- Nothing went. Name `>=1.32` in `starboard_api` to use them.
+
 ## Plug-in API 1.31.0, 20 December 2026
 
 - **Added:** the permission `reelix:offer` and the manifest field `reelix_offer`. A plug-in may offer to add itself to Reelix as a download app or a site to search. Read [Adding itself to Reelix](plugin-manifest-reference.md#adding-itself-to-reelix-reelix_offer) and [how Starboard asks the plug-in](plugin-api-reference.md#adding-itself-to-reelix-api-131).

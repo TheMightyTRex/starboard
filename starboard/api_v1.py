@@ -45,7 +45,7 @@ import urllib.parse
 
 from . import deprecations, logs, plugin_capabilities
 
-API_VERSION = "1.16.0"  # 1.16.0 (19 December 2026, DASH-767): GET /widget, five counts for Homepage and Homarr (scope apps). 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
+API_VERSION = "1.17.0"  # 1.17.0 (21 December 2026, DASH-858): POST /plugin/tasks/<id>, a plug-in's report on its own task with progress (plug-in API 1.32). 1.16.0 (19 December 2026, DASH-767): GET /widget, five counts for Homepage and Homarr (scope apps). 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
 # 1.14.0 (28 November 2026, DASH-655): three more read-only MCP tools (read_logs, list_apps_and_updates, explain_error), every MCP answer masked and marked untrusted, new audit lines (key_used, mcp_error, mcp_refused, mcp_turned_on and mcp_turned_off, and more in mcp_call and key_created); no route changed. 1.13.0 (28 November 2026, DASH-620, plug-in API 1.25): POST /plugin/fetch, a fetch from a named site for a plug-in with fetch, answered only to its own key. 1.12.0 (27 November 2026, DASH-572, plug-in API 1.24): POST /plugin/hold, a hold on heavy work from a plug-in with power:hold, answered only to its own key; /download-hours says what is held. 1.11.0 (26 November 2026, DASH-603): capabilities in GET /, the names of the optional plug-in parts this Starboard has. 1.10.0 (26 November 2026, DASH-603): deprecations in GET /, Deprecation and Sunset headers on a route that is going, 410 gone once removed. 1.9.0 (26 November 2026): several backup places in /backup/copies (destinations, safe, settings_zip), the test for each, and POST /backup/settings-copy. 1.8.0 (20 November 2026, plug-in API 1.17): POST /plugin/alerts, alerts from a plug-in with alerts:send, answered only to its own key. 1.7.0 (19 November 2026, DASH-464): /mcp, read-only tools for AI assistants, off until turned on. 1.6.0 (16 November 2026, DASH-452): /backup/copies and its test. 1.5.0: Install all updates (DASH-454). 1.4.0 (16 November 2026, DASH-451): /logs/limits and /logs/delete. 1.3.0 (15 November 2026, DASH-434): /downloads/issues. 1.2.0 (DASH-424): updates
 KEYS_FILE = "api-keys.json"
 RIGHTS = ("read", "manage")  # manage: read, and the everyday actions (DASH-274). "admin" stays with the pages
@@ -746,7 +746,8 @@ def routes():
 PLUGIN_ONLY = "plugin"
 PLUGIN_HOLD = "plugin-hold"  # API 1.12.0 (DASH-572): the same, for a plug-in approved power:hold
 PLUGIN_FETCH = "plugin-fetch"  # API 1.13.0 (DASH-620): the same, for a plug-in approved fetch
-PLUGIN_PERMISSION = {PLUGIN_ONLY: "alerts:send", PLUGIN_HOLD: "power:hold", PLUGIN_FETCH: "fetch"}
+PLUGIN_TASKS = "plugin-tasks"  # API 1.17.0 (plug-in API 1.32, DASH-858): any active plug-in's own key, for its own tasks only
+PLUGIN_PERMISSION = {PLUGIN_ONLY: "alerts:send", PLUGIN_HOLD: "power:hold", PLUGIN_FETCH: "fetch", PLUGIN_TASKS: None}
 ALERT_KEY = re.compile(r"^[A-Za-z0-9._:-]{1,80}$")
 ALERT_LEVELS = ("problem", "warning", "info")
 ALERTS_AN_HOUR = 30
@@ -767,7 +768,7 @@ def plugin_of_key(data_dir, k, permission):
         if st.get("key_id") != k["id"]:
             continue
         m = plugins_admin._read_kept(os.path.join(where, "manifest.json"), {}) or {}
-        return {"id": p["id"], "name": p["name"] or p["id"]} if permission in (m.get("permissions") or []) else None
+        return {"id": p["id"], "name": p["name"] or p["id"]} if permission is None or permission in (m.get("permissions") or []) else None
     return None
 
 
@@ -1012,6 +1013,16 @@ def actions():
         except plugin_fetch.Failed as e:
             raise Upstream(str(e)) from None
 
+    def plugin_task_route(h, m, q, b):
+        """A plug-in's report on its own task (plug-in API 1.32): only for an id Starboard handed it, bounded and masked."""
+        from . import plugin_tasks
+        try:
+            return 200, plugin_tasks.report(h.api_plugin["id"], m.group(1), b)
+        except plugin_tasks.Finished as e:
+            raise Conflict(str(e), "task_finished") from None
+        except plugin_tasks.TooSoon as e:
+            raise RateLimited(str(e), e.wait) from None
+
     return [
         (r"^/api/v1/downloads/actions$", "POST", "downloads", download_action),
         (r"^/api/v1/download-hours$", "POST", "downloads", hours_action),
@@ -1030,6 +1041,7 @@ def actions():
         (r"^/api/v1/plugin/alerts$", "POST", PLUGIN_ONLY, plugin_alerts),  # the plug-in's own key (API 1.8.0)
         (r"^/api/v1/plugin/hold$", "POST", PLUGIN_HOLD, plugin_hold),  # the plug-in's own key (API 1.12.0)
         (r"^/api/v1/plugin/fetch$", "POST", PLUGIN_FETCH, plugin_fetch_route),  # the plug-in's own key (API 1.13.0)
+        (r"^/api/v1/plugin/tasks/([A-Za-z0-9]{1,64})$", "POST", PLUGIN_TASKS, plugin_task_route),  # the plug-in's own key (API 1.17.0)
     ]
 
 

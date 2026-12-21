@@ -269,20 +269,55 @@ def answers(data_dir, ids, opener=None):
 
 
 def action(data_dir, pid, aid, opener=None):
-    """Runs one of a plug-in's buttons: a POST to its path on the plug-in's main container. {said}."""
-    from . import plugins_admin
+    """Runs one of a plug-in's buttons: a POST to its path on the plug-in's main container. {said}, and {task} when the
+    action is a task with progress (plug-in API 1.32, DASH-858): Starboard makes the id, sends it in the body and the
+    X-Starboard-Task header, and keeps it only when the plug-in answers with the same id."""
+    from . import plugin_tasks, plugins_admin
     m = plugins_admin._read(f"{plugins_admin.folder(data_dir, pid)}/manifest.json", {}) or {}
     # A button without an id is known by its place, as the listing gives it (DASH-357: it never ran before).
     act = next((a for i, a in enumerate(m.get("actions") or []) if isinstance(a, dict) and (a.get("id") or str(i)) == aid), None)
     if not act or not m.get("containers"):
         raise LookupError("No such button")
+    tid = plugin_tasks.reserve(data_dir, pid, act.get("id") or aid, act["label"], act.get("time_limit_minutes", 10)) \
+        if act.get("task") is True else None
     main = m["containers"][0]
-    req = urllib.request.Request(f"http://{_host(pid, main)}:{int(main.get('port') or 80)}{act['path']}", data=b"", method="POST",
-                                 headers={"Accept": "application/json", "User-Agent": "Starboard"})
+    req = urllib.request.Request(f"http://{_host(pid, main)}:{int(main.get('port') or 80)}{act['path']}",
+                                 data=json.dumps({"task": tid}).encode() if tid else b"", method="POST",
+                                 headers={"Accept": "application/json", "User-Agent": "Starboard",
+                                          **({"Content-Type": "application/json", "X-Starboard-Task": tid} if tid else {})})
     try:
         with (opener or tls.opener()).open(req, timeout=10) as r:  # the plug-in's own container  # nosec B310
             raw = r.read(MAX_BYTES)
-        said = (json.loads(raw) or {}).get("said") if raw[:1] == b"{" else ""
+        got = (json.loads(raw) or {}) if raw[:1] == b"{" else {}
+    except (OSError, ValueError) as e:
+        if tid:
+            plugin_tasks.drop(tid)
+        raise ValueError(f"{m.get('name', pid)} did not answer: {e}") from None
+    out = {"said": _text(got.get("said") or f"{act['label']}: started", 160)}
+    if tid and got.get("task") == tid:
+        plugin_tasks.accept(tid)
+        out["task"] = tid
+    elif tid:
+        plugin_tasks.drop(tid)
+    return out
+
+
+def test(data_dir, pid, name, values, opener=None):
+    """A settings field's Test (plug-in API 1.32): a POST of {"test", "values"} to the action with that id, answered
+    {"ok": true or false, "message": words}."""
+    from . import plugins_admin
+    m = plugins_admin._read(f"{plugins_admin.folder(data_dir, pid)}/manifest.json", {}) or {}
+    act = next((a for a in m.get("actions") or [] if isinstance(a, dict) and a.get("id") == name), None)
+    if not act or not m.get("containers"):
+        raise LookupError("No such test")
+    main = m["containers"][0]
+    req = urllib.request.Request(f"http://{_host(pid, main)}:{int(main.get('port') or 80)}{act['path']}",
+                                 data=json.dumps({"test": name, "values": values}).encode(), method="POST",
+                                 headers={"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "Starboard"})
+    try:
+        with (opener or tls.opener()).open(req, timeout=30) as r:  # the plug-in's own container  # nosec B310
+            got = json.loads(r.read(MAX_BYTES) or b"{}")
     except (OSError, ValueError) as e:
         raise ValueError(f"{m.get('name', pid)} did not answer: {e}") from None
-    return {"said": _text(said or f"{act['label']}: started", 160)}
+    got = got if isinstance(got, dict) else {}
+    return {"ok": got.get("ok") is True, "message": _text(got.get("message") or got.get("said") or "", 200)}
