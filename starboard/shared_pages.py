@@ -142,7 +142,7 @@ def version_row(services_list, app_id):
     saved = [s for s in services_list or [] if isinstance(s, dict)]
     s = next((x for x in saved if x.get("id") == app_id), None) or next((x for x in saved if x.get("type") == app_id), None)
     if s is None:
-        raise LookupError("No app by that name")
+        raise LookupError("This app is not set up in Starboard yet")
     out = {"app": s["id"], "name": s.get("name") or s["id"], "version": "", "latest": "", "update": None, "checked_at": None,
            "container": "", "said": ""}
     if containers.available():
