@@ -203,18 +203,20 @@ function versionRow(app) {
     if (v.update === true) hint.replaceChildren(chip(v.said, "info", "circle-arrow-up"), " ", el("a", { href: "/apps-updates.html", text: "Update it in Apps, Updates" }));
     else hint.textContent = v.said;
   }).catch((err) => { value.textContent = "Not reported"; hint.textContent = err.message; });
-  return el("ul", { class: "settings-list", "aria-label": "Version" }, row);
+  return el("ul", { class: "settings-rows", "aria-label": "Version" }, row);
 }
 
-// A page section of its own, for an element with data-shared-app (an app page that has no Administration of its own).
+// An app page's own sections, for an element with data-shared-app="<app id>": the Version row (every app), then the
+// shared parts when the app has an adapter, so every app page shows both the same way.
 async function startSharedPages() {
   for (const root of document.querySelectorAll("[data-shared-app]")) {
     const app = root.dataset.sharedApp;
     const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });
     const say = (tone, title, text) => said.replaceChildren(notice(tone, title, text));
     let parts = [];
-    try { parts = await sharedParts(app, say); } catch (err) { root.replaceChildren(notice("danger", "Could not load this part", err.message)); continue; }
+    try { parts = await sharedParts(app, say); } catch (err) { parts = [notice("warning", "Some parts did not load", err.message)]; }
     root.removeAttribute("aria-busy");
-    root.replaceChildren(parts.length ? section(`sp-${app}`, "Run it from Starboard", "Each part reads the app only when you ask.", said, ...parts) : "");
+    root.replaceChildren(section(`sp-${app}-version`, "Version and updates", "What runs now, and what the last update check found.", versionRow(app)),
+      ...(parts.length ? [section(`sp-${app}`, "Administration", "Each part reads the app only when you ask.", said, ...parts)] : []));
   }
 }

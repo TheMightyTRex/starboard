@@ -688,6 +688,7 @@ const SETTINGS_STARTS = [["#app-sections", "startManageApps"], ["#general-sectio
   ["#install-sections", "startYourInstall"], ["#downloads-sections", "startDownloadsSettings"], ["#guide", "startGuide"],
   ["#ai-tools", "startAiTools"], ["#upgrade", "startUpgrade"], ["#install", "startInstall"], ["#bring-in", "startBringIn"], // DASH-455
   ["#copy-sections", "startCopy"], ["#dispatcharr-sections", "startDispatcharr"], // DASH-228
+  ["[data-shared-app]", "startSharedPages"], // DASH-857: the Version row and the shared parts on an app's page
   ["#version-notice", "startAbout"], ["#general-sections", "generalScrollSection"]];
 Promise.all([startPage(), settingsLoaded]).then(async ([session]) => {
   if (!session) { topicsDone(); return; }
