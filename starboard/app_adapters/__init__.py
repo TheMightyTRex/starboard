@@ -93,7 +93,7 @@ RISK = {
 # subtitles.py (DASH-890). Kavita and the rest join in their batches.
 ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex", "qbittorrent": "downloads:QBittorrent", "sabnzbd": "downloads:Sabnzbd",
             "nzbget": "downloads:Nzbget", "audiobookshelf": "books:Audiobookshelf", "bazarr": "subtitles:Bazarr",
-            "tdarr": "watching:Tdarr", "dispatcharr": "watching:Dispatcharr", "kapowarr": "comics:Kapowarr"}
+            "tdarr": "watching:Tdarr", "dispatcharr": "watching:Dispatcharr", "kapowarr": "comics:Kapowarr", "kavita": "kavita:Kavita"}
 
 
 class AppAdapter:
@@ -118,6 +118,11 @@ class AppAdapter:
         """The saved app that holds its address and key (enabled, with both), or None."""
         return next((s for s in services_list or [] if isinstance(s, dict) and s.get("type") == self.service_type
                      and s.get("enabled", True) and s.get("api_key") and s.get("url")), None)
+
+
+# Starboard's data folder, set by the shared pages' route before an adapter is asked anything: an app that runs in a
+# plug-in (Kavita, DASH-863) is reached through the plug-in's folder (plugin_app_ops.service_for).
+DATA_DIR = ""
 
 
 def load(app_id):

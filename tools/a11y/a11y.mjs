@@ -907,6 +907,57 @@ if (!pages.length || pages.some((p) => p.includes("settings-kapowarr"))) {
   await page.unroute(/\/api\/shared\/kapowarr\/version$/, version);
 }
 
+// Kavita's shared parts on its plug-in page (DASH-863): the example server has no Kavita, so the plug-in list gains one
+// (a copy of Jellystat's entry, named Kavita) and the shared pages answer with made-up libraries and tasks (page routes,
+// nothing is asked of a Kavita). Read both, in Light, Dark and High contrast, then the Add a library slide-out.
+if (!pages.length || pages.some((p) => p.includes("settings-plugin"))) {
+  const list = async (route) => {
+    const b = await (await route.fetch()).json().catch(() => ({}));
+    const one = (b.plugins || []).find((x) => x.id === "jellystat");
+    if (one) b.plugins.push({ ...one, id: "kavita", name: "Kavita", state: "enabled" });
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(b) });
+  };
+  const kv = { "": { app: "kavita", name: "Kavita", ready: true, why: "", page: "", ideas: [
+      { id: "libraries", title: "Libraries", actions: [{ id: "scan", risk: "none" }, { id: "add", risk: "confirm", form: true }, { id: "edit", risk: "confirm", form: true }, { id: "remove", risk: "password" }] },
+      { id: "tasks", title: "Scheduled tasks", actions: [{ id: "run", risk: "none" }, { id: "schedule", risk: "none", form: true }] }] },
+    "/version": { app: "kavita", name: "Kavita", version: "0.9.1.4", latest: "", update: null, said: "Not checked for updates yet" },
+    "/libraries": { rows: [{ id: "2", name: "Manga", type: "manga", folders: ["/media/books/manga"], count: null }] },
+    "/tasks": { rows: [{ id: "scan", name: "Scan every library", group: "Kept by itself", state: "idle", when: "Every day", last: "" }] } };
+  const shared = (route) => {
+    const tail = new URL(route.request().url()).pathname.replace(/^\/api\/shared\/kavita/, "");
+    if (tail === "/libraries/add/form") return route.fulfill({ contentType: "application/json", body: JSON.stringify({ values: { kind: "0" }, about: {}, schema: { schema: 1, id: "kavita.libraries.add", title: "Add a library", gate: "none",
+      groups: [{ id: "library", title: "The new library", save: "group", gate: "none", fields: [{ key: "name", kind: "text", label: "Name", required: true, gate: "none" },
+        { key: "folder", kind: "folder", label: "Folder", required: true, gate: "none" }] }] } }) });
+    return kv[tail] ? route.fulfill({ contentType: "application/json", body: JSON.stringify(kv[tail]) }) : route.continue();
+  };
+  try {
+    await page.route(/\/api\/plugins$/, list);
+    await page.route(/\/api\/shared\/kavita/, shared);
+    await page.goto(`${base}/settings-plugin.html?id=kavita`);
+    await settle();
+    await page.getByRole("button", { name: "Read the libraries" }).click();
+    await page.getByRole("button", { name: "Read the scheduled tasks" }).click();
+    await page.waitForTimeout(500);
+    await axe("settings-plugin.html?id=kavita, shared parts", "light");
+    await structure("settings-plugin.html?id=kavita, shared parts");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe("settings-plugin.html?id=kavita, shared parts", "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe("settings-plugin.html?id=kavita, shared parts", "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    await page.getByRole("button", { name: "Add a library" }).click();
+    await page.getByRole("dialog", { name: "Add a library" }).getByRole("button", { name: "Save changes" }).waitFor();
+    await axe("settings-plugin.html?id=kavita, Add a library", "light");
+    await structure("settings-plugin.html?id=kavita, Add a library");
+    await page.keyboard.press("Escape");
+    console.log("checked Kavita's shared parts");
+  } catch (e) { add("settings-plugin.html?id=kavita", "page", "error", why(e)); }
+  await page.unroute(/\/api\/plugins$/, list);
+  await page.unroute(/\/api\/shared\/kavita/, shared);
+}
+
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
 // an alert dialog, in Light, Dark and High contrast; then Settings, Downloads, VPN with Remove the VPN's warning.
 if (!pages.length || pages.some((p) => p.includes("install-apps") || p.includes("settings-downloads"))) {

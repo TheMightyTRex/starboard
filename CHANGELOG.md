@@ -22,6 +22,10 @@ add features.
   - **Remove files** needs a preview of the same rules from the last day and Reelix's recycle bin. It then says what will happen and asks for your Starboard password.
   - Janitorr then deletes only the files, which go to Reelix's recycle bin. The film or series stays in Reelix, no longer followed. Jellyfin is never asked to delete anything.
   - Changing the rules puts Janitorr back on preview only. Starboard writes Janitorr's whole settings file and keeps one you wrote yourself beside it.
+- **Kavita's libraries and tasks from Starboard (DASH-863):** the Kavita plug-in's page has **Administration** with **Libraries** and **Scheduled tasks**.
+  - Libraries: scan one or every library, add a library, change its name and folders, or remove it. Starboard checks that Kavita can reach each folder first.
+  - Scheduled tasks: run the scan, backup, clean-up, cache clearing or file reading now, and set how often the first three run.
+  - Starboard reaches Kavita as plug-in API 1.34 does, with the key read from Kavita's own database, never handed to the plug-in. Tried on a real Kavita 0.9.1.4.
 - **SABnzbd and NZBGet from Starboard (DASH-861):** Settings, Downloads, **Usenet** sets the app's finished, in progress and watched folders.
   - **News servers** adds, changes and removes a server, with **Test** before you save and beside each saved server. You give your Starboard password to add, change or remove one. A server's password is never shown.
   - **Categories and their folders** works as it does for qBittorrent.

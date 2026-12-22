@@ -46,7 +46,7 @@ const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.
 // What a library holds, in words (the media servers' own names for the kinds).
 const SHARED_KINDS = { movies: "Films", tvshows: "Series", music: "Music", books: "Books", homevideos: "Home videos and photos", musicvideos: "Music videos",
   mixed: "Films and series together", photos: "Photos", boxsets: "Collections", playlists: "Playlists", livetv: "Live TV",
-  audiobooks: "Audiobooks and books", podcasts: "Podcasts and radio" };
+  audiobooks: "Audiobooks and books", podcasts: "Podcasts and radio", manga: "Manga", comics: "Comics" };
 
 const SHARED_WHEN = (iso) => (iso ? formatDate(iso) : "Never");
 
