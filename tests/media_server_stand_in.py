@@ -24,6 +24,8 @@ class MediaServerStandIn:
                                          ("u4", "Priya", "2026-12-14T07:15:00Z"), ("u5", "Tom", "2026-11-02T16:00:00Z"))]
         self.ratings = [{"Name": "U", "Value": 0}, {"Name": "PG", "Value": 10}, {"Name": "12", "Value": 12}, {"Name": "PG-13", "Value": 13},
                         {"Name": "15", "Value": 15}, {"Name": "18", "Value": 18}]
+        self.devices = [{"Id": "d1", "Name": "Lounge TV", "AppName": "Jellyfin Android TV", "AppVersion": "0.18", "LastUserName": "Sam",
+                         "DateLastActivity": "2026-12-20T20:00:00Z"}, {"Id": "d2", "Name": "Phone", "AppName": "Web", "LastUserName": "Alex"}]
         self.tasks = [{"Id": "t1", "Name": "Scan media library", "Category": "Library", "State": "Idle",
                        "Triggers": [{"Type": "IntervalTrigger", "IntervalTicks": 12 * 36_000_000_000}],
                        "LastExecutionResult": {"Status": "Completed", "EndTimeUtc": "2026-12-21T03:31:00Z"}},
@@ -67,6 +69,12 @@ class MediaServerStandIn:
                 return 200, json.loads(json.dumps(user))
             if method == "POST" and user and parts[2:] == ["Policy"] and isinstance(body, dict):
                 user["Policy"] = body
+                return 204, None
+            if (method, route) == ("GET", "/Devices"):
+                return 200, {"Items": [dict(d) for d in self.devices]}
+            gone = next((d for d in self.devices if d["Id"] == (q.get("id") or q.get("Id"))), None)
+            if (method, route) == ("DELETE", "/Devices") and gone:
+                self.devices.remove(gone)
                 return 204, None
             if (method, route) == ("GET", "/Localization/ParentalRatings"):
                 return 200, list(self.ratings)

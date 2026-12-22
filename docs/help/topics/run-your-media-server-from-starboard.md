@@ -54,12 +54,12 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 
 | Part | Jellyfin | Emby | Plex |
 |---|---|---|---|
-| Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders | Name, kind, folders and number of items, with empty the trash |
+| Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders. Add, change and remove are built, but off until they are tried on a real Emby | Name, kind, folders and number of items, with empty the trash |
 | Scheduled tasks | Name, group, when it runs and its last result, with change when | Name, group, when it runs and its last result | The maintenance tasks and whether each is on, with clean old bundles and optimise the database now |
 | Activity | Sign-ins, plays and changes | The same | What was watched, and by whom |
 | Logs | The server's log files | The same | Not offered: Plex makes logs as a zip file in its own page |
 | Video conversion | The hardware, hardware encoding, tone mapping and throttling | Not offered: Starboard has this ready and keeps it off until it is tried on a real Emby | Not offered: Plex sets it in its own settings |
-| Devices | App, version and last active, with sign out | Not offered yet | Not offered: Plex lists devices at plex.tv |
+| Devices | App, version and last active, with sign out | Built, but off until it is tried on a real Emby | Not offered: Plex lists devices at plex.tv |
 | Network and remote access | Remote access and UPnP, with the ports shown | Not offered yet | Not offered: Plex holds remote access at plex.tv |
 | API keys | The app each key was made for, with revoke | Not offered yet | Not offered: Plex has no keys in the server |
 | Server name and sign-in message | Both, changed at once | Not offered yet | Not offered |
