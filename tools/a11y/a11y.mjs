@@ -700,6 +700,22 @@ if (!pages.length || pages.some((p) => p.includes("settings-downloads-qbittorren
     await page.waitForTimeout(300);
     console.log("checked qBittorrent's page");
   } catch (e) { add("settings-downloads-qbittorrent.html", "page", "error", why(e)); }
+// Start and stop the VPN (DASH-861): the block on Settings, Downloads, VPN, and its Stop the VPN confirmation, from the
+// example server's made-up Gluetun. Cancelled, so nothing changes.
+if (!pages.length || pages.some((p) => p.includes("settings-downloads"))) {
+  try {
+    await page.goto(`${base}/settings-downloads.html`);
+    await settle();
+    await page.locator("#dl-vpn-run:not([hidden])").waitFor();
+    await axe("settings-downloads.html, Start and stop", "light");
+    await page.locator("#dl-vpn-run").click();
+    await page.getByRole("dialog", { name: "Stop the VPN?" }).waitFor();
+    await axe("settings-downloads.html, Stop the VPN?", "light");
+    await structure("settings-downloads.html, Stop the VPN?");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    console.log("checked Start and stop");
+  } catch (e) { add("settings-downloads.html, Start and stop", "page", "error", why(e)); }
 }
 
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
