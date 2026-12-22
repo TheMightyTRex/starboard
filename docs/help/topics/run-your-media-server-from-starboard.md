@@ -30,7 +30,8 @@ Starboard does not do it yet, the page says so and links to the server's own pag
      on the disk.
    - **Remove** beside a library asks first, then asks for your Starboard password. The server forgets the library and what people watched in
      it. The files in its folders stay on the disk.
-   - **Run now** beside a scheduled task starts it at once.
+   - **Empty the trash** (Plex) beside a library, or for every library, makes Plex forget the items whose files have gone. It asks first.
+   - **Run now** beside a scheduled task starts it at once. For Plex, **Clean old bundles now** and **Optimise the database now** are listed with its maintenance tasks.
    - **Change when** beside a scheduled task sets when it runs. It can run at a set time every day or on one day a week, or every few hours.
      It can also run when the server starts, or only when you run it. A task that ran at more than one time keeps only the one you set.
    - Under **Now playing**, choose **Read what is playing**, then tick a stream and choose **Stop**. It asks first. The stream ends for the person watching, and their device stays signed in.
@@ -53,8 +54,8 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 
 | Part | Jellyfin | Emby | Plex |
 |---|---|---|---|
-| Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders | Name, kind, folders and number of items |
-| Scheduled tasks | Name, group, when it runs and its last result, with change when | Name, group, when it runs and its last result | The maintenance tasks, and whether each is on |
+| Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders | Name, kind, folders and number of items, with empty the trash |
+| Scheduled tasks | Name, group, when it runs and its last result, with change when | Name, group, when it runs and its last result | The maintenance tasks and whether each is on, with clean old bundles and optimise the database now |
 | Activity | Sign-ins, plays and changes | The same | What was watched, and by whom |
 | Logs | The server's log files | The same | Not offered: Plex makes logs as a zip file in its own page |
 | Video conversion | The hardware, hardware encoding, tone mapping and throttling | Not offered: Starboard has this ready and keeps it off until it is tried on a real Emby | Not offered: Plex sets it in its own settings |
@@ -64,7 +65,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 | Server name and sign-in message | Both, changed at once | Not offered yet | Not offered |
 | Backups | List and make one (Jellyfin 10.11 or later) | Not offered: Emby has none through its interface | Not offered |
 | People | Name, rights, last active and state, with pause, resume, administrator, access and remove | Built, but off until it is tried on a real Emby | Not offered: Plex keeps accounts at plex.tv |
-| Now playing | What is playing, on which device, and whether it is converting, with stop | Not offered yet | Not offered yet |
+| Now playing | What is playing, on which device, and whether it is converting, with stop | Not offered yet | The same, and stop needs Plex Pass |
 
 ## Where each job is done
 

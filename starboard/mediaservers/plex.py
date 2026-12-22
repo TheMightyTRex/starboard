@@ -35,6 +35,7 @@ class Plex(mediaserver.MediaServer):
     service_type = "plex"
     page = mediaserver.PAGE
     capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "play", "watched", "updates")  # DASH-566: Play links and Watched; the rest are Jellyfin's so far (limits)
+    shared_actions = (("libraries", "empty_trash"),)  # DASH-860; stopping a stream is on Plex's own adapter (app_adapters.media.Plex)
     limits = {
         "admin_playback": "Plex sets hardware conversion in its own settings, Transcoder, and needs Plex Pass for it",
         "admin_devices": "Plex lists devices in your Plex account at plex.tv, not in the server",
@@ -61,6 +62,8 @@ class Plex(mediaserver.MediaServer):
         ("Libraries: add, rename or remove one, and change its folders and options", "later", "Not in Starboard yet. Use Plex's settings, Manage, Libraries.", "/web/index.html#!/settings/manage-libraries"),
         ("People: accounts, sharing and their rights", "no", "Plex keeps these at plex.tv, not in the server, so Starboard cannot do them. Use your Plex account's Users and sharing page.", "https://app.plex.tv/desktop/#!/settings/users"),
         ("Scheduled tasks (maintenance): read, and run now", "starboard", "On this tab, under Administration.", ""),
+        ("Maintenance: empty the trash, clean old bundles and optimise the database now", "starboard", "On this tab, under Administration, Libraries and Scheduled tasks.", ""),
+        ("Now playing: what is playing, and stop a stream", "starboard", "On this tab, under Administration, Now playing. Stopping a stream needs Plex Pass.", ""),
         ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Plex's settings, Scheduled Tasks.", "/web/index.html#!/settings/scheduled-tasks"),
         ("Activity: what was watched", "starboard", "On this tab, under Administration.", ""),
         ("Server logs", "server", "Plex makes its logs as a zip file in its own settings page. System, Logs has the container's log.", "/web/index.html#!/settings/console"),
@@ -281,18 +284,66 @@ class Plex(mediaserver.MediaServer):
         self._send(found, "GET", f"/library/sections/{library_id or 'all'}/refresh" + ("?force=1" if how == "all" else ""))
         return {"asked": True}
 
+    # Maintenance Plex does at once, beside its butler's tasks (DASH-860). The ids have a hyphen, so they can never be a
+    # butler task's name (letters only).
+    NOW_TASKS = {"now-bundles": ("Clean old bundles now", "/library/clean/bundles"),
+                 "now-optimise": ("Optimise the database now", "/library/optimize?async=1")}
+
     def admin_tasks(self, services_list):
         got = self._send(self._service(services_list), "GET", "/butler")
         box = got if isinstance(got, dict) else {}
         rows = ((box.get("ButlerTasks") or (box.get("MediaContainer") or {}).get("ButlerTasks") or {}).get("ButlerTask")) or []
         return [{"id": str(t.get("name") or ""), "name": str(t.get("title") or t.get("name") or ""), "group": "Maintenance", "state": "idle", "last": "",
                  "when": "every day, in the maintenance hours" if t.get("enabled") else "switched off"}
-                for t in rows if isinstance(t, dict) and re.match(r"^[A-Za-z]{1,60}$", str(t.get("name") or ""))]
+                for t in rows if isinstance(t, dict) and re.match(r"^[A-Za-z]{1,60}$", str(t.get("name") or ""))] + [
+                {"id": k, "name": name, "group": "Maintenance, at once", "state": "idle", "last": "", "when": "only when you run it"}
+                for k, (name, _) in self.NOW_TASKS.items()]
 
     def admin_run_task(self, services_list, task_id):
+        if task_id in self.NOW_TASKS:
+            self._send(self._service(services_list), "PUT", self.NOW_TASKS[task_id][1])
+            return {"asked": True}
         if not re.match(r"^[A-Za-z]{1,60}$", str(task_id)):
             raise ValueError("That is not a task")
         self._send(self._service(services_list), "POST", f"/butler/{task_id}")
+        return {"asked": True}
+
+    def admin_empty_trash(self, services_list, library_id):
+        """Plex forgets the items whose files have gone from one library (a section's trash). The files are already gone."""
+        if not KEY_RE.match(str(library_id)):
+            raise ValueError("That is not a library")
+        self._send(self._service(services_list), "PUT", f"/library/sections/{library_id}/emptyTrash")
+        return {"asked": True}
+
+    # Now playing and stop (DASH-860). A session's id is Plex's Session.id; stopping one needs Plex Pass.
+    SESSION_ID = re.compile(r"^[0-9A-Za-z_-]{1,64}$")
+
+    def admin_playing(self, services_list):
+        out = []
+        for item in _list(self._send(self._service(services_list), "GET", "/status/sessions"), "Metadata"):
+            sid = str((item.get("Session") or {}).get("id") or "")
+            if not self.SESSION_ID.match(sid):
+                continue
+            player, transcode = item.get("Player") or {}, item.get("TranscodeSession") or {}
+            length = item.get("duration") or 0
+            title = str(item.get("title") or "")
+            if item.get("grandparentTitle"):
+                title = f"{item['grandparentTitle']}: {title}"
+            out.append({"id": sid, "user": str((item.get("User") or {}).get("title") or "")[:60], "title": title[:160],
+                        "device": str(player.get("title") or player.get("device") or "")[:80], "app": str(player.get("product") or "")[:60],
+                        "paused": player.get("state") == "paused",
+                        "progress": round((item.get("viewOffset") or 0) / length * 100) if length else None,
+                        "converting": transcode.get("videoDecision") == "transcode" or transcode.get("audioDecision") == "transcode"})
+        return out
+
+    def admin_stop(self, services_list, session_id, reason):
+        if not self.SESSION_ID.match(str(session_id)):
+            raise ValueError("That is not a stream")
+        q = urllib.parse.urlencode({"sessionId": session_id, "reason": reason[:200]})
+        try:
+            self._send(self._service(services_list), "GET", f"/status/sessions/terminate?{q}")
+        except services.ServiceError as e:
+            raise services.ServiceError(f"Plex did not stop the stream. Stopping a stream needs Plex Pass ({e})") from None
         return {"asked": True}
 
     def admin_activity(self, services_list, limit=40):

@@ -16,7 +16,8 @@ NEEDS = {"people": "admin_users", "libraries": "admin_libraries", "tasks": "admi
          "devices": "admin_devices", "keys": "admin_keys"}
 # Changes offered only when the server lists them in its shared_actions (DASH-860): written for Jellyfin first, and for
 # Emby and Plex only where each has been tried.
-ASKED = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"), ("people", "access"), ("tasks", "schedule")}
+ASKED = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"), ("libraries", "empty_trash"), ("people", "access"),
+         ("tasks", "schedule")}
 
 
 def _access_words(a, libraries):
@@ -174,6 +175,21 @@ class MediaServerAdapter(AppAdapter):
                 done.append({"id": i, "name": row["name"], "now": row["id"]})
         return _result(done, skipped)
 
+    def libraries_empty_trash(self, services_list, ids, how=""):
+        rows = {r["id"]: r for r in self.libraries(services_list)}
+        if not ids:  # every library
+            for r in rows.values():
+                self.ms.admin_empty_trash(services_list, r["id"])
+            return _result([{"id": "", "name": "every library"}], [])
+        done, skipped = [], []
+        for i in ids[:50]:
+            if i not in rows:
+                skipped.append({"id": i, "name": "", "why": "That library is not there any more"})
+                continue
+            self.ms.admin_empty_trash(services_list, i)
+            done.append({"id": i, "name": rows[i]["name"]})
+        return _result(done, skipped)
+
     def libraries_remove(self, services_list, ids, how=""):
         done, skipped = [], []
         for i in ids[:20]:
@@ -297,3 +313,26 @@ class Jellyfin(MediaServerAdapter):
             self.ms._send(found, "POST", f"/Sessions/{urllib.parse.quote(i, safe='')}/Playing/Stop")
             done.append({"id": i, "name": f"{rows[i]['title']} for {rows[i]['user'] or 'someone'}"})
         return {"changed": len(done), "skipped": skipped, "done": done}
+
+
+class Plex(MediaServerAdapter):
+    """Plex adds Now playing with Stop (DASH-860). Stopping needs Plex Pass; without it Plex refuses and the words say so."""
+    page = "/web/index.html#!/settings/manage-libraries"
+
+    def __init__(self):
+        from ..mediaservers import plex
+        super().__init__(plex.Plex)
+
+    def playing(self, services_list):
+        return self.ms.admin_playing(services_list)
+
+    def playing_stop(self, services_list, ids, how=""):
+        rows = {r["id"]: r for r in self.playing(services_list)}
+        done, skipped = [], []
+        for i in ids[:50]:
+            if i not in rows:
+                skipped.append({"id": i, "name": "", "why": "It is not playing any more"})
+                continue
+            self.ms.admin_stop(services_list, i, "The server's owner stopped this stream")
+            done.append({"id": i, "name": f"{rows[i]['title']} for {rows[i]['user'] or 'someone'}"})
+        return _result(done, skipped)

@@ -13,6 +13,7 @@ const SHARED_ACTIONS = {  // action: [button words, icon, danger]
   refresh: ["Refresh everything", "refresh-cw"], run: ["Run now", "play"], make: ["Back up now", "archive"],
   sign_out: ["Sign out", "log-out", true], revoke: ["Revoke", "trash-2", true],
   add: ["Add a library", "plus"], edit: ["Change", "pencil"], access: ["Change access", "lock"], schedule: ["Change when", "calendar-clock"],
+  empty_trash: ["Empty the trash", "brush-cleaning"],
 };
 
 // What a confirmation says, for the changes the server marks as risky. who: "this person" or "these 3 people".
@@ -28,6 +29,7 @@ const SHARED_ASKS = {
   "libraries.add": (app, who) => [`Add ${who} to ${app}?`, `${app} adds the library and scans its folder. A large folder can take a while and uses the server's processor.`],
   "libraries.edit": (app, who) => [`Change ${who}?`, `${app} scans the library again. Items in a folder you take away leave the library. The files stay on the disk.`],
   "libraries.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} forgets the library and what people have watched in it. This cannot be undone. The files in its folders stay on the disk.`],
+  "libraries.empty_trash": (app, who) => [`Empty the trash in ${who}?`, `${app} forgets the items whose files have gone from the disk, and what people watched of them. This cannot be undone. No file is deleted.`],
   "people.access": (app, who) => [`Change access for ${who}?`, `${app} applies the new access at once. Anything they can no longer use is hidden from them. Nothing is deleted.`],
 };
 // Changes that make something new: offered under the list, never on a row.
@@ -58,7 +60,7 @@ const SHARED_IDEAS = {
     cells: (r) => ({ rights: r.admin ? "Administrator" : "Person",
       state: listStatus(r.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), r.hidden ? chip("Hidden", "muted", "eye-off") : null) }) },
   libraries: { lead: () => "Each library with its folders. Scan checks for new and changed files. Refresh everything reads every file again.", read: "Read the libraries",
-    noun: ["library", "libraries"], empty: (a) => ["No libraries yet", `${a} has no libraries.`], all: { scan: "Scan every library", add: "Add a library" },
+    noun: ["library", "libraries"], empty: (a) => ["No libraries yet", `${a} has no libraries.`], all: { scan: "Scan every library", empty_trash: "Empty the trash in every library", add: "Add a library" },
     name: (r) => ({ name: r.name, sub: (r.folders || []).join(", ") }),
     columns: [["type", "Kind", "col-state"], ["count", "Items", "col-state"]],
     cells: (r) => ({ type: SHARED_KINDS[r.type] || r.type, count: r.count != null ? r.count.toLocaleString("en-GB") : "Not counted" }) },
