@@ -48,6 +48,9 @@ class MediaServer:
     service_type = ""  # the entry in the saved services that holds its address and key
     capabilities = ()
     page = ""  # its own settings page, when it has one
+    # Changes on the shared pages that go beyond a capability (DASH-860): (idea, action) pairs this server's code does and
+    # that have been tried. The media server adapter offers one only when it is listed here.
+    shared_actions = ()
 
     def find_service(self, services_list):
         """The saved app that holds its address and key (enabled, with both), or None."""
@@ -359,6 +362,68 @@ class MediaBrowser(MediaServer):
         self._send(found, "POST", f"/Items/{library_id}/Refresh?Recursive=true&ImageRefreshMode={mode}&MetadataRefreshMode={mode}&ReplaceAllImages=false&ReplaceAllMetadata={'true' if how == 'all' else 'false'}")
         return {"asked": True}
 
+    # Libraries: add, rename, folders and remove (DASH-860). Jellyfin and Emby keep a library by its name; Starboard finds it by
+    # the id it read and sends the name the server holds now, so a renamed or removed library is never changed by mistake.
+    LIBRARY_KINDS = (("movies", "Films"), ("tvshows", "Series"), ("music", "Music"), ("books", "Books"),
+                     ("homevideos", "Home videos and photos"), ("musicvideos", "Music videos"), ("mixed", "Films and series together"))
+    LIBRARY_NAME = re.compile(r"^[^/\\:*?\"<>|\x00-\x1f]{1,60}$")
+
+    def _library_name(self, name, taken, own=""):
+        name = str(name or "").strip()
+        if not self.LIBRARY_NAME.match(name) or name in (".", ".."):
+            raise ValueError("Enter a name of up to 60 characters, without / \\ : * ? \" < > or |")
+        if any(t.lower() == name.lower() for t in taken if t.lower() != own.lower()):
+            raise ValueError(f"{self.name} already has a library called {name}")
+        return name
+
+    @staticmethod
+    def _folder(path):
+        path = str(path or "").strip()
+        if not path.startswith("/") or "\x00" in path or len(path) > 4096 or "/../" in path + "/":
+            raise ValueError("Enter each folder as the server sees it, starting with /")
+        return path.rstrip("/") or "/"
+
+    def admin_library_add(self, services_list, name, kind, folder):
+        found = self._service(services_list)
+        name = self._library_name(name, [r["name"] for r in self.admin_libraries(services_list)])
+        if kind not in [k for k, _ in self.LIBRARY_KINDS]:
+            raise ValueError("Choose what the library holds")
+        folder = self._folder(folder)
+        q = [("name", name), ("paths", folder), ("refreshLibrary", "true")] + ([("collectionType", kind)] if kind != "mixed" else [])
+        self._send(found, "POST", "/Library/VirtualFolders?" + urllib.parse.urlencode(q), {"LibraryOptions": {"PathInfos": [{"Path": folder}]}})
+        return next((r for r in self.admin_libraries(services_list) if r["name"] == name), {"id": "", "name": name})
+
+    def admin_library_edit(self, services_list, library_id, name, folders):
+        """Changes one library's folders, then its name. Folders are added before any is taken away, and a library
+        always keeps at least one."""
+        found = self._service(services_list)
+        rows = self.admin_libraries(services_list)
+        row = next((r for r in rows if r["id"] == library_id), None)
+        if row is None:
+            return None
+        name = self._library_name(name, [r["name"] for r in rows], own=row["name"])
+        wanted = list(dict.fromkeys(self._folder(f) for f in folders or []))
+        if not wanted:
+            raise ValueError("A library needs at least one folder")
+        if len(wanted) > 20:
+            raise ValueError("Give a library up to 20 folders")
+        have = [f.rstrip("/") or "/" for f in row["folders"]]
+        for f in [f for f in wanted if f not in have]:
+            self._send(found, "POST", "/Library/VirtualFolders/Paths?refreshLibrary=true", {"Name": row["name"], "PathInfo": {"Path": f}})
+        for f in [f for f in have if f not in wanted]:
+            self._send(found, "DELETE", "/Library/VirtualFolders/Paths?" + urllib.parse.urlencode({"name": row["name"], "path": f, "refreshLibrary": "true"}))
+        if name != row["name"]:
+            self._send(found, "POST", "/Library/VirtualFolders/Name?" + urllib.parse.urlencode({"name": row["name"], "newName": name, "refreshLibrary": "true"}))
+        return next((r for r in self.admin_libraries(services_list) if r["name"] == name), {"id": library_id, "name": name})
+
+    def admin_library_remove(self, services_list, library_id):
+        found = self._service(services_list)
+        row = next((r for r in self.admin_libraries(services_list) if r["id"] == library_id), None)
+        if row is None:
+            return None
+        self._send(found, "DELETE", "/Library/VirtualFolders?" + urllib.parse.urlencode({"name": row["name"], "refreshLibrary": "true"}))
+        return row
+
     def admin_tasks(self, services_list):
         out = []
         for t in self._send(self._service(services_list), "GET", "/ScheduledTasks?isHidden=false") or []:
@@ -584,9 +649,11 @@ class Jellyfin(MediaBrowser):
     page = PAGE
     capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "admin_playback", "admin_devices", "admin_network", "admin_keys", "admin_branding", "admin_backups", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
                     "history_import", "user_defaults", "metadata_folder", "detect", "updates")
+    shared_actions = (("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"))
     admin_coverage_rows = (
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
-        ("Libraries: add, rename or remove one, and change its folders and options", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Libraries.", "/web/#/dashboard/libraries"),
+        ("Libraries: add, rename or remove one, and change its folders", "starboard", "On this tab, under Administration, Libraries.", ""),
+        ("Libraries: the options of each, such as subtitle downloads and trickplay", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Libraries.", "/web/#/dashboard/libraries"),
         ("People: their passwords", "starboard", "Settings, People makes and changes a password for each person.", ""),
         ("People: pause or resume an account, make or end an administrator, remove an account", "starboard", "On this tab, under Administration, People.", ""),
         ("People: add an account, and the libraries and rights each can use", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Users.", "/web/#/dashboard/users"),

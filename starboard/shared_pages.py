@@ -1,11 +1,16 @@
 """The shared pages (DASH-857): People, Libraries, Tasks, Backups, Keys, Now playing and devices, and the Version row,
 built once and filled by each app's adapter (starboard/app_adapters). The browser side is web/js/shared-pages.js.
 
-    GET  /api/shared/<app>                       -> {app, name, ready, why, page, ideas: [{id, title, actions: [{id, risk}]}]}
+    GET  /api/shared/<app>                       -> {app, name, ready, why, page, ideas: [{id, title, actions: [{id, risk, form}]}]}
     GET  /api/shared/<app>/version               -> {app, name, version, latest, update, checked_at, container, said}
     GET  /api/shared/<app>/<idea>                -> {rows}
-    POST /api/shared/<app>/<idea>/<action>       {ids, password?, confirmed?}
+    POST /api/shared/<app>/<idea>/<action>/form  {ids}  -> {schema, values, about}   (a change that takes words, DASH-860)
+    POST /api/shared/<app>/<idea>/<action>       {ids, values?, password?, confirmed?}
                                                  -> {said, changed, skipped, changes: [{id, name, before, after}]}
+
+A change with a form (the adapter's <idea>_<action>_form) is checked against the form's schema here, with the one
+settings validator (settings_schema.clean), before any gate or call; a value that does not fit is refused with the
+field and the words ({error, errors: [{key, message}]}) and nothing is asked of the app.
 
 The overview asks the app nothing. A read asks the app only when a person opens that part. A change is checked here,
 never on the page: the risk of each one (app_adapters.RISK) decides whether it needs a plain confirmation or
@@ -14,9 +19,9 @@ app afterwards and said in words, with the old and the new state of each row it 
 """
 import re
 
-from . import app_adapters, logs, services
+from . import app_adapters, logs, services, settings_schema
 
-_ROUTE = re.compile(r"^/api/shared/(?P<app>[a-z][a-z0-9-]{0,40})(?:/(?P<idea>[a-z_]{1,20})(?:/(?P<action>[a-z_]{1,20}))?)?$")
+_ROUTE = re.compile(r"^/api/shared/(?P<app>[a-z][a-z0-9-]{0,40})(?:/(?P<idea>[a-z_]{1,20})(?:/(?P<action>[a-z_]{1,20})(?P<form>/form)?)?)?$")
 ID = re.compile(r"^[0-9A-Za-z._:-]{1,128}$")
 MOST_IDS = 200
 
@@ -34,7 +39,7 @@ def overview(services_list, app_id):
         return {"app": app_id, "name": "", "ready": False, "why": "Starboard has no shared pages for this app yet", "page": "", "ideas": []}
     ready = one.find_service(services_list) is not None
     ideas = [{"id": i, "title": app_adapters.IDEAS[i][0],
-              "actions": [{"id": a, "risk": app_adapters.RISK.get((i, a), "none")} for a in acts]}
+              "actions": [{"id": a, "risk": app_adapters.RISK.get((i, a), "none"), "form": _has_form(one, i, a)} for a in acts]}
              for i, acts in one.ideas().items()]
     return {"app": one.id, "name": one.name, "ready": ready, "page": one.page, "ideas": ideas,
             "why": "" if ready else f"{one.name} is not set up yet. Add it with its API key in Settings, Apps"}
@@ -52,6 +57,34 @@ def _adapter(app_id, idea=None, action=None):
     return one
 
 
+def _has_form(one, idea, action):
+    return callable(getattr(one, f"{idea}_{action}_form", None))
+
+
+def _ids(body):
+    raw = body.get("ids")
+    ids = [str(i)[:128] for i in raw][:MOST_IDS] if isinstance(raw, list) else []
+    if any(not ID.match(i) for i in ids):
+        raise ValueError("That is not one of the app's own names")
+    return ids
+
+
+def _form(one, services_list, idea, action, ids):
+    """The checked schema of a change's form and what the app holds now (asks the app)."""
+    got = getattr(one, f"{idea}_{action}_form")(services_list, ids)
+    schema = settings_schema.check(got["schema"])
+    return schema, got.get("values") or {}
+
+
+def form(services_list, app_id, idea, action, body):
+    """What a change's form draws: its schema and the app's values now, as the settings form expects them."""
+    one = _adapter(app_id, idea, action)
+    if not _has_form(one, idea, action):
+        raise LookupError(f"{one.name} needs no form for that")
+    schema, values = _form(one, services_list, idea, action, _ids(body))
+    return settings_schema.view(schema, values)
+
+
 def read(services_list, app_id, idea):
     one = _adapter(app_id, idea)
     return {"rows": getattr(one, idea)(services_list)}
@@ -61,6 +94,8 @@ def _state(idea, row):
     """A row's state in words, for the read back (old and new): a list, so only what changed is said."""
     if row is None:
         return ["no longer listed"]
+    if idea == "libraries":
+        return [f"named {row.get('name', '')}", "folders " + (", ".join(row.get("folders") or []) or "none")]
     if idea == "people":
         return ["administrator" if row.get("admin") else "not an administrator", "paused" if row.get("paused") else "active"]
     if idea == "tasks":
@@ -72,6 +107,8 @@ def _state(idea, row):
 
 def _moved(idea, old, new):
     """(before, after) in words, naming only what changed; the same words twice when nothing did."""
+    if old is None and new is not None:  # something added
+        return "not there yet", ", ".join(_state(idea, new))
     a, b = _state(idea, old), _state(idea, new)
     if a == b:
         return ", ".join(a), ", ".join(b)
@@ -82,9 +119,12 @@ def _moved(idea, old, new):
 
 
 READ_BACK = ("people", "tasks", "playing", "devices", "keys")  # a change these ideas show in their own list
+READ_BACK_ACTIONS = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove")}  # and these changes of other ideas
+EVERY = {("libraries", "scan"), ("libraries", "refresh")}  # changes that may name nothing, meaning all of them
 VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("people", "admin"): "made an administrator",
          ("people", "not_admin"): "no longer an administrator", ("people", "remove"): "removed",
          ("libraries", "scan"): "asked to scan for new and changed files", ("libraries", "refresh"): "asked to refresh everything",
+         ("libraries", "add"): "added", ("libraries", "edit"): "changed", ("libraries", "remove"): "removed",
          ("tasks", "run"): "started", ("backups", "make"): "asked to make a backup",
          ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped"}
 NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), "tasks": ("task", "tasks"), "backups": ("backup", "backups"),
@@ -94,28 +134,33 @@ NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), 
 def act(handler, services_list, app_id, idea, action, body):
     """One change a person asked for, gated by its risk, done, read back and said in words."""
     one = _adapter(app_id, idea, action)
-    raw = body.get("ids")
-    ids = [str(i)[:128] for i in raw][:MOST_IDS] if isinstance(raw, list) else []
-    if any(not ID.match(i) for i in ids):
-        raise ValueError("That is not one of the app's own names")
-    if not ids and idea not in ("libraries", "backups"):
+    ids = _ids(body)
+    if not ids and (idea, action) not in EVERY and idea != "backups" and (idea, action) != ("libraries", "add"):
         raise ValueError("Choose at least one first")
+    how = ""
+    if _has_form(one, idea, action):  # checked before any gate, so a confirmation is only ever asked for a change that fits
+        schema, now = _form(one, services_list, idea, action, ids)
+        try:
+            how = {**now, **settings_schema.clean(schema, body.get("values") if body.get("values") is not None else {}, now)}
+        except settings_schema.Invalid as e:
+            raise Refused(400, str(e), errors=e.errors) from None
     risk = app_adapters.RISK.get((idea, action), "none")
     if risk in ("confirm", "password") and body.get("confirmed") is not True:
         raise Refused(400, "Confirm the change first", reason="confirm")
     if risk == "password":
         handler.check_password(body)  # PasswordProblem (401 or 429), the same limit on attempts as every password check
-    before = {r["id"]: r for r in getattr(one, idea)(services_list)} if idea in READ_BACK else {}
-    got = getattr(one, f"{idea}_{action}")(services_list, ids, "")
-    after = {r["id"]: r for r in getattr(one, idea)(services_list)} if idea in READ_BACK else {}
+    back = idea in READ_BACK or (idea, action) in READ_BACK_ACTIONS
+    before = {r["id"]: r for r in getattr(one, idea)(services_list)} if back else {}
+    got = getattr(one, f"{idea}_{action}")(services_list, ids, how)
+    after = {r["id"]: r for r in getattr(one, idea)(services_list)} if back else {}
     changes = [{"id": d["id"], "name": d.get("name", ""),
-                **(dict(zip(("before", "after"), _moved(idea, before.get(d["id"]), after.get(d["id"])))) if idea in READ_BACK else {})}
+                **(dict(zip(("before", "after"), _moved(idea, before.get(d["id"]), after.get(d.get("now") or d["id"])))) if back else {})}
                for d in got.get("done", [])]
     n = got.get("changed", len(changes))
     noun = NOUNS[idea][0 if n == 1 else 1]
     if idea == "backups":
         said = f"{one.name} was asked to make a backup. It shows in the list when it is done"
-    elif idea == "libraries" and not ids:
+    elif (idea, action) in EVERY and not ids:
         said = f"{one.name} was asked to {'scan every library for new and changed files' if action == 'scan' else 'refresh everything in every library'}"
     elif idea == "libraries":
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]} ({', '.join(c['name'] for c in changes[:10])})"
@@ -187,6 +232,8 @@ def route(handler, method, path):
             return handler.json(200, version_row(saved, app_id))
         if method == "GET" and action is None:
             return handler.json(200, read(saved, app_id, idea))
+        if method == "POST" and m.group("form"):
+            return handler.json(200, form(saved, app_id, idea, action, handler.body()))
         if method == "POST" and action is not None:
             return handler.json(200, act(handler, saved, app_id, idea, action, handler.body()))
         return handler.error(405, "Not allowed")

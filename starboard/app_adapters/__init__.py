@@ -6,7 +6,7 @@ or Kavita look and behave the same.
 The ideas, each read only when a person asks (nothing polls at rest), and what a row holds:
 
     people      [{id, name, admin, paused, hidden, seen}]                  pause, resume, admin, not_admin, remove
-    libraries   [{id, name, type, folders, count}]                         scan, refresh
+    libraries   [{id, name, type, folders, count}]                         scan, refresh, add, edit, remove
     tasks       [{id, name, group, state, when, last}]                     run
     backups     [{id, name, made, what}]                                   make
     keys        [{id, app, made, own}]  (never the key itself)             revoke
@@ -14,8 +14,14 @@ The ideas, each read only when a person asks (nothing polls at rest), and what a
     devices     [{id, name, app, version, user, seen}]                     sign_out
 
 A read is the method named after the idea, `people(services)`; a change is `<idea>_<action>(services, ids, how)` and
-gives {changed, skipped: [{id, name, why}], done: [{id, name}]}. An adapter offers an idea when it has the read, and an
-action when it has the change: nothing else to declare, so an idea cannot be listed without the code behind it.
+gives {changed, skipped: [{id, name, why}], done: [{id, name, now?}]} (now: the row's id after the change, when the app
+gives it a new one, such as a renamed library). An adapter offers an idea when it has the read, and an action when it
+has the change: nothing else to declare, so an idea cannot be listed without the code behind it.
+
+A change that needs words from the person (a library's name and folders, DASH-860) also has `<idea>_<action>_form(
+services, ids)` -> {schema, values}: a settings schema (settings_schema.py) with what the app holds now. The shared page
+draws it with the shared settings form; the server checks what comes back against the same schema and passes the
+checked values to the change as `how`, a dict. Without a form, `how` is "".
 
 The version row is the same for every app, with or without an adapter (shared_pages.version_row); an adapter may add
 what the app says of itself with `version(services)` -> {version, update}.
@@ -28,7 +34,7 @@ import importlib
 IDEAS = {
     "playing": ("Now playing", ("stop",)),
     "people": ("People", ("pause", "resume", "admin", "not_admin", "remove")),
-    "libraries": ("Libraries", ("scan", "refresh")),
+    "libraries": ("Libraries", ("scan", "refresh", "add", "edit", "remove")),
     "tasks": ("Scheduled tasks", ("run",)),
     "backups": ("Backups", ("make",)),
     "devices": ("Devices", ("sign_out",)),
@@ -58,6 +64,9 @@ RISK = {
     ("devices", "sign_out"): "confirm",
     ("playing", "stop"): "confirm",
     ("libraries", "refresh"): "confirm",
+    ("libraries", "add"): "confirm",
+    ("libraries", "edit"): "confirm",
+    ("libraries", "remove"): "password",
 }
 
 # app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media

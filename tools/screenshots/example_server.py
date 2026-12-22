@@ -44,6 +44,8 @@ from starboard import find_wanted  # noqa: E402
 find_wanted.REST = 0
 find_wanted.GAP = 20
 from tests.reelix_stand_in import StandIn  # noqa: E402
+from tests.media_server_stand_in import MediaServerStandIn  # noqa: E402
+JF_ADMIN = MediaServerStandIn()  # the made-up Jellyfin's libraries, kept as changed on the shared pages (DASH-860)
 
 GB, TB = 1024 ** 3, 1024 ** 4
 DISKS = {"Media pool": (24 * TB, 14.2 * TB), "System disk": (0.5 * TB, 0.12 * TB), "Disk 1": (8 * TB, 6.9 * TB),
@@ -1753,7 +1755,23 @@ class FakeArr(BaseHTTPRequestHandler):
         self._change("PUT")
 
     def do_DELETE(self):
+        if self.path.startswith("/jf/"):
+            return self.media_admin("DELETE")
         self._change("DELETE")
+
+    def media_admin(self, method):
+        """The made-up Jellyfin's administration changes (tests/media_server_stand_in.py); 404 for anything else."""
+        length = int(self.headers.get("Content-Length") or 0)
+        body = json.loads(self.rfile.read(length) or b"null") if length else None
+        got = JF_ADMIN.handle(method, self.path[len("/jf"):], body)
+        if got is None:
+            return self.send_json({"message": "not in the example"}, 404)
+        if got[1] is None:
+            self.send_response(got[0])
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        return self.send_json(got[1], got[0])
 
     def _change(self, method):
         """Library actions with the manager key go to the made-up Library; the admin's (a cookie) to Settings, Reelix."""
@@ -1793,6 +1811,8 @@ class FakeArr(BaseHTTPRequestHandler):
                                    "api_token": "example-token-never-shown"})
         if p.startswith("/jellyfin/"):
             return self.jellyfin("GET")
+        if p.startswith("/jf/") and JF_ADMIN.handle("GET", p[len("/jf"):]) is not None:
+            return self.media_admin("GET")
         default = example_default_app(p)
         if isinstance(default, str):  # qBittorrent's version is plain text
             body = default.encode()
@@ -1902,6 +1922,8 @@ class FakeArr(BaseHTTPRequestHandler):
 def _post(self):
     if self.path.startswith("/jellyfin/"):
         return self.jellyfin("POST")
+    if self.path.startswith("/jf/"):  # the made-up Jellyfin's administration changes (DASH-860)
+        return self.media_admin("POST")
     if self.path.startswith("/nzbget/jsonrpc"):  # the made-up NZBGet of the default install
         length = int(self.headers.get("Content-Length") or 0)
         method = (json.loads(self.rfile.read(length) or b"{}") or {}).get("method")
