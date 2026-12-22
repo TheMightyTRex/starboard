@@ -31,16 +31,16 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Remove** beside a library asks first, then asks for your Starboard password. The server forgets the library and what people watched in
      it. The files in its folders stay on the disk.
    - **Run now** beside a scheduled task starts it at once.
-   - **Change when** beside a scheduled task sets when it runs: at a set time every day or on one day a week, every few hours, when the server
-     starts, or only when you run it. A task that ran at more than one time keeps only the one you set.
+   - **Change when** beside a scheduled task sets when it runs. It can run at a set time every day or on one day a week, or every few hours.
+     It can also run when the server starts, or only when you run it. A task that ran at more than one time keeps only the one you set.
    - Under **Now playing**, choose **Read what is playing**, then tick a stream and choose **Stop**. It asks first. The stream ends for the person watching, and their device stays signed in.
    - **Show the end** beside a log file shows its last 300 lines.
    - Under **People**, choose **Read the people**, then search by name and tick one or more people. A bar appears with **Pause**, **Resume**,
      **Make administrator**, **End administrator**, **Remove** and **Change access**. **Remove** asks first, then asks for your Starboard password, because the server deletes the account and what it
      has watched. Starboard never leaves the server without an administrator who can sign in: a change that would is refused before anything is sent.
-     **Change access** opens a slide-out for the people you ticked. Choose the libraries they can use, the highest rating they can watch, whether
-     they can download or delete, and the most streams at once, then choose **Save changes**. Starboard asks first and changes nothing else about
-     the account.
+   - **Change access** in the same bar opens a slide-out for the people you ticked. Choose the libraries they can use and the highest rating
+     they can watch. Then choose whether they can download or delete, and the most streams at once, and choose **Save changes**. Starboard
+     asks first and changes nothing else about the account.
      ![The People part after Read the people, with the Search people box (step 4) outlined and five example accounts listed, with example data](../images/run-your-media-server-from-starboard-4-people.png)
      ![Two people ticked in the People list, with the bar of Pause, Resume, Make administrator, End administrator and Remove (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-5-choose.png)
      ![The question asked before Remove, with the dialog (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-6-remove.png)
