@@ -65,7 +65,7 @@ def _where_schema(s, current):
     groups = {}
     for kind, (group, words, *_) in DEFAULTS.items():
         g = groups.setdefault(group, [])
-        four_k = " Used when 4K ones can be asked for." if kind.endswith("_4k") else ""
+        four_k = " Reelix uses it when people can ask for 4K." if kind.endswith("_4k") else ""
         for field, label in (("folder", "folder"), ("profile", "quality profile")):
             key = f"{kind}_{field}"
             choices = [_FIRST] + list(lists.get(key) or [])
@@ -73,7 +73,7 @@ def _where_schema(s, current):
             if have and have not in [c["value"] for c in choices]:
                 choices.insert(1, {"value": have, "label": f"One Reelix no longer has (number {have})"[:120]})
             g.append({"key": key, "kind": "choice", "label": f"{words}: {label}", "required": False, "choices": choices,
-                      "hint": (f"Where a request for {words[0].lower() + words[1:]} is put." if field == "folder"
+                      "hint": (f"The folder Reelix puts a request for {words[0].lower() + words[1:]} in." if field == "folder"
                                else f"The quality a request for {words[0].lower() + words[1:]} looks for.") + four_k})
     titles = {"films": "Films", "series": "Series", "books": "Books and audiobooks", "music": "Music"}
     s["groups"] += [{"id": f"where-{g}", "title": f"Where requests go: {titles[g]}",

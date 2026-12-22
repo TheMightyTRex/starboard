@@ -1,6 +1,5 @@
 """Bazarr's tasks on the shared pages (DASH-890, MAYBES.md M72): read and Run now, as a throwaway Bazarr 1.6.3 answered.
 Its schedule, options and wanted lists stay in Bazarr, so nothing else is offered."""
-import json
 import unittest
 from unittest import mock
 

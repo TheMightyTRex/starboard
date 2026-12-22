@@ -34,7 +34,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Run now** beside a scheduled task starts it at once. For Plex, the maintenance tasks also list **Clean old bundles now** and **Optimise the database now**.
    - **Change when** beside a scheduled task sets when it runs. It can run at a set time every day or on one day a week, or every few hours.
      It can also run when the server starts, or only when you run it. A task that ran at more than one time keeps only the one you set.
-     The longest a run may take, when the server sets one, stays as it was.
+   - Change when keeps the longest time a run may take, when the server sets one.
    - Under **Now playing**, choose **Read what is playing**, then tick a stream and choose **Stop**. It asks first. The stream ends for the person watching, and their device stays signed in.
    - **Show the end** beside a log file shows its last 300 lines.
    - Under **People**, choose **Read the people**, then search by name and tick one or more people. A bar appears with **Pause**, **Resume**,

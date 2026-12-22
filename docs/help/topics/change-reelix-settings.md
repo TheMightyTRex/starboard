@@ -78,8 +78,8 @@ Under **More settings**:
 - **Sources Bazarr asks** chooses the sites Bazarr asks for subtitles. Choose at least one.
 - Reelix fetches subtitles as a film or episode arrives. Bazarr fetches them for what is already in your
   library. You can use both.
-- To search for missing subtitles now, open **Bazarr tasks** (Settings, Apps, Reelix, Subtitles, or search Settings
-  for Bazarr) and choose **Run now** beside **Search for Missing Movies Subtitles** or another task. Bazarr keeps
+- To search for missing subtitles now, open **Bazarr tasks**. The link is under **Subtitles**, or search Settings for
+  Bazarr. Choose **Run now** beside **Search for Missing Movies Subtitles** or another task. Bazarr keeps
   when each task runs, its other options and its wanted lists in its own page.
 - To turn a subtitle into another language, add the Lingarr plug-in.
 
