@@ -19,10 +19,10 @@ change into the app, reads it back and says what changed, with a keyboard and a 
    **Keep downloads in progress in another folder** and choose that folder. Select **Save changes**.
 3. In **Queueing**, choose how many torrents run at once. The rest wait their turn. 0 means no limit.
 4. In **Seeding limits**, choose when a finished torrent stops sharing: at a share ratio, after a time, or both. Then
-   choose what happens when a limit is reached. One choice deletes the torrent's files, so Starboard asks for your
-   password before it changes.
+   choose what qBittorrent does when a torrent reaches a limit. One choice deletes the torrent's files, so Starboard
+   asks for your password before it changes.
 
-Folders are the folders as qBittorrent sees them inside its container, such as /data/downloads. **Browse** shows the
+Each folder is the path inside qBittorrent's container, such as /data/downloads. **Browse** shows the
 folders on your server and gives back the right one.
 
 ## Categories and their folders

@@ -33,7 +33,7 @@ def category_id(name):
 
 
 def folder(value, label="The folder"):
-    """A folder as the app sees it: starts with /, no .. and no line break; "" stays "" (the app's own)."""
+    """A folder inside the app's container: starts with /, no .. and no line break; "" stays "" (the app's own)."""
     text = str(value or "").strip()
     if not text:
         return ""
@@ -67,7 +67,7 @@ class DownloadAdapter(AppAdapter):
                     {"key": "name", "kind": "text", "label": "Name", "required": True, "max_length": 60,
                      "pattern": CATEGORY.pattern, "hint": "Such as films or series. Letters, numbers, spaces and dashes."},
                     {"key": "folder", "kind": "folder", "label": "Folder",
-                     "hint": f"The folder as {self.name} sees it. Leave it empty for {self.name}'s own folder and the category's name."}]}]}}
+                     "hint": f"The path inside {self.name}'s container. Leave it empty for {self.name}'s own folder and the category's name."}]}]}}
 
     def categories_edit_form(self, services_list, ids):
         row = self._row(services_list, ids)
@@ -75,7 +75,7 @@ class DownloadAdapter(AppAdapter):
                 "title": f"Change {row['name']}"[:120], "about": f"{self.name} keeps the name. New downloads in it go to the new folder.",
                 "groups": [{"id": "category", "title": "Folder", "fields": [
                     {"key": "folder", "kind": "folder", "label": "Folder",
-                     "hint": f"The folder as {self.name} sees it. Leave it empty for {self.name}'s own folder and the category's name."}]}]}}
+                     "hint": f"The path inside {self.name}'s container. Leave it empty for {self.name}'s own folder and the category's name."}]}]}}
 
     def _new_name(self, services_list, how):
         if not isinstance(how, dict):

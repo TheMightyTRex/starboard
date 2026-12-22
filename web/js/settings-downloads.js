@@ -378,7 +378,7 @@ async function speedLimitsPage(root) {
 
 // A download app's own settings (DASH-861, batch A2), drawn by the shared settings renderer from its schema
 // (starboard/settings_schemas/<app>.<page>.json); every change is written into the app and read back. The app's categories
-// and its Version row are the shared parts below (data-shared-app). Folders are chosen as the app sees them.
+// and its Version row are the shared parts below (data-shared-app). Folders are paths inside the app's container.
 async function appSettingsPage(root, app, page, name) {
   let form;
   try { form = await schemaForm({ app, page, heading: 2, id: `dl-${app}`, folderApp: app, what: `change ${name}'s settings` }); }

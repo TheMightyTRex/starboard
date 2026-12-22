@@ -8,7 +8,8 @@ add features.
 ## [Unreleased]
 
 ### Added
-- **qBittorrent's settings from Starboard (DASH-861):** Settings, Downloads, **qBittorrent** sets its downloads folder and the folder for downloads in progress, how many torrents run at once, and its seeding limits (a share ratio, a time, and what happens then).
+- **qBittorrent's settings from Starboard (DASH-861):** Settings, Downloads, **qBittorrent** has its folders, queueing and seeding limits.
+  - Folders: the downloads folder and the folder for downloads in progress. Queueing: how many torrents run at once. Seeding limits: a share ratio, a time, and what qBittorrent does then.
   - **Administration**, **Categories and their folders** adds a category with its folder, gives one another folder, and removes one with your Starboard password.
   - Each change is written into qBittorrent, read back and said in words. A folder qBittorrent did not take is said too.
 - **Subtitles for Reelix and Bazarr in one place (DASH-862):** Settings, Apps, Reelix has a **Subtitles** section: languages, kinds, OpenSubtitles.com and Stremio add-ons. When Bazarr runs beside Reelix, it also gives Bazarr those languages, the OpenSubtitles.com account and its sources, and keeps Bazarr's other settings.

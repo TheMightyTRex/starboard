@@ -8,7 +8,7 @@
   {
    "id": "folders",
    "title": "Folders",
-   "about": "Folders as qBittorrent sees them inside its container. Categories may have folders of their own.",
+   "about": "Paths inside qBittorrent's container. Categories may have folders of their own.",
    "fields": [
     {"key": "save_path", "kind": "folder", "label": "Downloads folder", "required": true, "hint": "Where finished downloads go when they have no category folder."},
     {"key": "temp_on", "kind": "switch", "label": "Keep downloads in progress in another folder", "hint": "Off keeps them in the downloads folder until they finish."},
@@ -37,7 +37,7 @@
     {"key": "ratio", "kind": "number", "decimal": true, "label": "Share ratio", "min": 0, "max": 100, "hint": "2 means it shares twice what it downloaded.", "show_if": {"key": "ratio_on", "value": true}},
     {"key": "time_on", "kind": "switch", "label": "Stop after a time"},
     {"key": "minutes", "kind": "number", "label": "Seeding time", "unit": "minutes", "min": 1, "max": 525600, "hint": "1,440 minutes is a day.", "show_if": {"key": "time_on", "value": true}},
-    {"key": "when_reached", "kind": "choice", "label": "When a limit is reached", "choices": [
+    {"key": "when_reached", "kind": "choice", "label": "When a torrent reaches a limit", "choices": [
      {"value": "stop", "label": "Stop the torrent", "hint": "It stays in the list, finished."},
      {"value": "remove", "label": "Remove the torrent, keep the files"},
      {"value": "remove_files", "label": "Remove the torrent and its files"},
