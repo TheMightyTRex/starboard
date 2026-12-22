@@ -487,6 +487,42 @@ def _example_reelix_backup_place():
     rbp.choose = choose
 
 
+def _example_janitorr():
+    """Settings, Clean-up rules (DASH-867): a made-up Janitorr container that keeps its settings file in memory, and a
+    preview whose made-up dry run lists two films and a season. Nothing is sent anywhere and Docker is never called."""
+    import types as _types
+    from starboard import janitorr
+    files = {}
+    log = ("c.g.s.j.cleanup.AbstractCleanupSchedule  : Free disk space: 18.4%\n"
+           "c.g.s.j.s.radarr.RadarrRestService       : Deleting movie (/data/media/movies/An Example Film (2001)), id: 1, imdb: tt0000001\n"
+           "c.g.s.j.s.radarr.RadarrRestService       : Deleting movie (/data/media/movies/Another Example (2003)), id: 2, imdb: tt0000002\n"
+           "c.g.s.j.s.sonarr.SonarrRestService       : Deleting /data/media/tv/Example Show (2010) - episode 1 (11) of season 1\n"
+           "c.g.s.j.s.sonarr.SonarrRestService       : Deleting /data/media/tv/Example Show (2010) - episode 2 (12) of season 1\n")
+
+    def docker(method, path, body=None, raw=False, timeout=30, limit=None):
+        if path.startswith("/containers/json"):
+            return [{"Id": "example", "Names": ["/janitorr"], "State": "running", "ImageID": "example"}]
+        if path.startswith("/images/"):
+            return {"Config": {"User": "1002:1001"}}
+        if path == "/containers/example/json":
+            return {"Mounts": [{"Destination": "/data", "Source": "/srv/data"}], "NetworkSettings": {"Networks": {"stack_default": {}}}}
+        if path.startswith("/containers/create"):
+            return {"Id": "example-preview"}
+        if "/logs" in path:
+            data = log.encode()
+            return b"\x01\x00\x00\x00" + len(data).to_bytes(4, "big") + data
+        return {}
+
+    def put_archive(container, dest, put, uid, gid):
+        if container == "example":
+            files.update({dest.rstrip("/") + "/" + k: v[0] for k, v in put.items()})
+
+    janitorr.containers = _types.SimpleNamespace(docker=docker, put_archive=put_archive, get_file=lambda c, p, limit=None: files.get(p),
+                                                 restart=lambda name, wait=20: None, demux=containers.demux, DockerError=containers.DockerError)
+    janitorr._keys = lambda cfg: ({"reelix": "example-key", "jellyfin": "example-key"}, {"url": "http://reelix.invalid", "api_key": "example-key"})
+    janitorr.recycle_bin = lambda cfg: {"path": "/data/media/.recycle", "keep_days": 14}
+
+
 def _example_tdarr():
     """Tdarr's settings (DASH-306), on Settings, Tdarr and on the Tdarr plug-in page's Settings topic: made-up answers
     as Tdarr gives them, kept while the example server runs. Nothing is sent anywhere."""
@@ -2526,6 +2562,7 @@ def main():
     _example_reelix_backup_place()
     _example_copies(DATA)
     _example_tdarr()
+    _example_janitorr()
     _example_speed_limits()
     _example_self_update()
     _example_updates(DATA)

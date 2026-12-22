@@ -131,6 +131,60 @@ def put_file(container_name, path, data, mode=0o644):
         raise DockerError(f"Docker answered {r.status}")
 
 
+def put_archive(container, dest, files, uid, gid):
+    """Writes small files into a container, created or stopped ones too (Docker's archive upload): files maps a path
+    relative to dest to (bytes, mode); the folders on the way are made, all owned by uid:gid. Janitorr's settings
+    file (DASH-867), which holds keys, so it is written readable by Janitorr's own user only."""
+    import io
+    import tarfile
+    buf = io.BytesIO()
+    now = int(time.time())
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        made = set()
+        for rel, (data, mode) in files.items():
+            parts = rel.strip("/").split("/")
+            for i in range(1, len(parts)):
+                d = "/".join(parts[:i])
+                if d not in made:
+                    info = tarfile.TarInfo(d)
+                    info.type, info.mode, info.uid, info.gid, info.mtime = tarfile.DIRTYPE, 0o750, uid, gid, now
+                    tar.addfile(info)
+                    made.add(d)
+            info = tarfile.TarInfo("/".join(parts))
+            info.size, info.mode, info.uid, info.gid, info.mtime = len(data), mode, uid, gid, now
+            tar.addfile(info, io.BytesIO(data))
+    c = _UnixConnection(60)
+    try:
+        c.request("PUT", f"/containers/{urllib.parse.quote(container, safe='')}/archive?path={urllib.parse.quote(dest)}",
+                  body=buf.getvalue(), headers={"Content-Type": "application/x-tar"})
+        r = c.getresponse()
+        r.read()
+    except OSError as e:
+        raise DockerError(f"Cannot reach Docker: {e}") from None
+    finally:
+        c.close()
+    if r.status >= 400:
+        raise DockerError(f"Docker answered {r.status}")
+
+
+def get_file(container, path, limit=1024 * 1024):
+    """One small file out of a container (running or not), as bytes; None when it is not there."""
+    import io
+    import tarfile
+    try:
+        raw = docker("GET", f"/containers/{urllib.parse.quote(container, safe='')}/archive?path={urllib.parse.quote(path)}",
+                     raw=True, limit=limit + 64 * 1024)
+    except DockerError as e:
+        if "404" in str(e):
+            return None
+        raise
+    with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+        member = next((m for m in tar.getmembers() if m.isfile()), None)
+        if member is None or member.size > limit:
+            return None
+        return tar.extractfile(member).read()
+
+
 def docker_to_file(path, dest, limit=2 * 1024 ** 3, timeout=120):
     """A GET whose answer goes straight to a file, 1 MB at a time, so a large one (an app's database) never sits in
     memory. Refused past `limit` bytes; the file is removed then."""

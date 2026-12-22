@@ -86,6 +86,7 @@ Each guide is a journey through several topics, in order.
 - [Move from Radarr, Sonarr and the others to Reelix](topics/move-your-apps-to-reelix.md)
 - [Bring in media you already have](topics/bring-in-media-you-already-have.md)
 - [Change Reelix's settings in Starboard](topics/change-reelix-settings.md)
+- [Set clean-up rules for Janitorr](topics/set-clean-up-rules.md)
 - [Choose Reelix's indexers (sites to search)](topics/choose-sites-to-search.md)
 - [Connect Reelix to your media server](topics/connect-reelix-to-media-servers.md)
 - [Take over the apps you already run](topics/take-over-your-apps.md)
