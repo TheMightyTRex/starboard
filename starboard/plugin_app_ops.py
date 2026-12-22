@@ -38,6 +38,12 @@ file must be a plain file inside the plug-in's data folder: a link, or a path th
 app cannot point Starboard at another file. An argument of kind "from" is filled by Starboard from one of the same
 app's list operations, never by the caller.
 
+Own apps with a password (plug-in API 1.36, capability own-app-password, DASH-886): an app with no API key, such as
+Navidrome, whose Subsonic API signs in with a user name and password. The registry marks it auth "subsonic", with the
+password in a secret setting that is "sealed": Starboard encrypts it when the person saves it on the plug-in's settings
+form, which asks for Starboard's password (starboard/sealed.py). Starboard opens it only for a call, and sends a
+salted MD5 token, never the password itself. Navidrome answers 200 even when it refuses, so the answer is always read.
+
 Nothing runs at rest: no thread, no timer. The rate buckets hold one small entry for each plug-in and operation used in
 the last hour, pruned when read; the waiting reviews hold at most 5 for each plug-in.
 """
@@ -106,7 +112,10 @@ class NotSetUp(Exception):
     """The app has no saved address and key: 409."""
 
 
-OWN_AUTH = ("x-api-key", "none")
+OWN_AUTH = ("x-api-key", "none", "subsonic")  # subsonic: API 1.36 (DASH-886)
+SUBSONIC_VERSION = "1.16.1"
+PASSWORD_TEXT = re.compile(r"^[^\x00-\x1f\x7f]{1,200}$")
+USER_TEXT = re.compile(r"^[A-Za-z0-9_.@-]{1,60}$")
 OWN_PERMISSION = "app:own"
 KEY_SOURCES = ("file", "sqlite", "secret", "setting")
 REL = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}(/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}){0,4}$")
@@ -162,7 +171,26 @@ def app_problems(name, a):
         out.append(f"{name}: setting must name one of the plug-in's secret settings")
     if "prefix" in key and not re.match(r"^[A-Za-z0-9_]{1,10}$", str(key["prefix"])):
         out.append(f"{name}: prefix is a few letters")
+    if "sealed" in key and not (key["sealed"] is True and "setting" in key):
+        out.append(f"{name}: sealed is true, on a key in a secret setting")
+    if a.get("auth") == "subsonic":  # API 1.36 (DASH-886): a password, kept sealed, and the user name it belongs to
+        if key.get("sealed") is not True:
+            out.append(f"{name}: a password is kept sealed")
+        if not (isinstance(a.get("user"), dict) and set(a["user"]) == {"setting"} and re.match(r"^[a-z][a-z0-9_]{0,40}$", str(a["user"]["setting"]))):
+            out.append(f"{name}: user names the setting with the app's user name")
+    elif "user" in a:
+        out.append(f"{name}: user is only for auth subsonic")
     return out
+
+
+def sealed_settings(pid, path=None):
+    """The settings of this plug-in that Starboard keeps sealed (API 1.36): {key: app name}."""
+    try:
+        apps, _ = registry(path)
+    except (OSError, ValueError):
+        return {}
+    return {a["key"]["setting"]: a["name"] for a in apps.values()
+            if a.get("plugin") == pid and (a.get("key") or {}).get("sealed") is True}
 
 
 def problems(op, apps):
@@ -409,7 +437,7 @@ def own_service(data_dir, app_entry):
     box = next((c for c in man.get("containers") or [] if isinstance(c, dict) and c.get("name") == app_entry["container"]), None)
     if man.get("id") != pid or not box:
         raise NotSetUp(f"Add the {name} plug-in first")
-    key = ""
+    key, values = "", {}
     src = app_entry.get("key") or {}
     data = os.path.join(where, "data", app_entry["container"])
     if "file" in src:
@@ -421,13 +449,24 @@ def own_service(data_dir, app_entry):
     elif "secret" in src:
         key = str((plugins_admin._read(os.path.join(where, "secrets.json"), {}) or {}).get(src["secret"]) or "")
     elif "setting" in src:
-        key = str((plugins_admin._read(os.path.join(where, "settings.json"), {}) or {}).get(src["setting"]) or "")
+        values = plugins_admin._read(os.path.join(where, "settings.json"), {}) or {}
+        key = str(values.get(src["setting"]) or "")
+        if src.get("sealed"):  # API 1.36 (DASH-886): kept encrypted, opened only for this call
+            from . import sealed
+            key = sealed.unseal(data_dir, pid, src["setting"], key)
     if key and src.get("prefix"):
         key = src["prefix"] + key
+    host = plugin_cards._host(pid, box)
+    if app_entry["auth"] == "subsonic":
+        user = str(values.get(app_entry["user"]["setting"]) or next(
+            (s.get("default") for s in man.get("settings") or [] if isinstance(s, dict) and s.get("key") == app_entry["user"]["setting"]), "") or "")
+        if not (PASSWORD_TEXT.match(key) and USER_TEXT.match(user)):
+            raise NotSetUp(f"Starboard has no {name} password yet. Give the user name and password of {name}'s admin "
+                           f"in the plug-in's settings, with your Starboard password")
+        return {"url": f"http://{host}:{int(app_entry['port'])}", "api_key": key, "user": user}
     if app_entry["auth"] != "none" and not KEY_TEXT.match(key):
         raise NotSetUp(f"{name} has no key for Starboard yet. Finish setting {name} up on its own page first"
                        + (", then give Starboard its key in the plug-in's settings" if "setting" in src else ""))
-    host = plugin_cards._host(pid, box)
     return {"url": f"http://{host}:{int(app_entry['port'])}", "api_key": key}
 
 
@@ -468,11 +507,32 @@ def _headers(app_entry, key):
     h = {"User-Agent": "Starboard", "Accept": "application/json"}
     if app_entry["auth"] == "mediabrowser":
         h["Authorization"] = f'MediaBrowser Token="{key}"'
-    elif app_entry["auth"] == "none":  # API 1.34: an own app with no sign-in, such as Maintainerr
+    elif app_entry["auth"] in ("none", "subsonic"):  # API 1.34: no sign-in, such as Maintainerr; 1.36: in the address
         pass
     else:
         h["X-Api-Key"] = key
     return h
+
+
+def subsonic_query(user, password):
+    """The Subsonic sign-in for one call (API 1.36): the user, a fresh salt and MD5(password + salt), never the password."""
+    salt = secrets.token_hex(8)
+    token = hashlib.md5((password + salt).encode("utf-8")).hexdigest()  # noqa: S324 - the Subsonic API's own scheme
+    return urllib.parse.urlencode({"u": user, "t": token, "s": salt, "v": SUBSONIC_VERSION, "c": "Starboard", "f": "json"})
+
+
+def subsonic_answer(name, raw):
+    """A Subsonic app answers 200 when it refuses: Failed, in words, unless its status is ok."""
+    try:
+        got = (json.loads(raw or b"null") or {}).get("subsonic-response") or {}
+    except (ValueError, AttributeError):
+        raise Failed(f"{name} did not answer with JSON") from None
+    if got.get("status") == "ok":
+        return
+    code = (got.get("error") or {}).get("code") if isinstance(got.get("error"), dict) else None
+    if code in (40, 41, 44, 50):
+        raise Failed(f"{name} refused the user name or password Starboard keeps. Give them again in the plug-in's settings")
+    raise Failed(f"{name} answered with error {code}" if isinstance(code, int) else f"{name} did not do it")
 
 
 def call(app_entry, op, args, service, opener=None):
@@ -483,6 +543,8 @@ def call(app_entry, op, args, service, opener=None):
     headers = _headers(app_entry, service["api_key"])
     if data is not None:
         headers["Content-Type"] = "application/json"
+    if app_entry["auth"] == "subsonic":
+        path += ("&" if "?" in path else "?") + subsonic_query(service["user"], service["api_key"])
     req = urllib.request.Request(service["url"] + path, data=data, method=method, headers=headers)
     try:
         with (opener or _opener()).open(req, timeout=TIMEOUT) as r:
@@ -501,6 +563,8 @@ def call(app_entry, op, args, service, opener=None):
         raise Failed(f"Starboard cannot reach {name}") from None
     if len(raw) > MAX_READ:
         raise Failed(f"{name} answered with more than Starboard reads")
+    if app_entry["auth"] == "subsonic":
+        subsonic_answer(name, raw)
     if not op["keep"]:
         return {"ok": True}
     try:

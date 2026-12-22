@@ -15,6 +15,11 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.36.0, 22 December 2026
+
+- **Added:** the capability `own-app-password` and the operation `navidrome.library.scan`. An own app with no API key, such as Navidrome, signs in with its admin's user name and password. Read [An app that signs in with a password](plugin-api-reference.md#an-app-that-signs-in-with-a-password-api-136).
+- **Security:** the password is given on the plug-in's settings form, with Starboard's password, and kept encrypted. Starboard sends a salted token, never the password.
+
 ## Plug-in API 1.35.0, 22 December 2026
 
 - **Added:** the capability `more-resources` and the permission `resources:more`. A plug-in without its own page, such as Convert, may ask for the app ceiling of 2048 MB and 4 processor cores. Before, only a plug-in with `network:port` could. Read [Resources](plugin-manifest-reference.md#resources).

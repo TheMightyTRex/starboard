@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.35.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.36.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -1136,6 +1136,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.36 | 22 December 2026 | `own-app-password`: an own app that signs in with a password, such as Navidrome, which Starboard keeps encrypted; `navidrome.library.scan`. Read [An app that signs in with a password](plugin-api-reference.md#an-app-that-signs-in-with-a-password-api-136) |
 | 1.35 | 22 December 2026 | `more-resources` and the permission `resources:more`: a plug-in without its own page may ask for the app ceiling of 2048 MB and 4 cores. Read [Resources](#resources) |
 | 1.34 | 22 December 2026 | `own-app-operations` and the permission `app:own`: named operations in the app an app plug-in runs, with the app's key kept by Starboard; an action may name an `operation` with `args`; `{setting:<key>}` in `env`. Read [Operations in its own app](plugin-api-reference.md#operations-in-its-own-app-api-134) |
 | 1.33 | 22 December 2026 | `app-operations` and six permissions (`jellyfin:refresh`, `jellyfin:read`, `jellyfin:people`, `jellyfin:manage`, `reelix:read`, `reelix:search`): named operations Starboard runs in an app for the plug-in, with the key it keeps. A plug-in with `starboard_api` from 1.33 cannot ask for `jellyfin:key` or `reelix:key`. Read [App operations](plugin-api-reference.md#app-operations-api-133) |

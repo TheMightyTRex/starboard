@@ -244,6 +244,22 @@ Plug-in API 1.34 lets Starboard run named operations in the app an app plug-in i
   covers a key in the write-ahead log, filled arguments and a hostile list value. Last, it checks that an app with no
   sign-in gets no key, the person gate and the manifest.
 
+### A password Starboard keeps for an app: Navidrome (DASH-886, 22 December 2026)
+
+Plug-in API 1.36 lets Starboard keep Navidrome's admin password, because Navidrome has no API key.
+
+- **The gate.** The password is a secret on the plug-in's settings form, so saving it asks for Starboard's password.
+  The older settings route refuses it.
+- **At rest.** `starboard/sealed.py` encrypts it with AES-GCM. The key is 32 random bytes in `sealed-key`, owner only,
+  opened with `O_NOFOLLOW`; a link or a file of the wrong size is refused. The plug-in id and setting key are bound
+  in, so a value copied elsewhere does not open. A value that does not open counts as no password.
+- **In use.** Opened only for one call. Starboard sends the Subsonic token (MD5 of password and a fresh salt), never
+  the password, and never follows a redirect. The user name must be plain, so it cannot add to the address.
+- **Risk.** Anyone with Starboard's data folder has the key and the value together. That is the same as the other
+  keys Starboard keeps; the encryption keeps it out of plain view. A full backup carries both, encrypted with the
+  backup's own password. The admin can change Navidrome's password at any time.
+- **Tests.** `tests/test_plugin_api_136.py`.
+
 ### More processor and memory for a plug-in without its own page (DASH-885, 22 December 2026)
 
 Plug-in API 1.35 adds the permission `resources:more`. A plug-in without `network:port` may then ask for the app

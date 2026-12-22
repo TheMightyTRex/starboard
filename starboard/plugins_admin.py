@@ -1574,6 +1574,9 @@ def save_settings(data_dir, pid, incoming):
         elif t == "secret":
             if v in (None, ""):
                 continue  # empty keeps the one there is
+            from . import plugin_app_ops
+            if key in plugin_app_ops.sealed_settings(pid):  # API 1.36 (DASH-886): only on the form, behind the gate
+                raise ValueError(f"{s['label']}: give it on the plug-in's settings form, with your Starboard password")
             v = str(v)[:2000]
         elif t in ("text", "folder"):
             v = str(v)[:500]
