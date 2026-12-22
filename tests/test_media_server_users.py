@@ -118,9 +118,10 @@ class EmbyUsers(Server, unittest.TestCase):
 
 
 class Offered(unittest.TestCase):
-    def test_only_jellyfin_offers_it_and_the_others_say_why(self):
+    def test_jellyfin_and_emby_offer_it_and_plex_says_why(self):
         self.assertIn("admin_users", mediaserver.Jellyfin.capabilities)
-        for cls in (emby.Emby, plex.Plex):
+        self.assertIn("admin_users", emby.Emby.capabilities)  # tried on a real Emby (DASH-887)
+        for cls in (plex.Plex,):
             self.assertNotIn("admin_users", cls.capabilities)
             row = [r for r in cls().capability_rows() if r["id"] == "admin_users"][0]
             self.assertFalse(row["can"])
@@ -128,9 +129,9 @@ class Offered(unittest.TestCase):
         with self.assertRaises(services.ServiceError):
             plex.Plex().admin_users([])
         data = {"extras": {"media_server": "emby"}, "services": [EMBY]}
-        self.assertNotIn("people", app_adapters.load("emby").ideas())  # the shared People page (DASH-857)
-        self.assertIn("people", app_adapters.load("jellyfin").ideas())
-        self.assertNotIn("users", mediaserver.admin_overview(data)["parts"])
+        self.assertIn("people", app_adapters.load("emby").ideas())  # the shared People page (DASH-857)
+        self.assertNotIn("people", app_adapters.load("plex").ideas())
+        self.assertNotIn("users", mediaserver.admin_overview(data)["parts"])  # People is a shared page, not an admin part
 
 
 class Route(unittest.TestCase):
