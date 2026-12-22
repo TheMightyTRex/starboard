@@ -64,6 +64,21 @@ Under **More settings**:
 - **Download apps**, **Naming and background work**, **Folders**, **Notifications** and **Lists**.
 - **Information**: **Language of details** and **Region**, each chosen from a list.
 - **Files**, **Requests**, **People**, **Books** and **Music**.
+- **Subtitles**: which subtitles Reelix fetches, in which languages, and from OpenSubtitles.com or Stremio add-ons.
+  Read [Subtitles for Reelix and Bazarr](#subtitles-for-reelix-and-bazarr).
+
+### Subtitles for Reelix and Bazarr
+
+**Subtitles** sets Reelix and, when Starboard installed it beside Reelix, Bazarr, in one place.
+
+- **Languages** and the kinds of subtitle (normal, for deaf and hard of hearing people, forced) are used by
+  Reelix. Turn on **Bazarr uses these languages for new films and series** to give Bazarr the same ones. Bazarr
+  keeps them as its language profile named Starboard, and keeps any other profile you made.
+- The OpenSubtitles.com **User name** and **Password** go to both apps. The **API key** is for Reelix only.
+- **Sources Bazarr asks** chooses the sites Bazarr asks for subtitles. Choose at least one.
+- Reelix fetches subtitles as a film or episode arrives. Bazarr fetches them for what is already in your
+  library. You can use both.
+- To turn a subtitle into another language, add the Lingarr plug-in.
 
 **Version** says which Reelix runs. Read [Switch between the two versions of Reelix](switch-reelix-version.md).
 

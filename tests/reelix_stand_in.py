@@ -9,6 +9,7 @@ any password is taken: any_password=True).
 import copy
 import itertools
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -104,6 +105,8 @@ class StandIn:
         self.other = {"/settings/mediamanagement": {"import_mode": "hardlink_or_copy", "minimum_free_space_mb": 100, "extra_file_extensions": ["srt"],
                                                    "delete_empty_folders": False, "recycle_bin_path": None},
                       "/settings/books": {"write_metadata": True, "metadata_language": "en"}, "/settings/music": {"write_tags": True}}
+        self.subtitles = {"enabled": False, "languages": [], "opensubtitles": {"enabled": False, "api_key": "", "username": "", "password": ""},
+                          "stremio_addons": [], "fetch_after_import": True, "search_missing": True, "upgrade": True}
         self.folders = {"/rootfolders": [{"id": 1, "path": "/data/media/movies", "media_kind": "movie", "free_space": 10 ** 12, "accessible": True}],
                         "/bookrootfolders": [], "/musicrootfolders": [], "/radio/rootfolders": []}
         self.users = [{"id": 1, "username": "admin", "display_name": "admin", "auth_source": "local", "permissions": 1},
@@ -294,6 +297,22 @@ class StandIn:
         if path.startswith("/system/tasks/") and path.endswith("/run"):
             self.tasks_run.append(path.split("/")[3])
             return 202, {"job_id": 1}, None
+        if path == "/settings/subtitles":  # Reelix's subtitles (DASH-862): secrets masked, the mask keeps them
+            if method == "PUT":
+                langs = [dict(lang, code=str(lang.get("code", "")).strip()) for lang in body.get("languages") or []]
+                if body.get("enabled") and not (langs and ((body.get("opensubtitles") or {}).get("enabled") or body.get("stremio_addons"))):
+                    return 400, {"error": "validation", "message": "subtitles need at least one language and one source"}, None
+                if any(not re.fullmatch(r"[a-z]{2}(-[A-Z]{2})?", lang["code"]) for lang in langs):
+                    return 400, {"error": "validation", "message": "a language code is not valid"}, None
+                was = self.subtitles["opensubtitles"]
+                os_ = dict(body.get("opensubtitles") or {})
+                for k in ("api_key", "password"):
+                    if os_.get(k) == "********":
+                        os_[k] = was.get(k, "")
+                self.subtitles = {**self.subtitles, **body, "languages": langs, "opensubtitles": os_}
+            masked = {**self.subtitles, "opensubtitles": {k: ("********" if k in ("api_key", "password") and v else v)
+                                                         for k, v in self.subtitles["opensubtitles"].items()}}
+            return 200, masked, None
         if path in self.other:
             if method == "PUT":
                 self.other[path] = body

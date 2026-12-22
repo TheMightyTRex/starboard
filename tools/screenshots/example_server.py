@@ -1631,6 +1631,15 @@ reelix_site_health.record(str(DATA), [{"enabled": True}, {"enabled": True}, {"en
 REELIX_ADMIN.add("mediaservers", "jellyfin", "Jellyfin", {"url": "http://jellyfin:8096", "api_key": "made-up"})
 REELIX_ADMIN.add("downloadclients", "qbittorrent", "qBittorrent", {"host": "gluetun", "port": 8080, "password": "made-up"})
 REELIX_ADMIN.search.update(proxy={"kind": "http", "host": "gluetun", "port": 8888}, allow_private_addresses=True)
+REELIX_ADMIN.subtitles.update(enabled=True, languages=[{"code": "en", "normal": True, "sdh": True, "forced": False}],
+                              opensubtitles={"enabled": True, "api_key": "made-up", "username": "example", "password": "made-up"})
+
+# A stand-in Bazarr beside it, for Settings, Reelix, Subtitles (DASH-862), on its own port (tests/bazarr_stand_in.py).
+from starboard import reelix_subtitles  # noqa: E402
+from tests.bazarr_stand_in import BazarrStandIn, serve as serve_bazarr  # noqa: E402
+_BAZARR = BazarrStandIn()
+_BAZARR_BASE = serve_bazarr(_BAZARR)[1]
+reelix_subtitles.bazarr_for = lambda data_dir, services: reelix_subtitles.Bazarr(_BAZARR_BASE, _BAZARR.key)
 
 
 # A stand-in Jellyfin for Settings, Apps, Jellyfin, Recommended plug-ins (DASH-404), answering on the fake port under

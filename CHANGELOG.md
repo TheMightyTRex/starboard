@@ -8,6 +8,7 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **Subtitles for Reelix and Bazarr in one place (DASH-862):** Settings, Apps, Reelix has a **Subtitles** section: languages, kinds, OpenSubtitles.com and Stremio add-ons. When Bazarr runs beside Reelix, it also gives Bazarr those languages, the OpenSubtitles.com account and its sources, and keeps Bazarr's other settings.
 - **Add, change and remove a library from Starboard (DASH-860):** Settings, Apps, Jellyfin, **Administration**, **Libraries** has **Add a library**, and **Change** and **Remove** beside each library.
   - Add a library asks for its name, what it holds and its folder. Change sets its name and folders. Each opens in a slide-out with the shared settings form.
   - Adding or changing a library asks first. Removing one needs your Starboard password. The files in its folders stay on the disk.

@@ -28,7 +28,7 @@ import re
 from . import logs, settings_schema
 
 SCHEMAS = pathlib.Path(__file__).resolve().parent / "settings_schemas"
-ADAPTERS = {"reelix": "reelix_forms", "tdarr": "settings_page_apps:Tdarr", "dispatcharr": "settings_page_apps:Dispatcharr",
+ADAPTERS = {"reelix": "reelix_forms", "subtitles": "reelix_subtitles", "tdarr": "settings_page_apps:Tdarr", "dispatcharr": "settings_page_apps:Dispatcharr",
             "jellyfin": "settings_page_apps:Jellyfin"}
 _ROUTE = re.compile(r"^/api/settings/(?P<app>[a-z][a-z0-9-]{0,30})/(?P<page>[a-z][a-z0-9-]{0,30})/(?P<action>open|save|test)$")
 
