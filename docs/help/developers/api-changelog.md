@@ -15,6 +15,14 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.34.0, 22 December 2026
+
+- **Added:** the capability `own-app-operations` and the permission `app:own`. An app plug-in, such as Kavita or Wizarr, gets named operations in its own app, run by Starboard with the app's key. Read [Operations in its own app](plugin-api-reference.md#operations-in-its-own-app-api-134).
+  - Starboard reads the app's key from the plug-in's data folder, a secret it made, or a secret setting. The plug-in never gets it.
+  - An action may name an `operation` with `args` instead of a `path`. Starboard runs it when a person selects the button.
+- **Added:** `{setting:<key>}` in a container's `env`, for a choice, number, switch or time setting.
+- **Security:** a key file that is a link, or a path that leaves the data folder, is refused. An argument Starboard fills from the app's own list is never taken from the caller.
+
 ## Plug-in API 1.33.0 and Starboard API 1.18.0, 22 December 2026
 
 - **Added:** the capability `app-operations`, six permissions and `POST /api/v1/plugin/apps/<app>/<operation>` (Starboard API 1.18.0). Starboard runs a named operation in Jellyfin or Reelix for the plug-in, with the key it keeps. Read [App operations](plugin-api-reference.md#app-operations-api-133).

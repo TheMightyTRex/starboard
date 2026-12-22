@@ -2,7 +2,7 @@
 
 > Starboard is a lightweight home-server dashboard and installer, with a read-only API at /api/v1 and plug-ins that run in locked-down containers. These are its developer pages, for plug-in API 1.28 (the Starboard release after 0.24.0 and later).
 
-<!-- plugin-api: 1.33 -->
+<!-- plugin-api: 1.34 -->
 
 ## Plug-ins
 

@@ -1,6 +1,6 @@
 [Help centre](../README.md) · Developers
 <!-- help: dev / plugins -->
-<!-- plugin-api: 1.33 -->
+<!-- plugin-api: 1.34 -->
 
 # AI prompts for developers
 

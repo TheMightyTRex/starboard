@@ -29,6 +29,15 @@ Security (control plan, platform.md 4c):
 - Audit: one plugin_app_call line for each call (plug-in, operation, result), never an argument value or a key. The
   last 50 calls are kept in the plug-in's folder for its page, "What it asked other apps to do".
 
+Own apps (plug-in API 1.34, capability own-app-operations, DASH-865): an app plug-in such as Kavita runs the app in its
+own container. The registry names such an app with "plugin", the container and port, and where Starboard finds the
+app's key: a file or a SQLite database in the plug-in's data folder, a secret Starboard made for it, or a secret setting
+the person gave. Only that plug-in, with the permission app:own, may run its operations, from a button on its page (an
+action with "operation") or from its own code. The key is read on each call and never handed to the plug-in. A key
+file must be a plain file inside the plug-in's data folder: a link, or a path that leaves the folder, is refused, so the
+app cannot point Starboard at another file. An argument of kind "from" is filled by Starboard from one of the same
+app's list operations, never by the caller.
+
 Nothing runs at rest: no thread, no timer. The rate buckets hold one small entry for each plug-in and operation used in
 the last hour, pruned when read; the waiting reviews hold at most 5 for each plug-in.
 """
@@ -49,7 +58,7 @@ OP = re.compile(r"^[a-z][a-z0-9-]{1,30}(\.[a-z][a-z0-9-]{1,30}){1,3}$")
 RATE = re.compile(r"^([1-9][0-9]{0,3})/(minute|hour)$")
 HOLE = re.compile(r"\{([a-z][a-z0-9_]{0,30})\}")
 WINDOW = {"minute": 60, "hour": 3600}
-KINDS = ("id", "number", "choice", "bool")
+KINDS = ("id", "number", "choice", "bool", "from")
 KEEP_KINDS = ("text", "hex32", "number", "bool")
 METHODS = ("GET", "POST", "DELETE")
 GATES = ("none", "person")
@@ -97,6 +106,14 @@ class NotSetUp(Exception):
     """The app has no saved address and key: 409."""
 
 
+OWN_AUTH = ("x-api-key", "none")
+OWN_PERMISSION = "app:own"
+KEY_SOURCES = ("file", "sqlite", "secret", "setting")
+REL = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}(/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,60}){0,4}$")
+KEY_TEXT = re.compile(r"^[A-Za-z0-9_=+/.-]{8,200}$")
+SAID_HOLE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_.]{0,60})\}")
+
+
 class Failed(Exception):
     """The app did not do it: 502, in words."""
 
@@ -107,12 +124,45 @@ def registry(path=None):
     """The registry, read from disk now. Every entry is checked; a broken one is left out (and the tests fail)."""
     with open(path or REGISTRY, encoding="utf-8") as f:
         raw = json.load(f)
-    apps = raw.get("apps") or {}
+    apps = {k: a for k, a in (raw.get("apps") or {}).items() if not app_problems(k, a)}
     ops = {}
     for op in raw.get("operations") or []:
         if not problems(op, apps):
             ops[op["id"]] = op
     return apps, ops
+
+
+def app_problems(name, a):
+    """What is wrong with one app entry. An own app (API 1.34) names its plug-in, container, port and key source."""
+    if not (isinstance(a, dict) and APP.match(str(name)) and isinstance(a.get("name"), str)):
+        return [f"{name}: an app needs a plain id and a name"]
+    if "plugin" not in a:
+        return [] if a.get("auth") in ("mediabrowser", "x-api-key") else [f"{name}: auth must be mediabrowser or x-api-key"]
+    out = []
+    if not APP.match(str(a.get("plugin"))) or not re.match(r"^[a-z0-9-]{1,30}$", str(a.get("container"))):
+        out.append(f"{name}: plugin and container must be plain ids")
+    if not (isinstance(a.get("port"), int) and 1 <= a["port"] <= 65535):
+        out.append(f"{name}: port must be the app's own port")
+    if a.get("auth") not in OWN_AUTH:
+        out.append(f"{name}: auth must be {' or '.join(OWN_AUTH)}")
+    key = a.get("key")
+    if a.get("auth") == "none":
+        if key is not None:
+            out.append(f"{name}: an app with auth none has no key")
+        return out
+    if not (isinstance(key, dict) and len(set(key) & set(KEY_SOURCES)) == 1):
+        return out + [f"{name}: key must name one of {', '.join(KEY_SOURCES)}"]
+    if "file" in key and not (REL.match(str(key["file"])) and isinstance(key.get("pattern"), str) and "(" in key["pattern"]):
+        out.append(f"{name}: a key file is a plain path in the data folder with a pattern that captures the key")
+    if "sqlite" in key and not (REL.match(str(key["sqlite"])) and re.match(r"^SELECT [A-Za-z0-9_ ,.()=<>'*]+$", str(key.get("query")))):
+        out.append(f"{name}: a key database is a plain path with one SELECT")
+    if "secret" in key and not re.match(r"^[a-z][a-z0-9_]{0,29}$", str(key["secret"])):
+        out.append(f"{name}: secret must name one of the plug-in's secrets")
+    if "setting" in key and not re.match(r"^[a-z][a-z0-9_]{0,40}$", str(key["setting"])):
+        out.append(f"{name}: setting must name one of the plug-in's secret settings")
+    if "prefix" in key and not re.match(r"^[A-Za-z0-9_]{1,10}$", str(key["prefix"])):
+        out.append(f"{name}: prefix is a few letters")
+    return out
 
 
 def problems(op, apps):
@@ -125,8 +175,16 @@ def problems(op, apps):
         out.append("id must be app.thing.verb")
     elif op.get("app") not in apps or not op["id"].startswith(op["app"] + "."):
         out.append(f"{op.get('id')}: app must be one of the registry's apps and start the id")
-    if op.get("permission") not in plugins.APP_OPERATIONS or not str(op.get("permission")).startswith(str(op.get("app")) + ":"):
+    own = isinstance(apps.get(op.get("app")), dict) and "plugin" in apps[op.get("app")]
+    if own and op.get("permission") != OWN_PERMISSION:
+        out.append(f"{op.get('id')}: an own app's operation has the permission {OWN_PERMISSION}")
+    elif not own and (op.get("permission") not in plugins.APP_OPERATIONS or not str(op.get("permission")).startswith(str(op.get("app")) + ":")):
         out.append(f"{op.get('id')}: permission must be one of the app's own operation permissions, never a whole key")
+    if "said" in op and not (isinstance(op["said"], str) and 0 < len(op["said"]) <= 160
+                             and all(f in (op.get("keep") or {}) for f in SAID_HOLE.findall(op["said"]))):
+        out.append(f"{op.get('id')}: said is one sentence whose holes are kept fields")
+    if op.get("list") == "*" and not own:
+        out.append(f"{op.get('id')}: a list of an object's values is only for an own app")
     if op.get("method") not in METHODS:
         out.append(f"{op.get('id')}: method must be GET or POST")
     if op.get("method") == "DELETE" and op.get("gate") != "person":
@@ -153,8 +211,12 @@ def problems(op, apps):
             out.append(f"{op.get('id')}: argument {name} needs choices")
         if a["kind"] == "number" and not (isinstance(a.get("min"), int) and isinstance(a.get("max"), int)):
             out.append(f"{op.get('id')}: argument {name} needs min and max")
+        if a["kind"] == "from" and not (own and isinstance(a.get("op"), str) and a["op"].startswith(op["app"] + ".")
+                                        and isinstance(a.get("field"), str) and isinstance(a.get("pattern"), str)
+                                        and a["pattern"].startswith("^") and a["pattern"].endswith("$")):
+            out.append(f"{op.get('id')}: argument {name} comes from one of the same own app's lists, with a field and a whole pattern")
     for hole in HOLE.findall(str(path)):
-        if hole not in args or args[hole]["kind"] not in ("id", "choice", "number") or not args[hole].get("required"):
+        if hole not in args or args[hole]["kind"] not in ("id", "choice", "number", "from") or not (args[hole].get("required") or args[hole]["kind"] == "from"):
             out.append(f"{op.get('id')}: the path hole {hole} must be a required id, choice or number")
     keep = op.get("keep")
     if not isinstance(keep, dict) or any(k not in KEEP_KINDS for k in keep.values()):
@@ -197,6 +259,10 @@ def clean_args(op, body):
         raise Refused(f"{op['id']} takes no argument named {str(extra[0])[:40]}")
     out = {}
     for name, a in op["args"].items():
+        if a["kind"] == "from":
+            if name in body:
+                raise Refused(f"Starboard fills {name} itself")
+            continue
         if name not in body:
             if a.get("required"):
                 raise Refused(f"{op['id']} needs {name}")
@@ -271,6 +337,106 @@ def service_of(services_list, app):
     return {"url": url.rstrip("/"), "api_key": s["api_key"]}
 
 
+def _plain_open(base, rel):
+    """An open plain file at base/rel, or None. A link anywhere on the way, or a path that leaves base, is refused: the
+    app writes its own data folder, so it must not be able to point Starboard at another file."""
+    base = os.path.realpath(base)
+    path = os.path.join(base, *rel.split("/"))
+    if os.path.realpath(path) != path or not path.startswith(base + os.sep):
+        return None
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    except OSError:
+        return None
+    f = os.fdopen(fd, "rb")
+    import stat
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        f.close()
+        return None
+    return f
+
+
+def _plain_file(base, rel, limit=1024 * 1024):
+    f = _plain_open(base, rel)
+    if not f:
+        return None
+    with f:
+        raw = f.read(limit + 1)
+    return raw if len(raw) <= limit else None
+
+
+def _key_from_database(base, rel, query, tmp_in):
+    """The key from the app's SQLite database. A copy is read, on disk in the plug-in's folder (never in memory), with
+    its write-ahead log, so the app's database is never opened in place and a key made a moment ago is there too."""
+    import shutil
+    import sqlite3
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=tmp_in, prefix=".key-") as tmp:
+        copy = os.path.join(tmp, "app.db")
+        for side, limit in (("", 512 * 1024 * 1024), ("-wal", 128 * 1024 * 1024)):
+            f = _plain_open(base, rel + side)
+            if not f:
+                if side:
+                    continue
+                return None
+            with f, open(copy + side, "wb") as out:
+                shutil.copyfileobj(f, out, 64 * 1024)
+                if out.tell() > limit:
+                    return None
+        try:
+            con = sqlite3.connect(copy)
+            try:
+                row = con.execute(query).fetchone()
+            finally:
+                con.close()
+        except sqlite3.Error:
+            row = None
+    return str(row[0]) if row and row[0] is not None else None
+
+
+def own_service(data_dir, app_entry):
+    """{url, api_key} for an app that runs in a plug-in (API 1.34): the plug-in's own container, and the key read now
+    from where the registry says. NotSetUp, in words, when the plug-in is not there or the app has no key yet."""
+    from . import plugin_cards, plugins_admin
+    pid, name = app_entry["plugin"], app_entry["name"]
+    where = plugins_admin.folder(data_dir, pid)
+    man = plugins_admin._read(os.path.join(where, "manifest.json"), {}) or {}
+    box = next((c for c in man.get("containers") or [] if isinstance(c, dict) and c.get("name") == app_entry["container"]), None)
+    if man.get("id") != pid or not box:
+        raise NotSetUp(f"Add the {name} plug-in first")
+    key = ""
+    src = app_entry.get("key") or {}
+    data = os.path.join(where, "data", app_entry["container"])
+    if "file" in src:
+        raw = _plain_file(data, src["file"]) or b""
+        m = re.search(src["pattern"], raw.decode("utf-8", "replace"))
+        key = m.group(1) if m else ""
+    elif "sqlite" in src:
+        key = _key_from_database(data, src["sqlite"], src["query"], where) or ""
+    elif "secret" in src:
+        key = str((plugins_admin._read(os.path.join(where, "secrets.json"), {}) or {}).get(src["secret"]) or "")
+    elif "setting" in src:
+        key = str((plugins_admin._read(os.path.join(where, "settings.json"), {}) or {}).get(src["setting"]) or "")
+    if key and src.get("prefix"):
+        key = src["prefix"] + key
+    if app_entry["auth"] != "none" and not KEY_TEXT.match(key):
+        raise NotSetUp(f"{name} has no key for Starboard yet. Finish setting {name} up on its own page first"
+                       + (", then give Starboard its key in the plug-in's settings" if "setting" in src else ""))
+    host = plugin_cards._host(pid, box)
+    return {"url": f"http://{host}:{int(app_entry['port'])}", "api_key": key}
+
+
+def service_for(services_list, app, data_dir=None, registry_path=None):
+    """The address and key for any app in the registry: saved in Starboard, or (API 1.34) in the plug-in that runs it."""
+    apps, _ = registry(registry_path)
+    entry = apps.get(app) or {}
+    if "plugin" in entry:
+        if not data_dir:
+            raise NotSetUp(f"Starboard cannot reach {entry.get('name', app)} here")
+        return own_service(data_dir, entry)
+    return service_of(services_list, app)
+
+
 def fingerprint(pid, rid, op, args, base):
     """SHA-256 of what the person reviews: the plug-in, the request, the operation, the request built and the address."""
     method, path, body = build(op, args)
@@ -297,6 +463,8 @@ def _headers(app_entry, key):
     h = {"User-Agent": "Starboard", "Accept": "application/json"}
     if app_entry["auth"] == "mediabrowser":
         h["Authorization"] = f'MediaBrowser Token="{key}"'
+    elif app_entry["auth"] == "none":  # API 1.34: an own app with no sign-in, such as Maintainerr
+        pass
     else:
         h["X-Api-Key"] = key
     return h
@@ -369,7 +537,10 @@ def _kept(kind, v):
 def keep(op, got):
     """Only the fields the operation lists, each of its kind; rows cut to 500 and the answer to 256 KB."""
     where = op.get("list")
-    rows = got if where == "" else (got.get(where) if isinstance(got, dict) and where else None)
+    if where == "*":  # API 1.34: an object keyed by id, such as Tdarr's nodes; the key is kept as _key
+        rows = [{**v, "_key": k} for k, v in got.items() if isinstance(v, dict)] if isinstance(got, dict) else []
+    else:
+        rows = got if where == "" else (got.get(where) if isinstance(got, dict) and where else None)
     single = where is None
     if single:
         rows = [got] if isinstance(got, dict) else []
@@ -478,13 +649,18 @@ def ask(data_dir, plugin, permissions, services_list, app, op_id, body, opener=N
     """One call from a plug-in. LookupError (404) unless the plug-in was approved the operation's permission."""
     pid = plugin["id"]
     app_entry, op = find(app, op_id, registry_path)
-    if op["permission"] not in (permissions or []):
+    if op["permission"] not in (permissions or []) or ("plugin" in app_entry and app_entry["plugin"] != pid):
         raise LookupError("Nothing here for this key")
     args = clean_args(op, body)
     now = now or time.time()
     with _lock:
         _take(pid, op, now)
-    service = service_of(services_list, app)
+    service = service_for(services_list, app, data_dir, registry_path)
+    _enter(pid)
+    try:
+        args = _from_lists(app_entry, op, args, service, opener, registry_path)
+    finally:
+        _leave(pid)
     if op["gate"] == "person":
         return _wait_for_person(data_dir, pid, op, args, now)
     _enter(pid)
@@ -498,7 +674,58 @@ def ask(data_dir, plugin, permissions, services_list, app, op_id, body, opener=N
         _leave(pid)
     _audit(data_dir, pid, op["id"], "ok")
     _record(data_dir, pid, op, "Done" if not op["keep"] else f"Read {len(out.get('items') or [])} rows" if "items" in out else "Read", now=now)
+    if op.get("said"):
+        out["said"] = said(op, out)
     return out
+
+
+def said(op, out):
+    """The operation's sentence with its holes filled from the kept item, as text (API 1.34)."""
+    item = out.get("item") or ((out.get("items") or [{}])[0])
+    return SAID_HOLE.sub(lambda m: str(_dig(item, m.group(1)) if _dig(item, m.group(1)) is not None else "").strip(), op["said"])[:160]
+
+
+def _from_lists(app_entry, op, args, service, opener=None, registry_path=None):
+    """Arguments of kind "from" (API 1.34), filled from one of the same app's list operations: every value of the
+    field that matches the pattern in full, or the first one. Failed, in words, when the app has none yet."""
+    wanted = {n: a for n, a in op["args"].items() if a["kind"] == "from"}
+    if not wanted:
+        return args
+    _, ops = registry(registry_path)
+    out = dict(args)
+    for name, a in wanted.items():
+        src = ops.get(a["op"])
+        if not src or src["app"] != op["app"] or src["method"] != "GET" or a["field"] not in src["keep"]:
+            raise Failed(f"Starboard cannot fill {name}")
+        rows = call(app_entry, src, {}, service, opener).get("items") or []
+        vals = [_dig(r, a["field"]) for r in rows]
+        vals = [v for v in vals if v is not None and not isinstance(v, bool) and re.fullmatch(a["pattern"], str(v))]
+        if not vals:
+            raise Failed(f"{app_entry['name']} has no {a.get('label', name).lower()} yet")
+        out[name] = vals[:50] if a.get("all") else vals[0]
+    return out
+
+
+def run_action(data_dir, pid, manifest, act, services_list=None, opener=None, registry_path=None):
+    """A button on an own app plug-in's page that names an operation (API 1.34): Starboard runs it for the person who
+    pressed it. Arguments come from the manifest, as fixed values or {setting:<key>} from the plug-in's settings."""
+    from . import plugins_admin
+    app = str(act.get("operation", "")).split(".", 1)[0]
+    settings = plugins_admin._read(os.path.join(plugins_admin.folder(data_dir, pid), "settings.json"), {}) or {}
+    body = {}
+    for k, v in (act.get("args") or {}).items():
+        m = re.fullmatch(r"\{setting:([a-z][a-z0-9_]{0,40})\}", v) if isinstance(v, str) else None
+        if m:
+            v = settings.get(m.group(1), next((st.get("default") for st in manifest.get("settings") or []
+                                               if isinstance(st, dict) and st.get("key") == m.group(1)), None))
+            if v is None:
+                raise Refused("Save the plug-in's settings first")
+        body[k] = v
+    out = ask(data_dir, {"id": pid}, manifest.get("permissions") or [], services_list, app, act["operation"], body,
+              opener=opener, registry_path=registry_path)
+    if out.get("waiting"):
+        return {"said": "It waits for you to review it under What it asked other apps to do, on this page"}
+    return {"said": out.get("said") or f"Done: {act.get('label', '')}"}
 
 
 def _tidy(now):
@@ -524,7 +751,7 @@ def _wait_for_person(data_dir, pid, op, args, now):
     return {"ok": True, "waiting": rid, "said": "Waiting for a person to review it on the plug-in's page"}
 
 
-def waiting(pid, services_list, registry_path=None, now=None):
+def waiting(pid, services_list, registry_path=None, now=None, data_dir=None):
     """What waits for review, as the page shows it: the operation in words, each argument with its label, and the
     fingerprint of exactly that. A request whose operation left the registry, or whose app has no address, is shown
     as such and cannot be run."""
@@ -541,7 +768,7 @@ def waiting(pid, services_list, registry_path=None, now=None):
             continue
         lines = [{"label": op["args"][k].get("label", k), "value": str(v)} for k, v in w["args"].items()]
         try:
-            base = service_of(services_list, op["app"])["url"]
+            base = service_for(services_list, op["app"], data_dir, registry_path)["url"]
             fp = fingerprint(pid, w["id"], op, w["args"], base)
         except NotSetUp:
             fp = None
@@ -569,7 +796,7 @@ def decide(data_dir, pid, rid, decision, given, services_list, opener=None, regi
         with _lock:
             _waiting.setdefault(pid, {})[rid] = w
         raise Refused("Choose run or decline")
-    service = service_of(services_list, op["app"])
+    service = service_for(services_list, op["app"], data_dir, registry_path)
     if not (isinstance(given, str) and secrets.compare_digest(given, fingerprint(pid, rid, op, w["args"], service["url"]))):
         _audit(data_dir, pid, op["id"], "refused: changed after review", by="person")
         _record(data_dir, pid, op, "Refused: it changed after review", by="person", now=now)

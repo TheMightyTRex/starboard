@@ -278,6 +278,9 @@ def action(data_dir, pid, aid, opener=None):
     act = next((a for i, a in enumerate(m.get("actions") or []) if isinstance(a, dict) and (a.get("id") or str(i)) == aid), None)
     if not act or not m.get("containers"):
         raise LookupError("No such button")
+    if act.get("operation"):  # API 1.34 (DASH-865): Starboard runs it in the plug-in's own app, with the key it keeps
+        from . import plugin_app_ops
+        return plugin_app_ops.run_action(data_dir, pid, m, act, opener=opener)
     tid = plugin_tasks.reserve(data_dir, pid, act.get("id") or aid, act["label"], act.get("time_limit_minutes", 10)) \
         if act.get("task") is True else None
     main = m["containers"][0]

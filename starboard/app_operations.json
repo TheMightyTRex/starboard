@@ -2,7 +2,16 @@
   "_about": "Plug-in API 1.33 (DASH-859): the only app operations a plug-in may ask Starboard to run. A new operation needs a Starboard release and a security review. Read from disk on each call by starboard/plugin_app_ops.py; checked by tests/test_plugin_api_133.py.",
   "apps": {
     "jellyfin": {"name": "Jellyfin", "auth": "mediabrowser"},
-    "reelix": {"name": "Reelix", "auth": "x-api-key"}
+    "reelix": {"name": "Reelix", "auth": "x-api-key"},
+    "kavita": {"name": "Kavita", "auth": "x-api-key", "plugin": "kavita", "container": "app", "port": 5000,
+               "key": {"sqlite": "kavita.db", "query": "SELECT Key FROM AppUserAuthKey ORDER BY Id LIMIT 1"}},
+    "seerr": {"name": "Seerr", "auth": "x-api-key", "plugin": "seerr", "container": "app", "port": 5055,
+              "key": {"file": "settings.json", "pattern": "\"apiKey\"\\s*:\\s*\"([A-Za-z0-9=+/]{20,120})\""}},
+    "maintainerr": {"name": "Maintainerr", "auth": "none", "plugin": "maintainerr", "container": "app", "port": 6246},
+    "tdarr": {"name": "Tdarr", "auth": "x-api-key", "plugin": "tdarr", "container": "server", "port": 8265,
+              "key": {"secret": "api_key", "prefix": "tapi_"}},
+    "wizarr": {"name": "Wizarr", "auth": "x-api-key", "plugin": "wizarr", "container": "app", "port": 5690,
+               "key": {"setting": "wizarr_api_key"}}
   },
   "operations": [
     {"id": "jellyfin.libraries.list", "app": "jellyfin", "permission": "jellyfin:read", "method": "GET",
@@ -52,6 +61,16 @@
      "path": "/search", "body": {"kind": "{kind}", "ids": ["{id}"]},
      "args": {"kind": {"kind": "choice", "choices": {"movie": "movie", "episode": "episode", "series": "series"}, "required": true, "label": "Film, episode or series"},
               "id": {"kind": "number", "min": 1, "max": 1000000000000, "required": true, "label": "Reelix id"}},
-     "keep": {}, "rate": "30/hour", "gate": "none", "words": "Start a search in Reelix for one film, episode or series"}
+     "keep": {}, "rate": "30/hour", "gate": "none", "words": "Start a search in Reelix for one film, episode or series"},
+    {"id": "kavita.libraries.scan", "app": "kavita", "permission": "app:own", "method": "POST", "path": "/api/Library/scan-all", "args": {}, "keep": {}, "rate": "6/hour", "gate": "none", "words": "Scan every library in Kavita for new and changed files"},
+    {"id": "kavita.cleanup.run", "app": "kavita", "permission": "app:own", "method": "POST", "path": "/api/Server/cleanup", "args": {}, "keep": {}, "rate": "6/hour", "gate": "none", "words": "Run Kavita's clean-up of its covers, cache and old backups"},
+    {"id": "seerr.job.run", "app": "seerr", "permission": "app:own", "method": "POST", "path": "/api/v1/settings/jobs/{job}/run", "args": {"job": {"kind": "choice", "required": true, "label": "Job", "choices": {"full-scan": "jellyfin-full-scan", "recent-scan": "jellyfin-recently-added-scan", "availability": "availability-sync", "downloads": "download-sync", "images": "image-cache-cleanup"}}}, "keep": {}, "rate": "12/hour", "gate": "none", "words": "Run one of Seerr's jobs now, such as a Jellyfin library scan"},
+    {"id": "maintainerr.rules.run", "app": "maintainerr", "permission": "app:own", "method": "POST", "path": "/api/rules/execute", "args": {}, "keep": {}, "rate": "6/hour", "gate": "none", "words": "Run Maintainerr's rules now, which fills its collections"},
+    {"id": "maintainerr.collections.handle", "app": "maintainerr", "permission": "app:own", "method": "POST", "path": "/api/collections/handle", "args": {}, "keep": {}, "rate": "6/hour", "gate": "person", "words": "Let Maintainerr act on its collections now, which can remove media"},
+    {"id": "tdarr.nodes.list", "app": "tdarr", "permission": "app:own", "method": "GET", "path": "/api/v2/get-nodes", "args": {}, "list": "*", "keep": {"_key": "text", "nodeName": "text", "nodePaused": "bool"}, "rate": "60/minute", "gate": "none", "words": "List Tdarr's nodes and whether each is paused"},
+    {"id": "tdarr.node.pause", "app": "tdarr", "permission": "app:own", "method": "POST", "path": "/api/v2/update-node", "body": {"data": {"nodeID": "{node}", "nodeUpdates": {"nodePaused": true}}}, "args": {"node": {"kind": "from", "op": "tdarr.nodes.list", "field": "_key", "pattern": "^[A-Za-z0-9_-]{1,64}$", "label": "Node"}}, "keep": {}, "rate": "30/hour", "gate": "none", "words": "Pause Tdarr's node, so it starts no new work"},
+    {"id": "tdarr.node.resume", "app": "tdarr", "permission": "app:own", "method": "POST", "path": "/api/v2/update-node", "body": {"data": {"nodeID": "{node}", "nodeUpdates": {"nodePaused": false}}}, "args": {"node": {"kind": "from", "op": "tdarr.nodes.list", "field": "_key", "pattern": "^[A-Za-z0-9_-]{1,64}$", "label": "Node"}}, "keep": {}, "rate": "30/hour", "gate": "none", "words": "Let Tdarr's node start work again"},
+    {"id": "wizarr.servers.list", "app": "wizarr", "permission": "app:own", "method": "GET", "path": "/api/servers", "args": {}, "list": "servers", "keep": {"id": "number", "name": "text", "server_type": "text"}, "rate": "60/minute", "gate": "none", "words": "List the media servers Wizarr invites people to"},
+    {"id": "wizarr.invitation.create", "app": "wizarr", "permission": "app:own", "method": "POST", "path": "/api/invitations", "body": {"server_ids": "{servers}", "expires_in_days": "{days}", "unlimited": false}, "args": {"servers": {"kind": "from", "op": "wizarr.servers.list", "field": "id", "pattern": "^[0-9]{1,9}$", "all": true, "label": "Media servers"}, "days": {"kind": "choice", "choices": {"1": 1, "7": 7, "30": 30}, "default": "7", "label": "Days it lasts"}}, "keep": {"invitation.code": "text", "invitation.expires": "text"}, "said": "Invitation made. Its code is {invitation.code}. Open Wizarr, Invitations, to copy its link", "rate": "20/hour", "gate": "none", "words": "Make an invitation in Wizarr for one person to join your media server"}
   ]
 }
