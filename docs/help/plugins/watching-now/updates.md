@@ -1,12 +1,13 @@
 # Watching now: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Watching now 1.1.6 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Watching now 1.1.7 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.7 | 1.14 or later | 20 December 2026 |
 | 1.1.6 | 1.14 or later | 9 December 2026 |
 | 1.1.5 | 1.14 or later | 26 November 2026 |
 | 1.1.4 | 1.14 or later | 19 November 2026 |
@@ -17,6 +18,12 @@ Watching now 1.1.6 is the latest version. It needs Starboard with plug-in API 1.
 | 1.0.0 | 1.1 or later | 12 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.1.7
+
+Changed:
+
+- **Says what it needs:** it needs Jellyfin added in **Settings**, **Apps**, and the catalogue says so before you add it.
 
 ## What is new in 1.1.6
 

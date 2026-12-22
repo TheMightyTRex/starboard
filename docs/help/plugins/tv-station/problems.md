@@ -13,7 +13,7 @@ q: Where is the problem?
   A channel has nothing on -> 4
   Branding was not used -> 6
   There are no coming-up trailers -> 7
-  The schedule grid does not open -> 8
+  The studio does not open -> 8
   Jellyfin's Live TV has no programmes -> 9
   The waiting screen or music was refused -> 10
   A series starts from an episode I have watched -> 11
@@ -28,7 +28,7 @@ q2: What happens?
 5: Check the stream #check-the-stream
 6: Fix the pack and upload it again #fix-the-pack-and-upload-it-again
 7: Give coming-up trailers what they need #give-coming-up-trailers-what-they-need
-8: Open the schedule grid #open-the-schedule-grid
+8: Open the studio #open-the-studio
 9: Check Jellyfin has the guide #check-jellyfin-has-the-guide
 10: Choose a file it can use #choose-a-file-it-can-use
 11: Count what you have watched #count-what-you-have-watched
@@ -62,46 +62,53 @@ Each channel someone watches uses your server, and **Channels playing at once** 
 
 A channel with nothing in **What it shows**, or whose series and films Jellyfin no longer has, has nothing to play.
 
-1. Open the channel in **Channels** and add a series, film, collection or playlist.
+1. In the studio, open the channel under **Networks and channels** and add a series, film, collection or playlist.
 2. Select **Read the channels from Jellyfin again**.
-3. Check **Today and tomorrow** on the channel's page.
+3. Open **Schedule**, then **Next 24 hours**, and check the channel has programmes.
 
 ## Check the stream
 
-1. Select **Preview a frame** on the channel's page. If it says what went wrong, such as Jellyfin not answering, fix that first.
-2. A programme that will not play is replaced by a slate with the station's name for 20 seconds, then the channel goes on.
-3. Check **System**, then **Logs**, for Create your own TV channel.
-4. If the server is busy, choose **Lighter (720p)** in **Picture quality**. Or turn off the corner logo and the title bars for that channel, so it copies its programmes with no converting.
+1. A programme that will not play is replaced by a slate with the station's name for 20 seconds, then the channel goes on.
+2. In the studio, open the channel, then **Troubleshoot**, and select **Run the channel once**. The channel's FFmpeg runs for about 6 seconds, as the stream would run it now, with its picture sent nowhere. The page then shows whether it played, the settings that made its command, what the programme's file holds (its picture, sound and subtitle tracks, and whether it is HDR), FFmpeg's log with errors and warnings marked, and the command itself. The Jellyfin key is hidden in both. It runs only when you select the button, and counts as one of the channels playing at once while it runs.
+
+   ![A channel's Troubleshoot section before a run, with Run the channel once outlined (step 2)](../../images/plugins/tv-station/troubleshoot-a-channel-1.png)
+
+3. The first error in the log usually names the fault: a file Jellyfin cannot find, a sound or subtitle track that is not there, or Jellyfin not answering.
+
+   ![The Troubleshoot report after Run the channel once on a channel whose Jellyfin cannot be reached, with the notice It did not play cleanly and the count of FFmpeg's log lines, 4 errors and 0 warnings, outlined. The first error says the Jellyfin address could not be found](../../images/plugins/tv-station/troubleshoot-a-channel-2.png)
+
+4. Check **System**, then **Logs**, for Create your own TV channel.
+5. If the server is busy, choose **Lighter (720p)** in **Picture quality**. Or turn off the corner logo and the title bars for that channel, so it copies its programmes with no converting.
 
 ## Fix the pack and upload it again
 
 The pack is checked before anything in it is used, and the pack in use stays when it does not pass.
 
-1. In **Branding**, read **The last pack checked**. Each row names a file and what to change. For example, a logo may have no transparent parts, or a file name may not be one the pack uses.
+1. In the studio, open **Broadcast packs** and read the message on the pack's card. It names a file and what to change. For example, a logo may have no transparent parts, or a file name may not be one the pack uses.
 2. Change those files. [Make branding](https://themightytrex.github.io/starboard-plugins/help/use/make-a-broadcast-pack.html) has every name, size and length.
-3. Zip the folder again and select **Upload a pack**.
-4. Still refused: download the template, put your files in its folders with the same names, and upload that.
+3. Zip the folder again and add it as a pack, in the studio's **Media library** or **Broadcast packs**.
+4. Still refused: take the template from **Broadcast packs**, put your files in its folders with the same names, and upload that.
 
 ## Give coming-up trailers what they need
 
-1. Check the channel has something to make coming-up trailers with: its **Waiting screen and coming-up trailers** card says how its coming-up trailers are made. Branding with a coming-up trailer works, and so does music. To add music, upload some in **What plays between programmes**, under **Music for coming-up trailers**, or on the channel's card. The channel then gets plain coming-up trailers on its colour.
-2. Check **Make coming-up trailers in quiet hours** is on, in the plug-in's settings under **Coming-up trailers**.
+1. Check the channel has something to make coming-up trailers with: its **Waiting screen and coming-up trailers** area in the studio says how its coming-up trailers are made. Branding with a coming-up trailer works, and so does music. To add music, add some in the studio's **Media library**, or choose a pack that has a coming-up trailer. The channel then gets plain coming-up trailers on its colour.
+2. Check **Make coming-up trailers in quiet hours** is on, in the studio's **Station settings**, under **Coming-up trailers**.
 3. Coming-up trailers are made in Starboard's quiet hours while nobody is watching anything in Jellyfin. To make them now, select **Make coming-up trailers now** on the plug-in's tab, with nothing playing.
 4. A channel needs programmes in the next 6 days that start at least 2 hours from now.
 
-## Open the schedule grid
+## Open the studio
 
-The grid is on the plug-in's own page on your home network, not inside Starboard, so it opens in a new tab.
+The studio is on the plug-in's own page on your home network, not inside Starboard, so it opens in a new tab.
 
-1. In **Schedule grid**, select **Open the schedule grid** under the channel. Use a desktop browser: on a phone or tablet the page says to use a computer.
-2. Check Starboard is 0.24.0 or later, in **Settings**, **Updates**: the link then uses the address you opened Starboard with. With an older Starboard it uses the server's home network address. A browser that reaches Starboard another way, such as by a name or from outside your home, may not reach that address.
-3. If the grid says to add a channel first, add one in **Channels**.
-4. Still nothing: on the plug-in's tab, under **Its web page**, select **Open**. If that page does not open either, the browser cannot reach the plug-in's port: open Starboard from a computer on your home network.
+1. Under **Settings**, **Plug-ins**, **Create your own TV channel**, **Studio**, select **Open the studio**. Use a desktop browser: on a phone or tablet the studio says to use a computer.
+2. If there is no link, the plug-in does not know its address yet. On the plug-in's tab, under **Its web page**, select **Open** once, then try again.
+3. A browser that reaches Starboard another way, such as by a name or from outside your home, may not reach the plug-in's port. Open Starboard from a computer on your home network.
+4. If the studio says to add a channel first, add one under **Networks and channels**.
 
 ## Check Jellyfin has the guide
 
-1. Open **Guide**: it starts by saying when Jellyfin last read the guide and how many programmes it had.
-2. If Jellyfin has not read it, or not lately, select **Refresh Jellyfin's guide** in **Actions**, wait a minute, and open **Guide** again.
+1. In Jellyfin, go to **Dashboard**, then **Live TV**, and check the guide shows programmes for your channels.
+2. If Jellyfin has not read it, or not lately, select **Refresh Jellyfin's guide** in **Actions**, and wait a minute.
 3. In Jellyfin, the channels are under **Live TV**, then **Channels** or **Guide**. Some Jellyfin apps keep the guide for a while; close the app and open it again.
 4. Still nothing: [Give Jellyfin its address](#give-jellyfin-its-address).
 
@@ -114,12 +121,11 @@ Every file is checked with FFmpeg before it is used, and the message says what w
 
 ## Count what you have watched
 
-A series on the schedule grid can be set to **From the next episode not watched**. It then starts at the first episode, in the channel's order, that Jellyfin says was not played. The channel must also not have played it to someone watching. The channel never tells Jellyfin what it played, so an episode watched on the channel is not marked as played in Jellyfin.
+A series in the studio's schedule can be set to **From the next episode not watched**. It then starts at the first episode, in the channel's order, that Jellyfin says was not played. The channel must also not have played it to someone watching. The channel never tells Jellyfin what it played, so an episode watched on the channel is not marked as played in Jellyfin.
 
-1. Open the channel in **Channels**. On its **Played on this channel** card, check **Count what this channel has played as watched** is **Yes**.
-2. Check the episode is listed as **Watched**. An episode counts once 70% or more of it was played to someone watching; **Part watched** means less was.
-3. For an episode watched somewhere else, mark it as played in Jellyfin.
-4. Open the schedule grid, select the series and choose **From the next episode not watched** again. Where it starts is worked out when you choose it.
+1. An episode counts once 70% or more of it was played to someone watching on the channel.
+2. For an episode watched somewhere else, mark it as played in Jellyfin.
+3. In the studio, open **Schedule**, select the series and choose **From the next not watched** again. Where it starts is worked out when you choose it.
 
 ## Update the plug-in
 

@@ -1,12 +1,14 @@
 # Uptime and status: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Uptime and status 2.1.2 is the latest version. It takes over Outside services and needs Starboard with plug-in API 1.17 or later.
+Uptime and status 2.1.4 is the latest version. It takes over Outside services and needs Starboard with plug-in API 1.17 or later.
 
 ## Versions
 
 | Version | Name | Needs plug-in API | Released |
 |---|---|---|---|
+| 2.1.4 | Uptime and status | 1.17 or later | 20 December 2026 |
+| 2.1.3 | Uptime and status | 1.17 or later | 16 December 2026 |
 | 2.1.2 | Uptime and status | 1.17 or later | 9 December 2026 |
 | 2.1.1 | Uptime and status | 1.17 or later | 26 November 2026 |
 | 2.1.0 | Uptime and status | 1.17 or later | 25 November 2026 |
@@ -26,6 +28,18 @@ The catalogue offers each Starboard the newest version it can run, so a Starboar
 - **Your cards stay:** the one-line card is now **All checks** and the list is **Checks**.
 - **It asks for two more permissions**, marked as new before you update. One is its own page on your home network (`network:port`). The other is sending alerts through Starboard (`alerts:send`).
 - **Its own image:** the update downloads it once, about 25 MB.
+
+## What is new in 2.1.4
+
+Changed:
+
+- **Matches the design system again:** it uses the latest shared styles.
+
+## What is new in 2.1.3
+
+Changed:
+
+- **Design system copy updated:** it uses the latest shared styles, including the keyboard stop on tables that scroll sideways.
 
 ## What is new in 2.1.2
 

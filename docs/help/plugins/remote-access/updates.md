@@ -1,12 +1,13 @@
 # Remote access: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Remote access 1.1.6 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Remote access 1.1.7 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.7 | 1.14 or later | 20 December 2026 |
 | 1.1.6 | 1.14 or later | 9 December 2026 |
 | 1.1.5 | 1.14 or later | 26 November 2026 |
 | 1.1.4 | 1.14 or later | 18 November 2026 |
@@ -17,6 +18,16 @@ Remote access 1.1.6 is the latest version. It needs Starboard with plug-in API 1
 | 1.0.0 | 1.8 or later | 13 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.1.7
+
+Changed:
+
+- **Clearer help:** the Tailscale name setting says the name ends in `.ts.net`.
+
+Security:
+
+- **Newer base images:** Tailscale 1.106.5 in place of 1.104.4, and Cloudflare Tunnel (cloudflared) 2026.12.0 in place of 2026.10.1, with their security fixes.
 
 ## What is new in 1.1.6
 

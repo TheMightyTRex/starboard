@@ -1,12 +1,13 @@
 # Calibre-Web: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Calibre-Web 1.2.1 is the latest version. It needs Starboard with plug-in API 1.20 or later.
+Calibre-Web 1.2.2 is the latest version. It needs Starboard with plug-in API 1.20 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.2.2 | 1.20 or later | 20 December 2026 |
 | 1.2.1 | 1.20 or later | 26 November 2026 |
 | 1.2.0 | 1.20 or later | 26 November 2026 |
 | 1.1.1 | 1.14 or later | 17 November 2026 |
@@ -14,6 +15,12 @@ Calibre-Web 1.2.1 is the latest version. It needs Starboard with plug-in API 1.2
 | 1.0.0 | 1.13 or later | 13 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.2.2
+
+Changed:
+
+- **Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed.
 
 ## What is new in 1.2.0
 

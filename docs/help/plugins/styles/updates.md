@@ -1,12 +1,13 @@
 # Styles: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Styles 1.6.1 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Styles 1.6.2 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.6.2 | 1.14 or later | 20 December 2026 |
 | 1.6.1 | 1.14 or later | 26 November 2026 |
 | 1.6.0 | 1.14 or later | 20 November 2026 |
 | 1.5.0 | 1.14 or later | 18 November 2026 |
@@ -15,6 +16,12 @@ Styles 1.6.1 is the latest version. It needs Starboard with plug-in API 1.14 or 
 | 1.3.0 | 1.2 or later | 12 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.6.2
+
+Changed:
+
+- **Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed.
 
 ## What is new in 1.6.0
 

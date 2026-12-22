@@ -1,12 +1,13 @@
 # Tdarr: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Tdarr 1.1.2 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Tdarr 1.1.3 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.3 | 1.14 or later | 20 December 2026 |
 | 1.1.2 | 1.14 or later | 26 November 2026 |
 | 1.1.1 | 1.14 or later | 17 November 2026 |
 | 1.1.0 | 1.14 or later | 15 November 2026 |
@@ -15,6 +16,13 @@ Tdarr 1.1.2 is the latest version. It needs Starboard with plug-in API 1.14 or l
 Versions 1.0.1 and 1.0.0, from 13 November 2026, are no longer offered.
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.1.3
+
+Changed:
+
+- **Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed.
+- **Correct steps:** adding it from elsewhere names **Catalogue** and **The plug-in's manifest address**, and removing Tdarr from the main install goes through **Settings**, **Apps**, **Install apps**.
 
 ## What is new in 1.1.1
 
