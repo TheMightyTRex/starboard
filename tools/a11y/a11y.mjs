@@ -638,6 +638,9 @@ if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
     await page.waitForTimeout(200);
     await axe("settings-jellyfin.html, Administration read", "light");
     await structure("settings-jellyfin.html, Administration read");
+    // A whole list is never a live region, or each redraw reads it all out (DASH-887).
+    const liveLists = await page.evaluate(() => [...document.querySelectorAll("[aria-live],[role=status],[role=log]")].filter((e) => e.querySelector("table")).map((e) => e.id || e.className));
+    if (liveLists.length) add("settings-jellyfin.html, Administration read", "screen reader", "whole-list-live", liveLists.join(", "), liveLists.length);
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await page.waitForTimeout(150);
     await axe("settings-jellyfin.html, Administration read", "dark");

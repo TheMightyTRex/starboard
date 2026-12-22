@@ -174,6 +174,8 @@ class Offered(unittest.TestCase):
         for c in self.NEW:
             self.assertIn(c, mediaserver.Jellyfin.capabilities)
             for cls in (emby.Emby, plex.Plex):
+                if cls is emby.Emby and c == "admin_devices":  # tried on a real Emby (DASH-887)
+                    continue
                 self.assertNotIn(c, cls.capabilities)
                 row = [r for r in cls().capability_rows() if r["id"] == c][0]
                 self.assertFalse(row["can"])

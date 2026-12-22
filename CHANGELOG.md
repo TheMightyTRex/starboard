@@ -22,6 +22,14 @@ add features.
 - **Stop a stream and run maintenance on Plex (DASH-860):** Plex's **Administration** now has **Now playing**, with **Stop**, which asks first and needs Plex Pass.
   - **Libraries** has **Empty the trash** beside each library and for every library. Plex forgets items whose files have gone. It asks first.
   - **Scheduled tasks** adds **Clean old bundles now** and **Optimise the database now**, beside Plex's own maintenance tasks.
+- **Emby's libraries, people and devices (DASH-860, DASH-887):** tried on a real Emby 4.10, so they are on for Emby too.
+  - **Libraries** has **Add a library**, **Change** and **Remove**. Emby changes a library by its id, so Starboard asks it that way.
+  - **People** has pause, resume, make or end an administrator, **Change access** and remove. The last administrator who can sign in is always kept.
+  - **Devices** lists each device with its app and last use, and signs one out.
+- **Media server tab, easier with a screen reader (DASH-887):**
+  - A screen reader no longer reads a whole list out each time Starboard draws it again.
+  - It hears each result once, and **Read** says how many it found.
+  - When **Add a library** closes, focus goes back to it.
 - **Plug-in API 1.32: settings forms and tasks with progress (DASH-858):** plug-in settings and pages can use the settings form Starboard's own pages use. Starboard checks every value and asks for your password before a secret or address changes. A plug-in button can also be a task, with its steps, progress and log in a slide-out. The changes are in [Plug-in API 1.32](docs/help/developers/api-changelog.md#plug-in-api-1320-and-starboard-api-1170-21-december-2026).
 - **App adapters for the shared pages (DASH-857):** each app gets one adapter. It says which shared ideas the app supports, such as People, Libraries, Backups and Now playing. Jellyfin is the first. One route, `/api/shared/<app>`, reads each idea only when you open it.
   - A change is read back from the app and said in words, with the old and the new state.

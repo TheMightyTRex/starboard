@@ -44,7 +44,7 @@ class Adapter(unittest.TestCase):
 
     def test_another_media_server_offers_only_what_its_capabilities_say(self):
         self.assertEqual(app_adapters.load("plex").ideas(), {"playing": ["stop"], "libraries": ["scan", "refresh", "empty_trash"], "tasks": ["run"]})
-        self.assertEqual(list(app_adapters.load("emby").ideas()), ["libraries", "tasks"])
+        self.assertEqual(list(app_adapters.load("emby").ideas()), ["people", "libraries", "tasks", "devices"])  # DASH-887: tried on a real Emby
 
     def test_every_risky_change_is_a_known_idea_and_action(self):
         for idea, action in app_adapters.RISK:

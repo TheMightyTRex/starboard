@@ -9,21 +9,32 @@ from .. import mediaserver, services
 ID_RE = re.compile(r"^[0-9A-Za-z]{1,40}$")
 
 
+BASE = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "updates")  # DASH-566: Play links and Watched
+# Parts built for Emby (DASH-860, batch A1), each switched on by naming it in TRIED once tried on a real Emby (DASH-887).
+# part: (capabilities, shared-page changes)
+READY = {
+    "libraries": ((), (("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"))),
+    "people": (("admin_users",), (("people", "access"),)),
+    "devices": (("admin_devices",), ()),
+}
+TRIED = ("libraries", "people", "devices")  # DASH-887: each tried on a real Emby 4.10.3 (a throwaway container)
+
+
 class Emby(mediaserver.MediaBrowser):
     id = "emby"
     name = "Emby"
     service_type = "emby"
     prefix = "/emby"
     page = mediaserver.PAGE
-    capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "updates")  # DASH-566: Play links and Watched; the rest are Jellyfin's so far (limits)
+    capabilities = BASE + tuple(c for p in TRIED for c in READY[p][0])
+    shared_actions = tuple(a for p in TRIED for a in READY[p][1])
+    STREAMS_KEY = "SimultaneousStreamLimit"  # Emby's name for the most streams at once
     limits = {
         "admin_playback": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
-        "admin_devices": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
         "admin_network": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
         "admin_keys": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
         "admin_branding": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
         "admin_backups": "Emby has no backup of its own data through its interface. Starboard's backups copy its settings folder",
-        "admin_users": "Starboard has the account changes ready for Emby and keeps them off until you try them on a real Emby. Use Emby's dashboard, Users",
         "restart": "Emby's restart is in its own dashboard; Starboard restarts its container from Settings, Manage apps",
         "own_plugins": "Emby's own plug-ins are managed in Emby's dashboard, Plugins",
         "conversion_test": "Starboard's test of video conversion runs against Jellyfin's ffmpeg only",
@@ -38,22 +49,44 @@ class Emby(mediaserver.MediaBrowser):
 
     admin_coverage_rows = (
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
-        ("Libraries: add, rename or remove one, and change its folders and options", "later", "Not in Starboard yet. Use Emby's dashboard, Library.", "/web/index.html#!/dashboard"),
+        ("Libraries: add, rename or remove one, and change its folders", "starboard", "On this tab, under Administration, Libraries.", ""),
+        ("Libraries: the options of each", "later", "Not in Starboard yet. Use Emby's dashboard, Library.", "/web/index.html#!/librarysetup"),
         ("People: their passwords", "later", "Starboard's change of an Emby password is built but stays hidden until it is tried on a real Emby. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
-        ("People: pause or resume an account, make or end an administrator, remove an account", "later", "Built, but kept off until it is tried on a real Emby. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
-        ("People: add an account, and the libraries and rights each can use", "later", "Not in Starboard yet. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
+        ("People: pause or resume an account, make or end an administrator, remove an account", "starboard", "On this tab, under Administration, People.", ""),
+        ("People: the libraries each can use, the highest rating, download and delete rights, and streams at once", "starboard", "On this tab, under Administration, People, Change access.", ""),
+        ("People: add an account", "later", "Not in Starboard yet. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
         ("Scheduled tasks: read, and run now", "starboard", "On this tab, under Administration.", ""),
         ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Emby's dashboard, Scheduled Tasks.", "/web/index.html#!/scheduledtasks"),
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
         ("Video conversion", "server", "Hardware conversion needs Emby Premiere and is set in Emby's dashboard, Transcoding.", "/web/index.html#!/transcoding"),
         ("Remote access, ports and the network", "later", "Not in Starboard yet. Use Emby's dashboard, Network.", "/web/index.html#!/networking"),
         ("Emby's own plug-ins and their updates", "later", "Not in Starboard yet. Use Emby's dashboard, Plugins.", "/web/index.html#!/plugins"),
-        ("Devices, sessions and API keys", "later", "Not in Starboard yet. Use Emby's dashboard, Devices and API Keys.", "/web/index.html#!/devices"),
+        ("Devices: list and sign out", "starboard", "On this tab, under Administration, Devices.", ""),
+        ("Sessions and API keys", "later", "Not in Starboard yet. Use Emby's dashboard, API Keys.", "/web/index.html#!/apikeys"),
         ("Server name, language and branding", "later", "Not in Starboard yet. Use Emby's dashboard, Settings.", "/web/index.html#!/dashboard"),
         ("Update the server", "starboard", "Ready to update changes its container and waits while anyone is watching.", ""),
         ("Live TV and recording", "server", "Needs Emby Premiere, and is set up in Emby's dashboard, Live TV.", "/web/index.html#!/livetv"),
         ("Backup of the server's own database", "no", "Emby has no way to do it through its interface. Starboard's backups copy its settings folder.", ""),
     )
+
+    # Emby 4.10 changes a library by its id, sent in the body; its calls by name answer 204 and change nothing, or 500.
+    # A library keeps its id when it is renamed (tried on Emby 4.10.3, DASH-887).
+    def _library_folder_add(self, found, row, path):
+        self._send(found, "POST", "/Library/VirtualFolders/Paths", {"Id": row["id"], "PathInfo": {"Path": path}, "RefreshLibrary": True})
+
+    def _library_folder_remove(self, found, row, path):
+        self._send(found, "POST", "/Library/VirtualFolders/Paths/Delete", {"Id": row["id"], "Path": path, "RefreshLibrary": True})
+
+    def _library_rename(self, found, row, name):
+        self._send(found, "POST", "/Library/VirtualFolders/Name", {"Id": row["id"], "NewName": name})
+
+    def _library_delete(self, found, row):
+        self._send(found, "POST", "/Library/VirtualFolders/Delete", {"Id": row["id"]})
+
+    def _policy_folders(self, services_list):
+        """A person's EnabledFolders holds each library's Guid in Emby: with the ItemId it is stored but hides every library."""
+        rows = self._send(self._service(services_list), "GET", "/Library/VirtualFolders") or []
+        return {str(r["ItemId"]): str(r["Guid"]) for r in rows if isinstance(r, dict) and r.get("ItemId") and r.get("Guid")}
 
     def public_version(self, service):
         """The version it tells anyone, with no key."""

@@ -31,7 +31,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Remove** beside a library asks first, then asks for your Starboard password. The server forgets the library and what people watched in
      it. The files in its folders stay on the disk.
    - **Empty the trash** (Plex) beside a library, or for every library, makes Plex forget the items whose files have gone. It asks first.
-   - **Run now** beside a scheduled task starts it at once. For Plex, **Clean old bundles now** and **Optimise the database now** are listed with its maintenance tasks.
+   - **Run now** beside a scheduled task starts it at once. For Plex, the maintenance tasks also list **Clean old bundles now** and **Optimise the database now**.
    - **Change when** beside a scheduled task sets when it runs. It can run at a set time every day or on one day a week, or every few hours.
      It can also run when the server starts, or only when you run it. A task that ran at more than one time keeps only the one you set.
    - Under **Now playing**, choose **Read what is playing**, then tick a stream and choose **Stop**. It asks first. The stream ends for the person watching, and their device stays signed in.
@@ -54,17 +54,17 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 
 | Part | Jellyfin | Emby | Plex |
 |---|---|---|---|
-| Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders | Name, kind, folders and number of items, with empty the trash |
+| Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders, with add, change and remove | Name, kind, folders and number of items, with empty the trash |
 | Scheduled tasks | Name, group, when it runs and its last result, with change when | Name, group, when it runs and its last result | The maintenance tasks and whether each is on, with clean old bundles and optimise the database now |
 | Activity | Sign-ins, plays and changes | The same | What was watched, and by whom |
 | Logs | The server's log files | The same | Not offered: Plex makes logs as a zip file in its own page |
 | Video conversion | The hardware, hardware encoding, tone mapping and throttling | Not offered: Starboard has this ready and keeps it off until it is tried on a real Emby | Not offered: Plex sets it in its own settings |
-| Devices | App, version and last active, with sign out | Not offered yet | Not offered: Plex lists devices at plex.tv |
+| Devices | App, version and last active, with sign out | The same | Not offered: Plex lists devices at plex.tv |
 | Network and remote access | Remote access and UPnP, with the ports shown | Not offered yet | Not offered: Plex holds remote access at plex.tv |
 | API keys | The app each key was made for, with revoke | Not offered yet | Not offered: Plex has no keys in the server |
 | Server name and sign-in message | Both, changed at once | Not offered yet | Not offered |
 | Backups | List and make one (Jellyfin 10.11 or later) | Not offered: Emby has none through its interface | Not offered |
-| People | Name, rights, last active and state, with pause, resume, administrator, access and remove | Built, but off until it is tried on a real Emby | Not offered: Plex keeps accounts at plex.tv |
+| People | Name, rights, last active and state, with pause, resume, administrator, access and remove | The same | Not offered: Plex keeps accounts at plex.tv |
 | Now playing | What is playing, on which device, and whether it is converting, with stop | Not offered yet | The same, and stop needs Plex Pass |
 
 ## Where each job is done
@@ -84,8 +84,9 @@ Some jobs need a paid licence: hardware video conversion and Live TV need Emby P
 
 - **The server did not answer:** check that it is running and that its address and key are right in **Manage apps**, then select the button again.
 - **A part is missing:** the server does not give Starboard that part. **What each can do** on the same tab says why.
-- **Plex or Emby behaves differently from this page:** Starboard has only tried these calls against recorded answers from each server's
-  documented interface, not against a real Plex or Emby. Say so on the Starboard Discord support server.
+- **Plex or Emby behaves differently from this page:** Starboard has tried Emby's libraries, people and devices on a real Emby
+  4.10. It tried the other calls only against recorded answers from each server's documented interface. Say so on the Starboard
+  Discord support server.
 
 ## Find out more
 
