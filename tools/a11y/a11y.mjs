@@ -891,7 +891,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-kapowarr"))) {
     await page.route(/\/api\/shared\/kapowarr\/version$/, version);
     await page.goto(`${base}/settings-kapowarr.html`);
     await settle();
-    await page.getByLabel("Comic Vine API key").waitFor();
+    await page.locator("#kp-comics-form").waitFor();
     await axe("settings-kapowarr.html", "light");
     await structure("settings-kapowarr.html");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
