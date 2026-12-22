@@ -12,7 +12,7 @@ const SHARED_ACTIONS = {  // action: [button words, icon, danger]
   not_admin: ["End administrator", "shield-off"], remove: ["Remove", "trash-2", true], scan: ["Scan", "search"],
   refresh: ["Refresh everything", "refresh-cw"], run: ["Run now", "play"], make: ["Back up now", "archive"],
   sign_out: ["Sign out", "log-out", true], revoke: ["Revoke", "trash-2", true],
-  add: ["Add a library", "plus"], edit: ["Change", "pencil"],
+  add: ["Add a library", "plus"], edit: ["Change", "pencil"], access: ["Change access", "lock"], schedule: ["Change when", "calendar-clock"],
 };
 
 // What a confirmation says, for the changes the server marks as risky. who: "this person" or "these 3 people".
@@ -28,11 +28,13 @@ const SHARED_ASKS = {
   "libraries.add": (app, who) => [`Add ${who} to ${app}?`, `${app} adds the library and scans its folder. A large folder can take a while and uses the server's processor.`],
   "libraries.edit": (app, who) => [`Change ${who}?`, `${app} scans the library again. Items in a folder you take away leave the library. The files stay on the disk.`],
   "libraries.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} forgets the library and what people have watched in it. This cannot be undone. The files in its folders stay on the disk.`],
+  "people.access": (app, who) => [`Change access for ${who}?`, `${app} applies the new access at once. Anything they can no longer use is hidden from them. Nothing is deleted.`],
 };
 // Changes that make something new: offered under the list, never on a row.
 const SHARED_NEW = ["add"];
-// The slide-out's title for a change with a form. name: the row's name, or "" when it makes something new.
-const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.edit": (name) => `Change ${name}` };
+// The slide-out's title for a change with a form. who: the row's name, or "these 3 people".
+const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.edit": (who) => `Change ${who}`, "people.access": (who) => `Access for ${who}`,
+  "tasks.schedule": (who) => `When ${who} runs` };
 
 // What a library holds, in words (the media servers' own names for the kinds).
 const SHARED_KINDS = { movies: "Films", tvshows: "Series", music: "Music", books: "Books", homevideos: "Home videos and photos", musicvideos: "Music videos",
@@ -49,7 +51,7 @@ const SHARED_IDEAS = {
     columns: [["app", "App", "col-state"], ["state", "State", "col-state"]],
     cells: (r) => ({ app: r.app, state: listStatus(r.paused ? chip("Paused", "muted", "pause") : chip(r.progress != null ? `Playing, ${r.progress}%` : "Playing", "info", "play"),
       r.converting ? chip("Converting", "warning", "cpu") : null) }) },
-  people: { lead: (a) => `Pause or resume an account, make or end an administrator, or remove an account in ${a}. Starboard keeps at least one administrator who can sign in.`,
+  people: { lead: (a) => `Pause or resume an account, make or end an administrator, change what each can use, or remove an account in ${a}. Starboard keeps at least one administrator who can sign in.`,
     read: "Read the people", noun: ["person", "people"], empty: (a) => ["Nobody found", `${a} has no accounts.`], pick: true, search: "Search people",
     name: (r) => ({ name: r.name, sub: `Last active: ${r.seen ? formatDate(r.seen) : "never"}` }),
     columns: [["rights", "Rights", "col-state"], ["state", "State", "col-state"]],
@@ -60,7 +62,7 @@ const SHARED_IDEAS = {
     name: (r) => ({ name: r.name, sub: (r.folders || []).join(", ") }),
     columns: [["type", "Kind", "col-state"], ["count", "Items", "col-state"]],
     cells: (r) => ({ type: SHARED_KINDS[r.type] || r.type, count: r.count != null ? r.count.toLocaleString("en-GB") : "Not counted" }) },
-  tasks: { lead: (a) => `What ${a} does by itself, and when. Run now starts one at once.`, read: "Read the scheduled tasks", noun: ["task", "tasks"],
+  tasks: { lead: (a) => `What ${a} does by itself, and when. Run now starts one at once. Change when sets the time it runs.`, read: "Read the scheduled tasks", noun: ["task", "tasks"],
     empty: (a) => ["No tasks", `${a} lists no scheduled tasks.`],
     name: (r) => ({ name: r.name, sub: [r.group, r.last ? `Last: ${r.last}` : ""].filter(Boolean).join(" · ") }),
     columns: [["when", "Runs", "col-state"], ["state", "State", "col-state"]],
@@ -122,7 +124,7 @@ function sharedPart(ov, idea, say) {
   // passes the gates, then the change; the slide-out closes when it is done. Resolves true when something changed.
   const changeWithForm = (action, ids, names, btn) => new Promise((resolve) => {
     let changed = false;
-    const title = (SHARED_FORM_TITLES[`${idea.id}.${action}`] || (() => SHARED_ACTIONS[action][0]))(names[0] || "");
+    const title = (SHARED_FORM_TITLES[`${idea.id}.${action}`] || (() => SHARED_ACTIONS[action][0]))(whoOf(ids, names));
     const panel = sidePanel({ title, opener: btn, wide: true, body: [el("p", { class: "muted", text: `Asking ${ov.name}…` })],
       onClose: () => setTimeout(() => resolve(changed), 20) });  // after the slide-out gives focus back, so the caller's focus wins
     const send = async (step, body) => {
@@ -179,7 +181,7 @@ function sharedPart(ov, idea, say) {
       const b = button(action);
       b.addEventListener("click", async () => {
         const ids = [...chosen];
-        if (await change(action, ids, ids.map((k) => spec.name(rows.find((r) => r.id === k) || {}).name), b)) { await draw(); (find || $(`#${id}-read`))?.focus(); }
+        if (await change(action, ids, ids.map((k) => spec.name(rows.find((r) => r.id === k) || {}).name), b)) { await draw(); ($(`#${id}-find`) || $(`#${id}-read`))?.focus(); }
       });
       bar.append(b);
     });

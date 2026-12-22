@@ -1,5 +1,5 @@
 """A small stand-in media server (DASH-860, batch A1) that keeps what it is told, for the shared pages' changes: Jellyfin's
-and Emby's libraries (by name, as the real ones keep them). The tests use it through services._fetch (fetch_for), and the
+and Emby's libraries (by name, as the real ones keep them), people's policies and when scheduled tasks run. The tests use it through services._fetch (fetch_for), and the
 example server answers the made-up Jellyfin's administration calls with it, so a person can try every change on made-up
 data. No real server is ever changed."""
 import json
@@ -14,6 +14,21 @@ class MediaServerStandIn:
         self.prefix, self.seen, self.lock = prefix, [], threading.Lock()
         self.libs = [{"Name": "Films", "CollectionType": "movies", "Locations": ["/data/media/movies"]},
                      {"Name": "Series", "CollectionType": "tvshows", "Locations": ["/data/media/tv"]}]
+        # The example server's five made-up people (the first an administrator, Tom paused), with whole policies.
+        self.users = [{"Id": i, "Name": n, "LastActivityDate": seen,
+                       "Policy": {"IsAdministrator": n == "Sam", "IsDisabled": n == "Tom", "IsHidden": False, "EnableAllFolders": True,
+                                  "EnabledFolders": [], "MaxParentalRating": None, "EnableContentDownloading": True,
+                                  "EnableContentDeletion": n == "Sam", "MaxActiveSessions": 0, "EnableRemoteAccess": True,
+                                  "AuthenticationProviderId": "Jellyfin.Server.Implementations.Users.DefaultAuthenticationProvider"}}
+                      for i, n, seen in (("e" * 32, "Sam", "2026-12-12T18:20:00Z"), ("u2", "Alex", "2026-12-13T21:05:00Z"), ("u3", "Jo", "2026-12-10T09:40:00Z"),
+                                         ("u4", "Priya", "2026-12-14T07:15:00Z"), ("u5", "Tom", "2026-11-02T16:00:00Z"))]
+        self.ratings = [{"Name": "U", "Value": 0}, {"Name": "PG", "Value": 10}, {"Name": "12", "Value": 12}, {"Name": "PG-13", "Value": 13},
+                        {"Name": "15", "Value": 15}, {"Name": "18", "Value": 18}]
+        self.tasks = [{"Id": "t1", "Name": "Scan media library", "Category": "Library", "State": "Idle",
+                       "Triggers": [{"Type": "IntervalTrigger", "IntervalTicks": 12 * 36_000_000_000}],
+                       "LastExecutionResult": {"Status": "Completed", "EndTimeUtc": "2026-12-21T03:31:00Z"}},
+                      {"Id": "t2", "Name": "Clean up the cache", "Category": "Maintenance", "State": "Idle",
+                       "Triggers": [{"Type": "DailyTrigger", "TimeOfDayTicks": 3 * 36_000_000_000}, {"Type": "StartupTrigger"}]}]
 
     @staticmethod
     def item_id(name):
@@ -43,6 +58,27 @@ class MediaServerStandIn:
                 return 204, None
             if (method, route) == ("DELETE", "/Library/VirtualFolders/Paths") and lib and q.get("path") in lib["Locations"]:
                 lib["Locations"].remove(q["path"])
+                return 204, None
+            parts = route.strip("/").split("/")
+            if (method, route) == ("GET", "/Users"):
+                return 200, [json.loads(json.dumps(u)) for u in self.users]
+            user = next((u for u in self.users if len(parts) > 1 and parts[0] == "Users" and u["Id"] == parts[1]), None)
+            if method == "GET" and user and len(parts) == 2:
+                return 200, json.loads(json.dumps(user))
+            if method == "POST" and user and parts[2:] == ["Policy"] and isinstance(body, dict):
+                user["Policy"] = body
+                return 204, None
+            if (method, route) == ("GET", "/Localization/ParentalRatings"):
+                return 200, list(self.ratings)
+            if method == "GET" and parts[0] == "ScheduledTasks" and len(parts) == 1:
+                return 200, json.loads(json.dumps(self.tasks))
+            if method == "POST" and parts[:2] == ["ScheduledTasks", "Running"] and any(t["Id"] == parts[-1] for t in self.tasks):
+                return 204, None
+            task = next((t for t in self.tasks if len(parts) > 1 and parts[0] == "ScheduledTasks" and t["Id"] == parts[1]), None)
+            if method == "GET" and task and len(parts) == 2:
+                return 200, json.loads(json.dumps(task))
+            if method == "POST" and task and parts[2:] == ["Triggers"] and isinstance(body, list):
+                task["Triggers"] = body
                 return 204, None
         return None
 

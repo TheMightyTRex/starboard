@@ -595,7 +595,7 @@ if (!pages.length || pages.some((p) => /^system\.html|settings-updates|settings-
 // (made-up answers through page routes, nothing is asked of a server), one person ticked so the selection bar shows, in Light, Dark and High contrast.
 if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
   const answers = {
-    people: { rows: [{ id: "u1", name: "Sam", admin: true, paused: false, hidden: false, seen: "2026-12-10T09:00:00Z" }, { id: "u2", name: "Alex", admin: false, paused: true, hidden: true, seen: "" }] },
+    people: { rows: [{ id: "e".repeat(32), name: "Sam", admin: true, paused: false, hidden: false, seen: "2026-12-10T09:00:00Z" }, { id: "u2", name: "Alex", admin: false, paused: true, hidden: true, seen: "" }] },
     playing: { rows: [{ id: "s1", user: "Alex", title: "Harbour: Pilot", device: "Lounge TV", app: "Jellyfin Android TV", paused: false, progress: 25, converting: true }] },
     libraries: { rows: [{ id: "lib1", name: "Films", type: "movies", folders: ["/data/media/movies"], count: 120 }] },
     tasks: { rows: [{ id: "t1", name: "Scan media library", group: "Library", state: "idle", when: "every day at 03:30", last: "Completed 2026-12-10 03:31" }] },
@@ -611,8 +611,8 @@ if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
       { key: "http_port", label: "Port", hint: "Change it in the server's own page.", kind: "fact", choices: [], value: "8096", confirm: false }] },
     branding: { rows: [{ key: "name", label: "Server name", hint: "Shown when people choose a server.", kind: "text", choices: [], value: "Harbour", confirm: false }] },
   };
-  const ideas = [["playing", "Now playing", [["stop", "confirm"]]], ["people", "People", [["pause", "confirm"], ["resume", "none"], ["admin", "confirm"], ["not_admin", "confirm"], ["remove", "password"]]],
-    ["libraries", "Libraries", [["scan", "none"], ["refresh", "confirm"], ["add", "confirm", true], ["edit", "confirm", true], ["remove", "password"]]], ["tasks", "Scheduled tasks", [["run", "none"]]], ["backups", "Backups", [["make", "none"]]],
+  const ideas = [["playing", "Now playing", [["stop", "confirm"]]], ["people", "People", [["pause", "confirm"], ["resume", "none"], ["admin", "confirm"], ["not_admin", "confirm"], ["remove", "password"], ["access", "confirm", true]]],
+    ["libraries", "Libraries", [["scan", "none"], ["refresh", "confirm"], ["add", "confirm", true], ["edit", "confirm", true], ["remove", "password"]]], ["tasks", "Scheduled tasks", [["run", "none"], ["schedule", "none", true]]], ["backups", "Backups", [["make", "none"]]],
     ["devices", "Devices", [["sign_out", "confirm"]]], ["keys", "API keys", [["revoke", "password"]]]]
     .map(([id, title, acts]) => ({ id, title, actions: acts.map(([a, risk, form]) => ({ id: a, risk, form: !!form })) }));
   const fixed = (body) => (route) => route.request().method() === "GET" ? route.fulfill({ contentType: "application/json", body: JSON.stringify(body) }) : route.continue();
@@ -652,6 +652,14 @@ if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
     await structure("settings-jellyfin.html, Add a library");
     await page.keyboard.press("Escape");
     await page.waitForTimeout(300);
+    for (const [button, title] of [["Change access", "Access for Sam"], ["Change when Scan media library", "When Scan media library runs"]]) {
+      await page.getByRole("button", { name: button, exact: true }).click();
+      await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Save changes" }).waitFor();
+      await axe(`settings-jellyfin.html, ${title}`, "light");
+      await structure(`settings-jellyfin.html, ${title}`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+    }
     console.log("checked Administration on the media server tab");
   } catch (e) { add("settings-jellyfin.html, Administration read", "page", "error", why(e)); }
   await page.unroute(/\/api\/shared\/jellyfin$/, shared);

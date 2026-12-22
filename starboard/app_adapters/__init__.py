@@ -5,17 +5,18 @@ or Kavita look and behave the same.
 
 The ideas, each read only when a person asks (nothing polls at rest), and what a row holds:
 
-    people      [{id, name, admin, paused, hidden, seen}]                  pause, resume, admin, not_admin, remove
+    people      [{id, name, admin, paused, hidden, seen}]                  pause, resume, admin, not_admin, remove, access
     libraries   [{id, name, type, folders, count}]                         scan, refresh, add, edit, remove
-    tasks       [{id, name, group, state, when, last}]                     run
+    tasks       [{id, name, group, state, when, last}]                     run, schedule
     backups     [{id, name, made, what}]                                   make
     keys        [{id, app, made, own}]  (never the key itself)             revoke
     playing     [{id, user, title, device, app, paused, progress, converting}]  stop
     devices     [{id, name, app, version, user, seen}]                     sign_out
 
 A read is the method named after the idea, `people(services)`; a change is `<idea>_<action>(services, ids, how)` and
-gives {changed, skipped: [{id, name, why}], done: [{id, name, now?}]} (now: the row's id after the change, when the app
-gives it a new one, such as a renamed library). An adapter offers an idea when it has the read, and an action when it
+gives {changed, skipped: [{id, name, why}], done: [{id, name, now?, before?, after?}]} (now: the row's id after the
+change, when the app gives it a new one, such as a renamed library; before and after: what changed in words, read back
+from the app by the adapter, for a change the row does not show, such as a person's access). An adapter offers an idea when it has the read, and an action when it
 has the change: nothing else to declare, so an idea cannot be listed without the code behind it.
 
 A change that needs words from the person (a library's name and folders, DASH-860) also has `<idea>_<action>_form(
@@ -33,9 +34,9 @@ import importlib
 # The idea, its actions, and the words a page uses for it. The order is the order the shared pages are drawn in.
 IDEAS = {
     "playing": ("Now playing", ("stop",)),
-    "people": ("People", ("pause", "resume", "admin", "not_admin", "remove")),
+    "people": ("People", ("pause", "resume", "admin", "not_admin", "remove", "access")),
     "libraries": ("Libraries", ("scan", "refresh", "add", "edit", "remove")),
-    "tasks": ("Scheduled tasks", ("run",)),
+    "tasks": ("Scheduled tasks", ("run", "schedule")),
     "backups": ("Backups", ("make",)),
     "devices": ("Devices", ("sign_out",)),
     "keys": ("API keys", ("revoke",)),
@@ -67,6 +68,7 @@ RISK = {
     ("libraries", "add"): "confirm",
     ("libraries", "edit"): "confirm",
     ("libraries", "remove"): "password",
+    ("people", "access"): "confirm",
 }
 
 # app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media

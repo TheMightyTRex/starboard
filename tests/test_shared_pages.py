@@ -34,7 +34,7 @@ class Adapter(unittest.TestCase):
 
     def test_an_idea_is_offered_only_with_the_code_behind_it(self):
         self.assertEqual(list(self.jf.ideas()), ["playing", "people", "libraries", "tasks", "backups", "devices", "keys"])
-        self.assertEqual(self.jf.ideas()["people"], ["pause", "resume", "admin", "not_admin", "remove"])
+        self.assertEqual(self.jf.ideas()["people"], ["pause", "resume", "admin", "not_admin", "remove", "access"])
 
         class Half(app_adapters.AppAdapter):
             def libraries(self, s):
