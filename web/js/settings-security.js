@@ -73,8 +73,8 @@ async function startSecurity() {
     }
   });
 
-  // Sessions (DASH-868): how long Remember me lasts is the shared renderer's field with Save changes; the HTTPS switch
-  // and Sign out stay rows of their own in the same section (on and off settings keep their rows, the F4 decision).
+  // Sessions (DASH-868): the shared settings form draws how long Remember me lasts, with Save changes. The HTTPS switch
+  // and Sign out keep their own rows in the same section, as every on and off setting does (the F4 decision).
   const secure = el("input", { type: "checkbox", role: "switch", "aria-labelledby": "secure-l", "aria-describedby": "secure-h", checked: config.secure_cookies });
   secure.addEventListener("change", async () => {
     try { await saveGeneral({ secure_cookies: secure.checked }, true); }
