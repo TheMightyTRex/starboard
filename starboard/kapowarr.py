@@ -107,7 +107,7 @@ def qbit_target(data_dir):
     """{base_url, username, password} for the qBittorrent Install apps set up, or (None, words why not)."""
     from . import stack
     if "qbittorrent" not in (stack.chosen_keys(data_dir) or []):
-        return None, "Starboard did not install qBittorrent, so Kapowarr cannot be given it here. Add a download app in Kapowarr's own page"
+        return None, "Starboard did not install qBittorrent, so it cannot give it to Kapowarr. Add a download app in Kapowarr's own page"
     password = stack.qbittorrent_password(data_dir)
     if not password:
         return None, "Starboard does not know qBittorrent's password, as it was set up before Starboard made one. Add qBittorrent in Kapowarr's own page"

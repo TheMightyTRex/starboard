@@ -26,9 +26,11 @@ key. Kapowarr keeps the key. Starboard does not, and never shows it again.
 1. On the same page, under **Download app**, turn on **Send torrents to qBittorrent**.
 
 Kapowarr tries signing in to qBittorrent first. If it cannot, the page says why beside the switch and nothing changes.
-Then Starboard gives Kapowarr the qBittorrent it installed, with its sign-in, and points Kapowarr's download folder at the
-folder qBittorrent also uses. Turning it off removes qBittorrent from Kapowarr. Kapowarr cannot use NZBGet or SABnzbd. It
-downloads from direct links by itself.
+
+Then Starboard gives Kapowarr the qBittorrent it installed, with its sign-in. It also points Kapowarr's download folder at
+the folder qBittorrent uses. Turning it off removes qBittorrent from Kapowarr.
+
+Kapowarr cannot use NZBGet or SABnzbd. It downloads from direct links by itself.
 
 ## If something goes wrong
 
