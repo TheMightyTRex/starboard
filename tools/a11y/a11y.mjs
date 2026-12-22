@@ -700,6 +700,8 @@ if (!pages.length || pages.some((p) => p.includes("settings-downloads-qbittorren
     await page.waitForTimeout(300);
     console.log("checked qBittorrent's page");
   } catch (e) { add("settings-downloads-qbittorrent.html", "page", "error", why(e)); }
+}
+
 // Start and stop the VPN (DASH-861): the block on Settings, Downloads, VPN, and its Stop the VPN confirmation, from the
 // example server's made-up Gluetun. Cancelled, so nothing changes.
 if (!pages.length || pages.some((p) => p.includes("settings-downloads"))) {
