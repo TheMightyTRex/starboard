@@ -22,8 +22,9 @@ remove, and what Janitorr removes goes to Reelix's recycle bin, so you can put i
    them whenever they reach that age or only while free space is low. Select **Save changes**.
 3. Select **Make a preview**. Starboard runs a copy of Janitorr once, on preview only, and lists each film and
    season the rules would remove. Nothing is changed. This takes about a minute.
-4. Check the list. To keep something, add the tag **janitorr_keep** to it in Reelix, or mark it as a favourite in
-   Jellyfin, then make a new preview.
+4. Check the list. To keep something, add one of the keep tags (at first **janitorr_keep**) to it in Reelix, or mark
+   it as a favourite in Jellyfin, then make a new preview. In **Change the rules** you can add more tags and choose
+   whose favourites count.
 5. When the list is right, under **What Janitorr does**, choose **Remove files**. Starboard says what will happen
    and asks for your password.
 
@@ -37,6 +38,7 @@ Janitorr then runs at once, and again every hour.
   empty it when that is 0.
 - Jellyfin is never asked to delete anything, and nothing is added to an exclusion list.
 - A file that a torrent still shares is kept.
+- Janitorr has no rule for a folder. To keep a whole folder, give what is in it a keep tag in Reelix.
 - Changing the rules puts Janitorr back on preview only. Make a new preview, then choose **Remove files** again.
 - Removing files needs a preview of the same rules from the last day.
 - Janitorr counts from when each film or season came in, not from when it was last watched.

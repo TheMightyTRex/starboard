@@ -64,21 +64,38 @@
   {
    "id": "keep",
    "title": "What Janitorr always keeps",
-   "about": "Anything kept here never shows in a preview.",
+   "about": "Anything kept here never shows in a preview. Janitorr has no rule for a folder: tag what is in it in Reelix instead.",
    "fields": [
     {
-     "key": "keep_tag",
-     "kind": "text",
-     "label": "Keep anything with this Reelix tag",
-     "hint": "Add the tag to a film or series in Reelix. Small letters, numbers, - and _.",
+     "key": "keep_tags",
+     "kind": "list",
+     "label": "Keep anything with these Reelix tags",
+     "hint": "Add one of these tags to a film or series in Reelix. Small letters, numbers, - and _, with a comma between tags.",
      "pattern": "^[a-z0-9_-]{1,40}$",
      "max_length": 40,
+     "max_items": 10,
      "required": true
     },
     {
      "key": "keep_favourites",
      "kind": "switch",
      "label": "Keep anything someone marked as a favourite in Jellyfin"
+    },
+    {
+     "key": "keep_people",
+     "kind": "choices",
+     "label": "Whose favourites count",
+     "hint": "None ticked counts everyone's.",
+     "choices": [
+      {
+       "value": "x",
+       "label": "x"
+      }
+     ],
+     "show_if": {
+      "key": "keep_favourites",
+      "value": true
+     }
     }
    ]
   }

@@ -32,8 +32,8 @@ STORE = "janitorr.json"
 CONFIG = "/config/application.yml"
 MARK = "# Written by Starboard"
 REELIX, JELLYFIN = "http://reelix:7700", "http://jellyfin:8096"
-RULES = {"films_days": 90, "series_days": 120, "when": "always", "free_below": 10, "keep_tag": "janitorr_keep",
-         "keep_favourites": True}
+RULES = {"films_days": 90, "series_days": 120, "when": "always", "free_below": 10, "keep_tags": ["janitorr_keep"],
+         "keep_favourites": True, "keep_people": []}  # keep_people: whose favourites count; none chosen is everyone (DASH-891)
 NEVER = 36500  # days: "0 keeps every film" is written as a hundred years, which Janitorr also uses for "never"
 PREVIEW_FRESH = 24 * 3600
 PREVIEW_WAIT = 300
@@ -59,7 +59,10 @@ def load(data_dir):
             d = json.load(f)
     except (OSError, ValueError):
         d = {}
-    rules = {**RULES, **{k: v for k, v in (d.get("rules") or {}).items() if k in RULES}}
+    saved = dict(d.get("rules") or {})
+    if "keep_tag" in saved and "keep_tags" not in saved:  # one tag before DASH-891
+        saved["keep_tags"] = [saved["keep_tag"]]
+    rules = {**RULES, **{k: v for k, v in saved.items() if k in RULES}}
     return {"rules": rules, "mode": "act" if d.get("mode") == "act" else "preview", "preview": d.get("preview"),
             "kept_old_file": bool(d.get("kept_old_file")), "changed": d.get("changed")}
 
@@ -82,7 +85,11 @@ def words(rules):
     def age(n, what):
         return f"keeps every {what}" if not n else f"removes a {what} {n} days after it came in"
     when = "whenever something reaches that age" if rules["when"] == "always" else f"only while free space is below {rules['free_below']}%"
-    keep = [f"anything with the Reelix tag {rules['keep_tag']}"] + (["anything someone marked as a favourite in Jellyfin"] if rules["keep_favourites"] else [])
+    tags = _tags(rules)
+    keep = [f"anything with the Reelix tag{'s' if len(tags) > 1 else ''} {', '.join(tags)}"]
+    if rules["keep_favourites"]:
+        people = [str(p) for p in rules.get("keep_people") or []]
+        keep.append(f"favourites of {', '.join(people)} in Jellyfin" if people else "anything someone marked as a favourite in Jellyfin")
     def up(text):
         return text[:1].upper() + text[1:] + "."
     return [["Films", up(age(rules["films_days"], "film"))], ["Series", up(age(rules["series_days"], "season"))],
@@ -91,6 +98,12 @@ def words(rules):
 
 # The settings file -------------------------------------------------------------------------------------------------
 
+def _tags(rules):
+    """The keep tags that are safe to write (small letters, numbers, - and _); the default when none is."""
+    tags = [str(t) for t in (rules.get("keep_tags") or []) if TAG.match(str(t))][:10]
+    return tags or list(RULES["keep_tags"])
+
+
 def _q(text):
     return json.dumps(str(text))  # a JSON string is a YAML double-quoted string
 
@@ -98,7 +111,6 @@ def _q(text):
 def settings_file(rules, keys, dry_run=True, preview=False):
     """Janitorr's whole application.yml. keys: {"reelix": manager key, "jellyfin": key}. preview: the one-off copy
     (runs once, logs to its output only, leaving-soon folders in its own /tmp)."""
-    tag = rules["keep_tag"] if TAG.match(str(rules.get("keep_tag") or "")) else RULES["keep_tag"]
     threshold = 100 if rules["when"] == "always" else max(1, min(99, int(rules["free_below"])))
     films = int(rules["films_days"]) or NEVER
     seasons = int(rules["series_days"]) or NEVER
@@ -119,7 +131,7 @@ def settings_file(rules, keys, dry_run=True, preview=False):
         "  leaving-soon: 0d",
         "  leaving-soon-threshold-offset-percent: 0",
         "  exclusion-tags:",
-        f"    - {_q(tag)}",
+        *[f"    - {_q(t)}" for t in _tags(rules)],
         "  media-deletion:",
         "    enabled: true",
         "    movie-expiration:",
@@ -151,6 +163,8 @@ def settings_file(rules, keys, dry_run=True, preview=False):
         f"    api-key: {_q(keys['jellyfin'])}",
         "    delete: false",  # Jellyfin is never asked to delete: Reelix's recycle bin is the one way out
         f"    exclude-favorited: {'true' if rules['keep_favourites'] else 'false'}",
+        *(["    exclude-favorited-allowlist:", *[f"      - {_q(p)}" for p in rules.get("keep_people") or []]]
+          if rules["keep_favourites"] and rules.get("keep_people") else []),
         "    leaving-soon-type: NONE",
         "  emby:",
         "    enabled: false",
@@ -398,6 +412,14 @@ class Settings:
     @staticmethod
     def schema(page, current):
         s = settings_pages.load("janitorr", page)
+        if page == "rules":
+            people = [p for p in (current or {}).get("_people") or [] if p]
+            keep = next(g for g in s["groups"] if g["id"] == "keep")
+            if people:
+                field = next(f for f in keep["fields"] if f["key"] == "keep_people")
+                field["choices"] = [{"value": p, "label": p} for p in people]
+            else:  # no Jellyfin people to choose from: every favourite counts, and the page says nothing more
+                keep["fields"] = [f for f in keep["fields"] if f["key"] != "keep_people"]
         if page == "mode" and (current or {}).get("_confirm"):
             field = s["groups"][0]["fields"][0]
             field["confirm"] = {"message": current["_confirm"], "button": "Let Janitorr remove files"}
@@ -407,7 +429,16 @@ class Settings:
     def read(app, page):
         state = load(app.data_dir)
         if page == "rules":
-            return dict(state["rules"]), {}
+            current = dict(state["rules"])
+            people = list(current.get("keep_people") or [])
+            try:  # Jellyfin's people, to choose whose favourites keep things
+                from . import migrate
+                jf = next((x for x in app.config.data.get("services") or [] if x.get("type") == "jellyfin" and x.get("api_key")), None)
+                people = sorted(set(people) | set(migrate.jellyfin_users(jf) if jf else []), key=str.lower)
+            except Exception:  # noqa: BLE001  (Jellyfin not answering: the ones chosen before stay choices)
+                pass
+            current["_people"] = people
+            return current, {}
         current = {"mode": state["mode"]}
         if state["mode"] != "act":
             p = fresh_preview(state)
@@ -426,9 +457,9 @@ class Settings:
         state = load(app.data_dir)
         if page == "rules":
             rules = {**state["rules"], **values}
-            if not TAG.match(str(rules.get("keep_tag") or "")):
+            if not rules.get("keep_tags") or not all(TAG.match(str(t)) for t in rules["keep_tags"]):
                 from . import settings_schema
-                raise settings_schema.Invalid([{"key": "keep_tag", "message": "Use small letters, numbers, - and _ only, up to 40"}])
+                raise settings_schema.Invalid([{"key": "keep_tags", "message": "Enter at least one tag: small letters, numbers, - and _ only, up to 40 each"}])
             back_to_preview = state["mode"] == "act"
             state.update(rules=rules, mode="preview")
             done = ["Clean-up rules saved"]

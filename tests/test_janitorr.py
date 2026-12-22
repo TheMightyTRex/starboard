@@ -119,10 +119,40 @@ class SettingsFile(unittest.TestCase):
         self.assertIn("dry-run: true", text)
 
     def test_odd_keys_and_tags_cannot_break_the_file(self):
-        text = janitorr.settings_file({**janitorr.RULES, "keep_tag": 'x"\n  dry-run: false'}, {"reelix": 'a"b\nc', "jellyfin": "k"})
+        text = janitorr.settings_file({**janitorr.RULES, "keep_tags": ['x"\n  dry-run: false'], "keep_people": ['a"\n  dry-run: false']},
+                                      {"reelix": 'a"b\nc', "jellyfin": "k"})
         self.assertEqual(janitorr.dry_run_of(text), True)
         self.assertIn('    - "janitorr_keep"', text)  # a tag that is not small letters falls back
         self.assertIn('api-key: "a\\"b\\nc"', text)
+
+
+class Protect(Base):
+    """DASH-891: several keep tags, and whose Jellyfin favourites count. Janitorr has no folder rule."""
+
+    def test_tags_and_people_reach_janitorr(self):
+        with mock.patch("starboard.migrate.jellyfin_users", lambda jf: ["Ann", "Bo"]):
+            view = self.act("rules", "open")
+            people = next(f for g in view["schema"]["groups"] for f in g["fields"] if f["key"] == "keep_people")
+            self.assertEqual([c["value"] for c in people["choices"]], ["Ann", "Bo"])
+            self.act("rules", "save", values={"keep_tags": "janitorr_keep, kids", "keep_people": ["Ann"]})
+        text = self.written()
+        self.assertIn('    - "janitorr_keep"\n    - "kids"', text)
+        self.assertIn('    exclude-favorited-allowlist:\n      - "Ann"', text)
+        self.assertIn("dry-run: true", text)
+
+    def test_someone_not_in_jellyfin_cannot_be_chosen(self):
+        with mock.patch("starboard.migrate.jellyfin_users", lambda jf: ["Ann"]), self.assertRaises(settings_schema.Invalid):
+            self.act("rules", "save", values={"keep_people": ["Mallory"]})
+
+    def test_a_tag_must_be_there_and_plain(self):
+        with mock.patch("starboard.migrate.jellyfin_users", lambda jf: []):
+            for bad in ("", "Has Spaces"):
+                with self.assertRaises(settings_schema.Invalid):
+                    self.act("rules", "save", values={"keep_tags": bad})
+
+    def test_one_tag_from_before_is_kept(self):
+        janitorr.save(self.dir, {"rules": {"keep_tag": "old_keep"}})
+        self.assertEqual(janitorr.load(self.dir)["rules"]["keep_tags"], ["old_keep"])
 
 
 class Preview(Base):
