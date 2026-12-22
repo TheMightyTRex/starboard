@@ -133,7 +133,8 @@ class PlexAdmin(Patched):
 
     def test_the_butler_lists_and_runs_tasks_and_drops_odd_names(self):
         rows = self.one.admin_tasks(self.list)
-        self.assertEqual([(r["id"], r["when"]) for r in rows], [("BackupDatabase", "every day, in the maintenance hours"), ("CleanOldBundles", "switched off")])
+        self.assertEqual([(r["id"], r["when"]) for r in rows], [("BackupDatabase", "every day, in the maintenance hours"), ("CleanOldBundles", "switched off"),
+                                                          ("now-bundles", "only when you run it"), ("now-optimise", "only when you run it")])
         self.one.admin_run_task(self.list, "BackupDatabase")
         self.assertEqual(self.seen("POST"), ["/butler/BackupDatabase"])
         with self.assertRaises(ValueError):

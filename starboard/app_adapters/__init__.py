@@ -6,7 +6,7 @@ or Kavita look and behave the same.
 The ideas, each read only when a person asks (nothing polls at rest), and what a row holds:
 
     people      [{id, name, admin, paused, hidden, seen}]                  pause, resume, admin, not_admin, remove, access
-    libraries   [{id, name, type, folders, count}]                         scan, refresh, add, edit, remove
+    libraries   [{id, name, type, folders, count}]                         scan, refresh, add, edit, remove, empty_trash
     tasks       [{id, name, group, state, when, last}]                     run, schedule
     backups     [{id, name, made, what}]                                   make
     keys        [{id, app, made, own}]  (never the key itself)             revoke
@@ -35,7 +35,7 @@ import importlib
 IDEAS = {
     "playing": ("Now playing", ("stop",)),
     "people": ("People", ("pause", "resume", "admin", "not_admin", "remove", "access")),
-    "libraries": ("Libraries", ("scan", "refresh", "add", "edit", "remove")),
+    "libraries": ("Libraries", ("scan", "refresh", "add", "edit", "remove", "empty_trash")),
     "tasks": ("Scheduled tasks", ("run", "schedule")),
     "backups": ("Backups", ("make",)),
     "devices": ("Devices", ("sign_out",)),
@@ -69,12 +69,13 @@ RISK = {
     ("libraries", "edit"): "confirm",
     ("libraries", "remove"): "password",
     ("people", "access"): "confirm",
+    ("libraries", "empty_trash"): "confirm",
 }
 
 # app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media
 # servers that are plug-ins) gets the media server adapter with what its capabilities allow. Audiobookshelf, Kavita and
 # the rest join in their batches.
-ADAPTERS = {"jellyfin": "media:Jellyfin"}
+ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex"}
 
 
 class AppAdapter:

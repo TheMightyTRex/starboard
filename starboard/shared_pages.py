@@ -120,12 +120,12 @@ def _moved(idea, old, new):
 
 READ_BACK = ("people", "tasks", "playing", "devices", "keys")  # a change these ideas show in their own list
 READ_BACK_ACTIONS = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove")}  # and these changes of other ideas
-EVERY = {("libraries", "scan"), ("libraries", "refresh")}  # changes that may name nothing, meaning all of them
+EVERY = {("libraries", "scan"), ("libraries", "refresh"), ("libraries", "empty_trash")}  # changes that may name nothing, meaning all of them
 VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("people", "admin"): "made an administrator",
          ("people", "not_admin"): "no longer an administrator", ("people", "remove"): "removed",
          ("libraries", "scan"): "asked to scan for new and changed files", ("libraries", "refresh"): "asked to refresh everything",
          ("libraries", "add"): "added", ("libraries", "edit"): "changed", ("libraries", "remove"): "removed",
-         ("people", "access"): "given new access", ("tasks", "schedule"): "given a new time to run",
+         ("libraries", "empty_trash"): "emptied of items whose files have gone", ("people", "access"): "given new access", ("tasks", "schedule"): "given a new time to run",
          ("tasks", "run"): "started", ("backups", "make"): "asked to make a backup",
          ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped"}
 NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), "tasks": ("task", "tasks"), "backups": ("backup", "backups"),
@@ -163,7 +163,8 @@ def act(handler, services_list, app_id, idea, action, body):
     if idea == "backups":
         said = f"{one.name} was asked to make a backup. It shows in the list when it is done"
     elif (idea, action) in EVERY and not ids:
-        said = f"{one.name} was asked to {'scan every library for new and changed files' if action == 'scan' else 'refresh everything in every library'}"
+        said = f"{one.name} was asked to " + {"scan": "scan every library for new and changed files", "refresh": "refresh everything in every library",
+                                              "empty_trash": "empty the trash in every library"}[action]
     elif idea == "libraries":
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]} ({', '.join(c['name'] for c in changes[:10])})"
     else:

@@ -18,6 +18,9 @@ add features.
   - Starboard changes only these and leaves the rest of the account as it is. It asks first.
   - Change when runs a task at a set time on every day or one day a week, or every few hours. It can also run at start, or only when you run it.
   - Each change is read back from Jellyfin and said in words, with the old and the new access or time.
+- **Stop a stream and run maintenance on Plex (DASH-860):** Plex's **Administration** now has **Now playing**, with **Stop**, which asks first and needs Plex Pass.
+  - **Libraries** has **Empty the trash** beside each library and for every library. Plex forgets items whose files have gone. It asks first.
+  - **Scheduled tasks** adds **Clean old bundles now** and **Optimise the database now**, beside Plex's own maintenance tasks.
 - **Plug-in API 1.32: settings forms and tasks with progress (DASH-858):** plug-in settings and pages can use the settings form Starboard's own pages use. Starboard checks every value and asks for your password before a secret or address changes. A plug-in button can also be a task, with its steps, progress and log in a slide-out. The changes are in [Plug-in API 1.32](docs/help/developers/api-changelog.md#plug-in-api-1320-and-starboard-api-1170-21-december-2026).
 - **App adapters for the shared pages (DASH-857):** each app gets one adapter. It says which shared ideas the app supports, such as People, Libraries, Backups and Now playing. Jellyfin is the first. One route, `/api/shared/<app>`, reads each idea only when you open it.
   - A change is read back from the app and said in words, with the old and the new state.
