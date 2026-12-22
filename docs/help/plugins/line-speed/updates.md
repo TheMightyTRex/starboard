@@ -1,12 +1,13 @@
 # Line speed: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Line speed 1.1.6 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Line speed 1.1.7 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.7 | 1.14 or later | 20 December 2026 |
 | 1.1.6 | 1.14 or later | 9 December 2026 |
 | 1.1.5 | 1.14 or later | 26 November 2026 |
 | 1.1.4 | 1.14 or later | 19 November 2026 |
@@ -17,6 +18,12 @@ Line speed 1.1.6 is the latest version. It needs Starboard with plug-in API 1.14
 | 1.0.0 | 1.1 or later | 12 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.1.7
+
+Changed:
+
+- **Clearer words:** it tests at 04:00 unless you choose another hour, and the **Test at** hint says it does not check for downloads itself.
 
 ## What is new in 1.1.6
 

@@ -1,12 +1,13 @@
 # Library clean-up: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Library clean-up 1.1.0 is the latest version. It needs Starboard 0.19.0 or later, with plug-in API 1.15.
+Library clean-up 1.1.1 is the latest version. It needs Starboard 0.19.0 or later, with plug-in API 1.15.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.1 | 1.15 or later | 20 December 2026 |
 | 1.1.0 | 1.15 or later | 9 December 2026 |
 | 1.0.5 | 1.15 or later | 28 November 2026 |
 | 1.0.4 | 1.15 or later | 26 November 2026 |
@@ -16,6 +17,16 @@ Library clean-up 1.1.0 is the latest version. It needs Starboard 0.19.0 or later
 | 1.0.0 | 1.15 or later | 15 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run. 1.0.0 is the first version, so a Starboard with plug-in API 1.14 or earlier is not offered Library clean-up until Starboard is updated.
+
+## What is new in 1.1.1
+
+Changed:
+
+- **Clearer needs:** Reelix is optional. With it, something moved to holding is not downloaded again.
+
+Security:
+
+- **Newer base image:** Alpine 3.25 in place of 3.21, with its security fixes.
 
 ## What is new in 1.1.0
 

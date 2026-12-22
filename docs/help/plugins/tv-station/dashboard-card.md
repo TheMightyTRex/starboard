@@ -18,9 +18,9 @@ The card works out what is on from the schedule, as the guide does. It starts no
 ## Add it
 
 1. On your dashboard, select **Edit dashboard**.
-2. Under **Plug-in cards**, find **What is on now** and select **Add**.
-3. Choose its size. Small shows the title **On now**.
-4. Select **Done**.
+2. In **Add a card**, choose **What is on now (Create your own TV channel)**.
+3. Select **Save**.
+4. To change its size, choose a size on the card while you edit, then select **Save**. Small shows the title **On now**.
 
 ![Edit dashboard, with What is on now (Create your own TV channel) chosen in Add a card (step 2) and Save (step 3) outlined](../../images/plugins/tv-station/dashboard-card-1-add.png)
 

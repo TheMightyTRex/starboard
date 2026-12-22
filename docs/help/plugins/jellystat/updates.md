@@ -1,12 +1,13 @@
 # Jellystat: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Jellystat 1.1.6 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Jellystat 1.1.7 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.1.7 | 1.14 or later | 20 December 2026 |
 | 1.1.6 | 1.14 or later | 9 December 2026 |
 | 1.1.5 | 1.14 or later | 26 November 2026 |
 | 1.1.4 | 1.14 or later | 17 November 2026 |
@@ -17,6 +18,16 @@ Jellystat 1.1.6 is the latest version. It needs Starboard with plug-in API 1.14 
 | 1.0.0 | 1.13 or later | 13 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.1.7
+
+Added:
+
+- **A backup before the move to Jellystat 2:** Jellystat 1 is no longer developed. The next update, 2.0.0, moves Jellystat to the maintained version 2 with a new database. Before that update, Starboard asks Jellystat for its own backup of your watch history and keeps a copy in the plug-in's folder. If the backup cannot be made, the update stops and changes nothing. Your old database folder is kept as it is. Jellystat accounts, settings and API keys do not come across.
+
+Changed:
+
+- The update step may now take up to 5 minutes, for a large history.
 
 ## What is new in 1.1.6
 
