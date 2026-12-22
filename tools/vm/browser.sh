@@ -16,4 +16,4 @@ docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp \
   -e BASE="http://127.0.0.1:$WEB_PORT" -e START="$start" -e OUT=/out -e ALL_APPS="${ALL_APPS:-1}" -e INSTALL="${INSTALL:-}" -e USENET="${USENET:-}" -e WIDTH="${WIDTH:-1280}" \
   -v "$OUT:/out" -v "$PWD/tools/vm/browser_drive.mjs:/j/browser_drive.mjs:ro" \
   "mcr.microsoft.com/playwright:v$PLAYWRIGHT-noble" \
-  sh -c "mkdir -p /tmp/j && cp /j/browser_drive.mjs /tmp/j/ && cd /tmp/j && npm init -y >/dev/null && npm i --silent playwright@$PLAYWRIGHT >/dev/null && node browser_drive.mjs"
+  sh -c "mkdir -p /tmp/j && cp /j/browser_drive.mjs /tmp/j/ && cd /tmp/j && npm init -y >/dev/null && { npm i --no-audit --no-fund playwright@$PLAYWRIGHT >/tmp/npm.log 2>&1 || { echo \"The npm install in the Playwright image failed (playwright@$PLAYWRIGHT):\" >&2; tail -n 40 /tmp/npm.log >&2; exit 3; }; } && node browser_drive.mjs"

@@ -25,7 +25,7 @@ docker run --rm --memory 3g --memory-swap 3g --cpus 4 --network host -u "$(id -u
   -e BASE="http://127.0.0.1:$PORT" -e PASSWORD_FILE=/work/data/password -e OUT=/work/out \
   -v "$work:/work" -v "$PWD/tools/screenshots:/shots:ro" \
   ${cache:+-v "$cache:/cache:ro"} "mcr.microsoft.com/playwright:v$PLAYWRIGHT-noble" \
-  sh -c "mkdir -p /tmp/s && cp -r /shots/help_shoot.mjs /shots/help_shots.json /shots/help_shots.d /shots/annotate.js /shots/terminal /tmp/s/ && cd /tmp/s && if [ -d /cache/node_modules/playwright ]; then ln -s /cache/node_modules node_modules; else npm init -y >/dev/null && npm i --silent playwright@$PLAYWRIGHT >/dev/null; fi && node help_shoot.mjs" || status=$?
+  sh -c "mkdir -p /tmp/s && cp -r /shots/help_shoot.mjs /shots/help_shots.json /shots/help_shots.d /shots/annotate.js /shots/terminal /tmp/s/ && cd /tmp/s && if [ -d /cache/node_modules/playwright ]; then ln -s /cache/node_modules node_modules; else npm init -y >/dev/null && { npm i --no-audit --no-fund playwright@$PLAYWRIGHT >/tmp/npm.log 2>&1 || { echo \"The npm install in the Playwright image failed (playwright@$PLAYWRIGHT):\" >&2; tail -n 40 /tmp/npm.log >&2; exit 3; }; }; fi && node help_shoot.mjs" || status=$?
 mkdir -p docs/help/images
 # Only this run's pictures are made smaller, so pictures already in the help are not written again.
 if command -v pngquant >/dev/null; then pngquant --force --ext .png --quality 70-90 "$work"/out/*.png 2>/dev/null || true; else python3 tools/screenshots/shrink_pictures.py "$work"/out/*.png || true; fi
