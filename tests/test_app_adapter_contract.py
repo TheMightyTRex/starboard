@@ -32,7 +32,10 @@ class JellyfinContract(Recorded, unittest.TestCase):
 
 
 class PlexContract(Recorded, unittest.TestCase):
-    table = PLEX_ADMIN
+    table = {**PLEX_ADMIN, "/status/sessions": {"MediaContainer": {"Metadata": [
+        {"title": "Pilot", "grandparentTitle": "Harbour", "duration": 100, "viewOffset": 50, "Session": {"id": "abc123"},
+         "User": {"title": "Alex"}, "Player": {"title": "Lounge TV", "product": "Plex for Android", "state": "playing"}}]}},
+        "/status/sessions/terminate": "", "/library/sections/1/emptyTrash": "", "/library/clean/bundles": "", "/library/optimize": ""}
     SECRET = PLEX["api_key"]
     adapter = app_adapters.load("plex")
     saved = [PLEX]
