@@ -73,7 +73,7 @@ class DownloadAdapter(AppAdapter):
         row = self._row(services_list, ids)
         return {"values": {"folder": row["folder"]}, "schema": {"schema": 1, "id": f"{self.id}.categories.edit",
                 "title": f"Change {row['name']}"[:120], "about": f"{self.name} keeps the name. New downloads in it go to the new folder.",
-                "groups": [{"id": "category", "title": "Folder", "save": "group", "fields": [
+                "groups": [{"id": "category", "title": "Folder", "fields": [
                     {"key": "folder", "kind": "folder", "label": "Folder",
                      "hint": f"The folder as {self.name} sees it. Leave it empty for {self.name}'s own folder and the category's name."}]}]}}
 

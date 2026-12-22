@@ -9,7 +9,6 @@
    "id": "folders",
    "title": "Folders",
    "about": "Folders as qBittorrent sees them inside its container. Categories may have folders of their own.",
-   "save": "group",
    "fields": [
     {"key": "save_path", "kind": "folder", "label": "Downloads folder", "required": true, "hint": "Where finished downloads go when they have no category folder."},
     {"key": "temp_on", "kind": "switch", "label": "Keep downloads in progress in another folder", "hint": "Off keeps them in the downloads folder until they finish."},
