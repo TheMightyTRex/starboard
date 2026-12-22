@@ -65,6 +65,8 @@ add features.
   - **Send torrents to qBittorrent:** Kapowarr tries signing in to Starboard's qBittorrent, then uses it and its download folder. Kapowarr cannot use NZBGet or SABnzbd.
   - Kapowarr now has its own type in Manage apps. Starboard asks Kapowarr for its key while it has no password of its own. An older install's Kapowarr changes over the first time the tab opens.
   - Kapowarr also sees the comics download folder as /data/downloads/comics, where qBittorrent sees it. An existing install gets this the next time it is applied in Your install. Tried on a real Kapowarr 1.3.2.
+- **What Starboard controls (DASH-869):** a help topic lists, for every app and plug-in, what you change in Starboard and what stays in the app. Settings, Apps, Manage apps links to it. It is made from Starboard's own lists (`tools/controls_page.py`), and a test fails when an app or plug-in is missing from it.
+  - Decided at the version 1 gate: Jellyfin's video conversion options, custom style and backup restore, and Emby's own plug-ins, stay in the app; Plex's database backup is run from Starboard.
 - **Subtitles for Reelix and Bazarr in one place (DASH-862):** Settings, Apps, Reelix has a **Subtitles** section: languages, kinds, OpenSubtitles.com and Stremio add-ons. When Bazarr runs beside Reelix, it also gives Bazarr those languages, the OpenSubtitles.com account and its sources, and keeps Bazarr's other settings.
 - **Tasks in the apps that plug-ins install (DASH-865):** plug-in API 1.34 adds buttons that run tasks in the app.
   - Kavita, Seerr, Maintainerr, Tdarr and Wizarr use them on their plug-in page.

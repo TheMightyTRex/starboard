@@ -62,7 +62,7 @@ class Emby(mediaserver.MediaBrowser):
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
         ("Video conversion", "server", "Hardware conversion needs Emby Premiere and is set in Emby's dashboard, Transcoding.", "/web/index.html#!/transcoding"),
         ("Remote access, ports and the network", "later", "Not in Starboard yet. Use Emby's dashboard, Network.", "/web/index.html#!/networking"),
-        ("Emby's own plug-ins and their updates", "later", "Not in Starboard yet. Use Emby's dashboard, Plugins.", "/web/index.html#!/plugins"),
+        ("Emby's own plug-ins and their updates", "server", "Emby Premiere and its plug-in catalogue are Emby's own. Use Emby's dashboard, Plugins.", "/web/index.html#!/plugins"),
         ("Devices: list and sign out", "starboard", "On this tab, under Administration, Devices.", ""),
         ("Sessions and API keys", "later", "Not in Starboard yet. Use Emby's dashboard, API Keys.", "/web/index.html#!/apikeys"),
         ("Server name, language and branding", "later", "Not in Starboard yet. Use Emby's dashboard, Settings.", "/web/index.html#!/dashboard"),

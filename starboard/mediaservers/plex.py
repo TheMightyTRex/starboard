@@ -74,7 +74,7 @@ class Plex(mediaserver.MediaServer):
         ("Devices, sessions and API keys", "no", "Plex has one token for each account at plex.tv and no list of keys in the server. Devices are listed in your Plex account.", "https://app.plex.tv/desktop/#!/settings/devices"),
         ("Update the server", "starboard", "Ready to update changes its container and waits while anyone is watching.", ""),
         ("Live TV and recording", "server", "Needs Plex Pass and is set up in Plex's settings, Live TV and DVR.", "/web/index.html#!/settings/dvr"),
-        ("Backup of the server's own database", "later", "Plex's own Back up database task can be run under Scheduled tasks. Starboard's backups also copy its settings folder.", ""),
+        ("Backup of the server's own database", "starboard", "On this tab, under Administration, Scheduled tasks: run Plex's own Back up database task now. Starboard's backups also copy its settings folder.", ""),
     )
 
     def _send(self, service, method, path):
