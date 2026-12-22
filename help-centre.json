@@ -447,7 +447,9 @@
           "ups-power",
           "notifications",
           "download-summary",
-          "vpn-check"
+          "vpn-check",
+          "soulseek",
+          "audiobookbay"
         ]
       },
       {
@@ -515,6 +517,12 @@
       },
       "download-summary": {
         "icon": "download"
+      },
+      "soulseek": {
+        "icon": "download"
+      },
+      "audiobookbay": {
+        "icon": "headphones"
       },
       "vpn-check": {
         "icon": "shield-check"
