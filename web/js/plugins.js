@@ -100,7 +100,7 @@ function appCallsSection(p) {
   const draw = (r) => {
     const waiting = r.waiting || [];
     const calls = r.calls || [];
-    box.replaceChildren(
+    box.replaceChildren(...[
       waiting.length ? el("section", { class: "stack-2", "aria-labelledby": `pl-${p.id}-ops-waiting` },
         el("h3", { id: `pl-${p.id}-ops-waiting`, text: `Waiting for your review (${waiting.length})` }),
         el("ul", { class: "rows" }, waiting.map((w) => {
@@ -115,8 +115,8 @@ function appCallsSection(p) {
         el("thead", {}, el("tr", {}, ...["When", "What", "Who asked", "Result"].map((t) => el("th", { scope: "col", text: t })))),
         el("tbody", {}, calls.map((c) => el("tr", {},
           el("th", { scope: "row", text: when(c.at) }), el("td", { text: c.words }),
-          el("td", { text: c.by === "person" ? "You, after review" : p.name }), el("td", { text: c.result }))))))
-        : emptyState("Nothing asked yet", `${p.name} has not asked Starboard to do anything in another app. It shows here each time it does.`));
+          el("td", { text: c.by === "person" ? "You" : p.name }), el("td", { text: c.result }))))))
+        : emptyState("Nothing asked yet", `${p.name} has not asked Starboard to do anything in another app. It shows here each time it does.`)].filter(Boolean));
   };
   load();
   return section(`pl-${p.id}-app-calls`, "What it asked other apps to do",
