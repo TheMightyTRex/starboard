@@ -747,6 +747,38 @@ if (!pages.length || pages.some((p) => p.includes("settings-downloads-usenet")))
   } catch (e) { add("settings-downloads-usenet.html", "page", "error", why(e)); }
 }
 
+// Audiobookshelf on the shared pages (DASH-863): libraries, scheduled tasks and backups read from the example server's
+// made-up Audiobookshelf (tests/abs_stand_in.py), in Light, Dark and High contrast; then the three slide-outs with the shared
+// settings form: Add a library, Change a library and When Make a backup runs.
+if (!pages.length || pages.some((p) => p.includes("settings-audiobookshelf"))) {
+  try {
+    await page.goto(`${base}/settings-audiobookshelf.html`);
+    await settle();
+    for (const label of ["Read the libraries", "Read the scheduled tasks", "Read the backups"]) {
+      await page.getByRole("button", { name: label }).click();
+      await page.waitForTimeout(400);
+    }
+    await axe("settings-audiobookshelf.html, Administration read", "light");
+    await structure("settings-audiobookshelf.html, Administration read");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe("settings-audiobookshelf.html, Administration read", "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe("settings-audiobookshelf.html, Administration read", "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    for (const [button, title] of [["Add a library", "Add a library"], ["Change Audiobooks", "Change Audiobooks"], ["Change when Make a backup", "When Make a backup runs"]]) {
+      await page.getByRole("button", { name: button, exact: true }).click();
+      await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Save changes" }).waitFor();
+      await axe(`settings-audiobookshelf.html, ${title}`, "light");
+      await structure(`settings-audiobookshelf.html, ${title}`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+    }
+    console.log("checked Administration on the Audiobookshelf tab");
+  } catch (e) { add("settings-audiobookshelf.html, Administration read", "page", "error", why(e)); }
+}
+
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
 // an alert dialog, in Light, Dark and High contrast; then Settings, Downloads, VPN with Remove the VPN's warning.
 if (!pages.length || pages.some((p) => p.includes("install-apps") || p.includes("settings-downloads"))) {

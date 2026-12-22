@@ -88,9 +88,9 @@ RISK = {
 
 # app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media
 # servers that are plug-ins) gets the media server adapter with what its capabilities allow. The download apps are in
-# downloads.py (DASH-861). Audiobookshelf, Kavita and the rest join in their batches.
+# downloads.py (DASH-861). Audiobookshelf is in books.py (DASH-863). Kavita and the rest join in their batches.
 ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex", "qbittorrent": "downloads:QBittorrent", "sabnzbd": "downloads:Sabnzbd",
-            "nzbget": "downloads:Nzbget"}
+            "nzbget": "downloads:Nzbget", "audiobookshelf": "books:Audiobookshelf"}
 
 
 class AppAdapter:

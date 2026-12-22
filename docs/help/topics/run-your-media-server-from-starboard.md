@@ -67,6 +67,18 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 | People | Name, rights, last active and state, with pause, resume, administrator, access and remove | The same | Not offered: Plex keeps accounts at plex.tv |
 | Now playing | What is playing, on which device, and whether it is converting, with stop | Not offered yet | The same, and stop needs Plex Pass |
 
+## Audiobookshelf
+
+**Settings**, then **Apps**, then **Audiobookshelf** has the same **Administration** parts, for what Audiobookshelf allows:
+
+- **Libraries:** each library with its kind, folders and how many items it holds. **Scan** finds new and changed files.
+  **Add a library** and **Change** ask for the name and folders, as named inside Audiobookshelf, such as /media/audiobooks.
+  Starboard checks that Audiobookshelf can reach each folder first. **Remove** needs your Starboard password, and the files stay on the disk.
+- **Scheduled tasks:** the backup and each library's scan, with when each runs. **Run now** starts one, and **Change when** sets a
+  time on every day or one day a week, or only when you run it. For the backup, it also sets how many backups Audiobookshelf keeps.
+- **Backups:** Audiobookshelf's own backups, newest first, with **Back up now**. A restore replaces everything and restarts
+  Audiobookshelf, so it stays in Audiobookshelf's own page.
+
 ## Where each job is done
 
 The last part of **Administration**, **Where each job is done**, is a table of every administration job the server has. Each row is one of

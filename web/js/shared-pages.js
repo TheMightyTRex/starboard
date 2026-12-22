@@ -45,7 +45,8 @@ const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.
 
 // What a library holds, in words (the media servers' own names for the kinds).
 const SHARED_KINDS = { movies: "Films", tvshows: "Series", music: "Music", books: "Books", homevideos: "Home videos and photos", musicvideos: "Music videos",
-  mixed: "Films and series together", photos: "Photos", boxsets: "Collections", playlists: "Playlists", livetv: "Live TV" };
+  mixed: "Films and series together", photos: "Photos", boxsets: "Collections", playlists: "Playlists", livetv: "Live TV",
+  audiobooks: "Audiobooks and books", podcasts: "Podcasts and radio" };
 
 const SHARED_WHEN = (iso) => (iso ? formatDate(iso) : "Never");
 
@@ -64,7 +65,7 @@ const SHARED_IDEAS = {
     columns: [["rights", "Rights", "col-state"], ["state", "State", "col-state"]],
     cells: (r) => ({ rights: r.admin ? "Administrator" : "Person",
       state: listStatus(r.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), r.hidden ? chip("Hidden", "muted", "eye-off") : null) }) },
-  libraries: { lead: () => "Each library with its folders. Scan checks for new and changed files. Refresh everything reads every file again.", read: "Read the libraries",
+  libraries: { lead: (a, acts = []) => "Each library with its folders. Scan checks for new and changed files." + (acts.includes("refresh") ? " Refresh everything reads every file again." : ""), read: "Read the libraries",
     noun: ["library", "libraries"], empty: (a) => ["No libraries yet", `${a} has no libraries.`], all: { scan: "Scan every library", empty_trash: "Empty the trash in every library", add: "Add a library" },
     name: (r) => ({ name: r.name, sub: (r.folders || []).join(", ") }),
     columns: [["type", "Kind", "col-state"], ["count", "Items", "col-state"]],
@@ -252,8 +253,10 @@ function sharedPart(ov, idea, say) {
               tick = el("label", { class: "list-name__pick" }, box);
             }
             const actions = spec.pick || spec.rowless ? [] : idea.actions.filter((a) => !SHARED_NEW.includes(a.id)).map((a) => {
-              const b = button(a.id, ` ${words.name}`, { disabled: spec.off ? spec.off(r, a.id) : false });
-              b.addEventListener("click", async () => { if (await change(a.id, [r.id], [words.name], b)) { await draw(); (document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] button`) || $(`#${id}-read`))?.focus(); } });
+              const b = button(a.id, ` ${words.name}`, { disabled: spec.off ? spec.off(r, a.id) : false, "data-action": a.id });
+              // Done: focus goes back to the same button on the same row, drawn again (DASH-863); else the row's first, else Read.
+              const row = () => `#${id}-box [data-key="${CSS.escape(r.id)}"]`;
+              b.addEventListener("click", async () => { if (await change(a.id, [r.id], [words.name], b)) { await draw(); ([...document.querySelectorAll(`${row()} button[data-action="${a.id}"]`)].find((x) => !x.disabled) || document.querySelector(`${row()} button`) || $(`#${id}-read`))?.focus(); } });
               return b;
             });
             return { key: r.id, selected: chosen.has(r.id), name: listName({ tick, name: words.name, sub: words.sub || null }), cells: spec.cells(r), actions };
@@ -276,7 +279,7 @@ function sharedPart(ov, idea, say) {
     finally { read.disabled = false; read.focus(); }
   });
   return el("div", { class: "stack-2", "data-part": idea.id, "data-shared": idea.id },
-    el("h3", { id: `${id}-h`, text: idea.title }), el("p", { class: "small muted", text: spec.lead(ov.name) }), el("div", { class: "actions" }, read), box);
+    el("h3", { id: `${id}-h`, text: idea.title }), el("p", { class: "small muted", text: spec.lead(ov.name, idea.actions.map((x) => x.id)) }), el("div", { class: "actions" }, read), box);
 }
 
 // The Version row, the same on every app page: what the container runs and what the last update check found. Read when
