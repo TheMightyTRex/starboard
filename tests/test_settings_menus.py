@@ -41,7 +41,7 @@ def parts_of(page):
 class SettingsMenusTest(unittest.TestCase):
     WANT = {
         "General": ["General", "Appearance", "Lists", "Hours", "Alerts", "Performance", "Backup/Logs"],
-        "Downloads": ["VPN", "Usenet", "Download hours", "Speed limits"],
+        "Downloads": ["VPN", "Usenet", "Download hours", "Speed limits", "qBittorrent"],
         "Radio": ["Sources", "Add a show from a link", "Your podcast library", "Station logos"],
         "Security": ["Who can open the dashboard", "Password", "Sign-in methods", "API keys", "Connect an AI tool", "Sign out everywhere"],
     }
