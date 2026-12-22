@@ -21,7 +21,6 @@
 .add-row { display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: 560px; }
 .add-row .field { flex: 1 1 240px; }
 .add-row .btn { align-self: end; }
-.days-group { max-width: 200px; }
 .network-addresses { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
 /* Install all updates (DASH-454): the batch's panel on Settings, Updates, with the shared task list (app.css). */
 .update-all { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-divider);
@@ -68,7 +67,6 @@
 .settings-section__head + .rows, .settings-section__head + .settings-rows, .settings-section__head + form > .settings-rows:first-child { border-top: 0; }
 .settings-section .form-grid { max-width: 720px; }
 #category-loose:empty { display: none; }
-#session-form { display: grid; gap: var(--space-4); }
 /* An open More actions menu sits above the rows below it (each row side is its own layer). */
 .row__side:has(.menu:not([hidden])) { z-index: 5; }
 .form-grid > .field { align-content: start; }
@@ -91,7 +89,6 @@
 /* .status-icon is in the shared library (components.css). */
 
 /* A text box with its button beside it (dashboard name, new category, days): one row, one height. */
-.setting__control .inline-save .days-group { width: 160px; }
 
 /* Forms that stack their fields: every box the same width. */
 

@@ -1529,11 +1529,17 @@ if (addPerson) {
   await page.keyboard.press("Enter");
   await page.waitForTimeout(600);
   const a1 = await focus();
-  check("T-PEOPLE", "the form starts in the Name field", a1.id === "person-name", a1.id || a1.text);
+  check("T-PEOPLE", "the form starts in the Name field", a1.id === "f-person-details-name", a1.id || a1.text);
   await page.keyboard.press("Enter");
   await page.waitForTimeout(500);
   const a2 = await focus(), s2 = await said();
-  check("T-PEOPLE", "a missing name is said, and focus stays in the form", a2.inPanel && /Enter a name/.test(await page.locator("#side-panel").innerText()), `${a2.text} ${s2}`);
+  check("T-PEOPLE", "a missing name is said, and focus stays in the form", a2.inPanel && /Enter name/.test(await page.locator("#side-panel").innerText()), `${a2.text} ${s2}`);
+  // The shared settings form (DASH-868) puts focus on its error summary; its link takes focus back to the Name field.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  const a2b = await focus();
+  check("T-PEOPLE", "the error summary's link goes to the Name field", a2b.id === "f-person-details-name", a2b.id || a2b.text);
   await page.keyboard.type("Keyboard Kim");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(900);

@@ -3457,9 +3457,10 @@ await open("settings-people.html");
 check("PEOPLE-01", "the owner is the first row, and Add a person is there", (await page.locator("#people-sections tbody tr").first().innerText()).startsWith("You") && await page.getByRole("button", { name: "Add a person" }).count() === 1);
 await page.getByRole("button", { name: "Add a person" }).click();
 await page.waitForTimeout(400);
-await page.fill("#person-name", "Journey Jo");
-await page.selectOption("#person-role", "guest");
-await page.locator("#person-form").evaluate((f) => f.requestSubmit());
+await page.waitForSelector("#f-person-details-name", { timeout: 8000 });  // the shared settings form (DASH-868)
+await page.fill("#f-person-details-name", "Journey Jo");
+await page.check('#side-panel input[name="f-person-details-role"][value="guest"]');
+await page.locator("#person-details-form").evaluate((f) => f.requestSubmit());
 await page.waitForSelector("#side-panel", { state: "detached", timeout: 8000 }).catch(() => {});
 await page.waitForTimeout(400);
 check("PEOPLE-02", "the person is added, said in a saved note, and focus is on their Manage button", /Added Journey Jo/.test(await page.locator("#people-saved").innerText()) && await page.evaluate(() => /Manage Journey Jo/.test(document.activeElement?.textContent || "")));

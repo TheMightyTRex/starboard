@@ -73,31 +73,12 @@ async function startSecurity() {
     }
   });
 
-  // Sessions
-  const days = el("input", { class: "input", inputmode: "numeric", "aria-labelledby": "days-l", "aria-describedby": "days-h", value: String(config.session_days) });
-  const daysError = el("span", { class: "field-error", id: "days-e", hidden: true });
+  // Sessions (DASH-868): how long Remember me lasts is the shared renderer's field with Save changes; the HTTPS switch
+  // and Sign out stay rows of their own in the same section (on and off settings keep their rows, the F4 decision).
   const secure = el("input", { type: "checkbox", role: "switch", "aria-labelledby": "secure-l", "aria-describedby": "secure-h", checked: config.secure_cookies });
   secure.addEventListener("change", async () => {
     try { await saveGeneral({ secure_cookies: secure.checked }, true); }
     catch (err) { secure.checked = !secure.checked; problem(err.message); }
-  });
-  const daysForm = el("form", { novalidate: true, id: "session-form" });
-  daysForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    daysError.hidden = true;
-    days.removeAttribute("aria-invalid");
-    days.setAttribute("aria-describedby", "days-h");
-    const fail = (m) => {
-      errorWords(daysError, m);
-      daysError.hidden = false;
-      days.setAttribute("aria-invalid", "true");
-      days.setAttribute("aria-describedby", "days-h days-e");
-      days.focus();
-    };
-    const n = Number(days.value);
-    if (!Number.isInteger(n) || n < 1 || n > 90) { fail("Enter a whole number of days from 1 to 90"); return; }
-    try { await saveGeneral({ session_days: n }, true); }
-    catch (err) { fail(err.message); }
   });
   const everywhere = el("button", { type: "button", class: "btn btn--danger", text: "Sign out everywhere" });
   // The password again (DASH-280), so a session someone else has cannot sign everyone out.
@@ -129,21 +110,13 @@ async function startSecurity() {
         settingRow("Phones and other computers on your home network", result, el("label", { class: "switch" }, access), "net-l")),
       addresses, forced),
     section("sc-pw", "Password", "At least 10 characters; a short sentence of 4 or more words makes a strong password that you can remember. You stay signed in here and everyone else is signed out.", pwForm),
-    section("sc-ses", "Sessions", "How long Remember me lasts, and signing out.", daysForm),
+    wants(holder, "sc-ses") ? schemaPart("sc-ses", "Sessions", { page: "sessions", id: "sc", what: "change how long Remember me lasts",
+      onSaved: (out) => { config.session_days = out.values.session_days; } },
+    [el("ul", { class: "settings-rows" },
+      settingRow("Only send the sign-in cookie over HTTPS", el("span", { id: "secure-h", text: "Turn on when every address you use starts with https. This applies at once." }), el("label", { class: "switch" }, secure), "secure-l"),
+      settingRow("Sign out", "This browser only.", el("div", { class: "actions session-actions" }, signOut), "signout-l"))]) : null,
     wants(holder, "sc-keys") ? section("sc-keys", "API keys", "For other apps, scripts and AI assistants. Each key reads, or reads and manages, only what you choose, and is shown once.", apiKeys()) : null,
     wants(holder, "sc-mcp") ? section("sc-mcp", "AI assistants", "Let an AI assistant that speaks MCP, the Model Context Protocol, answer questions about your server. Nothing is shared until you turn it on.", mcpAssistants()) : null]));
-  daysForm.append(
-      el("ul", { class: "settings-rows" },
-        el("li", { class: "setting" },
-          el("div", { class: "setting__text" }, el("span", { class: "setting__label", id: "days-l", text: "Remember me keeps people signed in for" }),
-            el("span", { class: "setting__hint", id: "days-h", text: "1 to 90 days. Without Remember me, people are signed out when they close the browser, or after a day." })),
-          el("div", { class: "setting__control" }, el("div", { class: "field" },
-            el("div", { class: "inline-save" },
-              el("div", { class: "input-group days-group" }, days, el("span", { class: "input-group__unit", text: "days" })),
-              el("button", { type: "submit", class: "btn" }, "Save", el("span", { class: "visually-hidden", text: " how long" }))),
-            daysError))),
-        settingRow("Only send the sign-in cookie over HTTPS", el("span", { id: "secure-h", text: "Turn on when every address you use starts with https. This applies at once." }), el("label", { class: "switch" }, secure), "secure-l"),
-        settingRow("Sign out", "This browser only.", el("div", { class: "actions session-actions" }, signOut), "signout-l")));
   if (wants(holder, "sc-ses")) holder.append(dangerSection("sc-danger", "Sign out everywhere", "Every browser and phone signed in to Starboard, this one too. It asks for your password first.",
     el("div", { class: "actions" }, everywhere)));
   showNetwork();
