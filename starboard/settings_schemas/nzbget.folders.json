@@ -8,7 +8,7 @@
   {
    "id": "folders",
    "title": "Folders",
-   "about": "Folders as NZBGet sees them inside its container. Categories may have folders of their own.",
+   "about": "Paths inside NZBGet's container. Categories may have folders of their own.",
    "fields": [
     {"key": "complete", "kind": "folder", "label": "Finished downloads folder", "required": true, "hint": "Where finished downloads go when they have no category folder. Reelix picks them up here."},
     {"key": "incomplete", "kind": "folder", "label": "Downloads in progress folder", "required": true, "hint": "Where NZBGet keeps downloads until they finish."},

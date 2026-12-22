@@ -29,15 +29,17 @@ folders on your server and gives back the right one.
 
 1. Go to **Settings**, then **Downloads**, then **Usenet**.
 2. Under **Folders**, choose the **Finished downloads folder**, the **Downloads in progress folder** and the
-   **Watched folder**. Each change is saved at once and read back. If the app could not use a folder, Starboard says so.
-3. Under **News servers**, select **Read the news servers**. Each server shows its port, whether it is encrypted, and
-   its connections.
-4. To add one, select **Add a news server**. Enter the details your Usenet provider gave you, then select **Test**. The
-   app signs in to the server and says whether it worked. Select **Save changes**. Starboard asks for your password.
-5. To change a server, select **Change** beside it. Leave the password as it is to keep the saved one.
-6. To check a saved server, select **Test** beside it.
+   **Watched folder**. Starboard saves each change at once and reads it back. If the app could not use a folder,
+   Starboard says so.
+3. Under **News servers**, select **Read the news servers**. Each server shows its port, its encryption and its
+   connections.
+4. To add one, select **Add a news server** and enter the details your Usenet provider gave you. Select **Test**: the
+   app signs in to the server and says whether it worked.
+5. Select **Save changes**. Starboard asks for your password.
+6. To change a server, select **Change** beside it. Leave the password as it is to keep the saved one.
+7. To check a saved server, select **Test** beside it.
 
-A news server's password is kept by the app. Starboard never shows it again.
+The app keeps each news server's password. Starboard never shows it again.
 
 ## Categories and their folders
 
