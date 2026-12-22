@@ -566,6 +566,17 @@ def jobs(data_dir):
                 when += ", in quiet hours"
             out.append({"key": key, "plugin": p["id"], "job": j["id"], "title": f"{p['name']}: {j['label']}", "when": when,
                         "enabled": p["state"] == "enabled", **{k: (last.get(key) or {}).get(k) for k in ("started", "finished", "status", "summary")}})
+        tasks = [a for a in m.get("actions") or [] if isinstance(a, dict) and a.get("task") is True]
+        if tasks:  # API 1.32 (DASH-859): a task's last result, from Starboard's memory; it starts from the plug-in's page
+            from . import plugin_tasks
+            results = plugin_tasks.last(p["id"])
+            for i, a in enumerate(tasks):
+                aid = a.get("id") or str(i)
+                r = results.get(aid) or {}
+                out.append({"key": f"{p['id']}/task/{aid}", "plugin": p["id"], "job": aid, "task": True,
+                            "title": f"{p['name']}: {a.get('label', '')}", "when": "When you start it on its page",
+                            "enabled": p["state"] == "enabled", "started": None, "finished": r.get("ended"),
+                            "status": None if not r else "done" if r.get("ok") else "failed", "summary": r.get("said") or None})
     return out
 
 

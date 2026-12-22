@@ -46,6 +46,7 @@ add features.
 - **The plug-in build proxy listens only on the build network (CodeQL #93).** It no longer listens on every network. Other containers on Docker's default network cannot use it.
 
 ### Fixed
+- **System, Jobs shows a plug-in task's last result (DASH-859):** a plug-in action that reports its progress now has its own line in System, Jobs. It says whether it worked, what it said and when it finished. To run it again, open the plug-in's page.
 - **Secrets stay out of logs and error messages (S-SECRETS):** Starboard's log, the problem report and its error messages now remove more secrets. These are the whole of a cookie or sign-in header, a password written in an address, quoted tokens and every app key saved in Starboard. Starboard removes an app key even when an app repeats it back. Docs, Security lists where Starboard keeps each secret and where each can go.
 - **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.
   - Line speed tests at 04:00 unless you choose another hour; it does not wait for download hours. Library cleanup works without Reelix. The default for Tdarr's What Tdarr does is Save space.

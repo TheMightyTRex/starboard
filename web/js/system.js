@@ -227,7 +227,8 @@ let jobTimer = null;
 function renderJobs(d) {
   // Plug-ins' jobs (DASH-330) sit with the server's, each with its own Run now.
   const fromPlugins = (d.plugin_jobs || []).map((j) => ({ name: j.key, title: j.title, status: j.status, summary: [j.when, j.summary].filter(Boolean).join(" · "),
-    finished: j.finished, run: j.enabled ? `/api/plugins/${j.plugin}/jobs/${j.job}` : "" }));
+    finished: j.finished, run: j.enabled && !j.task ? `/api/plugins/${j.plugin}/jobs/${j.job}` : "",
+    link: j.task ? `/settings-plugin.html?id=${encodeURIComponent(j.plugin)}` : "" }));
   d = { ...d, items: [...(d.configured ? d.items : []), ...fromPlugins] };
   $("#jobs-panel").hidden = !d.items.length;
   renderKeyed($("#jobs"), d.items, (j) => j.name, (j) => {
@@ -239,7 +240,8 @@ function renderJobs(d) {
         el("div", { class: "row__meta", text: [j.summary, finished && !busy ? `finished ${finished}` : ""].filter(Boolean).join(" · ") })),
       el("div", { class: "row__side" }, chip(words, tone),
         (j.run !== undefined ? j.run : d.can_run) ? el("button", { type: "button", class: "btn", disabled: busy, onclick: () => runJob(j) },
-          icon("play"), "Run now", el("span", { class: "visually-hidden", text: ` ${j.title}` })) : null),
+          icon("play"), "Run now", el("span", { class: "visually-hidden", text: ` ${j.title}` }))
+          : j.link ? el("a", { class: "btn btn--quiet", href: j.link }, "Open its page", el("span", { class: "visually-hidden", text: ` for ${j.title}` })) : null),
       j.output ? el("details", { class: "disclosure" }, el("summary", { text: "What it found" }), el("div", { class: "disclosure__body" }, el("pre", { class: "code-block", text: j.output }))) : null);
   });
   const busy = d.items.some((j) => j.status === "running" || j.status === "waiting");

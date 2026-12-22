@@ -114,6 +114,24 @@ class Installed(unittest.TestCase):
         return plugin_forms.act(Handler(), plugin_forms.adapter(self.tmp, "on-demand", page), page, action, body)
 
 
+class TaskInJobs(Installed):
+    """System, Jobs lists a plug-in's tasks with their last result (DASH-859, a leftover of DASH-858)."""
+
+    def test_a_task_shows_its_last_result_and_no_run_now(self):
+        from starboard import plugin_life
+        plugin_tasks.reset()
+        self.addCleanup(plugin_tasks.reset)
+        row = next(j for j in plugin_life.jobs(self.tmp) if j.get("task"))
+        self.assertEqual((row["key"], row["status"], row["summary"]), ("on-demand/task/rebuild", None, None))
+        tid = plugin_tasks.reserve(self.tmp, "on-demand", "rebuild", "Rebuild")
+        plugin_tasks.accept(tid)
+        plugin_tasks.report("on-demand", tid, {"finished": True, "ok": False, "said": "Two channels had no guide"})
+        row = next(j for j in plugin_life.jobs(self.tmp) if j.get("task"))
+        self.assertEqual((row["status"], row["summary"]), ("failed", "Two channels had no guide"))
+        self.assertIsInstance(row["finished"], int)
+        self.assertEqual(len([j for j in plugin_life.jobs(self.tmp) if j.get("task")]), 1)  # check is not a task
+
+
 class SettingsPage(Installed):
     def test_open_never_contains_a_secret_value(self):
         out = self.act("settings", "open", {})
