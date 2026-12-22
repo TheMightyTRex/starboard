@@ -26,7 +26,7 @@ run() {  # run <env...>: the design system's script, in the image
     -e BASE="http://127.0.0.1:$PORT" -e LOGIN_PASSWORD="$password" -e WIDTHS=375,1280 "$@" \
     -v "$LIB/tools/check_card_align.mjs:/j/check_card_align.mjs:ro" ${cache:+-v "$cache:/cache:ro"} \
     "mcr.microsoft.com/playwright:v$PLAYWRIGHT-noble" \
-    sh -c "mkdir -p /tmp/s/tools && cp /j/check_card_align.mjs /tmp/s/tools/ && cd /tmp/s && if [ -d /cache/node_modules/playwright ]; then ln -s /cache/node_modules node_modules; else npm init -y >/dev/null && npm i --silent playwright@$PLAYWRIGHT >/dev/null; fi && node tools/check_card_align.mjs"
+    sh -c "mkdir -p /tmp/s/tools && cp /j/check_card_align.mjs /tmp/s/tools/ && cd /tmp/s && if [ -d /cache/node_modules/playwright ]; then ln -s /cache/node_modules node_modules; else npm init -y >/dev/null && { npm i --no-audit --no-fund playwright@$PLAYWRIGHT >/tmp/npm.log 2>&1 || { echo \"The npm install in the Playwright image failed (playwright@$PLAYWRIGHT):\" >&2; tail -n 40 /tmp/npm.log >&2; exit 3; }; }; fi && node tools/check_card_align.mjs"
 }
 runs=0
 for design in board command health shelf tiles; do

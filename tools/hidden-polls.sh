@@ -20,4 +20,4 @@ docker run --rm --memory 3g --memory-swap 3g --cpus 4 --network host -u "$(id -u
   -e BASE="http://127.0.0.1:$PORT" -e HIDDEN_PAGES="${HIDDEN_PAGES:-}" -e PASSWORD_FILE=/work/data/password \
   -v "$work:/work" -v "$PWD/tools/journeys/hidden-polls.mjs:/j/hidden-polls.mjs:ro" -v "$PWD/web/js:/web-js:ro" \
   ${cache:+-v "$cache:/cache:ro"} "mcr.microsoft.com/playwright:v$PLAYWRIGHT-noble" \
-  sh -c "mkdir -p /tmp/j && cp /j/hidden-polls.mjs /tmp/j/ && cd /tmp/j && if [ -d /cache/node_modules/playwright ]; then ln -s /cache/node_modules node_modules; else npm init -y >/dev/null && npm i --silent playwright@$PLAYWRIGHT >/dev/null; fi && node hidden-polls.mjs"
+  sh -c "mkdir -p /tmp/j && cp /j/hidden-polls.mjs /tmp/j/ && cd /tmp/j && if [ -d /cache/node_modules/playwright ]; then ln -s /cache/node_modules node_modules; else npm init -y >/dev/null && { npm i --no-audit --no-fund playwright@$PLAYWRIGHT >/tmp/npm.log 2>&1 || { echo \"The npm install in the Playwright image failed (playwright@$PLAYWRIGHT):\" >&2; tail -n 40 /tmp/npm.log >&2; exit 3; }; }; fi && node hidden-polls.mjs"
