@@ -383,14 +383,19 @@ def _key_from_database(base, rel, query, tmp_in):
                 shutil.copyfileobj(f, out, 64 * 1024)
                 if out.tell() > limit:
                     return None
-        try:
-            con = sqlite3.connect(copy)
+        row = None
+        # A file system without locks (some pooled disks) cannot open it normally; the copy is Starboard's own, so it
+        # is then read as unchanging (without the write-ahead log). The app's own database needs locks, so this is rare.
+        for where in (copy, f"file:{copy}?immutable=1"):
             try:
-                row = con.execute(query).fetchone()
-            finally:
-                con.close()
-        except sqlite3.Error:
-            row = None
+                con = sqlite3.connect(where, uri=where.startswith("file:"))
+                try:
+                    row = con.execute(query).fetchone()
+                finally:
+                    con.close()
+                break
+            except sqlite3.Error:
+                continue
     return str(row[0]) if row and row[0] is not None else None
 
 
