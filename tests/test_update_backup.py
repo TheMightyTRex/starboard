@@ -313,8 +313,14 @@ class RaceWithThePageHelperTest(unittest.TestCase):
         self.assertIn(".self-update.log.new", (ROOT / ".gitignore").read_text(encoding="utf-8").split())
 
     def test_real_busybox_tar_beside_a_racing_log(self):
-        """With the page helper's own image, when it is on this computer: the old helper's renames inside data, as fast
-        as they come, while the backup runs ten times. Every backup must be made."""
+        """With the page helper's own image, when it is on this computer: the old helper's renames inside data while the
+        backup runs ten times. Every backup must be made.
+
+        The renamer pauses 20 ms between renames (B8, 21 December 2026). With no pause, a busy computer starved tar
+        until about one try in three found the .new file gone, so five failures in a row (the backup's limit) came now
+        and then: reproduced with --cpus 0.15, 29 of 30 backups. The old helper renames once a log line, a few times a
+        second, so up to 50 renames a second still makes the race happen (about one try in six here) and the retry
+        still has to work, but five in a row no longer happens by chance."""
         import shutil
         if not shutil.which("docker"):
             self.skipTest("Docker is not here")
@@ -326,7 +332,7 @@ class RaceWithThePageHelperTest(unittest.TestCase):
             (self.dir / "data" / f"f{i}").write_text("x")
         (self.dir / "functions.sh").write_text(functions())
         script = ('set -u\n. ./functions.sh\n'
-                  '(while :; do echo l >> t; cp t data/self-update.log.new && mv -f data/self-update.log.new data/self-update.log; done) &\n'
+                  '(while :; do echo l >> t; cp t data/self-update.log.new && mv -f data/self-update.log.new data/self-update.log; sleep 0.02; done) &\n'
                   'w=$!; ok=0\nfor i in 1 2 3 4 5 6 7 8 9 10; do backup_data b.tgz 2>>err && ok=$((ok + 1)); done\n'
                   'kill $w; echo "made $ok"\n')
         done = subprocess.run(["docker", "run", "--rm", "--network", "none", "--memory", "256m", "-u", f"{os.getuid()}:{os.getgid()}",

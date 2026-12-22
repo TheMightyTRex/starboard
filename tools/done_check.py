@@ -25,6 +25,8 @@ Environment:
   DONE_CHECK_OUT=DIR  where the summary and logs go (default done-check-out in the repository)
 Ports for the example servers are picked when the run starts (free blocks of four, locked in STARBOARD_PORT_LOCKS), so
 runs at the same time do not clash; A11Y_PORT, JOURNEYS_PORT, HIDDEN_POLLS_PORT and CARDS_PORT set them by hand.
+The step "contract" (tools/reelix-contract.sh) runs the Reelix fork's bench, `run_bench.py contract`, when a file that
+talks to Reelix changed or with FULL=1; REELIX_SRC and BENCH_TARGET say where the fork and its bench binary are.
 """
 import atexit
 import fcntl
@@ -48,6 +50,7 @@ BASE = os.environ.get("BASE", "origin/main")
 # never hidden: a failure still fails the gate. (step, how its failures start, the name used in the summary)
 FLAKY = [
     ("journeys", "CLD-17", "CLD-17, the Dropbox sign-in finishing after a paste"),
+    ("journeys", "BAND-08", "BAND-08, the app logos on the home page bands"),
     ("tasks", "T-WSTEPS", "T-WSTEPS, the wizard steps walked by keyboard"),
     ("tasks", "T-ADD", "T-ADD, the Shift+Tab walk of the Add slide-out"),
     ("hidden", "HID-0", "the hidden-tab timer (HID-02 and HID-03)"),
@@ -259,6 +262,16 @@ def parse_polls(log, ctx):
     return found, []
 
 
+def parse_contract(log, ctx):
+    """tools/reelix-contract.sh: 'FAIL  check  (detail)' for each broken route, or 'Not run: why'."""
+    found = {}
+    for name in re.findall(r"^FAIL  (.+?)(?:  \(|$)", log, re.M):
+        found[f"contract {name}"] = found.get(f"contract {name}", 0) + 1
+    notes = [m for m in re.findall(r"^(Not run: .+)$", log, re.M)]
+    ran = re.search(r"^(\d+) of (\d+) checks passed", log, re.M)
+    return found, notes + ([f"{ran.group(1)} of {ran.group(2)} Reelix routes"] if ran else [])
+
+
 def parse_none(log, ctx):
     return {}, []
 
@@ -307,10 +320,15 @@ def steps(ch):
     no_pages = "no page, script or style file in web/ changed"
     docker = docker_ready()
     nodocker = "Docker is not available here (the check cannot run, so it cannot pass)"
+    reelix = bool(os.environ.get("FULL")) or "tools/reelix-contract.sh" in ch["files"] or any(
+        "reelix" in f for f in ch["files"] if f.startswith(("starboard/", "web/js/")))
     clean_json = [ROOT / "tools/a11y/a11y.json", ROOT / "tools/a11y/order.json", ROOT / "tools/a11y/layout.json"]
     steps = [
         ("unit", "Unit tests", {"cmds": [[sys.executable, "tools/run-tests.py", "-j", "4"]]}, parse_unit),
         ("api", "API and plug-in checks", {"cmds": [["bash", "tools/check-api.sh"]]}, parse_api),
+        ("contract", "Reelix API contract (the fork's bench, run_bench.py contract)",
+         ({"cmds": [["bash", "tools/reelix-contract.sh"]]} if docker else nodocker) if reelix
+         else "no file that talks to Reelix changed", parse_contract),
         ("journeys", "Journeys", {"cmds": [["bash", "tools/journeys.sh"]]} if docker else nodocker, parse_named_lines),
         ("hidden", "Hidden tab: no timer or request while the tab is hidden",
          {"cmds": [["bash", "tools/hidden-polls.sh"]]} if docker else nodocker, parse_named_lines),
