@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "id": "starboard.sessions",
+ "title": "Sessions",
+ "app": "Starboard",
+ "groups": [
+  {
+   "id": "ses",
+   "title": "Sessions",
+   "about": "How long Remember me lasts, and signing out.",
+   "fields": [
+    {
+     "key": "session_days",
+     "kind": "number",
+     "label": "Remember me keeps people signed in for",
+     "min": 1,
+     "max": 90,
+     "unit": "days",
+     "required": true,
+     "hint": "1 to 90 days. Without Remember me, people are signed out when they close the browser, or after a day."
+    }
+   ]
+  }
+ ]
+}

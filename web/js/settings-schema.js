@@ -74,3 +74,26 @@ async function schemaForm({ app, page, heading = 3, send = null, folderApp = "ho
   if (id) form.id = `${id}-${page}-form`;  // two pages with one prefix (Jellyfin's) keep one id each
   return form;
 }
+
+// One part of a hand-built settings page drawn by the renderer (DASH-868, Starboard's own settings): a section with the
+// part's id and heading at once, so data-parts, onlyParts and the topic tabs treat it as any other section, then the
+// form's group in its place when Starboard answers. extra is what follows the fields in the same section (links, the
+// rows that stay hand-built): it is in the page from the start and moves into the group, so code that looks for it by
+// id finds it at once. heading 3 draws it as a card inside a topic group (cardSection).
+//   schemaPart(partId, title, { app, page, heading, id, onSaved, what }, extra = []) -> the section
+function schemaPart(partId, title, opts, extra = []) {
+  const heading = opts.heading || 2;
+  const more = extra.filter(Boolean);
+  const waiting = SharedComponents.wait(`Loading ${title.toLowerCase()}`);
+  const holder = (heading === 3 ? cardSection : section)(partId, title, null, waiting, ...more);
+  holder.setAttribute("aria-busy", "true");
+  schemaForm({ app: "starboard", ...opts, heading }).then((form) => {
+    if (!form) return;
+    $(".settings-form__group", form)?.append(...more);
+    holder.replaceWith(form);
+  }).catch((e) => {
+    holder.removeAttribute("aria-busy");
+    waiting.replaceWith(notice("danger", "Could not load these settings", e.message));
+  });
+  return holder;
+}

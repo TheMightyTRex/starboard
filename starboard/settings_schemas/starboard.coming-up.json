@@ -1,0 +1,62 @@
+{
+ "schema": 1,
+ "id": "starboard.coming-up",
+ "title": "Coming up",
+ "app": "Starboard",
+ "groups": [
+  {
+   "id": "up",
+   "title": "Coming up",
+   "about": "What the Coming up page shows. These apply at once.",
+   "fields": [
+    {
+     "key": "upcoming_view",
+     "kind": "choice",
+     "label": "View",
+     "keep_current": true,
+     "hint": "List shows releases by day; Calendar shows them on a month. The switch on the page changes this too.",
+     "choices": [
+      {
+       "value": "list",
+       "label": "List"
+      },
+      {
+       "value": "calendar",
+       "label": "Calendar"
+      }
+     ]
+    },
+    {
+     "key": "upcoming_days",
+     "kind": "choice",
+     "label": "How far ahead",
+     "keep_current": true,
+     "hint": "Releases from today to this far ahead, plus yesterday's.",
+     "cost": "Costs about: one request to each app when Coming up opens, kept for 10 minutes. Further ahead means a bigger answer, still well under a second.",
+     "choices": [
+      {
+       "value": "7",
+       "label": "1 week"
+      },
+      {
+       "value": "14",
+       "label": "2 weeks"
+      },
+      {
+       "value": "30",
+       "label": "30 days"
+      },
+      {
+       "value": "60",
+       "label": "60 days"
+      },
+      {
+       "value": "90",
+       "label": "90 days"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
