@@ -1,0 +1,317 @@
+{
+ "schema": 1,
+ "id": "subtitles.settings",
+ "title": "Subtitles",
+ "about": "Which subtitles Reelix and Bazarr fetch, in which languages, and from where.",
+ "app": "Reelix",
+ "gate": "app-admin",
+ "groups": [
+  {
+   "id": "reelix",
+   "title": "Reelix",
+   "about": "Reelix fetches subtitles for each film and episode it brings in, and saves them beside the video.",
+   "fields": [
+    {
+     "key": "enabled",
+     "kind": "switch",
+     "label": "Reelix fetches subtitles",
+     "hint": "Needs a language and a source. Nothing is asked of any source while it is off."
+    },
+    {
+     "key": "fetch_after_import",
+     "kind": "switch",
+     "label": "Fetch as soon as a film or episode arrives",
+     "show_if": {
+      "key": "enabled",
+      "value": true
+     }
+    },
+    {
+     "key": "search_missing",
+     "kind": "switch",
+     "label": "Search again for missing subtitles",
+     "hint": "On a schedule, for subtitles still missing.",
+     "show_if": {
+      "key": "enabled",
+      "value": true
+     }
+    },
+    {
+     "key": "upgrade",
+     "kind": "switch",
+     "label": "Swap in a better match",
+     "hint": "Replaces a subtitle with one made for the file when one appears later.",
+     "show_if": {
+      "key": "enabled",
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "languages",
+   "title": "Languages",
+   "about": "The languages to fetch, and which kinds of subtitle for each.",
+   "fields": [
+    {
+     "key": "languages",
+     "kind": "choices",
+     "label": "Languages",
+     "hint": "Up to 10.",
+     "max_items": 10,
+     "choices": [
+      {
+       "value": "en",
+       "label": "English"
+      },
+      {
+       "value": "fr",
+       "label": "French"
+      },
+      {
+       "value": "de",
+       "label": "German"
+      },
+      {
+       "value": "es",
+       "label": "Spanish"
+      },
+      {
+       "value": "it",
+       "label": "Italian"
+      },
+      {
+       "value": "pt",
+       "label": "Portuguese"
+      },
+      {
+       "value": "pt-BR",
+       "label": "Portuguese (Brazil)"
+      },
+      {
+       "value": "nl",
+       "label": "Dutch"
+      },
+      {
+       "value": "sv",
+       "label": "Swedish"
+      },
+      {
+       "value": "no",
+       "label": "Norwegian"
+      },
+      {
+       "value": "da",
+       "label": "Danish"
+      },
+      {
+       "value": "fi",
+       "label": "Finnish"
+      },
+      {
+       "value": "pl",
+       "label": "Polish"
+      },
+      {
+       "value": "cs",
+       "label": "Czech"
+      },
+      {
+       "value": "el",
+       "label": "Greek"
+      },
+      {
+       "value": "hu",
+       "label": "Hungarian"
+      },
+      {
+       "value": "ro",
+       "label": "Romanian"
+      },
+      {
+       "value": "tr",
+       "label": "Turkish"
+      },
+      {
+       "value": "ru",
+       "label": "Russian"
+      },
+      {
+       "value": "uk",
+       "label": "Ukrainian"
+      },
+      {
+       "value": "ar",
+       "label": "Arabic"
+      },
+      {
+       "value": "he",
+       "label": "Hebrew"
+      },
+      {
+       "value": "hi",
+       "label": "Hindi"
+      },
+      {
+       "value": "ja",
+       "label": "Japanese"
+      },
+      {
+       "value": "ko",
+       "label": "Korean"
+      },
+      {
+       "value": "zh",
+       "label": "Chinese (simplified)"
+      },
+      {
+       "value": "zh-TW",
+       "label": "Chinese (traditional)"
+      },
+      {
+       "value": "th",
+       "label": "Thai"
+      },
+      {
+       "value": "vi",
+       "label": "Vietnamese"
+      },
+      {
+       "value": "id",
+       "label": "Indonesian"
+      },
+      {
+       "value": "cy",
+       "label": "Welsh"
+      },
+      {
+       "value": "ga",
+       "label": "Irish"
+      }
+     ]
+    },
+    {
+     "key": "normal",
+     "kind": "switch",
+     "label": "Normal subtitles"
+    },
+    {
+     "key": "sdh",
+     "kind": "switch",
+     "label": "Subtitles for deaf and hard of hearing people",
+     "hint": "With sounds and who is speaking, as well as the words."
+    },
+    {
+     "key": "forced",
+     "kind": "switch",
+     "label": "Forced subtitles",
+     "hint": "Only the parts spoken in another language."
+    }
+   ]
+  },
+  {
+   "id": "opensubtitles",
+   "title": "OpenSubtitles.com",
+   "about": "Your own OpenSubtitles.com account. Reelix and Bazarr both use the name and password.",
+   "fields": [
+    {
+     "key": "os_enabled",
+     "kind": "switch",
+     "label": "Reelix uses OpenSubtitles.com"
+    },
+    {
+     "key": "os_api_key",
+     "kind": "secret",
+     "label": "API key",
+     "hint": "On opensubtitles.com: your profile, then API consumers. Reelix only."
+    },
+    {
+     "key": "os_username",
+     "kind": "text",
+     "label": "User name",
+     "max_length": 100
+    },
+    {
+     "key": "os_password",
+     "kind": "secret",
+     "label": "Password"
+    }
+   ]
+  },
+  {
+   "id": "addons",
+   "title": "Stremio subtitle add-ons",
+   "about": "Other places Reelix can fetch subtitles from.",
+   "fields": [
+    {
+     "key": "stremio_addons",
+     "kind": "list",
+     "label": "Add-on addresses",
+     "hint": "Up to 5, each starting with https://.",
+     "max_items": 5,
+     "max_length": 500,
+     "pattern": "https?://[^\\s,<>]+",
+     "risky": true
+    }
+   ]
+  },
+  {
+   "id": "bazarr-sources",
+   "title": "Bazarr",
+   "about": "Bazarr fetches subtitles for what is already in your library, from the sources chosen here.",
+   "fields": [
+    {
+     "key": "bazarr_default",
+     "kind": "switch",
+     "label": "Bazarr uses these languages for new films and series",
+     "hint": "Bazarr keeps them as its language profile named Starboard."
+    },
+    {
+     "key": "bazarr_providers",
+     "kind": "choices",
+     "label": "Sources Bazarr asks",
+     "required": true,
+     "choices": [
+      {
+       "value": "opensubtitlescom",
+       "label": "OpenSubtitles.com",
+       "hint": "Needs the account above"
+      },
+      {
+       "value": "embeddedsubtitles",
+       "label": "Subtitles inside the video file",
+       "hint": "Takes them out of the file, with no site asked"
+      },
+      {
+       "value": "subf2m",
+       "label": "Subf2m"
+      },
+      {
+       "value": "yifysubtitles",
+       "label": "YIFY Subtitles",
+       "hint": "Films only"
+      },
+      {
+       "value": "tvsubtitles",
+       "label": "TVsubtitles",
+       "hint": "Series only"
+      },
+      {
+       "value": "supersubtitles",
+       "label": "Feliratok"
+      },
+      {
+       "value": "subtitlecat",
+       "label": "Subtitle Cat"
+      },
+      {
+       "value": "animetosho",
+       "label": "Anime Tosho",
+       "hint": "Anime only"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -648,7 +648,13 @@ function rxLockedSection(id, title, about, kind, openBody, draw, what, openActio
   const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
   async function open() {
     body.replaceChildren(el("p", { class: "muted", text: "Asking Reelix…" }));
-    try { const r = opener ? await opener() : await rxCall(kind, openAction, openBody, what); if (!r) { locked(); return; } draw(r, body); }
+    try {
+      const r = opener ? await opener() : await rxCall(kind, openAction, openBody, what);
+      if (!r) { locked(); return; }
+      draw(r, body);
+      // The Show button went when Reelix was asked: focus moves to the first setting, not to the page itself (DASH-862)
+      if (!document.activeElement || document.activeElement === document.body) body.querySelector("input:not([type=hidden]), select, textarea, button, a[href]")?.focus();
+    }
     catch (e) { body.replaceChildren(notice("danger", "Reelix could not be asked", e.message), unlock()); }
   }
   locked();
@@ -657,11 +663,18 @@ function rxLockedSection(id, title, about, kind, openBody, draw, what, openActio
 
 // Information, Files, Requests, Books and Music (DASH-193, 195, 197): one schema each, drawn by the shared settings
 // renderer (settings-schema.js, DASH-856) behind the Reelix password, which each request sends to sign in to Reelix.
-function rxFormSection(name, title, about) {
-  const send = (action, body, what) => rxPost(settingsRoute("reelix", name, action), body, what);
-  const draw = (form, body) => body.replaceChildren(form);
+// Subtitles (DASH-862) is the same, on its own route: one schema for Reelix's subtitles and, beside it, Bazarr's.
+function rxFormSection(name, title, about, { app = "reelix", page = name, after = null } = {}) {
+  const send = (action, body, what) => rxPost(settingsRoute(app, page, action), body, what);
+  const draw = (form, body) => body.replaceChildren(form, ...(after ? [after()] : []));
   return rxLockedSection(`rx-${name}`, title, about, null, null, draw, `show ${title.toLowerCase()}`, null,
-    () => schemaForm({ app: "reelix", page: name, send, folderApp: "reelix", what: `change ${title.toLowerCase()}` }));
+    () => schemaForm({ app, page, send, folderApp: "reelix", what: `change ${title.toLowerCase()}` }));
+}
+
+// Lingarr is a plug-in of its own (it translates subtitles); the Subtitles section only says where it is.
+function rxLingarrNote() {
+  return el("p", { class: "small muted" }, "To turn a subtitle into another language, add the Lingarr plug-in in Plug-ins, ",
+    el("a", { href: "/settings-plugins.html" }, "Manage"), ".");
 }
 
 // Folders (DASH-194): the library folders for each kind, as a list that opens (settings pattern 8). Edit opens the
@@ -976,6 +989,8 @@ function reelixAdminSections() {
       rxFormSection("information", "Information", "Where Reelix finds details about films and series."),
       rxFormSection("files", "Files", "How Reelix moves finished downloads into your library."),
       rxFormSection("requests", "Requests", "What happens when someone asks for something."),
+      rxFormSection("subtitles", "Subtitles", "Which subtitles Reelix and Bazarr fetch, in which languages, and from where.",
+        { app: "subtitles", page: "settings", after: rxLingarrNote }),
       rxKindSection("notifications", "Where Reelix tells you what it did: Discord, email, ntfy and others."),
       rxKindSection("importlists", "Lists Reelix follows, such as a Trakt or IMDb list, to add what is on them."),
       rxTagsSection(),

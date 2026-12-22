@@ -2236,6 +2236,27 @@ await page.waitForFunction(() => /added to Wanted/.test(document.querySelector("
 const serDone = await focus();
 check("T-SERIES", "the result is said in the polite status and focus is not lost", !serDone.lost && /added to Wanted/.test(await page.locator("#series-missing-status").textContent()), JSON.stringify(serDone));
 
+// T-SUBTITLES Settings, Reelix, Subtitles (DASH-862): Show subtitles asks for Reelix's password, focus lands on the first
+// setting (not the page), and a switch saves at once with focus kept on it and the save said.
+await page.goto(`${base}/settings-reelix.html#rx-subtitles`);
+await settle();
+const subShow = page.getByRole("button", { name: "Show subtitles" });
+await subShow.waitFor({ timeout: 10000 }).catch(() => {});
+await subShow.focus();
+await page.keyboard.press("Enter");
+await page.locator("#rx-password").waitFor({ timeout: 8000 }).catch(() => {});
+await page.keyboard.type("made-up");
+await page.keyboard.press("Enter");
+await page.getByRole("switch", { name: /Swap in a better match/ }).waitFor({ timeout: 15000 }).catch(() => {});
+const subIn = await focus();
+check("T-SUBTITLES", "after the Reelix password, focus is on the first subtitle setting", !subIn.lost && /Reelix fetches subtitles/.test(subIn.text), JSON.stringify(subIn));
+await page.getByRole("switch", { name: /Swap in a better match/ }).focus();
+await page.keyboard.press("Space");
+await page.waitForFunction(() => /Saved/.test([...document.querySelectorAll("#rx-subtitles [role=status]")].map((n) => n.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
+const subSaved = await focus();
+check("T-SUBTITLES", "a switch saves at once, focus stays on it and the save is said", /Swap in a better match/.test(subSaved.text)
+  && /Saved/.test(await page.evaluate(() => [...document.querySelectorAll("#rx-subtitles [role=status]")].map((n) => n.textContent).join(" "))), JSON.stringify(subSaved));
+
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
