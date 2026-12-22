@@ -102,6 +102,8 @@ def _state(idea, row):
         return ["running" if row.get("state") == "running" else "not running"]
     if idea == "playing":
         return ["paused" if row.get("paused") else "playing"]
+    if idea == "categories":
+        return [f"named {row.get('name', '')}", f"folder {row['folder']}" if row.get("folder") else "in the app's own downloads folder"]
     return ["listed"]
 
 
@@ -119,7 +121,9 @@ def _moved(idea, old, new):
 
 
 READ_BACK = ("people", "tasks", "playing", "devices", "keys")  # a change these ideas show in their own list
-READ_BACK_ACTIONS = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove")}  # and these changes of other ideas
+READ_BACK_ACTIONS = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"),  # and these changes of other ideas
+                     ("categories", "add"), ("categories", "edit"), ("categories", "remove")}
+MAKES = {("libraries", "add"), ("categories", "add")}  # changes that make something new, so they name no row
 EVERY = {("libraries", "scan"), ("libraries", "refresh"), ("libraries", "empty_trash")}  # changes that may name nothing, meaning all of them
 VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("people", "admin"): "made an administrator",
          ("people", "not_admin"): "no longer an administrator", ("people", "remove"): "removed",
@@ -127,16 +131,18 @@ VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("peopl
          ("libraries", "add"): "added", ("libraries", "edit"): "changed", ("libraries", "remove"): "removed",
          ("libraries", "empty_trash"): "emptied of items whose files have gone", ("people", "access"): "given new access", ("tasks", "schedule"): "given a new time to run",
          ("tasks", "run"): "started", ("backups", "make"): "asked to make a backup",
-         ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped"}
+         ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped",
+         ("categories", "add"): "added", ("categories", "edit"): "changed", ("categories", "remove"): "removed"}
 NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), "tasks": ("task", "tasks"), "backups": ("backup", "backups"),
-         "devices": ("device", "devices"), "keys": ("key", "keys"), "playing": ("stream", "streams")}
+         "devices": ("device", "devices"), "keys": ("key", "keys"), "playing": ("stream", "streams"),
+         "categories": ("category", "categories")}
 
 
 def act(handler, services_list, app_id, idea, action, body):
     """One change a person asked for, gated by its risk, done, read back and said in words."""
     one = _adapter(app_id, idea, action)
     ids = _ids(body)
-    if not ids and (idea, action) not in EVERY and idea != "backups" and (idea, action) != ("libraries", "add"):
+    if not ids and (idea, action) not in EVERY and idea != "backups" and (idea, action) not in MAKES:
         raise ValueError("Choose at least one first")
     how = ""
     if _has_form(one, idea, action):  # checked before any gate, so a confirmation is only ever asked for a change that fits
@@ -165,7 +171,7 @@ def act(handler, services_list, app_id, idea, action, body):
     elif (idea, action) in EVERY and not ids:
         said = f"{one.name} was asked to " + {"scan": "scan every library for new and changed files", "refresh": "refresh everything in every library",
                                               "empty_trash": "empty the trash in every library"}[action]
-    elif idea == "libraries":
+    elif idea in ("libraries", "categories"):
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]} ({', '.join(c['name'] for c in changes[:10])})"
     else:
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]}"

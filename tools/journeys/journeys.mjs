@@ -1180,7 +1180,7 @@ check("MENU2-03", "Lists has Long lists", await page.locator("#gn-scroll-h").cou
 // DASH-390: Downloads has VPN, Usenet and Download hours on the level 2 menu; Download hours is the same field as
 // General's, so a change in one shows in the other.
 console.log("\n== MENU2 Downloads on the level 2 menu");
-check("MENU2-04", "Downloads has VPN, Usenet, Download hours and Speed limits", (await level2("settings-downloads.html")) === "VPN|Usenet|Download hours|Speed limits");
+check("MENU2-04", "Downloads has VPN, Usenet, Download hours, Speed limits and qBittorrent", (await level2("settings-downloads.html")) === "VPN|Usenet|Download hours|Speed limits|qBittorrent");
 check("MENU2-04", "VPN shows only the VPN", (await headings()) === "VPN", await headings());
 await open("settings-downloads-hours.html");
 const hoursWas = await page.locator("[aria-labelledby=dh-on-l]").isChecked();

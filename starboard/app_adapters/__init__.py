@@ -10,6 +10,7 @@ The ideas, each read only when a person asks (nothing polls at rest), and what a
     tasks       [{id, name, group, state, when, last}]                     run, schedule
     backups     [{id, name, made, what}]                                   make
     keys        [{id, app, made, own}]  (never the key itself)             revoke
+    categories  [{id, name, folder}]                                       add, edit, remove  (download apps, DASH-861)
     playing     [{id, user, title, device, app, paused, progress, converting}]  stop
     devices     [{id, name, app, version, user, seen}]                     sign_out
 
@@ -40,6 +41,7 @@ IDEAS = {
     "backups": ("Backups", ("make",)),
     "devices": ("Devices", ("sign_out",)),
     "keys": ("API keys", ("revoke",)),
+    "categories": ("Categories and their folders", ("add", "edit", "remove")),
 }
 
 # What every row of an idea holds (the contract suite, tests/app_adapter_contract.py, checks each adapter against it).
@@ -51,6 +53,7 @@ ROW_KEYS = {
     "backups": {"id", "name", "made", "what"},
     "devices": {"id", "name", "app", "version", "user", "seen"},
     "keys": {"id", "app", "made", "own"},
+    "categories": {"id", "name", "folder"},
 }
 
 # How careful each change is (the plan's safety rules). "password": Starboard's password again (a delete: removing a
@@ -70,12 +73,13 @@ RISK = {
     ("libraries", "remove"): "password",
     ("people", "access"): "confirm",
     ("libraries", "empty_trash"): "confirm",
+    ("categories", "remove"): "password",
 }
 
 # app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media
-# servers that are plug-ins) gets the media server adapter with what its capabilities allow. Audiobookshelf, Kavita and
-# the rest join in their batches.
-ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex"}
+# servers that are plug-ins) gets the media server adapter with what its capabilities allow. The download apps are in
+# downloads.py (DASH-861). Audiobookshelf, Kavita and the rest join in their batches.
+ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex", "qbittorrent": "downloads:QBittorrent"}
 
 
 class AppAdapter:

@@ -205,6 +205,17 @@
 "keywords": "bandwidth throttle slow limit"
 },
 {
+"id": "qbittorrent",
+"title": "qBittorrent",
+"group": "find",
+"page": "settings-downloads-qbittorrent.html",
+"important": false,
+"advanced": false,
+"owner": "qbittorrent",
+"step": "",
+"keywords": "torrent categories folders queue seeding ratio"
+},
+{
 "id": "media-server",
 "title": "Media server (Jellyfin, Plex or Emby)",
 "group": "watch",
@@ -659,6 +670,10 @@
 "settings-downloads-speed.html": [
 "find",
 "Speed limits"
+],
+"settings-downloads-qbittorrent.html": [
+"find",
+"qBittorrent"
 ],
 "settings-jellyfin.html": [
 "watch",

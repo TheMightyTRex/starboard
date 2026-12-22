@@ -31,12 +31,13 @@ const SHARED_ASKS = {
   "libraries.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} forgets the library and what people have watched in it. This cannot be undone. The files in its folders stay on the disk.`],
   "libraries.empty_trash": (app, who) => [`Empty the trash in ${who}?`, `${app} forgets the items whose files have gone from the disk, and what people watched of them. This cannot be undone. No file is deleted.`],
   "people.access": (app, who) => [`Change access for ${who}?`, `${app} applies the new access at once. Anything they can no longer use is hidden from them. Nothing is deleted.`],
+  "categories.remove": (app, who) => [`Remove ${who} from ${app}?`, `Downloads in it stay where they are, without a category. Reelix cannot send to a category that is gone.`],
 };
 // Changes that make something new: offered under the list, never on a row.
 const SHARED_NEW = ["add"];
 // The slide-out's title for a change with a form. who: the row's name, or "these 3 people".
 const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.edit": (who) => `Change ${who}`, "people.access": (who) => `Access for ${who}`,
-  "tasks.schedule": (who) => `When ${who} runs` };
+  "tasks.schedule": (who) => `When ${who} runs`, "categories.add": () => "Add a category", "categories.edit": (who) => `Change ${who}` };
 
 // What a library holds, in words (the media servers' own names for the kinds).
 const SHARED_KINDS = { movies: "Films", tvshows: "Series", music: "Music", books: "Books", homevideos: "Home videos and photos", musicvideos: "Music videos",
@@ -81,6 +82,11 @@ const SHARED_IDEAS = {
     read: "Read the API keys", noun: ["key", "keys"], empty: (a) => ["No keys", `${a} lists none.`], pick: true, canPick: (r) => !r.own,
     name: (r) => ({ name: r.app || "An app", sub: "" }), columns: [["own", "Used by", "col-state"], ["made", "Made", "col-date"]],
     cells: (r) => ({ own: r.own ? "Starboard" : "Another app", made: SHARED_WHEN(r.made) }) },
+  // The download apps (DASH-861): each category and the folder its downloads go to, as the app sees it.
+  categories: { lead: (a) => `Reelix sends each download to ${a} with a category. Each category can have a folder of its own.`, read: "Read the categories",
+    noun: ["category", "categories"], empty: (a) => ["No categories yet", `${a} has no categories.`], all: { add: "Add a category" },
+    name: (r) => ({ name: r.name, sub: "" }), columns: [["folder", "Folder", "col-state"]],
+    cells: (r) => ({ folder: r.folder || "The app's own downloads folder" }) },
 };
 
 // The parts for one app, as h3 blocks to put in a section. say(tone, title, text) shows the result (a live region the

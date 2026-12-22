@@ -353,6 +353,10 @@
                 "to": "topics/set-speed-limits.md"
               },
               {
+                "label": "Control your download apps",
+                "to": "topics/control-your-download-apps.md"
+              },
+              {
                 "label": "Keep downloads private through a VPN",
                 "to": "topics/install-apps.md"
               },
