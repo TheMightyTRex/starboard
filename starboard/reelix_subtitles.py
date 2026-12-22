@@ -149,7 +149,7 @@ def _bazarr_profile(ctx, values):
     pid = mine["profileId"] if mine else max([int(p.get("profileId") or 0) for p in profiles] + [0]) + 1
     flag = lambda b: "True" if b else "False"  # noqa: E731
     items = []
-    for i, code in enumerate(values["languages"], 1):
+    for code in values["languages"]:
         for hi, forced, want in ((False, False, values["normal"]), (True, False, values["sdh"]), (False, True, values["forced"])):
             if want:
                 items.append({"id": len(items) + 1, "language": TO_BAZARR.get(code, code.split("-")[0]),
