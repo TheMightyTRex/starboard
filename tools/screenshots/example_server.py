@@ -1766,6 +1766,11 @@ class FakeArr(BaseHTTPRequestHandler):
         self.reelix_admin("POST")
 
     def do_PUT(self):
+        if self.path == "/gluetun/v1/vpn/status":  # Start and stop the VPN (DASH-861): the made-up Gluetun keeps what it is told
+            want = (json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}") or {}).get("status")
+            was = VPN_NOW["state"]
+            VPN_NOW["state"] = "stopped" if want == "stopped" else "running"
+            return self.send_json({"outcome": f"already {was}" if was == VPN_NOW["state"] else VPN_NOW["state"]})
         self._change("PUT")
 
     def do_DELETE(self):

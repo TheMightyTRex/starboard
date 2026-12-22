@@ -51,7 +51,7 @@ async function startDownloadsSettings() {
         field(d.vpn.has_secret ? "New WireGuard key or OpenVPN password" : "WireGuard key or OpenVPN password", key, { hint: d.vpn.has_secret ? "Leave it empty to keep the one there is." : "" }),
         addressField, userField,
         field("Your Starboard password", password, { required: true, hint: "Saving restarts the VPN, and the apps that go through it, for a moment." })),
-      el("div", { class: "actions" }, save), said, d.vpn.location ? vpnLocationBlock(d) : null, vpnRemoveBlock()));
+      el("div", { class: "actions" }, save), said, vpnRunBlock(), d.vpn.location ? vpnLocationBlock(d) : null, vpnRemoveBlock()));
   } else if (wants(root, "dl-vpn") && d.vpn.state?.installed && d.vpn.state?.downloads) {
     parts.push(await vpnAddSection(d));
   }
@@ -294,6 +294,41 @@ async function vpnFollowChange(status, where) {
 
 // Remove the VPN (DASH-440): the same warning as the set-ups, then Gluetun goes and the download apps run on their
 // own network with their own ports. Cancel is the default.
+// Start and stop the VPN (DASH-861). Stopping is a kill switch: the apps behind the VPN have no internet until it starts
+// again, so it asks first and needs the password; the server holds both rules. Gluetun is asked once when the page opens
+// and after each press, never on a timer. What changed is said in words, read back from Gluetun.
+function vpnRunBlock() {
+  const status = el("p", { class: "small", role: "status", id: "dl-vpn-run-status", text: "Asking Gluetun…" });
+  const button = el("button", { type: "button", class: "btn", id: "dl-vpn-run", hidden: true });
+  let running = null;
+  const show = (r) => {
+    running = r.running;
+    status.textContent = r.said || `${r.words}.`;
+    button.replaceChildren(icon(running ? "power" : "play"), running ? "Stop the VPN" : "Start the VPN");
+    button.className = running ? "btn btn--danger" : "btn";
+    button.hidden = false;
+  };
+  api("/api/downloads/vpn/run").then(show).catch((e) => { status.textContent = e.message; });
+  button.addEventListener("click", async () => {
+    const body = { run: !running };
+    if (running) {
+      if (!(await confirmDialog({ title: "Stop the VPN?", confirm: "Stop the VPN", danger: true, careful: true,
+        message: "The apps that go through the VPN, such as qBittorrent, have no internet until you start it again. They never use your own address instead." }))) { button.focus(); return; }
+      const pw = passwordInput("dl-vpn-run-pw");
+      if (!(await confirmDialog({ title: NEED_PASSWORD, confirm: "Continue", message: "Stopping the VPN needs your password again. Starboard checks it and keeps nothing.", fields: [passwordField(pw)] })) || !pw.value) { button.focus(); return; }
+      Object.assign(body, { confirmed: true, password: pw.value });
+    }
+    button.disabled = true;
+    status.textContent = running ? "Stopping the VPN…" : "Starting the VPN…";
+    try { show(await api("/api/downloads/vpn/run", { method: "POST", body })); }  // the status line is the live region
+    catch (e) { status.textContent = e.message; }
+    finally { button.disabled = false; button.focus(); }
+  });
+  return el("div", { class: "stack-2 vpn-run" }, el("h3", { id: "dl-vpn-run-h", text: "Start and stop" }),
+    el("p", { class: "small muted", text: "Stop the VPN to stop every download that goes through it at once. Start it again here." }), status,
+    el("div", { class: "actions" }, button));
+}
+
 function vpnRemoveBlock() {
   const password = el("input", { class: "input", type: "password", autocomplete: "current-password", id: "dl-vpn-remove-pw" });
   const said = el("div", { "aria-live": "polite" });

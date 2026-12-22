@@ -1158,6 +1158,16 @@ def _gluetun(service, path):
     return _fetch(service, urllib.request.Request(service["url"].rstrip("/") + path, headers=headers), 5)
 
 
+def gluetun_run(service, run):
+    """Starts (run=True) or stops the VPN in Gluetun (PUT /v1/vpn/status, DASH-861); gives Gluetun's outcome in its words."""
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json", "Content-Type": "application/json"}
+    if service.get("api_key"):
+        headers["X-API-Key"] = service["api_key"]
+    req = urllib.request.Request(service["url"].rstrip("/") + "/v1/vpn/status", method="PUT", headers=headers,
+                                 data=json.dumps({"status": "running" if run else "stopped"}).encode())
+    return (_fetch(service, req, 15) or {}).get("outcome", "")
+
+
 def vpn_one(service):
     try:
         status = _gluetun(service, "/v1/vpn/status")
