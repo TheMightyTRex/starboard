@@ -44,7 +44,7 @@ async function jnDraw({ focus = "", said = null } = {}) {
   const head = acting
     ? notice("warning", "Janitorr removes files", `It moves what the rules find into Reelix's recycle bin${bin?.path ? ` (${bin.path})` : ""}, at once and then every hour.`)
     : notice("info", "Preview only", "Janitorr works out what the rules would remove and removes nothing.");
-  const problems = (s.problems || []).map((p) => notice("warning", "Needs a look", p));
+  const problems = (s.problems || []).map((p) => notice("warning", "Something to put right", p));
   if (bin && !bin.path) problems.push(notice("warning", "Reelix has no recycle bin", "Set one in Settings, Reelix, Files, so anything Janitorr removes can be put back. Until then Janitorr stays on preview only."));
 
   // The rules, in words, and Change the rules (the slide-out).

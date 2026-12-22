@@ -18,13 +18,14 @@ remove, and what Janitorr removes goes to Reelix's recycle bin, so you can put i
 ## Steps
 
 1. Go to **Settings**, then search for **Clean-up rules**.
-2. Select **Change the rules**. Choose how many days films and series seasons stay, and whether Janitorr removes
-   them whenever they reach that age or only while free space is low. Select **Save changes**.
+2. Select **Change the rules**. Choose how many days films and series seasons stay. Then choose whether Janitorr
+   removes them whenever they reach that age, or only while free space is low. Select **Save changes**.
 3. Select **Make a preview**. Starboard runs a copy of Janitorr once, on preview only, and lists each film and
    season the rules would remove. Nothing is changed. This takes about a minute.
-4. Check the list. To keep something, add one of the keep tags (at first **janitorr_keep**) to it in Reelix, or mark
-   it as a favourite in Jellyfin, then make a new preview. In **Change the rules** you can add more tags and choose
-   whose favourites count.
+4. Check the list. To keep something, give it a keep tag in Reelix (at first **janitorr_keep**), or mark it
+   as a favourite in Jellyfin. Then make a new preview.
+
+   In **Change the rules** you can add more tags and choose whose favourites count.
 5. When the list is right, under **Removing files**, choose **Remove files**. Starboard says what will happen
    and asks for your password.
 

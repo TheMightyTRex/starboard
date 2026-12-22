@@ -2,7 +2,6 @@
 before it may remove files. Docker is faked: nothing here starts a container. The log lines are the ones a real
 Janitorr 2.2.2 wrote against a throwaway Reelix and Jellyfin (A6 test, 22 December 2026)."""
 import datetime
-import json
 import os
 import tempfile
 import types
