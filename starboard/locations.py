@@ -17,13 +17,13 @@ SUGGEST = {
                "audiobooks": "/data/media/audiobooks", "music": "/data/media/music", "radio": "/data/media/radio",
                "direct": "/data/downloads/direct", "downloads": "/data/downloads"},
 }
-NAMES = {"reelix": "Reelix", "jellyfin": "Jellyfin", "host": "Starboard"}
-# Folders not offered: Reelix's own settings folder. Jellyfin's /config is offered, for its Live TV folder.
+NAMES = {"reelix": "Reelix", "jellyfin": "Jellyfin", "host": "Starboard", "qbittorrent": "qBittorrent", "sabnzbd": "SABnzbd", "nzbget": "NZBGet"}
+# Folders not offered: Reelix's and the download apps' own settings folders. Jellyfin's /config is offered, for its Live TV folder.
 # Where each app's own folders start, for the words when Starboard cannot read its mounts.
-TOP = {"reelix": "/data", "jellyfin": "/"}
+TOP = {"reelix": "/data", "jellyfin": "/", "qbittorrent": "/", "sabnzbd": "/", "nzbget": "/"}
 # Folder names said in the app's words.
 NICE = {"movies": "Films", "tv": "Series"}
-SKIP = {"reelix": ("/config", "/app/config"), "jellyfin": ()}
+SKIP = {"reelix": ("/config", "/app/config"), "jellyfin": (), "qbittorrent": ("/config",), "sabnzbd": ("/config",), "nzbget": ("/config",)}  # the download apps (DASH-861): their own settings folder is never offered
 
 
 def mounts_of(app, inspect=None, data_dir=None):

@@ -7,6 +7,7 @@
 async function startDownloadsSettings() {
   const root = $("#downloads-sections");
   if (partsOf(root)?.includes("dl-speed")) { await speedLimitsPage(root); return; }  // DASH-578
+  if (partsOf(root)?.includes("dl-qbittorrent")) { await appSettingsPage(root, "qbittorrent", "downloads", "qBittorrent"); return; }  // DASH-861
   if (!wants(root, "dl-vpn") && !wants(root, "dl-usenet")) {
     root.replaceChildren(...onlyParts(root, [downloadHoursSection("dl-hours")]));
     root.removeAttribute("aria-busy");
@@ -372,5 +373,21 @@ async function speedLimitsPage(root) {
       el("a", { class: "btn", href: "/settings.html", text: "Open Manage apps" })));
   }
   root.replaceChildren(...nodes);
+  root.removeAttribute("aria-busy");
+}
+
+// A download app's own settings (DASH-861, batch A2), drawn by the shared settings renderer from its schema
+// (starboard/settings_schemas/<app>.<page>.json); every change is written into the app and read back. The app's categories
+// and its Version row are the shared parts below (data-shared-app). Folders are chosen as the app sees them.
+async function appSettingsPage(root, app, page, name) {
+  let form;
+  try { form = await schemaForm({ app, page, heading: 2, id: `dl-${app}`, folderApp: app, what: `change ${name}'s settings` }); }
+  catch (e) {
+    root.replaceChildren(notice("warning", `${name}'s settings could not be read`, `${e.message}. Check that it is running and has its API key in Manage apps, then open this page again.`,
+      el("a", { class: "btn", href: "/settings.html", text: "Open Manage apps" })));
+    root.removeAttribute("aria-busy");
+    return;
+  }
+  root.replaceChildren(form);
   root.removeAttribute("aria-busy");
 }

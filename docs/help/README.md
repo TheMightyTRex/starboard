@@ -112,6 +112,7 @@ Each guide is a journey through several topics, in order.
 - [Copy download issues for an AI helper](topics/copy-download-issues.md)
 - [Download only at certain hours](topics/set-download-hours.md)
 - [Limit how fast your downloads go](topics/set-speed-limits.md)
+- [Change your download apps' settings](topics/control-your-download-apps.md)
 - [Download without a VPN](topics/download-without-a-vpn.md)
 - [Change where your VPN connects](topics/change-where-your-vpn-connects.md)
 - [Approve or decline requests](topics/approve-requests.md)

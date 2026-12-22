@@ -669,6 +669,39 @@ if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
   await page.unroute(/\/api\/media-server\/admin$/, overviewAdmin);
 }
 
+// A download app's own page (DASH-861): qBittorrent's settings in the shared settings form, each section tab, its
+// categories read, and the Add a category slide-out, from the example server's made-up qBittorrent.
+if (!pages.length || pages.some((p) => p.includes("settings-downloads-qbittorrent"))) {
+  try {
+    await page.goto(`${base}/settings-downloads-qbittorrent.html`);
+    await settle();
+    for (const tab of ["Folders", "Queueing", "Seeding limits"]) {
+      await page.getByRole("tab", { name: tab }).click();
+      await page.waitForTimeout(300);
+      await axe(`settings-downloads-qbittorrent.html, ${tab}`, "light");
+    }
+    await page.getByRole("tab", { name: "Administration" }).click();
+    await page.getByRole("button", { name: "Read the categories" }).click();
+    await page.getByRole("button", { name: "Add a category" }).waitFor();
+    await axe("settings-downloads-qbittorrent.html, Categories", "light");
+    await structure("settings-downloads-qbittorrent.html, Categories");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe("settings-downloads-qbittorrent.html, Categories", "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe("settings-downloads-qbittorrent.html, Categories", "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    await page.getByRole("button", { name: "Add a category" }).click();
+    await page.getByRole("dialog", { name: "Add a category" }).getByLabel("Name").waitFor();
+    await axe("settings-downloads-qbittorrent.html, Add a category", "light");
+    await structure("settings-downloads-qbittorrent.html, Add a category");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    console.log("checked qBittorrent's page");
+  } catch (e) { add("settings-downloads-qbittorrent.html", "page", "error", why(e)); }
+}
+
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
 // an alert dialog, in Light, Dark and High contrast; then Settings, Downloads, VPN with Remove the VPN's warning.
 if (!pages.length || pages.some((p) => p.includes("install-apps") || p.includes("settings-downloads"))) {

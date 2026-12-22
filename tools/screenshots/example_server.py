@@ -46,6 +46,8 @@ find_wanted.GAP = 20
 from tests.reelix_stand_in import StandIn  # noqa: E402
 from tests.media_server_stand_in import MediaServerStandIn  # noqa: E402
 JF_ADMIN = MediaServerStandIn()  # the made-up Jellyfin's libraries, kept as changed on the shared pages (DASH-860)
+from tests.download_apps_stand_in import QBittorrentStandIn  # noqa: E402
+QB_ADMIN = QBittorrentStandIn()  # the made-up qBittorrent's categories and settings, kept as changed (DASH-861)
 
 GB, TB = 1024 ** 3, 1024 ** 4
 DISKS = {"Media pool": (24 * TB, 14.2 * TB), "System disk": (0.5 * TB, 0.12 * TB), "Disk 1": (8 * TB, 6.9 * TB),
@@ -1694,6 +1696,9 @@ def example_default_app(path):
             return "v5.1.2"
         if route == "transfer/info":
             return {"dl_info_speed": 4_200_000, "up_info_speed": 350_000}
+        got = QB_ADMIN.handle("GET", route, {})  # categories and settings (DASH-861)
+        if got is not None:
+            return got
         return [], 200
     if p.startswith("/gluetun/"):
         # DASH-678: EXAMPLE_VPN_STATE = starting, stopped or unknown for the card's other states; a location change in
@@ -1940,6 +1945,18 @@ def _post(self):
         result = {"version": "24.3", "listgroups": [], "append": 17,
                   "status": {"DownloadRate": 0, "RemainingSizeMB": 0, "DownloadPaused": False, "PostPaused": False, "ScanPaused": False}}.get(method)
         return self.send_json({"id": 1, "result": result})
+    if self.path.split("?")[0] in ("/qbit/api/v2/torrents/createCategory", "/qbit/api/v2/torrents/editCategory",
+                                   "/qbit/api/v2/torrents/removeCategories", "/qbit/api/v2/app/setPreferences"):  # DASH-861
+        raw = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+        form = {k: v[0] for k, v in urllib.parse.parse_qs(raw, keep_blank_values=True).items()}
+        got = QB_ADMIN.handle("POST", self.path.split("?")[0][len("/qbit/api/v2/"):], form)
+        body = (got[1] if isinstance(got, tuple) else "Ok.").encode()
+        self.send_response(got[0] if isinstance(got, tuple) else 200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return
     if self.path.startswith("/qbit/api/v2/torrents/add"):  # a torrent file handed over from From a link (DASH-677): read and thrown away
         self.rfile.read(int(self.headers.get("Content-Length") or 0))
         RECEIVED.append(("torrent", "add"))

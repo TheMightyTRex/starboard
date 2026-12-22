@@ -29,7 +29,7 @@ class JellyfinContract(Recorded, unittest.TestCase):
     saved = [{**JF, "id": "j1"}]
 
     def test_it_offers_every_idea(self):
-        self.assertEqual(set(self.adapter.ideas()), set(app_adapters.IDEAS))
+        self.assertEqual(set(self.adapter.ideas()), set(app_adapters.IDEAS) - {"categories"})  # categories are the download apps' (DASH-861)
 
 
 class PlexContract(Recorded, unittest.TestCase):
