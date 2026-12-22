@@ -9,3 +9,6 @@ demo
 **/__pycache__
 **/*.pyc
 !tools/minify.py
+
+# The adversarial example plug-ins are for the tests only (DASH-859)
+plugins/examples

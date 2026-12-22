@@ -560,6 +560,8 @@ def listing(data_dir):
                         "reelix_offer": "reelix:offer" in (m.get("permissions") or []) and isinstance(m.get("reelix_offer"), dict),
                         # API 1.32 (DASH-858): settings on the shared form, and the last result of each task
                         "settings_schema": plugin_forms.uses_schema(m) and bool(plugin_forms.manifest_schema(m)["groups"]),
+                        # API 1.33 (DASH-859): it may ask Starboard to run app operations, so its page shows what it asked
+                        "app_operations": [o for o in m.get("permissions") or [] if o in plugins.APP_OPERATIONS],
                         "task_results": plugin_tasks.last(pid) if any(isinstance(a, dict) and a.get("task") for a in m.get("actions") or []) else {}})
     return out
 
@@ -1413,6 +1415,8 @@ def uninstall(data_dir, pid, helper=None, to_holding=False, config=None):
     st = _read(os.path.join(where, "state.json"), {})
     from . import plugin_tasks
     plugin_tasks.forget(pid)  # API 1.32: its tasks and their results go with it
+    from . import plugin_app_ops
+    plugin_app_ops.forget(pid)  # API 1.33: its rate buckets and waiting reviews go with it
     if config is not None:
         gone = []
         for s in apps_links(data_dir, pid, config.data.get("services") or []):

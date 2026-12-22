@@ -15,6 +15,14 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.33.0 and Starboard API 1.18.0, 22 December 2026
+
+- **Added:** the capability `app-operations`, six permissions and `POST /api/v1/plugin/apps/<app>/<operation>` (Starboard API 1.18.0). Starboard runs a named operation in Jellyfin or Reelix for the plug-in, with the key it keeps. Read [App operations](plugin-api-reference.md#app-operations-api-133).
+  - Only operations in Starboard's registry, each with its permission, its limit and checked arguments.
+  - A risky change waits for a person to review it on the plug-in's page with Starboard's password.
+- **Deprecated:** `jellyfin:key` and `reelix:key`. A new plug-in, with `starboard_api` from 1.33, cannot ask for them. Plug-ins that have them keep them until Starboard 1.0, labelled **Has the whole key**.
+- **Security:** the plug-in never gets the app's key, Starboard never follows a redirect, and the answer has only the fields the operation keeps, masked.
+
 ## Plug-in API 1.32.0 and Starboard API 1.17.0, 21 December 2026
 
 - **Added:** the capability `settings-schema`. A plug-in's settings can use the shared settings schema. It adds properties such as `help`, `show_if` and `test`, and five new kinds. Read [Settings in the shared settings schema](plugin-manifest-reference.md#settings-in-the-shared-settings-schema-api-132).

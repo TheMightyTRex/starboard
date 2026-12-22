@@ -191,6 +191,39 @@ Starboard, with these limits:
 What it cannot stop: a plug-in the person trusts may offer an address that is not its own. Starboard shows the address
 in full before it adds anything.
 
+### App operations: the security look (DASH-859, 22 December 2026)
+
+Plug-in API 1.33 lets a plug-in ask Starboard to do named things in an app. Starboard makes the call with the key it
+keeps, so the plug-in never holds Jellyfin's or Reelix's key. The tests are in `tests/test_plugin_api_133.py`, and
+the adversarial example plug-in `plugins/examples/app-ops-tester` lists each attack in `attacks.json`. The API checks
+(`tools/check-api.sh`) run them against a fake Jellyfin that counts every request.
+
+- **Allow-list.** Only operations in `starboard/app_operations.json`, which a plug-in cannot change. Only GET and
+  POST; DELETE only for an operation a person reviews. The registry itself is checked: no whole-key permission, no
+  `..` or query in a path, every path hole a required typed argument, and no kept field named like a key, token or
+  password. Notifications, users, API keys, sign-in settings and anything that runs a command are never operations.
+- **404 for anything else.** An operation not approved, an unknown one or another app's; a person's key, another
+  plug-in's key, a renewed key or a turned-off plug-in. A refused key counts towards the lockout as for any route.
+- **Arguments.** Each is checked in full against its kind before any call: `../`, `%2e%2e`, `%2f`, `?`, `#`, CR and
+  LF, Unicode dots, full-width digits, very long values, arrays and objects are refused. A path hole is URL-encoded
+  as well. Bodies are built by Starboard, never passed through. Extra fields, a body over 2 KB, a 64 KB body and
+  any method but POST are refused.
+- **The key stays home.** Starboard reads the app's address and key at the call, never follows a redirect, and
+  sends the key only to that address. The answer keeps only the listed fields, each of its kind (an id must look
+  like an id), with words masked by `masker.py`, at most 500 rows and 256 KB.
+- **A person reviews risky changes.** `jellyfin.task.run` waits on the plug-in's page (at most 5, for 24 hours).
+  The person agrees with Starboard's password, and the page sends back the SHA-256 fingerprint of what it showed:
+  the plug-in, the request, the operation, the request built and the app's address. A different fingerprint, or a
+  changed address, runs nothing. The request is taken out first, so it can never run twice.
+- **Limits.** A token bucket for each plug-in and operation (6 an hour for a full scan, 60 a minute for reads) and one
+  call at a time for each plug-in; 429 with `Retry-After`.
+- **Records.** One `plugin_app_call` audit line for each call and the last 50 calls in the plug-in's folder, with no
+  argument value, plug-in key or app key. The tests read both back to make sure.
+- **Moving off whole keys.** A manifest with `starboard_api` from 1.33 cannot ask for `jellyfin:key` or
+  `reelix:key`. Older plug-ins keep them until 1.0, labelled **Has the whole key**.
+- **Light.** Nothing at rest: the registry is read on each call, the buckets keep only entries used in the last hour,
+  and no thread or timer runs.
+
 ### Plug-in settings forms and tasks with progress: the security look (DASH-858, 21 December 2026)
 
 Plug-in API 1.32 lets a plug-in describe its settings and form pages in the shared settings schema, and report the

@@ -1,0 +1,35 @@
+{
+  "manifest_version": 1,
+  "id": "app-ops-tester",
+  "name": "App operations tester",
+  "version": "1.0.0",
+  "description": "An adversarial plug-in for the tests: it tries to break every rule of app operations (plug-in API 1.33). Never published.",
+  "author": "TheMightyTRexUK",
+  "licence": "MIT",
+  "homepage": "https://github.com/TheMightyTRex/starboard",
+  "support_url": "https://github.com/TheMightyTRex/starboard/issues",
+  "starboard_api": ">=1.33 <2.0",
+  "permissions": [
+    "jellyfin:refresh",
+    "jellyfin:read",
+    "jellyfin:manage",
+    "network:lan"
+  ],
+  "capabilities": {
+    "needs": [
+      "app-operations"
+    ]
+  },
+  "containers": [
+    {
+      "name": "main",
+      "image": "ghcr.io/themightytrex/app-ops-tester@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "network": "lan"
+    }
+  ],
+  "resources": {
+    "main": {
+      "memory": 32
+    }
+  }
+}

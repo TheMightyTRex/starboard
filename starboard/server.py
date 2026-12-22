@@ -1245,6 +1245,39 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, reelix_setup.ReelixError) as e:
             return self.error(400, str(e))
 
+    def plugin_app_calls(self, method, pid, rid):
+        """GET: the last 50 app operations Starboard ran for the plug-in, and what waits for review (API 1.33). POST
+        {decision: "run", password, fingerprint} runs one waiting request after Starboard's password, only when the
+        fingerprint is what the page showed; {decision: "decline"} drops it. Either way it is gone after, so it never runs twice."""
+        from . import plugin_app_ops as ops
+        from . import plugins_admin as pa
+        app = self.app
+        if not os.path.isdir(pa.folder(app.data_dir, pid)):
+            return self.error(404, "No such plug-in")
+        services_list = app.config.data["services"]
+        if method == "GET" and not rid:
+            return self.json(200, {"calls": ops.record_of(app.data_dir, pid), "waiting": ops.waiting(pid, services_list)},
+                             {"Cache-Control": "no-store"})
+        if method != "POST" or not rid:
+            return self.error(405, "Not allowed")
+        body = self.body()
+        try:
+            if body.get("decision") == "run":
+                self.check_password(body)
+            out = ops.decide(app.data_dir, pid, rid, body.get("decision"), body.get("fingerprint"), services_list)
+            logs.event("info", "plug-ins", f"{pid}: {out['said']}")
+            return self.json(200, out)
+        except PasswordProblem as e:
+            return self.error(e.status, str(e), reason="password")
+        except LookupError as e:
+            return self.error(404, str(e))
+        except (ops.Changed, ops.NotSetUp) as e:
+            return self.error(409, str(e))
+        except ops.Refused as e:
+            return self.error(400, str(e))
+        except ops.Failed as e:
+            return self.error(502, str(e))
+
     def calendar_feed(self):
         """/calendar.ics?token=sbcal_...: the one thing the calendar token opens. No session, no cookies; the token
         is checked in constant time, a refused one counts towards the lockout for this address, a good one shares the
@@ -4185,6 +4218,9 @@ class Handler(BaseHTTPRequestHandler):
             if not os.path.isdir(pa.folder(app.data_dir, mfe.group(1))):
                 return self.error(404, "No such plug-in")
             return self.json(200, {"fetched": plugin_fetch.record_of(app.data_dir, mfe.group(1))}, {"Cache-Control": "no-store"})
+        mac = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/app-calls(?:/([a-f0-9]{32}))?$", path)
+        if mac:  # API 1.33 (DASH-859): what it asked other apps to do, and the changes that wait for a person's review
+            return self.plugin_app_calls(method, mac.group(1), mac.group(2))
         if path == "/api/plugins/cards" and method == "GET":  # plug-in cards for the dashboard
             from . import plugin_cards
             return self.json(200, {"cards": plugin_cards.available(app.data_dir)})

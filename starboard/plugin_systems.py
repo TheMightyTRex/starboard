@@ -29,6 +29,8 @@ NEED = re.compile(r"^([a-z][a-z0-9-]{1,29})((?: or [a-z][a-z0-9-]{1,29}){0,5})( 
 # What older manifests already ask for, and the system each means (a need: alternatives in a tuple).
 FROM_PERMISSIONS = {
     "jellyfin:key": ("jellyfin",), "jellyfin:metadata": ("jellyfin",), "jellyfin:libraries": ("jellyfin",),
+    "jellyfin:refresh": ("jellyfin",), "jellyfin:read": ("jellyfin",), "jellyfin:people": ("jellyfin",), "jellyfin:manage": ("jellyfin",),
+    "reelix:read": ("reelix",), "reelix:search": ("reelix",),  # API 1.33 (DASH-859)
     "reelix:key": ("reelix",), "usenet:servers": ("sabnzbd", "nzbget"),
 }
 
