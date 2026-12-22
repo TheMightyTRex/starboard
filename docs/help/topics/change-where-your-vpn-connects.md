@@ -69,6 +69,17 @@ Some providers (Private Internet Access, Proton VPN, Perfect Privacy and Private
 share torrents. Not every server of those providers supports it, so the forwarded port can change when you change
 place. The warning says so for those providers.
 
+## Stop and start the VPN
+
+To stop every download that goes through the VPN at once, go to **Settings**, then **Downloads**, then **VPN**. Under
+**Start and stop**, select **Stop the VPN**. Starboard asks first, then asks for your password.
+
+While the VPN is stopped, the apps that go through it, such as qBittorrent, have no internet. They never use your own
+address instead. To carry on, select **Start the VPN**.
+
+Gluetun may start the VPN again by itself when its health check is turned on. Starboard reads the state back and says
+so.
+
 ## Find out more
 
 - [Download without a VPN](download-without-a-vpn.md)

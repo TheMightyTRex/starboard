@@ -8,6 +8,9 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **Start and stop the VPN from Starboard (DASH-861):** Settings, Downloads, VPN has **Start and stop**.
+  - Stopping the VPN stops every download that goes through it at once, and they never use your own address instead. It asks first and needs your Starboard password.
+  - Starting asks for neither. Starboard reads Gluetun's state back and says it, including when Gluetun starts the VPN again by itself.
 - **qBittorrent's settings from Starboard (DASH-861):** Settings, Downloads, **qBittorrent** has its folders, queueing and seeding limits.
   - Folders: the downloads folder and the folder for downloads in progress. Queueing: how many torrents run at once. Seeding limits: a share ratio, a time, and what qBittorrent does then.
   - **Administration**, **Categories and their folders** adds a category with its folder, gives one another folder, and removes one with your Starboard password.

@@ -2499,6 +2499,21 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     return self.json(200, {"started": None, "command": "cd ~/starboard && ./install.sh --start-apps",
                                            "said": "Saved. Run the command on the server to start the updater with it"})
+            if path == "/api/downloads/vpn/run":
+                # DASH-861: start and stop the VPN (Gluetun's control server). Stopping is a kill switch, so it asks
+                # first and needs the password; the answer is read back from Gluetun (vpn_switch.py).
+                from . import vpn_switch
+                saved = app.config.data.get("services") or []
+                try:
+                    if method == "GET":
+                        return self.json(200, vpn_switch.state(saved))
+                    if method == "POST":
+                        return self.json(200, vpn_switch.switch(self, saved, self.body()))
+                except LookupError as e:
+                    return self.json(404, {"error": str(e)})
+                except services.ServiceError as e:
+                    return self.json(502, {"error": str(e)})
+                return self.error(405, "Not allowed")
             if path == "/api/downloads/vpn-state" and method == "GET":
                 # DASH-440: whether downloads go through a VPN, for Downloads and the dashboard's VPN card. No secrets.
                 return self.json(200, stack.vpn_state(app.data_dir))
