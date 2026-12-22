@@ -222,6 +222,28 @@ the adversarial example plug-in `plugins/examples/app-ops-tester` lists each att
 - **Light.** Nothing at rest: Starboard reads the registry on each call and keeps only buckets used in the last
   hour. No thread or timer runs.
 
+### Operations in a plug-in's own app: the security look (DASH-865, 22 December 2026)
+
+Plug-in API 1.34 lets Starboard run named operations in the app an app plug-in installs, such as a Kavita scan.
+
+- **Who may ask.** Only the plug-in whose id the registry names for the app, with `app:own`. Any other plug-in gets 404
+  before Starboard reads a key or calls anything.
+- **Where the key comes from.** The registry, never the manifest, says where the key is. A key file or database must
+  be a plain file inside the plug-in's data folder. A key must look like a key (8 to 200 plain characters).
+- **No links.** Starboard checks the real path and opens the file with `O_NOFOLLOW`, so the app cannot point Starboard
+  at its own settings through a link. Starboard reads a database from a copy in the plug-in's folder, then removes the
+  copy at once.
+- **Filled arguments.** An argument of kind `from` comes from one of the same app's list operations. A caller who
+  sends it is refused. Values the app gives must match the pattern in full, so a hostile app cannot steer a path.
+- **Settings in env.** `{setting:<key>}` is allowed only for choice, number, switch and time settings. Text and
+  secrets are refused, so a value cannot carry anything Starboard did not check.
+- **Risk.** Maintainerr's collection handling can remove media, so it waits for a person to review it with Starboard's
+  password, as `jellyfin.task.run` does. Maintainerr itself has no sign-in, and its own page shows the keys it holds
+  to anyone on the home network. That is the app's design; its help says so.
+- **Tests.** `tests/test_plugin_api_134.py` covers another plug-in, no key yet, and links to files outside. It also
+  covers a key in the write-ahead log, filled arguments and a hostile list value. Last, it checks that an app with no
+  sign-in gets no key, the person gate and the manifest.
+
 ### Plug-in settings forms and tasks with progress: the security look (DASH-858, 21 December 2026)
 
 Plug-in API 1.32 lets a plug-in describe its settings and form pages in the shared settings schema, and report the

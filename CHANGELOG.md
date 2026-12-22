@@ -20,6 +20,10 @@ add features.
   - **Administration**, **Categories and their folders** adds a category with its folder, gives one another folder, and removes one with your Starboard password.
   - Each change is written into qBittorrent, read back and said in words. A folder qBittorrent did not take is said too.
 - **Subtitles for Reelix and Bazarr in one place (DASH-862):** Settings, Apps, Reelix has a **Subtitles** section: languages, kinds, OpenSubtitles.com and Stremio add-ons. When Bazarr runs beside Reelix, it also gives Bazarr those languages, the OpenSubtitles.com account and its sources, and keeps Bazarr's other settings.
+- **Tasks in the apps that plug-ins install (DASH-865):** plug-in API 1.34 adds buttons that run tasks in the app.
+  - Kavita, Seerr, Maintainerr, Tdarr and Wizarr use them on their plug-in page.
+  - For example, scan Kavita's libraries, pause Tdarr or make a Wizarr invitation.
+  - Starboard reads each app's key itself and keeps it. The plug-in never gets it.
 - **Add, change and remove a library from Starboard (DASH-860):** Settings, Apps, Jellyfin, **Administration**, **Libraries** has **Add a library**, and **Change** and **Remove** beside each library.
   - Add a library asks for its name, what it holds and its folder. Change sets its name and folders. Each opens in a slide-out with the shared settings form.
   - Adding or changing a library asks first. Removing one needs your Starboard password. The files in its folders stay on the disk.

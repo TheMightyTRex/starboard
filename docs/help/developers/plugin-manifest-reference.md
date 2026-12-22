@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.33.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.34.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -645,6 +645,8 @@ Each item in `actions` is a button in the plug-in's section of **Settings**, the
 | `confirm` | A question Starboard asks before the button runs, such as `Downloads a test file now. Continue?`, in its standard confirm box. The box starts on **Cancel**, and Escape cancels. Up to 300 characters |
 | `task` | `true` makes the button a task that reports its progress: Starboard opens a slide-out with its steps, a progress bar and its log while it runs. Needs an `id`. API 1.32. Read [Tasks with progress](plugin-api-reference.md#tasks-with-progress-api-132) |
 | `time_limit_minutes` | For a task: how long it may go without reporting before Starboard marks it **Stopped**. From 1 to 120; 10 when left out. API 1.32 |
+| `operation` | Instead of `path`: an operation in the app this plug-in runs, such as `kavita.libraries.scan`. Starboard runs it when a person selects the button. Needs `app:own`. API 1.34 |
+| `args` | With `operation`: the operation's arguments, each a plain value or `{setting:<key>}` for one of its settings that is not a secret. API 1.34 |
 
 ## Health
 
@@ -990,6 +992,22 @@ or `reelix:read`. Starboard makes each call for it with the key it keeps. Read
 - A plug-in that already has a whole key keeps it until Starboard 1.0. Its catalogue entry and its page label it
   **Has the whole key**.
 
+### Operations in its own app (API 1.34)
+
+An app plug-in such as Kavita runs the app in its own container. Starboard's registry can name that app, with where
+Starboard finds its key. With the permission `app:own`, the plug-in's buttons can run the app's operations:
+
+```json
+"permissions": ["network:lan", "network:port", "app:own"],
+"actions": [{"id": "scan", "label": "Scan the libraries now", "operation": "kavita.libraries.scan"}]
+```
+
+- Only the plug-in that runs the app may use its operations. Read
+  [Operations in its own app](plugin-api-reference.md#operations-in-its-own-app-api-134) for the list.
+- A container's `env` value may hold `{setting:<key>}` for a `choice`, `number`, `switch` or `time` setting. Starboard
+  fills it in when it writes the Compose file, so a change needs the plug-in turned off and on again. Mark the setting
+  `"needs_restart": "app"`.
+
 ## Adding itself to Reelix (reelix_offer)
 
 From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix. It may be a
@@ -1113,6 +1131,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.34 | 22 December 2026 | `own-app-operations` and the permission `app:own`: named operations in the app an app plug-in runs, with the app's key kept by Starboard; an action may name an `operation` with `args`; `{setting:<key>}` in `env`. Read [Operations in its own app](plugin-api-reference.md#operations-in-its-own-app-api-134) |
 | 1.33 | 22 December 2026 | `app-operations` and six permissions (`jellyfin:refresh`, `jellyfin:read`, `jellyfin:people`, `jellyfin:manage`, `reelix:read`, `reelix:search`): named operations Starboard runs in an app for the plug-in, with the key it keeps. A plug-in with `starboard_api` from 1.33 cannot ask for `jellyfin:key` or `reelix:key`. Read [App operations](plugin-api-reference.md#app-operations-api-133) |
 | 1.32 | 21 December 2026 | `settings-schema`: settings and form pages in the shared settings schema, checked by Starboard, with the password gate raised for secrets and addresses. `task-progress`: an action marked `task` reports its steps, progress and log with `POST /api/v1/plugin/tasks/<id>` |
 

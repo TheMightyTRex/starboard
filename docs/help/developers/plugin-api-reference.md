@@ -484,6 +484,33 @@ Name `>=1.33` in `starboard_api` and `app-operations` in `capabilities.needs`. F
 for `jellyfin:key` or `reelix:key`; it asks for these operations instead. Plug-ins that already have a whole key keep
 it until Starboard 1.0, and Starboard labels it **Has the whole key**.
 
+## Operations in its own app (API 1.34)
+
+An app plug-in runs a whole app, such as Kavita, in its own container. From API 1.34, Starboard's registry names some
+of these apps, so their tasks can run from Starboard. Starboard reads the app's key itself and keeps it. The plug-in,
+and anyone who opens its page, never gets it.
+
+| App | Where Starboard finds the key | Operations |
+|---|---|---|
+| Kavita | The first key in Kavita's database, made with the first account | `kavita.libraries.scan` (6 an hour), `kavita.cleanup.run` (6 an hour) |
+| Seerr | `apiKey` in Seerr's `settings.json`. It answers once Seerr is set up | `seerr.job.run` with `job`: `full-scan`, `recent-scan`, `availability`, `downloads` or `images` (12 an hour) |
+| Maintainerr | It has no sign-in | `maintainerr.rules.run` (6 an hour), `maintainerr.collections.handle` (6 an hour, after a person reviews it, because it can remove media) |
+| Tdarr | A secret Starboard makes, given to Tdarr as its seeded API key | `tdarr.nodes.list`, `tdarr.node.pause`, `tdarr.node.resume` (30 an hour) |
+| Wizarr | The secret setting `wizarr_api_key`, made in Wizarr and given by the person | `wizarr.servers.list`, `wizarr.invitation.create` with `days`: `1`, `7` or `30` (20 an hour) |
+
+- **Only its own app.** The operation's app must name the plug-in's id, and the plug-in needs `app:own`. Any other
+  plug-in gets 404.
+- **A button.** An action with `operation` and `args` runs the operation when a person selects it. The answer is a
+  sentence, such as the code of the invitation Wizarr made.
+- **From its code.** A plug-in with code can ask with `POST /api/v1/plugin/apps/<app>/<operation>`, as for API 1.33.
+- **The key stays where it is.** A key file must be a plain file inside the plug-in's data folder. A link, or a path
+  that leaves the folder, is refused. Starboard reads a database from a copy and removes the copy at once.
+- **Filled by Starboard.** Some arguments come from one of the app's own lists, such as the Tdarr node to pause.
+  Starboard fills them, keeps only values that match their pattern in full, and refuses one sent by the caller.
+
+Everything in [App operations](#app-operations-api-133) also applies: limits, the record on the plug-in's page, the
+audit line and the review of risky changes.
+
 ## Adding itself to Reelix (API 1.31)
 
 Starboard asks a plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` what it offers. It sends a

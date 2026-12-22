@@ -122,7 +122,7 @@ class Registry(unittest.TestCase):
 
 class Manifest(unittest.TestCase):
     def test_version_capability_and_the_example(self):
-        self.assertEqual(plugins.API_VERSION, "1.33.0")
+        self.assertGreaterEqual(tuple(int(x) for x in plugins.API_VERSION.split(".")), (1, 33, 0))  # 1.34 added own apps
         self.assertEqual(api_v1.API_VERSION, "1.18.0")
         self.assertEqual(plugin_capabilities.CAPABILITIES["app-operations"][1], "1.33")
         self.assertEqual(plugins.check(TESTER), [])

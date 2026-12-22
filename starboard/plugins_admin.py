@@ -1114,7 +1114,11 @@ def write_compose(data_dir, pid, media_dir=None, refused=()):
     if not m.get("containers") or st.get("builtin"):
         return False
     extra = {"ports": choose_ports(data_dir, pid, m, refused), "secrets": secrets_for(data_dir, pid, m),
-             "jellyfin": _read(os.path.join(where, "jellyfin.json"), {}) or {}, "home_ip": home_ip(), **base_extra(data_dir, m)}
+             "jellyfin": _read(os.path.join(where, "jellyfin.json"), {}) or {}, "home_ip": home_ip(), **base_extra(data_dir, m),
+             # API 1.34 (DASH-865): {setting:<key>} in env, only for choice, number, switch and time settings
+             "settings": {k: v for k, v in (_read(os.path.join(where, "settings.json"), {}) or {}).items()
+                          if any(isinstance(st, dict) and st.get("key") == k and st.get("type") in plugins.SETTING_IN_ENV
+                                 for st in m.get("settings") or [])}}
     try:
         with open(os.path.join(where, "compose.yaml"), encoding="utf-8") as f:
             has_socket = "STARBOARD_API_SOCKET" in f.read()
