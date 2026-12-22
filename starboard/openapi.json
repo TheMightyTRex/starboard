@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Starboard API",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Make a key in Starboard: Settings, Security, API keys. Send it as Authorization: Bearer sb_read_... or sb_manage_... A read key reads; a manage key also does the everyday actions (each POST, marked x-right: manage). x-scope is the scope a key needs. Errors are RFC 9457 problem details. Lists use limit and cursor. Answers carry an ETag; send If-None-Match to get 304.",
   "license": {
    "name": "MIT",
@@ -5152,6 +5152,129 @@
      }
     },
     "description": "Only the plug-in's own key, while the plug-in is active, and only for a task id Starboard handed that plug-in when the person pressed one of its actions marked task: any other id, or another plug-in's, gets 404 not_found. No permission is needed. One report a second for each task (429 rate_limited with Retry-After). Words only: escape codes, control characters and markup are taken out, and keys, tokens and addresses are masked before anything is kept. A task that does not report within its action's time limit is marked Stopped; a finished one is kept 10 minutes, then only its result line stays. A report after the end gets 409 task_finished."
+   }
+  },
+  "/api/v1/plugin/apps/{app}/{operation}": {
+   "post": {
+    "operationId": "runPluginAppOperation",
+    "summary": "A plug-in asks Starboard to run an app operation",
+    "tags": [
+     "Plug-ins"
+    ],
+    "x-scope": null,
+    "x-right": "plugin",
+    "parameters": [
+     {
+      "name": "app",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "jellyfin",
+        "reelix"
+       ]
+      }
+     },
+     {
+      "name": "operation",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9.-]{2,100}$"
+      },
+      "description": "An operation in Starboard's registry for this app, such as jellyfin.library.refresh"
+     },
+     {
+      "$ref": "#/components/parameters/idempotency"
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "maxProperties": 8,
+        "description": "The operation's arguments, and nothing else. Each is checked against its kind: an id must match its pattern in full, a choice must be one offered, a number must be a whole number in range"
+       },
+       "example": {
+        "item_id": "<the library's ItemId>",
+        "mode": "default"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "It worked.",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok"
+         ],
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           },
+           "description": "For a list: only the fields the operation keeps, each of its kind, at most 500"
+          },
+          "item": {
+           "type": "object",
+           "description": "For one thing: only the fields the operation keeps"
+          },
+          "cut": {
+           "type": "boolean",
+           "description": "true when the list was cut to 500 rows or 256 KB"
+          },
+          "waiting": {
+           "type": "string",
+           "description": "For an operation a person reviews first: the request's id. It runs only after the person agrees on the plug-in's page"
+          },
+          "said": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "401": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "404": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "413": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "429": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "409": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "502": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "description": "Only the plug-in's own key, while the plug-in is active, and only for an operation whose permission the person approved: any other operation, another app's, or an unknown one gets 404 not_found. Starboard builds the request itself from the address and key saved for the app now, never follows a redirect, and answers only the fields the operation keeps, masked. A rate limit for each plug-in and operation, and one call at a time for each plug-in (429 rate_limited with Retry-After). An operation marked for review does not run: it waits on the plug-in's page (at most 5) until a person agrees with Starboard's password (409 too_many_waiting when 5 wait). 409 not_set_up when the app has no saved address and key; 502 app_failed, in words, when the app did not do it. One audit line for each call, never an argument value or a key."
    }
   }
  },

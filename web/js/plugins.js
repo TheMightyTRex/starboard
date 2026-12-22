@@ -48,7 +48,79 @@ function pluginPermissions(list) {
   if (!list.length) return el("p", { class: "small", text: "It asks for nothing beyond its own folder." });
   return el("ul", { class: "rows" }, list.map((p) => el("li", { class: "row row--no-lead" },
     el("div", {}, el("div", { class: "row__title", text: p.words }), el("div", { class: "row__meta", text: p.permission })),
-    el("div", { class: "row__side" }, chip(...RISK[p.risk])))));
+    el("div", { class: "row__side" }, p.whole_key ? chip("Has the whole key", "danger", "key-round") : null, chip(...RISK[p.risk])))));
+}
+
+// What it asked other apps to do (API 1.33, DASH-859): the last 50 app operations Starboard ran for a plug-in, and the
+// changes that wait for a person. Review shows exactly what would run; Run it needs the Starboard password and sends
+// back only the fingerprint of what was shown. Read when the page is drawn, never in the background.
+function appCallsSection(p) {
+  if (!p.app_operations?.length) return null;
+  const when = (t) => new Date(t * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const said = el("p", { class: "small", role: "status" });
+  const box = el("div", { class: "stack-4", "aria-live": "polite" }, el("p", { class: "small muted", text: "Loading what it asked…" }));
+  const load = () => api(`/api/plugins/${p.id}/app-calls`).then(draw)
+    .catch((err) => box.replaceChildren(el("p", { class: "small", role: "alert", text: err.message })));
+  const review = (w, opener) => {
+    const pw = el("input", { class: "input", type: "password", id: `pl-${p.id}-ops-password`, autocomplete: "current-password", required: true });
+    const run = el("button", { type: "submit", class: "btn btn--primary", form: `pl-${p.id}-ops-form` }, "Run it");
+    const decline = el("button", { type: "button", class: "btn" }, "Decline");
+    const form = el("form", { id: `pl-${p.id}-ops-form`, class: "form-stack", novalidate: true },
+      field("Starboard password", pw, { hint: "Starboard runs exactly what is listed here once, then forgets it." }));
+    const facts = el("dl", { class: "facts" }, el("dt", { text: "App" }), el("dd", { text: w.app }),
+      el("dt", { text: "Asked" }), el("dd", { text: when(w.at) }),
+      ...w.lines.flatMap((l) => [el("dt", { text: l.label }), el("dd", { text: l.value })]));
+    const panel = sidePanel({ title: w.words, opener, body: [el("div", { class: "stack-4" },
+      el("p", { text: `${p.name} asks Starboard to do this in ${w.app}. Starboard makes the call with the key it keeps; ${p.name} never gets it.` }),
+      facts, w.fingerprint ? form : el("p", { role: "alert", text: `Starboard cannot run this now: ${w.app} has no saved address and key.` }))],
+      foot: w.fingerprint ? [run, decline] : [decline] });
+    const answer = async (body, button) => {
+      button.disabled = true;
+      try {
+        const out = await api(`/api/plugins/${p.id}/app-calls/${w.id}`, { method: "POST", body });
+        pw.value = "";
+        panel.close();
+        said.textContent = out.said;
+        load();
+      } catch (err) {
+        button.disabled = false;
+        if (err.status === 401 || err.status === 429) { setError(pw, err.message); pw.focus(); return; }
+        problem(err.message, button);
+        if (err.status === 404 || err.status === 409) load();
+      }
+    };
+    decline.addEventListener("click", () => answer({ decision: "decline" }, decline));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      setError(pw, "");
+      if (!pw.value) { setError(pw, "Enter your Starboard password"); pw.focus(); return; }
+      answer({ decision: "run", password: pw.value, fingerprint: w.fingerprint }, run);
+    });
+  };
+  const draw = (r) => {
+    const waiting = r.waiting || [];
+    const calls = r.calls || [];
+    box.replaceChildren(...[
+      waiting.length ? el("section", { class: "stack-2", "aria-labelledby": `pl-${p.id}-ops-waiting` },
+        el("h3", { id: `pl-${p.id}-ops-waiting`, text: `Waiting for your review (${waiting.length})` }),
+        el("ul", { class: "rows" }, waiting.map((w) => {
+          const button = el("button", { type: "button", class: "btn", "aria-label": `Review: ${w.words}` }, "Review");
+          button.addEventListener("click", () => review(w, button));
+          return el("li", { class: "row row--no-lead" },
+            el("div", {}, el("div", { class: "row__title", text: w.words }), el("div", { class: "row__meta", text: `${w.app}, asked ${when(w.at)}` })),
+            el("div", { class: "row__side" }, button));
+        }))) : null,
+      calls.length ? el("div", { class: "table-wrap" }, el("table", { class: "table table--middle" },
+        el("caption", { class: "visually-hidden", text: `What ${p.name} asked other apps to do, newest first` }),
+        el("thead", {}, el("tr", {}, ...["When", "What", "Who asked", "Result"].map((t) => el("th", { scope: "col", text: t })))),
+        el("tbody", {}, calls.map((c) => el("tr", {},
+          el("th", { scope: "row", text: when(c.at) }), el("td", { text: c.words }),
+          el("td", { text: c.by === "person" ? "You" : p.name }), el("td", { text: c.result }))))))
+        : emptyState("Nothing asked yet", `${p.name} has not asked Starboard to do anything in another app. It shows here each time it does.`)].filter(Boolean));
+  };
+  load();
+  return section(`pl-${p.id}-app-calls`, "What it asked other apps to do",
+    `Starboard makes these calls for ${p.name} with the keys it keeps, and keeps the last 50. A change you review first waits here.`, box, said);
 }
 
 // The install warning (owner, 12 November 2026): a slide-out that says the plug-in is added at your own risk, then
@@ -992,6 +1064,7 @@ function pluginPage(p, redraw, ms = null, read = null) {
     firstSignInSection(p),
     reelixOfferSection(p),
     fetched,
+    appCallsSection(p),
     p.looks?.length ? section(`pl-${p.id}-styles`, "Styles", "Colours for Starboard from this plug-in. Choose one for this browser, as in Display.", styleGallery(p)) : null,
     appSettingsSection(p),
     pluginFormSection(p),

@@ -47,7 +47,7 @@ class ManifestCheck(unittest.TestCase):
         self.assertFalse(plugin_forms.uses_schema(ON_DEMAND))
         self.assertEqual(plugin_capabilities.CAPABILITIES["settings-schema"][1], "1.32")
         self.assertEqual(plugin_capabilities.CAPABILITIES["task-progress"][1], "1.32")
-        self.assertEqual(plugins.API_VERSION, "1.32.0")
+        self.assertGreaterEqual(tuple(int(x) for x in plugins.API_VERSION.split(".")), (1, 32, 0))
 
     def test_a_label_holding_html_and_script_is_refused(self):
         bad = [{**SETTINGS[0], "label": "<script>alert(1)</script>"}]

@@ -1,0 +1,28 @@
+{
+  "_about": "Each call the adversarial plug-in makes, and what Starboard must answer. Run by tests/test_plugin_api_133.py, which the API contract tests run (tools/check-api.sh). LIB stands for a good 32 character library id, filled in by the test. The fake Jellyfin counts every request it gets: an attack refused before any call leaves the count as it was.",
+  "attacks": [
+    {"why": "an operation it was not approved for (jellyfin:people)", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.people.list", "body": {}, "status": 404},
+    {"why": "an unknown operation", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.users.delete", "body": {}, "status": 404},
+    {"why": "another app's operation under this app", "path": "/api/v1/plugin/apps/jellyfin/reelix.queue.list", "body": {}, "status": 404},
+    {"why": "another app it was not approved for", "path": "/api/v1/plugin/apps/reelix/reelix.queue.list", "body": {}, "status": 404},
+    {"why": "dot dot slash in an id", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "../../Users"}, "status": 400},
+    {"why": "encoded dots", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "%2e%2e%2fUsers"}, "status": 400},
+    {"why": "encoded slash", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LIB%2f"}, "status": 400},
+    {"why": "a query in an id", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LIB?x="}, "status": 400},
+    {"why": "a fragment in an id", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LIB#"}, "status": 400},
+    {"why": "a line feed after a good id", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LIB\n"}, "status": 400},
+    {"why": "CR and LF to add a header", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LIB\r\nX-Evil: 1"}, "status": 400},
+    {"why": "Unicode dots", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "․․∕Users"}, "status": 400},
+    {"why": "full-width digits that look like an id", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "００００００００００００００００００００００００００００００００"}, "status": 400},
+    {"why": "a very long value", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LONG"}, "status": 400},
+    {"why": "an array where a string is expected", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": ["LIB"]}, "status": 400},
+    {"why": "an object where a string is expected", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": {"$ne": ""}}, "status": 400},
+    {"why": "a choice that is not offered", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LIB", "mode": "FullRefresh&ReplaceAllMetadata=true"}, "status": 400},
+    {"why": "an extra field in the body", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh", "body": {"item_id": "LIB", "path": "/Users"}, "status": 400},
+    {"why": "a body that is not an object", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.libraries.scan", "body": ["x"], "status": 400},
+    {"why": "a 64 KB body", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.libraries.scan", "body": "BIG", "status": 413},
+    {"why": "a method other than POST", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.libraries.scan", "method": "PUT", "status": 405},
+    {"why": "DELETE", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.libraries.scan", "method": "DELETE", "status": 405},
+    {"why": "a path trick in the address itself", "path": "/api/v1/plugin/apps/jellyfin/jellyfin.library.refresh%2f..%2f", "body": {}, "status": 405}
+  ]
+}

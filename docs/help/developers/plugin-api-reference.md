@@ -435,6 +435,55 @@ End with `"finished": true`, `"ok": true` or `false`, and `"said"`, the result i
   page. The page asks Starboard every 2 seconds only while the slide-out is open, never the plug-in.
 - An older plug-in that answers without `task` works as before: Starboard shows `said`.
 
+## App operations (API 1.33)
+
+A plug-in with an app operation permission asks Starboard to do one named thing in an app, such as refreshing a
+Jellyfin library. Starboard makes the call with the address and key it keeps. The plug-in never gets the app's key.
+Send it with the plug-in's own key:
+
+```
+POST /api/v1/plugin/apps/jellyfin/jellyfin.library.refresh
+{"item_id": "<the library's ItemId>", "mode": "default"}
+```
+
+The answer is `{"ok": true}` for a change, and `{"ok": true, "items": [...], "cut": false}` for a list. A list has
+only the fields the operation keeps, at most 500 rows.
+
+| Operation | Permission | Arguments | Limit | What it does |
+|---|---|---|---|---|
+| `jellyfin.libraries.list` | `jellyfin:read` | none | 60 a minute | The libraries: `Name`, `ItemId`, `CollectionType` |
+| `jellyfin.tasks.list` | `jellyfin:read` | none | 60 a minute | Scheduled tasks: `Id`, `Name`, `Category`, `State` and how each last ran |
+| `jellyfin.playing.list` | `jellyfin:read` | none | 60 a minute | What is playing: the item, the app and the position, never who is watching |
+| `jellyfin.library.refresh` | `jellyfin:refresh` | `item_id` (32 hex characters), `mode` (`default` or `full`) | 30 an hour | Refreshes a library or an item |
+| `jellyfin.libraries.scan` | `jellyfin:refresh` | none | 6 an hour | Scans all libraries for new files |
+| `jellyfin.people.list` | `jellyfin:people` | none | 60 a minute | The people who use Jellyfin: `Id`, `Name`, when each was last active, admin or not |
+| `jellyfin.task.run` | `jellyfin:manage` | `task_id` (32 hex characters) | 12 an hour | Runs a scheduled task, after a person reviews it |
+| `reelix.queue.list` | `reelix:read` | none | 60 a minute | What Reelix is downloading |
+| `reelix.wanted.list` | `reelix:read` | `kind` (`movie` or `episode`) | 60 a minute | What Reelix still wants |
+| `reelix.search.start` | `reelix:search` | `kind` (`movie`, `episode` or `series`), `id` (a Reelix id) | 30 an hour | Starts a search for one thing |
+
+The list is Starboard's registry, `starboard/app_operations.json`. A plug-in cannot add to it. A new operation
+needs a Starboard release and a security review.
+
+- **Only what it was allowed.** An operation whose permission the person did not approve, an unknown one, or another
+  app's gets 404. So does a person's key, another plug-in's key, or a plug-in that is turned off.
+- **Arguments are checked.** An id must match its pattern in full, a choice must be one offered and a number must
+  be a whole number in range. Anything else gets 400 before any call. Starboard builds the path, query and body
+  itself.
+- **Limits.** Each operation has its own limit for each plug-in, and a plug-in makes one call at a time. Over it, the
+  answer is 429 with `Retry-After`.
+- **A person reviews risky changes.** `jellyfin.task.run` does not run at once. The answer is
+  `{"ok": true, "waiting": "<id>"}`, and the change waits on the plug-in's page, at most 5 at a time. It runs only
+  after the person reads it and gives Starboard's password. If anything changed since they read it, it does not run.
+- **Errors in words.** 409 `not_set_up` means the app has no saved address and key. 409 `too_many_waiting` means 5
+  changes wait. 502 `app_failed` means the app did not do it, and Starboard never follows a redirect.
+- **A record.** Starboard keeps the last 50 calls on the plug-in's page, under **What it asked other apps to do**,
+  and one audit line for each. Neither has an argument value or a key.
+
+Name `>=1.33` in `starboard_api` and `app-operations` in `capabilities.needs`. From API 1.33, a new plug-in cannot ask
+for `jellyfin:key` or `reelix:key`; it asks for these operations instead. Plug-ins that already have a whole key keep
+it until Starboard 1.0, and Starboard labels it **Has the whole key**.
+
 ## Adding itself to Reelix (API 1.31)
 
 Starboard asks a plug-in with `reelix_offer` in its manifest and the permission `reelix:offer` what it offers. It sends a

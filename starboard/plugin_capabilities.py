@@ -27,6 +27,7 @@ CAPABILITIES = {
     "schedule-setting": ("A setting that is a time of day, week or month, and a job that uses it", "1.14"),
     "settings-schema": ("Settings and form pages in the shared settings schema, checked by Starboard", "1.32"),
     "task-progress": ("A task that reports its steps, progress and log to Starboard while it runs", "1.32"),
+    "app-operations": ("Named operations in an app, such as refreshing a Jellyfin library, run by Starboard with the key it keeps", "1.33"),
 }
 NAME = re.compile(r"^[a-z][a-z0-9-]{1,39}$")
 

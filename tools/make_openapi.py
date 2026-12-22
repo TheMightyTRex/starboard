@@ -592,7 +592,35 @@ _task["requestBody"]["content"]["application/json"]["example"] = {
     "steps": [{"id": "read", "label": "Read the list", "state": "done"}, {"id": "build", "label": "Build the guide", "state": "running"}],
     "now": "Building the guide for 12 channels", "done": 3, "total": 12, "log": ["Channel 3 has a guide for 7 days"]}
 
-SAMPLES = {"id": "123", "name": "livetv"}
+# Added in 1.18.0 (plug-in API 1.33, DASH-859): an app operation Starboard runs for a plug-in, with the key it keeps.
+spec["paths"]["/api/v1/plugin/apps/{app}/{operation}"] = {"post": write(
+    {"type": "object", "required": ["ok"], "properties": {
+        "ok": {"type": "boolean"},
+        "items": {"type": "array", "items": {"type": "object"}, "description": "For a list: only the fields the operation keeps, each of its kind, at most 500"},
+        "item": {"type": "object", "description": "For one thing: only the fields the operation keeps"},
+        "cut": {"type": "boolean", "description": "true when the list was cut to 500 rows or 256 KB"},
+        "waiting": {"type": "string", "description": "For an operation a person reviews first: the request's id. It runs only after the person agrees on the plug-in's page"},
+        "said": {"type": "string"}}},
+    "A plug-in asks Starboard to run an app operation", "runPluginAppOperation", "Plug-ins",
+    body={"type": "object", "maxProperties": 8, "description": "The operation's arguments, and nothing else. Each is checked against its kind: "
+          "an id must match its pattern in full, a choice must be one offered, a number must be a whole number in range"},
+    extra={"409": {"$ref": "#/components/responses/Problem"}, "502": {"$ref": "#/components/responses/Problem"}})
+    | {"parameters": [{"name": "app", "in": "path", "required": True, "schema": {"type": "string", "enum": ["jellyfin", "reelix"]}},
+                      {"name": "operation", "in": "path", "required": True, "schema": {"type": "string", "pattern": "^[a-z][a-z0-9.-]{2,100}$"},
+                       "description": "An operation in Starboard's registry for this app, such as jellyfin.library.refresh"},
+                      {"$ref": "#/components/parameters/idempotency"}],
+       "description": "Only the plug-in's own key, while the plug-in is active, and only for an operation whose permission the person approved: "
+                      "any other operation, another app's, or an unknown one gets 404 not_found. Starboard builds the request itself from the "
+                      "address and key saved for the app now, never follows a redirect, and answers only the fields the operation keeps, "
+                      "masked. A rate limit for each plug-in and operation, and one call at a time for each plug-in (429 rate_limited with "
+                      "Retry-After). An operation marked for review does not run: it waits on the plug-in's page (at most 5) until a person "
+                      "agrees with Starboard's password (409 too_many_waiting when 5 wait). 409 not_set_up when the app has no saved address "
+                      "and key; 502 app_failed, in words, when the app did not do it. One audit line for each call, never an argument value or a key."}}
+_appop = spec["paths"]["/api/v1/plugin/apps/{app}/{operation}"]["post"]
+_appop["responses"].pop("403")  # a plug-in's key is never asked for manage
+_appop["requestBody"]["content"]["application/json"]["example"] = {"item_id": "<the library's ItemId>", "mode": "default"}
+
+SAMPLES = {"id": "123", "name": "livetv", "app": "jellyfin", "operation": "jellyfin.libraries.list"}
 RUN_ID = "0123456789ab"  # an update run's id, for /api/v1/updates/runs/{id}
 
 
