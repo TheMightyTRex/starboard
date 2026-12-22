@@ -282,6 +282,17 @@
 "keywords": "janitorr clean up delete old unwatched films series remove space dry run preview"
 },
 {
+"id": "comics",
+"title": "Comics",
+"group": "find",
+"page": "settings-kapowarr.html",
+"important": false,
+"advanced": false,
+"owner": "kapowarr",
+"step": "",
+"keywords": "kapowarr comics comic vine graphic novels"
+},
+{
 "id": "convert",
 "title": "Video conversion",
 "group": "watch",
@@ -724,6 +735,10 @@
 "settings-dispatcharr.html": [
 "watch",
 "Live TV"
+],
+"settings-kapowarr.html": [
+"find",
+"Comics"
 ],
 "settings-tdarr.html": [
 "watch",

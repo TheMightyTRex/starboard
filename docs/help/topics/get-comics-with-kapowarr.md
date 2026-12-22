@@ -1,0 +1,58 @@
+[Help centre](../README.md) · Apps · how-to
+<!-- help: use / media -->
+
+# Get comics with Kapowarr
+
+Kapowarr finds comics and graphic novels, downloads them and files them in your comics folder. It needs two things
+before it can do that: a Comic Vine API key, and a download app for torrents. Starboard gives Kapowarr both, so you
+seldom need its own page.
+
+## Before you begin
+
+- Kapowarr is installed. Add it in **Settings**, then **Apps**, then **Your install**, under **Extras**.
+- Make a free Comic Vine account, then make your API key at comicvine.gamespot.com/api.
+
+## Give Kapowarr your Comic Vine key
+
+1. Go to **Settings**, then **Apps**, then **Kapowarr**.
+2. Under **Comic Vine**, enter your key in **Comic Vine API key**, then select **Save changes**.
+3. Enter your Starboard password when it asks. A key is a secret, so Starboard asks again before it sends one.
+
+Kapowarr checks the key with Comic Vine before it keeps it. If Comic Vine does not accept it, the page says so beside the
+key. Kapowarr keeps the key. Starboard does not, and never shows it again.
+
+## Send torrents to qBittorrent
+
+1. On the same page, under **Download app**, turn on **Send torrents to qBittorrent**.
+
+Kapowarr tries signing in to qBittorrent first. If it cannot, the page says why beside the switch and nothing changes.
+Then Starboard gives Kapowarr the qBittorrent it installed, with its sign-in, and points Kapowarr's download folder at the
+folder qBittorrent also uses. Turning it off removes qBittorrent from Kapowarr. Kapowarr cannot use NZBGet or SABnzbd. It
+downloads from direct links by itself.
+
+## If something goes wrong
+
+- **Kapowarr has a password of its own:** Starboard needs Kapowarr's API key. Copy it from Kapowarr's own page, under
+  Settings, General, into **Settings**, then **Apps**, then **Manage apps**, Kapowarr.
+- **Kapowarr cannot reach the shared download folder:** an install made before this change does not give Kapowarr that
+  folder yet. Go to **Settings**, then **Apps**, then **Your install**, and apply your install again.
+- **The switch cannot be turned on:** Starboard did not install qBittorrent, or qBittorrent was set up before Starboard
+  made its password. Add a download app in Kapowarr's own page.
+
+## Find out more
+
+- [Change your install](change-your-install.md)
+- [Find an app's API key](find-an-api-key.md)
+
+<!-- footer: download rights -->
+
+---
+
+**Download only what you have the right to.** Use the download apps only for files you have the right to download.
+Examples are open-source software, works in the public domain and your own backups. Downloading films, series, music or
+books without the copyright holder's permission is against the law in the UK and most other countries. Starboard
+does not host or provide any files, and you are responsible for what you download.
+
+**Need help?** Ask on the [Starboard Discord support server](https://discord.gg/xN9bf2H4vv).
+
+<!-- /footer -->

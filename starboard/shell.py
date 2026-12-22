@@ -109,7 +109,9 @@ MENU = [
                                 # Owner, 19 December 2026 (DASH-584): the media server and Reelix get a tab here; every other app is a
                                 # plug-in. Tdarr is one, so its choices are on its plug-in's page (Settings, Plug-ins, Tdarr); the old
                                 # page stays for older links and Still to set up, under Plug-ins (TAB_OF).
-                                ("settings-dispatcharr.html", "Dispatcharr", "radio")]),
+                                ("settings-dispatcharr.html", "Dispatcharr", "radio"),
+                                # DASH-863: Kapowarr is an app Install apps installs, as Dispatcharr is, so it has a tab here.
+                                ("settings-kapowarr.html", "Kapowarr", "book-open")]),
         # Level 2 (owner, 13 November 2026: "VPN, Usenet and Download hours should be on menu 2"; DASH-390).
         ("Downloads", "download", [("settings-downloads.html", "VPN", "lock"), ("settings-downloads-usenet.html", "Usenet", "server"),
                                    ("settings-downloads-hours.html", "Download hours", "clock"),
@@ -220,6 +222,7 @@ HELP = {
     "settings-dispatcharr.html": ("topics/set-up-live-tv.md", "setting up Live TV"),
     "settings-bazarr.html": ("topics/change-reelix-settings.md#subtitles-for-reelix-and-bazarr", "subtitles for Reelix and Bazarr"),
     "settings-janitorr.html": ("topics/set-clean-up-rules.md", "setting clean-up rules"),
+    "settings-kapowarr.html": ("topics/get-comics-with-kapowarr.md", "getting comics with Kapowarr"),
     "settings-general-alerts.html": ("topics/activate-alerts.md", "turning on alerts"),
     "settings-general-performance.html": ("topics/make-starboard-lighter.md", "making Starboard use less of your server"),
     "settings-security.html": ("topics/choose-who-can-open-starboard.md", "choosing who can open Starboard"),

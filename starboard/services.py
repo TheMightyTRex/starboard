@@ -357,6 +357,12 @@ def check(service):
             if not v["running"]:
                 raise ServiceError(f"The VPN is {v['status'] or 'not connected'}")
             version = ""
+        elif kind == "kapowarr":  # DASH-863: its version, which needs its key (kapowarr.py keeps the key out of every log)
+            from . import kapowarr
+            try:
+                version = kapowarr.version(service) if service.get("api_key") else ""
+            except kapowarr.KapowarrError as e:
+                raise ServiceError(str(e)) from None
         elif kind == "audiobookshelf":
             req = urllib.request.Request(service["url"].rstrip("/") + "/status", headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=5) as resp:  # app addresses are checked to be http(s) when saved (config.validate_service)  # nosec B310

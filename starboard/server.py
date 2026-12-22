@@ -513,6 +513,9 @@ def add_found(app, items):
             key = stack.nzbget_key(app.data_dir)  # the sign-in Install apps made up, only for the NZBGet it set up
         if it["key"] == "sabnzbd" and not key and url == stack.app_url(app.data_dir, "sabnzbd", stack.SABNZBD_PORT):
             key = stack.sabnzbd_key(app.data_dir)  # the API key Install apps made up, only for the SABnzbd it set up
+        if it["key"] == "kapowarr" and not key:  # DASH-863: Kapowarr gives its key while it has no password of its own
+            from . import kapowarr
+            key = kapowarr.key_from({"url": url})
         service = {"name": name, "type": kind, "url": url, "background": background, "icon": it["key"],
                    "container": str(it.get("container", "")) if it.get("container") else ""}
         if key:

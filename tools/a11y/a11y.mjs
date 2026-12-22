@@ -872,6 +872,41 @@ for (const [app, file, reads] of [["tdarr", "settings-tdarr.html", ["Read the li
   await page.unroute(re, shared);
 }
 
+// Settings, Apps, Kapowarr (DASH-863): the Comic Vine key and the download app on the shared settings form, from a
+// made-up answer (page routes: nothing is asked of a Kapowarr), with the switch unavailable and its reason, in Light,
+// Dark and High contrast.
+if (!pages.length || pages.some((p) => p.includes("settings-kapowarr"))) {
+  const page1 = { schema: { schema: 1, id: "kapowarr.comics", title: "Comics", app: "Kapowarr", about: "What Kapowarr needs.", gate: "none", groups: [
+    { id: "comicvine", title: "Comic Vine", about: "Kapowarr finds comics through Comic Vine.", save: "group", gate: "password",
+      fields: [{ key: "comicvine_key", kind: "secret", label: "Comic Vine API key", hint: "Kapowarr checks it with Comic Vine.", max_length: 100, gate: "password" }] },
+    { id: "downloads", title: "Download app", about: "Kapowarr can send torrents to qBittorrent.", save: "now", gate: "none",
+      fields: [{ key: "qbittorrent", kind: "switch", label: "Send torrents to qBittorrent", hint: "Starboard gives Kapowarr the qBittorrent it installed.", gate: "none" }] }] },
+    values: { comicvine_key: { set: false }, qbittorrent: false },
+    about: { qbittorrent: { unavailable: { reason: "Starboard did not install qBittorrent, so Kapowarr cannot be given it here" } } } };
+  const fixedJson = (body) => (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
+  const open = fixedJson(page1);
+  const version = fixedJson({ app: "kapowarr", name: "Kapowarr", version: "1.3.2", latest: "", update: false, said: "Up to date when last checked" });
+  try {
+    await page.route(/\/api\/settings\/kapowarr\/comics\/open$/, open);
+    await page.route(/\/api\/shared\/kapowarr\/version$/, version);
+    await page.goto(`${base}/settings-kapowarr.html`);
+    await settle();
+    await page.getByLabel("Comic Vine API key").waitFor();
+    await axe("settings-kapowarr.html", "light");
+    await structure("settings-kapowarr.html");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe("settings-kapowarr.html", "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe("settings-kapowarr.html", "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    console.log("checked Settings, Apps, Kapowarr");
+  } catch (e) { add("settings-kapowarr.html", "page", "error", why(e)); }
+  await page.unroute(/\/api\/settings\/kapowarr\/comics\/open$/, open);
+  await page.unroute(/\/api\/shared\/kapowarr\/version$/, version);
+}
+
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
 // an alert dialog, in Light, Dark and High contrast; then Settings, Downloads, VPN with Remove the VPN's warning.
 if (!pages.length || pages.some((p) => p.includes("install-apps") || p.includes("settings-downloads"))) {

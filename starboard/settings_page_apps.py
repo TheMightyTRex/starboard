@@ -115,3 +115,53 @@ class Jellyfin:
         if os.environ.get("STARBOARD_JOBS", "1") != "0" and getattr(app, "jobs", None):
             app.jobs.ensure()
         return [f"Jellyfin, {'User defaults' if page == 'defaults' else 'Your Jellyfin user'} saved"]
+
+
+class Kapowarr:
+    """Settings, Apps, Kapowarr (DASH-863): its Comic Vine API key and whether it sends torrents to Starboard's
+    qBittorrent. Kapowarr holds both; Starboard keeps only Kapowarr's own key, to ask it (kapowarr.py)."""
+    PAGES = ("comics",)
+    session = staticmethod(session)
+
+    @staticmethod
+    def schema(page, current):
+        s = settings_pages.load("kapowarr", page)
+        others = (current or {}).get("_others") or []
+        if others:
+            s["groups"][1]["about"] += " Kapowarr also has: " + ", ".join(others) + ". Change those in Kapowarr's own page."
+        return s
+
+    @staticmethod
+    def _service(app):
+        from . import kapowarr
+        return kapowarr.ready(app.config)
+
+    @staticmethod
+    def read(app, page):
+        from . import kapowarr
+        try:
+            s = kapowarr.state(Kapowarr._service(app), app.data_dir)
+        except kapowarr.KapowarrError as e:
+            raise settings_pages.AppProblem(str(e)) from None
+        about = {"qbittorrent": {"unavailable": s["qbit_why"]}} if s["qbit_why"] and not s["qbittorrent"] else {}
+        return {"comicvine_key": {"set": s["comicvine"]}, "qbittorrent": s["qbittorrent"], "_others": s["others"]}, about
+
+    @staticmethod
+    def write(app, page, values, current):
+        from . import kapowarr
+        service, done = Kapowarr._service(app), []
+        try:
+            if isinstance(values.get("comicvine_key"), str) and values["comicvine_key"]:
+                try:
+                    kapowarr.set_comicvine(service, values["comicvine_key"].strip())
+                except ValueError as e:
+                    raise settings_schema.Invalid([{"key": "comicvine_key", "message": str(e)}]) from None
+                done.append("Kapowarr has your Comic Vine API key")
+            if "qbittorrent" in values and values["qbittorrent"] != current.get("qbittorrent"):
+                try:
+                    done += kapowarr.use_qbit(service, app.data_dir, bool(values["qbittorrent"]))
+                except ValueError as e:
+                    raise settings_schema.Invalid([{"key": "qbittorrent", "message": str(e)}]) from None
+        except kapowarr.KapowarrError as e:
+            raise settings_pages.AppProblem(str(e)) from None
+        return done

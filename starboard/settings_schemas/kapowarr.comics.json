@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "id": "kapowarr.comics",
+ "title": "Comics",
+ "app": "Kapowarr",
+ "about": "What Kapowarr needs to find comics and download them. Starboard changes these in Kapowarr and leaves its other settings as they are.",
+ "groups": [
+  {
+   "id": "comicvine",
+   "title": "Comic Vine",
+   "about": "Kapowarr finds comics through Comic Vine, which needs a free API key of your own. Make one at comicvine.gamespot.com/api, signed in to your Comic Vine account.",
+   "fields": [
+    {
+     "key": "comicvine_key",
+     "kind": "secret",
+     "label": "Comic Vine API key",
+     "hint": "Kapowarr checks it with Comic Vine before it keeps it. Kapowarr keeps it. Starboard does not.",
+     "max_length": 100
+    }
+   ]
+  },
+  {
+   "id": "downloads",
+   "title": "Download app",
+   "about": "Kapowarr can send torrents to qBittorrent. It cannot use NZBGet or SABnzbd. It downloads from direct links by itself.",
+   "fields": [
+    {
+     "key": "qbittorrent",
+     "kind": "switch",
+     "label": "Send torrents to qBittorrent",
+     "hint": "Starboard gives Kapowarr the qBittorrent it installed, with its sign-in, after Kapowarr has tried signing in. Turning this off removes it from Kapowarr."
+    }
+   ]
+  }
+ ]
+}
