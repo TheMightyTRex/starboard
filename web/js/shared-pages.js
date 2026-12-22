@@ -70,7 +70,7 @@ const SHARED_IDEAS = {
     name: (r) => ({ name: r.name, sub: (r.folders || []).join(", ") }),
     columns: [["type", "Kind", "col-state"], ["count", "Items", "col-state"]],
     cells: (r) => ({ type: SHARED_KINDS[r.type] || r.type, count: r.count != null ? r.count.toLocaleString("en-GB") : "Not counted" }) },
-  tasks: { lead: (a) => `What ${a} does by itself, and when. Run now starts one at once. Change when sets the time it runs.`, read: "Read the scheduled tasks", noun: ["task", "tasks"],
+  tasks: { lead: (a, acts = []) => `What ${a} does by itself, and when. Run now starts one at once.${acts.includes("schedule") ? " Change when sets the time it runs." : ""}`, read: "Read the scheduled tasks", noun: ["task", "tasks"],
     empty: (a) => ["No tasks", `${a} lists no scheduled tasks.`],
     name: (r) => ({ name: r.name, sub: [r.group, r.last ? `Last: ${r.last}` : ""].filter(Boolean).join(" · ") }),
     columns: [["when", "Runs", "col-state"], ["state", "State", "col-state"]],

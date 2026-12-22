@@ -702,6 +702,30 @@ if (!pages.length || pages.some((p) => p.includes("settings-downloads-qbittorren
   } catch (e) { add("settings-downloads-qbittorrent.html", "page", "error", why(e)); }
 }
 
+// Bazarr's tasks (DASH-890): its own page with the shared Scheduled tasks part, from the example server's made-up Bazarr,
+// read and in three themes; Run now on one row, said in the part's status region.
+if (!pages.length || pages.some((p) => p.includes("settings-bazarr"))) {
+  try {
+    await page.goto(`${base}/settings-bazarr.html`);
+    await settle();
+    await page.getByRole("tab", { name: "Administration" }).click().catch(() => {});
+    await page.getByRole("button", { name: "Read the scheduled tasks" }).click();
+    await page.getByRole("button", { name: /^Run now Search for Missing Movies Subtitles/ }).waitFor();
+    await axe("settings-bazarr.html, Scheduled tasks", "light");
+    await structure("settings-bazarr.html, Scheduled tasks");
+    const liveLists = await page.evaluate(() => [...document.querySelectorAll("[aria-live],[role=status],[role=log]")].filter((e) => e.querySelector("table")).map((e) => e.id || e.className));
+    if (liveLists.length) add("settings-bazarr.html, Scheduled tasks", "screen reader", "whole-list-live", liveLists.join(", "), liveLists.length);
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe("settings-bazarr.html, Scheduled tasks", "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe("settings-bazarr.html, Scheduled tasks", "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    console.log("checked Bazarr's tasks");
+  } catch (e) { add("settings-bazarr.html", "page", "error", why(e)); }
+}
+
 // Start and stop the VPN (DASH-861): the block on Settings, Downloads, VPN, and its Stop the VPN confirmation, from the
 // example server's made-up Gluetun. Cancelled, so nothing changes.
 if (!pages.length || pages.some((p) => p.includes("settings-downloads"))) {

@@ -671,10 +671,14 @@ function rxFormSection(name, title, about, { app = "reelix", page = name, after 
     () => schemaForm({ app, page, send, folderApp: "reelix", what: `change ${title.toLowerCase()}` }));
 }
 
-// Lingarr is a plug-in of its own (it translates subtitles); the Subtitles section only says where it is.
+// Lingarr is a plug-in of its own (it translates subtitles); the Subtitles section only says where it is. Bazarr's
+// tasks, such as searching for missing subtitles now, are on its own page (DASH-890).
 function rxLingarrNote() {
-  return el("p", { class: "small muted" }, "To turn a subtitle into another language, add the Lingarr plug-in in Plug-ins, ",
-    el("a", { href: "/settings-plugins.html" }, "Manage"), ".");
+  return el("div", { class: "stack-2" },
+    el("p", { class: "small muted" }, "To search for missing subtitles now, or run another of Bazarr's tasks, open ",
+      el("a", { href: "/settings-bazarr.html" }, "Bazarr tasks"), "."),
+    el("p", { class: "small muted" }, "To turn a subtitle into another language, add the Lingarr plug-in in Plug-ins, ",
+      el("a", { href: "/settings-plugins.html" }, "Manage"), "."));
 }
 
 // Folders (DASH-194): the library folders for each kind, as a list that opens (settings pattern 8). Edit opens the
