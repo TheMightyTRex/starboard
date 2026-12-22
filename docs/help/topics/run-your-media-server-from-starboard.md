@@ -24,6 +24,12 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 4. To act, use the buttons in the list:
    - **Scan** beside a library asks the server to check for new and changed files. **Scan every library** does all of them.
    - **Refresh everything** asks you first, because the server reads every file and picture again and this can take a long time.
+   - **Add a library** opens a slide-out. Enter its name, choose what it holds and choose its folder, then choose **Save changes**. Starboard asks
+     first, then the server adds the library and scans the folder.
+   - **Change** beside a library sets its name and folders in the same way. Items in a folder you take away leave the library, and the files stay
+     on the disk.
+   - **Remove** beside a library asks first, then asks for your Starboard password. The server forgets the library and what people watched in
+     it. The files in its folders stay on the disk.
    - **Run now** beside a scheduled task starts it at once.
    - Under **Now playing**, choose **Read what is playing**, then tick a stream and choose **Stop**. It asks first. The stream ends for the person watching, and their device stays signed in.
    - **Show the end** beside a log file shows its last 300 lines.
@@ -42,7 +48,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 
 | Part | Jellyfin | Emby | Plex |
 |---|---|---|---|
-| Libraries | Name, kind and folders | Name, kind and folders | Name, kind, folders and number of items |
+| Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders | Name, kind, folders and number of items |
 | Scheduled tasks | Name, group, when it runs and its last result | The same | The maintenance tasks, and whether each is on |
 | Activity | Sign-ins, plays and changes | The same | What was watched, and by whom |
 | Logs | The server's log files | The same | Not offered: Plex makes logs as a zip file in its own page |

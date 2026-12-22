@@ -4,12 +4,15 @@
 // only when a person asks (nothing runs at rest). A change asks first when it is risky, and asks for the Starboard
 // password when it deletes; the server holds those rules and the page only shows them. What changed is said in words.
 // Everything is drawn from the design system's data list, selection bar, notices and dialogs: no part of its own.
+// A change that needs words (a library's name and folders, DASH-860) opens a slide-out with the shared settings form
+// (schemaForm, settings-schema.js); its Save goes through the same gates, and the server checks it against the same schema.
 
 const SHARED_ACTIONS = {  // action: [button words, icon, danger]
   stop: ["Stop", "octagon-x", true], pause: ["Pause", "pause"], resume: ["Resume", "play"], admin: ["Make administrator", "shield-check"],
   not_admin: ["End administrator", "shield-off"], remove: ["Remove", "trash-2", true], scan: ["Scan", "search"],
   refresh: ["Refresh everything", "refresh-cw"], run: ["Run now", "play"], make: ["Back up now", "archive"],
   sign_out: ["Sign out", "log-out", true], revoke: ["Revoke", "trash-2", true],
+  add: ["Add a library", "plus"], edit: ["Change", "pencil"],
 };
 
 // What a confirmation says, for the changes the server marks as risky. who: "this person" or "these 3 people".
@@ -22,7 +25,18 @@ const SHARED_ASKS = {
   "devices.sign_out": (app, who) => [`Sign out ${who}?`, `Each device must sign in to ${app} again. Nothing on it changes.`],
   "keys.revoke": (app, who) => [`Revoke ${who}?`, "The apps that use a revoked key stop working until they have a new one. This cannot be undone."],
   "libraries.refresh": (app, who) => [`Refresh everything in ${who}?`, `${app} reads every file and every picture and detail again. This can take a long time and uses the server's processor.`],
+  "libraries.add": (app, who) => [`Add ${who} to ${app}?`, `${app} adds the library and scans its folder. A large folder can take a while and uses the server's processor.`],
+  "libraries.edit": (app, who) => [`Change ${who}?`, `${app} scans the library again. Items in a folder you take away leave the library. The files stay on the disk.`],
+  "libraries.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} forgets the library and what people have watched in it. This cannot be undone. The files in its folders stay on the disk.`],
 };
+// Changes that make something new: offered under the list, never on a row.
+const SHARED_NEW = ["add"];
+// The slide-out's title for a change with a form. name: the row's name, or "" when it makes something new.
+const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.edit": (name) => `Change ${name}` };
+
+// What a library holds, in words (the media servers' own names for the kinds).
+const SHARED_KINDS = { movies: "Films", tvshows: "Series", music: "Music", books: "Books", homevideos: "Home videos and photos", musicvideos: "Music videos",
+  mixed: "Films and series together", photos: "Photos", boxsets: "Collections", playlists: "Playlists", livetv: "Live TV" };
 
 const SHARED_WHEN = (iso) => (iso ? formatDate(iso) : "Never");
 
@@ -42,10 +56,10 @@ const SHARED_IDEAS = {
     cells: (r) => ({ rights: r.admin ? "Administrator" : "Person",
       state: listStatus(r.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), r.hidden ? chip("Hidden", "muted", "eye-off") : null) }) },
   libraries: { lead: () => "Each library with its folders. Scan checks for new and changed files. Refresh everything reads every file again.", read: "Read the libraries",
-    noun: ["library", "libraries"], empty: (a) => ["No libraries yet", `${a} has no libraries.`], all: { scan: "Scan every library" },
+    noun: ["library", "libraries"], empty: (a) => ["No libraries yet", `${a} has no libraries.`], all: { scan: "Scan every library", add: "Add a library" },
     name: (r) => ({ name: r.name, sub: (r.folders || []).join(", ") }),
     columns: [["type", "Kind", "col-state"], ["count", "Items", "col-state"]],
-    cells: (r) => ({ type: r.type, count: r.count != null ? r.count.toLocaleString("en-GB") : "Not counted" }) },
+    cells: (r) => ({ type: SHARED_KINDS[r.type] || r.type, count: r.count != null ? r.count.toLocaleString("en-GB") : "Not counted" }) },
   tasks: { lead: (a) => `What ${a} does by itself, and when. Run now starts one at once.`, read: "Read the scheduled tasks", noun: ["task", "tasks"],
     empty: (a) => ["No tasks", `${a} lists no scheduled tasks.`],
     name: (r) => ({ name: r.name, sub: [r.group, r.last ? `Last: ${r.last}` : ""].filter(Boolean).join(" · ") }),
@@ -81,26 +95,60 @@ function sharedPart(ov, idea, say) {
   const box = el("div", { class: "stack-2", "aria-live": "polite", id: `${id}-box` });
   const count = (n) => `${n} ${spec.noun[n === 1 ? 0 : 1]}`;
 
-  // A change: the confirmation and the password when the server asks for them, then the change and its words.
-  const change = async (action, ids, names, btn) => {
-    const who = ids.length === 0 ? (idea.id === "libraries" ? "every library" : ov.name) : ids.length === 1 ? (names[0] || `this ${spec.noun[0]}`) : `these ${count(ids.length)}`;
-    const body = { ids };
+  const forms = Object.fromEntries(idea.actions.map((a) => [a.id, !!a.form]));
+  const whoOf = (ids, names) => (ids.length === 0 ? (idea.id === "libraries" ? "every library" : ov.name) : ids.length === 1 ? (names[0] || `this ${spec.noun[0]}`) : `these ${count(ids.length)}`);
+  // The gates the server asks for: a confirmation, then the password for a delete. Adds them to body; false if the
+  // person stopped. The words come from SHARED_ASKS; the server checks both again.
+  const gate = async (action, who, body) => {
     if (risk[action] === "confirm" || risk[action] === "password") {
       const [title, message] = (SHARED_ASKS[`${idea.id}.${action}`] || ((a) => [`${SHARED_ACTIONS[action][0]}?`, `This changes ${a}.`]))(ov.name, who);
-      if (!(await confirmDialog({ title, message, confirm: SHARED_ACTIONS[action][0], danger: !!SHARED_ACTIONS[action][2], careful: true }))) { btn.focus(); return false; }
+      if (!(await confirmDialog({ title, message, confirm: SHARED_ACTIONS[action][0], danger: !!SHARED_ACTIONS[action][2], careful: true }))) return false;
       body.confirmed = true;
     }
     if (risk[action] === "password") {
       const pw = passwordInput(`${id}-password`);
       const ok = await confirmDialog({ title: NEED_PASSWORD, confirm: "Continue", message: `${SHARED_ACTIONS[action][0]} needs your password again. Starboard checks it and keeps nothing.`, fields: [passwordField(pw)] });
-      if (!ok || !pw.value) { btn.focus(); return false; }
+      if (!ok || !pw.value) return false;
       body.password = pw.value;
     }
+    return true;
+  };
+  const tell = (r) => {
+    const skipped = r.skipped?.length ? `: ${r.skipped.map((x) => `${x.name || "one"} (${x.why.toLowerCase()})`).join(", ")}` : "";
+    announce(r.said); say("success", "Done", r.said + skipped);
+  };
+
+  // A change with a form: the slide-out with the shared settings form, filled with what the app holds now. Save
+  // passes the gates, then the change; the slide-out closes when it is done. Resolves true when something changed.
+  const changeWithForm = (action, ids, names, btn) => new Promise((resolve) => {
+    let changed = false;
+    const title = (SHARED_FORM_TITLES[`${idea.id}.${action}`] || (() => SHARED_ACTIONS[action][0]))(names[0] || "");
+    const panel = sidePanel({ title, opener: btn, wide: true, body: [el("p", { class: "muted", text: `Asking ${ov.name}…` })],
+      onClose: () => setTimeout(() => resolve(changed), 20) });  // after the slide-out gives focus back, so the caller's focus wins
+    const send = async (step, body) => {
+      if (step === "open") return api(`${base}/${action}/form`, { method: "POST", body: { ids } });
+      if (step !== "save") return null;
+      const sent = { ids, values: body.values };
+      if (!(await gate(action, body.values?.name || whoOf(ids, names), sent))) return null;
+      const r = await api(`${base}/${action}`, { method: "POST", body: sent });
+      changed = true;
+      tell(r);
+      setTimeout(() => panel.close(), 0);
+      return r;
+    };
+    schemaForm({ app: ov.app, page: action, heading: 3, send, folderApp: ov.app, what: title.toLowerCase(), id: `${id}-${action}` })
+      .then((form) => panel.setBody([form]))
+      .catch((err) => panel.setBody([notice("warning", `${ov.name} did not answer`, err.message)]));
+  });
+
+  // A change: the confirmation and the password when the server asks for them, then the change and its words.
+  const change = async (action, ids, names, btn) => {
+    if (forms[action]) return changeWithForm(action, ids, names, btn);
+    const body = { ids };
+    if (!(await gate(action, whoOf(ids, names), body))) { btn.focus(); return false; }
     btn.disabled = true;
     try {
-      const r = await api(`${base}/${action}`, { method: "POST", body });
-      const skipped = r.skipped?.length ? `: ${r.skipped.map((x) => `${x.name || "one"} (${x.why.toLowerCase()})`).join(", ")}` : "";
-      announce(r.said); say("success", "Done", r.said + skipped);
+      tell(await api(`${base}/${action}`, { method: "POST", body }));
       return true;
     } catch (err) { say("danger", "That did not work", err.message); return false; }
     finally { btn.disabled = false; }
@@ -117,7 +165,7 @@ function sharedPart(ov, idea, say) {
     const tail = [];
     for (const [action, words] of Object.entries(spec.all || {})) {
       if (!risk[action]) continue;
-      const b = el("button", { type: "button", class: "btn" }, icon(SHARED_ACTIONS[action][1]), words);
+      const b = el("button", { type: "button", class: "btn", "data-action": action }, icon(SHARED_ACTIONS[action][1]), words);
       b.addEventListener("click", async () => { if (await change(action, [], [], b)) await draw(); $(`#${id}-read`)?.focus(); });
       tail.push(b);
     }
@@ -164,9 +212,9 @@ function sharedPart(ov, idea, say) {
               box.addEventListener("change", () => { if (box.checked) chosen.add(r.id); else chosen.delete(r.id); paint(); document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] input`)?.focus(); });
               tick = el("label", { class: "list-name__pick" }, box);
             }
-            const actions = spec.pick || spec.rowless ? [] : idea.actions.map((a) => {
+            const actions = spec.pick || spec.rowless ? [] : idea.actions.filter((a) => !SHARED_NEW.includes(a.id)).map((a) => {
               const b = button(a.id, ` ${words.name}`, { disabled: spec.off ? spec.off(r, a.id) : false });
-              b.addEventListener("click", async () => { if (await change(a.id, [r.id], [words.name], b)) { await draw(); document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] button`)?.focus(); } });
+              b.addEventListener("click", async () => { if (await change(a.id, [r.id], [words.name], b)) { await draw(); (document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] button`) || $(`#${id}-read`))?.focus(); } });
               return b;
             });
             return { key: r.id, selected: chosen.has(r.id), name: listName({ tick, name: words.name, sub: words.sub || null }), cells: spec.cells(r), actions };

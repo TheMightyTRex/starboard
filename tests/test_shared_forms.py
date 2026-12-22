@@ -1,0 +1,131 @@
+"""Changes with a form on the shared pages (DASH-860, batch A1): a library added, renamed, given new folders and removed,
+against a stand-in Jellyfin that keeps what it is told, so every change is read back from the server as it would be. The
+form is checked against its own schema before any gate, the gates hold, and nothing is asked of the server for a value
+that does not fit."""
+import os
+import unittest
+from unittest import mock
+
+from starboard import app_adapters, services, settings_schema, shared_pages
+from tests import test_media_server_admin as msa
+from tests.media_server_stand_in import MediaServerStandIn
+from tests.test_media_servers_other import JF
+
+
+class StandIn(MediaServerStandIn):
+    def __init__(self, prefix=""):
+        super().__init__(prefix)
+        self.libs = self.libs[:1]  # Films only
+
+
+class LibraryAdapter(unittest.TestCase):
+    def setUp(self):
+        self.server = StandIn()
+        p = mock.patch.object(services, "_fetch", side_effect=self.server)
+        p.start()
+        self.addCleanup(p.stop)
+        self.saved = [{**JF, "id": "j1"}]
+        self.jf = app_adapters.load("jellyfin")
+
+    def test_jellyfin_offers_the_library_changes_and_plex_does_not(self):
+        self.assertEqual(self.jf.ideas()["libraries"], ["scan", "refresh", "add", "edit", "remove"])
+        self.assertNotIn("add", app_adapters.load("plex").ideas()["libraries"])
+        self.assertNotIn("add", app_adapters.load("emby").ideas()["libraries"])
+
+    def test_every_form_is_a_well_formed_settings_schema(self):
+        for got in (self.jf.libraries_add_form(self.saved, []), self.jf.libraries_edit_form(self.saved, ["libfilms"])):
+            schema = settings_schema.check(got["schema"])
+            self.assertEqual(settings_schema.clean(schema, got["values"]).keys(), got["values"].keys())
+
+    def test_add_rename_folders_and_remove(self):
+        got = self.jf.libraries_add(self.saved, [], {"name": "Children's series", "kind": "tvshows", "folder": "/data/media/kids/"})
+        self.assertEqual(got["done"], [{"id": "libchildrensseries", "name": "Children's series"}])
+        self.assertEqual(self.server.seen[-2][2], {"name": "Children's series", "paths": "/data/media/kids", "refreshLibrary": "true", "collectionType": "tvshows"})
+        got = self.jf.libraries_edit(self.saved, ["libchildrensseries"], {"name": "Kids", "folders": ["/data/media/kids2", "/data/media/kids3"]})
+        self.assertEqual(got["done"], [{"id": "libchildrensseries", "name": "Kids", "now": "libkids"}])
+        self.assertEqual(self.server.libs[-1]["Locations"], ["/data/media/kids2", "/data/media/kids3"])
+        # Folders are added before any is taken away, and the rename comes last, under the name the server holds then.
+        self.assertEqual(self.server.changes()[-4:], [("POST", "/Library/VirtualFolders/Paths"), ("POST", "/Library/VirtualFolders/Paths"),
+                                                      ("DELETE", "/Library/VirtualFolders/Paths"), ("POST", "/Library/VirtualFolders/Name")])
+        got = self.jf.libraries_remove(self.saved, ["libkids", "gone-0000"])
+        self.assertEqual((got["changed"], got["skipped"][0]["why"]), (1, "That library is not there any more"))
+        self.assertEqual([x["Name"] for x in self.server.libs], ["Films"])
+
+    def test_names_and_folders_that_cannot_be_used_are_refused_before_anything_is_sent(self):
+        for how in ({"name": "films", "kind": "movies", "folder": "/x"}, {"name": "a/b", "kind": "movies", "folder": "/x"},
+                    {"name": "New", "kind": "nonsense", "folder": "/x"}, {"name": "New", "kind": "movies", "folder": "relative"},
+                    {"name": "New", "kind": "movies", "folder": "/data/../etc"}):
+            with self.assertRaises(ValueError, msg=how):
+                self.jf.libraries_add(self.saved, [], how)
+        with self.assertRaises(ValueError):
+            self.jf.libraries_edit(self.saved, ["libfilms"], {"name": "Films", "folders": []})
+        with self.assertRaises(ValueError):
+            self.jf.libraries_add(self.saved, [], "")
+        self.assertEqual(self.server.changes(), [])
+
+
+class LibraryRoutes(unittest.TestCase):
+    setUpClass, tearDownClass, call = (msa.Routes.__dict__[k] for k in ("setUpClass", "tearDownClass", "call"))
+
+    def setUp(self):
+        msa.Routes.setUp(self)
+        self.server = StandIn()
+        p = mock.patch.object(services, "_fetch", side_effect=self.server)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def audit(self):
+        with open(os.path.join(self.app.data_dir, "logs", "audit.jsonl")) as f:
+            return f.read()
+
+    def test_the_overview_says_which_changes_have_a_form(self):
+        got = shared_pages.overview([{**JF, "id": "j1"}], "jellyfin")
+        acts = {a["id"]: a for i in got["ideas"] if i["id"] == "libraries" for a in i["actions"]}
+        self.assertEqual({k: (a["risk"], a["form"]) for k, a in acts.items()},
+                         {"scan": ("none", False), "refresh": ("confirm", False), "add": ("confirm", True), "edit": ("confirm", True), "remove": ("password", False)})
+
+    def test_the_form_comes_with_what_the_server_holds(self):
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/edit/form", {"ids": ["libfilms"]})
+        self.assertEqual((r.status, got["values"]), (200, {"name": "Films", "folders": ["/data/media/movies"]}))
+        self.assertEqual(got["schema"]["groups"][0]["fields"][1]["kind"], "list")
+        self.assertEqual(self.call("POST", "/api/shared/jellyfin/libraries/edit/form", {"ids": ["gone"]})[0].status, 404)
+        self.assertEqual(self.call("POST", "/api/shared/jellyfin/libraries/scan/form", {"ids": []})[0].status, 404)
+        self.assertEqual(self.call("POST", "/api/shared/plex/libraries/add/form", {"ids": []})[0].status, 404)
+
+    def test_a_value_that_does_not_fit_is_refused_with_its_field_and_nothing_is_sent(self):
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/add", {"ids": [], "values": {"name": "x" * 61, "kind": "movies", "folder": "/x"}, "confirmed": True})
+        self.assertEqual((r.status, got["errors"][0]["key"]), (400, "name"))
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/add", {"ids": [], "values": {"name": "New", "kind": "movies", "folder": "/x", "sneaky": 1}, "confirmed": True})
+        self.assertEqual((r.status, got["errors"][0]["key"]), (400, "sneaky"))
+        self.assertEqual(self.server.changes(), [])
+
+    def test_add_asks_first_and_is_read_back_and_audited(self):
+        values = {"name": "Music", "kind": "music", "folder": "/data/media/music"}
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/add", {"ids": [], "values": values})
+        self.assertEqual((r.status, got.get("reason")), (400, "confirm"))
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/add", {"ids": [], "values": values, "confirmed": True})
+        self.assertEqual(r.status, 200, got)
+        self.assertEqual(got["changes"], [{"id": "libmusic", "name": "Music", "before": "not there yet", "after": "named Music, folders /data/media/music"}])
+        self.assertTrue(got["said"].startswith("Jellyfin: 1 library added (Music)"), got["said"])
+        self.assertIn('"shared_libraries_add"', self.audit())
+
+    def test_a_rename_is_read_back_under_its_new_id(self):
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/edit", {"ids": ["libfilms"], "values": {"name": "Movies"}, "confirmed": True})
+        self.assertEqual(r.status, 200, got)
+        self.assertEqual(got["changes"][0]["before"], "named Films")
+        self.assertEqual(got["changes"][0]["after"], "named Movies")
+        self.assertEqual(self.server.libs[0]["Locations"], ["/data/media/movies"])  # the folders it was not sent stay
+
+    def test_remove_needs_the_password(self):
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/remove", {"ids": ["libfilms"], "confirmed": True})
+        self.assertEqual((r.status, got.get("reason")), (401, "password"))
+        self.assertEqual(self.server.changes(), [])
+        r, got = self.call("POST", "/api/shared/jellyfin/libraries/remove", {"ids": ["libfilms"], "confirmed": True, "password": "correct horse battery"})
+        self.assertEqual(r.status, 200, got)
+        self.assertEqual(got["changes"][0]["after"], "no longer listed")
+        self.assertEqual(self.server.libs, [])
+        self.assertNotIn("correct horse", self.audit())
+
+
+if __name__ == "__main__":
+    unittest.main()

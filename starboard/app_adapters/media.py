@@ -14,6 +14,13 @@ ITEM_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
 # idea: the media server capability it needs
 NEEDS = {"people": "admin_users", "libraries": "admin_libraries", "tasks": "admin_tasks", "backups": "admin_backups",
          "devices": "admin_devices", "keys": "admin_keys"}
+# Changes offered only when the server lists them in its shared_actions (DASH-860): written for Jellyfin first, and for
+# Emby and Plex only where each has been tried.
+ASKED = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove")}
+
+
+def _result(done, skipped):
+    return {"changed": len(done), "skipped": skipped, "done": done}
 
 
 class MediaServerAdapter(AppAdapter):
@@ -22,8 +29,9 @@ class MediaServerAdapter(AppAdapter):
         self.id, self.name, self.service_type = self.ms.id, self.ms.name, self.ms.service_type
 
     def ideas(self):
-        caps = set(self.ms.capabilities)
-        return {i: a for i, a in super().ideas().items() if NEEDS.get(i) is None or NEEDS[i] in caps}
+        caps, asked = set(self.ms.capabilities), set(self.ms.shared_actions)
+        return {i: [x for x in a if (i, x) not in ASKED or (i, x) in asked]
+                for i, a in super().ideas().items() if NEEDS.get(i) is None or NEEDS[i] in caps}
 
     def find_service(self, services_list):
         return self.ms.find_service(services_list)
@@ -70,6 +78,64 @@ class MediaServerAdapter(AppAdapter):
 
     def libraries_refresh(self, services_list, ids, how=""):
         return self._scan(services_list, ids, "all")
+
+    def libraries_add_form(self, services_list, ids):
+        kinds = getattr(self.ms, "LIBRARY_KINDS", ())
+        return {"values": {"kind": "movies"}, "schema": {"schema": 1, "id": f"{self.id}.libraries.add", "title": "Add a library",
+                "about": f"{self.name} adds the library and scans its folder. A large folder can take a while.",
+                "groups": [{"id": "library", "title": "The new library", "fields": [
+                    {"key": "name", "kind": "text", "label": "Name", "required": True, "max_length": 60,
+                     "hint": "What people see in the app, such as Films or Children's series."},
+                    {"key": "kind", "kind": "choice", "label": "What it holds", "required": True,
+                     "choices": [{"value": k, "label": w} for k, w in kinds]},
+                    {"key": "folder", "kind": "folder", "label": "Folder", "required": True,
+                     "hint": f"The folder as {self.name} sees it. You can add more folders afterwards."}]}]}}
+
+    def libraries_add(self, services_list, ids, how=""):
+        if not isinstance(how, dict):
+            raise ValueError("Fill in the name, what it holds and its folder first")
+        row = self.ms.admin_library_add(services_list, how.get("name"), how.get("kind"), how.get("folder"))
+        return _result([{"id": row["id"], "name": row["name"]}], [])
+
+    def libraries_edit_form(self, services_list, ids):
+        if len(ids) != 1:
+            raise ValueError("Choose one library to change")
+        row = next((r for r in self.libraries(services_list) if r["id"] == ids[0]), None)
+        if row is None:
+            raise LookupError("That library is not there any more")
+        return {"values": {"name": row["name"], "folders": row["folders"]}, "schema": {"schema": 1, "id": f"{self.id}.libraries.edit",
+                "title": f"Change {row['name']}"[:120], "about": f"{self.name} scans the library again after a change.",
+                "groups": [{"id": "library", "title": "Name and folders", "fields": [
+                    {"key": "name", "kind": "text", "label": "Name", "required": True, "max_length": 60},
+                    {"key": "folders", "kind": "list", "label": "Folders", "required": True, "max_items": 20, "max_length": 500,
+                     "noun": "folder",
+                     "hint": f"Each folder as {self.name} sees it, starting with /. Items in a folder you take away leave the library. The files stay on the disk."}]}]}}
+
+    def libraries_edit(self, services_list, ids, how=""):
+        done, skipped = [], []
+        for i in ids[:1]:
+            if not isinstance(how, dict):
+                row = next((r for r in self.libraries(services_list) if r["id"] == i), None)
+                if row is None:
+                    skipped.append({"id": i, "name": "", "why": "That library is not there any more"})
+                    continue
+                raise ValueError("Fill in the name and folders first")
+            row = self.ms.admin_library_edit(services_list, i, how.get("name"), how.get("folders"))
+            if row is None:
+                skipped.append({"id": i, "name": "", "why": "That library is not there any more"})
+            else:
+                done.append({"id": i, "name": row["name"], "now": row["id"]})
+        return _result(done, skipped)
+
+    def libraries_remove(self, services_list, ids, how=""):
+        done, skipped = [], []
+        for i in ids[:20]:
+            row = self.ms.admin_library_remove(services_list, i)
+            if row is None:
+                skipped.append({"id": i, "name": "", "why": "That library is not there any more"})
+            else:
+                done.append({"id": i, "name": row["name"]})
+        return _result(done, skipped)
 
     # Scheduled tasks ------------------------------------------------------------------------------------------------
     def tasks(self, services_list):

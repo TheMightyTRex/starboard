@@ -612,9 +612,9 @@ if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
     branding: { rows: [{ key: "name", label: "Server name", hint: "Shown when people choose a server.", kind: "text", choices: [], value: "Harbour", confirm: false }] },
   };
   const ideas = [["playing", "Now playing", [["stop", "confirm"]]], ["people", "People", [["pause", "confirm"], ["resume", "none"], ["admin", "confirm"], ["not_admin", "confirm"], ["remove", "password"]]],
-    ["libraries", "Libraries", [["scan", "none"], ["refresh", "confirm"]]], ["tasks", "Scheduled tasks", [["run", "none"]]], ["backups", "Backups", [["make", "none"]]],
+    ["libraries", "Libraries", [["scan", "none"], ["refresh", "confirm"], ["add", "confirm", true], ["edit", "confirm", true], ["remove", "password"]]], ["tasks", "Scheduled tasks", [["run", "none"]]], ["backups", "Backups", [["make", "none"]]],
     ["devices", "Devices", [["sign_out", "confirm"]]], ["keys", "API keys", [["revoke", "password"]]]]
-    .map(([id, title, acts]) => ({ id, title, actions: acts.map(([a, risk]) => ({ id: a, risk })) }));
+    .map(([id, title, acts]) => ({ id, title, actions: acts.map(([a, risk, form]) => ({ id: a, risk, form: !!form })) }));
   const fixed = (body) => (route) => route.request().method() === "GET" ? route.fulfill({ contentType: "application/json", body: JSON.stringify(body) }) : route.continue();
   const shared = fixed({ app: "jellyfin", name: "Jellyfin", ready: true, why: "", page: "/web/#/dashboard", ideas });
   const overviewAdmin = async (route) => {
@@ -645,6 +645,13 @@ if (!pages.length || pages.some((p) => p.includes("settings-jellyfin"))) {
     await page.waitForTimeout(150);
     await axe("settings-jellyfin.html, Administration read", "high contrast");
     await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    // A change with a form (DASH-860): the slide-out with the shared settings form, from the made-up Jellyfin's libraries.
+    await page.getByRole("button", { name: "Add a library" }).click();
+    await page.getByRole("dialog", { name: "Add a library" }).getByLabel("Name").waitFor();
+    await axe("settings-jellyfin.html, Add a library", "light");
+    await structure("settings-jellyfin.html, Add a library");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
     console.log("checked Administration on the media server tab");
   } catch (e) { add("settings-jellyfin.html, Administration read", "page", "error", why(e)); }
   await page.unroute(/\/api\/shared\/jellyfin$/, shared);
