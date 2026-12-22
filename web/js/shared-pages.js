@@ -12,7 +12,7 @@ const SHARED_ACTIONS = {  // action: [button words, icon, danger]
   not_admin: ["End administrator", "shield-off"], remove: ["Remove", "trash-2", true], scan: ["Scan", "search"],
   refresh: ["Refresh everything", "refresh-cw"], run: ["Run now", "play"], make: ["Back up now", "archive"],
   sign_out: ["Sign out", "log-out", true], revoke: ["Revoke", "trash-2", true],
-  add: ["Add a library", "plus"], edit: ["Change", "pencil"], access: ["Change access", "lock"], schedule: ["Change when", "calendar-clock"],
+  add: ["Add", "plus"], edit: ["Change", "pencil"], access: ["Change access", "lock"], schedule: ["Change when", "calendar-clock"], test: ["Test", "plug"],
   empty_trash: ["Empty the trash", "brush-cleaning"],
 };
 
@@ -31,13 +31,17 @@ const SHARED_ASKS = {
   "libraries.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} forgets the library and what people have watched in it. This cannot be undone. The files in its folders stay on the disk.`],
   "libraries.empty_trash": (app, who) => [`Empty the trash in ${who}?`, `${app} forgets the items whose files have gone from the disk, and what people watched of them. This cannot be undone. No file is deleted.`],
   "people.access": (app, who) => [`Change access for ${who}?`, `${app} applies the new access at once. Anything they can no longer use is hidden from them. Nothing is deleted.`],
+  "news_servers.add": (app, who) => [`Add ${who} to ${app}?`, `${app} starts using the server at once, with the password you gave.`],
+  "news_servers.edit": (app, who) => [`Change ${who}?`, `${app} uses the new details at once. Downloads in progress carry on.`],
+  "news_servers.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} forgets the server and its password. This cannot be undone. Downloads that need it stop until you add it again.`],
   "categories.remove": (app, who) => [`Remove ${who} from ${app}?`, `Downloads in it stay where they are, without a category. Reelix cannot send to a category that is gone.`],
 };
 // Changes that make something new: offered under the list, never on a row.
 const SHARED_NEW = ["add"];
 // The slide-out's title for a change with a form. who: the row's name, or "these 3 people".
 const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.edit": (who) => `Change ${who}`, "people.access": (who) => `Access for ${who}`,
-  "tasks.schedule": (who) => `When ${who} runs`, "categories.add": () => "Add a category", "categories.edit": (who) => `Change ${who}` };
+  "tasks.schedule": (who) => `When ${who} runs`, "categories.add": () => "Add a category", "categories.edit": (who) => `Change ${who}`,
+  "news_servers.add": () => "Add a news server", "news_servers.edit": (who) => `Change ${who}` };
 
 // What a library holds, in words (the media servers' own names for the kinds).
 const SHARED_KINDS = { movies: "Films", tvshows: "Series", music: "Music", books: "Books", homevideos: "Home videos and photos", musicvideos: "Music videos",
@@ -87,6 +91,13 @@ const SHARED_IDEAS = {
     noun: ["category", "categories"], empty: (a) => ["No categories yet", `${a} has no categories.`], all: { add: "Add a category" },
     name: (r) => ({ name: r.name, sub: "" }), columns: [["folder", "Folder", "col-state"]],
     cells: (r) => ({ folder: r.folder || "The app's own downloads folder" }) },
+  // News servers for SABnzbd and NZBGet (DASH-861): a password is never shown. Test tries a saved server.
+  news_servers: { lead: (a) => `The Usenet servers ${a} downloads from. Test signs in to one as ${a} would.`, read: "Read the news servers",
+    noun: ["news server", "news servers"], empty: (a) => ["No news servers yet", `${a} has no news server, so it cannot download.`], all: { add: "Add a news server" },
+    name: (r) => ({ name: r.name, sub: r.name !== r.host ? r.host : "" }),
+    columns: [["where", "Port", "col-state"], ["state", "State", "col-state"]],
+    cells: (r) => ({ where: `${r.port}${r.ssl ? ", encrypted" : ""}, ${r.connections} connections`,
+      state: r.on ? chip("In use", "success", "circle-check") : chip("Off", "muted", "circle") }) },
 };
 
 // The parts for one app, as h3 blocks to put in a section. say(tone, title, text) shows the result (a live region the
@@ -133,14 +144,30 @@ function sharedPart(ov, idea, say) {
   // passes the gates, then the change; the slide-out closes when it is done. Resolves true when something changed.
   const changeWithForm = (action, ids, names, btn) => new Promise((resolve) => {
     let changed = false;
+    let secrets = new Set();
+    const held = {};  // a secret typed into a form that makes something new waits for Save changes (it saves on its own elsewhere)
+    let heldPassword = null;
     const title = (SHARED_FORM_TITLES[`${idea.id}.${action}`] || (() => SHARED_ACTIONS[action][0]))(whoOf(ids, names));
     const panel = sidePanel({ title, opener: btn, wide: true, body: [el("p", { class: "muted", text: `Asking ${ov.name}…` })],
       onClose: () => setTimeout(() => resolve(changed), 20) });  // after the slide-out gives focus back, so the caller's focus wins
     const send = async (step, body) => {
-      if (step === "open") return api(`${base}/${action}/form`, { method: "POST", body: { ids } });
+      if (step === "open") {
+        const view = await api(`${base}/${action}/form`, { method: "POST", body: { ids } });
+        secrets = new Set(view.schema.groups.flatMap((g) => g.fields.filter((f) => f.kind === "secret").map((f) => f.key)));
+        return view;
+      }
+      if (step === "test") return api(`${base}/${action}/test`, { method: "POST", body: { ids, values: { ...body.values, ...held } } });
       if (step !== "save") return null;
-      const sent = { ids, values: body.values };
-      if (!(await gate(action, body.values?.name || whoOf(ids, names), sent))) return null;
+      const vals = body.values || {};
+      if (SHARED_NEW.includes(action) && Object.keys(vals).length && Object.keys(vals).every((k) => secrets.has(k))) {
+        Object.assign(held, Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, v?.value ?? v])));
+        heldPassword = body.password || heldPassword;
+        return { done: [], restart_needed: false };
+      }
+      const sent = { ids, values: { ...held, ...vals } };
+      const given = body.password || heldPassword;  // the form asked for Starboard's password already (a secret or an address)
+      if (given) Object.assign(sent, { password: given, confirmed: true });
+      else if (!(await gate(action, vals.name || vals.host || whoOf(ids, names), sent))) return null;
       const r = await api(`${base}/${action}`, { method: "POST", body: sent });
       changed = true;
       tell(r);
@@ -270,14 +297,17 @@ function versionRow(app) {
 // An app page's own sections, for an element with data-shared-app="<app id>": the Version row (every app), then the
 // shared parts when the app has an adapter, so every app page shows both the same way.
 async function startSharedPages() {
-  for (const root of document.querySelectorAll("[data-shared-app]")) {
-    const app = root.dataset.sharedApp;
-    const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });
-    const say = (tone, title, text) => said.replaceChildren(notice(tone, title, text));
-    let parts = [];
-    try { parts = await sharedParts(app, say); } catch (err) { parts = [notice("warning", "Some parts did not load", err.message)]; }
-    root.removeAttribute("aria-busy");
-    root.replaceChildren(section(`sp-${app}-version`, "Version and updates", "What runs now, and what the last update check found.", versionRow(app)),
-      ...(parts.length ? [section(`sp-${app}`, "Administration", "Each part reads the app only when you ask.", said, ...parts)] : []));
-  }
+  for (const root of document.querySelectorAll("[data-shared-app]")) await drawSharedPages(root, root.dataset.sharedApp);
+}
+
+// The Version row and the shared parts of one app, drawn into root: for a page that knows the app only once it has asked
+// Starboard (Settings, Downloads, Usenet: SABnzbd or NZBGet, DASH-861).
+async function drawSharedPages(root, app) {
+  const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });
+  const say = (tone, title, text) => said.replaceChildren(notice(tone, title, text));
+  let parts = [];
+  try { parts = await sharedParts(app, say); } catch (err) { parts = [notice("warning", "Some parts did not load", err.message)]; }
+  root.removeAttribute("aria-busy");
+  root.replaceChildren(section(`sp-${app}-version`, "Version and updates", "What runs now, and what the last update check found.", versionRow(app)),
+    ...(parts.length ? [section(`sp-${app}`, "Administration", "Each part reads the app only when you ask.", said, ...parts)] : []));
 }

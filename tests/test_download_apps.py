@@ -9,9 +9,12 @@ from unittest import mock
 from starboard import app_adapters, services, settings_pages, settings_schema, shared_pages
 from tests import test_media_server_admin as msa
 from tests.app_adapter_contract import AdapterContract
-from tests.download_apps_stand_in import KEY, QBittorrentStandIn
+from tests.download_apps_stand_in import KEY, NzbgetStandIn, QBittorrentStandIn, SabnzbdStandIn
 
 QB = {"id": "qb", "type": "qbittorrent", "name": "qBittorrent", "url": "http://qbittorrent.example:8080", "api_key": KEY, "enabled": True}
+SAB = {"id": "sab", "type": "sabnzbd", "name": "SABnzbd", "url": "http://sabnzbd.example:8080", "api_key": KEY, "enabled": True}
+NZB = {"id": "nzb", "type": "nzbget", "name": "NZBGet", "url": "http://nzbget.example:6789", "api_key": "starboard:made-up", "enabled": True}
+SERVER = {"host": "news.example.com", "port": 563, "ssl": True, "username": "someone", "connections": 8, "on": True}
 
 
 class QBittorrentContract(AdapterContract, unittest.TestCase):
@@ -98,6 +101,125 @@ class QBittorrentPage(unittest.TestCase):
             self.mod.write(self.host, "downloads", {"temp_on": True, "temp_path": None}, {**now, "temp_path": ""})
 
 
+class SabnzbdContract(AdapterContract, unittest.TestCase):
+    SECRET = "made-up-password"
+    adapter = app_adapters.load("sabnzbd")
+    saved = [SAB]
+
+    def setUp(self):
+        self.app_ = SabnzbdStandIn()
+        p = mock.patch.object(services, "_fetch", side_effect=self.app_)
+        p.start()
+        self.addCleanup(p.stop)
+        self.sent = lambda: [("POST" if m in ("set_config", "del_config") else "GET", s) for m, s, _ in self.app_.seen]
+
+
+class NzbgetContract(AdapterContract, unittest.TestCase):
+    SECRET = "made-up-password"
+    adapter = app_adapters.load("nzbget")
+    saved = [NZB]
+
+    def setUp(self):
+        self.app_ = NzbgetStandIn()
+        p = mock.patch.object(services, "_fetch", side_effect=self.app_)
+        p.start()
+        self.addCleanup(p.stop)
+        self.sent = lambda: [("POST" if m == "saveconfig" else "GET", m) for m in self.app_.seen]
+
+
+class Usenet:
+    """The same behaviour from SABnzbd and NZBGet: categories, news servers with Test, and folders."""
+    stand_in = saved = None
+
+    def setUp(self):
+        self.app_ = self.stand_in()
+        for target, side in ((services, self.app_),):
+            p = mock.patch.object(target, "_fetch", side_effect=side)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch("time.sleep")  # NZBGet's reload wait
+        p.start()
+        self.addCleanup(p.stop)
+        self.a = app_adapters.load(self.saved["type"])
+        self.s = [self.saved]
+
+    def test_categories_add_change_and_remove(self):
+        self.a.categories_add(self.s, [], {"name": "radio", "folder": "/data/downloads/radio"})
+        rows = {r["name"].lower(): r for r in self.a.categories(self.s)}
+        self.assertEqual(rows["radio"]["folder"], "/data/downloads/radio")
+        self.a.categories_edit(self.s, [rows["radio"]["id"]], {"folder": "/data/downloads/radio2"})
+        self.assertEqual({r["name"].lower(): r for r in self.a.categories(self.s)}["radio"]["folder"], "/data/downloads/radio2")
+        got = self.a.categories_remove(self.s, [rows["radio"]["id"], "c00"])
+        self.assertEqual((got["changed"], len(got["skipped"])), (1, 1))
+        self.assertNotIn("radio", [r["name"].lower() for r in self.a.categories(self.s)])
+
+    def test_a_news_server_is_added_changed_tested_and_removed_and_its_password_never_shown(self):
+        self.a.news_servers_add(self.s, [], {**SERVER, "host": "news2.example.com", "password": "second-made-up"})
+        rows = {r["host"]: r for r in self.a.news_servers(self.s)}
+        self.assertEqual(set(rows), {"news.example.com", "news2.example.com"})
+        self.assertNotIn("made-up", json.dumps(self.a.news_servers(self.s)))
+        form = self.a.news_servers_edit_form(self.s, [rows["news.example.com"]["id"]])
+        self.assertEqual(form["values"]["password"], {"set": True})
+        self.assertNotIn("made-up-password", json.dumps(form))
+        settings_schema.check(form["schema"])
+        # a change that keeps the password, then Test with the saved one
+        self.a.news_servers_edit(self.s, [rows["news.example.com"]["id"]], {**SERVER, "connections": 20, "password": {"set": True}})
+        self.assertEqual({r["host"]: r for r in self.a.news_servers(self.s)}["news.example.com"]["connections"], 20)
+        got = self.a.news_servers_test(self.s, [rows["news.example.com"]["id"]])
+        self.assertEqual(got["said"], "news.example.com works")
+        self.assertFalse(self.a.news_servers_add_test(self.s, [], {**SERVER, "password": "wrong"})["ok"])
+        self.assertTrue(self.a.news_servers_add_test(self.s, [], {**SERVER, "password": "made-up-password"})["ok"])
+        self.a.news_servers_remove(self.s, [rows["news2.example.com"]["id"]])
+        self.assertEqual([r["host"] for r in self.a.news_servers(self.s)], ["news.example.com"])
+
+    def test_a_server_address_that_cannot_be_one_is_refused_before_anything_is_sent(self):
+        before = len(self.app_.changes())
+        for how in ({**SERVER, "host": "http://x"}, {**SERVER, "host": "a b"}, {**SERVER, "port": 0}, {**SERVER, "connections": 500},
+                    {**SERVER, "password": "a\nb"}):
+            with self.assertRaises(ValueError, msg=how):
+                self.a.news_servers_add(self.s, [], how)
+        self.assertEqual(len(self.app_.changes()), before)
+
+    def test_folders_are_written_read_back_and_a_refusal_is_said(self):
+        mod = settings_pages.adapter(self.saved["type"], "folders")
+        settings_schema.check(mod.schema("folders", {}))
+
+        class App:
+            class config:
+                data = {"services": self.s}
+        now, _ = mod.read(App, "folders")
+        done = mod.write(App, "folders", {"complete": "/data/downloads/done"}, now)
+        self.assertEqual(done, [f"{self.a.name}, finished downloads folder: {now['complete']} before, /data/downloads/done now"])
+
+
+class SabnzbdUsenet(Usenet, unittest.TestCase):
+    stand_in, saved = SabnzbdStandIn, SAB
+
+    def test_a_folder_sabnzbd_could_not_make_is_said(self):
+        self.app_.refuse.add("/nowhere")
+        mod = settings_pages.adapter("sabnzbd", "folders")
+
+        class App:
+            class config:
+                data = {"services": self.s}
+        now, _ = mod.read(App, "folders")
+        self.assertEqual(mod.write(App, "folders", {"watched": "/nowhere"}, now), ["SABnzbd kept watched folder as none. It could not use /nowhere"])
+
+    def test_sabnzbd_keeps_category_names_in_small_letters(self):
+        self.assertEqual(self.a.categories_add(self.s, [], {"name": "Radio"})["done"][0]["name"], "radio")
+
+
+class NzbgetUsenet(Usenet, unittest.TestCase):
+    stand_in, saved = NzbgetStandIn, NZB
+
+    def test_removing_numbers_the_rest_again_with_no_gaps(self):
+        self.a.categories_add(self.s, [], {"name": "Radio"})
+        first = next(r["id"] for r in self.a.categories(self.s) if r["name"] == "Movies")
+        self.a.categories_remove(self.s, [first])
+        names = [k for k, _ in self.app_.config if k.startswith("Category") and k.endswith(".Name")]
+        self.assertEqual(names, ["Category1.Name", "Category2.Name"])
+
+
 class Routes(unittest.TestCase):
     setUpClass, tearDownClass, call = (msa.Routes.__dict__[k] for k in ("setUpClass", "tearDownClass", "call"))
 
@@ -155,6 +277,27 @@ class Routes(unittest.TestCase):
         self.assertEqual((r.status, self.qb.prefs["max_ratio_act"]), (409, 0))  # and the confirm words
         r, got = self.call("POST", "/api/settings/qbittorrent/downloads/save", {"values": {"when_reached": "remove_files"}, "password": "correct horse battery", "confirmed": True})
         self.assertEqual((r.status, self.qb.prefs["max_ratio_act"]), (200, 3), got)
+
+    def test_a_news_server_needs_the_password_and_its_form_can_be_tested_first(self):
+        self.app.config.data["services"] = [SAB]
+        sab = SabnzbdStandIn()
+        with mock.patch.object(services, "_fetch", side_effect=sab):
+            values = {"host": "news2.example.com", "port": 563, "ssl": True, "connections": 4, "on": True, "password": "made-up-password"}
+            r, got = self.call("POST", "/api/shared/sabnzbd/news_servers/add/test", {"ids": [], "values": values})
+            self.assertEqual((r.status, got["ok"]), (200, False))
+            r, got = self.call("POST", "/api/shared/sabnzbd/news_servers/add/test", {"ids": [], "values": {**values, "host": "news.example.com"}})
+            self.assertEqual((r.status, got["ok"]), (200, True), got)
+            r, got = self.call("POST", "/api/shared/sabnzbd/news_servers/add", {"ids": [], "values": values, "confirmed": True})
+            self.assertEqual((r.status, got.get("reason")), (401, "password"))
+            self.assertEqual(sab.changes(), [])
+            r, got = self.call("POST", "/api/shared/sabnzbd/news_servers/add", {"ids": [], "values": values, "confirmed": True, "password": "correct horse battery"})
+            self.assertEqual(r.status, 200, got)
+            self.assertIn("news2.example.com port 563", got["said"])
+            sid = got["changes"][0]["id"]
+            r, got = self.call("POST", "/api/shared/sabnzbd/news_servers/test", {"ids": [sid]})
+            self.assertEqual(r.status, 200, got)
+            self.assertIn("SABnzbd: news2.example.com", got["said"])
+        self.assertNotIn("made-up-password", self.audit())
 
     def test_without_qbittorrent_the_page_says_so(self):
         self.app.config.data["services"] = []

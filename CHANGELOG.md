@@ -8,6 +8,10 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **SABnzbd and NZBGet from Starboard (DASH-861):** Settings, Downloads, **Usenet** sets the app's finished, in progress and watched folders.
+  - **News servers** adds, changes and removes a server, with **Test** before you save and beside each saved server. You give your Starboard password to add, change or remove one. A server's password is never shown.
+  - **Categories and their folders** works as it does for qBittorrent.
+  - Starboard sends SABnzbd's key and a server's password in the body of the request, never in an address.
 - **Start and stop the VPN from Starboard (DASH-861):** Settings, Downloads, VPN has **Start and stop**.
   - Stopping the VPN stops every download that goes through it at once, and they never use your own address instead. It asks first and needs your Starboard password.
   - Starting asks for neither. Starboard reads Gluetun's state back and says it, including when Gluetun starts the VPN again by itself.

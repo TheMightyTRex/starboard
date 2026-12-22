@@ -3,7 +3,7 @@
 
 # Change your download apps' settings
 
-You can change the settings of your download apps from Starboard, without opening their own pages. Starboard writes each
+You can change the settings of your download apps, qBittorrent, SABnzbd and NZBGet, from Starboard, without opening their own pages. Starboard writes each
 change into the app, reads it back and says what changed, with a keyboard and a screen reader in mind.
 
 ## Before you begin
@@ -25,6 +25,20 @@ change into the app, reads it back and says what changed, with a keyboard and a 
 Each folder is the path inside qBittorrent's container, such as /data/downloads. **Browse** shows the
 folders on your server and gives back the right one.
 
+## SABnzbd and NZBGet
+
+1. Go to **Settings**, then **Downloads**, then **Usenet**.
+2. Under **Folders**, choose the **Finished downloads folder**, the **Downloads in progress folder** and the
+   **Watched folder**. Each change is saved at once and read back. If the app could not use a folder, Starboard says so.
+3. Under **News servers**, select **Read the news servers**. Each server shows its port, whether it is encrypted, and
+   its connections.
+4. To add one, select **Add a news server**. Enter the details your Usenet provider gave you, then select **Test**. The
+   app signs in to the server and says whether it worked. Select **Save changes**. Starboard asks for your password.
+5. To change a server, select **Change** beside it. Leave the password as it is to keep the saved one.
+6. To check a saved server, select **Test** beside it.
+
+A news server's password is kept by the app. Starboard never shows it again.
+
 ## Categories and their folders
 
 Reelix sends each download with a category, such as films or series. Each category can have its own folder.
@@ -32,7 +46,8 @@ Reelix sends each download with a category, such as films or series. Each catego
 1. On the app's page, under **Administration**, select **Read the categories**.
 2. To add one, select **Add a category**, enter its name and, if you like, its folder. Leave the folder empty to use the
    app's own downloads folder and the category's name.
-3. To give a category another folder, select **Change** beside it. A qBittorrent category cannot be renamed.
+3. To give a category another folder, select **Change** beside it. A category cannot be renamed. SABnzbd keeps
+   category names in small letters.
 4. To remove a category, select **Remove**. Starboard asks for your password. Downloads in it stay where they are.
 
 ## Things to note
@@ -51,6 +66,7 @@ Reelix sends each download with a category, such as films or series. Each catego
 
 - [Limit how fast your downloads go](set-speed-limits.md)
 - [Download only at certain hours](set-download-hours.md)
+- [Choose a Usenet provider](choose-a-usenet-provider.md)
 
 <!-- footer: download rights -->
 
