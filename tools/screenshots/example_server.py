@@ -46,8 +46,9 @@ find_wanted.GAP = 20
 from tests.reelix_stand_in import StandIn  # noqa: E402
 from tests.media_server_stand_in import MediaServerStandIn  # noqa: E402
 JF_ADMIN = MediaServerStandIn()  # the made-up Jellyfin's libraries, kept as changed on the shared pages (DASH-860)
-from tests.download_apps_stand_in import QBittorrentStandIn  # noqa: E402
+from tests.download_apps_stand_in import NzbgetStandIn, QBittorrentStandIn  # noqa: E402
 QB_ADMIN = QBittorrentStandIn()  # the made-up qBittorrent's categories and settings, kept as changed (DASH-861)
+NZB_ADMIN = NzbgetStandIn()  # the made-up NZBGet's news servers, categories and folders (DASH-861)
 
 GB, TB = 1024 ** 3, 1024 ** 4
 DISKS = {"Media pool": (24 * TB, 14.2 * TB), "System disk": (0.5 * TB, 0.12 * TB), "Disk 1": (8 * TB, 6.9 * TB),
@@ -1945,8 +1946,11 @@ def _post(self):
         return self.media_admin("POST")
     if self.path.startswith("/nzbget/jsonrpc"):  # the made-up NZBGet of the default install
         length = int(self.headers.get("Content-Length") or 0)
-        method = (json.loads(self.rfile.read(length) or b"{}") or {}).get("method")
+        call = json.loads(self.rfile.read(length) or b"{}") or {}
+        method = call.get("method")
         RECEIVED.append(("nzb", method))
+        if method in ("loadconfig", "saveconfig", "reload", "testserver"):  # news servers, categories and folders (DASH-861)
+            return self.send_json({"id": 1, "result": NZB_ADMIN.handle(method, call.get("params") or [])})
         result = {"version": "24.3", "listgroups": [], "append": 17,
                   "status": {"DownloadRate": 0, "RemainingSizeMB": 0, "DownloadPaused": False, "PostPaused": False, "ScanPaused": False}}.get(method)
         return self.send_json({"id": 1, "result": result})

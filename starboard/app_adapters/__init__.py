@@ -11,6 +11,7 @@ The ideas, each read only when a person asks (nothing polls at rest), and what a
     backups     [{id, name, made, what}]                                   make
     keys        [{id, app, made, own}]  (never the key itself)             revoke
     categories  [{id, name, folder}]                                       add, edit, remove  (download apps, DASH-861)
+    news_servers [{id, name, host, port, ssl, connections, on}]  (never a password)  add, edit, remove, test
     playing     [{id, user, title, device, app, paused, progress, converting}]  stop
     devices     [{id, name, app, version, user, seen}]                     sign_out
 
@@ -23,7 +24,9 @@ has the change: nothing else to declare, so an idea cannot be listed without the
 A change that needs words from the person (a library's name and folders, DASH-860) also has `<idea>_<action>_form(
 services, ids)` -> {schema, values}: a settings schema (settings_schema.py) with what the app holds now. The shared page
 draws it with the shared settings form; the server checks what comes back against the same schema and passes the
-checked values to the change as `how`, a dict. Without a form, `how` is "".
+checked values to the change as `how`, a dict. Without a form, `how` is "". A form whose group has "test" may also have
+`<idea>_<action>_test(services, ids, how)` -> {ok, message}: it tries the values before they are saved (a news server,
+DASH-861). A change may give "said" in its answer when it has more to say than the shared words (a test's result).
 
 The version row is the same for every app, with or without an adapter (shared_pages.version_row); an adapter may add
 what the app says of itself with `version(services)` -> {version, update}.
@@ -42,6 +45,7 @@ IDEAS = {
     "devices": ("Devices", ("sign_out",)),
     "keys": ("API keys", ("revoke",)),
     "categories": ("Categories and their folders", ("add", "edit", "remove")),
+    "news_servers": ("News servers", ("add", "edit", "remove", "test")),
 }
 
 # What every row of an idea holds (the contract suite, tests/app_adapter_contract.py, checks each adapter against it).
@@ -54,6 +58,7 @@ ROW_KEYS = {
     "devices": {"id", "name", "app", "version", "user", "seen"},
     "keys": {"id", "app", "made", "own"},
     "categories": {"id", "name", "folder"},
+    "news_servers": {"id", "name", "host", "port", "ssl", "connections", "on"},
 }
 
 # How careful each change is (the plan's safety rules). "password": Starboard's password again (a delete: removing a
@@ -74,12 +79,18 @@ RISK = {
     ("people", "access"): "confirm",
     ("libraries", "empty_trash"): "confirm",
     ("categories", "remove"): "password",
+    # A news server holds a password and an address, so adding, changing and removing one needs the password (owner,
+    # 19 December 2026: secrets, network and address changes). Test changes nothing.
+    ("news_servers", "add"): "password",
+    ("news_servers", "edit"): "password",
+    ("news_servers", "remove"): "password",
 }
 
 # app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media
 # servers that are plug-ins) gets the media server adapter with what its capabilities allow. The download apps are in
 # downloads.py (DASH-861). Audiobookshelf, Kavita and the rest join in their batches.
-ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex", "qbittorrent": "downloads:QBittorrent"}
+ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex", "qbittorrent": "downloads:QBittorrent", "sabnzbd": "downloads:Sabnzbd",
+            "nzbget": "downloads:Nzbget"}
 
 
 class AppAdapter:

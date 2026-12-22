@@ -279,14 +279,17 @@ def tdarr(service, path, body=None, timeout=TIMEOUT):
     return _fetch(service, req, timeout)
 
 
-def sab(service, mode, timeout=TIMEOUT, **params):
+def sab(service, mode, timeout=TIMEOUT, post=False, **params):
     """One SABnzbd API call. SABnzbd 4 and later answer on /api (with no URL base, /sabnzbd/api only redirects);
-    older ones and those with the URL base /sabnzbd answer on /sabnzbd/api, which is tried second."""
+    older ones and those with the URL base /sabnzbd answer on /sabnzbd/api, which is tried second. post=True sends the
+    key and the values as a form (DASH-861), so neither a key nor a news server's password is in an address any app or
+    proxy records; SABnzbd takes both ways the same."""
     query = urllib.parse.urlencode({"apikey": service.get("api_key", ""), "output": "json", "mode": mode, **params})
     base = service["url"].rstrip("/")
     result, error = None, None
     for path in ("/api", "/sabnzbd/api"):
-        req = urllib.request.Request(f"{base}{path}?{query}", headers={"User-Agent": USER_AGENT})
+        req = urllib.request.Request(f"{base}{path}", data=query.encode(), headers={"User-Agent": USER_AGENT, "Content-Type": "application/x-www-form-urlencoded"}) \
+            if post else urllib.request.Request(f"{base}{path}?{query}", headers={"User-Agent": USER_AGENT})
         try:
             result = _fetch(service, req, timeout)
         except ServiceError as e:

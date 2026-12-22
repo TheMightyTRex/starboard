@@ -208,3 +208,430 @@ def _said(v):
     if v == "":
         return "none"
     return {"stop": "stop it", "remove": "remove it, keep the files", "remove_files": "remove it and its files", "super": "super seeding"}.get(v, str(v))
+
+
+# SABnzbd and NZBGet: categories, news servers (with Test) and folders ---------------------------------------------------
+#
+# SABnzbd (checked on SABnzbd 5.2.0): get_config, set_config and del_config for the sections categories, servers and
+# misc, sent as a form with the key in the body (services.sab, post=True). A server's password reads back as stars and
+# stars sent back keep it. mode=config&name=test_server tries a server ({value: {result, message}}); with server=<name>
+# and the password as stars it uses the saved one. A folder SABnzbd cannot make is kept as it was, without an error.
+# NZBGet (checked on NZBGet 26.3): loadconfig gives every saved option as [{Name, Value}] (config gives the running ones,
+# which lag while it reloads); saveconfig takes the whole list and reload applies it. Categories are CategoryN.*, news servers ServerN.*, numbered from 1 with no gaps. testserver
+# (host, port, user, password, encryption, cipher, timeout, certificate check) gives "" when it worked, or the reason.
+
+HOST = re.compile(r"^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9-]{0,62})(\.[A-Za-z0-9]([A-Za-z0-9-]{0,62}))*$")
+MASK = "**********"
+
+
+def server_id(key):
+    return "s" + str(key).encode().hex()[:120]
+
+
+def news_server_schema(app_id, title, about):
+    return {"schema": 1, "id": f"{app_id}.news_servers", "title": title[:120], "about": about,
+            "groups": [{"id": "server", "title": "The news server", "save": "group", "test": "connection", "fields": [
+                {"key": "host", "kind": "text", "label": "Server address", "required": True, "max_length": 253,
+                 "pattern": HOST.pattern, "hint": "As your Usenet provider gives it, such as news.example.com."},
+                {"key": "port", "kind": "number", "label": "Port", "required": True, "min": 1, "max": 65535,
+                 "hint": "Usually 563 with encryption, or 119 without."},
+                {"key": "ssl", "kind": "switch", "label": "Encrypted connection (SSL)", "hint": "Recommended. Your provider says if it has it."},
+                {"key": "username", "kind": "text", "label": "User name", "max_length": 200},
+                {"key": "password", "kind": "secret", "label": "Password", "max_length": 200,
+                 "hint": "Kept by the app. Starboard never shows it again."},
+                {"key": "connections", "kind": "number", "label": "Connections", "required": True, "min": 1, "max": 100,
+                 "hint": "Your provider says how many your account allows. 8 suits most."},
+                {"key": "on", "kind": "switch", "label": "Use this server"}]}]}
+
+
+def _server_how(how):
+    if not isinstance(how, dict):
+        raise ValueError("Fill in the server's address, port and connections first")
+    host = str(how.get("host") or "").strip().lower()
+    if not HOST.match(host):
+        raise ValueError("Enter the server's address, such as news.example.com")
+    try:
+        port, conns = int(how.get("port") or 0), int(how.get("connections") or 0)
+    except (TypeError, ValueError):
+        raise ValueError("The port and connections are whole numbers") from None
+    if not (1 <= port <= 65535 and 1 <= conns <= 100):
+        raise ValueError("The port is from 1 to 65535 and connections from 1 to 100")
+    user = str(how.get("username") or "").strip()
+    pw = how.get("password")
+    if any(c in user for c in "\r\n") or (isinstance(pw, str) and any(c in pw for c in "\r\n")):
+        raise ValueError("The user name or password has a line break")
+    return {"host": host, "port": port, "ssl": bool(how.get("ssl")), "username": user, "connections": conns,
+            "on": how.get("on") is not False, "password": pw if isinstance(pw, str) else None}  # None: keep the saved one
+
+
+class UsenetAdapter(DownloadAdapter):
+    """News servers for SABnzbd and NZBGet: one form, with Test before or after it is saved."""
+
+    def news_servers_add_form(self, services_list, ids):
+        return {"values": {"port": 563, "ssl": True, "connections": 8, "on": True},
+                "schema": news_server_schema(self.id, "Add a news server", f"{self.name} downloads from your Usenet provider's server. Test tries it first.")}
+
+    def news_servers_edit_form(self, services_list, ids):
+        row = self._server(services_list, ids)
+        values = {k: row[k] for k in ("host", "port", "ssl", "connections", "on")}
+        values.update(username=row.get("_user", ""), password={"set": bool(row.get("_has_password"))})
+        return {"values": values, "schema": news_server_schema(self.id, f"Change {row['name']}", f"{self.name} uses the new details at once.")}
+
+    def news_servers_add_test(self, services_list, ids, how):
+        return self._test(services_list, _server_how(how), None)
+
+    def news_servers_edit_test(self, services_list, ids, how):
+        return self._test(services_list, _server_how(how), self._server(services_list, ids))
+
+    def news_servers_test(self, services_list, ids, how=""):
+        rows = {r["id"]: r for r in self.news_servers(services_list, private=True)}
+        done, skipped, words = [], [], []
+        for i in ids:
+            if i not in rows:
+                skipped.append({"id": i, "name": "", "why": "That server is not there any more"})
+                continue
+            r = rows[i]
+            got = self._test(services_list, {**r, "username": r.get("_user", ""), "password": None}, r)
+            done.append({"id": i, "name": r["name"]})
+            words.append(f"{r['name']} {'works' if got['ok'] else 'did not work'}" + ("" if got["ok"] else f" ({got['message']})"))
+        return {**_result(done, skipped), **({"said": "; ".join(words)} if words else {})}
+
+    def _server(self, services_list, ids, gone=LookupError):
+        if len(ids) != 1:
+            raise ValueError("Choose one server")
+        row = next((r for r in self.news_servers(services_list, private=True) if r["id"] == ids[0]), None)
+        if row is None and gone:
+            raise gone("That server is not there any more")
+        return row
+
+
+class Sabnzbd(UsenetAdapter):
+    id = "sabnzbd"
+    name = "SABnzbd"
+    service_type = "sabnzbd"
+    page = "/"
+
+    def _call(self, services_list, mode, **params):
+        return services.sab(self._service(services_list), mode, post=True, **params)
+
+    def categories(self, services_list):
+        got = (self._call(services_list, "get_config", section="categories").get("config") or {}).get("categories") or []
+        rows = [{"id": category_id(c["name"]), "name": c["name"], "folder": str(c.get("dir") or "")}
+                for c in got if isinstance(c, dict) and isinstance(c.get("name"), str) and c["name"] != "*"]
+        return sorted(rows, key=lambda r: r["name"].lower())
+
+    def categories_add(self, services_list, ids, how=""):
+        name = self._new_name(services_list, how).lower()  # SABnzbd keeps every category name in small letters
+        self._call(services_list, "set_config", section="categories", name=name, dir=_sab_folder(how.get("folder")))
+        return _result([{"id": category_id(name), "name": name}], [])
+
+    def categories_edit(self, services_list, ids, how=""):
+        row = self._row(services_list, ids, gone=None)
+        if row is None:
+            return _result([], [{"id": ids[0], "name": "", "why": "That category is not there any more"}])
+        self._call(services_list, "set_config", section="categories", name=row["name"],
+                   dir=_sab_folder((how or {}).get("folder") if isinstance(how, dict) else ""))
+        return _result([{"id": row["id"], "name": row["name"]}], [])
+
+    def categories_remove(self, services_list, ids, how=""):
+        rows = {r["id"]: r for r in self.categories(services_list)}
+        done = [{"id": i, "name": rows[i]["name"]} for i in ids if i in rows]
+        for d in done:
+            self._call(services_list, "del_config", section="categories", keyword=d["name"])
+        return _result(done, [{"id": i, "name": "", "why": "That category is not there any more"} for i in ids if i not in rows])
+
+    def news_servers(self, services_list, private=False):
+        got = (self._call(services_list, "get_config", section="servers").get("config") or {}).get("servers") or []
+        rows = []
+        for s in got:
+            if not (isinstance(s, dict) and s.get("name")):
+                continue
+            row = {"id": server_id(s["name"]), "name": str(s.get("displayname") or s.get("host") or s["name"]), "host": str(s.get("host") or ""),
+                   "port": int(s.get("port") or 0), "ssl": bool(int(s.get("ssl") or 0)), "connections": int(s.get("connections") or 0),
+                   "on": bool(int(s.get("enable") or 0))}
+            if private:
+                row.update(_key=s["name"], _user=str(s.get("username") or ""), _has_password=bool(s.get("password")))
+            rows.append(row)
+        return rows
+
+    def _server_fields(self, s):
+        out = {"host": s["host"], "port": s["port"], "ssl": "1" if s["ssl"] else "0", "username": s["username"],
+               "connections": s["connections"], "enable": "1" if s["on"] else "0", "displayname": s["host"]}
+        out["password"] = s["password"] if s["password"] is not None else MASK
+        return out
+
+    def news_servers_add(self, services_list, ids, how=""):
+        s = _server_how(how)
+        taken = {r["_key"] for r in self.news_servers(services_list, private=True)}
+        key = s["host"] if s["host"] not in taken else next(f"{s['host']}-{n}" for n in range(2, 100) if f"{s['host']}-{n}" not in taken)
+        self._call(services_list, "set_config", section="servers", name=key, **{**self._server_fields(s), "password": s["password"] or ""})
+        return _result([{"id": server_id(key), "name": s["host"]}], [])
+
+    def news_servers_edit(self, services_list, ids, how=""):
+        row = self._server(services_list, ids, gone=None)
+        if row is None:
+            return _result([], [{"id": ids[0], "name": "", "why": "That server is not there any more"}])
+        s = _server_how(how)
+        self._call(services_list, "set_config", section="servers", name=row["_key"], **self._server_fields(s))
+        return _result([{"id": row["id"], "name": s["host"]}], [])
+
+    def news_servers_remove(self, services_list, ids, how=""):
+        rows = {r["id"]: r for r in self.news_servers(services_list, private=True)}
+        done = [{"id": i, "name": rows[i]["name"]} for i in ids if i in rows]
+        for i in ids:
+            if i in rows:
+                self._call(services_list, "del_config", section="servers", keyword=rows[i]["_key"])
+        return _result(done, [{"id": i, "name": "", "why": "That server is not there any more"} for i in ids if i not in rows])
+
+    def _test(self, services_list, s, saved):
+        params = {"host": s["host"], "port": s["port"], "ssl": "1" if s["ssl"] else "0", "username": s["username"],
+                  "connections": 1, "password": s["password"] if s["password"] is not None else MASK}
+        if saved is not None:
+            params["server"] = saved["_key"]
+        got = self._call(services_list, "config", name="test_server", timeout=40, **params)
+        v = got.get("value") if isinstance(got, dict) else None
+        if not isinstance(v, dict):
+            raise ServiceError("SABnzbd did not say how the test went")
+        return {"ok": bool(v.get("result")), "message": str(v.get("message") or ("It works" if v.get("result") else "It did not work"))[:300]}
+
+
+def _sab_folder(value):
+    """SABnzbd takes a folder inside its own, or one from /: the same checks either way."""
+    text = str(value or "").strip()
+    return folder(text) if text.startswith("/") or not text else folder("/" + text)[1:]
+
+
+def nzbget_reload(s, wait=20):
+    """NZBGet applies saved settings by reloading, and does not answer for a few seconds while it does; this waits for
+    it (up to 20 seconds, one call each half second), so the read back that follows asks a running NZBGet."""
+    import time
+    services.nzbget(s, "reload")
+    began = time.monotonic()
+    while time.monotonic() - began < wait:
+        time.sleep(0.5)
+        try:
+            services.nzbget(s, "version", timeout=2)
+            return
+        except ServiceError:
+            continue
+    raise ServiceError("NZBGet saved the change but has not answered since it reloaded. Open this page again in a moment")
+
+
+class Nzbget(UsenetAdapter):
+    id = "nzbget"
+    name = "NZBGet"
+    service_type = "nzbget"
+    page = "/"
+
+    def _config(self, services_list):
+        got = services.nzbget(self._service(services_list), "loadconfig") or []
+        return [(str(o.get("Name")), str(o.get("Value") if o.get("Value") is not None else "")) for o in got if isinstance(o, dict) and o.get("Name")]
+
+    @staticmethod
+    def _numbered(config, prefix):
+        """{n: {field: value}} for prefix "Category" or "Server", in order."""
+        out = {}
+        for k, v in config:
+            m = re.match(rf"^{prefix}(\d+)\.(\w+)$", k)
+            if m:
+                out.setdefault(int(m.group(1)), {})[m.group(2)] = v
+        return dict(sorted(out.items()))
+
+    def _save(self, services_list, config, prefix, items):
+        """Writes the whole configuration with `prefix` items numbered again from 1, then reloads."""
+        kept = [(k, v) for k, v in config if not re.match(rf"^{prefix}\d+\.", k)]
+        for n, item in enumerate(items, 1):
+            kept += [(f"{prefix}{n}.{f}", str(v)) for f, v in item.items()]
+        s = self._service(services_list)
+        if not services.nzbget(s, "saveconfig", [[{"Name": k, "Value": v} for k, v in kept]]):
+            raise ServiceError("NZBGet did not save its settings")
+        nzbget_reload(s)
+
+    def categories(self, services_list):
+        cats = self._numbered(self._config(services_list), "Category")
+        rows = [{"id": category_id(c["Name"]), "name": c["Name"], "folder": c.get("DestDir", "")} for c in cats.values() if c.get("Name")]
+        return sorted(rows, key=lambda r: r["name"].lower())
+
+    def categories_add(self, services_list, ids, how=""):
+        name = self._new_name(services_list, how)
+        config = self._config(services_list)
+        items = list(self._numbered(config, "Category").values()) + [{"Name": name, "DestDir": folder(how.get("folder")), "Unpack": "yes"}]
+        self._save(services_list, config, "Category", items)
+        return _result([{"id": category_id(name), "name": name}], [])
+
+    def categories_edit(self, services_list, ids, how=""):
+        config = self._config(services_list)
+        items = list(self._numbered(config, "Category").values())
+        hit = next((c for c in items if c.get("Name") and category_id(c["Name"]) == (ids or [""])[0]), None)
+        if len(ids) != 1:
+            raise ValueError("Choose one category to change")
+        if hit is None:
+            return _result([], [{"id": ids[0], "name": "", "why": "That category is not there any more"}])
+        hit["DestDir"] = folder((how or {}).get("folder") if isinstance(how, dict) else "")
+        self._save(services_list, config, "Category", items)
+        return _result([{"id": ids[0], "name": hit["Name"]}], [])
+
+    def categories_remove(self, services_list, ids, how=""):
+        config = self._config(services_list)
+        items = list(self._numbered(config, "Category").values())
+        by = {category_id(c["Name"]): c for c in items if c.get("Name")}
+        done = [{"id": i, "name": by[i]["Name"]} for i in ids if i in by]
+        if done:
+            self._save(services_list, config, "Category", [c for c in items if category_id(c.get("Name", "")) not in ids])
+        return _result(done, [{"id": i, "name": "", "why": "That category is not there any more"} for i in ids if i not in by])
+
+    def _servers(self, config):
+        """[(id, item)] with an id from the address and its place among servers with that address."""
+        out, seen = [], {}
+        for item in self._numbered(config, "Server").values():
+            host = item.get("Host", "")
+            seen[host] = seen.get(host, 0) + 1
+            out.append((server_id(host if seen[host] == 1 else f"{host}#{seen[host]}"), item))
+        return out
+
+    def news_servers(self, services_list, private=False):
+        rows = []
+        for sid, s in self._servers(self._config(services_list)):
+            if not s.get("Host"):
+                continue
+            row = {"id": sid, "name": s.get("Name") or s["Host"], "host": s["Host"], "port": int(s.get("Port") or 0),
+                   "ssl": s.get("Encryption") == "yes", "connections": int(s.get("Connections") or 0), "on": s.get("Active", "yes") == "yes"}
+            if private:
+                row.update(_user=s.get("Username", ""), _has_password=bool(s.get("Password")), _password=s.get("Password", ""))
+            rows.append(row)
+        return rows
+
+    @staticmethod
+    def _item(s, old=None):
+        item = dict(old or {"Level": "0", "Optional": "no", "Group": "0", "JoinGroup": "no", "Cipher": "", "Retention": "0",
+                            "CertVerification": "strict", "IpVersion": "auto", "Notes": "", "Name": ""})
+        item.update(Active="yes" if s["on"] else "no", Host=s["host"], Port=str(s["port"]), Encryption="yes" if s["ssl"] else "no",
+                    Username=s["username"], Connections=str(s["connections"]))
+        if s["password"] is not None:
+            item["Password"] = s["password"]
+        item.setdefault("Password", "")
+        return item
+
+    def news_servers_add(self, services_list, ids, how=""):
+        s = _server_how(how)
+        config = self._config(services_list)
+        items = [i for _, i in self._servers(config)] + [self._item(s)]
+        self._save(services_list, config, "Server", items)
+        return _result([{"id": self._servers(self._config(services_list))[-1][0], "name": s["host"]}], [])
+
+    def news_servers_edit(self, services_list, ids, how=""):
+        if len(ids) != 1:
+            raise ValueError("Choose one server")
+        s = _server_how(how)
+        config = self._config(services_list)
+        pairs = self._servers(config)
+        at = next((n for n, (sid, _) in enumerate(pairs) if sid == ids[0]), None)
+        if at is None:
+            return _result([], [{"id": ids[0], "name": "", "why": "That server is not there any more"}])
+        items = [i for _, i in pairs]
+        items[at] = self._item(s, items[at])
+        self._save(services_list, config, "Server", items)
+        now = self._servers(self._config(services_list))[at][0]
+        return _result([{"id": ids[0], "name": s["host"], **({"now": now} if now != ids[0] else {})}], [])
+
+    def news_servers_remove(self, services_list, ids, how=""):
+        config = self._config(services_list)
+        pairs = self._servers(config)
+        by = dict(pairs)
+        done = [{"id": i, "name": by[i].get("Name") or by[i].get("Host", "")} for i in ids if i in by]
+        if done:
+            self._save(services_list, config, "Server", [item for sid, item in pairs if sid not in ids])
+        return _result(done, [{"id": i, "name": "", "why": "That server is not there any more"} for i in ids if i not in by])
+
+    def _test(self, services_list, s, saved):
+        password = s["password"] if s["password"] is not None else (saved or {}).get("_password", "")
+        args = [s["host"], s["port"], s["username"], password, s["ssl"], "", 10, 2]
+        svc = self._service(services_list)
+        try:
+            got = services.nzbget(svc, "testserver", args, timeout=40)
+        except ServiceError as e:
+            if "Invalid parameters" not in str(e):
+                raise
+            got = services.nzbget(svc, "testserver", args[:7], timeout=40)  # NZBGet 21 to 23: no certificate check
+        if got is None:
+            raise ServiceError("NZBGet did not say how the test went")
+        message = str(got).replace(password, "***") if password else str(got)
+        return {"ok": got == "", "message": "It works" if got == "" else message[:300]}
+
+
+# SABnzbd's and NZBGet's folders, on their own settings pages -----------------------------------------------------------
+
+class _FolderSettings:
+    """settings_pages adapter for /api/settings/<app>/folders: each folder written, read back, and said when the app
+    kept the old one (it could not make the new one)."""
+    PAGES = ("folders",)
+    session = staticmethod(settings_pages.plain_session)
+    APP = None  # the adapter class
+    KEYS = {}  # page key: the app's own name
+
+    @classmethod
+    def _service(cls, app):
+        s = cls.APP().find_service(app.config.data.get("services") or [])
+        if s is None:
+            raise LookupError(f"{cls.APP.name} is not set up in Starboard yet. Add it with its API key in Settings, Apps")
+        return s
+
+    @classmethod
+    def schema(cls, page, current):
+        return settings_pages.load(cls.APP.id, page)
+
+    @classmethod
+    def read(cls, app, page):
+        try:
+            got = cls._get(cls._service(app))
+        except ServiceError as e:
+            raise settings_pages.AppProblem(str(e)) from None
+        return {k: got.get(name, "") for k, name in cls.KEYS.items()}, {}
+
+    @classmethod
+    def write(cls, app, page, values, current):
+        s = cls._service(app)
+        labels = {f["key"]: f["label"] for g in settings_pages.load(cls.APP.id, page)["groups"] for f in g["fields"]}
+        try:
+            cls._set(s, {cls.KEYS[k]: folder(v, labels.get(k, k)) for k, v in values.items()})
+        except ServiceError as e:
+            raise settings_pages.AppProblem(str(e)) from None
+        now, _ = cls.read(app, page)
+        done = []
+        for k, v in values.items():
+            want = folder(v)
+            if now.get(k) != want:
+                done.append(f"{cls.APP.name} kept {labels.get(k, k).lower()} as {now.get(k) or 'none'}. It could not use {want or 'none'}")
+            elif current.get(k) != want:
+                done.append(f"{cls.APP.name}, {labels.get(k, k).lower()}: {current.get(k) or 'none'} before, {want or 'none'} now")
+        return done
+
+
+class SabnzbdFolders(_FolderSettings):
+    APP = Sabnzbd
+    KEYS = {"incomplete": "download_dir", "complete": "complete_dir", "watched": "dirscan_dir"}
+
+    @staticmethod
+    def _get(s):
+        return (services.sab(s, "get_config", post=True, section="misc").get("config") or {}).get("misc") or {}
+
+    @staticmethod
+    def _set(s, change):
+        for k, v in change.items():
+            services.sab(s, "set_config", post=True, section="misc", keyword=k, value=v)
+
+
+class NzbgetFolders(_FolderSettings):
+    APP = Nzbget
+    KEYS = {"complete": "DestDir", "incomplete": "InterDir", "watched": "NzbDir"}
+
+    @staticmethod
+    def _get(s):
+        return {str(o.get("Name")): str(o.get("Value") or "") for o in services.nzbget(s, "loadconfig") or [] if isinstance(o, dict)}
+
+    @staticmethod
+    def _set(s, change):
+        config = [{"Name": str(o.get("Name")), "Value": change.get(o.get("Name"), o.get("Value"))} for o in services.nzbget(s, "loadconfig") or [] if isinstance(o, dict)]
+        if not services.nzbget(s, "saveconfig", [config]):
+            raise ServiceError("NZBGet did not save its settings")
+        nzbget_reload(s)

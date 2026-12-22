@@ -5,6 +5,7 @@ built once and filled by each app's adapter (starboard/app_adapters). The browse
     GET  /api/shared/<app>/version               -> {app, name, version, latest, update, checked_at, container, said}
     GET  /api/shared/<app>/<idea>                -> {rows}
     POST /api/shared/<app>/<idea>/<action>/form  {ids}  -> {schema, values, about}   (a change that takes words, DASH-860)
+    POST /api/shared/<app>/<idea>/<action>/test  {ids, values}  -> {ok, message}      (its values tried first, DASH-861)
     POST /api/shared/<app>/<idea>/<action>       {ids, values?, password?, confirmed?}
                                                  -> {said, changed, skipped, changes: [{id, name, before, after}]}
 
@@ -21,7 +22,7 @@ import re
 
 from . import app_adapters, logs, services, settings_schema
 
-_ROUTE = re.compile(r"^/api/shared/(?P<app>[a-z][a-z0-9-]{0,40})(?:/(?P<idea>[a-z_]{1,20})(?:/(?P<action>[a-z_]{1,20})(?P<form>/form)?)?)?$")
+_ROUTE = re.compile(r"^/api/shared/(?P<app>[a-z][a-z0-9-]{0,40})(?:/(?P<idea>[a-z_]{1,20})(?:/(?P<action>[a-z_]{1,20})(?P<sub>/form|/test)?)?)?$")
 ID = re.compile(r"^[0-9A-Za-z._:-]{1,128}$")
 MOST_IDS = 200
 
@@ -85,6 +86,23 @@ def form(services_list, app_id, idea, action, body):
     return settings_schema.view(schema, values)
 
 
+def try_form(services_list, app_id, idea, action, body):
+    """A form's values tried before they are saved (a news server, DASH-861): checked against the form's schema first, so
+    nothing that does not fit is sent; the app is asked, and nothing is changed or audited."""
+    one = _adapter(app_id, idea, action)
+    tester = getattr(one, f"{idea}_{action}_test", None)
+    if not (_has_form(one, idea, action) and callable(tester)):
+        raise LookupError(f"{one.name} has nothing to test there")
+    ids = _ids(body)
+    schema, now = _form(one, services_list, idea, action, ids)
+    try:
+        how = {**now, **settings_schema.clean(schema, body.get("values") if body.get("values") is not None else {}, now)}
+    except settings_schema.Invalid as e:
+        raise Refused(400, str(e), errors=e.errors) from None
+    got = tester(services_list, ids, how)
+    return {"ok": bool(got.get("ok")), "message": str(got.get("message") or "")[:300]}
+
+
 def read(services_list, app_id, idea):
     one = _adapter(app_id, idea)
     return {"rows": getattr(one, idea)(services_list)}
@@ -102,6 +120,9 @@ def _state(idea, row):
         return ["running" if row.get("state") == "running" else "not running"]
     if idea == "playing":
         return ["paused" if row.get("paused") else "playing"]
+    if idea == "news_servers":
+        return [f"{row.get('host', '')} port {row.get('port', '')}", "encrypted" if row.get("ssl") else "not encrypted",
+                f"{row.get('connections', 0)} connections", "on" if row.get("on") else "off"]
     if idea == "categories":
         return [f"named {row.get('name', '')}", f"folder {row['folder']}" if row.get("folder") else "in the app's own downloads folder"]
     return ["listed"]
@@ -122,8 +143,9 @@ def _moved(idea, old, new):
 
 READ_BACK = ("people", "tasks", "playing", "devices", "keys")  # a change these ideas show in their own list
 READ_BACK_ACTIONS = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"),  # and these changes of other ideas
-                     ("categories", "add"), ("categories", "edit"), ("categories", "remove")}
-MAKES = {("libraries", "add"), ("categories", "add")}  # changes that make something new, so they name no row
+                     ("categories", "add"), ("categories", "edit"), ("categories", "remove"),
+                     ("news_servers", "add"), ("news_servers", "edit"), ("news_servers", "remove")}
+MAKES = {("libraries", "add"), ("categories", "add"), ("news_servers", "add")}  # changes that make something new, so they name no row
 EVERY = {("libraries", "scan"), ("libraries", "refresh"), ("libraries", "empty_trash")}  # changes that may name nothing, meaning all of them
 VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("people", "admin"): "made an administrator",
          ("people", "not_admin"): "no longer an administrator", ("people", "remove"): "removed",
@@ -132,10 +154,12 @@ VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("peopl
          ("libraries", "empty_trash"): "emptied of items whose files have gone", ("people", "access"): "given new access", ("tasks", "schedule"): "given a new time to run",
          ("tasks", "run"): "started", ("backups", "make"): "asked to make a backup",
          ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped",
-         ("categories", "add"): "added", ("categories", "edit"): "changed", ("categories", "remove"): "removed"}
+         ("categories", "add"): "added", ("categories", "edit"): "changed", ("categories", "remove"): "removed",
+         ("news_servers", "add"): "added", ("news_servers", "edit"): "changed", ("news_servers", "remove"): "removed",
+         ("news_servers", "test"): "tested"}
 NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), "tasks": ("task", "tasks"), "backups": ("backup", "backups"),
          "devices": ("device", "devices"), "keys": ("key", "keys"), "playing": ("stream", "streams"),
-         "categories": ("category", "categories")}
+         "categories": ("category", "categories"), "news_servers": ("news server", "news servers")}
 
 
 def act(handler, services_list, app_id, idea, action, body):
@@ -171,7 +195,9 @@ def act(handler, services_list, app_id, idea, action, body):
     elif (idea, action) in EVERY and not ids:
         said = f"{one.name} was asked to " + {"scan": "scan every library for new and changed files", "refresh": "refresh everything in every library",
                                               "empty_trash": "empty the trash in every library"}[action]
-    elif idea in ("libraries", "categories"):
+    elif got.get("said"):  # the app's own words, such as a test's result
+        said = f"{one.name}: {got['said']}"
+    elif idea in ("libraries", "categories", "news_servers"):
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]} ({', '.join(c['name'] for c in changes[:10])})"
     else:
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]}"
@@ -241,8 +267,10 @@ def route(handler, method, path):
             return handler.json(200, version_row(saved, app_id))
         if method == "GET" and action is None:
             return handler.json(200, read(saved, app_id, idea))
-        if method == "POST" and m.group("form"):
+        if method == "POST" and m.group("sub") == "/form":
             return handler.json(200, form(saved, app_id, idea, action, handler.body()))
+        if method == "POST" and m.group("sub") == "/test":
+            return handler.json(200, try_form(saved, app_id, idea, action, handler.body()))
         if method == "POST" and action is not None:
             return handler.json(200, act(handler, saved, app_id, idea, action, handler.body()))
         return handler.error(405, "Not allowed")

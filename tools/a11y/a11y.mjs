@@ -720,6 +720,33 @@ if (!pages.length || pages.some((p) => p.includes("settings-downloads"))) {
   } catch (e) { add("settings-downloads.html, Start and stop", "page", "error", why(e)); }
 }
 
+// Usenet (DASH-861): the made-up NZBGet's folders, news servers and categories, and the Add a news server slide-out.
+if (!pages.length || pages.some((p) => p.includes("settings-downloads-usenet"))) {
+  try {
+    await page.goto(`${base}/settings-downloads-usenet.html`);
+    await settle();
+    await page.getByRole("button", { name: "Read the news servers" }).click();
+    await page.getByRole("button", { name: "Read the categories" }).click();
+    await page.getByRole("button", { name: "Add a news server" }).waitFor();
+    await axe("settings-downloads-usenet.html, News servers", "light");
+    await structure("settings-downloads-usenet.html, News servers");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe("settings-downloads-usenet.html, News servers", "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe("settings-downloads-usenet.html, News servers", "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    await page.getByRole("button", { name: "Add a news server" }).click();
+    await page.getByRole("dialog", { name: "Add a news server" }).getByLabel("Server address").waitFor();
+    await axe("settings-downloads-usenet.html, Add a news server", "light");
+    await structure("settings-downloads-usenet.html, Add a news server");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    console.log("checked Usenet's page");
+  } catch (e) { add("settings-downloads-usenet.html", "page", "error", why(e)); }
+}
+
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
 // an alert dialog, in Light, Dark and High contrast; then Settings, Downloads, VPN with Remove the VPN's warning.
 if (!pages.length || pages.some((p) => p.includes("install-apps") || p.includes("settings-downloads"))) {

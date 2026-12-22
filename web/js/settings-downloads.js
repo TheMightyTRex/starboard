@@ -1,4 +1,4 @@
-// Settings, Downloads: the VPN, Usenet and download hours.
+// Settings, Downloads: the VPN, Usenet, download hours, speed limits and each download app's own settings.
 
 // Settings, Downloads (DASH-226): the VPN (provider, connection, key; the location has its own block), the Usenet provider's server with
 // Test, and download hours. The same words as the set-ups (web/setup-answers.json). Each is its own level 2 page
@@ -15,6 +15,18 @@ async function startDownloadsSettings() {
   }
   let d;
   try { d = await api("/api/downloads/settings"); } catch (e) { root.replaceChildren(notice("danger", "Could not read the download settings", e.message)); root.removeAttribute("aria-busy"); return; }
+  // DASH-861: with SABnzbd or NZBGet saved with its key, Usenet is the app's own page: its folders, then its news servers
+  // (with Test) and categories on the shared parts. Without the key, the provider's server form below, as the set-ups ask.
+  if (partsOf(root)?.includes("dl-usenet") && d.usenet.id) {
+    const ov = await api(`/api/shared/${encodeURIComponent(d.usenet.id)}`).catch(() => null);
+    if (ov?.ready) {
+      await appSettingsPage(root, d.usenet.id, "folders", d.usenet.app);
+      const shared = $("#usenet-shared");  // in the page from the start, so its sections join the page's tabs
+      shared.setAttribute("aria-busy", "true");
+      await drawSharedPages(shared, d.usenet.id);
+      return;
+    }
+  }
   const words = await setupWords();
   const parts = [];
   if (d.vpn.on) {

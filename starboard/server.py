@@ -2475,7 +2475,7 @@ class Handler(BaseHTTPRequestHandler):
                                                "countries": vpn.get("countries", ""), "cities": vpn.get("cities", ""), "regions": vpn.get("regions", ""),
                                                "place": vpn_location.describe(vpn), "location": "gluetun" in keys and vpn_location.possible(vpn.get("provider", "")), "has_secret": bool(vpn.get("wireguard_private_key") or vpn.get("openvpn_password")),
                                                "state": stack.vpn_state(app.data_dir)},
-                                       "usenet": {"app": {"nzbget": "NZBGet", "sabnzbd": "SABnzbd"}.get(usenet, ""), "servers": servers},
+                                       "usenet": {"app": {"nzbget": "NZBGet", "sabnzbd": "SABnzbd"}.get(usenet, ""), "id": usenet, "servers": servers},
                                        "docker": containers.available()})
             if path == "/api/downloads/usenet" and method == "POST":
                 from . import setup_answers

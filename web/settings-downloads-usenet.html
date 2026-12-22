@@ -13,14 +13,31 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/parts/page-topics.css">
+<link rel="stylesheet" href="/css/parts/data-list.css">
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/designs.css">
 <link rel="stylesheet" href="/css/parts/folds.css">
 <link rel="stylesheet" href="/css/parts/places.css">
+<link rel="stylesheet" href="/css/parts/error-summary.css">
+<link rel="stylesheet" href="/css/parts/secret-field.css">
+<link rel="stylesheet" href="/css/parts/schedule.css">
+<link rel="stylesheet" href="/css/parts/settings-fields.css">
+<link rel="stylesheet" href="/css/parts/people-grid.css">
+<link rel="stylesheet" href="/css/parts/settings-form.css">
 <link rel="stylesheet" href="/css/settings.css">
 <script src="/js/components.js" data-manual></script>
+<script src="/js/parts/data-list.js"></script>
+<script src="/js/parts/error-summary.js"></script>
+<script src="/js/parts/secret-field.js"></script>
+<script src="/js/parts/schedule.js"></script>
+<script src="/js/parts/settings-fields.js"></script>
+<script src="/js/parts/people-grid.js"></script>
+<script src="/js/parts/settings-form.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/settings-core.js" defer></script>
+<script src="/js/list-table.js" defer></script>
+<script src="/js/settings-schema.js" defer></script>
+<script src="/js/shared-pages.js" defer></script>
 <script src="/js/settings-downloads.js" defer></script>
 </head>
 <body class="page-settings with-rail">
@@ -31,10 +48,11 @@
   <div class="page-head">
     <div class="page-head__text">
       <h1>Usenet</h1>
-      <p class="page-head__summary">Your Usenet provider's server, which your Usenet app downloads from.</p>
+      <p class="page-head__summary">Your Usenet app's news servers, categories and folders, written into the app and read back.</p>
     </div>
   </div>
   <div class="settings-sections" id="downloads-sections" data-parts="dl-usenet" aria-busy="true"></div>
+  <div class="settings-sections" id="usenet-shared"></div>
 </div>
 </main>
 </body>

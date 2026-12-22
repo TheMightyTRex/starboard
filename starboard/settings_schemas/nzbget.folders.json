@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "id": "nzbget.folders",
+ "title": "Folders",
+ "app": "NZBGet",
+ "about": "Starboard writes these into NZBGet and reads them back. NZBGet's own page still shows everything.",
+ "groups": [
+  {
+   "id": "folders",
+   "title": "Folders",
+   "about": "Paths inside NZBGet's container. Categories may have folders of their own.",
+   "fields": [
+    {"key": "complete", "kind": "folder", "label": "Finished downloads folder", "required": true, "hint": "Where finished downloads go when they have no category folder. Reelix picks them up here."},
+    {"key": "incomplete", "kind": "folder", "label": "Downloads in progress folder", "required": true, "hint": "Where NZBGet keeps downloads until they finish."},
+    {"key": "watched", "kind": "folder", "label": "Watched folder", "required": true, "hint": "NZBGet adds any NZB file put here."}
+   ]
+  }
+ ]
+}
