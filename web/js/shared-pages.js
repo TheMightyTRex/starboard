@@ -96,7 +96,8 @@ function sharedPart(ov, idea, say) {
   const base = `/api/shared/${encodeURIComponent(ov.app)}/${idea.id}`;
   const id = `sp-${ov.app}-${idea.id}`.replace(/[^a-z0-9-]/gi, "-");
   const risk = Object.fromEntries(idea.actions.map((a) => [a.id, a.risk]));
-  const box = el("div", { class: "stack-2", "aria-live": "polite", id: `${id}-box` });
+  // Not a live region: a whole list is never read out on each redraw (DASH-887). Read says how many in the announcer.
+  const box = el("div", { class: "stack-2", id: `${id}-box` });
   const count = (n) => `${n} ${spec.noun[n === 1 ? 0 : 1]}`;
 
   const forms = Object.fromEntries(idea.actions.map((a) => [a.id, !!a.form]));
@@ -119,7 +120,7 @@ function sharedPart(ov, idea, say) {
   };
   const tell = (r) => {
     const skipped = r.skipped?.length ? `: ${r.skipped.map((x) => `${x.name || "one"} (${x.why.toLowerCase()})`).join(", ")}` : "";
-    announce(r.said); say("success", "Done", r.said + skipped);
+    say("success", "Done", r.said + skipped);  // said once, in the page's own polite status (DASH-887: it was said twice)
   };
 
   // A change with a form: the slide-out with the shared settings form, filled with what the app holds now. Save
@@ -170,7 +171,8 @@ function sharedPart(ov, idea, say) {
     for (const [action, words] of Object.entries(spec.all || {})) {
       if (!risk[action]) continue;
       const b = el("button", { type: "button", class: "btn", "data-action": action }, icon(SHARED_ACTIONS[action][1]), words);
-      b.addEventListener("click", async () => { if (await change(action, [], [], b)) await draw(); $(`#${id}-read`)?.focus(); });
+      // Stopped or closed: the slide-out or dialog has given focus back to this button. Done: the same button, drawn again (DASH-887).
+      b.addEventListener("click", async () => { if (await change(action, [], [], b)) { await draw(); ($(`#${id}-box [data-action="${action}"]`) || $(`#${id}-read`))?.focus(); } });
       tail.push(b);
     }
     const list = el("div", { class: "stack-2" });
@@ -230,13 +232,14 @@ function sharedPart(ov, idea, say) {
     box.replaceChildren(...[...(find ? [el("label", { for: `${id}-find`, class: "label", text: spec.search }), find, counted] : []), list,
       picks.length ? bar : null, tail.length ? el("div", { class: "actions" }, tail) : null].filter(Boolean));
     paint();
+    return rows.length;
   };
 
   const read = el("button", { type: "button", class: "btn", id: `${id}-read` }, icon("refresh-cw"), spec.read);
   read.addEventListener("click", async () => {
     read.disabled = true;
     box.replaceChildren(el("p", { class: "muted", text: `Asking ${ov.name}…` }));
-    try { await draw(); } catch (err) { box.replaceChildren(notice("warning", `${ov.name} did not answer`, err.message)); }
+    try { announce(`${ov.name}: ${count(await draw())}`); } catch (err) { box.replaceChildren(notice("warning", `${ov.name} did not answer`, err.message)); }
     finally { read.disabled = false; read.focus(); }
   });
   return el("div", { class: "stack-2", "data-part": idea.id, "data-shared": idea.id },

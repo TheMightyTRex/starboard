@@ -409,11 +409,11 @@ class MediaBrowser(MediaServer):
             raise ValueError("Give a library up to 20 folders")
         have = [f.rstrip("/") or "/" for f in row["folders"]]
         for f in [f for f in wanted if f not in have]:
-            self._send(found, "POST", "/Library/VirtualFolders/Paths?refreshLibrary=true", {"Name": row["name"], "PathInfo": {"Path": f}})
+            self._library_folder_add(found, row, f)
         for f in [f for f in have if f not in wanted]:
-            self._send(found, "DELETE", "/Library/VirtualFolders/Paths?" + urllib.parse.urlencode({"name": row["name"], "path": f, "refreshLibrary": "true"}))
+            self._library_folder_remove(found, row, f)
         if name != row["name"]:
-            self._send(found, "POST", "/Library/VirtualFolders/Name?" + urllib.parse.urlencode({"name": row["name"], "newName": name, "refreshLibrary": "true"}))
+            self._library_rename(found, row, name)
         return next((r for r in self.admin_libraries(services_list) if r["name"] == name), {"id": library_id, "name": name})
 
     def admin_library_remove(self, services_list, library_id):
@@ -421,8 +421,21 @@ class MediaBrowser(MediaServer):
         row = next((r for r in self.admin_libraries(services_list) if r["id"] == library_id), None)
         if row is None:
             return None
-        self._send(found, "DELETE", "/Library/VirtualFolders?" + urllib.parse.urlencode({"name": row["name"], "refreshLibrary": "true"}))
+        self._library_delete(found, row)
         return row
+
+    # The four library changes as Jellyfin asks them, by the library's name. Emby 4.10 asks them by the library's id instead.
+    def _library_folder_add(self, found, row, path):
+        self._send(found, "POST", "/Library/VirtualFolders/Paths?refreshLibrary=true", {"Name": row["name"], "PathInfo": {"Path": path}})
+
+    def _library_folder_remove(self, found, row, path):
+        self._send(found, "DELETE", "/Library/VirtualFolders/Paths?" + urllib.parse.urlencode({"name": row["name"], "path": path, "refreshLibrary": "true"}))
+
+    def _library_rename(self, found, row, name):
+        self._send(found, "POST", "/Library/VirtualFolders/Name?" + urllib.parse.urlencode({"name": row["name"], "newName": name, "refreshLibrary": "true"}))
+
+    def _library_delete(self, found, row):
+        self._send(found, "DELETE", "/Library/VirtualFolders?" + urllib.parse.urlencode({"name": row["name"], "refreshLibrary": "true"}))
 
     # People's access (DASH-860): the libraries each can use, the highest rating, download and delete rights and how many
     # streams at once. Starboard reads the whole policy, changes only these keys and sends the whole policy back, as the
@@ -452,6 +465,11 @@ class MediaBrowser(MediaServer):
                 out.setdefault(score, []).append(str(r["Name"])[:20])
         return [(str(k), ", ".join(v[:4])) for k, v in sorted(out.items())][:40]
 
+    def _policy_folders(self, services_list):
+        """{library id: the value a person's EnabledFolders holds for it}, or None when it holds the library id itself
+        (Jellyfin). Emby holds each library's Guid (DASH-887)."""
+        return None
+
     def admin_user_access(self, services_list, uid):
         """One person's access in Starboard's names, or None when they are not there."""
         u = self._user(services_list, self._service(services_list), uid)
@@ -459,8 +477,13 @@ class MediaBrowser(MediaServer):
             return None
         pol = u.get("Policy") if isinstance(u.get("Policy"), dict) else {}
         rating = pol.get("MaxParentalRating")
+        libs = [str(x) for x in pol.get("EnabledFolders") or [] if isinstance(x, str)]
+        held = self._policy_folders(services_list)
+        if held:  # back to Starboard's library ids
+            back = {v: k for k, v in held.items()}
+            libs = [back.get(x, x) for x in libs]
         return {"name": str(u.get("Name") or "")[:80], "every": pol.get("EnableAllFolders") is not False,
-                "libraries": [str(x) for x in pol.get("EnabledFolders") or [] if isinstance(x, str)],
+                "libraries": libs,
                 "rating": str(rating) if isinstance(rating, int) and not isinstance(rating, bool) else "",
                 "download": pol.get("EnableContentDownloading") is True, "delete": pol.get("EnableContentDeletion") is True,
                 "streams": int(pol.get(self.STREAMS_KEY) or 0)}
@@ -476,6 +499,9 @@ class MediaBrowser(MediaServer):
         every = how.get("every") is True
         if not every and not libs:
             raise ValueError("Choose at least one library, or every library")
+        held = self._policy_folders(services_list)
+        if held:
+            libs = [held.get(x, x) for x in libs]
         rating = str(how.get("rating") or "")
         if rating and not rating.isdigit():
             raise ValueError("Choose one of the ratings")

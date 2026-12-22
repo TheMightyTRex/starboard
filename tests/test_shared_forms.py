@@ -30,7 +30,6 @@ class LibraryAdapter(unittest.TestCase):
     def test_jellyfin_offers_the_library_changes_and_plex_does_not(self):
         self.assertEqual(self.jf.ideas()["libraries"], ["scan", "refresh", "add", "edit", "remove"])
         self.assertNotIn("add", app_adapters.load("plex").ideas()["libraries"])
-        self.assertNotIn("add", app_adapters.load("emby").ideas()["libraries"])
 
     def test_every_form_is_a_well_formed_settings_schema(self):
         for got in (self.jf.libraries_add_form(self.saved, []), self.jf.libraries_edit_form(self.saved, ["libfilms"])):
@@ -257,37 +256,69 @@ class PlexMaintenanceAndStop(unittest.TestCase):
 
 
 class EmbySwitchedOn(unittest.TestCase):
-    """Emby (PR 4 of batch A1): libraries, people and devices are built and off (emby.TRIED is empty). Switched on in a
-    copy of the class, they work against the stand-in under /emby with Emby's header and stream limit's name."""
+    """Emby (DASH-887): libraries, people with access and devices, each tried on a real Emby 4.10.3 and switched on. The
+    stand-in answers as that Emby did: libraries changed by id, a person's libraries held by Guid, its stream limit's name."""
 
     def setUp(self):
         from starboard import mediaserver  # noqa: F401 (loads the media servers in their order)
-        from starboard.app_adapters.media import MediaServerAdapter
         from starboard.mediaservers import emby
+        from tests.media_server_stand_in import EmbyStandIn
         from tests.test_media_servers_other import EMBY
         self.emby_mod = emby
-        self.server = MediaServerStandIn(prefix="/emby")
+        self.server = EmbyStandIn()
         p = mock.patch.object(services, "_fetch", side_effect=self.server)
         p.start()
         self.addCleanup(p.stop)
         self.saved = [EMBY]
-        self.on = MediaServerAdapter(emby.switched_on(tuple(emby.READY)))
+        self.on = app_adapters.load("emby")
 
-    def test_every_part_is_off_until_tried(self):
-        self.assertEqual(self.emby_mod.TRIED, ())
-        self.assertEqual(app_adapters.load("emby").ideas(), {"libraries": ["scan", "refresh"], "tasks": ["run"]})
-        self.assertEqual(set(self.on.ideas()), {"people", "libraries", "tasks", "devices"})
+    def test_every_tried_part_is_on(self):
+        self.assertEqual(self.emby_mod.TRIED, ("libraries", "people", "devices"))
+        self.assertEqual(self.on.ideas(), {"people": ["pause", "resume", "admin", "not_admin", "remove", "access"],
+                                           "libraries": ["scan", "refresh", "add", "edit", "remove"], "tasks": ["run"], "devices": ["sign_out"]})
 
-    def test_libraries_people_and_devices_when_switched_on(self):
-        got = self.on.libraries_add(self.saved, [], {"name": "Music", "kind": "music", "folder": "/media/music"})
-        self.assertEqual(got["changed"], 1)
-        how = {"every": False, "libraries": ["libfilms"], "rating": "15", "download": False, "delete": False, "streams": 3}
+    def test_libraries_are_changed_by_id(self):
+        got = self.on.libraries_add(self.saved, [], {"name": "Children's series", "kind": "tvshows", "folder": "/data/media/kids/"})
+        new = got["done"][0]["id"]
+        self.assertEqual(self.server.libs[-1]["Locations"], ["/data/media/kids"], "the folder is added once")
+        got = self.on.libraries_edit(self.saved, [new], {"name": "Kids", "folders": ["/data/media/kids2", "/data/media/kids3"]})
+        self.assertEqual(got["done"], [{"id": new, "name": "Kids", "now": new}], "Emby keeps the id through a rename")
+        self.assertEqual((self.server.libs[-1]["Name"], self.server.libs[-1]["Locations"]), ("Kids", ["/data/media/kids2", "/data/media/kids3"]))
+        self.assertEqual(self.server.changes()[-4:], [("POST", "/Library/VirtualFolders/Paths"), ("POST", "/Library/VirtualFolders/Paths"),
+                                                      ("POST", "/Library/VirtualFolders/Paths/Delete"), ("POST", "/Library/VirtualFolders/Name")])
+        self.assertIn(("POST", "/Library/VirtualFolders/Name", {}, {"Id": new, "NewName": "Kids"}), self.server.seen)
+        self.assertEqual(self.on.libraries_remove(self.saved, [new])["changed"], 1)
+        self.assertEqual([x["Name"] for x in self.server.libs], ["Films", "Series"])
+        self.assertIn(("POST", "/Library/VirtualFolders/Delete", {}, {"Id": new}), self.server.seen)
+
+    def test_access_holds_guids_and_the_stream_limit_and_keeps_the_rest(self):
+        before = dict(self.server.users[1]["Policy"])
+        how = {"every": False, "libraries": ["3"], "rating": "15", "download": False, "delete": False, "streams": 3}
         got = self.on.people_access(self.saved, ["u2"], how)
-        self.assertEqual(self.server.users[1]["Policy"]["SimultaneousStreamLimit"], 3)
-        self.assertNotIn("MaxActiveSessions", {k for k, v in self.server.users[1]["Policy"].items() if v == 3})
+        pol = self.server.users[1]["Policy"]
+        self.assertEqual((pol["EnabledFolders"], pol["SimultaneousStreamLimit"]), ([f"{3:032x}"], 3))
+        self.assertNotIn("MaxActiveSessions", pol)
+        self.assertEqual((pol["EnableRemoteAccess"], pol["AuthenticationProviderId"]), (before["EnableRemoteAccess"], before["AuthenticationProviderId"]))
+        self.assertTrue(got["done"][0]["after"].startswith("Films;"), got)
+        self.assertEqual(self.on.ms.admin_user_access(self.saved, "u2")["libraries"], ["3"], "read back as Starboard's library id")
+
+    def test_people_and_devices(self):
         self.assertEqual(self.on.people_pause(self.saved, ["u3"])["changed"], 1)
         self.assertTrue(self.server.users[2]["Policy"]["IsDisabled"])
         self.assertEqual(self.on.devices_sign_out(self.saved, ["d2", "gone-0000"])["changed"], 1)
         self.assertEqual([d["Id"] for d in self.server.devices], ["d1"])
-        self.assertTrue(all(p.startswith("/Library") or p.startswith("/Users") or p.startswith("/Devices") or p.startswith("/Localization")
-                            for _m, p, *_ in self.server.seen))
+
+    def test_the_key_goes_in_the_header_only(self):
+        from tests.test_media_servers_other import EMBY
+        seen = []
+        real = self.server
+
+        def spy(service, req, timeout):
+            seen.append((req.full_url, req.get_header("X-emby-token")))
+            return real(service, req, timeout)
+        with mock.patch.object(services, "_fetch", side_effect=spy):
+            self.on.libraries_add(self.saved, [], {"name": "Music", "kind": "music", "folder": "/data/media/music"})
+            self.on.people_access(self.saved, ["u2"], {"every": True, "libraries": [], "rating": "", "download": True, "delete": False, "streams": 0})
+            self.on.devices_sign_out(self.saved, ["d1"])
+        self.assertTrue(seen)
+        self.assertTrue(all(EMBY["api_key"] not in u and h == EMBY["api_key"] for u, h in seen))

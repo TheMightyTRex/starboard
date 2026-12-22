@@ -5,7 +5,7 @@ from unittest import mock
 from starboard import app_adapters, services
 from tests.app_adapter_contract import AdapterContract
 from tests.test_media_server_admin import PLEX_ADMIN
-from tests.media_server_stand_in import MediaServerStandIn
+from tests.media_server_stand_in import EmbyStandIn
 from tests.test_media_servers_other import EMBY, JF, PLEX, Fetch
 from tests.test_shared_pages import TABLE
 
@@ -43,17 +43,17 @@ class PlexContract(Recorded, unittest.TestCase):
 
 
 class EmbySwitchedOnContract(AdapterContract, unittest.TestCase):
-    """Emby's parts kept off until a real test (DASH-860) pass the contract when switched on, against the stand-in."""
+    """Emby's parts, switched on after a real test (DASH-887), pass the contract against a stand-in that answers as Emby 4.10 did."""
     SECRET = EMBY["api_key"]
 
     def setUp(self):
         from starboard.app_adapters.media import MediaServerAdapter
         from starboard.mediaservers import emby
-        self.server = MediaServerStandIn(prefix="/emby")
+        self.server = EmbyStandIn()
         p = mock.patch.object(services, "_fetch", side_effect=self.server)
         p.start()
         self.addCleanup(p.stop)
-        self.adapter = MediaServerAdapter(emby.switched_on(tuple(emby.READY)))
+        self.adapter = MediaServerAdapter(emby.Emby)
         self.saved = [EMBY]
         self.sent = lambda: [(m, path) for m, path, *_ in self.server.seen]
 
