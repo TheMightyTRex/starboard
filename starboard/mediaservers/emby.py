@@ -9,13 +9,33 @@ from .. import mediaserver, services
 ID_RE = re.compile(r"^[0-9A-Za-z]{1,40}$")
 
 
+BASE = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "updates")  # DASH-566: Play links and Watched
+# Parts built for Emby (DASH-860, batch A1) and kept off until each is tried on a real Emby: name a part in TRIED to switch it
+# on. DECISIONS-WAITING.md (22 December 2026) lists what that test must check. part: (capabilities, shared-page changes)
+READY = {
+    "libraries": ((), (("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"))),
+    "people": (("admin_users",), (("people", "access"),)),
+    "devices": (("admin_devices",), ()),
+}
+TRIED = ()
+
+
+def switched_on(parts):
+    """The Emby class with these READY parts on, as it will be once they are tried (the tests use it)."""
+    caps = BASE + tuple(c for p in parts for c in READY[p][0])
+    acts = tuple(a for p in parts for a in READY[p][1])
+    return type("Emby", (Emby,), {"capabilities": caps, "shared_actions": acts})
+
+
 class Emby(mediaserver.MediaBrowser):
     id = "emby"
     name = "Emby"
     service_type = "emby"
     prefix = "/emby"
     page = mediaserver.PAGE
-    capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "play", "watched", "updates")  # DASH-566: Play links and Watched; the rest are Jellyfin's so far (limits)
+    capabilities = BASE + tuple(c for p in TRIED for c in READY[p][0])
+    shared_actions = tuple(a for p in TRIED for a in READY[p][1])
+    STREAMS_KEY = "SimultaneousStreamLimit"  # Emby's name for the most streams at once
     limits = {
         "admin_playback": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
         "admin_devices": "Starboard has this ready for Emby and keeps it off until you try it on a real Emby. Use Emby's dashboard",
@@ -38,17 +58,20 @@ class Emby(mediaserver.MediaBrowser):
 
     admin_coverage_rows = (
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
-        ("Libraries: add, rename or remove one, and change its folders and options", "later", "Not in Starboard yet. Use Emby's dashboard, Library.", "/web/index.html#!/dashboard"),
+        ("Libraries: add, rename or remove one, and change its folders", "later", "Built, but kept off until it is tried on a real Emby. Use Emby's dashboard, Library.", "/web/index.html#!/librarysetup"),
+        ("Libraries: the options of each", "later", "Not in Starboard yet. Use Emby's dashboard, Library.", "/web/index.html#!/librarysetup"),
         ("People: their passwords", "later", "Starboard's change of an Emby password is built but stays hidden until it is tried on a real Emby. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
         ("People: pause or resume an account, make or end an administrator, remove an account", "later", "Built, but kept off until it is tried on a real Emby. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
-        ("People: add an account, and the libraries and rights each can use", "later", "Not in Starboard yet. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
+        ("People: the libraries and rights each can use", "later", "Built, but kept off until it is tried on a real Emby. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
+        ("People: add an account", "later", "Not in Starboard yet. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
         ("Scheduled tasks: read, and run now", "starboard", "On this tab, under Administration.", ""),
         ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Emby's dashboard, Scheduled Tasks.", "/web/index.html#!/scheduledtasks"),
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
         ("Video conversion", "server", "Hardware conversion needs Emby Premiere and is set in Emby's dashboard, Transcoding.", "/web/index.html#!/transcoding"),
         ("Remote access, ports and the network", "later", "Not in Starboard yet. Use Emby's dashboard, Network.", "/web/index.html#!/networking"),
         ("Emby's own plug-ins and their updates", "later", "Not in Starboard yet. Use Emby's dashboard, Plugins.", "/web/index.html#!/plugins"),
-        ("Devices, sessions and API keys", "later", "Not in Starboard yet. Use Emby's dashboard, Devices and API Keys.", "/web/index.html#!/devices"),
+        ("Devices: list and sign out", "later", "Built, but kept off until it is tried on a real Emby. Use Emby's dashboard, Devices.", "/web/index.html#!/devices"),
+        ("Sessions and API keys", "later", "Not in Starboard yet. Use Emby's dashboard, API Keys.", "/web/index.html#!/apikeys"),
         ("Server name, language and branding", "later", "Not in Starboard yet. Use Emby's dashboard, Settings.", "/web/index.html#!/dashboard"),
         ("Update the server", "starboard", "Ready to update changes its container and waits while anyone is watching.", ""),
         ("Live TV and recording", "server", "Needs Emby Premiere, and is set up in Emby's dashboard, Live TV.", "/web/index.html#!/livetv"),

@@ -254,3 +254,40 @@ class PlexMaintenanceAndStop(unittest.TestCase):
     def test_the_route_asks_first_for_the_trash_and_a_stop(self):
         for idea, action in (("libraries", "empty_trash"), ("playing", "stop")):
             self.assertEqual(app_adapters.RISK[(idea, action)], "confirm")
+
+
+class EmbySwitchedOn(unittest.TestCase):
+    """Emby (PR 4 of batch A1): libraries, people and devices are built and off (emby.TRIED is empty). Switched on in a
+    copy of the class, they work against the stand-in under /emby with Emby's header and stream limit's name."""
+
+    def setUp(self):
+        from starboard import mediaserver  # noqa: F401 (loads the media servers in their order)
+        from starboard.app_adapters.media import MediaServerAdapter
+        from starboard.mediaservers import emby
+        from tests.test_media_servers_other import EMBY
+        self.emby_mod = emby
+        self.server = MediaServerStandIn(prefix="/emby")
+        p = mock.patch.object(services, "_fetch", side_effect=self.server)
+        p.start()
+        self.addCleanup(p.stop)
+        self.saved = [EMBY]
+        self.on = MediaServerAdapter(emby.switched_on(tuple(emby.READY)))
+
+    def test_every_part_is_off_until_tried(self):
+        self.assertEqual(self.emby_mod.TRIED, ())
+        self.assertEqual(app_adapters.load("emby").ideas(), {"libraries": ["scan", "refresh"], "tasks": ["run"]})
+        self.assertEqual(set(self.on.ideas()), {"people", "libraries", "tasks", "devices"})
+
+    def test_libraries_people_and_devices_when_switched_on(self):
+        got = self.on.libraries_add(self.saved, [], {"name": "Music", "kind": "music", "folder": "/media/music"})
+        self.assertEqual(got["changed"], 1)
+        how = {"every": False, "libraries": ["libfilms"], "rating": "15", "download": False, "delete": False, "streams": 3}
+        got = self.on.people_access(self.saved, ["u2"], how)
+        self.assertEqual(self.server.users[1]["Policy"]["SimultaneousStreamLimit"], 3)
+        self.assertNotIn("MaxActiveSessions", {k for k, v in self.server.users[1]["Policy"].items() if v == 3})
+        self.assertEqual(self.on.people_pause(self.saved, ["u3"])["changed"], 1)
+        self.assertTrue(self.server.users[2]["Policy"]["IsDisabled"])
+        self.assertEqual(self.on.devices_sign_out(self.saved, ["d2", "gone-0000"])["changed"], 1)
+        self.assertEqual([d["Id"] for d in self.server.devices], ["d1"])
+        self.assertTrue(all(p.startswith("/Library") or p.startswith("/Users") or p.startswith("/Devices") or p.startswith("/Localization")
+                            for _m, p, *_ in self.server.seen))
