@@ -89,7 +89,15 @@ function schemaPart(partId, title, opts, extra = []) {
   holder.setAttribute("aria-busy", "true");
   schemaForm({ app: "starboard", ...opts, heading }).then((form) => {
     if (!form) return;
-    $(".settings-form__group", form)?.append(...more);
+    const group = $(".settings-form__group", form);
+    group?.append(...more);
+    // The topic tabs made the waiting section a tab panel (role, the tab that names it, hidden or shown): the group that
+    // takes its place keeps all three, so the page shows one topic at a time from the first frame.
+    if (group && holder.getAttribute("role") === "tabpanel") {
+      group.setAttribute("role", "tabpanel");
+      group.setAttribute("aria-labelledby", holder.getAttribute("aria-labelledby"));
+      group.classList.toggle("topic-off", holder.classList.contains("topic-off"));
+    }
     holder.replaceWith(form);
   }).catch((e) => {
     holder.removeAttribute("aria-busy");
