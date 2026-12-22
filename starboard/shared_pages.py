@@ -125,6 +125,7 @@ VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("peopl
          ("people", "not_admin"): "no longer an administrator", ("people", "remove"): "removed",
          ("libraries", "scan"): "asked to scan for new and changed files", ("libraries", "refresh"): "asked to refresh everything",
          ("libraries", "add"): "added", ("libraries", "edit"): "changed", ("libraries", "remove"): "removed",
+         ("people", "access"): "given new access", ("tasks", "schedule"): "given a new time to run",
          ("tasks", "run"): "started", ("backups", "make"): "asked to make a backup",
          ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped"}
 NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), "tasks": ("task", "tasks"), "backups": ("backup", "backups"),
@@ -154,7 +155,8 @@ def act(handler, services_list, app_id, idea, action, body):
     got = getattr(one, f"{idea}_{action}")(services_list, ids, how)
     after = {r["id"]: r for r in getattr(one, idea)(services_list)} if back else {}
     changes = [{"id": d["id"], "name": d.get("name", ""),
-                **(dict(zip(("before", "after"), _moved(idea, before.get(d["id"]), after.get(d.get("now") or d["id"])))) if back else {})}
+                **({"before": str(d["before"])[:300], "after": str(d["after"])[:300]} if "before" in d and "after" in d else
+                   dict(zip(("before", "after"), _moved(idea, before.get(d["id"]), after.get(d.get("now") or d["id"])))) if back else {})}
                for d in got.get("done", [])]
     n = got.get("changed", len(changes))
     noun = NOUNS[idea][0 if n == 1 else 1]

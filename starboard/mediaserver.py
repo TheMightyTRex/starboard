@@ -424,6 +424,125 @@ class MediaBrowser(MediaServer):
         self._send(found, "DELETE", "/Library/VirtualFolders?" + urllib.parse.urlencode({"name": row["name"], "refreshLibrary": "true"}))
         return row
 
+    # People's access (DASH-860): the libraries each can use, the highest rating, download and delete rights and how many
+    # streams at once. Starboard reads the whole policy, changes only these keys and sends the whole policy back, as the
+    # server's own page does, so nothing else about the account changes.
+    STREAMS_KEY = "MaxActiveSessions"
+
+    def _user(self, services_list, found, uid):
+        if not USER_ID.match(str(uid)):
+            raise ValueError("That is not one of the server's people")
+        if uid not in {r["id"] for r in self.admin_users(services_list)}:  # gone: nothing more is asked
+            return None
+        got = self._send(found, "GET", f"/Users/{uid}")
+        return got if isinstance(got, dict) and got.get("Id") else None
+
+    def admin_ratings(self, services_list):
+        """[(value, words)] for the highest rating a person can watch, one for each level the server knows."""
+        try:
+            rows = self._send(self._service(services_list), "GET", "/Localization/ParentalRatings") or []
+        except services.ServiceError:
+            return []
+        out = {}
+        for r in rows if isinstance(rows, list) else []:
+            if not isinstance(r, dict):
+                continue
+            score = r.get("Value") if r.get("Value") is not None else (r.get("RatingScore") or {}).get("Score")
+            if isinstance(score, int) and not isinstance(score, bool) and 0 <= score <= 1000 and r.get("Name"):
+                out.setdefault(score, []).append(str(r["Name"])[:20])
+        return [(str(k), ", ".join(v[:4])) for k, v in sorted(out.items())][:40]
+
+    def admin_user_access(self, services_list, uid):
+        """One person's access in Starboard's names, or None when they are not there."""
+        u = self._user(services_list, self._service(services_list), uid)
+        if u is None:
+            return None
+        pol = u.get("Policy") if isinstance(u.get("Policy"), dict) else {}
+        rating = pol.get("MaxParentalRating")
+        return {"name": str(u.get("Name") or "")[:80], "every": pol.get("EnableAllFolders") is not False,
+                "libraries": [str(x) for x in pol.get("EnabledFolders") or [] if isinstance(x, str)],
+                "rating": str(rating) if isinstance(rating, int) and not isinstance(rating, bool) else "",
+                "download": pol.get("EnableContentDownloading") is True, "delete": pol.get("EnableContentDeletion") is True,
+                "streams": int(pol.get(self.STREAMS_KEY) or 0)}
+
+    def admin_user_access_set(self, services_list, uid, how):
+        """Sets one person's access from Starboard's names (checked here too) and gives it back as the server holds it."""
+        found = self._service(services_list)
+        u = self._user(services_list, found, uid)
+        if u is None:
+            return None
+        known = {r["id"] for r in self.admin_libraries(services_list)}
+        libs = [x for x in how.get("libraries") or [] if x in known]
+        every = how.get("every") is True
+        if not every and not libs:
+            raise ValueError("Choose at least one library, or every library")
+        rating = str(how.get("rating") or "")
+        if rating and not rating.isdigit():
+            raise ValueError("Choose one of the ratings")
+        streams = how.get("streams") or 0
+        if not isinstance(streams, int) or isinstance(streams, bool) or not 0 <= streams <= 50:
+            raise ValueError("Enter the most streams at once from 0 to 50")
+        policy = dict(u.get("Policy") or {})
+        policy.update({"EnableAllFolders": every, "EnabledFolders": [] if every else libs, "MaxParentalRating": int(rating) if rating else None,
+                       "EnableContentDownloading": how.get("download") is True, "EnableContentDeletion": how.get("delete") is True,
+                       self.STREAMS_KEY: streams})
+        self._send(found, "POST", f"/Users/{uid}/Policy", policy)
+        return self.admin_user_access(services_list, uid)
+
+    # When a scheduled task runs (DASH-860): one trigger, as Starboard's names, from the server's list.
+    DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    TASK_ID = re.compile(r"^[0-9A-Za-z-]{1,64}$")
+
+    def admin_task_when(self, services_list, task_id):
+        """{name, how, hours, day, at, words} for one task, or None when it is not there. A task with more than one
+        trigger shows the first; saving gives it that one only (the words say so)."""
+        if not self.TASK_ID.match(str(task_id)):
+            raise ValueError("That is not a task")
+        if task_id not in {r["id"] for r in self.admin_tasks(services_list)}:  # gone: nothing more is asked
+            return None
+        t = self._send(self._service(services_list), "GET", f"/ScheduledTasks/{task_id}")
+        if not isinstance(t, dict) or not t.get("Id"):
+            return None
+        trig = [x for x in t.get("Triggers") or [] if isinstance(x, dict)]
+        first = trig[0] if trig else {}
+        kind = first.get("Type")
+        out = {"name": str(t.get("Name") or "")[:120], "how": "manual", "hours": 24, "day": "every", "at": "03:00",
+               "words": _trigger_words(trig), "more": len(trig) > 1}
+        if kind == "StartupTrigger":
+            out["how"] = "startup"
+        elif kind == "IntervalTrigger":
+            out.update(how="interval", hours=max(1, min(168, round((first.get("IntervalTicks") or 0) / 36_000_000_000))))
+        elif kind in ("DailyTrigger", "WeeklyTrigger"):
+            out.update(how="time", at=_clock(first.get("TimeOfDayTicks")),
+                       day=first.get("DayOfWeek") if kind == "WeeklyTrigger" and first.get("DayOfWeek") in self.DAYS else "every")
+        return out
+
+    def admin_task_when_set(self, services_list, task_id, how):
+        now = self.admin_task_when(services_list, task_id)
+        if now is None:
+            return None
+        kind = how.get("how")
+        if kind == "manual":
+            triggers = []
+        elif kind == "startup":
+            triggers = [{"Type": "StartupTrigger"}]
+        elif kind == "interval":
+            hours = how.get("hours")
+            if not isinstance(hours, int) or isinstance(hours, bool) or not 1 <= hours <= 168:
+                raise ValueError("Enter the hours between runs from 1 to 168")
+            triggers = [{"Type": "IntervalTrigger", "IntervalTicks": hours * 36_000_000_000}]
+        elif kind == "time":
+            m = re.match(r"^([01]\d|2[0-3]):([0-5]\d)$", str(how.get("at") or ""))
+            day = how.get("day")
+            if not m or day not in ("every",) + self.DAYS:
+                raise ValueError("Choose the day and enter the time, such as 03:00")
+            ticks = (int(m.group(1)) * 60 + int(m.group(2))) * 600_000_000
+            triggers = [{"Type": "DailyTrigger", "TimeOfDayTicks": ticks} if day == "every" else {"Type": "WeeklyTrigger", "DayOfWeek": day, "TimeOfDayTicks": ticks}]
+        else:
+            raise ValueError("Choose when it runs")
+        self._send(self._service(services_list), "POST", f"/ScheduledTasks/{task_id}/Triggers", triggers)
+        return self.admin_task_when(services_list, task_id)
+
     def admin_tasks(self, services_list):
         out = []
         for t in self._send(self._service(services_list), "GET", "/ScheduledTasks?isHidden=false") or []:
@@ -649,16 +768,17 @@ class Jellyfin(MediaBrowser):
     page = PAGE
     capabilities = ("admin_libraries", "admin_tasks", "admin_activity", "admin_logs", "admin_users", "admin_playback", "admin_devices", "admin_network", "admin_keys", "admin_branding", "admin_backups", "play", "watched", "restart", "own_plugins", "conversion_test", "live_tv", "libraries_add", "first_run",
                     "history_import", "user_defaults", "metadata_folder", "detect", "updates")
-    shared_actions = (("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"))
+    shared_actions = (("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"), ("people", "access"), ("tasks", "schedule"))
     admin_coverage_rows = (
         ("Libraries: list, scan new and changed files, refresh everything", "starboard", "On this tab, under Administration.", ""),
         ("Libraries: add, rename or remove one, and change its folders", "starboard", "On this tab, under Administration, Libraries.", ""),
         ("Libraries: the options of each, such as subtitle downloads and trickplay", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Libraries.", "/web/#/dashboard/libraries"),
         ("People: their passwords", "starboard", "Settings, People makes and changes a password for each person.", ""),
         ("People: pause or resume an account, make or end an administrator, remove an account", "starboard", "On this tab, under Administration, People.", ""),
-        ("People: add an account, and the libraries and rights each can use", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Users.", "/web/#/dashboard/users"),
+        ("People: the libraries each can use, the highest rating, download and delete rights, and streams at once", "starboard", "On this tab, under Administration, People, Change access.", ""),
+        ("People: add an account", "starboard", "Settings, People adds a person to every app at once.", ""),
         ("Scheduled tasks: read, and run now", "starboard", "On this tab, under Administration.", ""),
-        ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Scheduled Tasks.", "/web/#/dashboard/tasks"),
+        ("Scheduled tasks: change when they run", "starboard", "On this tab, under Administration, Scheduled tasks, Change when.", ""),
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
         ("Video conversion: test which kind works", "starboard", "System, Overview has the test.", ""),
         ("Video conversion: the kind of hardware, hardware encoding, tone mapping and throttling", "starboard", "On this tab, under Administration, Video conversion.", ""),

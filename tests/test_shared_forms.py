@@ -129,3 +129,81 @@ class LibraryRoutes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AccessAndSchedules(unittest.TestCase):
+    """People's access and when a task runs (PR 2 of batch A1), against the stand-in with whole policies."""
+
+    def setUp(self):
+        self.server = MediaServerStandIn()
+        p = mock.patch.object(services, "_fetch", side_effect=self.server)
+        p.start()
+        self.addCleanup(p.stop)
+        self.saved = [{**JF, "id": "j1"}]
+        self.jf = app_adapters.load("jellyfin")
+
+    def test_the_forms_are_well_formed_and_hold_what_the_server_has(self):
+        got = self.jf.people_access_form(self.saved, ["u2"])
+        schema = settings_schema.check(got["schema"])
+        self.assertEqual(got["values"], {"every": True, "libraries": [], "rating": "", "download": True, "delete": False, "streams": 0})
+        self.assertEqual([c["label"] for c in schema["groups"][0]["fields"][2]["choices"]][:3], ["No limit", "U", "PG"])
+        got = self.jf.tasks_schedule_form(self.saved, ["t2"])
+        settings_schema.check(got["schema"])
+        self.assertEqual(got["values"], {"how": "time", "hours": 24, "day": "every", "at": "03:00"})
+        self.assertIn("Saving keeps only the one time below", got["schema"]["about"])
+
+    def test_access_changes_only_its_own_keys_and_is_read_back(self):
+        how = {"every": False, "libraries": ["libfilms", "not-a-library"], "rating": "12", "download": False, "delete": False, "streams": 2}
+        got = self.jf.people_access(self.saved, ["u2", "gone-0000"], how)
+        self.assertEqual(got["changed"], 1)
+        self.assertEqual(got["done"][0]["before"], "every library; any rating; can download; any number of streams")
+        self.assertEqual(got["done"][0]["after"], "Films; rating up to 12; cannot download or delete; 2 streams at once")
+        policy = self.server.users[1]["Policy"]
+        self.assertEqual((policy["EnabledFolders"], policy["MaxParentalRating"], policy["MaxActiveSessions"]), (["libfilms"], 12, 2))
+        self.assertTrue(policy["EnableRemoteAccess"])  # the rest of the account stays as it was
+        self.assertIn("AuthenticationProviderId", policy)
+        with self.assertRaises(ValueError):
+            self.jf.people_access(self.saved, ["u3"], {**how, "libraries": []})
+
+    def test_each_kind_of_schedule_is_sent_as_the_server_names_it(self):
+        for how, trig, words in (
+                ({"how": "time", "day": "every", "at": "04:15"}, [{"Type": "DailyTrigger", "TimeOfDayTicks": 4 * 36_000_000_000 + 15 * 600_000_000}], "every day at 04:15"),
+                ({"how": "time", "day": "Sunday", "at": "23:00"}, [{"Type": "WeeklyTrigger", "DayOfWeek": "Sunday", "TimeOfDayTicks": 23 * 36_000_000_000}], "every Sunday at 23:00"),
+                ({"how": "interval", "hours": 6}, [{"Type": "IntervalTrigger", "IntervalTicks": 6 * 36_000_000_000}], "every 6 hours"),
+                ({"how": "startup"}, [{"Type": "StartupTrigger"}], "when the server starts"),
+                ({"how": "manual"}, [], "only when you run it")):
+            got = self.jf.tasks_schedule(self.saved, ["t1"], how)
+            self.assertEqual(self.server.tasks[0]["Triggers"], trig)
+            self.assertEqual(got["done"][0]["after"], words)
+        for bad in ({"how": "interval", "hours": 0}, {"how": "time", "day": "Someday", "at": "04:00"}, {"how": "time", "day": "every", "at": "25:00"}, {"how": "weekly"}):
+            with self.assertRaises(ValueError, msg=bad):
+                self.jf.tasks_schedule(self.saved, ["t1"], bad)
+        self.assertEqual(self.jf.tasks_schedule(self.saved, ["gone-0000"], "")["changed"], 0)
+
+
+class AccessRoutes(unittest.TestCase):
+    setUpClass, tearDownClass, call = (msa.Routes.__dict__[k] for k in ("setUpClass", "tearDownClass", "call"))
+
+    def setUp(self):
+        msa.Routes.setUp(self)
+        self.server = MediaServerStandIn()
+        p = mock.patch.object(services, "_fetch", side_effect=self.server)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_access_asks_first_and_says_what_changed(self):
+        values = {"every": False, "libraries": ["libseries"], "rating": "", "download": True, "delete": False, "streams": 0}
+        r, got = self.call("POST", "/api/shared/jellyfin/people/access", {"ids": ["u2", "u3"], "values": values})
+        self.assertEqual((r.status, got.get("reason")), (400, "confirm"))
+        self.assertEqual(self.server.changes(), [])
+        r, got = self.call("POST", "/api/shared/jellyfin/people/access", {"ids": ["u2", "u3"], "values": values, "confirmed": True})
+        self.assertEqual(r.status, 200, got)
+        self.assertTrue(got["said"].startswith("Jellyfin: 2 people given new access. Alex: every library"), got["said"])
+        r, got = self.call("POST", "/api/shared/jellyfin/people/access", {"ids": ["u2"], "values": {**values, "rating": "999"}, "confirmed": True})
+        self.assertEqual((r.status, got["errors"][0]["key"]), (400, "rating"))
+
+    def test_a_schedule_needs_no_confirmation_and_is_read_back(self):
+        r, got = self.call("POST", "/api/shared/jellyfin/tasks/schedule", {"ids": ["t1"], "values": {"how": "time", "day": "Monday", "at": "02:00"}})
+        self.assertEqual(r.status, 200, got)
+        self.assertEqual(got["changes"][0], {"id": "t1", "name": "Scan media library", "before": "every 12 hours", "after": "every Monday at 02:00"})
+        self.assertEqual(self.call("POST", "/api/shared/jellyfin/tasks/schedule", {"ids": ["t1", "t2"], "values": {"how": "manual"}})[0].status, 400)

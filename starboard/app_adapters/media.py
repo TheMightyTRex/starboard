@@ -16,7 +16,16 @@ NEEDS = {"people": "admin_users", "libraries": "admin_libraries", "tasks": "admi
          "devices": "admin_devices", "keys": "admin_keys"}
 # Changes offered only when the server lists them in its shared_actions (DASH-860): written for Jellyfin first, and for
 # Emby and Plex only where each has been tried.
-ASKED = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove")}
+ASKED = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"), ("people", "access"), ("tasks", "schedule")}
+
+
+def _access_words(a, libraries):
+    names = {r["id"]: r["name"] for r in libraries}
+    where = "every library" if a["every"] else ", ".join(names.get(x, "a library no longer there") for x in a["libraries"]) or "no library"
+    rights = [w for w, on in (("download", a["download"]), ("delete", a["delete"])) if on]
+    return "; ".join([where, f"rating up to {a['rating']}" if a["rating"] else "any rating",
+                      ("can " + " and ".join(rights)) if rights else "cannot download or delete",
+                      f"{a['streams']} streams at once" if a["streams"] else "any number of streams"])
 
 
 def _result(done, skipped):
@@ -54,6 +63,44 @@ class MediaServerAdapter(AppAdapter):
 
     def people_remove(self, services_list, ids, how=""):
         return self.ms.admin_users_change(services_list, ids, "remove")
+
+    def people_access_form(self, services_list, ids):
+        if not ids:
+            raise ValueError("Choose at least one person first")
+        now = self.ms.admin_user_access(services_list, ids[0])
+        if now is None:
+            raise LookupError("That person is not there any more")
+        libs = self.libraries(services_list)
+        who = now["name"] if len(ids) == 1 else f"these {len(ids)} people"
+        return {"values": {k: now[k] for k in ("every", "libraries", "rating", "download", "delete", "streams")},
+                "schema": {"schema": 1, "id": f"{self.id}.people.access", "title": f"Access for {who}"[:120],
+                           "about": "What each chosen person can use. Starboard changes only these and leaves the rest of the account as it is.",
+                           "groups": [{"id": "access", "title": "What they can use", "fields": [
+                               {"key": "every", "kind": "switch", "label": "Every library, and new ones as they are added"},
+                               {"key": "libraries", "kind": "choices", "label": "Libraries", "show_if": {"key": "every", "value": False},
+                                "choices": [{"value": r["id"], "label": r["name"]} for r in libs]},
+                               {"key": "rating", "kind": "choice", "label": "Highest rating they can watch",
+                                "choices": [{"value": "", "label": "No limit"}] + [{"value": v, "label": w} for v, w in self.ms.admin_ratings(services_list)],
+                                "hint": "Anything rated higher is hidden from them."},
+                               {"key": "download", "kind": "switch", "label": "Can download films and episodes"},
+                               {"key": "delete", "kind": "switch", "label": "Can delete films and episodes", "hint": "Deleting removes the file from the disk."},
+                               {"key": "streams", "kind": "number", "label": "Most streams at once", "min": 0, "max": 50,
+                                "hint": "0 for no limit."}]}]}}
+
+    def people_access(self, services_list, ids, how=""):
+        done, skipped = [], []
+        libs = None
+        for i in ids[:50]:
+            was = self.ms.admin_user_access(services_list, i)
+            if was is None:
+                skipped.append({"id": i, "name": "", "why": "That person is not there any more"})
+                continue
+            if not isinstance(how, dict):
+                raise ValueError("Choose what they can use first")
+            libs = libs if libs is not None else self.libraries(services_list)
+            now = self.ms.admin_user_access_set(services_list, i, how)
+            done.append({"id": i, "name": was["name"], "before": _access_words(was, libs), "after": _access_words(now, libs)})
+        return _result(done, skipped)
 
     # Libraries ------------------------------------------------------------------------------------------------------
     def libraries(self, services_list):
@@ -153,6 +200,38 @@ class MediaServerAdapter(AppAdapter):
                 self.ms.admin_run_task(services_list, i)
                 done.append({"id": i, "name": rows[i]["name"]})
         return {"changed": len(done), "skipped": skipped, "done": done}
+
+    def tasks_schedule_form(self, services_list, ids):
+        if len(ids) != 1:
+            raise ValueError("Choose one task")
+        now = self.ms.admin_task_when(services_list, ids[0])
+        if now is None:
+            raise LookupError("That task is not there any more")
+        days = [{"value": "every", "label": "Every day"}] + [{"value": d, "label": f"Every {d}"} for d in self.ms.DAYS]
+        about = f"Now: {now['words']}." + (" Saving keeps only the one time below." if now["more"] else "")
+        return {"values": {k: now[k] for k in ("how", "hours", "day", "at")},
+                "schema": {"schema": 1, "id": f"{self.id}.tasks.schedule", "title": f"When {now['name']} runs"[:120], "about": about,
+                           "groups": [{"id": "when", "title": "When it runs", "about": about, "fields": [
+                               {"key": "how", "kind": "choice", "label": "Runs", "required": True, "choices": [
+                                   {"value": "time", "label": "At a set time"}, {"value": "interval", "label": "Every few hours"},
+                                   {"value": "startup", "label": "When the server starts"}, {"value": "manual", "label": "Only when you run it"}]},
+                               {"key": "hours", "kind": "number", "label": "Hours between runs", "min": 1, "max": 168, "show_if": {"key": "how", "value": "interval"}},
+                               {"key": "day", "kind": "choice", "label": "Day", "choices": days, "show_if": {"key": "how", "value": "time"}},
+                               {"key": "at", "kind": "time", "label": "Time", "show_if": {"key": "how", "value": "time"},
+                                "hint": "In the server's time zone."}]}]}}
+
+    def tasks_schedule(self, services_list, ids, how=""):
+        done, skipped = [], []
+        for i in ids[:1]:
+            was = self.ms.admin_task_when(services_list, i)
+            if was is None:
+                skipped.append({"id": i, "name": "", "why": "That task is not there any more"})
+                continue
+            if not isinstance(how, dict):
+                raise ValueError("Choose when it runs first")
+            now = self.ms.admin_task_when_set(services_list, i, how)
+            done.append({"id": i, "name": was["name"], "before": was["words"], "after": now["words"]})
+        return _result(done, skipped)
 
     # Backups --------------------------------------------------------------------------------------------------------
     def backups(self, services_list):
