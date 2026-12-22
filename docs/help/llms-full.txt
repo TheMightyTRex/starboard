@@ -5826,16 +5826,16 @@ needs a Starboard release and a security review.
 
 - **Only what it was allowed.** An operation whose permission the person did not approve, an unknown one, or another
   app's gets 404. So does a person's key, another plug-in's key, or a plug-in that is turned off.
-- **Arguments are checked.** Each argument has a kind. An id must match its pattern in full, a choice must be one
-  offered and a number must be a whole number in range. Anything else, an extra field or a body over 2 KB gets 400
-  before any call. Starboard builds the path, query and body itself, never from what the plug-in sends.
+- **Arguments are checked.** An id must match its pattern in full, a choice must be one offered and a number must
+  be a whole number in range. Anything else gets 400 before any call. Starboard builds the path, query and body
+  itself.
 - **Limits.** Each operation has its own limit for each plug-in, and a plug-in makes one call at a time. Over it, the
   answer is 429 with `Retry-After`.
 - **A person reviews risky changes.** `jellyfin.task.run` does not run at once. The answer is
   `{"ok": true, "waiting": "<id>"}`, and the change waits on the plug-in's page, at most 5 at a time. It runs only
   after the person reads it and gives Starboard's password. If anything changed since they read it, it does not run.
-- **Errors in words.** 409 `not_set_up` when the app has no saved address and key, 409 `too_many_waiting` when 5
-  changes wait, and 502 `app_failed` when the app did not do it. Starboard never follows a redirect.
+- **Errors in words.** 409 `not_set_up` means the app has no saved address and key. 409 `too_many_waiting` means 5
+  changes wait. 502 `app_failed` means the app did not do it, and Starboard never follows a redirect.
 - **A record.** Starboard keeps the last 50 calls on the plug-in's page, under **What it asked other apps to do**,
   and one audit line for each. Neither has an argument value or a key.
 
