@@ -2738,7 +2738,8 @@ check("VPN-04", "the VPN is added back, with Gluetun", (await api("/api/download
 console.log("\n== LOG-01 Log limits and Delete all logs, by keyboard (DASH-451)");
 await open("settings-general-backup.html#logs");
 await page.locator("#logs-now").filter({ hasText: /^Now: |no logs/ }).waitFor({ timeout: 10000 });
-const sizeSelect = page.locator('select[aria-labelledby="lg-size-l"]');
+const sizeSelect = page.locator("#f-gn-logs-limits-max_mb");  // the shared settings form (DASH-868)
+await sizeSelect.waitFor({ timeout: 10000 });
 check("LOG-01", "No more than shows 50 MB, the default", (await sizeSelect.inputValue()) === "50");
 await sizeSelect.focus();
 await page.keyboard.press("ArrowUp");  // 25 MB, chosen by keyboard

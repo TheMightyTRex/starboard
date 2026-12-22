@@ -1,0 +1,108 @@
+{
+ "schema": 1,
+ "id": "starboard.logs",
+ "title": "Logs",
+ "app": "Starboard",
+ "groups": [
+  {
+   "id": "limits",
+   "title": "How long and how much",
+   "fields": [
+    {
+     "key": "keep_days",
+     "kind": "choice",
+     "label": "Keep logs for",
+     "keep_current": true,
+     "hint": "Older days are removed when a new day starts, and at once when you change this.",
+     "cost": "Costs about: a few kilobytes a day on disk (about 100 KB a month for a quiet server). Nothing in memory.",
+     "choices": [
+      {
+       "value": "7",
+       "label": "7 days"
+      },
+      {
+       "value": "14",
+       "label": "14 days"
+      },
+      {
+       "value": "30",
+       "label": "30 days"
+      },
+      {
+       "value": "60",
+       "label": "60 days"
+      },
+      {
+       "value": "90",
+       "label": "90 days"
+      },
+      {
+       "value": "180",
+       "label": "180 days"
+      },
+      {
+       "value": "365",
+       "label": "A year"
+      }
+     ]
+    },
+    {
+     "key": "max_mb",
+     "kind": "choice",
+     "label": "No more than",
+     "keep_current": true,
+     "hint": "All of Starboard's logs together. When they reach this, the oldest days are removed, whichever limit comes first.",
+     "cost": "Costs about: nothing between days. Starboard counts what it writes as it writes it, so the size is only checked when the count passes the limit.",
+     "choices": [
+      {
+       "value": "10",
+       "label": "10 MB"
+      },
+      {
+       "value": "25",
+       "label": "25 MB"
+      },
+      {
+       "value": "50",
+       "label": "50 MB"
+      },
+      {
+       "value": "100",
+       "label": "100 MB"
+      },
+      {
+       "value": "250",
+       "label": "250 MB"
+      },
+      {
+       "value": "500",
+       "label": "500 MB"
+      }
+     ]
+    },
+    {
+     "key": "detail",
+     "kind": "choice",
+     "label": "Detailed logging",
+     "keep_current": true,
+     "hint": "For reporting a problem: adds every page request and every call to your apps, and the full detail of errors. Personal details are still removed.",
+     "cost": "Costs about: one short line per page request and per call to your apps, about 1 to 5 MB a day on a busy dashboard. For 24 hours turns off itself, so it cannot fill the disk.",
+     "choices": [
+      {
+       "value": "off",
+       "label": "Off"
+      },
+      {
+       "value": "day",
+       "label": "For 24 hours"
+      },
+      {
+       "value": "on",
+       "label": "Until I turn it off"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "id": "starboard.person",
+ "title": "Details",
+ "app": "Starboard",
+ "groups": [
+  {
+   "id": "details",
+   "title": "Details",
+   "fields": [
+    {
+     "key": "name",
+     "kind": "text",
+     "label": "Name",
+     "required": true,
+     "max_length": 40,
+     "hint": "How you tell them apart. Up to 40 letters."
+    },
+    {
+     "key": "email",
+     "kind": "text",
+     "label": "Email address (optional)",
+     "max_length": 320,
+     "hint": "Only for your own notes. Starboard never sends email."
+    },
+    {
+     "key": "role",
+     "kind": "choice",
+     "label": "Role",
+     "required": true,
+     "choices": [
+      {
+       "value": "household",
+       "label": "Household member",
+       "hint": "Uses the apps, and can ask for things where an app allows it."
+      },
+      {
+       "value": "child",
+       "label": "Child",
+       "hint": "Uses the apps. Each app sets its own limits, and not every app can limit a child."
+      },
+      {
+       "value": "guest",
+       "label": "Guest",
+       "hint": "A few apps for a short time. Remove them when the visit ends."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

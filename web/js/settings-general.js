@@ -99,35 +99,15 @@ async function removeCategory(name) {
 
 function startGeneral() {
   const holder = $("#general-sections");
-  // Names (settings pattern 5): the server name and the dashboard name, one form with one Save at its foot.
-  const siteName = el("input", { class: "input", name: "site_name", maxlength: "60", required: true, value: config.site_name });
-  const serverName = el("input", { class: "input", name: "server_name", maxlength: String(config.server_name_max || 10),
-    value: config.server_name || "", autocomplete: "off", spellcheck: "false" });
-  const serverField = field("Server name", serverName, { hint: `Up to ${config.server_name_max || 10} characters, such as T-Rex. Shown at the start of the level 1 menu on every page. Leave it empty to show no name.`, short: true });
-  const namesForm = el("form", { novalidate: true, class: "form-stack" }, serverField,
-    field("Dashboard name", siteName, { required: true }),
-    el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), SharedComponents.savedSlot("names-saved")));
-  // A count under the box, read with the hint but not announced on every key.
-  const max = config.server_name_max || 10;
-  const count = el("span", { class: "hint", id: `${serverName.id}-count` });
-  const recount = () => { count.textContent = `${serverName.value.length} of ${max} characters`; };
-  serverName.after(count);
-  serverName.moreHints = [count.id];
-  serverName.setAttribute("aria-describedby", `${serverName.fieldHint.id} ${count.id}`);
-  serverName.addEventListener("input", recount);
-  recount();
-  namesForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    setError(siteName, "");
-    setError(serverName, "");
-    if (!siteName.value.trim()) { setError(siteName, "Enter a name for the dashboard"); siteName.focus(); return; }
-    try {
-      await saveGeneral({ site_name: siteName.value, server_name: serverName.value });
-      SharedComponents.savedHere("names-saved");
-      document.title = document.title.replace(/ · [^·]*$/, ` · ${config.site_name}`);
-      showServerName(config.server_name);
-    } catch (err) { setError(serverName, err.message); serverName.focus(); }
-  });
+  // Names (settings pattern 5, on the shared renderer since DASH-868): the server name and the dashboard name, one group
+  // with Save changes. The menu, the tab title and every [data-site-name] follow the saved names at once.
+  const namesSaved = (out) => {
+    config.server_name = out.values.server_name || "";
+    config.site_name = out.values.site_name;
+    $$("[data-site-name]").forEach((n) => { n.textContent = config.site_name; });
+    document.title = document.title.replace(/ · [^·]*$/, ` · ${config.site_name}`);
+    showServerName(config.server_name);
+  };
 
   // Categories
   const newName = el("input", { class: "input", id: "category-name", maxlength: "40", placeholder: "For example: Home", autocomplete: "off" });
@@ -215,22 +195,9 @@ function startGeneral() {
   const styleForm = wants(holder, "gn-style") ? el("div", { class: "stack-4" }, el("div", { class: "stack-2" }, styleSaid, el("div", { class: "actions" }, styleResetBtn, styleChoose)),
     ownColoursChoice("gn-own")) : null;
 
-  // Coming up: selects that apply at once.
-  const upcomingSelect = (key, labelId, options) => {
-    const select = el("select", { class: "select", "aria-labelledby": labelId },
-      options.map(([value, label]) => el("option", { value: String(value), text: label, selected: String(config[key]) === String(value) })));
-    select.addEventListener("change", async () => {
-      const before = config[key];
-      try { await saveGeneral({ [key]: key === "upcoming_days" ? Number(select.value) : select.value }, true); }
-      catch (err) { select.value = String(before); problem(err.message); }
-    });
-    return select;
-  };
-  const dayChoices = (config.upcoming_days_choices || [7, 14, 30, 60, 90]).map((n) => [n, n === 7 ? "1 week" : n === 14 ? "2 weeks" : `${n} days`]);
-
   holder.removeAttribute("aria-busy");
   holder.replaceChildren(...onlyParts(holder, [
-    section("gn-name", "Names", "The server name shows at the start of the menu. The dashboard name shows in the browser tab and in alerts.", namesForm),
+    wants(holder, "gn-name") ? schemaPart("gn-name", "Names", { page: "names", id: "gn", what: "change the names", onSaved: namesSaved }) : null,
     // DASH-780: the indexers (sites to search) are Reelix's, so they live on Settings, Apps, Reelix; this is the way in from General.
     config.services.some((x) => x.icon === "reelix") ? section("gn-idx", "Indexers (sites to search)",
       "Reelix's indexers, the torrent sites and Usenet sites it searches. Add one, turn one off or find out which are not working.",
@@ -241,12 +208,9 @@ function startGeneral() {
       el("ul", { class: "settings-rows" },
         settingRow("Home address", "In Health first and Tiles, the address is the link that opens the app. Copy it from the app's details.", cardSwitch("show_home_address", "card-home-l"), "card-home-l"),
         settingRow("Outside address", "With a copy button, when the app has one.", cardSwitch("show_outside_address", "card-out-l"), "card-out-l"))),
-    el("div", { id: "coming-up" }, section("gn-up", "Coming up", "What the Coming up page shows. These apply at once.",
-      el("ul", { class: "settings-rows" },
-        settingRow("View", "List shows releases by day; Calendar shows them on a month. The switch on the page changes this too.",
-          upcomingSelect("upcoming_view", "up-view-l", [["list", "List"], ["calendar", "Calendar"]]), "up-view-l"),
-        settingRow("How far ahead", withCost("Releases from today to this far ahead, plus yesterday's.", "upcoming"),
-          upcomingSelect("upcoming_days", "up-days-l", dayChoices), "up-days-l")))),
+    // Coming up (DASH-868): the shared renderer's group of choices, each saved at once.
+    wants(holder, "gn-up") ? el("div", { id: "coming-up" }, schemaPart("gn-up", "Coming up", { page: "coming-up", id: "gn", what: "change Coming up",
+      onSaved: (out) => { config.upcoming_view = out.values.upcoming_view; config.upcoming_days = Number(out.values.upcoming_days); } })) : null,
     wants(holder, "gn-dh") ? el("div", { id: "download-hours" }, downloadHoursSection("gn-dh")) : null,
     section("gn-guide", "Set-up guide", "Finds your apps and walks through what Starboard can do. Running it again changes nothing until you press Continue.",
       el("div", { class: "actions" }, el("a", { class: "btn", href: "/setup-guide.html" }, icon("play"), config.setup_guide_done ? "Run the set-up guide again" : "Run the set-up guide"),
@@ -320,33 +284,19 @@ async function renderFeedback() {
 // The figures come from /api/logs/limits once the page is drawn (loadLogLimits); nothing is asked again on a timer.
 let logLimits = null;
 
-const LOG_DAYS = [[7, "7 days"], [14, "14 days"], [30, "30 days"], [60, "60 days"], [90, "90 days"], [180, "180 days"], [365, "A year"]];
-
-const LOG_SIZES = [[10, "10 MB"], [25, "25 MB"], [50, "50 MB"], [100, "100 MB"], [250, "250 MB"], [500, "500 MB"]];
-
 function logsSection(withDelete) {
-  const saveLimit = async (key, value) => {
-    await saveGeneral({ logs: { [key]: Number(value) } }, true);
-    await loadLogLimits();
-  };
   return topicGroup("gn-logs", "Logs", "What Starboard did and every problem it met, on System, Logs. Personal details (passwords, API keys, addresses, names) are removed before anything is written.",
-    cardSection("gn-logs-limits", "How long and how much", "",
-    el("ul", { class: "settings-rows" },
-      settingRow("Keep logs for", withCost("Older days are removed when a new day starts, and at once when you change this.", "logKeep"),
-        logPick("lg-keep-l", LOG_DAYS, config.logs.keep_days, (v) => saveLimit("keep_days", v)), "lg-keep-l"),
-      settingRow("No more than", withCost("All of Starboard's logs together. When they reach this, the oldest days are removed, whichever limit comes first.", "logSize"),
-        logPick("lg-size-l", LOG_SIZES, config.logs.max_mb ?? 50, (v) => saveLimit("max_mb", v)), "lg-size-l"),
-      settingRow("Detailed logging", withCost("For reporting a problem: adds every page request and every call to your apps, and the full detail of errors. Personal details are still removed.", "logDetail"),
-        logPick("lg-detail-l", [["off", "Off"], ["day", "For 24 hours"], ["on", "Until I turn it off"]], config.logs.detail,
-          (v) => saveGeneral({ logs: { detail: v } }, true)), "lg-detail-l")),
-    el("div", { class: "stack-2" },
+    // How long and how much (DASH-868): the shared renderer's group of choices, each saved at once and applied at once.
+    schemaPart("gn-logs-limits", "How long and how much", { page: "logs", id: "gn-logs", heading: 3, what: "change the log limits",
+      onSaved: (out) => { config.logs = { ...config.logs, keep_days: Number(out.values.keep_days), max_mb: Number(out.values.max_mb), detail: out.values.detail }; loadLogLimits(); } },
+    [el("div", { class: "stack-2" },
       el("h4", { text: "What the limits cover" }),
       el("p", { class: "small", text: "Starboard's own log, one file a day, with the lines from its jobs, updates and plug-ins. Also the API's audit log and the last Starboard update's log. Plug-ins keep no log files in Starboard." }),
       el("p", { class: "small", id: "logs-now", text: "Checking the logs…" })),
     el("div", { class: "stack-2" },
       el("h4", { text: "The apps' own logs" }),
       el("p", { class: "small", id: "logs-apps", text: "Asking Docker…" })),
-    el("div", { class: "actions" }, el("a", { class: "btn", href: "/system-logs.html" }, icon("scroll-text"), "Open the logs"))),
+    el("div", { class: "actions" }, el("a", { class: "btn", href: "/system-logs.html" }, icon("scroll-text"), "Open the logs"))]),
     withDelete ? logsDangerSection() : null);
 }
 
@@ -395,15 +345,6 @@ function logsDangerSection() {
   return el("div", { id: "delete-logs" }, dangerCard("gn-logdel", "Delete all logs", "Removes Starboard's logs now, before the limits would. It asks for your password first.",
     el("p", { class: "small", id: "logs-delete-size", text: "Checking the logs…" }),
     el("div", { class: "actions" }, button), status));
-}
-
-function logPick(labelId, options, value, onChange) {
-  const select = el("select", { class: "select", "aria-labelledby": labelId },
-    options.map(([v, t]) => el("option", { value: String(v), text: t, selected: String(v) === String(value) })));
-  select.addEventListener("change", async () => {
-    try { await onChange(select.value, select.selectedOptions[0].text); } catch (e) { problem(e.message); }
-  });
-  return select;
 }
 
 // Long lists (DASH-277): long lists load more by themselves, or wait for Show more. Added after General's other parts.

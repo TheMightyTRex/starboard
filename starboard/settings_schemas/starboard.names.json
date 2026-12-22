@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "id": "starboard.names",
+ "title": "Names",
+ "app": "Starboard",
+ "groups": [
+  {
+   "id": "name",
+   "title": "Names",
+   "about": "The server name shows at the start of the menu. The dashboard name shows in the browser tab and in alerts.",
+   "fields": [
+    {
+     "key": "server_name",
+     "kind": "text",
+     "label": "Server name",
+     "max_length": 10,
+     "hint": "Up to 10 characters, such as T-Rex. Shown at the start of the level 1 menu on every page. Leave it empty to show no name."
+    },
+    {
+     "key": "site_name",
+     "kind": "text",
+     "label": "Dashboard name",
+     "required": true,
+     "max_length": 60
+    }
+   ]
+  }
+ ]
+}
