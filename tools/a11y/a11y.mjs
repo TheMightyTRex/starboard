@@ -935,6 +935,8 @@ if (!pages.length || pages.some((p) => p.includes("settings-plugin"))) {
     await page.route(/\/api\/shared\/kavita/, shared);
     await page.goto(`${base}/settings-plugin.html?id=kavita`);
     await settle();
+    await page.getByRole("tab", { name: "Administration" }).click().catch(() => {});  // the section may be in its own topic tab
+    await page.getByRole("button", { name: "Read the libraries" }).waitFor();
     await page.getByRole("button", { name: "Read the libraries" }).click();
     await page.getByRole("button", { name: "Read the scheduled tasks" }).click();
     await page.waitForTimeout(500);

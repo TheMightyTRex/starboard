@@ -692,12 +692,14 @@ async function taskPanel(p, a, tid, opener, said) {
 const SHARED_PLUGINS = ["kavita"];
 function sharedAppSection(p) {
   if (!SHARED_PLUGINS.includes(p.id) || p.state !== "enabled") return null;
-  const root = el("div", { class: "settings-sections", "data-shared-plugin": p.id, "aria-busy": "true" }, el("p", { class: "muted", text: "Loading…" }));
+  const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });
+  const say = (tone, title, text) => said.replaceChildren(notice(tone, title, text));
+  const box = el("div", { class: "stack-4", "aria-busy": "true" }, el("p", { class: "muted", text: "Loading…" }));
   if (!$('link[href="/css/parts/data-list.css"]')) document.head.append(el("link", { rel: "stylesheet", href: "/css/parts/data-list.css" }));
   schemaParts().then(() => loadScript("/js/parts/data-list.js")).then(() => loadScript("/js/list-table.js")).then(() => loadScript("/js/shared-pages.js"))
-    .then(() => drawSharedPages(root, p.id))
-    .catch((err) => { root.removeAttribute("aria-busy"); root.replaceChildren(el("p", { class: "field-error", text: err.message })); });
-  return root;
+    .then(async () => { const parts = await sharedParts(p.id, say); box.removeAttribute("aria-busy"); box.replaceChildren(versionRow(p.id), ...parts); })
+    .catch((err) => { box.removeAttribute("aria-busy"); box.replaceChildren(notice("warning", "Some parts did not load", err.message)); });
+  return section(`pl-${p.id}-admin`, "Administration", "The version, and each part reads the app only when you ask.", said, box);
 }
 
 function appSettingsSection(p) {
