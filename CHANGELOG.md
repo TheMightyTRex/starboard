@@ -19,6 +19,11 @@ add features.
   - Folders: the downloads folder and the folder for downloads in progress. Queueing: how many torrents run at once. Seeding limits: a share ratio, a time, and what qBittorrent does then.
   - **Administration**, **Categories and their folders** adds a category with its folder, gives one another folder, and removes one with your Starboard password.
   - Each change is written into qBittorrent, read back and said in words. A folder qBittorrent did not take is said too.
+- **Audiobookshelf's libraries, scans and backups from Starboard (DASH-863):** Settings, Apps, Audiobookshelf has **Administration** with **Libraries**, **Scheduled tasks** and **Backups**.
+  - Libraries: scan one or every library, add a library, change its name and folders, or remove it. Starboard checks that Audiobookshelf can reach each folder first.
+  - Scheduled tasks: the backup and each library's scan. Run one now, or set when it runs and how many backups are kept.
+  - Backups: Audiobookshelf's own backups, with **Back up now**. Tried on a real Audiobookshelf 3.0.0.
+  - After a change on a row, focus goes back to the same button on that row, for Jellyfin, Plex and Emby too.
 - **Subtitles for Reelix and Bazarr in one place (DASH-862):** Settings, Apps, Reelix has a **Subtitles** section: languages, kinds, OpenSubtitles.com and Stremio add-ons. When Bazarr runs beside Reelix, it also gives Bazarr those languages, the OpenSubtitles.com account and its sources, and keeps Bazarr's other settings.
 - **Tasks in the apps that plug-ins install (DASH-865):** plug-in API 1.34 adds buttons that run tasks in the app.
   - Kavita, Seerr, Maintainerr, Tdarr and Wizarr use them on their plug-in page.

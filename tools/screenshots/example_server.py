@@ -49,6 +49,8 @@ JF_ADMIN = MediaServerStandIn()  # the made-up Jellyfin's libraries, kept as cha
 from tests.download_apps_stand_in import NzbgetStandIn, QBittorrentStandIn  # noqa: E402
 QB_ADMIN = QBittorrentStandIn()  # the made-up qBittorrent's categories and settings, kept as changed (DASH-861)
 NZB_ADMIN = NzbgetStandIn()  # the made-up NZBGet's news servers, categories and folders (DASH-861)
+from tests.abs_stand_in import AbsStandIn  # noqa: E402
+ABS_ADMIN = AbsStandIn()  # the made-up Audiobookshelf's libraries, backups and timetable, kept as changed (DASH-863)
 
 GB, TB = 1024 ** 3, 1024 ** 4
 DISKS = {"Media pool": (24 * TB, 14.2 * TB), "System disk": (0.5 * TB, 0.12 * TB), "Disk 1": (8 * TB, 6.9 * TB),
@@ -1774,10 +1776,33 @@ class FakeArr(BaseHTTPRequestHandler):
             return self.send_json({"outcome": f"already {was}" if was == VPN_NOW["state"] else VPN_NOW["state"]})
         self._change("PUT")
 
+    def do_PATCH(self):
+        if self.path.startswith("/abs/"):
+            return self.abs_admin("PATCH")
+        return self.send_json({"message": "not in the example"}, 404)
+
     def do_DELETE(self):
         if self.path.startswith("/jf/"):
             return self.media_admin("DELETE")
+        if self.path.startswith("/abs/"):
+            return self.abs_admin("DELETE")
         self._change("DELETE")
+
+    def abs_admin(self, method):
+        """The made-up Audiobookshelf's changes (tests/abs_stand_in.py); 404 for anything else."""
+        length = int(self.headers.get("Content-Length") or 0)
+        body = json.loads(self.rfile.read(length) or b"null") if length else None
+        got = ABS_ADMIN.handle(method, self.path[len("/abs"):], body)
+        if got is None:
+            return self.send_json({"message": "not in the example"}, 404)
+        if isinstance(got[1], str):
+            data = got[1].encode()
+            self.send_response(got[0])
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
+        return self.send_json(got[1], got[0])
 
     def media_admin(self, method):
         """The made-up Jellyfin's administration changes (tests/media_server_stand_in.py); 404 for anything else."""
@@ -1846,6 +1871,8 @@ class FakeArr(BaseHTTPRequestHandler):
         if p.startswith("/abs"):  # a made-up Audiobookshelf, for Settings, Audiobookshelf
             if p == "/abs/status":
                 return self.send_json({"app": "audiobookshelf", "serverVersion": "2.37.2"})
+            if not example_library.ABS_SERIES and ABS_ADMIN.handle("GET", p[len("/abs"):]) is not None:  # DASH-863: the shared pages
+                return self.abs_admin("GET")
             if p.startswith("/abs/api/users"):
                 return self.send_json({"users": [{"id": "u1", "username": "sam"}, {"id": "u2", "username": "alex"}, {"id": "u3", "username": "jo"}]})
             if example_library.ABS_SERIES:  # DASH-824: the series a group card is made from (EXAMPLE_SERIES_GROUPS=1)
@@ -1944,6 +1971,8 @@ def _post(self):
         return self.jellyfin("POST")
     if self.path.startswith("/jf/"):  # the made-up Jellyfin's administration changes (DASH-860)
         return self.media_admin("POST")
+    if self.path.startswith("/abs/"):  # the made-up Audiobookshelf's changes (DASH-863)
+        return self.abs_admin("POST")
     if self.path.startswith("/nzbget/jsonrpc"):  # the made-up NZBGet of the default install
         length = int(self.headers.get("Content-Length") or 0)
         call = json.loads(self.rfile.read(length) or b"{}") or {}
