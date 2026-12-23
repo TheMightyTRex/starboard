@@ -217,11 +217,11 @@ class SabnzbdUsenet(Usenet, unittest.TestCase):
                 data = {"services": self.s}
         now, _ = mod.read(App, "folders")
         self.assertEqual(now["pause_below"], 0, "SABnzbd's default: never")
-        self.assertEqual(mod.write(App, "folders", {"pause_below": 20}, now), ["SABnzbd, pause when free space is below: never before, 20 GB now"])
+        self.assertEqual(mod.write(App, "folders", {"pause_below": 20}, now), ["SABnzbd, pause when free space is under: never before, 20 GB now"])
         self.assertEqual(self.app_.misc["download_free"], "20G")
         now, _ = mod.read(App, "folders")
         self.assertEqual(now["pause_below"], 20)
-        self.assertEqual(mod.write(App, "folders", {"pause_below": 0}, now), ["SABnzbd, pause when free space is below: 20 GB before, never now"])
+        self.assertEqual(mod.write(App, "folders", {"pause_below": 0}, now), ["SABnzbd, pause when free space is under: 20 GB before, never now"])
         self.assertEqual(self.app_.misc["download_free"], "")
         for bad in (-1, 10001, "5", True):
             with self.assertRaises(ValueError):

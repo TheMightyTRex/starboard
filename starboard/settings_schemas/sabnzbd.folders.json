@@ -20,7 +20,7 @@
    "title": "Disk space",
    "about": "So a full disk does not stop your other apps.",
    "fields": [
-    {"key": "pause_below", "kind": "number", "label": "Pause when free space is below", "unit": "GB", "min": 0, "max": 10000, "hint": "SABnzbd pauses downloading when the downloads in progress folder has less free space than this. 0 means it never pauses."}
+    {"key": "pause_below", "kind": "number", "label": "Pause when free space is under", "unit": "GB", "min": 0, "max": 10000, "hint": "SABnzbd pauses downloading when the downloads in progress folder has less free space than this. 0 means it never pauses."}
    ]
   }
  ]

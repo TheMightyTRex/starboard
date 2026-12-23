@@ -641,7 +641,7 @@ class SabnzbdFolders(_FolderSettings):
         if cls.PAUSE[0] in values:
             n = values.pop(cls.PAUSE[0])
             if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= 10000:
-                raise ValueError("Pause when free space is below: give a whole number of GB from 0 to 10000")
+                raise ValueError("Pause when free space is under: give a whole number of GB from 0 to 10000")
             try:
                 services.sab(cls._service(app), "set_config", post=True, section="misc", keyword=cls.PAUSE[1], value=f"{n}G" if n else "")
             except ServiceError as e:
@@ -649,9 +649,9 @@ class SabnzbdFolders(_FolderSettings):
             now, _ = cls.read(app, page)
             said = lambda v: f"{v} GB" if v else "never"  # noqa: E731
             if now.get(cls.PAUSE[0]) != n:
-                done.append(f"SABnzbd kept pause when free space is below as {said(now.get(cls.PAUSE[0]))}. It could not use {said(n)}")
+                done.append(f"SABnzbd kept pause when free space is under as {said(now.get(cls.PAUSE[0]))}. It could not use {said(n)}")
             elif current.get(cls.PAUSE[0]) != n:
-                done.append(f"SABnzbd, pause when free space is below: {said(current.get(cls.PAUSE[0]))} before, {said(n)} now")
+                done.append(f"SABnzbd, pause when free space is under: {said(current.get(cls.PAUSE[0]))} before, {said(n)} now")
         return (super().write(app, page, values, current) if values else []) + done
 
     @staticmethod
