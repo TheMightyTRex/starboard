@@ -255,9 +255,9 @@ Plug-in API 1.36 lets Starboard keep Navidrome's admin password, because Navidro
   in, so a value copied elsewhere does not open. A value that does not open counts as no password.
 - **In use.** Opened only for one call. Starboard sends the Subsonic token (MD5 of password and a fresh salt), never
   the password, and never follows a redirect. The user name must be plain, so it cannot add to the address.
-- **Risk.** Anyone with Starboard's data folder has the key and the value together. That is the same as the other
-  keys Starboard keeps; the encryption keeps it out of plain view. A full backup carries both, encrypted with the
-  backup's own password. The admin can change Navidrome's password at any time.
+- **Risk.** Anyone with Starboard's data folder has the key and the value together, like the other keys
+  Starboard keeps; encryption keeps it out of plain view. A full backup carries both, encrypted with the backup's own
+  password. The admin can change Navidrome's password at any time.
 - **Tests.** `tests/test_plugin_api_136.py`.
 
 ### More processor and memory for a plug-in without its own page (DASH-885, 22 December 2026)

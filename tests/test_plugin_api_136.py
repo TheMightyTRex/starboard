@@ -13,7 +13,6 @@ import stat
 import tempfile
 import unittest
 import urllib.parse
-from unittest import mock
 
 from starboard import plugin_app_ops as ops, plugin_capabilities, plugin_forms, plugins, plugins_admin as pa, sealed
 from tests.test_plugin_api_134 import FakeApp, OwnApps
