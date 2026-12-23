@@ -65,4 +65,7 @@ async function tdDraw(said, box = $("#tdarr-sections"), inPlugin = false) {
     tdSection("td-done", "So far", others, done)].filter(Boolean));  // replaceChildren would write an empty notice as "null"
 }
 
-if ($("#tdarr-sections")) startPage().then(() => tdDraw());  // the plug-in page draws it itself
+// DASH-864: the shared parts below (scan, pause, try failed files again) draw their sections with settings-core's
+// section(), which this page does not load; the same settings pattern 1 stands in for it.
+if (typeof section === "undefined") globalThis.section = tdSection;
+if ($("#tdarr-sections")) startPage().then(() => tdDraw()).then(() => globalThis.startSharedPages?.());  // the plug-in page draws it itself

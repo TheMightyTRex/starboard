@@ -82,6 +82,21 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 - **Backups:** Audiobookshelf's own backups, newest first, with **Back up now**. A restore replaces everything and restarts
   Audiobookshelf, so it stays in Audiobookshelf's own page.
 
+## Tdarr and Dispatcharr
+
+**Settings**, then **Apps**, then **Tdarr** has **Administration** under its own settings:
+
+- **Libraries:** **Scan** looks for new and changed files in one library, and **Scan every library** in all of them.
+- **Scheduled tasks:** **Convert and check files** shows whether Tdarr is working. **Pause** stops it starting new work;
+  what is running finishes. **Resume** lets it start again.
+- **Try failed files again** shows how many conversions and health checks failed, and puts them back in Tdarr's queue.
+
+**Settings**, then **Apps**, then **Dispatcharr** has **Administration** too:
+
+- **Backups:** Dispatcharr's own backups, newest first, with **Back up now**.
+- **Scheduled tasks:** **Make a backup** with when it runs. **Change when** sets every day or one day a week, the time and
+  how many backups Dispatcharr keeps. A restore restarts Dispatcharr, so it stays in Dispatcharr's own page.
+
 ## Where each job is done
 
 The last part of **Administration**, **Where each job is done**, is a table of every administration job the server has. Each row is one of

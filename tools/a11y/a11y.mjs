@@ -803,6 +803,75 @@ if (!pages.length || pages.some((p) => p.includes("settings-audiobookshelf"))) {
   } catch (e) { add("settings-audiobookshelf.html, Administration read", "page", "error", why(e)); }
 }
 
+// Tdarr and Dispatcharr on the shared pages (DASH-864): the example server has neither app's adapter answers, so the
+// shared pages answer with made-up rows (page routes; nothing is asked of a Tdarr or a Dispatcharr). Read every part, in
+// Light, Dark and High contrast, then Pause on Tdarr's queue (focus back on its row) and When Make a backup runs.
+for (const [app, file, reads] of [["tdarr", "settings-tdarr.html", ["Read the libraries", "Read the scheduled tasks"]],
+  ["dispatcharr", "settings-dispatcharr.html", ["Read the scheduled tasks", "Read the backups"]]]) {
+  if (pages.length && !pages.some((p) => p.includes(file))) continue;
+  let paused = false;
+  const made = { tdarr: { "": { app: "tdarr", name: "Tdarr", ready: true, why: "", page: "", ideas: [
+      { id: "libraries", title: "Libraries", actions: [{ id: "scan", risk: "none" }] },
+      { id: "tasks", title: "Scheduled tasks", actions: [{ id: "run", risk: "none" }, { id: "pause", risk: "none" }, { id: "resume", risk: "none" }] }] },
+    "/version": { app: "tdarr", name: "Tdarr", version: "3.08.00", latest: "", update: null, said: "Not checked for updates yet" },
+    "/libraries": { rows: [{ id: "sb-films", name: "Films", type: "movies", folders: ["/media/movies"], count: null }, { id: "sb-series", name: "Series", type: "tvshows", folders: ["/media/tv"], count: null }] },
+    "/tasks": () => ({ rows: [{ id: "work", name: "Convert and check files", group: "Queue", state: paused ? "paused" : "running", when: "In the hours chosen above", last: "", can: [paused ? "resume" : "pause"] },
+      { id: "requeue", name: "Try failed files again", group: "Queue", state: "idle", when: "2 failed, only when you run it", last: "", can: ["run"] }] }),
+    "/tasks/pause": () => { paused = true; return { said: "Tdarr: 1 task paused. Convert and check files: running before, paused now", changed: 1, skipped: [], changes: [] }; } },
+  dispatcharr: { "": { app: "dispatcharr", name: "Dispatcharr", ready: true, why: "", page: "", ideas: [
+      { id: "tasks", title: "Scheduled tasks", actions: [{ id: "run", risk: "none" }, { id: "schedule", risk: "none", form: true }] },
+      { id: "backups", title: "Backups", actions: [{ id: "make", risk: "none" }] }] },
+    "/version": { app: "dispatcharr", name: "Dispatcharr", version: "0.13.0", latest: "", update: null, said: "Not checked for updates yet" },
+    "/tasks": { rows: [{ id: "backup", name: "Make a backup", group: "Backups", state: "idle", when: "Every day at 03:00, keeps 3", last: "2026-12-22 03:00" }] },
+    "/backups": { rows: [{ id: "dispatcharr-backup-2026.12.22.03.00.00.zip", name: "dispatcharr-backup-2026.12.22.03.00.00.zip", made: "2026-12-22T03:00:01+00:00", what: "48 KB" }] },
+    "/tasks/schedule/form": { values: { how: "time", day: "every", at: "03:00", keep: 3 }, about: {}, schema: { schema: 1, id: "dispatcharr.tasks.schedule", title: "When Make a backup runs",
+      groups: [{ id: "when", title: "When it runs", fields: [{ key: "how", kind: "choice", label: "Runs", required: true, choices: [{ value: "time", label: "At a set time" }, { value: "manual", label: "Only when you run it" }] },
+        { key: "at", kind: "time", label: "Time", show_if: { key: "how", value: "time" } }, { key: "keep", kind: "number", label: "Backups to keep", min: 1, max: 50, unit: "backups" }] }] } } } }[app];
+  const re = new RegExp(`/api/shared/${app}`);
+  const shared = (route) => {
+    const tail = new URL(route.request().url()).pathname.replace(re, "");
+    const got = typeof made[tail] === "function" ? made[tail]() : made[tail];
+    return got ? route.fulfill({ contentType: "application/json", body: JSON.stringify(got) }) : route.continue();
+  };
+  try {
+    await page.route(re, shared);
+    await page.goto(`${base}/${file}`);
+    await settle();
+    for (const label of reads) {
+      await page.getByRole("button", { name: label }).click();
+      await page.waitForTimeout(400);
+    }
+    await axe(`${file}, Administration read`, "light");
+    await structure(`${file}, Administration read`);
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe(`${file}, Administration read`, "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe(`${file}, Administration read`, "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    if (app === "tdarr") {
+      await page.getByRole("button", { name: "Pause Convert and check files" }).click();
+      await page.getByRole("button", { name: "Resume Convert and check files" }).waitFor();
+      const focus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+      if (focus !== "Resume Convert and check files") add(`${file}, Pause`, "focus", "error", `focus went to "${focus}", not the row's Resume`);
+      const live = await page.locator('[role="status"][aria-live="polite"]').filter({ hasText: "paused now" }).count();
+      if (!live) add(`${file}, Pause`, "live region", "error", "the result was not said in a polite status");
+    } else {
+      await page.getByRole("button", { name: "Change when Make a backup", exact: true }).click();
+      await page.getByRole("dialog", { name: "When Make a backup runs" }).getByRole("button", { name: "Save changes" }).waitFor();
+      await axe(`${file}, When Make a backup runs`, "light");
+      await structure(`${file}, When Make a backup runs`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+      const focus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+      if (focus !== "Change when Make a backup") add(`${file}, When Make a backup runs`, "focus", "error", `after Escape focus was on "${focus}"`);
+    }
+    console.log(`checked Administration on the ${app} page`);
+  } catch (e) { add(`${file}, Administration read`, "page", "error", why(e)); }
+  await page.unroute(re, shared);
+}
+
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
 // an alert dialog, in Light, Dark and High contrast; then Settings, Downloads, VPN with Remove the VPN's warning.
 if (!pages.length || pages.some((p) => p.includes("install-apps") || p.includes("settings-downloads"))) {

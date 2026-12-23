@@ -117,7 +117,7 @@ def _state(idea, row):
     if idea == "people":
         return ["administrator" if row.get("admin") else "not an administrator", "paused" if row.get("paused") else "active"]
     if idea == "tasks":
-        return ["running" if row.get("state") == "running" else "not running"]
+        return [{"running": "running", "paused": "paused"}.get(row.get("state"), "not running")]
     if idea == "playing":
         return ["paused" if row.get("paused") else "playing"]
     if idea == "news_servers":
@@ -152,7 +152,7 @@ VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("peopl
          ("libraries", "scan"): "asked to scan for new and changed files", ("libraries", "refresh"): "asked to refresh everything",
          ("libraries", "add"): "added", ("libraries", "edit"): "changed", ("libraries", "remove"): "removed",
          ("libraries", "empty_trash"): "emptied of items whose files have gone", ("people", "access"): "given new access", ("tasks", "schedule"): "given a new time to run",
-         ("tasks", "run"): "started", ("backups", "make"): "asked to make a backup",
+         ("tasks", "run"): "started", ("tasks", "pause"): "paused", ("tasks", "resume"): "resumed", ("backups", "make"): "asked to make a backup",
          ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped",
          ("categories", "add"): "added", ("categories", "edit"): "changed", ("categories", "remove"): "removed",
          ("news_servers", "add"): "added", ("news_servers", "edit"): "changed", ("news_servers", "remove"): "removed",
