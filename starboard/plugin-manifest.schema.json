@@ -425,6 +425,7 @@
      "reelix:offer",
      "reelix:read",
      "reelix:search",
+     "resources:more",
      "slot:media-server",
      "system:read",
      "usenet:servers"
