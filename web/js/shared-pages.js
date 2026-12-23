@@ -254,9 +254,10 @@ function sharedPart(ov, idea, say) {
             }
             const actions = spec.pick || spec.rowless ? [] : idea.actions.filter((a) => !SHARED_NEW.includes(a.id)).map((a) => {
               const b = button(a.id, ` ${words.name}`, { disabled: spec.off ? spec.off(r, a.id) : false, "data-action": a.id });
-              // Done: focus goes back to the same button on the same row, drawn again (DASH-863); else the row's first, else Read.
+              // Done: focus goes back to the same button on the same row, drawn again (DASH-863); else the row's first that is on
+              // (a task that runs has Run now off, DASH-890), else Read.
               const row = () => `#${id}-box [data-key="${CSS.escape(r.id)}"]`;
-              b.addEventListener("click", async () => { if (await change(a.id, [r.id], [words.name], b)) { await draw(); ([...document.querySelectorAll(`${row()} button[data-action="${a.id}"]`)].find((x) => !x.disabled) || document.querySelector(`${row()} button`) || $(`#${id}-read`))?.focus(); } });
+              b.addEventListener("click", async () => { if (await change(a.id, [r.id], [words.name], b)) { await draw(); ([...document.querySelectorAll(`${row()} button[data-action="${a.id}"]`)].find((x) => !x.disabled) || [...document.querySelectorAll(`${row()} button`)].find((x) => !x.disabled) || $(`#${id}-read`))?.focus(); } });
               return b;
             });
             return { key: r.id, selected: chosen.has(r.id), name: listName({ tick, name: words.name, sub: words.sub || null }), cells: spec.cells(r), actions };
