@@ -146,7 +146,7 @@ class Wizarr(_OwnApp):
             raise LookupError("That person is not there any more")
         ends = {str(u.get("expires") or "")[:10] for u in users}
         one = next(iter(ends)) if len(ends) == 1 else ""
-        about = "When their access ends, Wizarr turns their account off on the media server. Nothing is deleted."
+        about = "When their access ends, Wizarr turns their account off on the media server. Wizarr deletes nothing."
         return {"values": {"ends": "date" if one else "never", "date": one or ""},
                 "schema": {"schema": 1, "id": "wizarr.people.access", "title": "How long access lasts", "about": about,
                            "groups": [{"id": "access", "title": "How long access lasts", "about": about, "fields": [

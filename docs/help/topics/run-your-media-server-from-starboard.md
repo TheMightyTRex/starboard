@@ -112,20 +112,21 @@ Kavita runs as a plug-in. Its page, under **Settings**, then **Plug-ins**, then 
 
 The Wizarr plug-in's page has **Administration**. Starboard uses the Wizarr API key you saved in the plug-in's settings:
 
-- **People:** the accounts made through Wizarr, with when their access ends. **Change access** sets a last day, or no
+- **People:** the accounts people made with a Wizarr link, with when their access ends. **Change access** sets a last day, or no
   end. **Remove** needs your Starboard password and removes the account from the media server too.
-- **Invitations:** each link, whether it is used, and when it ends. **Make an invitation** asks how long the link works,
-  whether it is for one person, how long their access lasts and which libraries they can use. **Remove** ends a link.
+- **Invitations:** each link, whether someone used it, and when it ends. **Remove** ends a link.
+- **Make an invitation** asks how long the link works and whether it is for one person. It also asks how long their
+  access lasts and which libraries they can use.
 - To pause or resume an account, use **People** in Starboard, which pauses it on the media server itself.
 
 The Seerr plug-in's page has **Administration** too, once Seerr is set up:
 
 - **People:** **Add people from Jellyfin** brings in people who are not in Seerr yet. **Change access** sets what each
-  person can do, such as request films or series. Seerr's owner keeps every right and cannot be removed.
+  person can do, such as request films or series. Seerr's owner keeps every right, and Starboard never removes it.
 - **Scheduled tasks:** Seerr's jobs. **Run now** starts one; **Change when** picks how often it runs.
-- **Notifications:** Discord, Slack, Telegram, Pushover, Gotify, ntfy or a webhook. **Change** fills one in and
-  switches it on or off, and needs your Starboard password. A token is never shown again. **Test** sends a message now.
-  Email stays in Seerr.
+- **Notifications:** Discord, Slack, Telegram, Pushover, Gotify, ntfy or a webhook. Email stays in Seerr.
+- **Change** fills one in and switches it on or off, and needs your Starboard password. Starboard never shows a token
+  again. **Test** sends a message now.
 
 ## Where each job is done
 
