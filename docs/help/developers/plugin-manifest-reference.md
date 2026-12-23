@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.34.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.35.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -161,6 +161,7 @@ people read every one, and the plug-in's API key gets only the read permissions 
 | `reelix:read` | Read what Reelix is downloading and what it still wants, through Starboard (API 1.33) | medium | none |
 | `reelix:search` | Ask Starboard to start a search in Reelix for one film, episode or series (API 1.33) | medium | none |
 | `reelix:offer` | Offer to add itself to Reelix as a download app or a site to search, only when you agree and give Reelix's admin password (API 1.31) | medium | none |
+| `resources:more` | Use more of this computer: up to 4 processor cores and 2 GB of memory, for heavy work such as converting films (API 1.35). For a plug-in without its own page: read [Resources](#resources) | medium | none |
 | `usenet:servers` | Use your news server's address and sign-in, from NZBGet or SABnzbd (API 1.6) | high | none |
 | `network:port` | Open its own web page on your home network, at a port Starboard chooses (API 1.13) | medium | none |
 | `appearance:styles` | Add styles to Display: colours, corners, a font and shadows, checked for accessibility | low | none |
@@ -376,6 +377,10 @@ what it writes. Each rule is there for one reason.
 
 The ceilings keep Starboard light on small servers, such as a Raspberry Pi. Each container's limits are shown to people
 before they add the plug-in.
+
+An app plug-in (with `network:port`) may ask for up to 2048 MB and 4.0 cores. From API 1.35, a plug-in without its own
+page may ask for the same with the permission `resources:more`, for heavy work such as converting films. People read
+the permission and the limits before they add it. Ask only for what the work needs, and keep the default low.
 
 ## App plug-ins
 
@@ -1131,6 +1136,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.35 | 22 December 2026 | `more-resources` and the permission `resources:more`: a plug-in without its own page may ask for the app ceiling of 2048 MB and 4 cores. Read [Resources](#resources) |
 | 1.34 | 22 December 2026 | `own-app-operations` and the permission `app:own`: named operations in the app an app plug-in runs, with the app's key kept by Starboard; an action may name an `operation` with `args`; `{setting:<key>}` in `env`. Read [Operations in its own app](plugin-api-reference.md#operations-in-its-own-app-api-134) |
 | 1.33 | 22 December 2026 | `app-operations` and six permissions (`jellyfin:refresh`, `jellyfin:read`, `jellyfin:people`, `jellyfin:manage`, `reelix:read`, `reelix:search`): named operations Starboard runs in an app for the plug-in, with the key it keeps. A plug-in with `starboard_api` from 1.33 cannot ask for `jellyfin:key` or `reelix:key`. Read [App operations](plugin-api-reference.md#app-operations-api-133) |
 | 1.32 | 21 December 2026 | `settings-schema`: settings and form pages in the shared settings schema, checked by Starboard, with the password gate raised for secrets and addresses. `task-progress`: an action marked `task` reports its steps, progress and log with `POST /api/v1/plugin/tasks/<id>` |

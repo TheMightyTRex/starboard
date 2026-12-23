@@ -244,6 +244,16 @@ Plug-in API 1.34 lets Starboard run named operations in the app an app plug-in i
   covers a key in the write-ahead log, filled arguments and a hostile list value. Last, it checks that an app with no
   sign-in gets no key, the person gate and the manifest.
 
+### More processor and memory for a plug-in without its own page (DASH-885, 22 December 2026)
+
+Plug-in API 1.35 adds the permission `resources:more`. A plug-in without `network:port` may then ask for the app
+ceiling (2048 MB and 4 cores), as an app plug-in may. It adds no reach: no port, no network, no folder.
+
+- **Risk.** Medium: a busy plug-in can slow other apps. The limits are shown before install, with the permission.
+  Starboard still sets the memory, processor and process limits in Docker, so the plug-in cannot go past them.
+- **Tests.** `tests/test_plugin_api_135.py` checks that the small ceiling holds without the permission, that the app
+  ceiling holds with it, and that the schema knows it.
+
 ### Plug-in settings forms and tasks with progress: the security look (DASH-858, 21 December 2026)
 
 Plug-in API 1.32 lets a plug-in describe its settings and form pages in the shared settings schema, and report the

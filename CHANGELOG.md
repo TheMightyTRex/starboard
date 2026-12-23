@@ -14,6 +14,7 @@ add features.
 - **Bazarr's tasks with Run now (DASH-890):** Settings, Apps, Reelix, **Subtitles** links to **Bazarr tasks**. It lists each of Bazarr's tasks, how often it runs and when it runs next, with **Run now**, such as **Search for Missing Movies Subtitles**.
   - When each task runs, Bazarr's other options and its wanted lists stay in Bazarr.
 - **Change when Emby's tasks run (DASH-888):** Emby's **Administration**, **Scheduled tasks** has **Change when**, as Jellyfin has. Starboard tried it on a real Emby 4.10.
+- **More processor for heavy plug-ins (DASH-885, plug-in API 1.35):** a plug-in such as Convert may use up to 4 cores and 2 GB. It needs the new permission `resources:more`. You read the permission and the limits before you add it.
 - **SABnzbd and NZBGet from Starboard (DASH-861):** Settings, Downloads, **Usenet** sets the app's finished, in progress and watched folders.
   - **News servers** adds, changes and removes a server, with **Test** before you save and beside each saved server. You give your Starboard password to add, change or remove one. A server's password is never shown.
   - **Categories and their folders** works as it does for qBittorrent.
