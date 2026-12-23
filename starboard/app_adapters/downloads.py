@@ -607,9 +607,52 @@ class _FolderSettings:
         return done
 
 
+def sab_gb(value):
+    """SABnzbd's size text ("", "10G", "500M", "1.5T" or bytes) as whole GB, rounded up so a small limit stays on."""
+    text = str(value or "").strip().upper().rstrip("B")
+    m = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*([KMGTP]?)", text)
+    if not m:
+        return 0
+    size = float(m.group(1)) * 1024 ** "_KMGTP".index(m.group(2) or "_") if m.group(2) else float(m.group(1))
+    return int(-(-size // 1024 ** 3)) if size > 0 else 0
+
+
 class SabnzbdFolders(_FolderSettings):
+    """The folders, and (DASH-889, research M63) one number: SABnzbd's download_free, the free space in the downloads in
+    progress folder below which it pauses. Sent as whole GB ("10G"), or "" for never."""
     APP = Sabnzbd
     KEYS = {"incomplete": "download_dir", "complete": "complete_dir", "watched": "dirscan_dir"}
+    PAUSE = ("pause_below", "download_free")
+
+    @classmethod
+    def read(cls, app, page):
+        try:
+            got = cls._get(cls._service(app))
+        except ServiceError as e:
+            raise settings_pages.AppProblem(str(e)) from None
+        values = {k: got.get(name, "") for k, name in cls.KEYS.items()}
+        values[cls.PAUSE[0]] = sab_gb(got.get(cls.PAUSE[1]))
+        return values, {}
+
+    @classmethod
+    def write(cls, app, page, values, current):
+        values = dict(values)
+        done = []
+        if cls.PAUSE[0] in values:
+            n = values.pop(cls.PAUSE[0])
+            if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= 10000:
+                raise ValueError("Pause when free space is below: give a whole number of GB from 0 to 10000")
+            try:
+                services.sab(cls._service(app), "set_config", post=True, section="misc", keyword=cls.PAUSE[1], value=f"{n}G" if n else "")
+            except ServiceError as e:
+                raise settings_pages.AppProblem(str(e)) from None
+            now, _ = cls.read(app, page)
+            said = lambda v: f"{v} GB" if v else "never"  # noqa: E731
+            if now.get(cls.PAUSE[0]) != n:
+                done.append(f"SABnzbd kept pause when free space is below as {said(now.get(cls.PAUSE[0]))}. It could not use {said(n)}")
+            elif current.get(cls.PAUSE[0]) != n:
+                done.append(f"SABnzbd, pause when free space is below: {said(current.get(cls.PAUSE[0]))} before, {said(n)} now")
+        return (super().write(app, page, values, current) if values else []) + done
 
     @staticmethod
     def _get(s):

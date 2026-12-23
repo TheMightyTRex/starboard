@@ -205,6 +205,30 @@ class SabnzbdUsenet(Usenet, unittest.TestCase):
         now, _ = mod.read(App, "folders")
         self.assertEqual(mod.write(App, "folders", {"watched": "/nowhere"}, now), ["SABnzbd kept watched folder as none. It could not use /nowhere"])
 
+    def test_pause_when_the_disk_is_nearly_full(self):  # DASH-889, research M63: one number, SABnzbd's download_free
+        mod = settings_pages.adapter("sabnzbd", "folders")
+        schema = mod.schema("folders", {})
+        settings_schema.check(schema)
+        field = next(f for g in schema["groups"] for f in g["fields"] if f["key"] == "pause_below")
+        self.assertEqual((field["kind"], field["unit"], field["min"]), ("number", "GB", 0))
+
+        class App:
+            class config:
+                data = {"services": self.s}
+        now, _ = mod.read(App, "folders")
+        self.assertEqual(now["pause_below"], 0, "SABnzbd's default: never")
+        self.assertEqual(mod.write(App, "folders", {"pause_below": 20}, now), ["SABnzbd, pause when free space is below: never before, 20 GB now"])
+        self.assertEqual(self.app_.misc["download_free"], "20G")
+        now, _ = mod.read(App, "folders")
+        self.assertEqual(now["pause_below"], 20)
+        self.assertEqual(mod.write(App, "folders", {"pause_below": 0}, now), ["SABnzbd, pause when free space is below: 20 GB before, never now"])
+        self.assertEqual(self.app_.misc["download_free"], "")
+        for bad in (-1, 10001, "5", True):
+            with self.assertRaises(ValueError):
+                mod.write(App, "folders", {"pause_below": bad}, now)
+        self.app_.misc["download_free"] = "500M"
+        self.assertEqual(mod.read(App, "folders")[0]["pause_below"], 1, "rounded up, so a small limit stays on")
+
     def test_sabnzbd_keeps_category_names_in_small_letters(self):
         self.assertEqual(self.a.categories_add(self.s, [], {"name": "Radio"})["done"][0]["name"], "radio")
 
