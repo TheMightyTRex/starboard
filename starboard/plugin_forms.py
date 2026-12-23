@@ -260,9 +260,15 @@ class ManifestSettings(_Plugin):
                     raise ValueError(f"{by_key[k]['label']}: choose a folder inside {', '.join(inside) or 'the media folder'}")
                 changes[k] = v
         values = self._values()
+        from . import plugin_app_ops
+        sealed_keys = plugin_app_ops.sealed_settings(self.pid)
         for k, v in changes.items():
             if v is None:
                 values.pop(k, None)
+            elif k in sealed_keys:  # API 1.36 (DASH-886): an app's password, kept encrypted; empty keeps the one there is
+                if v != "":
+                    from . import sealed
+                    values[k] = sealed.seal(self.data_dir, self.pid, k, v)
             else:
                 values[k] = v
         api_v1 = self._save(values)

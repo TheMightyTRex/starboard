@@ -14,6 +14,7 @@ add features.
 - **Bazarr's tasks with Run now (DASH-890):** Settings, Apps, Reelix, **Subtitles** links to **Bazarr tasks**. It lists each of Bazarr's tasks, how often it runs and when it runs next, with **Run now**, such as **Search for Missing Movies Subtitles**.
   - When each task runs, Bazarr's other options and its wanted lists stay in Bazarr.
 - **Change when Emby's tasks run (DASH-888):** Emby's **Administration**, **Scheduled tasks** has **Change when**, as Jellyfin has. Starboard tried it on a real Emby 4.10.
+- **Navidrome Scan now (DASH-886, plug-in API 1.36):** Starboard keeps Navidrome's admin password, encrypted, and runs **Scan now** for the Navidrome plug-in. You give the password on the plug-in's settings, with your Starboard password. Starboard never sends the password itself, only a salted token.
 - **More processor for heavy plug-ins (DASH-885, plug-in API 1.35):** a plug-in such as Convert may use up to 4 cores and 2 GB. It needs the new permission `resources:more`. You read the permission and the limits before you add it.
 - **Clean-up rules for Janitorr, with a preview first (DASH-867):** Settings has **Clean-up rules** when Janitorr is on the server. Janitorr deletes files, so it starts on preview only.
   - **Change the rules** sets how many days films and series seasons stay. Janitorr acts whenever something reaches that age, or only while free space is low.

@@ -497,6 +497,7 @@ and anyone who opens its page, never gets it.
 | Maintainerr | It has no sign-in | `maintainerr.rules.run` (6 an hour), `maintainerr.collections.handle` (6 an hour, after a person reviews it, because it can remove media) |
 | Tdarr | A secret Starboard makes, given to Tdarr as its seeded API key | `tdarr.nodes.list`, `tdarr.node.pause`, `tdarr.node.resume` (30 an hour) |
 | Wizarr | The secret setting `wizarr_api_key`, made in Wizarr and given by the person | `wizarr.servers.list`, `wizarr.invitation.create` with `days`: `1`, `7` or `30` (20 an hour) |
+| Navidrome | No key: the admin's user name (`admin_user`) and password (`admin_password`), given by the person and kept encrypted (API 1.36) | `navidrome.library.scan` (6 an hour) |
 
 - **Only its own app.** The operation's app must name the plug-in's id, and the plug-in needs `app:own`. Any other
   plug-in gets 404.
@@ -507,6 +508,21 @@ and anyone who opens its page, never gets it.
   that leaves the folder, is refused. Starboard reads a database from a copy and removes the copy at once.
 - **Filled by Starboard.** Some arguments come from one of the app's own lists, such as the Tdarr node to pause.
   Starboard fills them, keeps only values that match their pattern in full, and refuses one sent by the caller.
+
+### An app that signs in with a password (API 1.36)
+
+Navidrome has no API key. Its Subsonic API signs in with a user name and password, so Starboard keeps the admin's
+password for it:
+
+- **Given on the settings form.** The password is a `secret` setting on the shared settings form, so saving it asks
+  for Starboard's password. The older settings route refuses it.
+- **Kept encrypted.** Starboard encrypts it with AES-GCM, with a key it makes once and keeps in its data folder, owner
+  only. A value that does not open, such as one copied from another plug-in, counts as no password.
+- **Never sent as it is.** For each call Starboard sends the user name, a fresh salt and the MD5 of the password and
+  salt, as the Subsonic API asks. Navidrome answers 200 even when it refuses, so Starboard reads every answer.
+
+The plug-in names `settings-schema` in `capabilities.uses`, and gives the two settings and an action such as
+`{"id": "scan", "label": "Scan now", "operation": "navidrome.library.scan"}`.
 
 Everything in [App operations](#app-operations-api-133) also applies: limits, the record on the plug-in's page, the
 audit line and the review of risky changes.

@@ -11,7 +11,9 @@
     "tdarr": {"name": "Tdarr", "auth": "x-api-key", "plugin": "tdarr", "container": "server", "port": 8265,
               "key": {"secret": "api_key", "prefix": "tapi_"}},
     "wizarr": {"name": "Wizarr", "auth": "x-api-key", "plugin": "wizarr", "container": "app", "port": 5690,
-               "key": {"setting": "wizarr_api_key"}}
+               "key": {"setting": "wizarr_api_key"}},
+    "navidrome": {"name": "Navidrome", "auth": "subsonic", "plugin": "navidrome", "container": "app", "port": 4533,
+                  "key": {"setting": "admin_password", "sealed": true}, "user": {"setting": "admin_user"}}
   },
   "operations": [
     {"id": "jellyfin.libraries.list", "app": "jellyfin", "permission": "jellyfin:read", "method": "GET",
@@ -71,6 +73,7 @@
     {"id": "tdarr.node.pause", "app": "tdarr", "permission": "app:own", "method": "POST", "path": "/api/v2/update-node", "body": {"data": {"nodeID": "{node}", "nodeUpdates": {"nodePaused": true}}}, "args": {"node": {"kind": "from", "op": "tdarr.nodes.list", "field": "_key", "pattern": "^[A-Za-z0-9_-]{1,64}$", "label": "Node"}}, "keep": {}, "rate": "30/hour", "gate": "none", "words": "Pause Tdarr's node, so it starts no new work"},
     {"id": "tdarr.node.resume", "app": "tdarr", "permission": "app:own", "method": "POST", "path": "/api/v2/update-node", "body": {"data": {"nodeID": "{node}", "nodeUpdates": {"nodePaused": false}}}, "args": {"node": {"kind": "from", "op": "tdarr.nodes.list", "field": "_key", "pattern": "^[A-Za-z0-9_-]{1,64}$", "label": "Node"}}, "keep": {}, "rate": "30/hour", "gate": "none", "words": "Let Tdarr's node start work again"},
     {"id": "wizarr.servers.list", "app": "wizarr", "permission": "app:own", "method": "GET", "path": "/api/servers", "args": {}, "list": "servers", "keep": {"id": "number", "name": "text", "server_type": "text"}, "rate": "60/minute", "gate": "none", "words": "List the media servers Wizarr invites people to"},
-    {"id": "wizarr.invitation.create", "app": "wizarr", "permission": "app:own", "method": "POST", "path": "/api/invitations", "body": {"server_ids": "{servers}", "expires_in_days": "{days}", "unlimited": false}, "args": {"servers": {"kind": "from", "op": "wizarr.servers.list", "field": "id", "pattern": "^[0-9]{1,9}$", "all": true, "label": "Media servers"}, "days": {"kind": "choice", "choices": {"1": 1, "7": 7, "30": 30}, "default": "7", "label": "Days it lasts"}}, "keep": {"invitation.code": "text", "invitation.expires": "text"}, "said": "Invitation made. Its code is {invitation.code}. Open Wizarr, Invitations, to copy its link", "rate": "20/hour", "gate": "none", "words": "Make an invitation in Wizarr for one person to join your media server"}
+    {"id": "wizarr.invitation.create", "app": "wizarr", "permission": "app:own", "method": "POST", "path": "/api/invitations", "body": {"server_ids": "{servers}", "expires_in_days": "{days}", "unlimited": false}, "args": {"servers": {"kind": "from", "op": "wizarr.servers.list", "field": "id", "pattern": "^[0-9]{1,9}$", "all": true, "label": "Media servers"}, "days": {"kind": "choice", "choices": {"1": 1, "7": 7, "30": 30}, "default": "7", "label": "Days it lasts"}}, "keep": {"invitation.code": "text", "invitation.expires": "text"}, "said": "Invitation made. Its code is {invitation.code}. Open Wizarr, Invitations, to copy its link", "rate": "20/hour", "gate": "none", "words": "Make an invitation in Wizarr for one person to join your media server"},
+    {"id": "navidrome.library.scan", "app": "navidrome", "permission": "app:own", "method": "GET", "path": "/rest/startScan", "args": {}, "keep": {}, "rate": "6/hour", "gate": "none", "words": "Scan the music folder for new and changed music"}
   ]
 }
