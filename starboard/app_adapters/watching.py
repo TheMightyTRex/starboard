@@ -197,14 +197,14 @@ class Dispatcharr(AppAdapter):
     def tasks(self, services_list):
         sch = self._schedule(services_list)
         newest = next(iter(self._backups(services_list)), None)
-        return [{"id": "backup", "name": "Make a backup", "group": "Backups", "state": "idle", "when": self._when(sch),
+        return [{"id": "backup", "name": "Back up Dispatcharr", "group": "Backups", "state": "idle", "when": self._when(sch),
                  "last": str(newest.get("created") or "")[:16].replace("T", " ") if newest else ""}]
 
     def tasks_run(self, services_list, ids, how=""):
         if ids[:1] != ["backup"]:
             return _result([], [_gone(i) for i in ids[:1]])
         self._call(services_list, "POST", "/api/backups/create/", {})
-        return _result([{"id": "backup", "name": "Make a backup"}], [])
+        return _result([{"id": "backup", "name": "Back up Dispatcharr"}], [])
 
     def tasks_schedule_form(self, services_list, ids):
         if ids != ["backup"]:
@@ -223,7 +223,7 @@ class Dispatcharr(AppAdapter):
                   {"key": "at", "kind": "time", "label": "Time", "show_if": {"key": "how", "value": "time"}, "hint": "In Dispatcharr's time zone."},
                   {"key": "keep", "kind": "number", "label": "Backups to keep", "min": 1, "max": 50, "unit": "backups",
                    "hint": "Dispatcharr deletes the oldest of its own backups when it has more."}]
-        return {"values": values, "schema": {"schema": 1, "id": "dispatcharr.tasks.schedule", "title": "When Make a backup runs",
+        return {"values": values, "schema": {"schema": 1, "id": "dispatcharr.tasks.schedule", "title": "When Back up Dispatcharr runs",
                                              "about": about, "groups": [{"id": "when", "title": "When it runs", "about": about, "fields": fields}]}}
 
     def tasks_schedule(self, services_list, ids, how=""):
@@ -244,4 +244,4 @@ class Dispatcharr(AppAdapter):
                 body["frequency"] = "daily"
         self._call(services_list, "PUT", "/api/backups/schedule/update/", body)
         after = self._when(self._schedule(services_list))
-        return _result([{"id": "backup", "name": "Make a backup", "before": before, "after": after}], [])
+        return _result([{"id": "backup", "name": "Back up Dispatcharr", "before": before, "after": after}], [])

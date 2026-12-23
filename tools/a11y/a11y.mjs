@@ -805,7 +805,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-audiobookshelf"))) {
 
 // Tdarr and Dispatcharr on the shared pages (DASH-864): the example server has neither app's adapter answers, so the
 // shared pages answer with made-up rows (page routes; nothing is asked of a Tdarr or a Dispatcharr). Read every part, in
-// Light, Dark and High contrast, then Pause on Tdarr's queue (focus back on its row) and When Make a backup runs.
+// Light, Dark and High contrast, then Pause on Tdarr's queue (focus back on its row) and When Back up Dispatcharr runs.
 for (const [app, file, reads] of [["tdarr", "settings-tdarr.html", ["Read the libraries", "Read the scheduled tasks"]],
   ["dispatcharr", "settings-dispatcharr.html", ["Read the scheduled tasks", "Read the backups"]]]) {
   if (pages.length && !pages.some((p) => p.includes(file))) continue;
@@ -822,9 +822,9 @@ for (const [app, file, reads] of [["tdarr", "settings-tdarr.html", ["Read the li
       { id: "tasks", title: "Scheduled tasks", actions: [{ id: "run", risk: "none" }, { id: "schedule", risk: "none", form: true }] },
       { id: "backups", title: "Backups", actions: [{ id: "make", risk: "none" }] }] },
     "/version": { app: "dispatcharr", name: "Dispatcharr", version: "0.13.0", latest: "", update: null, said: "Not checked for updates yet" },
-    "/tasks": { rows: [{ id: "backup", name: "Make a backup", group: "Backups", state: "idle", when: "Every day at 03:00, keeps 3", last: "2026-12-22 03:00" }] },
+    "/tasks": { rows: [{ id: "backup", name: "Back up Dispatcharr", group: "Backups", state: "idle", when: "Every day at 03:00, keeps 3", last: "2026-12-22 03:00" }] },
     "/backups": { rows: [{ id: "dispatcharr-backup-2026.12.22.03.00.00.zip", name: "dispatcharr-backup-2026.12.22.03.00.00.zip", made: "2026-12-22T03:00:01+00:00", what: "48 KB" }] },
-    "/tasks/schedule/form": { values: { how: "time", day: "every", at: "03:00", keep: 3 }, about: {}, schema: { schema: 1, id: "dispatcharr.tasks.schedule", title: "When Make a backup runs",
+    "/tasks/schedule/form": { values: { how: "time", day: "every", at: "03:00", keep: 3 }, about: {}, schema: { schema: 1, id: "dispatcharr.tasks.schedule", title: "When Back up Dispatcharr runs",
       groups: [{ id: "when", title: "When it runs", fields: [{ key: "how", kind: "choice", label: "Runs", required: true, choices: [{ value: "time", label: "At a set time" }, { value: "manual", label: "Only when you run it" }] },
         { key: "at", kind: "time", label: "Time", show_if: { key: "how", value: "time" } }, { key: "keep", kind: "number", label: "Backups to keep", min: 1, max: 50, unit: "backups" }] }] } } } }[app];
   const re = new RegExp(`/api/shared/${app}`);
@@ -858,14 +858,14 @@ for (const [app, file, reads] of [["tdarr", "settings-tdarr.html", ["Read the li
       const live = await page.locator('[role="status"][aria-live="polite"]').filter({ hasText: "paused now" }).count();
       if (!live) add(`${file}, Pause`, "live region", "error", "the result was not said in a polite status");
     } else {
-      await page.getByRole("button", { name: "Change when Make a backup", exact: true }).click();
-      await page.getByRole("dialog", { name: "When Make a backup runs" }).getByRole("button", { name: "Save changes" }).waitFor();
-      await axe(`${file}, When Make a backup runs`, "light");
-      await structure(`${file}, When Make a backup runs`);
+      await page.getByRole("button", { name: "Change when Back up Dispatcharr", exact: true }).click();
+      await page.getByRole("dialog", { name: "When Back up Dispatcharr runs" }).getByRole("button", { name: "Save changes" }).waitFor();
+      await axe(`${file}, When Back up Dispatcharr runs`, "light");
+      await structure(`${file}, When Back up Dispatcharr runs`);
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
       const focus = await page.evaluate(() => document.activeElement?.textContent?.trim());
-      if (focus !== "Change when Make a backup") add(`${file}, When Make a backup runs`, "focus", "error", `after Escape focus was on "${focus}"`);
+      if (focus !== "Change when Back up Dispatcharr") add(`${file}, When Back up Dispatcharr runs`, "focus", "error", `after Escape focus was on "${focus}"`);
     }
     console.log(`checked Administration on the ${app} page`);
   } catch (e) { add(`${file}, Administration read`, "page", "error", why(e)); }

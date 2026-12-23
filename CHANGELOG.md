@@ -27,7 +27,8 @@ add features.
   - **Administration**, **Categories and their folders** adds a category with its folder, gives one another folder, and removes one with your Starboard password.
   - Each change is written into qBittorrent, read back and said in words. A folder qBittorrent did not take is said too.
 - **Tdarr's scans, pause and failed files, and Dispatcharr's backups, from Starboard (DASH-864):** Settings, Apps, Tdarr and Dispatcharr have **Administration**.
-  - Tdarr: scan one or every library for new and changed files, pause or resume its work (what is running finishes), and put files that failed back in the queue.
+  - Tdarr: scan one or every library for new and changed files, and pause or resume its work. What is running finishes.
+  - Tdarr: put files that failed back in the queue with **Try failed files again**.
   - Dispatcharr: its own backups with **Back up now**, and when the backup runs and how many are kept. Tried on a real Tdarr 3.08.00 and Dispatcharr.
   - A row of the shared **Scheduled tasks** list shows only the buttons that fit it, so a paused task offers **Resume** and not **Pause**.
 - **Audiobookshelf's libraries, scans and backups from Starboard (DASH-863):** Settings, Apps, Audiobookshelf has **Administration** with **Libraries**, **Scheduled tasks** and **Backups**.
