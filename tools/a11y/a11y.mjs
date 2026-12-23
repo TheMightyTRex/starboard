@@ -959,6 +959,75 @@ if (!pages.length || pages.some((p) => p.includes("settings-plugin"))) {
   await page.unroute(/\/api\/plugins$/, list);
   await page.unroute(/\/api\/shared\/kavita/, shared);
 }
+// Wizarr and Seerr on their plug-in pages (DASH-864): the plug-in list gains both (copies of Jellystat's entry) and the
+// shared pages answer with made-up rows (page routes; nothing is asked of a Wizarr or a Seerr). Read every part in Light,
+// Dark and High contrast, then Make an invitation and Gotify's Change slide-outs, with focus back on their buttons.
+for (const app of ["wizarr", "seerr"]) {
+  if (pages.length && !pages.some((p) => p.includes("settings-plugin"))) break;
+  const Name = app === "wizarr" ? "Wizarr" : "Seerr";
+  const list = async (route) => {
+    const b = await (await route.fetch()).json().catch(() => ({}));
+    const one = (b.plugins || []).find((x) => x.id === "jellystat");
+    if (one) b.plugins.push({ ...one, id: app, name: Name, state: "enabled" });
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(b) });
+  };
+  const made = app === "wizarr" ? { "": { app, name: Name, ready: true, why: "", page: "", ideas: [
+      { id: "people", title: "People", actions: [{ id: "remove", risk: "password" }, { id: "access", risk: "confirm", form: true }] },
+      { id: "invitations", title: "Invitations", actions: [{ id: "add", risk: "none", form: true }, { id: "remove", risk: "confirm" }] }] },
+    "/people": { rows: [{ id: "2", name: "anna", admin: false, paused: false, hidden: false, seen: null, expires: "2027-03-31" }, { id: "3", name: "ben", admin: false, paused: false, hidden: false, seen: null, expires: "" }] },
+    "/invitations": { rows: [{ id: "1", name: "5LKVRK1CNA", state: "pending", expires: "2026-12-30T03:43:09", used_by: "", lasts: "30 days" }] },
+    "/invitations/add/form": { values: { days: "7", uses: "one", lasts: "unlimited", libraries: [] }, about: {}, schema: { schema: 1, id: "wizarr.invitations.add", title: "Make an invitation",
+      groups: [{ id: "invitation", title: "The invitation", fields: [{ key: "days", kind: "choice", label: "The link works for", required: true, choices: [{ value: "1", label: "1 day" }, { value: "7", label: "7 days" }] },
+        { key: "uses", kind: "choice", label: "Who can use it", required: true, choices: [{ value: "one", label: "One person" }, { value: "many", label: "Anyone with the link, until it ends" }] },
+        { key: "libraries", kind: "choices", label: "Libraries they can use", choices: [{ value: "1", label: "Films (Jellyfin)" }] }] }] } } }
+    : { "": { app, name: Name, ready: true, why: "", page: "", ideas: [
+      { id: "people", title: "People", actions: [{ id: "remove", risk: "password" }, { id: "access", risk: "confirm", form: true }, { id: "add", risk: "confirm", form: true }] },
+      { id: "tasks", title: "Scheduled tasks", actions: [{ id: "run", risk: "none" }, { id: "schedule", risk: "none", form: true }] },
+      { id: "notifications", title: "Notifications", actions: [{ id: "edit", risk: "password", form: true }, { id: "test", risk: "none" }] }] },
+    "/people": { rows: [{ id: "1", name: "a5admin", admin: true, paused: false, hidden: false, seen: "2026-12-23T03:23:03.000Z" }, { id: "2", name: "anna", admin: false, paused: false, hidden: false, seen: null }] },
+    "/tasks": { rows: [{ id: "jellyfin-full-scan", name: "Jellyfin Full Library Scan", group: "Seerr's jobs", state: "idle", when: "Every day at 03:00", last: "" }] },
+    "/notifications": { rows: [{ id: "discord", name: "Discord", on: false, ready: false }, { id: "gotify", name: "Gotify", on: true, ready: true }] },
+    "/notifications/edit/form": { values: { on: true, url: "http://gotify.example", token: { set: true } }, about: {}, schema: { schema: 1, id: "seerr.notifications.gotify", title: "Gotify",
+      groups: [{ id: "gotify", title: "Gotify", fields: [{ key: "on", kind: "switch", label: "Send messages by Gotify" }, { key: "url", kind: "address", label: "Gotify address" },
+        { key: "token", kind: "secret", label: "Application token" }] }] } } };
+  const re = new RegExp(`/api/shared/${app}`);
+  const shared = (route) => {
+    const tail = new URL(route.request().url()).pathname.replace(re, "");
+    return made[tail] ? route.fulfill({ contentType: "application/json", body: JSON.stringify(made[tail]) }) : route.continue();
+  };
+  const where = `settings-plugin.html?id=${app}`;
+  try {
+    await page.route(/\/api\/plugins$/, list);
+    await page.route(re, shared);
+    await page.goto(`${base}/${where}`);
+    await page.getByRole("tab", { name: "Administration" }).click().catch(() => {});
+    const reads = app === "wizarr" ? ["Read the people", "Read the invitations"] : ["Read the people", "Read the scheduled tasks", "Read the notifications"];
+    await page.getByRole("button", { name: reads[0] }).waitFor();
+    for (const label of reads) { await page.getByRole("button", { name: label }).click(); await page.waitForTimeout(400); }
+    await axe(`${where}, shared parts`, "light");
+    await structure(`${where}, shared parts`);
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await axe(`${where}, shared parts`, "dark");
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-theme"); document.documentElement.classList.add("pref-contrast"); });
+    await page.waitForTimeout(150);
+    await axe(`${where}, shared parts`, "high contrast");
+    await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
+    const [button, title] = app === "wizarr" ? ["Make an invitation", "Make an invitation"] : ["Change Gotify", "Gotify"];
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Save changes" }).waitFor();
+    await axe(`${where}, ${title}`, "light");
+    await structure(`${where}, ${title}`);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    const focus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+    if (focus !== button) add(`${where}, ${title}`, "focus", "error", `after Escape focus was on "${focus}", not ${button}`);
+    console.log(`checked ${Name}'s shared parts`);
+  } catch (e) { add(where, "page", "error", why(e)); }
+  await page.unroute(/\/api\/plugins$/, list);
+  await page.unroute(re, shared);
+}
+
 
 // Downloading without a VPN (DASH-440): the set-up's VPN step with Continue without a VPN chosen, and its warning,
 // an alert dialog, in Light, Dark and High contrast; then Settings, Downloads, VPN with Remove the VPN's warning.

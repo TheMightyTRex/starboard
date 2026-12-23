@@ -125,6 +125,10 @@ def _state(idea, row):
                 f"{row.get('connections', 0)} connections", "on" if row.get("on") else "off"]
     if idea == "categories":
         return [f"named {row.get('name', '')}", f"folder {row['folder']}" if row.get("folder") else "in the app's own downloads folder"]
+    if idea == "invitations":
+        return [str(row.get("state") or "listed")]
+    if idea == "notifications":
+        return ["on" if row.get("on") else "off"]
     return ["listed"]
 
 
@@ -144,8 +148,9 @@ def _moved(idea, old, new):
 READ_BACK = ("people", "tasks", "playing", "devices", "keys")  # a change these ideas show in their own list
 READ_BACK_ACTIONS = {("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"),  # and these changes of other ideas
                      ("categories", "add"), ("categories", "edit"), ("categories", "remove"),
-                     ("news_servers", "add"), ("news_servers", "edit"), ("news_servers", "remove")}
-MAKES = {("libraries", "add"), ("categories", "add"), ("news_servers", "add")}  # changes that make something new, so they name no row
+                     ("news_servers", "add"), ("news_servers", "edit"), ("news_servers", "remove"),
+                     ("invitations", "add"), ("invitations", "remove")}
+MAKES = {("libraries", "add"), ("categories", "add"), ("news_servers", "add"), ("people", "add"), ("invitations", "add")}  # changes that make something new, so they name no row
 EVERY = {("libraries", "scan"), ("libraries", "refresh"), ("libraries", "empty_trash")}  # changes that may name nothing, meaning all of them
 VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("people", "admin"): "made an administrator",
          ("people", "not_admin"): "no longer an administrator", ("people", "remove"): "removed",
@@ -156,10 +161,13 @@ VERBS = {("people", "pause"): "paused", ("people", "resume"): "resumed", ("peopl
          ("devices", "sign_out"): "signed out", ("keys", "revoke"): "revoked", ("playing", "stop"): "stopped",
          ("categories", "add"): "added", ("categories", "edit"): "changed", ("categories", "remove"): "removed",
          ("news_servers", "add"): "added", ("news_servers", "edit"): "changed", ("news_servers", "remove"): "removed",
-         ("news_servers", "test"): "tested"}
+         ("news_servers", "test"): "tested",
+         ("people", "add"): "added", ("invitations", "add"): "made", ("invitations", "remove"): "removed",
+         ("notifications", "edit"): "changed", ("notifications", "test"): "tested"}
 NOUNS = {"people": ("person", "people"), "libraries": ("library", "libraries"), "tasks": ("task", "tasks"), "backups": ("backup", "backups"),
          "devices": ("device", "devices"), "keys": ("key", "keys"), "playing": ("stream", "streams"),
-         "categories": ("category", "categories"), "news_servers": ("news server", "news servers")}
+         "categories": ("category", "categories"), "news_servers": ("news server", "news servers"),
+         "invitations": ("invitation", "invitations"), "notifications": ("notification", "notifications")}
 
 
 def act(handler, services_list, app_id, idea, action, body):
@@ -197,7 +205,7 @@ def act(handler, services_list, app_id, idea, action, body):
                                               "empty_trash": "empty the trash in every library"}[action]
     elif got.get("said"):  # the app's own words, such as a test's result
         said = f"{one.name}: {got['said']}"
-    elif idea in ("libraries", "categories", "news_servers"):
+    elif idea in ("libraries", "categories", "news_servers", "invitations"):
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]} ({', '.join(c['name'] for c in changes[:10])})"
     else:
         said = f"{one.name}: {n} {noun} {VERBS[(idea, action)]}"
