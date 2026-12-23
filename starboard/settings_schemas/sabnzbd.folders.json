@@ -14,6 +14,14 @@
     {"key": "incomplete", "kind": "folder", "label": "Downloads in progress folder", "required": true, "hint": "Where SABnzbd keeps downloads until they finish."},
     {"key": "watched", "kind": "folder", "label": "Watched folder", "hint": "SABnzbd adds any NZB file put here. Leave it empty for none."}
    ]
+  },
+  {
+   "id": "disk",
+   "title": "Disk space",
+   "about": "So a full disk does not stop your other apps.",
+   "fields": [
+    {"key": "pause_below", "kind": "number", "label": "Pause when free space is under", "unit": "GB", "min": 0, "max": 10000, "hint": "SABnzbd pauses downloading when the downloads in progress folder has less free space than this. 0 means it never pauses."}
+   ]
   }
  ]
 }

@@ -41,6 +41,14 @@ folders on your server and gives back the right one.
 
 The app keeps each news server's password. Starboard never shows it again.
 
+### Pause SABnzbd when the disk is nearly full
+
+A full disk can stop your other apps, and a small server fills up fast. On the SABnzbd folders page, under
+**Disk space**, set **Pause when free space is under**, such as 20 GB. SABnzbd pauses downloading when the downloads in
+progress folder has less free space than this.
+
+0, the default, means it never pauses. When you have made room, resume SABnzbd.
+
 ## Categories and their folders
 
 Reelix sends each download with a category, such as films or series. Each category can have its own folder.

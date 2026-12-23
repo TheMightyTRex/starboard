@@ -46,11 +46,12 @@ find_wanted.GAP = 20
 from tests.reelix_stand_in import StandIn  # noqa: E402
 from tests.media_server_stand_in import MediaServerStandIn  # noqa: E402
 JF_ADMIN = MediaServerStandIn()  # the made-up Jellyfin's libraries, kept as changed on the shared pages (DASH-860)
-from tests.download_apps_stand_in import NzbgetStandIn, QBittorrentStandIn  # noqa: E402
+from tests.download_apps_stand_in import NzbgetStandIn, QBittorrentStandIn, SabnzbdStandIn  # noqa: E402
 QB_ADMIN = QBittorrentStandIn()  # the made-up qBittorrent's categories and settings, kept as changed (DASH-861)
 NZB_ADMIN = NzbgetStandIn()  # the made-up NZBGet's news servers, categories and folders (DASH-861)
 from tests.abs_stand_in import AbsStandIn  # noqa: E402
 ABS_ADMIN = AbsStandIn()  # the made-up Audiobookshelf's libraries, backups and timetable, kept as changed (DASH-863)
+SAB_ADMIN = SabnzbdStandIn()  # EXAMPLE_USENET=sabnzbd: a made-up SABnzbd instead, for its Disk space number (DASH-889)
 
 GB, TB = 1024 ** 3, 1024 ** 4
 DISKS = {"Media pool": (24 * TB, 14.2 * TB), "System disk": (0.5 * TB, 0.12 * TB), "Disk 1": (8 * TB, 6.9 * TB),
@@ -439,6 +440,8 @@ def _example_full_backups():
     full_backup._drives = lambda data_dir: [{"mount": "/srv/media", "device": "sdb1", "size": 4000 * 1000 ** 3, "fs": "ext4",
                                              "model": "WDC WD40EFRX", "label": ""}]
     apps = ["audiobookshelf", "bazarr", "gluetun", "jellyfin", "nzbget", "qbittorrent", "reelix"]
+    if os.environ.get("EXAMPLE_USENET") == "sabnzbd":  # DASH-889
+        apps = ["sabnzbd" if a == "nzbget" else a for a in apps]
     day = dt.datetime.now().replace(hour=3, minute=0, second=0, microsecond=0)
     full_backup.found = lambda folder: [
         {"name": f"starboard-full-{d:%Y-%m-%d-%H%M%S}.starboard", "path": f"{folder}/starboard-full-{d:%Y-%m-%d-%H%M%S}.starboard",
@@ -2026,6 +2029,12 @@ def _post(self):
         self.send_response(204)
         self.end_headers()
         return
+    if self.path.startswith("/sab/api"):  # EXAMPLE_USENET=sabnzbd (DASH-889): the made-up SABnzbd, a form post
+        length = int(self.headers.get("Content-Length") or 0)
+        q = dict(urllib.parse.parse_qsl(self.rfile.read(length).decode()))
+        RECEIVED.append(("sab", q.get("mode")))
+        got = SAB_ADMIN.handle(q)
+        return self.send_json(got if got is not None else {"version": "5.2.0", "status": True})
     if self.path.startswith("/nzbget/jsonrpc"):  # the made-up NZBGet of the default install
         length = int(self.headers.get("Content-Length") or 0)
         call = json.loads(self.rfile.read(length) or b"{}") or {}
@@ -2214,6 +2223,8 @@ APPS = [
     ("NZBGet", "nzbget", GET, "nzbget", "nzbget"),
     ("Gluetun (VPN)", "gluetun", GET, "gluetun", "gluetun"),
 ]
+if os.environ.get("EXAMPLE_USENET") == "sabnzbd":  # DASH-889: SABnzbd instead of NZBGet, for the Disk space number
+    APPS = [("SABnzbd", "sabnzbd", GET, "sab", "sabnzbd") if a[1] == "nzbget" else a for a in APPS]
 # EXAMPLE_SETUP=existing: an older set-up beside them, for Copy app settings and the help on moving from it.
 EXISTING = [
     ("Example TV", "sonarr", GET, "tv", ""),
@@ -2337,7 +2348,7 @@ def example_takeover():
                 "copies": [(f"/srv/apps/config/{c['name']}", f"/srv/media-stack/config/{c['key']}") for c in taken],
                 "copy_apps": [f"{names[c['key']]}'s settings" for c in taken],
                 "choice": {"config_dir": config_dir or "/srv/media-stack/config", "data_dir": media_dir or "/srv/media",
-                           "apps": ["reelix", "nzbget", "bazarr"] + [c["key"] for c in taken],
+                           "apps": ["reelix", "sabnzbd" if os.environ.get("EXAMPLE_USENET") == "sabnzbd" else "nzbget", "bazarr"] + [c["key"] for c in taken],
                            "keep": {"jellyfin": {"port_map": {"8096": 8096}, "devices": ["/dev/dri"]}, "qbittorrent": {"vpn": True}}},
                 "containers": taken + gone}
     takeover.plan = plan
@@ -2531,6 +2542,8 @@ def main():
     stack.can_download = lambda ref, check=None: True
     if not (DATA / "stack" / "compose.yaml").exists():
         basics = stack.install_choice("basics")
+        if os.environ.get("EXAMPLE_USENET") == "sabnzbd":  # DASH-889: SABnzbd in place of NZBGet
+            basics = {**basics, "apps": ["sabnzbd" if k == "nzbget" else k for k in basics["apps"]]}
         if os.environ.get("EXAMPLE_NO_VPN") == "1":
             # DASH-440: Basics after Continue without a VPN, for the No VPN states on Downloads, the dashboard and
             # Settings, Downloads, VPN. Off by default.
