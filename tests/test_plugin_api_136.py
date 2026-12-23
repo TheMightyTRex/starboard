@@ -17,6 +17,12 @@ import urllib.parse
 from starboard import plugin_app_ops as ops, plugin_capabilities, plugin_forms, plugins, plugins_admin as pa, sealed
 from tests.test_plugin_api_134 import FakeApp, OwnApps
 
+try:
+    import cryptography  # noqa: F401
+    HAVE = True
+except ImportError:  # the image has it; a bare test machine may not
+    HAVE = False
+
 TEST_PASSWORD = "test-only-Pa55 word"
 
 
@@ -38,6 +44,7 @@ class Sealed(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.dir, ignore_errors=True)
 
+    @unittest.skipUnless(HAVE, "cryptography is not installed here")
     def test_round_trip_bound_and_owner_only(self):
         box = sealed.seal(self.dir, "navidrome", "admin_password", TEST_PASSWORD)
         self.assertTrue(box.startswith(sealed.PREFIX))
@@ -60,6 +67,7 @@ class Sealed(unittest.TestCase):
             sealed.seal(self.dir, "navidrome", "admin_password", TEST_PASSWORD)
 
 
+@unittest.skipUnless(HAVE, "cryptography is not installed here")
 class NavidromeScan(OwnApps):
     def setUp(self):
         super().setUp()
