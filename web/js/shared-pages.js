@@ -70,11 +70,12 @@ const SHARED_IDEAS = {
     name: (r) => ({ name: r.name, sub: (r.folders || []).join(", ") }),
     columns: [["type", "Kind", "col-state"], ["count", "Items", "col-state"]],
     cells: (r) => ({ type: SHARED_KINDS[r.type] || r.type, count: r.count != null ? r.count.toLocaleString("en-GB") : "Not counted" }) },
-  tasks: { lead: (a, acts = []) => `What ${a} does by itself, and when. Run now starts one at once.${acts.includes("schedule") ? " Change when sets the time it runs." : ""}`, read: "Read the scheduled tasks", noun: ["task", "tasks"],
+  tasks: { lead: (a, acts = []) => `What ${a} does by itself, and when. Run now starts one at once.` + (acts.includes("schedule") ? " Change when sets the time it runs." : "")
+    + (acts.includes("pause") ? " Pause stops it starting new work; what is running finishes." : ""), read: "Read the scheduled tasks", noun: ["task", "tasks"],
     empty: (a) => ["No tasks", `${a} lists no scheduled tasks.`],
     name: (r) => ({ name: r.name, sub: [r.group, r.last ? `Last: ${r.last}` : ""].filter(Boolean).join(" · ") }),
     columns: [["when", "Runs", "col-state"], ["state", "State", "col-state"]],
-    cells: (r) => ({ when: r.when, state: r.state === "running" ? chip("Running now", "info", "loader") : chip("Not running", "muted", "circle") }),
+    cells: (r) => ({ when: r.when, state: r.state === "running" ? chip("Running now", "info", "loader") : r.state === "paused" ? chip("Paused", "warning", "pause") : chip("Not running", "muted", "circle") }),
     off: (r, action) => action === "run" && r.state === "running" },
   backups: { lead: (a) => `Backups of ${a}'s own data. A restore restarts the app, so it stays in the app's own page.`, read: "Read the backups", noun: ["backup", "backups"],
     empty: (a) => ["No backups yet", `${a} has made none.`], all: { make: "Back up now" }, rowless: true,
@@ -252,7 +253,7 @@ function sharedPart(ov, idea, say) {
               box.addEventListener("change", () => { if (box.checked) chosen.add(r.id); else chosen.delete(r.id); paint(); document.querySelector(`#${id}-box [data-key="${CSS.escape(r.id)}"] input`)?.focus(); });
               tick = el("label", { class: "list-name__pick" }, box);
             }
-            const actions = spec.pick || spec.rowless ? [] : idea.actions.filter((a) => !SHARED_NEW.includes(a.id)).map((a) => {
+            const actions = spec.pick || spec.rowless ? [] : idea.actions.filter((a) => !SHARED_NEW.includes(a.id) && (!r.can || r.can.includes(a.id))).map((a) => {
               const b = button(a.id, ` ${words.name}`, { disabled: spec.off ? spec.off(r, a.id) : false, "data-action": a.id });
               // Done: focus goes back to the same button on the same row, drawn again (DASH-863); else the row's first that is on
               // (a task that runs has Run now off, DASH-890), else Read.

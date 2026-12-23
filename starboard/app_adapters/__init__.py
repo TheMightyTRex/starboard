@@ -7,7 +7,7 @@ The ideas, each read only when a person asks (nothing polls at rest), and what a
 
     people      [{id, name, admin, paused, hidden, seen}]                  pause, resume, admin, not_admin, remove, access
     libraries   [{id, name, type, folders, count}]                         scan, refresh, add, edit, remove, empty_trash
-    tasks       [{id, name, group, state, when, last}]                     run, schedule
+    tasks       [{id, name, group, state, when, last, can?}]               run, schedule, pause, resume
     backups     [{id, name, made, what}]                                   make
     keys        [{id, app, made, own}]  (never the key itself)             revoke
     categories  [{id, name, folder}]                                       add, edit, remove  (download apps, DASH-861)
@@ -19,7 +19,8 @@ A read is the method named after the idea, `people(services)`; a change is `<ide
 gives {changed, skipped: [{id, name, why}], done: [{id, name, now?, before?, after?}]} (now: the row's id after the
 change, when the app gives it a new one, such as a renamed library; before and after: what changed in words, read back
 from the app by the adapter, for a change the row does not show, such as a person's access). An adapter offers an idea when it has the read, and an action when it
-has the change: nothing else to declare, so an idea cannot be listed without the code behind it.
+has the change: nothing else to declare, so an idea cannot be listed without the code behind it. A row may hold `can`,
+the actions that fit that row alone (a task that can be paused but not run, DASH-864); a row without it takes them all.
 
 A change that needs words from the person (a library's name and folders, DASH-860) also has `<idea>_<action>_form(
 services, ids)` -> {schema, values}: a settings schema (settings_schema.py) with what the app holds now. The shared page
@@ -40,7 +41,7 @@ IDEAS = {
     "playing": ("Now playing", ("stop",)),
     "people": ("People", ("pause", "resume", "admin", "not_admin", "remove", "access")),
     "libraries": ("Libraries", ("scan", "refresh", "add", "edit", "remove", "empty_trash")),
-    "tasks": ("Scheduled tasks", ("run", "schedule")),
+    "tasks": ("Scheduled tasks", ("run", "schedule", "pause", "resume")),
     "backups": ("Backups", ("make",)),
     "devices": ("Devices", ("sign_out",)),
     "keys": ("API keys", ("revoke",)),
@@ -90,7 +91,8 @@ RISK = {
 # servers that are plug-ins) gets the media server adapter with what its capabilities allow. The download apps are in
 # downloads.py (DASH-861). Audiobookshelf is in books.py (DASH-863), Bazarr in subtitles.py (DASH-890). Kavita and the rest join in their batches.
 ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex", "qbittorrent": "downloads:QBittorrent", "sabnzbd": "downloads:Sabnzbd",
-            "nzbget": "downloads:Nzbget", "audiobookshelf": "books:Audiobookshelf", "bazarr": "subtitles:Bazarr"}
+            "nzbget": "downloads:Nzbget", "audiobookshelf": "books:Audiobookshelf", "bazarr": "subtitles:Bazarr",
+            "tdarr": "watching:Tdarr", "dispatcharr": "watching:Dispatcharr"}
 
 
 class AppAdapter:
