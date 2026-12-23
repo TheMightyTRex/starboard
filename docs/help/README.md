@@ -89,6 +89,7 @@ Each guide is a journey through several topics, in order.
 - [Set clean-up rules for Janitorr](topics/set-clean-up-rules.md)
 - [Choose Reelix's indexers (sites to search)](topics/choose-sites-to-search.md)
 - [Connect Reelix to your media server](topics/connect-reelix-to-media-servers.md)
+- [Get comics with Kapowarr](topics/get-comics-with-kapowarr.md)
 - [Take over the apps you already run](topics/take-over-your-apps.md)
 - [Copy settings from one app to another](topics/copy-app-settings.md)
 - [What is in each Settings page](topics/find-a-setting.md)

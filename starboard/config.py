@@ -37,6 +37,8 @@ SERVICE_TYPES = {
     "tdarr": {"label": "Tdarr", "api": "/api/v2", "searchable": False},  # DASH-306: set up and run from Starboard  # DASH-94: download hours pause it
     "seerr": {"label": "Seerr, Jellyseerr or Overseerr", "api": "/api/v1", "searchable": False},
     "audiobookshelf": {"label": "Audiobookshelf", "api": "/api", "searchable": False},
+    # Kapowarr (DASH-863): its Comic Vine key and download app are set from Settings, Apps, Kapowarr (kapowarr.py).
+    "kapowarr": {"label": "Kapowarr", "api": "/api", "searchable": False},
     "link": {"label": "Other app", "api": "", "searchable": False},
 }
 

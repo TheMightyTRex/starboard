@@ -43,6 +43,11 @@ add features.
   - Scheduled tasks: the backup and each library's scan. Run one now, or set when it runs and how many backups are kept.
   - Backups: Audiobookshelf's own backups, with **Back up now**. Tried on a real Audiobookshelf 3.0.0.
   - After a change on a row, focus goes back to the same button on that row, for Jellyfin, Plex and Emby too.
+- **Kapowarr's Comic Vine key and download app from Starboard (DASH-863):** Settings, Apps has a **Kapowarr** tab.
+  - **Comic Vine API key:** Kapowarr needs one before it can find any comic. Kapowarr checks it with Comic Vine and keeps it. Saving it asks for your Starboard password.
+  - **Send torrents to qBittorrent:** Kapowarr tries signing in to Starboard's qBittorrent, then uses it and its download folder. Kapowarr cannot use NZBGet or SABnzbd.
+  - Kapowarr now has its own type in Manage apps. Starboard asks Kapowarr for its key while it has no password of its own. An older install's Kapowarr changes over the first time the tab opens.
+  - Kapowarr also sees the comics download folder as /data/downloads/comics, where qBittorrent sees it. An existing install gets this the next time it is applied in Your install. Tried on a real Kapowarr 1.3.2.
 - **Subtitles for Reelix and Bazarr in one place (DASH-862):** Settings, Apps, Reelix has a **Subtitles** section: languages, kinds, OpenSubtitles.com and Stremio add-ons. When Bazarr runs beside Reelix, it also gives Bazarr those languages, the OpenSubtitles.com account and its sources, and keeps Bazarr's other settings.
 - **Tasks in the apps that plug-ins install (DASH-865):** plug-in API 1.34 adds buttons that run tasks in the app.
   - Kavita, Seerr, Maintainerr, Tdarr and Wizarr use them on their plug-in page.

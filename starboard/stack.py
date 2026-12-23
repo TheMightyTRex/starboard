@@ -126,7 +126,9 @@ APPS = {
                        "ports": ["13378:80"], "env": {"TZ": "${TZ}"}, "memory": 150,
                        "volumes": [f"{CFG}/audiobookshelf/config:/config", f"{CFG}/audiobookshelf/metadata:/metadata", f"{DATA}/media:/media"]},
     "kapowarr": {"name": "Kapowarr", "groups": ["comics"], "image": "mrcas/kapowarr:latest", "ports": ["5656:5656"], "memory": 100,
-                 "volumes": [f"{CFG}/kapowarr:/app/db", f"{DATA}/downloads/comics:/app/temp_downloads", f"{DATA}/media/comics:/comics-1"]},
+                 "volumes": [f"{CFG}/kapowarr:/app/db", f"{DATA}/downloads/comics:/app/temp_downloads", f"{DATA}/media/comics:/comics-1",
+                              # DASH-863: the same folder where qBittorrent sees it, so Kapowarr finds what qBittorrent downloads
+                              f"{DATA}/downloads/comics:/data/downloads/comics"]},
     "jellyfin": {"name": "Jellyfin", "groups": ["watching"], "image": "lscr.io/linuxserver/jellyfin:latest",
                  "ports": ["8096:8096"], "volumes": [f"{CFG}/jellyfin:/config", f"{CFG}/jellyfin-metadata:/metadata", f"{DATA}/media:/data/media"],
                  "env": LSIO, "memory": 600},

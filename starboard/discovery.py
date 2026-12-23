@@ -52,7 +52,7 @@ CATALOGUE = {
     "wizarr": ("Wizarr", "link", [5690], ("body", "wizarr"), False, False),
     "jellystat": ("Jellystat", "link", [3000], ("title", "jellystat"), False, False),
     "profilarr": ("Profilarr", "link", [6868], ("title", "profilarr"), False, False),
-    "kapowarr": ("Kapowarr", "link", [5656, 5757], ("title", "kapowarr"), False, False),
+    "kapowarr": ("Kapowarr", "kapowarr", [5656, 5757], ("title", "kapowarr"), False, False),  # DASH-863: Starboard asks it for its key
     "dispatcharr": ("Dispatcharr", "link", [9191], ("title", "dispatcharr"), False, False),
     "dozzle": ("Dozzle", "link", [9999, 8080], ("title", "dozzle"), False, False),
     "tdarr": ("Tdarr", "tdarr", [8265], ("title", "tdarr"), True, False),  # DASH-306: set up from Starboard, with a key it gives
