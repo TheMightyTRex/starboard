@@ -221,8 +221,11 @@ def version_row(services_list, app_id):
     from . import containers
     saved = [s for s in services_list or [] if isinstance(s, dict)]
     s = next((x for x in saved if x.get("id") == app_id), None) or next((x for x in saved if x.get("type") == app_id), None)
-    if s is None:
-        raise LookupError("This app is not set up in Starboard yet")
+    if s is None:  # an app a plug-in runs (Kavita, DASH-863) is not a saved app: its adapter finds it
+        one = app_adapters.load(app_id)
+        if one is None or one.find_service(saved) is None:
+            raise LookupError("This app is not set up in Starboard yet")
+        s = {"id": app_id, "name": one.name, "type": app_id}
     out = {"app": s["id"], "name": s.get("name") or s["id"], "version": "", "latest": "", "update": None, "checked_at": None,
            "container": "", "said": ""}
     if containers.available():
@@ -259,6 +262,7 @@ def route(handler, method, path):
     if not m:
         return handler.error(404, "Not found")
     app_id, idea, action = m.group("app"), m.group("idea"), m.group("action")
+    app_adapters.DATA_DIR = handler.app.data_dir  # for an app a plug-in runs (DASH-863)
     saved = handler.app.config.data.get("services") or []
     try:
         if method == "GET" and idea is None:

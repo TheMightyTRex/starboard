@@ -97,6 +97,17 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 - **Scheduled tasks:** **Back up Dispatcharr** with when it runs. **Change when** sets every day or one day a week, the time and
   how many backups Dispatcharr keeps. A restore restarts Dispatcharr, so it stays in Dispatcharr's own page.
 
+## Kavita
+
+Kavita runs as a plug-in. Its page, under **Settings**, then **Plug-ins**, then **Kavita**, has the same **Administration** parts:
+
+- **Libraries:** each library with its kind and folders. **Scan** finds new and changed files.
+- **Add a library** and **Change** ask for the name and folders, as named inside Kavita, such as /media/books/manga.
+  Starboard checks that Kavita can reach each folder first.
+- **Remove** needs your Starboard password. Kavita reads your media folder only, so no file is touched.
+- **Scheduled tasks:** the scan, the backup and the clean-up, with how often each runs, and two jobs you run yourself.
+  **Change when** sets every day, every week or only when you run it. Kavita picks the time of day.
+
 ## Where each job is done
 
 The last part of **Administration**, **Where each job is done**, is a table of every administration job the server has. Each row is one of

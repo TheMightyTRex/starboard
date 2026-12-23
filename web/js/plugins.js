@@ -687,6 +687,21 @@ async function taskPanel(p, a, tid, opener, said) {
   return panel;
 }
 
+// The shared pages for the app a plug-in runs (DASH-863): Kavita's Version row, libraries and tasks, as every app page
+// draws them (shared-pages.js), loaded only when the plug-in's page opens and read only when a button asks.
+const SHARED_PLUGINS = ["kavita"];
+function sharedAppSection(p) {
+  if (!SHARED_PLUGINS.includes(p.id) || p.state !== "enabled") return null;
+  const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });
+  const say = (tone, title, text) => said.replaceChildren(notice(tone, title, text));
+  const box = el("div", { class: "stack-4", "aria-busy": "true" }, el("p", { class: "muted", text: "Loading…" }));
+  if (!$('link[href="/css/parts/data-list.css"]')) document.head.append(el("link", { rel: "stylesheet", href: "/css/parts/data-list.css" }));
+  schemaParts().then(() => loadScript("/js/parts/data-list.js")).then(() => loadScript("/js/list-table.js")).then(() => loadScript("/js/shared-pages.js"))
+    .then(async () => { const parts = await sharedParts(p.id, say); box.removeAttribute("aria-busy"); box.replaceChildren(versionRow(p.id), ...parts); })
+    .catch((err) => { box.removeAttribute("aria-busy"); box.replaceChildren(notice("warning", "Some parts did not load", err.message)); });
+  return section(`pl-${p.id}-admin`, "Administration", "The version, and each part reads the app only when you ask.", said, box);
+}
+
 function appSettingsSection(p) {
   const app = APP_SETTINGS[p.id];
   if (!app) return null;
@@ -1067,6 +1082,7 @@ function pluginPage(p, redraw, ms = null, read = null) {
     appCallsSection(p),
     p.looks?.length ? section(`pl-${p.id}-styles`, "Styles", "Colours for Starboard from this plug-in. Choose one for this browser, as in Display.", styleGallery(p)) : null,
     appSettingsSection(p),
+    sharedAppSection(p),
     pluginFormSection(p),
     ...groups.map((g) => section(g.id, g.group || "Settings", "Saved for everyone who uses this Starboard.", g.body)),
     ...custom.map((c) => section(`pl-${p.id}-${c.key}`, c.label, c.hint || "", customScreen(p, c))),
