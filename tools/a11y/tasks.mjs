@@ -1529,14 +1529,17 @@ if (addPerson) {
   await page.keyboard.press("Enter");
   await page.waitForTimeout(600);
   const a1 = await focus();
-  check("T-PEOPLE", "the form starts in the Name field", a1.id === "person-name", a1.id || a1.text);
+  check("T-PEOPLE", "the form starts in the Name field", a1.id === "f-person-details-name", a1.id || a1.text);
   await page.keyboard.press("Enter");
+  // The shared settings form (DASH-868): an empty form has nothing to send, so it says so and focus stays in Name.
   await page.waitForTimeout(500);
   const a2 = await focus(), s2 = await said();
-  check("T-PEOPLE", "a missing name is said, and focus stays in the form", a2.inPanel && /Enter a name/.test(await page.locator("#side-panel").innerText()), `${a2.text} ${s2}`);
+  check("T-PEOPLE", "an empty form says there is nothing to save, and focus stays in the Name field",
+    a2.id === "f-person-details-name" && /Nothing to save/.test(`${s2} ${await page.locator("#side-panel").innerText()}`), `${a2.id} ${s2}`);
   await page.keyboard.type("Keyboard Kim");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(900);
+  await page.waitForSelector("#side-panel", { state: "detached", timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(400);
   const a3 = await focus(), s3 = await said();
   check("T-PEOPLE", "after adding, focus is not lost to the top of the page", !a3.lost && /Manage Keyboard Kim/.test(a3.text), a3.text);
   check("T-PEOPLE", "the result is said", /Added Keyboard Kim/.test(s3), s3);

@@ -93,39 +93,32 @@ async function startPeople() {
   }
 
   // Adding and changing a person ----------------------------------------------
-  function detailsForm(p) {
-    const name = el("input", { class: "input", id: "person-name", autocomplete: "off", maxlength: data.name_max || 40, required: true, value: p?.name || "" });
-    const email = el("input", { class: "input", id: "person-email", type: "email", autocomplete: "off", value: p?.email || "" });
-    const role = el("select", { class: "select", id: "person-role" }, data.roles.map((r) => el("option", { value: r.id, text: r.name, selected: p ? p.role === r.id : r.id === "household" })));
-    const roleHint = el("span", { class: "hint", id: "person-role-about" });
-    const about = () => { roleHint.textContent = data.roles.find((r) => r.id === role.value)?.about || ""; };
-    role.addEventListener("change", about);
-    about();
-    role.setAttribute("aria-describedby", "person-role-about");
-    const form = el("form", { class: "form-stack", id: "person-form", novalidate: true },
-      field("Name", name, { required: true, hint: "How you tell them apart. Up to 40 letters." }),
-      field("Email address (optional)", email, { hint: "Only for your own notes. Starboard never sends email." }),
-      el("div", { class: "field" }, el("label", { for: "person-role", text: "Role" }), role, roleHint));
-    return { form, name, email, role };
+  // A person's name, email address and role are the shared settings form (DASH-868, page "person"): the server checks
+  // them with the same rules as before (people.py), and "person" in the body names who is changed; none adds someone.
+  // The form arrives a moment after the slide-out opens, so the slide-out shows a wait line until then.
+  function detailsForm(p, onSaved) {
+    const holder = el("div", { class: "stack-4" }, SharedComponents.wait(p ? "Loading the details" : "Loading the form"));
+    const send = (action, body) => api(`/api/settings/starboard/person/${action}`, { method: "POST", body: { ...body, ...(p ? { person: p.id } : {}) } });
+    const ready = schemaForm({ app: "starboard", page: "person", heading: 3, id: "person", send, what: p ? `change ${p.name}` : "add a person", onSaved })
+      .then((form) => { holder.replaceChildren(form); return form; })
+      .catch((err) => { holder.replaceChildren(notice("danger", "Could not load the details", err.message)); return null; });
+    return { holder, ready };
   }
 
   function openAdd(opener) {
-    const f = detailsForm(null);
-    const go = el("button", { type: "submit", class: "btn btn--primary", form: "person-form", text: "Add person" });
     const cancel = el("button", { type: "button", class: "btn", text: "Cancel" });
-    const p = sidePanel({ title: "Add a person", opener, body: [f.form], foot: [go, cancel] });
-    setTimeout(() => f.name.focus(), 0);
-    cancel.addEventListener("click", () => p.close());
-    f.form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      go.disabled = true;
-      try {
-        const r = await call("/api/people", { name: f.name.value, email: f.email.value, role: f.role.value });
-        p.close();
-        drawPage(r.person);
-        saved(r.said);
-      } catch (err) { go.disabled = false; problem(err.message, go); }
+    let p = null;
+    const f = detailsForm(null, async (out) => {
+      data = await api("/api/people");
+      const name = String(out.values.name || "").toLowerCase();
+      const added = data.people.find((x) => x.state !== "removed" && x.name.toLowerCase() === name);
+      p.close();
+      drawPage(added?.id || "");
+      saved(`Added ${out.values.name}`);
     });
+    p = sidePanel({ title: "Add a person", opener, body: [f.holder], foot: [cancel] });
+    f.ready.then((form) => $("input", form || f.holder)?.focus());  // a form in a slide-out starts in its first field
+    cancel.addEventListener("click", () => p.close());
   }
 
   // One person -----------------------------------------------------------------
@@ -156,19 +149,26 @@ async function startPeople() {
   function personBody(p) {
     const removed = p.state === "removed";
     const out = [];
-    // Details
-    const f = detailsForm(p);
-    f.form.id = "person-form";
-    const save = el("button", { type: "submit", class: "btn btn--primary", text: "Save details" });
-    f.form.append(el("div", { class: "actions" }, save));
-    if (removed) { [f.name, f.email, f.role, save].forEach((c) => { c.disabled = true; }); }
-    f.form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try { const r = await call(`/api/people/${p.id}`, { name: f.name.value, email: f.email.value, role: f.role.value }); redraw("#person-name", r.said); }
-      catch (err) { problem(err.message, save); }
-    });
-    out.push(el("section", { "aria-labelledby": "person-details-h", class: "stack-4" }, el("h3", { id: "person-details-h", text: "Details" }), f.form));
-    if (p.role === "child") out.push(notice("info", "Limits depend on each app", "Starboard cannot yet set a child's limits, such as age ratings or hours. Set them in each app. It will say where an app cannot limit a child."));
+    // Details: the shared settings form; a removed person's details are only read until they are put back.
+    if (removed) {
+      out.push(el("section", { "aria-labelledby": "person-details-h", class: "stack-4" }, el("h3", { id: "person-details-h", text: "Details" }),
+        el("dl", { class: "facts" }, el("dt", { text: "Name" }), el("dd", { text: p.name }), el("dt", { text: "Email address" }), el("dd", { text: p.email || "None" }),
+          el("dt", { text: "Role" }), el("dd", { text: p.role_name })),
+        el("p", { class: "small muted", text: "Put this person back to change their details." })));
+    } else {
+      out.push(detailsForm(p, async () => {
+        data = await api("/api/people");
+        const now = personById(p.id);
+        if (!now || !panel) return;
+        panel.setTitle(now.name);
+        $("#person-child-note", panel.body)?.toggleAttribute("hidden", now.role !== "child");
+        drawPage();
+      }).holder);
+    }
+    const childNote = notice("info", "Limits depend on each app", "Starboard cannot yet set a child's limits, such as age ratings or hours. Set them in each app. It will say where an app cannot limit a child.");
+    childNote.id = "person-child-note";
+    childNote.hidden = p.role !== "child";
+    out.push(childNote);
     // Accounts
     out.push(el("section", { "aria-labelledby": "person-accounts-h", class: "stack-4" },
       el("h3", { id: "person-accounts-h", text: "Accounts in your apps" }),
