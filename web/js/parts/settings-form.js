@@ -8,7 +8,7 @@
   /* Settings form (19 December 2026, DASH-855): one settings schema drawn as a page section, with the rules in
      DESIGN-SYSTEM.md 9.1 and the mapping in 9.2. settingsForm({ schema, values, save, test, gate, restart, browse, id })
      returns the section. The schema is the control plan's (platform.md, section 2): { schema, id, title, about, help,
-     groups: [{ id, title, about, advanced, test, fields: [{ key, kind, label, hint, help, required, default, min, max,
+     groups: [{ id, title, about, advanced, test, save, fields: [{ key, kind, label, hint, help, required, default, min, max,
      pattern, max_length, unit, choices, advanced, show_if, needs_restart, gate, test, cost }] }] }. values is { key:
      value }, a secret as { set: true }. save(changes, { group }) returns a promise of { ok, errors: [{ key, message }],
      message, restart_needed }. test({ key, group, values }) returns { ok, message, key }. gate(kind, { group, keys })
@@ -396,7 +396,8 @@
     const more = make("div", { className: "more" });
     const moreRows = [];
     for (const g of schema.groups || []) {
-      const inSave = g.fields.some((f) => FORM_GROUP_KINDS.includes(f.kind));
+      // save: "group" asks for Save changes even with choices only: a form that makes something new (DASH-864).
+      const inSave = g.save === "group" || g.fields.some((f) => FORM_GROUP_KINDS.includes(f.kind));
       const sec = named(make("section", { className: "settings-section settings-form__group", id: `${fid}-${g.id}` }), { "aria-labelledby": `${fid}-${g.id}-h` });
       sec.dataset.group = g.id;
       sec.dataset.save = inSave ? "group" : "now";

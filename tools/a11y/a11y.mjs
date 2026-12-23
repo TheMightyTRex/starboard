@@ -975,7 +975,7 @@ for (const app of ["wizarr", "seerr"]) {
       { id: "people", title: "People", actions: [{ id: "remove", risk: "password" }, { id: "access", risk: "confirm", form: true }] },
       { id: "invitations", title: "Invitations", actions: [{ id: "add", risk: "none", form: true }, { id: "remove", risk: "confirm" }] }] },
     "/people": { rows: [{ id: "2", name: "anna", admin: false, paused: false, hidden: false, seen: null, expires: "2027-03-31" }, { id: "3", name: "ben", admin: false, paused: false, hidden: false, seen: null, expires: "" }] },
-    "/invitations": { rows: [{ id: "1", name: "5LKVRK1CNA", state: "pending", expires: "2026-12-30T03:43:09", used_by: "", lasts: "30 days" }] },
+    "/invitations": { rows: [{ id: "1", name: "5LKVRK1PQX", state: "pending", expires: "2026-12-30T03:43:09", used_by: "", lasts: "30 days" }] },
     "/invitations/add/form": { values: { days: "7", uses: "one", lasts: "unlimited", libraries: [] }, about: {}, schema: { schema: 1, id: "wizarr.invitations.add", title: "Make an invitation",
       groups: [{ id: "invitation", title: "The invitation", fields: [{ key: "days", kind: "choice", label: "The link works for", required: true, choices: [{ value: "1", label: "1 day" }, { value: "7", label: "7 days" }] },
         { key: "uses", kind: "choice", label: "Who can use it", required: true, choices: [{ value: "one", label: "One person" }, { value: "many", label: "Anyone with the link, until it ends" }] },

@@ -113,7 +113,7 @@ const SHARED_IDEAS = {
     cells: (r) => ({ state: r.state === "pending" ? chip("Not used yet", "info", "mail") : r.state === "expired" ? chip("Ended", "muted", "clock") : chip(r.state === "used" ? "Used" : (r.state || "Listed"), "success", "circle-check"),
       expires: r.expires ? formatDate(r.expires) : "When you remove it" }) },
   // Seerr's notifications (DASH-864): a token or webhook address is never shown; Change keeps the saved one.
-  notifications: { lead: (a) => `How ${a} tells people about requests. Change sets one up and switches it on or off. Test sends a message now.`, read: "Read the notifications",
+  notifications: { lead: (a) => `How ${a} tells people about requests. Change sets one up and turns it on or off. Test sends a message now.`, read: "Read the notifications",
     noun: ["notification", "notifications"], empty: (a) => ["No notifications", `${a} lists none.`],
     name: (r) => ({ name: r.name, sub: r.ready ? "" : "Not set up yet" }), columns: [["state", "State", "col-state"]],
     cells: (r) => ({ state: r.on ? chip("On", "success", "circle-check") : chip("Off", "muted", "circle") }),
@@ -174,6 +174,8 @@ function sharedPart(ov, idea, say) {
       if (step === "open") {
         const view = await api(`${base}/${action}/form`, { method: "POST", body: { ids } });
         secrets = new Set(view.schema.groups.flatMap((g) => g.fields.filter((f) => f.kind === "secret").map((f) => f.key)));
+        // A form that makes something new waits for Save changes, even with choices only (DASH-864: Make an invitation).
+        if (SHARED_NEW.includes(action)) for (const g of view.schema.groups) g.save = "group";
         return view;
       }
       if (step === "test") return api(`${base}/${action}/test`, { method: "POST", body: { ids, values: { ...body.values, ...held } } });

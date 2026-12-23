@@ -125,7 +125,7 @@ The Seerr plug-in's page has **Administration** too, once Seerr is set up:
   person can do, such as request films or series. Seerr's owner keeps every right, and Starboard never removes it.
 - **Scheduled tasks:** Seerr's jobs. **Run now** starts one; **Change when** picks how often it runs.
 - **Notifications:** Discord, Slack, Telegram, Pushover, Gotify, ntfy or a webhook. Email stays in Seerr.
-- **Change** fills one in and switches it on or off, and needs your Starboard password. Starboard never shows a token
+- **Change** fills one in and turns it on or off, and needs your Starboard password. Starboard never shows a token
   again. **Test** sends a message now.
 
 ## Where each job is done

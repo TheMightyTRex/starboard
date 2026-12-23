@@ -14,7 +14,7 @@ class StandIn:
         self.seen = []
         self.wz_users = {1: {"id": 1, "username": "owner", "server": "Jellyfin", "expires": None},
                          2: {"id": 2, "username": "anna", "server": "Jellyfin", "expires": None}}
-        self.invites = {1: {"id": 1, "code": "5LKVRK1CNA", "url": "/j/5LKVRK1CNA", "status": "pending", "expires": "2026-12-30T03:43:09",
+        self.invites = {1: {"id": 1, "code": "5LKVRK1PQX", "url": "/j/5LKVRK1PQX", "status": "pending", "expires": "2026-12-30T03:43:09",
                             "used_by": None, "duration": "30", "unlimited": False}}
         self.sr_users = {1: {"id": 1, "displayName": "a5admin", "jellyfinUserId": "aa" * 16, "permissions": 2, "updatedAt": "2026-12-23T03:23:03.000Z"},
                          2: {"id": 2, "displayName": "anna", "jellyfinUserId": "bb" * 16, "permissions": 32, "updatedAt": None}}
