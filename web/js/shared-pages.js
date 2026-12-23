@@ -34,6 +34,9 @@ const SHARED_ASKS = {
   "news_servers.add": (app, who) => [`Add ${who} to ${app}?`, `${app} starts using the server at once, with the password you gave.`],
   "news_servers.edit": (app, who) => [`Change ${who}?`, `${app} uses the new details at once. Downloads in progress carry on.`],
   "news_servers.remove": (app, who) => [`Remove ${who} from ${app}?`, `${app} forgets the server and its password. This cannot be undone. Downloads that need it stop until you add it again.`],
+  "people.add": (app, who) => [`Add ${who} to ${app}?`, `${app} adds them with its usual rights. They sign in with their media server password.`],
+  "invitations.remove": (app, who) => [`Remove ${who}?`, `Nobody can use the link any more. Accounts already made with it stay.`],
+  "notifications.edit": (app, who) => [`Change ${who}?`, `${app} uses the new details for its next message.`],
   "categories.remove": (app, who) => [`Remove ${who} from ${app}?`, `Downloads in it stay where they are, without a category. Reelix cannot send to a category that is gone.`],
 };
 // Changes that make something new: offered under the list, never on a row.
@@ -41,7 +44,8 @@ const SHARED_NEW = ["add"];
 // The slide-out's title for a change with a form. who: the row's name, or "these 3 people".
 const SHARED_FORM_TITLES = { "libraries.add": () => "Add a library", "libraries.edit": (who) => `Change ${who}`, "people.access": (who) => `Access for ${who}`,
   "tasks.schedule": (who) => `When ${who} runs`, "categories.add": () => "Add a category", "categories.edit": (who) => `Change ${who}`,
-  "news_servers.add": () => "Add a news server", "news_servers.edit": (who) => `Change ${who}` };
+  "news_servers.add": () => "Add a news server", "news_servers.edit": (who) => `Change ${who}`,
+  "people.add": () => "Add people from Jellyfin", "invitations.add": () => "Make an invitation", "notifications.edit": (who) => who };
 
 // What a library holds, in words (the media servers' own names for the kinds).
 const SHARED_KINDS = { movies: "Films", tvshows: "Series", music: "Music", books: "Books", homevideos: "Home videos and photos", musicvideos: "Music videos",
@@ -61,7 +65,8 @@ const SHARED_IDEAS = {
       r.converting ? chip("Converting", "warning", "cpu") : null) }) },
   people: { lead: (a) => `Pause or resume an account, make or end an administrator, change what each can use, or remove an account in ${a}. Starboard keeps at least one administrator who can sign in.`,
     read: "Read the people", noun: ["person", "people"], empty: (a) => ["Nobody found", `${a} has no accounts.`], pick: true, search: "Search people",
-    name: (r) => ({ name: r.name, sub: `Last active: ${r.seen ? formatDate(r.seen) : "never"}` }),
+    all: { add: "Add people from Jellyfin" },
+    name: (r) => ({ name: r.name, sub: r.expires !== undefined ? (r.expires ? `Access ends ${formatDate(r.expires)}` : "Access never ends") : `Last active: ${r.seen ? formatDate(r.seen) : "never"}` }),
     columns: [["rights", "Rights", "col-state"], ["state", "State", "col-state"]],
     cells: (r) => ({ rights: r.admin ? "Administrator" : "Person",
       state: listStatus(r.paused ? chip("Paused", "warning", "pause") : chip("Active", "success", "circle-check"), r.hidden ? chip("Hidden", "muted", "eye-off") : null) }) },
@@ -100,6 +105,19 @@ const SHARED_IDEAS = {
     columns: [["where", "Port", "col-state"], ["state", "State", "col-state"]],
     cells: (r) => ({ where: `${r.port}${r.ssl ? ", encrypted" : ""}, ${r.connections} connections`,
       state: r.on ? chip("In use", "success", "circle-check") : chip("Off", "muted", "circle") }) },
+  // Wizarr's invitations (DASH-864): a link someone opens to make their own account on the media server.
+  invitations: { lead: (a) => `Links ${a} makes for people to join your media server. Remove ends a link; accounts made with it stay.`, read: "Read the invitations",
+    noun: ["invitation", "invitations"], empty: (a) => ["No invitations", `${a} has no invitations.`], all: { add: "Make an invitation" },
+    name: (r) => ({ name: r.name, sub: r.used_by ? `Used by ${r.used_by}` : (r.lasts ? `Access lasts ${r.lasts}` : "") }),
+    columns: [["state", "State", "col-state"], ["expires", "Link ends", "col-date"]],
+    cells: (r) => ({ state: r.state === "pending" ? chip("Not used yet", "info", "mail") : r.state === "expired" ? chip("Ended", "muted", "clock") : chip(r.state === "used" ? "Used" : (r.state || "Listed"), "success", "circle-check"),
+      expires: r.expires ? formatDate(r.expires) : "When you remove it" }) },
+  // Seerr's notifications (DASH-864): a token or webhook address is never shown; Change keeps the saved one.
+  notifications: { lead: (a) => `How ${a} tells people about requests. Change sets one up and turns it on or off. Test sends a message now.`, read: "Read the notifications",
+    noun: ["notification", "notifications"], empty: (a) => ["No notifications", `${a} lists none.`],
+    name: (r) => ({ name: r.name, sub: r.ready ? "" : "Not set up yet" }), columns: [["state", "State", "col-state"]],
+    cells: (r) => ({ state: r.on ? chip("On", "success", "circle-check") : chip("Off", "muted", "circle") }),
+    off: (r, action) => action === "test" && !r.ready },
 };
 
 // The parts for one app, as h3 blocks to put in a section. say(tone, title, text) shows the result (a live region the
@@ -156,6 +174,8 @@ function sharedPart(ov, idea, say) {
       if (step === "open") {
         const view = await api(`${base}/${action}/form`, { method: "POST", body: { ids } });
         secrets = new Set(view.schema.groups.flatMap((g) => g.fields.filter((f) => f.kind === "secret").map((f) => f.key)));
+        // A form that makes something new waits for Save changes, even with choices only (DASH-864: Make an invitation).
+        if (SHARED_NEW.includes(action)) for (const g of view.schema.groups) g.save = "group";
         return view;
       }
       if (step === "test") return api(`${base}/${action}/test`, { method: "POST", body: { ids, values: { ...body.values, ...held } } });
@@ -213,7 +233,7 @@ function sharedPart(ov, idea, say) {
     const list = el("div", { class: "stack-2" });
     const counted = el("p", { class: "small muted", role: "status", id: `${id}-count` });
     const find = spec.search ? el("input", { type: "search", id: `${id}-find`, class: "input", autocomplete: "off" }) : null;
-    const picks = spec.pick ? idea.actions.map((a) => a.id) : [];
+    const picks = spec.pick ? idea.actions.map((a) => a.id).filter((a) => !SHARED_NEW.includes(a)) : [];  // add is under the list (DASH-864)
     const barText = el("span", { class: "selection-bar__text", "aria-live": "polite", text: "0 selected" });
     const bar = el("div", { class: "selection-bar", role: "region", "aria-label": `Chosen ${spec.noun[1]} in ${ov.name}`, hidden: true }, barText);
     picks.forEach((action) => {

@@ -689,7 +689,7 @@ async function taskPanel(p, a, tid, opener, said) {
 
 // The shared pages for the app a plug-in runs (DASH-863): Kavita's Version row, libraries and tasks, as every app page
 // draws them (shared-pages.js), loaded only when the plug-in's page opens and read only when a button asks.
-const SHARED_PLUGINS = ["kavita"];
+const SHARED_PLUGINS = ["kavita", "wizarr", "seerr", "tdarr"];  // DASH-864: Wizarr, Seerr and Tdarr too
 function sharedAppSection(p) {
   if (!SHARED_PLUGINS.includes(p.id) || p.state !== "enabled") return null;
   const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });

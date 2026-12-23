@@ -8,6 +8,13 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **Wizarr's invitations and people, and Seerr's people, jobs and notifications, from Starboard (DASH-864):** both plug-in pages have **Administration**.
+  - Wizarr: make an invitation, with how long the link works, for one person or many, how long access lasts and which libraries.
+  - Wizarr: remove an invitation, set when a person's access ends, or remove the person.
+  - Seerr: add people from Jellyfin and change what each can do. Starboard never changes Seerr's owner.
+  - Seerr: run a job or change when it runs.
+  - Seerr: set up Discord, Slack, Telegram, Pushover, Gotify, ntfy or a webhook, and send a test message. A change needs your Starboard password, and Starboard never shows a token again.
+  - The Tdarr plug-in's page shows Tdarr's Administration too. Tried on a real Wizarr v2026.10.1 and Seerr 3.5.2.
 - **Where requests go (DASH-892):** Settings, Apps, Reelix, **Requests** has the folder and quality profile for each kind of request. It is under **More settings**.
   - The kinds are films, 4K films, series, 4K series, books, audiobooks and music.
   - The choices are Reelix's own folders and profiles for that kind. With none chosen, Reelix uses its first one. Tags stay as Reelix has them.

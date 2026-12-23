@@ -5,13 +5,15 @@ or Kavita look and behave the same.
 
 The ideas, each read only when a person asks (nothing polls at rest), and what a row holds:
 
-    people      [{id, name, admin, paused, hidden, seen}]                  pause, resume, admin, not_admin, remove, access
+    people      [{id, name, admin, paused, hidden, seen, expires?}]        pause, resume, admin, not_admin, remove, access, add
     libraries   [{id, name, type, folders, count}]                         scan, refresh, add, edit, remove, empty_trash
     tasks       [{id, name, group, state, when, last, can?}]               run, schedule, pause, resume
     backups     [{id, name, made, what}]                                   make
     keys        [{id, app, made, own}]  (never the key itself)             revoke
     categories  [{id, name, folder}]                                       add, edit, remove  (download apps, DASH-861)
     news_servers [{id, name, host, port, ssl, connections, on}]  (never a password)  add, edit, remove, test
+    invitations [{id, name, state, expires, used_by}]  (Wizarr, DASH-864)   add, remove
+    notifications [{id, name, on, ready}]  (never a token, DASH-864)       edit, test
     playing     [{id, user, title, device, app, paused, progress, converting}]  stop
     devices     [{id, name, app, version, user, seen}]                     sign_out
 
@@ -39,7 +41,8 @@ import importlib
 # The idea, its actions, and the words a page uses for it. The order is the order the shared pages are drawn in.
 IDEAS = {
     "playing": ("Now playing", ("stop",)),
-    "people": ("People", ("pause", "resume", "admin", "not_admin", "remove", "access")),
+    "people": ("People", ("pause", "resume", "admin", "not_admin", "remove", "access", "add")),
+    "invitations": ("Invitations", ("add", "remove")),
     "libraries": ("Libraries", ("scan", "refresh", "add", "edit", "remove", "empty_trash")),
     "tasks": ("Scheduled tasks", ("run", "schedule", "pause", "resume")),
     "backups": ("Backups", ("make",)),
@@ -47,6 +50,7 @@ IDEAS = {
     "keys": ("API keys", ("revoke",)),
     "categories": ("Categories and their folders", ("add", "edit", "remove")),
     "news_servers": ("News servers", ("add", "edit", "remove", "test")),
+    "notifications": ("Notifications", ("edit", "test")),
 }
 
 # What every row of an idea holds (the contract suite, tests/app_adapter_contract.py, checks each adapter against it).
@@ -60,6 +64,8 @@ ROW_KEYS = {
     "keys": {"id", "app", "made", "own"},
     "categories": {"id", "name", "folder"},
     "news_servers": {"id", "name", "host", "port", "ssl", "connections", "on"},
+    "invitations": {"id", "name", "state", "expires", "used_by"},
+    "notifications": {"id", "name", "on", "ready"},
 }
 
 # How careful each change is (the plan's safety rules). "password": Starboard's password again (a delete: removing a
@@ -85,6 +91,10 @@ RISK = {
     ("news_servers", "add"): "password",
     ("news_servers", "edit"): "password",
     ("news_servers", "remove"): "password",
+    # DASH-864: an invitation removed cannot be used; a notification holds a token or a webhook address (a secret).
+    ("people", "add"): "confirm",
+    ("invitations", "remove"): "confirm",
+    ("notifications", "edit"): "password",
 }
 
 # app id: "module:Class" under starboard.app_adapters. Every other media server Starboard knows (Emby, Plex and media
@@ -93,7 +103,8 @@ RISK = {
 # subtitles.py (DASH-890). Kavita and the rest join in their batches.
 ADAPTERS = {"jellyfin": "media:Jellyfin", "plex": "media:Plex", "qbittorrent": "downloads:QBittorrent", "sabnzbd": "downloads:Sabnzbd",
             "nzbget": "downloads:Nzbget", "audiobookshelf": "books:Audiobookshelf", "bazarr": "subtitles:Bazarr",
-            "tdarr": "watching:Tdarr", "dispatcharr": "watching:Dispatcharr", "kapowarr": "comics:Kapowarr", "kavita": "kavita:Kavita"}
+            "tdarr": "watching:Tdarr", "dispatcharr": "watching:Dispatcharr", "kapowarr": "comics:Kapowarr", "kavita": "kavita:Kavita",
+            "wizarr": "invites:Wizarr", "seerr": "invites:Seerr"}
 
 
 class AppAdapter:
