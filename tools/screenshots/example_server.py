@@ -1715,11 +1715,20 @@ def example_default_app(path):
     if p.startswith("/bazarr/"):
         if p == "/bazarr/api/system/status":
             return {"data": {"bazarr_version": "1.5.3"}}
+        if p == "/bazarr/api/system/tasks":  # Bazarr's tasks with Run now (DASH-890), as Bazarr 1.6.3 lists them
+            return {"data": [dict(t, job_running=t["job_id"] in BAZARR_RUNNING) for t in BAZARR_TASKS]}
         return {"data": []}
     return None
 
 
 RECEIVED = []  # what the made-up download apps were handed (DASH-677)
+BAZARR_TASKS = [{"job_id": j, "name": n, "interval": i, "next_run_in": x, "next_run_time": x} for j, n, i, x in (
+    ("wanted_search_missing_subtitles_movies", "Search for Missing Movies Subtitles", "every 6 hours", "in 5 hours"),
+    ("wanted_search_missing_subtitles_series", "Search for Missing Series Subtitles", "every 6 hours", "in 5 hours"),
+    ("upgrade_subtitles", "Upgrade Previously Downloaded Subtitles", "every 12 hours", "in 9 hours"),
+    ("update_series", "Sync with Sonarr", "every 60 minutes", "in 41 minutes"),
+    ("cache_cleanup", "Cache Maintenance", "every 24 hours", "in 20 hours"))]
+BAZARR_RUNNING = set()  # Run now marks a task running until the example server stops
 
 
 def finished_records(film):
@@ -1973,6 +1982,14 @@ def _post(self):
         return self.media_admin("POST")
     if self.path.startswith("/abs/"):  # the made-up Audiobookshelf's changes (DASH-863)
         return self.abs_admin("POST")
+    if self.path == "/bazarr/api/system/tasks":  # Run now on one of Bazarr's tasks (DASH-890)
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        if body.get("taskid") not in {t["job_id"] for t in BAZARR_TASKS}:
+            return self.send_json({"message": "Internal Server Error"}, 500)
+        BAZARR_RUNNING.add(body["taskid"])
+        self.send_response(204)
+        self.end_headers()
+        return
     if self.path.startswith("/nzbget/jsonrpc"):  # the made-up NZBGet of the default install
         length = int(self.headers.get("Content-Length") or 0)
         call = json.loads(self.rfile.read(length) or b"{}") or {}

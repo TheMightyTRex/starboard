@@ -533,7 +533,7 @@ class MediaBrowser(MediaServer):
         first = trig[0] if trig else {}
         kind = first.get("Type")
         out = {"name": str(t.get("Name") or "")[:120], "how": "manual", "hours": 24, "day": "every", "at": "03:00",
-               "words": _trigger_words(trig), "more": len(trig) > 1}
+               "words": _trigger_words(trig), "more": len(trig) > 1, "limit": first.get("MaxRuntimeTicks")}
         if kind == "StartupTrigger":
             out["how"] = "startup"
         elif kind == "IntervalTrigger":
@@ -566,6 +566,9 @@ class MediaBrowser(MediaServer):
             triggers = [{"Type": "DailyTrigger", "TimeOfDayTicks": ticks} if day == "every" else {"Type": "WeeklyTrigger", "DayOfWeek": day, "TimeOfDayTicks": ticks}]
         else:
             raise ValueError("Choose when it runs")
+        if isinstance(now.get("limit"), int) and not isinstance(now["limit"], bool) and now["limit"] > 0:
+            for t in triggers:  # the longest a run may take, as the server had it (Emby and Jellyfin, DASH-888)
+                t["MaxRuntimeTicks"] = now["limit"]
         self._send(self._service(services_list), "POST", f"/ScheduledTasks/{task_id}/Triggers", triggers)
         return self.admin_task_when(services_list, task_id)
 

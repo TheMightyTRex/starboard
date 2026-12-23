@@ -273,9 +273,22 @@ class EmbySwitchedOn(unittest.TestCase):
         self.on = app_adapters.load("emby")
 
     def test_every_tried_part_is_on(self):
-        self.assertEqual(self.emby_mod.TRIED, ("libraries", "people", "devices"))
+        self.assertEqual(self.emby_mod.TRIED, ("libraries", "people", "devices", "tasks"))
         self.assertEqual(self.on.ideas(), {"people": ["pause", "resume", "admin", "not_admin", "remove", "access"],
-                                           "libraries": ["scan", "refresh", "add", "edit", "remove"], "tasks": ["run"], "devices": ["sign_out"]})
+                                           "libraries": ["scan", "refresh", "add", "edit", "remove"], "tasks": ["run", "schedule"], "devices": ["sign_out"]})
+
+    def test_change_when_a_task_runs(self):
+        """DASH-888: as on the real Emby 4.10.3, the triggers are the same as Jellyfin's, and a run's longest time stays."""
+        self.server.tasks[0]["Triggers"][0]["MaxRuntimeTicks"] = 4 * 36_000_000_000
+        form = self.on.tasks_schedule_form(self.saved, ["t1"])
+        self.assertEqual(form["values"], {"how": "interval", "hours": 12, "day": "every", "at": "03:00"})
+        got = self.on.tasks_schedule(self.saved, ["t1"], {"how": "time", "day": "Sunday", "at": "02:15"})
+        self.assertEqual(got["done"], [{"id": "t1", "name": "Scan media library", "before": "every 12 hours", "after": "every Sunday at 02:15"}])
+        self.assertEqual(self.server.tasks[0]["Triggers"], [{"Type": "WeeklyTrigger", "DayOfWeek": "Sunday", "TimeOfDayTicks": 135 * 600_000_000,
+                                                            "MaxRuntimeTicks": 4 * 36_000_000_000}])
+        self.on.tasks_schedule(self.saved, ["t1"], {"how": "manual"})
+        self.assertEqual(self.server.tasks[0]["Triggers"], [])
+        self.assertEqual(self.on.tasks_schedule(self.saved, ["gone"], {"how": "manual"})["skipped"][0]["why"], "That task is not there any more")
 
     def test_libraries_are_changed_by_id(self):
         got = self.on.libraries_add(self.saved, [], {"name": "Children's series", "kind": "tvshows", "folder": "/data/media/kids/"})

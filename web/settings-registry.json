@@ -392,6 +392,17 @@
 "keywords": "reelix all settings films series"
 },
 {
+"id": "bazarr",
+"title": "Bazarr tasks",
+"group": "apps",
+"page": "settings-bazarr.html",
+"important": false,
+"advanced": false,
+"owner": "bazarr",
+"step": "",
+"keywords": "bazarr subtitles tasks search missing run now"
+},
+{
 "id": "people",
 "title": "People",
 "group": "people",
@@ -722,6 +733,10 @@
 "settings-reelix.html": [
 "apps",
 "Reelix"
+],
+"settings-bazarr.html": [
+"apps",
+"Bazarr"
 ],
 "settings-plugins.html": [
 "apps",

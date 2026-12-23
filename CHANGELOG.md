@@ -8,6 +8,12 @@ add features.
 ## [Unreleased]
 
 ### Added
+- **Where requests go (DASH-892):** Settings, Apps, Reelix, **Requests** has the folder and quality profile for each kind of request. It is under **More settings**.
+  - The kinds are films, 4K films, series, 4K series, books, audiobooks and music.
+  - The choices are Reelix's own folders and profiles for that kind. With none chosen, Reelix uses its first one. Tags stay as Reelix has them.
+- **Bazarr's tasks with Run now (DASH-890):** Settings, Apps, Reelix, **Subtitles** links to **Bazarr tasks**. It lists each of Bazarr's tasks, how often it runs and when it runs next, with **Run now**, such as **Search for Missing Movies Subtitles**.
+  - When each task runs, Bazarr's other options and its wanted lists stay in Bazarr.
+- **Change when Emby's tasks run (DASH-888):** Emby's **Administration**, **Scheduled tasks** has **Change when**, as Jellyfin has. Starboard tried it on a real Emby 4.10.
 - **SABnzbd and NZBGet from Starboard (DASH-861):** Settings, Downloads, **Usenet** sets the app's finished, in progress and watched folders.
   - **News servers** adds, changes and removes a server, with **Test** before you save and beside each saved server. You give your Starboard password to add, change or remove one. A server's password is never shown.
   - **Categories and their folders** works as it does for qBittorrent.
@@ -85,6 +91,8 @@ add features.
 - **The plug-in build proxy listens only on the build network (CodeQL #93).** It no longer listens on every network. Other containers on Docker's default network cannot use it.
 
 ### Fixed
+- **Focus after Run now (DASH-890):** a task's Run now button is off while the task runs. Focus now moves to the next button on its row, or to **Read the scheduled tasks**. It used to be lost.
+- **The longest a task may run (DASH-888):** Change when keeps the longest time a task may run, when Jellyfin or Emby sets one.
 - **System, Jobs shows a plug-in task's last result (DASH-859):** a plug-in action that reports its progress now has its own line in System, Jobs. It says whether it worked, what it said and when it finished. To run it again, open the plug-in's page.
 - **Secrets stay out of logs and error messages (S-SECRETS):** Starboard's log, the problem report and its error messages now remove more secrets. These are the whole of a cookie or sign-in header, a password written in an address, quoted tokens and every app key saved in Starboard. Starboard removes an app key even when an app repeats it back. Docs, Security lists where Starboard keeps each secret and where each can go.
 - **Plug-in help matches what the plug-ins do (DASH-581):** Library health, Most watched and Watching now say they need Jellyfin. VPN check says it needs Gluetun.

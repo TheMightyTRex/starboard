@@ -16,8 +16,10 @@ READY = {
     "libraries": ((), (("libraries", "add"), ("libraries", "edit"), ("libraries", "remove"))),
     "people": (("admin_users",), (("people", "access"),)),
     "devices": (("admin_devices",), ()),
+    "tasks": ((), (("tasks", "schedule"),)),
 }
-TRIED = ("libraries", "people", "devices")  # DASH-887: each tried on a real Emby 4.10.3 (a throwaway container)
+# DASH-887: each tried on a real Emby 4.10.3 (a throwaway container); tasks (when each runs) tried there too (DASH-888).
+TRIED = ("libraries", "people", "devices", "tasks")
 
 
 class Emby(mediaserver.MediaBrowser):
@@ -56,7 +58,7 @@ class Emby(mediaserver.MediaBrowser):
         ("People: the libraries each can use, the highest rating, download and delete rights, and streams at once", "starboard", "On this tab, under Administration, People, Change access.", ""),
         ("People: add an account", "later", "Not in Starboard yet. Use Emby's dashboard, Users.", "/web/index.html#!/users"),
         ("Scheduled tasks: read, and run now", "starboard", "On this tab, under Administration.", ""),
-        ("Scheduled tasks: change when they run", "later", "Not in Starboard yet. Use Emby's dashboard, Scheduled Tasks.", "/web/index.html#!/scheduledtasks"),
+        ("Scheduled tasks: change when they run", "starboard", "On this tab, under Administration, Scheduled tasks, Change when.", ""),
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
         ("Video conversion", "server", "Hardware conversion needs Emby Premiere and is set in Emby's dashboard, Transcoding.", "/web/index.html#!/transcoding"),
         ("Remote access, ports and the network", "later", "Not in Starboard yet. Use Emby's dashboard, Network.", "/web/index.html#!/networking"),

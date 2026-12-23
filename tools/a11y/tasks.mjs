@@ -2259,6 +2259,58 @@ await page.waitForFunction(() => /Saved/.test([...document.querySelectorAll("[ro
 const subSaved = await focus();
 check("T-SUBTITLES", "a switch saves at once, focus stays on it and the save is said", /reelix-upgrade$/.test(subSaved.id) && /Saved/.test(await said()), JSON.stringify(subSaved));
 
+// T-BAZARR Bazarr's tasks (DASH-890), from the example server's made-up Bazarr: Tab reaches Read the scheduled tasks, Enter
+// reads them with focus kept, each Run now is named for its task, and Run now says what started in a polite status region
+// with focus kept on the button.
+await page.goto(`${base}/settings-bazarr.html`);
+await settle();
+await page.locator("#topic-tabs [role=tab]", { hasText: "Administration" }).first().click().catch(() => {});
+await page.waitForTimeout(400);
+await page.evaluate(() => { const h = document.getElementById("sp-bazarr-tasks-h"); if (h) { h.tabIndex = -1; h.focus(); } });
+const bzRead = await tabTo((f) => f.tag === "BUTTON" && /^Read the scheduled tasks/.test(f.text), 4);
+check("T-BAZARR", "Tab reaches Read the scheduled tasks", !!bzRead, bzRead ? bzRead.text : "not reached");
+if (bzRead) {
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("[data-part=tasks] tbody tr", { timeout: 6000 }).catch(() => {});
+  const bzAfter = await focus();
+  check("T-BAZARR", "focus stays on the button that read them", /^Read the scheduled tasks/.test(bzAfter.text), JSON.stringify(bzAfter));
+  const bzRun = await tabTo((f) => f.tag === "BUTTON" && /^Run now Search for Missing Movies Subtitles/.test(f.text), 10);
+  check("T-BAZARR", "Run now is named for its task", !!bzRun, bzRun ? bzRun.text : "not reached");
+  if (bzRun) {
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /started/.test([...document.querySelectorAll("[role=status]")].map((n) => n.textContent).join(" ")), null, { timeout: 8000 }).catch(() => {});
+    const bzSaid = await page.evaluate(() => [...document.querySelectorAll("[role=status]")].filter((n) => /started/.test(n.textContent)).map((n) => ({ live: n.getAttribute("aria-live"), text: n.textContent.slice(0, 120) })));
+    check("T-BAZARR", "the run is said in a polite status region", bzSaid.length > 0 && bzSaid[0].live === "polite", JSON.stringify(bzSaid));
+    const bzStay = await focus();
+    check("T-BAZARR", "the started task's Run now is off, so focus goes back to Read the scheduled tasks", /^Read the scheduled tasks/.test(bzStay.text), JSON.stringify(bzStay));
+  }
+}
+
+// T-REQDEFAULTS Settings, Reelix, Requests (DASH-892), under More settings: the folder and quality profile of each kind are
+// groups of choices named by their legend, reached after Reelix's password, and Down saves a new folder at once with the save
+// said and focus kept on the choice.
+await page.goto(`${base}/settings-reelix.html`);
+await settle();
+if (!(await page.locator("#advanced-switch").isChecked().catch(() => true))) { await page.locator("#advanced-switch").focus(); await page.keyboard.press("Space"); await page.waitForTimeout(400); }
+await page.locator("#topic-tabs [role=tab]", { hasText: /^Requests$/ }).first().click().catch(() => {});
+await page.waitForTimeout(400);
+const rqShow = page.getByRole("button", { name: "Show requests" });
+await rqShow.waitFor({ timeout: 10000 }).catch(() => {});
+await rqShow.focus();
+await page.keyboard.press("Enter");
+await page.locator("#rx-password").waitFor({ timeout: 8000 }).catch(() => {});
+await page.keyboard.type("made-up");
+await page.keyboard.press("Enter");
+await page.locator("[data-group=where-films] input[type=radio]").first().waitFor({ timeout: 15000 }).catch(() => {});
+const rqLegends = await page.evaluate(() => [...document.querySelectorAll("#rx-requests legend")].map((l) => l.textContent.trim()));
+check("T-REQDEFAULTS", "each kind has a folder and a quality profile, named by their legends",
+  ["Films: folder", "Films: quality profile", "4K series: folder", "Audiobooks: quality profile", "Music: folder"].every((w) => rqLegends.some((l) => l.startsWith(w))), JSON.stringify(rqLegends));
+await page.locator("[data-group=where-films] fieldset").first().locator("input[type=radio]:checked").focus().catch(() => {});
+await page.keyboard.press("ArrowDown");
+await page.waitForFunction(() => /Saved/.test([...document.querySelectorAll("[role=status], #announcer, .saved-note:not([hidden])")].map((n) => n.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
+const rqDone = await focus();
+check("T-REQDEFAULTS", "a new folder saves at once, the save is said and focus stays on the choice", /movie_folder-\d+$/.test(rqDone.id) && /Saved/.test(await said()), JSON.stringify(rqDone));
+
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

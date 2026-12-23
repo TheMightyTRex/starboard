@@ -34,6 +34,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Run now** beside a scheduled task starts it at once. For Plex, the maintenance tasks also list **Clean old bundles now** and **Optimise the database now**.
    - **Change when** beside a scheduled task sets when it runs. It can run at a set time every day or on one day a week, or every few hours.
      It can also run when the server starts, or only when you run it. A task that ran at more than one time keeps only the one you set.
+   - Change when keeps the longest time a run may take, when the server sets one.
    - Under **Now playing**, choose **Read what is playing**, then tick a stream and choose **Stop**. It asks first. The stream ends for the person watching, and their device stays signed in.
    - **Show the end** beside a log file shows its last 300 lines.
    - Under **People**, choose **Read the people**, then search by name and tick one or more people. A bar appears with **Pause**, **Resume**,
@@ -55,7 +56,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
 | Part | Jellyfin | Emby | Plex |
 |---|---|---|---|
 | Libraries | Name, kind and folders, with add, change and remove | Name, kind and folders, with add, change and remove | Name, kind, folders and number of items, with empty the trash |
-| Scheduled tasks | Name, group, when it runs and its last result, with change when | Name, group, when it runs and its last result | The maintenance tasks and whether each is on, with clean old bundles and optimise the database now |
+| Scheduled tasks | Name, group, when it runs and its last result, with change when | Name, group, when it runs and its last result, with change when | The maintenance tasks and whether each is on, with clean old bundles and optimise the database now |
 | Activity | Sign-ins, plays and changes | The same | What was watched, and by whom |
 | Logs | The server's log files | The same | Not offered: Plex makes logs as a zip file in its own page |
 | Video conversion | The hardware, hardware encoding, tone mapping and throttling | Not offered: Starboard has this ready and keeps it off until it is tried on a real Emby | Not offered: Plex sets it in its own settings |
@@ -98,8 +99,8 @@ Some jobs need a paid licence: hardware video conversion and Live TV need Emby P
 
 - **The server did not answer:** check that it is running and that its address and key are right in **Manage apps**, then select the button again.
 - **A part is missing:** the server does not give Starboard that part. **What each can do** on the same tab says why.
-- **Plex or Emby behaves differently from this page:** Starboard has tried Emby's libraries, people and devices on a real Emby
-  4.10. It tried the other calls only against recorded answers from each server's documented interface. Say so on the Starboard
+- **Plex or Emby behaves differently from this page:** Starboard has tried Emby's libraries, people, devices and
+  when tasks run on a real Emby 4.10. It tried the other calls only against recorded answers from each server's documented interface. Say so on the Starboard
   Discord support server.
 
 ## Find out more

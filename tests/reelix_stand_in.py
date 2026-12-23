@@ -344,6 +344,9 @@ class StandIn:
             return 200, self.request_settings, None
         if path == "/qualityprofiles":
             return 200, self.profiles, None
+        if path.startswith("/qualityprofiles?kind="):  # one family, as Request defaults ask (DASH-892)
+            kind = path.split("=", 1)[1]
+            return 200, [p for p in self.profiles if p.get("family", "video") == kind], None
         if path == "/customformats":
             return 200, self.formats, None
         if path.startswith("/qualityprofiles/") and method == "GET":
@@ -426,7 +429,7 @@ def serve(state, prefix=""):
             pass
 
         def _do(self, method):
-            path = self.path.split("?")[0]
+            path = self.path if "/qualityprofiles?kind=" in self.path else self.path.split("?")[0]
             if not path.startswith(prefix + "/api/v1"):
                 self.send_response(404)
                 self.end_headers()
