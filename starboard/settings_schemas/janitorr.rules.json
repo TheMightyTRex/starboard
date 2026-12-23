@@ -1,0 +1,103 @@
+{
+ "schema": 1,
+ "id": "janitorr.rules",
+ "title": "Clean-up rules",
+ "app": "Janitorr",
+ "about": "Janitorr goes back to preview only whenever these change, so nothing is removed until you check a new preview.",
+ "groups": [
+  {
+   "id": "ages",
+   "title": "What Janitorr removes",
+   "about": "Counted from when each film or season came in to Reelix.",
+   "fields": [
+    {
+     "key": "films_days",
+     "kind": "number",
+     "label": "Remove films after",
+     "hint": "0 keeps every film.",
+     "min": 0,
+     "max": 3650,
+     "unit": "days",
+     "required": true
+    },
+    {
+     "key": "series_days",
+     "kind": "number",
+     "label": "Remove series seasons after",
+     "hint": "Counted from the season's newest episode. 0 keeps every series.",
+     "min": 0,
+     "max": 3650,
+     "unit": "days",
+     "required": true
+    },
+    {
+     "key": "when",
+     "kind": "choice",
+     "label": "When",
+     "choices": [
+      {
+       "value": "always",
+       "label": "Whenever something reaches that age"
+      },
+      {
+       "value": "low",
+       "label": "Only while free space is low"
+      }
+     ]
+    },
+    {
+     "key": "free_below",
+     "kind": "number",
+     "label": "Free space below",
+     "hint": "Measured on the media folder.",
+     "min": 1,
+     "max": 99,
+     "unit": "%",
+     "required": true,
+     "show_if": {
+      "key": "when",
+      "value": "low"
+     }
+    }
+   ]
+  },
+  {
+   "id": "keep",
+   "title": "What Janitorr always keeps",
+   "about": "Anything kept here never shows in a preview. Janitorr has no rule for a folder: tag what is in it in Reelix instead.",
+   "fields": [
+    {
+     "key": "keep_tags",
+     "kind": "list",
+     "label": "Keep anything with these Reelix tags",
+     "hint": "Add one of these tags to a film or series in Reelix. Small letters, numbers, - and _, with a comma between tags.",
+     "pattern": "^[a-z0-9_-]{1,40}$",
+     "max_length": 40,
+     "max_items": 10,
+     "required": true
+    },
+    {
+     "key": "keep_favourites",
+     "kind": "switch",
+     "label": "Keep anything someone marked as a favourite in Jellyfin"
+    },
+    {
+     "key": "keep_people",
+     "kind": "choices",
+     "label": "Whose favourites count",
+     "hint": "None ticked counts everyone's.",
+     "choices": [
+      {
+       "value": "x",
+       "label": "x"
+      }
+     ],
+     "show_if": {
+      "key": "keep_favourites",
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

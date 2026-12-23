@@ -15,6 +15,13 @@ add features.
   - When each task runs, Bazarr's other options and its wanted lists stay in Bazarr.
 - **Change when Emby's tasks run (DASH-888):** Emby's **Administration**, **Scheduled tasks** has **Change when**, as Jellyfin has. Starboard tried it on a real Emby 4.10.
 - **More processor for heavy plug-ins (DASH-885, plug-in API 1.35):** a plug-in such as Convert may use up to 4 cores and 2 GB. It needs the new permission `resources:more`. You read the permission and the limits before you add it.
+- **Clean-up rules for Janitorr, with a preview first (DASH-867):** Settings has **Clean-up rules** when Janitorr is on the server. Janitorr deletes files, so it starts on preview only.
+  - **Change the rules** sets how many days films and series seasons stay. Janitorr acts whenever something reaches that age, or only while free space is low.
+  - It always keeps anything with one of your Reelix keep tags. It also keeps Jellyfin favourites: everyone's, or only those of the people you choose (DASH-891).
+  - **Make a preview** runs a copy of Janitorr once on preview only, with the media folder read only. It lists each film and season Janitorr says it would remove, and changes nothing.
+  - **Remove files** needs a preview of the same rules from the last day and Reelix's recycle bin. It then says what will happen and asks for your Starboard password.
+  - Janitorr then deletes only the files, which go to Reelix's recycle bin. The film or series stays in Reelix, no longer followed. Jellyfin is never asked to delete anything.
+  - Changing the rules puts Janitorr back on preview only. Starboard writes Janitorr's whole settings file and keeps one you wrote yourself beside it.
 - **SABnzbd and NZBGet from Starboard (DASH-861):** Settings, Downloads, **Usenet** sets the app's finished, in progress and watched folders.
   - **News servers** adds, changes and removes a server, with **Test** before you save and beside each saved server. You give your Starboard password to add, change or remove one. A server's password is never shown.
   - **Categories and their folders** works as it does for qBittorrent.

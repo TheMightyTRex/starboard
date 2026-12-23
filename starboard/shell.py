@@ -219,6 +219,7 @@ HELP = {
     "settings-tdarr.html": ("README.md#jellyfin-and-audiobookshelf", "Jellyfin and Audiobookshelf"),
     "settings-dispatcharr.html": ("topics/set-up-live-tv.md", "setting up Live TV"),
     "settings-bazarr.html": ("topics/change-reelix-settings.md#subtitles-for-reelix-and-bazarr", "subtitles for Reelix and Bazarr"),
+    "settings-janitorr.html": ("topics/set-clean-up-rules.md", "setting clean-up rules"),
     "settings-general-alerts.html": ("topics/activate-alerts.md", "turning on alerts"),
     "settings-general-performance.html": ("topics/make-starboard-lighter.md", "making Starboard use less of your server"),
     "settings-security.html": ("topics/choose-who-can-open-starboard.md", "choosing who can open Starboard"),
@@ -259,7 +260,7 @@ for key, _, _, items in MENU:
             PAGES[page] = (key, n)
 # Pages with no tab of their own show the page they open from as current: the guides open from Settings,
 # General, and Copy settings from Manage apps.
-TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "settings-tdarr.html": "settings-plugins.html", "settings-bazarr.html": "settings-reelix.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
+TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "settings-tdarr.html": "settings-plugins.html", "settings-bazarr.html": "settings-reelix.html", "settings-janitorr.html": "settings.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
           # An item's page shows its Library tab as current.
           "library-film.html": "library-films.html", "library-tv-show.html": "library-tv.html", "library-artist.html": "library-music.html",
           "library-radio-show.html": "library-radio.html", "library-book.html": "library-books.html",

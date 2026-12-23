@@ -271,6 +271,17 @@
 "keywords": "dispatcharr channels iptv"
 },
 {
+"id": "cleanup-rules",
+"title": "Clean-up rules",
+"group": "apps",
+"page": "settings-janitorr.html",
+"important": false,
+"advanced": false,
+"owner": "janitorr",
+"step": "",
+"keywords": "janitorr clean up delete old unwatched films series remove space dry run preview"
+},
+{
 "id": "convert",
 "title": "Video conversion",
 "group": "watch",
@@ -717,6 +728,10 @@
 "settings-tdarr.html": [
 "watch",
 "Video conversion"
+],
+"settings-janitorr.html": [
+"apps",
+"Clean-up rules"
 ],
 "settings-general-lists.html": [
 "watch",

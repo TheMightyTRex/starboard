@@ -2023,6 +2023,21 @@ class Handler(BaseHTTPRequestHandler):
                     return self.error(400, str(e))
                 except dispatcharr.DispatcharrError as e:
                     return self.error(502, str(e))
+            if path in ("/api/janitorr", "/api/janitorr/preview"):  # Settings, Clean-up rules (DASH-867); saved through /api/settings/janitorr
+                from . import janitorr
+                try:
+                    if path == "/api/janitorr" and method == "GET":
+                        return self.json(200, janitorr.state_for_page(cfg, app.data_dir))
+                    if path == "/api/janitorr/preview" and method == "POST":
+                        out = janitorr.preview(cfg, app.data_dir)
+                        logs.event("info", "janitorr", f"Clean-up preview: {len(out['films'])} films and {len(out['seasons'])} seasons"
+                                   + ("" if out["complete"] else f"; Janitorr said: {out['problem']}"))
+                        return self.json(200, janitorr.state_for_page(cfg, app.data_dir))
+                    return self.error(405, "Method not allowed")
+                except janitorr.Problem as e:
+                    return self.error(409, str(e))
+                except containers.DockerError as e:
+                    return self.error(502, f"Docker said no: {e}")
             if path == "/api/tdarr" and method == "GET":  # Settings, Apps, Tdarr (DASH-306); saved through /api/settings/tdarr (DASH-856)
                 from . import tdarr
                 try:

@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "id": "janitorr.mode",
+ "title": "What Janitorr does",
+ "app": "Janitorr",
+ "about": "Preview only lists what the rules would remove and changes nothing.",
+ "groups": [
+  {
+   "id": "mode",
+   "title": "Preview or remove files",
+   "about": "Choosing Remove files says what will happen and asks for your password first.",
+   "fields": [
+    {
+     "key": "mode",
+     "kind": "choice",
+     "label": "What Janitorr does",
+     "choices": [
+      {
+       "value": "preview",
+       "label": "Preview only (recommended)",
+       "hint": "Janitorr works out what it would remove and removes nothing."
+      },
+      {
+       "value": "act",
+       "label": "Remove files",
+       "hint": "Janitorr moves what the rules find into Reelix's recycle bin, at once and then every hour."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
