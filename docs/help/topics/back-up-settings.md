@@ -30,10 +30,11 @@ Starboard shows "Backup downloaded" and how many apps it holds.
 ### Restore from a file
 
 1. Go to **Settings**, then **General**, then **Backup/Logs**.
-2. Select the **Settings only** tab, then select **Restore from a file**.
-3. Choose the backup file you downloaded.
-4. Starboard asks **Restore Starboard's settings?** and says how many apps the file holds and when it was
-   made. Enter **Your password** and select **Restore settings**.
+2. Select the **Settings only** tab, then select **Restore from a file**. It opens **Restore your settings**, on
+   **Settings**, **Updates**, **Restore**, with **A file you downloaded** chosen.
+3. Select **Continue**, then choose the backup file you downloaded under **Which file should come back?**
+4. Select **Continue**. **Check your answers** says how many apps the file holds and when it was made. Enter
+   **Your Starboard password** and select **Restore this file**. Nothing changes before this button.
 
 Starboard shows **Settings restored** and how many apps it put back.
 

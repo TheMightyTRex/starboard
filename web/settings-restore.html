@@ -17,8 +17,12 @@
 <link rel="stylesheet" href="/css/designs.css">
 <link rel="stylesheet" href="/css/parts/folds.css">
 <link rel="stylesheet" href="/css/parts/places.css">
+<link rel="stylesheet" href="/css/parts/error-summary.css">
+<link rel="stylesheet" href="/css/parts/wizard-steps.css">
 <link rel="stylesheet" href="/css/settings.css">
 <script src="/js/components.js" data-manual></script>
+<script src="/js/parts/error-summary.js"></script>
+<script src="/js/parts/wizard-steps.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/system-backup.js" defer></script>
 </head>
@@ -37,21 +41,10 @@
     <section class="settings-section" aria-labelledby="rs-copies-h">
       <div class="settings-section__head">
         <h2 id="rs-copies-h">Restore your settings</h2>
-        <p class="small muted">Starboard saves a copy before every update and every restore. Restoring puts back your apps, categories, design and alerts; your library, downloads, password and sign-ins stay as they are.</p>
+        <p class="small muted">Starboard saves a copy before every update and every restore, and you can download one as a file. Restoring puts back your apps, categories, design and alerts; your library, downloads, password and sign-ins stay as they are.</p>
       </div>
       <ul class="settings-rows" id="keep-versions"></ul>
-      <div id="settings-message" role="alert"></div>
-      <ul class="rows" id="saved" aria-label="Saved copies, newest first"></ul>
-    </section>
-    <section class="settings-section" aria-labelledby="rs-file-h">
-      <div class="settings-section__head">
-        <h2 id="rs-file-h">Restore from a file</h2>
-        <p class="small muted">A file you downloaded from Settings, General, Backup/Logs.</p>
-      </div>
-      <div class="actions">
-        <button type="button" class="btn" id="restore-file"><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-upload"/></svg>Restore from a file</button>
-        <input type="file" class="file-pick" id="restore-input" accept=".json,application/json" tabindex="-1" aria-hidden="true">
-      </div>
+      <div id="restore-wizard" class="stack-4"></div>
     </section>
     <section class="settings-section" aria-labelledby="rs-back-h">
       <div class="settings-section__head">

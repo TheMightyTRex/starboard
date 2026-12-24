@@ -108,6 +108,9 @@ add features.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
+- **Adding a place for backups and restoring your settings are now wizards (DASH-630):** one question a step, then Check your answers. Nothing changes before the last button, such as Add this place or Restore this copy.
+  - The browser's Back button goes step to step, and a missing answer shows There is a problem.
+  - On Backup/Logs, Restore from a file and Restore this copy open the restore wizard.
 - **One settings form for Starboard's own settings (DASH-868):** Settings, General uses it for Names, Coming up and the log limits. Security uses it for how long Remember me lasts, and People for a person's details. Starboard checks each value, and what you saved before keeps its meaning. Changing the password, signing out everywhere, API keys and forgetting a person still ask for your password.
 - **One renderer for Tdarr, Dispatcharr and Jellyfin (DASH-856):** Tdarr, Dispatcharr's IPTV source and two Jellyfin sections now come from schemas. A changed Dispatcharr address or password asks for your Starboard password first. The old routes `PUT /api/tdarr` and `PUT /api/dispatcharr` are gone. The pages, their addresses and their help are the same.
 - **One settings renderer, starting with Reelix (DASH-856):** Reelix's Information, Files, Requests, Books and Music settings each come from one schema, drawn by the settings form. One server checker (`settings_schema.py`) checks every value. Choices save at once, typed boxes save with Save changes, and keys show Saved and Replace. The page, its address and its help stay the same.

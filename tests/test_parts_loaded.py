@@ -12,11 +12,11 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
          "settings-security.js": ["error-summary", "secret-field"], "settings-people.js": ["secret-field"], "reelix-settings.js": ["tag-input"],
          # the wizards show the error summary "There is a problem" on a step with errors (wizardProblem, 28 November 2026)
          "settings-ai.js": ["error-summary", "secret-field", "wizard-steps"], "install.js": ["error-summary"], "list-table.js": ["data-list"],
-         "settings-setup.js": ["error-summary"], "bring-in.js": ["error-summary", "slide-out-wizard"],
+         "settings-setup.js": ["error-summary"], "bring-in.js": ["error-summary", "slide-out-wizard"], "backup-places.js": ["error-summary", "wizard-steps", "slide-out-wizard"],
          # the topic tabs on long settings pages and the list switch on Wanted (page-topics, DASH-734)
          "settings-core.js": ["page-topics"], "library-settings.js": ["page-topics"], "wanted.js": ["page-topics"], "plugins.js": ["page-topics"],
          # Restore, Backup and Tdarr draw their sections in the page-topics layout (settings.css keeps no copy of it, DASH-741)
-         "system-backup.js": ["page-topics"], "tdarr-settings.js": ["page-topics"],
+         "system-backup.js": ["page-topics", "wizard-steps", "error-summary"], "tdarr-settings.js": ["page-topics"],
          "charts.js": ["bar-list"], "storage-charts.js": ["bar-list"],
          # media type tags and groups on Search, Discover and All wanted (DASH-755)
          "add-panel.js": ["media-types"], "wanted-all.js": ["media-types"],

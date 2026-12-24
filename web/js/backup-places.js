@@ -64,7 +64,15 @@ function testedLine(t) {
     el("span", { class: "muted", text: `Tested ${at}` })), el("p", { text }));
 }
 
-// The form for a folder, a share or your own rclone remote, in a slide-out. place is null to add one.
+// Add or change a folder, a share or your own rclone remote: the shared wizard (the part wizard-steps, docs/WIZARD.md
+// sections 10, 14 and 15) in a slide-out. Where, how many to keep (optional), a name (optional), then Check your answers
+// with the password; nothing is written before Add this place. The browser's Back goes step to step while it is open.
+// place is null to add one.
+function placeStep(id, title, question, nodes, { optional = false, required = false, error = "" } = {}) {
+  return el("section", { class: "wizard__step", id: `place-step-${id}`, "data-step": id, "data-title": title, "data-optional": optional ? "" : null,
+    "data-required": required ? "" : null, "data-error": error || null }, el("h3", { class: "wizard__q", text: question }), ...nodes);
+}
+
 function openPlaceForm(opener, place, kind, onSaved) {
   const adding = !place;
   const k = place ? place.kind : kind;
@@ -74,43 +82,101 @@ function openPlaceForm(opener, place, kind, onSaved) {
   const keep = el("input", { class: "input input--narrow", id: id("keep"), type: "number", min: "1", max: "50", value: String(place?.keep || 5), inputmode: "numeric" });
   const keepSettings = el("input", { class: "input input--narrow", id: id("keep-settings"), type: "number", min: "1", max: "50", value: String(place?.keep_settings || 2), inputmode: "numeric" });
   const mine = el("input", { class: "input", id: id("mine"), type: "password", autocomplete: "current-password" });
-  const fields = [placeField("Name", name, "Optional. A short name for the list, such as Pool disk or The NAS.")];
+  // Check your answers says how many, in words; a password or rclone's config is never shown there.
+  const keepWords = () => {
+    keep.dataset.label = `${keep.value} full ${keep.value === "1" ? "backup" : "backups"}`;
+    keepSettings.dataset.label = `${keepSettings.value} server settings ${keepSettings.value === "1" ? "backup" : "backups"}`;
+  };
+  keepWords();
+  keep.addEventListener("input", keepWords);
+  keepSettings.addEventListener("input", keepWords);
+  let where = [];
+  let main;
   let get = () => ({});
+  let question = "Where should the copies go?";
   if (k === "disk") {
     const folder = locationPicker({ id: id("folder"), label: "Folder", app: "host", setting: "backups", value: place?.folder || "",
       hint: "Not the folder the full backups are made in. A USB disk must be plugged in when a backup is made." });
-    fields.push(folder.node);
+    where = [folder.node];
+    main = folder.input;
+    question = "Which folder should the copies go to?";
     get = () => ({ folder: folder.input.value.trim() });
   } else if (k === "smb") {
     const smb = el("input", { class: "input", id: id("smb"), value: place?.smb || "", spellcheck: "false", autocomplete: "off", placeholder: "//192.168.1.20/backups" });
     const user = el("input", { class: "input", id: id("smb-user"), value: place?.smb_user || "", spellcheck: "false", autocomplete: "off" });
-    const pass = el("input", { class: "input", id: id("smb-password"), type: "password", autocomplete: "new-password" });
-    fields.push(placeField("Share", smb, "As //computer/share, with a folder after it if you like."),
-      placeField("User name", user, "Leave empty for a share anyone on your network may write to."),
-      placeField("Password", pass, place?.smb_password_set ? "Kept. Leave empty to keep it." : "The share's own password, kept by Starboard only."));
+    const pass = el("input", { class: "input", id: id("smb-password"), type: "password", autocomplete: "new-password", "data-label": "Password entered (not shown)" });
+    where = [placeField("Share", smb, "As //computer/share, with a folder after it if you like."),
+      placeField("User name (optional)", user, "Leave empty for a share anyone on your network may write to."),
+      placeField("Password (optional)", pass, place?.smb_password_set ? "Kept. Leave empty to keep it." : "The share's own password, kept by Starboard only.")];
+    main = smb;
+    question = "Which share should the copies go to?";
     get = () => ({ smb: smb.value.trim(), smb_user: user.value.trim(), smb_password: pass.value });
   } else if (k === "nfs") {
     const nfs = el("input", { class: "input", id: id("nfs"), value: place?.nfs || "", spellcheck: "false", autocomplete: "off", placeholder: "192.168.1.20:/export/backups" });
-    fields.push(placeField("Share", nfs, "As computer:/folder. The share must let this computer write."));
+    where = [placeField("Share", nfs, "As computer:/folder. The share must let this computer write.")];
+    main = nfs;
+    question = "Which share should the copies go to?";
     get = () => ({ nfs: nfs.value.trim() });
   } else {
     const remote = el("input", { class: "input", id: id("remote"), value: place?.remote || "", spellcheck: "false", autocomplete: "off", placeholder: "mycloud:starboard-backups" });
-    const config = el("textarea", { class: "input", id: id("config"), rows: "5", spellcheck: "false", autocomplete: "off" });
-    fields.push(placeField("Remote and folder", remote, "As name:folder, the remote's name as it is in your rclone.conf."),
-      placeField("The remote's part of rclone.conf", config, place?.rclone_config_set ? "Kept. Leave empty to keep it, or paste it again to change it."
-        : "Paste the lines from [name] to the next [ ]. Kept by Starboard only."));
+    const config = el("textarea", { class: "input", id: id("config"), rows: "5", spellcheck: "false", autocomplete: "off", "data-label": "The remote's lines, pasted (not shown)" });
+    where = [placeField("Remote and folder", remote, "As name:folder, the remote's name as it is in your rclone.conf."),
+      placeField(place?.rclone_config_set ? "The remote's part of rclone.conf (optional)" : "The remote's part of rclone.conf", config, place?.rclone_config_set ? "Kept. Leave empty to keep it, or paste it again to change it."
+        : "Paste the lines from [name] to the next [ ]. Kept by Starboard only.")];
+    main = remote;
+    question = "Which rclone remote should the copies go to?";
     get = () => ({ remote: remote.value.trim(), rclone_config: config.value });
   }
-  fields.push(placeField("Keep the newest full backups", keep, "How many stay there. Older ones there are removed."),
-    placeField("Keep the newest server settings backups", keepSettings, "Each one is large, so the default is 2."),
+  const sWhere = placeStep("where", "Where", question, where, { required: true, error: k === "disk" ? "Choose a folder" : "Enter where the copies go" });
+  const sKeep = placeStep("keep", "How many to keep", "How many backups should it keep?", [
+    placeField("Keep the newest full backups", keep, "How many stay there. Older ones there are removed."),
+    placeField("Keep the newest server settings backups", keepSettings, "Each one is large, so the default is 2.")], { optional: true });
+  const sName = placeStep("name", "Name", "What should it be called in the list?", [
+    placeField("Name", name, "A short name for the list, such as Pool disk or The NAS. Without one, Starboard names it for you.")], { optional: true });
+  const check = el("section", { class: "wizard__step wizard__check", "data-step": "check", id: "place-step-check" },
+    el("h3", { class: "wizard__q", text: "Check your answers" }),
     placeField("Your Starboard password", mine, "Asked each time, as a share's password and rclone's config are kept."));
-  const errorBox = el("div", { id: id("error"), tabindex: "-1" });
-  const save = el("button", { type: "submit", class: "btn btn--primary", id: id("save") }, adding ? "Add this place" : "Save this place");
-  const form = el("form", { class: "form-stack", novalidate: true }, ...fields, errorBox, el("div", { class: "actions" }, save));
-  const panel = sidePanel({ title: adding ? `Add: ${kindName}` : `Change ${place.title}`, opener, body: [form] });
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    errorBox.replaceChildren();
+  const progress = el("div", { class: "meter wizard-progress" }, el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
+    el("div", { class: "progress", role: "progressbar", "aria-label": "Progress" }, el("span")));
+  const finish = adding ? "Add this place" : "Save this place";
+  const foot = el("div", { class: "wizard__foot" },
+    el("button", { class: "btn btn--primary", type: "button", "data-wizard-act": "next", text: "Continue" }),
+    el("button", { class: "btn", type: "button", "data-wizard-act": "back", hidden: true, text: "Back" }),
+    el("button", { class: "btn btn--quiet", type: "button", "data-wizard-act": "skip", text: "Skip this step" }),
+    el("button", { class: "btn btn--primary", type: "button", "data-wizard-act": "finish", id: id("save"), hidden: true, text: finish }));
+  const box = el("div", { class: "wizard panel-wizard", "data-wizard": "backup-place", "data-mode": "new", "data-finish": finish, "data-review": "Check your answers" },
+    progress, el("p", { class: "small muted", text: adding ? "Nothing is added until the last button." : "Nothing changes until the last button." }),
+    sWhere, sKeep, sName, check, foot);
+  // On a page opened at a #part, the browser's Back also puts focus on that part, which is behind the slide-out, so focus
+  // is lost. The step's heading takes it back. When it closes, the browser leaves the wizard's steps behind (WIZARD.md
+  // section 14, History).
+  const refocus = () => setTimeout(() => {
+    if (box.isConnected && !box.contains(document.activeElement)) box.querySelector(".wizard__step:not([hidden]) .wizard__q")?.focus();
+  }, 50);
+  window.addEventListener("popstate", refocus);
+  const panel = sidePanel({ title: adding ? `Add: ${kindName}` : `Change ${place.title}`, opener, body: [box],
+    onClose: () => { window.removeEventListener("popstate", refocus); SharedComponents.leaveWizards(box); } });
+  SharedComponents.setupWizards(box.parentElement);
+  // A missing answer, or a number out of range, found when the answers are shown sends the person back to that question,
+  // with the shared error summary (WIZARD.md section 11), as the AI tools wizard does.
+  const backTo = (step, field, message) => {
+    box.querySelector(`.wizard-summary--check a[href="#place-step-${step.dataset.step}"]`)?.click();
+    setTimeout(() => SharedComponents.showErrors(step, [{ field, message }]), 0);
+  };
+  box.addEventListener("wizard-step", (e) => {
+    if (e.detail.step !== "check") return;
+    setTimeout(() => {
+      if (!main.value.trim()) backTo(sWhere, main.id, sWhere.dataset.error);
+      else for (const n of [keep, keepSettings]) {
+        const v = Number(n.value);
+        if (!Number.isInteger(v) || v < 1 || v > 50) { backTo(sKeep, n.id, "Enter a number from 1 to 50"); break; }
+      }
+    }, 0);
+  });
+  box.addEventListener("wizard-finish", async () => {
+    SharedComponents.clearErrors(check);
+    if (!mine.value) { SharedComponents.showErrors(check, [{ field: mine.id, message: NEED_PASSWORD }]); return; }
+    const save = $(`#${id("save")}`);
     save.disabled = true;
     try {
       await api("/api/backup/copies", { method: "PUT", body: { password: mine.value, id: adding ? "new" : place.id, kind: k, name: name.value.trim(),
@@ -119,10 +185,9 @@ function openPlaceForm(opener, place, kind, onSaved) {
       await onSaved(adding ? "places-add" : null);
       announce(adding ? "Added: each new full backup is copied there" : "Saved");
     } catch (err) {
-      errorBox.replaceChildren(el("div", { class: "notice", "data-tone": "danger", role: "alert" }, icon("circle-alert"),
-        el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: "Not saved" }), el("p", { text: err.message }))));
-      (err.status === 401 || err.status === 429 ? mine : errorBox).focus();
       save.disabled = false;
+      if (err.status === 401 || err.status === 429) SharedComponents.showErrors(check, [{ field: mine.id, message: err.message }]);
+      else backTo(sWhere, main.id, err.message);
     }
   });
 }
