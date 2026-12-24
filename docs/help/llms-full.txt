@@ -3402,6 +3402,13 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
+## Plug-in API 1.38.0, 24 December 2026
+
+- **Added:** the capability `jellyfin-operations-more` and seven Jellyfin operations. With `jellyfin:refresh` a plug-in tells Jellyfin a file or folder changed (`jellyfin.media.updated`), refreshes the Live TV guide (`jellyfin.guide.refresh`) and adds Live TV's own channel lists and guides. With `jellyfin:read` it lists Live TV's lists and guides and a library's items, 500 at a time. Read [App operations].
+- **Added:** `jellyfin.tasks.list` also keeps each task's `Key`.
+- **Changed:** Live TV no longer uses `jellyfin:key`. It asks for `jellyfin:refresh` and `jellyfin:read`. An added Live TV moves to them by itself, since the whole key it had covered them, and its `jellyfin.json` is removed. Library clean-up and On demand get the operations they need to tell Jellyfin what changed and to read libraries and items, and move off the key in their own releases. `jellyfin:key` stays for plug-ins from elsewhere until Starboard 1.0.
+- **Security:** a path is kept whole only when it is a path, never an address, so a channel list's address with a password is dropped. Live TV may add only its own file names, in one folder, with no `..`. Starboard finds the guide task itself: the plug-in cannot name another task.
+
 ## Plug-in API 1.37.0, 24 December 2026
 
 - **Added:** the capability `download-operations` and the permission `downloads:control`. A plug-in pauses, resumes and rechecks downloads in qBittorrent, SABnzbd and NZBGet through Starboard. Read [Download apps].
@@ -4406,8 +4413,8 @@ people read every one, and the plug-in's API key gets only the read permissions 
 | `network:vpn` | Run inside your VPN connection | medium | none |
 | `jellyfin:key` | Use Jellyfin's API key, kept by Starboard | high | none |
 | `reelix:key` | Use Reelix's API key, kept by Starboard (API 1.6) | high | none |
-| `jellyfin:refresh` | Ask Starboard to refresh your Jellyfin libraries. It never gets Jellyfin's key (API 1.33) | low | none |
-| `jellyfin:read` | Read your Jellyfin libraries, tasks and what is playing, through Starboard, without who is watching (API 1.33) | medium | none |
+| `jellyfin:refresh` | Ask Starboard to refresh your Jellyfin libraries, tell Jellyfin what changed and add Live TV's own lists (API 1.38). It never gets Jellyfin's key (API 1.33) | low | none |
+| `jellyfin:read` | Read your Jellyfin libraries and what is in them, tasks, Live TV (API 1.38) and what is playing, through Starboard, without who is watching (API 1.33) | medium | none |
 | `jellyfin:people` | Read the people who use Jellyfin, through Starboard (API 1.33) | high | none |
 | `jellyfin:manage` | Run Jellyfin's tasks and change its library options and plug-in settings through Starboard, each change only after you review it (API 1.33, settings 1.37) | high | none |
 | `reelix:read` | Read what Reelix is downloading and what it still wants, through Starboard (API 1.33) | medium | none |
@@ -5388,6 +5395,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.38 | 24 December 2026 | `jellyfin-operations-more`: `jellyfin:refresh` also tells Jellyfin a path changed, refreshes the Live TV guide and adds Live TV's own lists and guides; `jellyfin:read` lists Live TV's lists and guides and a library's items. Live TV no longer uses `jellyfin:key`. Read [App operations] |
 | 1.37 | 24 December 2026 | `download-operations` and the permission `downloads:control`: pause, resume and recheck in qBittorrent, SABnzbd and NZBGet; `jellyfin:manage` also changes a library's options and one setting of a Jellyfin plug-in, after a person reviews it. Read [Download apps] |
 | 1.36 | 22 December 2026 | `own-app-password`: an own app that signs in with a password, such as Navidrome, which Starboard keeps encrypted; `navidrome.library.scan`. Read [An app that signs in with a password] |
 | 1.35 | 22 December 2026 | `more-resources` and the permission `resources:more`: a plug-in without its own page may ask for the app ceiling of 2048 MB and 4 cores. Read [Resources] |
@@ -5862,10 +5870,17 @@ only the fields the operation keeps, at most 500 rows.
 | Operation | Permission | Arguments | Limit | What it does |
 |---|---|---|---|---|
 | `jellyfin.libraries.list` | `jellyfin:read` | none | 60 a minute | The libraries: `Name`, `ItemId`, `CollectionType` |
-| `jellyfin.tasks.list` | `jellyfin:read` | none | 60 a minute | Scheduled tasks: `Id`, `Name`, `Category`, `State` and how each last ran |
+| `jellyfin.tasks.list` | `jellyfin:read` | none | 60 a minute | Scheduled tasks: `Id`, `Key` (API 1.38), `Name`, `Category`, `State` and how each last ran |
 | `jellyfin.playing.list` | `jellyfin:read` | none | 60 a minute | What is playing: the item, the app and the position, never who is watching |
 | `jellyfin.library.refresh` | `jellyfin:refresh` | `item_id` (32 hex characters), `mode` (`default` or `full`) | 30 an hour | Refreshes a library or an item |
 | `jellyfin.libraries.scan` | `jellyfin:refresh` | none | 6 an hour | Scans all libraries for new files |
+| `jellyfin.media.updated` | `jellyfin:refresh` | `path` (a whole path as Jellyfin sees it, with no `..`), `change` (`created`, `modified` or `deleted`) | 600 an hour | Tells Jellyfin a file or folder was added, changed or removed, so it updates at once (API 1.38) |
+| `jellyfin.guide.refresh` | `jellyfin:refresh` | none | 30 an hour | Runs Jellyfin's Refresh guide task, which Starboard finds itself (API 1.38) |
+| `jellyfin.livetv.tuner.add` | `jellyfin:refresh` | `path` (Live TV's `channels.m3u`, `samsung.m3u`, `pluto.m3u` or `own.m3u`), `label` (`free-tv`, `samsung`, `pluto` or `own`) | 12 an hour | Adds one of Live TV's own channel lists to Jellyfin (API 1.38) |
+| `jellyfin.livetv.guide.add` | `jellyfin:refresh` | `path` (Live TV's `guide.xml`, `guide-samsung.xml`, `guide-pluto.xml` or `guide-own.xml`), and `tuner_id`, `guide_id` and `all_tuners` if wanted | 12 an hour | Adds one of Live TV's own guides, or links one already there to its channel list (API 1.38) |
+| `jellyfin.livetv.tuners.list` | `jellyfin:read` | none | 60 a minute | Live TV's channel lists: `Id`, `Type`, `FriendlyName` and `Url` when it is a path (API 1.38) |
+| `jellyfin.livetv.guides.list` | `jellyfin:read` | none | 60 a minute | Live TV's guides: `Id`, `Type`, `Path`, `EnableAllTuners`, `EnabledTuners` (API 1.38) |
+| `jellyfin.items.list` | `jellyfin:read` | `library_id` (32 hex characters), `kind` (`films`, `series` or `episodes`), `start` | 60 a minute | 500 items of a library from `start`: `Id`, `Name`, `Type`, `Path`, `ProductionYear` and the TMDB, IMDb and TVDB ids, never who watched them (API 1.38) |
 | `jellyfin.people.list` | `jellyfin:people` | none | 60 a minute | The people who use Jellyfin: `Id`, `Name`, when each was last active, admin or not |
 | `jellyfin.task.run` | `jellyfin:manage` | `task_id` (32 hex characters) | 12 an hour | Runs a scheduled task, after a person reviews it |
 | `jellyfin.library.options.list` | `jellyfin:manage` | none | 60 a minute | The libraries with the options Starboard can change (API 1.37) |

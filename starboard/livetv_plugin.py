@@ -4,8 +4,9 @@ that are due, rebuilds a channel list when its source changed (or weekly), and a
 guides to Jellyfin (livetv.py, livetv_jellyfin.py, unchanged). Starboard itself still serves the logos and the Pluto
 TV links to Jellyfin at the same addresses as before, from the same Live TV folder, so Jellyfin sees no change.
 
-Its settings come from /run/starboard/settings.json (Settings, Plug-ins, Live TV), Jellyfin's address and key from
-/run/starboard/jellyfin.json. It answers on port 8080:
+Its settings come from /run/starboard/settings.json (Settings, Plug-ins, Live TV). It never holds Jellyfin's key: it
+asks Starboard to act in Jellyfin with the app operations of jellyfin:refresh and jellyfin:read (DASH-882, plug-in API
+1.38), with its own key from /run/starboard/key. It answers on port 8080:
   GET  /health   200 while it runs
   GET  /card     the dashboard card: {"state": "ok" | "warning" | "problem", "text": ...}
   POST /run      run now, every list rebuilt (Run Live TV now)
@@ -15,11 +16,12 @@ import json
 import os
 import threading
 import time
+import urllib.error
+import urllib.request
 
 from . import child
 
 SETTINGS = os.environ.get("STARBOARD_PLUGIN_SETTINGS", "/run/starboard/settings.json")
-JELLYFIN = os.environ.get("STARBOARD_PLUGIN_JELLYFIN", "/run/starboard/jellyfin.json")
 STATUS = os.environ.get("STARBOARD_PLUGIN_STATUS", "/data/status.json")
 EVERY = 3600
 _wake = threading.Event()
@@ -57,8 +59,7 @@ def run_once(force=False, build=None, connect=None, refresh=None):
     guides = [os.path.join(livetv.folder() or "", g) for g in livetv_jellyfin.GUIDES]
     before = [_mtime(g) for g in guides]
     summary = (build or livetv.run)(address, force=force)
-    jf = _read(JELLYFIN, {})
-    services = [{"type": "jellyfin", "url": jf["url"], "api_key": jf["api_key"]}] if jf.get("url") and jf.get("api_key") else []
+    services = _services()
     added = (connect or livetv_jellyfin.connect)(services, {"livetv_jellyfin_folder": s.get("jellyfin_folder") or ""}, "",
                                                  local_folder=livetv.folder(), host_path="", env={})
     if not added and [_mtime(g) for g in guides] != before:  # new guides: Jellyfin reads them now, not tomorrow
@@ -268,9 +269,23 @@ def channels_screen(said=""):
     return out
 
 
+def _ask(operation, args, opener=None):
+    """One Jellyfin app operation through Starboard, with the plug-in's own key, read for each call (it is renewed)."""
+    base = os.environ.get("STARBOARD_API", "").rstrip("/")
+    if not base:
+        raise urllib.error.URLError("Starboard's address is not set")
+    with open(os.environ.get("STARBOARD_API_KEY_FILE", "/run/starboard/key"), encoding="utf-8") as f:
+        key = f.read().strip()
+    req = urllib.request.Request(f"{base}/plugin/apps/jellyfin/{operation}", json.dumps(args or {}).encode(),
+                                 {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, method="POST")
+    with (opener or urllib.request.build_opener(urllib.request.ProxyHandler({}))).open(req, timeout=60) as r:
+        return json.loads(r.read() or b"{}")
+
+
 def _services():
-    jf = _read(JELLYFIN, {})
-    return [{"type": "jellyfin", "url": jf["url"], "api_key": jf["api_key"]}] if jf.get("url") and jf.get("api_key") else []
+    """Jellyfin through Starboard (DASH-882): the plug-in never holds Jellyfin's key."""
+    from . import livetv_jellyfin
+    return [livetv_jellyfin.Through(_ask)]
 
 
 def _apply(hidden_before, hidden_after):

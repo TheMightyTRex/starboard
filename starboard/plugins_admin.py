@@ -889,6 +889,25 @@ def ensure_default(data_dir, services):
     return True
 
 
+def follow_builtins(data_dir):
+    """DASH-882: an added built-in plug-in, such as Live TV, follows Starboard's copy of its manifest when the copy asks
+    for nothing new. Each permission must be approved already, or be an app operation of an app whose whole key was
+    approved, since the whole key could do all of them. Anything more waits for the person. Returns the ids it moved."""
+    done = []
+    for pid, shipped in builtins().items():
+        if pid == DEFAULT_MEDIA_SERVER:
+            continue  # ensure_default() keeps it current
+        where = folder(data_dir, pid)
+        mine = _read(os.path.join(where, "manifest.json"))
+        if not mine or mine == shipped or not (_read(os.path.join(where, "state.json"), {}) or {}).get("builtin"):
+            continue
+        old = set(mine.get("permissions") or [])
+        if all(p in old or (p in plugins.APP_OPERATIONS and f"{p.split(':')[0]}:key" in old) for p in shipped.get("permissions") or []):
+            _write(os.path.join(where, "manifest.json"), shipped)
+            done.append(pid)
+    return done
+
+
 def ensure_installed(data_dir, services):
     """DASH-586: Plex and Emby installed from Starboard (or added in Manage apps) show as media servers that are installed
     and not in use, with no second step in the catalogue. When a Plex or Emby app is in Manage apps, its built-in media
@@ -935,6 +954,7 @@ def ensure_default_once(data_dir, services):
             return False
         try:
             added = ensure_default(data_dir, services)
+            follow_builtins(data_dir)  # DASH-882: Live TV off the whole key
         except (OSError, ValueError) as e:  # a record only: never stops a page
             import logging
             logging.getLogger("starboard").warning("The Jellyfin media server plug-in was not added: %s", e)
@@ -955,6 +975,8 @@ def write_jellyfin(data_dir, pid, services):
     containers reach Jellyfin: an address on this computer goes through host.docker.internal."""
     m = _read(os.path.join(folder(data_dir, pid), "manifest.json"), {}) or {}
     if "jellyfin:key" not in (m.get("permissions") or []):
+        if os.path.exists(os.path.join(folder(data_dir, pid), "jellyfin.json")):  # DASH-882: a key no longer allowed goes
+            os.remove(os.path.join(folder(data_dir, pid), "jellyfin.json"))
         return False
     jf = next((s for s in services or [] if s.get("type") == "jellyfin" and s.get("url") and s.get("api_key")), None)
     url = re.sub(r"^(https?://)(127\.0\.0\.1|localhost)(?=[:/]|$)", r"\1host.docker.internal", (jf or {}).get("url", ""))

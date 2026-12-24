@@ -102,7 +102,7 @@ class OwnSourcesTest(unittest.TestCase):
 
     def test_the_screen_activates_deactivates_tests_and_removes_each_one(self):
         with mock.patch.object(livetv_plugin, "DATA", self.data), mock.patch.object(livetv, "folder", return_value=self.d), \
-                mock.patch.object(livetv_plugin, "JELLYFIN", os.path.join(self.data, "none.json")), \
+                mock.patch.object(livetv_plugin, "_ask", side_effect=OSError("no Starboard")), \
                 mock.patch("starboard.livetv_jellyfin.refresh_guide"):
             with mock.patch.object(livetv_plugin, "_quick") as quick:
                 out = livetv_plugin.sources_act({"action": "add", "value": "https://a.example/list.m3u"}, fetch)

@@ -8,7 +8,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 from unittest import mock
 
-from starboard import config as config_mod, livetv_move, livetv_plugin, plugin_cards, plugin_custom, plugins, plugins_admin as pa
+from starboard import config as config_mod, livetv_jellyfin, livetv_move, livetv_plugin, plugin_cards, plugin_custom, plugins, plugins_admin as pa
 
 HOST = {"image": "starboard:local", "user": "1000:1000", "iptv": "/srv/apps/jellyfin/iptv", "tz": "Europe/London"}
 
@@ -53,12 +53,14 @@ class LiveTvPluginTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no Live TV folder"):
             plugins.compose(self.manifest, "/srv/p", "/srv/media", {**HOST, "iptv": None})
 
-    def test_jellyfins_key_reaches_it_through_the_computer(self):
+    def test_it_never_gets_jellyfins_key(self):
+        # DASH-882: Live TV asks Starboard with jellyfin:refresh and jellyfin:read, and holds no key
+        self.assertNotIn("jellyfin:key", self.manifest["permissions"])
+        self.assertEqual(sorted(p for p in self.manifest["permissions"] if p.startswith("jellyfin:")), ["jellyfin:read", "jellyfin:refresh"])
         pa.install(self.tmp.name, self.manifest, "/srv/media", builtin=True, host=HOST)
         cfg = FakeConfig(self.tmp.name, {})
-        self.assertTrue(pa.write_jellyfin(self.tmp.name, "livetv", cfg.data["services"]))
-        with open(os.path.join(pa.folder(self.tmp.name, "livetv"), "jellyfin.json")) as f:
-            self.assertEqual(json.load(f), {"url": "http://host.docker.internal:8097", "api_key": "made-up-jf-key"})
+        self.assertFalse(pa.write_jellyfin(self.tmp.name, "livetv", cfg.data["services"]))
+        self.assertFalse(os.path.exists(os.path.join(pa.folder(self.tmp.name, "livetv"), "jellyfin.json")))
 
     def test_the_move_keeps_every_setting_and_switches_starboards_job_off(self):
         cfg = FakeConfig(self.tmp.name, {"livetv": True, "livetv_address": "http://192.168.1.20:8095",
@@ -91,15 +93,14 @@ class LiveTvPluginTest(unittest.TestCase):
 
     def test_the_program_runs_reports_and_answers(self):
         d = self.tmp.name
-        settings, jellyfin, status = (os.path.join(d, n) for n in ("settings.json", "jellyfin.json", "status.json"))
+        settings, status = (os.path.join(d, n) for n in ("settings.json", "status.json"))
         json.dump({"address": "http://192.168.1.20:8095", "jellyfin_folder": "/config/iptv"}, open(settings, "w"))
-        json.dump({"url": "http://host.docker.internal:8097", "api_key": "made-up-jf-key"}, open(jellyfin, "w"))
         seen = {}
-        with mock.patch.multiple(livetv_plugin, SETTINGS=settings, JELLYFIN=jellyfin, STATUS=status):
+        with mock.patch.multiple(livetv_plugin, SETTINGS=settings, STATUS=status):
             said = livetv_plugin.run_once(build=lambda addr, force: (seen.update(addr=addr) or "Guides refreshed"),
                                           connect=lambda services, extras, dd, **k: (seen.update(svc=services, folder=extras) or "Jellyfin: added 2"))
             self.assertEqual(said, "Guides refreshed · Jellyfin: added 2")
-            self.assertEqual(seen["svc"][0]["url"], "http://host.docker.internal:8097")
+            self.assertIsInstance(seen["svc"][0], livetv_jellyfin.Through)  # never the key (DASH-882)
             self.assertEqual(seen["folder"], {"livetv_jellyfin_folder": "/config/iptv"})
             self.assertEqual(livetv_plugin.card()["state"], "warning")  # not run yet
             livetv_plugin._save_status(state="failed", finished=0, summary="no network")
@@ -129,19 +130,18 @@ class LiveTvPluginTest(unittest.TestCase):
         open(guide, "w").write(f'<tv><programme start="x" stop="{later}" channel="a"/></tv>')
         self.assertFalse(livetv._short(guide))
         self.assertEqual(livetv.guide_end(os.path.join(d, "none.xml")), 0)
-        settings, jellyfin, status = (os.path.join(d, n) for n in ("settings.json", "jellyfin.json", "status.json"))
+        settings, status = (os.path.join(d, n) for n in ("settings.json", "status.json"))
         json.dump({"address": "http://192.168.1.20:8095"}, open(settings, "w"))
-        json.dump({"url": "http://jf.example:8096", "api_key": "made-up-jf-key"}, open(jellyfin, "w"))
         asked = []
 
         def build(*a, **k):
             open(os.path.join(d, "guide-pluto.xml"), "w").write("<tv/>")  # a guide written this run
             return "pluto guide: 10 programmes"
-        with mock.patch.multiple(livetv_plugin, SETTINGS=settings, JELLYFIN=jellyfin, STATUS=status), \
+        with mock.patch.multiple(livetv_plugin, SETTINGS=settings, STATUS=status), \
                 mock.patch.object(livetv, "folder", return_value=d):
             said = livetv_plugin.run_once(build=build, connect=lambda *a, **k: "", refresh=lambda svc: asked.append(svc) or "Jellyfin: reading the new guides")
             self.assertEqual(said, "pluto guide: 10 programmes · Jellyfin: reading the new guides")
-            self.assertEqual(asked[0][0]["url"], "http://jf.example:8096")
+            self.assertIsInstance(asked[0][0], livetv_jellyfin.Through)
             asked.clear()
             livetv_plugin.run_once(build=lambda *a, **k: "Nothing due", connect=lambda *a, **k: "", refresh=lambda svc: asked.append(svc))
             self.assertEqual(asked, [])  # no new guide: Jellyfin is not asked
@@ -156,7 +156,7 @@ class LiveTvPluginTest(unittest.TestCase):
             json.dump([{"id": "A1", "name": "Keep", "number": "101", "section": "Entertainment", "list": "samsung.m3u"},
                        {"id": "B2", "name": "Drop", "number": "102", "section": "Entertainment", "list": "samsung.m3u"}], f)
         with mock.patch.object(livetv, "folder", return_value=d), mock.patch.object(livetv_plugin, "DATA", d), \
-                mock.patch.object(livetv_plugin, "JELLYFIN", os.path.join(d, "none.json")):
+                mock.patch.object(livetv_plugin, "_ask", side_effect=OSError("no Starboard")):
             out = livetv_plugin.channels_act({"action": "toggle", "id": "B2"})
             self.assertIn("Drop turned off", out["said"])
             self.assertEqual([(r["title"], r["on"]) for r in out["items"]], [("101 Keep", True), ("102 Drop", False)])
@@ -181,7 +181,7 @@ class LiveTvPluginTest(unittest.TestCase):
                        for i, t, n, sec, lst, r in chans], f)
         refreshed = []
         with mock.patch.object(livetv, "folder", return_value=d), mock.patch.object(livetv_plugin, "DATA", d), \
-                mock.patch.object(livetv_plugin, "JELLYFIN", os.path.join(d, "none.json")), \
+                mock.patch.object(livetv_plugin, "_ask", side_effect=OSError("no Starboard")), \
                 mock.patch("starboard.livetv_jellyfin.refresh_guide", side_effect=lambda svc: refreshed.append(svc)):
             screen = livetv_plugin.channels_screen()
             sets = {b["id"]: (b["kind"], b["on"], b["total"]) for b in screen["bulk"]}
@@ -257,7 +257,7 @@ class LiveTvPluginTest(unittest.TestCase):
         with open(os.path.join(d, livetv_own.FILE), "w") as f:
             json.dump([{"id": "abc123", "url": "https://example.invalid/town.m3u", "kind": "list", "name": "Town lists"}], f)
         with mock.patch.object(livetv, "folder", return_value=d), mock.patch.object(livetv_plugin, "DATA", d), \
-                mock.patch.object(livetv_plugin, "JELLYFIN", os.path.join(d, "none.json")), \
+                mock.patch.object(livetv_plugin, "_ask", side_effect=OSError("no Starboard")), \
                 mock.patch("starboard.livetv_jellyfin.refresh_guide", return_value=""):
             screen = plugin_custom.clean(livetv_plugin.channels_screen())
             self.assertEqual(screen["layout"], "folds")
