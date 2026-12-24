@@ -49,7 +49,6 @@
    "known": {
     "smoke disk-forecast forecast": 1,
     "smoke library-cleanup /jobs/move": 1,
-    "smoke library-cleanup media": 1,
     "smoke library-cleanup held": 2,
     "smoke library-cleanup libraries": 1,
     "smoke library-cleanup preview": 1
