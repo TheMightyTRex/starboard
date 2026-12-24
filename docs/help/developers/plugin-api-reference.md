@@ -458,6 +458,17 @@ only the fields the operation keeps, at most 500 rows.
 | `jellyfin.libraries.scan` | `jellyfin:refresh` | none | 6 an hour | Scans all libraries for new files |
 | `jellyfin.people.list` | `jellyfin:people` | none | 60 a minute | The people who use Jellyfin: `Id`, `Name`, when each was last active, admin or not |
 | `jellyfin.task.run` | `jellyfin:manage` | `task_id` (32 hex characters) | 12 an hour | Runs a scheduled task, after a person reviews it |
+| `jellyfin.library.options.list` | `jellyfin:manage` | none | 60 a minute | The libraries with the options Starboard can change (API 1.37) |
+| `jellyfin.library.options.set` | `jellyfin:manage` | `item_id` and at least one option | 12 an hour | Changes a library's options, after a person reviews it (API 1.37) |
+| `jellyfin.plugins.list` | `jellyfin:manage` | none | 60 a minute | Jellyfin's plug-ins: `Id`, `Name`, `Version`, `Status` (API 1.37) |
+| `jellyfin.plugin.settings.get` | `jellyfin:manage` | `plugin_id` (32 hex characters) | 60 a minute | A Jellyfin plug-in's plain settings, never a key or password (API 1.37) |
+| `jellyfin.plugin.setting.set` | `jellyfin:manage` | `plugin_id`, `setting`, `value` | 12 an hour | Changes one setting of a Jellyfin plug-in, after a person reviews it (API 1.37) |
+| `qbittorrent.torrents.stop`, `.start`, `.recheck` | `downloads:control` | `torrent` (its 40 or 64 character hash, or `all`) | 60 an hour | Pauses, resumes or rechecks a torrent (API 1.37) |
+| `sabnzbd.queue.pause`, `.resume` | `downloads:control` | none | 60 an hour | Pauses or resumes all of SABnzbd's downloads (API 1.37) |
+| `sabnzbd.queue.pause-for` | `downloads:control` | `minutes` (1 to 1440) | 60 an hour | Pauses SABnzbd for a number of minutes (API 1.37) |
+| `sabnzbd.item.pause`, `.resume` | `downloads:control` | `item` (such as `SABnzbd_nzo_...`) | 60 an hour | Pauses or resumes one download (API 1.37) |
+| `nzbget.queue.pause`, `.resume` | `downloads:control` | none | 60 an hour | Pauses or resumes all of NZBGet's downloads (API 1.37) |
+| `nzbget.item.pause`, `.resume` | `downloads:control` | `item` (NZBGet's number for it) | 60 an hour | Pauses or resumes one download (API 1.37) |
 | `reelix.queue.list` | `reelix:read` | none | 60 a minute | What Reelix is downloading |
 | `reelix.wanted.list` | `reelix:read` | `kind` (`movie` or `episode`) | 60 a minute | What Reelix still wants |
 | `reelix.search.start` | `reelix:search` | `kind` (`movie`, `episode` or `series`), `id` (a Reelix id) | 30 an hour | Starts a search for one thing |
@@ -483,6 +494,36 @@ needs a Starboard release and a security review.
 Name `>=1.33` in `starboard_api` and `app-operations` in `capabilities.needs`. From API 1.33, a new plug-in cannot ask
 for `jellyfin:key` or `reelix:key`; it asks for these operations instead. Plug-ins that already have a whole key keep
 it until Starboard 1.0, and Starboard labels it **Has the whole key**.
+
+### Download apps (API 1.37)
+
+With `downloads:control`, a plug-in pauses, resumes and rechecks downloads in the download apps saved in Starboard.
+Name `>=1.37` in `starboard_api` and `download-operations` in `capabilities.needs`. Starboard keeps every key:
+
+- **qBittorrent** takes the API key Starboard made for it (qBittorrent 5.2 and later). An older qBittorrent has no API
+  key, so Starboard signs in with the password Install apps made up and uses the cookie for that one call.
+- **SABnzbd** takes its key in a form Starboard sends, never in the address, so no log or proxy records it.
+- **NZBGet** takes its control user name and password, as saved in Settings, Manage apps.
+- **A refusal is read.** SABnzbd and NZBGet answer 200 even when they refuse, so Starboard reads every answer and
+  answers 502 `app_failed` in words.
+
+Removing a download is not an operation: it stays in Starboard's queue, where a person does it.
+
+### Jellyfin settings (API 1.37)
+
+With `jellyfin:manage`, a plug-in also changes a library's options and one setting of a Jellyfin plug-in. Each change
+waits for a person to review it, as `jellyfin.task.run` does.
+
+- **Only the change.** Jellyfin replaces the whole set of options when it saves, so Starboard reads what Jellyfin has
+  now, lays only the reviewed change over it and sends the whole back. Nothing else changes.
+- **Library options.** `jellyfin.library.options.set` takes `item_id` and at least one of `realtime_monitor`,
+  `chapter_images`, `chapter_images_on_scan`, `trickplay`, `save_local_metadata`, `embedded_titles` (each true or
+  false), `refresh_days` (0 to 365), `language` (such as `en-GB`) and `country` (such as `GB`).
+- **A plug-in's setting.** `jellyfin.plugin.setting.set` changes one setting that is there already, and keeps its
+  kind: a switch takes `true` or `false`, a number a whole number, and words any one line up to 200 characters. A list
+  or a group is not changed.
+- **Never a key or password.** Starboard never reads out, or changes, a setting whose name looks like a key, token or
+  password. `jellyfin.plugin.settings.get` leaves those out, and words go through the masker.
 
 ## Operations in its own app (API 1.34)
 
