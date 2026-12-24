@@ -66,6 +66,8 @@ def schema_pages():
     for path in sorted(SCHEMAS.glob("*.json")):
         schema = json.loads(path.read_text())
         app = path.name.split(".")[0]
+        if app in data.get("own_schemas", []):
+            continue
         app = data.get("schema_apps", {}).get(app, app)
         out.setdefault(app, []).append((schema.get("title", ""), schema.get("about", "")))
     return out
@@ -212,19 +214,20 @@ def missing(extra_catalogue=None):
         if a not in apps:
             problems.append(f"the app adapter {a} is missing from tools/controls.json apps")
     schema_apps = data.get("schema_apps", {})
+    own = set(data.get("own_schemas", []))  # Starboard's own settings pages, not an app's
     for a in settings_pages.ADAPTERS:
-        if schema_apps.get(a, a) not in apps:
+        if a not in own and schema_apps.get(a, a) not in apps:
             problems.append(f"the settings pages of {a} are missing from tools/controls.json apps")
     for path in SCHEMAS.glob("*.json"):
         a = path.name.split(".")[0]
-        if schema_apps.get(a, a) not in apps:
+        if a not in own and schema_apps.get(a, a) not in apps:
             problems.append(f"settings_schemas/{path.name} belongs to no app in tools/controls.json")
     for a in schema_pages():
         if a not in data.get("schema_where", {}):
             problems.append(f"settings pages of {a} need a place in schema_where (where a person finds them)")
     for a in operations()["apps"]:
-        if a not in apps:
-            problems.append(f"app_operations.json names {a}, missing from tools/controls.json apps")
+        if a not in apps and a not in plugins:
+            problems.append(f"app_operations.json names {a}, missing from tools/controls.json apps and plugins")
     ids = set(catalogue_ids()) | set(built_in_plugins())
     if extra_catalogue:
         ids |= set(catalogue_ids(extra_catalogue))

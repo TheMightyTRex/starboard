@@ -97,6 +97,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 - People: pause or resume an account, make or end an administrator, remove an account. In Settings, Apps, Emby, under Administration, People.
 - People: the libraries each can use, the highest rating, download and delete rights, and streams at once. In Settings, Apps, Emby, under Administration, People, Change access.
 - Scheduled tasks: read, and run now. In Settings, Apps, Emby, under Administration.
+- Scheduled tasks: change when they run. In Settings, Apps, Emby, under Administration, Scheduled tasks, Change when.
 - Activity and server logs. In Settings, Apps, Emby, under Administration.
 - Devices: list and sign out. In Settings, Apps, Emby, under Administration, Devices.
 - Update the server. Ready to update changes its container and waits while anyone is watching.
@@ -112,7 +113,6 @@ The media server you chose plays your films, series and music. Its tab is Settin
 - Libraries: the options of each. Use Emby's dashboard, Library.
 - People: their passwords. Starboard's change of an Emby password is built but stays hidden until it is tried on a real Emby. Use Emby's dashboard, Users.
 - People: add an account. Use Emby's dashboard, Users.
-- Scheduled tasks: change when they run. Use Emby's dashboard, Scheduled Tasks.
 - Remote access, ports and the network. Use Emby's dashboard, Network.
 - Sessions and API keys. Use Emby's dashboard, API Keys.
 - Server name, language and branding. Use Emby's dashboard, Settings.
@@ -149,7 +149,6 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **Not in Starboard yet:**
 
-- Request defaults: the folder and profile for each kind. Planned for version 1.
 - Naming for films, series, books and music, and Calibre. Planned after version 1. Starboard sets safe names at install.
 - Import list exclusions, and radio tokens and sources. Planned after version 1.
 
@@ -157,10 +156,12 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
+- Libraries: read, scan, add, edit, remove. In Settings, Apps, Audiobookshelf, on the shared pages.
+- Scheduled tasks: read, run, schedule. In Settings, Apps, Audiobookshelf, on the shared pages.
+- Backups: read, make. In Settings, Apps, Audiobookshelf, on the shared pages.
 - People: add, pause, remove, the libraries each can use and the right to download. Settings, People.
 - Match books and tidy their details, and listening progress. Settings, Apps, Audiobookshelf.
 - Update. Settings, Updates.
-- Libraries, scan, and backups: list, make and schedule. Settings, Apps, Audiobookshelf.
 
 **In the app:**
 
@@ -168,14 +169,15 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **Not in Starboard yet:**
 
-- Each person's detailed rights, and scheduled tasks. Planned after version 1.
+- Each person's detailed rights. Planned after version 1.
 
 ### Kavita
 
 **In Starboard:**
 
+- Libraries: read, scan, add, edit, remove. In Settings, Apps, Kavita, on the shared pages.
+- Scheduled tasks: read, run, schedule. In Settings, Apps, Kavita, on the shared pages.
 - Install, update, start and stop. Settings, Updates, and the Apps page.
-- Libraries, scan, and scheduled tasks. Settings, Apps, Kavita.
 - Scan the libraries now, and clean up covers and the cache. The Kavita plug-in's tab.
 
 **In the app:**
@@ -190,8 +192,8 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
+- Settings: Comics. What Kapowarr needs to find comics and download them. Starboard changes these in Kapowarr and leaves its other settings as they are. In Settings, Apps, Kapowarr.
 - Install, update, restart and stop. Settings, Updates, and the Apps page.
-- The Comic Vine key and download apps. Settings, Apps, Kapowarr.
 
 **In the app:**
 
@@ -207,10 +209,11 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
+- Categories and their folders: read, add, edit, remove. In Settings, Apps, qBittorrent, on the shared pages.
+- Settings: Folders, queueing and seeding. Starboard writes these into qBittorrent and reads them back. qBittorrent's own page still shows everything. In Settings, Downloads, qBittorrent.
 - Download and upload speed limits, and the slower limits on or off. Settings, Downloads, Speed limits.
 - Pause, resume, remove and repair a download. The Downloads page.
 - The listening port, set from the VPN. Starboard sets it for you.
-- Folders, queueing, seeding limits, and categories with their folders. Settings, Downloads, qBittorrent.
 
 **In the app:**
 
@@ -224,9 +227,12 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
+- Categories and their folders: read, add, edit, remove. In Settings, Apps, SABnzbd, on the shared pages.
+- News servers: read, add, edit, remove, test. In Settings, Apps, SABnzbd, on the shared pages.
+- Settings: Folders. Starboard writes these into SABnzbd and reads them back. SABnzbd's own page still shows everything. In Settings, Downloads, Usenet.
 - Pause and resume, the queue, warnings, logs and restart. The Downloads page, and Settings, Downloads, Download hours.
 - Your Usenet provider. Settings, Downloads, Usenet.
-- Folders, news servers with Test, and categories. Settings, Downloads, Usenet.
+- Pause when the disk is nearly full. Settings, Downloads, Usenet, the SABnzbd folders: Pause when free space is under, in GB. 0 means it never pauses.
 
 **In the app:**
 
@@ -234,15 +240,16 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **Not in Starboard yet:**
 
-- Pause when the disk is nearly full. Planned for version 1.
 - Pause for a set time. Planned after version 1.
 
 ### NZBGet
 
 **In Starboard:**
 
+- Categories and their folders: read, add, edit, remove. In Settings, Apps, NZBGet, on the shared pages.
+- News servers: read, add, edit, remove, test. In Settings, Apps, NZBGet, on the shared pages.
+- Settings: Folders. Starboard writes these into NZBGet and reads them back. NZBGet's own page still shows everything. In Settings, Downloads, Usenet.
 - Speed limit, pause and resume, the queue, logs, health, backup and restart. The Downloads page, and Settings, Downloads.
-- Folders, news servers with Test, and categories. Settings, Downloads, Usenet.
 
 **In the app:**
 
@@ -297,6 +304,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
+- Scheduled tasks: read, run. In Settings, Apps, Bazarr, on the shared pages.
 - Its connection to Reelix, health and logs. Starboard connects it at install.
 - Kinds of subtitle, languages and where they come from. Settings, Apps, Reelix, Subtitles.
 
@@ -304,20 +312,18 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 - Its schedule, sync options, wanted lists, search for one item, sign-in throttling, path mapping, notifications, its sign-in and its own backup. Bazarr's defaults suit most people.
 
-**Not in Starboard yet:**
-
-- Run a task now, such as searching for missing subtitles. Planned for version 1.
-
 ## Watching extras
 
 ### Seerr
 
 **In Starboard:**
 
+- People: read, remove, access, add. In Settings, Apps, Seerr, on the shared pages.
+- Scheduled tasks: read, run, schedule. In Settings, Apps, Seerr, on the shared pages.
+- Notifications: read, edit, test. In Settings, Apps, Seerr, on the shared pages.
 - Requests: list, approve and decline. The Requests page.
 - Its connections to Reelix, version, update and backup. Starboard connects it at install.
 - Scan the Jellyfin libraries now, and check what was added and what is available. The Seerr plug-in's tab.
-- People, their permissions, notifications and jobs. Settings, Apps, Seerr.
 
 **In the app:**
 
@@ -327,9 +333,10 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
+- People: read, remove, access. In Settings, Apps, Wizarr, on the shared pages.
+- Invitations: read, add, remove. In Settings, Apps, Wizarr, on the shared pages.
 - Update and backup. Settings, Updates.
 - Make an invitation. The Wizarr plug-in's tab.
-- Invitations with the libraries offered, and people. Settings, Apps, Wizarr.
 
 **In the app:**
 
@@ -365,10 +372,11 @@ Jellystat version 1 is archived. Starboard offers a guided move to version 2.
 
 **In Starboard:**
 
+- Scheduled tasks: read, run, schedule. In Settings, Apps, Dispatcharr, on the shared pages.
+- Backups: read, make. In Settings, Apps, Dispatcharr, on the shared pages.
 - Settings: Your IPTV source. Your provider's playlist and guide. Starboard adds them to Dispatcharr. In Settings, Apps, Dispatcharr.
 - Admin account and key, playlists, guide sources, channels from streams, and Jellyfin's tuner and guide. Settings, Apps, Dispatcharr.
 - Version and update. Settings, Updates.
-- Backups: list, make and schedule. Settings, Apps, Dispatcharr.
 
 **In the app:**
 
@@ -378,9 +386,10 @@ Jellystat version 1 is archived. Starboard offers a guided move to version 2.
 
 **In Starboard:**
 
+- Libraries: read, scan. In Settings, Apps, Tdarr, on the shared pages.
+- Scheduled tasks: read, run, pause, resume. In Settings, Apps, Tdarr, on the shared pages.
 - Settings: What Tdarr does. Starboard writes these into Tdarr, so you never sign in to it. Tdarr's own page still shows everything. In the Tdarr plug-in's settings.
 - Pause and resume. The Tdarr plug-in's tab.
-- Scan, and requeue failed files. Settings, Apps, Tdarr.
 
 **In the app:**
 
@@ -392,17 +401,19 @@ Jellystat version 1 is archived. Starboard offers a guided move to version 2.
 
 **In Starboard:**
 
-- Age rules, with a preview of what a run would delete first. Settings, Apps, Janitorr.
+- Settings: What Janitorr does. Preview only lists what the rules would remove and changes nothing. In Settings, Clean-up rules.
+- Settings: Clean-up rules. Janitorr goes back to preview only whenever these change, so nothing is removed until you check a new preview. In Settings, Clean-up rules.
 - A safe first file with dry run on, and its connections to Jellyfin, Reelix and Jellystat. Starboard writes them.
-
-**In the app:**
-
-- Start a run now. Janitorr runs on its own schedule.
+- Protect by Reelix keep tag, and Jellyfin favourites: everyone's, or only those of the people you choose. Settings, Clean-up rules.
+- Make a preview, which runs Janitorr once and changes nothing, then Remove files, which asks for Starboard's password. Settings, Clean-up rules. Janitorr then runs at once and every hour.
 
 **Not in Starboard yet:**
 
-- Protect by tag, folder or person. Planned for version 1.
-- Its schedule, the Leaving soon collection, and cleaning only when a disk is nearly full. Planned after version 1.
+- Its schedule and the Leaving soon collection. Planned after version 1.
+
+**Nobody can:**
+
+- Protect a folder. Janitorr has no rule for a folder. Tag what is in it in Reelix instead.
 
 ### Dozzle
 
@@ -586,14 +597,11 @@ These plug-ins install an app that has its own heading on this page:
 **In Starboard:**
 
 - When it scans the music folder, downloads and sharing. The Navidrome plug-in's settings.
+- Scan now. The Navidrome plug-in's tab. Starboard keeps Navidrome's admin password, encrypted.
 
 **In the app:**
 
 - People, playlists and transcoding. Navidrome's own API for these is not documented.
-
-**Not in Starboard yet:**
-
-- Scan now. Planned: Starboard keeps Navidrome's admin password, encrypted.
 
 ### Philips Hue
 
@@ -676,12 +684,67 @@ A plug-in never holds an app's key. It asks Starboard to run one of these, and S
 - Scan all libraries in Jellyfin for new files.
 - List the people who use Jellyfin.
 - Run one of Jellyfin's scheduled tasks. A person confirms it with Starboard's password first.
+- List Jellyfin's libraries with their options.
+- Change a Jellyfin library's options. A person confirms it with Starboard's password first.
+- List the plug-ins in Jellyfin.
+- Read a Jellyfin plug-in's settings, without keys or passwords.
+- Change one setting of a Jellyfin plug-in. A person confirms it with Starboard's password first.
+
+**Kavita:**
+
+- Scan every library in Kavita for new and changed files.
+- Run Kavita's clean-up of its covers, cache and old backups.
+
+**Maintainerr:**
+
+- Run Maintainerr's rules now, which fills its collections.
+- Let Maintainerr act on its collections now, which can remove media. A person confirms it with Starboard's password first.
+
+**Navidrome:**
+
+- Scan the music folder for new and changed music.
+
+**NZBGet:**
+
+- Pause all downloads in NZBGet.
+- Resume all downloads in NZBGet.
+- Pause one download in NZBGet.
+- Resume one download in NZBGet.
+
+**qBittorrent:**
+
+- Pause a torrent in qBittorrent, or all of them.
+- Resume a torrent in qBittorrent, or all of them.
+- Check a torrent's files again in qBittorrent.
 
 **Reelix:**
 
 - List what Reelix is downloading.
 - List what Reelix still wants.
 - Start a search in Reelix for one film, episode or series.
+
+**SABnzbd:**
+
+- Pause all downloads in SABnzbd.
+- Resume all downloads in SABnzbd.
+- Pause all downloads in SABnzbd for a number of minutes.
+- Pause one download in SABnzbd.
+- Resume one download in SABnzbd.
+
+**Seerr:**
+
+- Run one of Seerr's jobs now, such as a Jellyfin library scan.
+
+**Tdarr:**
+
+- List Tdarr's nodes and whether each is paused.
+- Pause Tdarr's node, so it starts no new work.
+- Let Tdarr's node start work again.
+
+**Wizarr:**
+
+- List the media servers Wizarr invites people to.
+- Make an invitation in Wizarr for one person to join your media server.
 
 ## Find out more
 
