@@ -32,12 +32,12 @@ stay where they are, and your download apps keep working.
    - **Migrate from your old media server** carries libraries, people and what was watched across.
    - **Start fresh** adds nothing. The new server begins empty.
 3. On **Step 2**, choose the new media server, then select **Check your answers**.
-4. On **Step 3**, **Check your answers**, each answer has **Change**, which goes back to that step and then straight
-   back here. Under the answers, read the plan. Starboard has asked both servers and shows each library and person as **Will be
-   added**, **Already there** or **Left out**, with the reason. It also lists what cannot move and which plug-ins
-   wait. Untick any part you do not want.
+4. On **Step 3**, **Check your answers**, each answer has **Change**. It goes back to that step, then straight back here.
+5. Under the answers, read the plan. Starboard shows each library and person as **Will be added**, **Already there**
+   or **Left out**, with the reason. It also lists what cannot move and which plug-ins wait. Untick any part you do
+   not want.
 
-   ![Step 3 of the wizard, with the ticks for libraries, people and what was watched (step 4) outlined, with example data](../images/move-to-another-media-server-2-plan.png)
+   ![Step 3 of the wizard, with the ticks for libraries, people and what was watched (step 5) outlined, with example data](../images/move-to-another-media-server-2-plan.png)
 
 Nothing has changed yet. Select **Cancel** to stop.
 

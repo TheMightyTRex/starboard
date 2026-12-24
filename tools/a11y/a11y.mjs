@@ -1084,7 +1084,6 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
     await axe(name, "high contrast");
     await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
   };
-  const foot = () => page.locator(".side-panel__foot .btn--primary").first().click();
   try {
     // Where backups go (several places, 26 November 2026): the list, a form in a slide-out, the wizard opened from a
     // service in Add a place, each step, and Test beside a place.
@@ -1109,14 +1108,17 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
     await page.request.get(base.replace(/:(\d+)$/, (_, p) => `:${Number(p) + 2}`) + `/device/approve?user_code=${encodeURIComponent(code)}`);
     await page.locator("#cloud-folder-list .check").first().waitFor({ timeout: 20000 });
     await themes("Connect a cloud service, choose the folder");
-    await foot();
+    await page.locator("#cloud-next").click();
     await page.locator("#cloud-test-box .notice").waitFor();
     await themes("Connect a cloud service, test");
-    await foot();
-    await page.locator("#cloud-save").waitFor();
-    await themes("Connect a cloud service, check and save");
+    await page.locator("#cloud-next").click();
+    await page.locator("#cloud-keep:visible").waitFor();
+    await themes("Connect a cloud service, how many to keep");
+    await page.locator("#cloud-next").click();
+    await page.locator("#cloud-step-check .wizard-summary--check").waitFor();
+    await themes("Connect a cloud service, Check your answers");
     await page.locator("#cloud-password").fill(password);
-    await foot();
+    await page.locator("#cloud-save-go").click();
     await page.locator(".side-panel").waitFor({ state: "detached" });
     await page.locator("[id^=place-test-]").last().click();
     await page.waitForFunction(() => ![...document.querySelectorAll("[id^=place-test-]")].some((b) => b.disabled));
