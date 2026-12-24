@@ -190,7 +190,7 @@ class Offered(unittest.TestCase):
         by = {r["job"]: r for r in mediaserver.Jellyfin().admin_coverage()}
         for job in ("Devices: list and sign out", "API keys: list and revoke (a key is never shown)", "Remote access and UPnP", "Server name and the sign-in message"):
             self.assertEqual(by[job]["who"], "starboard", job)
-        self.assertEqual(by["Backup of the server's own data: restore one"]["who"], "later")
+        self.assertEqual(by["Backup of the server's own data: restore one"]["who"], "server")  # decided at G1 (MAYBES.md)
 
 
 class Route(unittest.TestCase):

@@ -74,6 +74,7 @@ Each guide is a journey through several topics, in order.
 - [Search for apps already on your server](topics/search-for-new-apps.md)
 - [Find out why an app is here, or why one was not found](topics/why-is-this-here.md)
 - [Change or remove an app](topics/change-or-remove-an-app.md)
+- [What Starboard controls in each app, and what stays in the app](topics/what-starboard-controls.md)
 - [Add a background service](topics/add-a-background-service.md)
 - [Show any service's JSON on a dashboard card](topics/show-any-services-json-on-a-card.md)
 - [Organise apps into categories](topics/organise-categories.md)

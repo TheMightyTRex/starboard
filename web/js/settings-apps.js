@@ -66,6 +66,11 @@ function serviceRow(s, items, index) {
       menuButton(`More actions for ${s.name}`, menuItems)));
 }
 
+// What Starboard controls (DASH-869, the version 1 gate): one help link under the summary, to the page that lists,
+// for every app and plug-in, what is changed here and what stays in the app.
+$("#apps-summary")?.after(el("p", { class: "help-links" },
+  helpButton("What can Starboard change in each app?", { page: "topics/what-starboard-controls.md", title: "What Starboard controls" })));
+
 function renderServices() {
   const root = $("#app-sections");
   root.removeAttribute("aria-busy");

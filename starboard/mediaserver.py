@@ -811,7 +811,7 @@ class Jellyfin(MediaBrowser):
         ("Activity and server logs", "starboard", "On this tab, under Administration.", ""),
         ("Video conversion: test which kind works", "starboard", "System, Overview has the test.", ""),
         ("Video conversion: the kind of hardware, hardware encoding, tone mapping and throttling", "starboard", "On this tab, under Administration, Video conversion.", ""),
-        ("Video conversion: the temporary folder, thread count and every other option", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Playback.", "/web/#/dashboard/playback/transcoding"),
+        ("Video conversion: the temporary folder, thread count and every other option", "server", "Rare, and a wrong thread count can stall playback, so these stay in Jellyfin's Dashboard, Playback.", "/web/#/dashboard/playback/transcoding"),
         ("Remote access and UPnP", "starboard", "On this tab, under Administration, Network.", ""),
         ("Ports, subnets, the base address and HTTPS", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, Networking.", "/web/#/dashboard/networking"),
         ("Jellyfin's own plug-ins and their updates", "starboard", "Settings, Apps, Jellyfin, Recommended plug-ins, and Ready to update.", ""),
@@ -819,11 +819,11 @@ class Jellyfin(MediaBrowser):
         ("API keys: list and revoke (a key is never shown)", "starboard", "On this tab, under Administration, API keys. Jellyfin shows a new key only in its own Dashboard.", ""),
         ("API keys: make a new one", "later", "Use Jellyfin's Dashboard, API Keys.", "/web/#/dashboard/keys"),
         ("Server name and the sign-in message", "starboard", "On this tab, under Administration, Server name and sign-in message.", ""),
-        ("Language, custom style and the rest of the General settings", "later", "Not in Starboard yet. Use Jellyfin's Dashboard, General.", "/web/#/dashboard/settings"),
+        ("Language, custom style and the rest of the General settings", "server", "Custom style is free text Starboard cannot check, so these stay in Jellyfin's Dashboard, General.", "/web/#/dashboard/settings"),
         ("Update the server", "starboard", "Ready to update changes its container and waits while anyone is watching.", ""),
         ("Restart", "starboard", "System, Restart where needed.", ""),
         ("Backup of the server's own data: list and make one", "starboard", "On this tab, under Administration, Backups. Needs Jellyfin 10.11 or later and has not been tried on a real one yet.", ""),
-        ("Backup of the server's own data: restore one", "later", "A restore restarts the server, so it stays in Jellyfin's Dashboard, Backups. Starboard's backups also copy its settings folder.", "/web/#/dashboard/backups"),
+        ("Backup of the server's own data: restore one", "server", "A restore restarts the server, so it stays in Jellyfin's Dashboard, Backups. Starboard's backups also copy its settings folder.", "/web/#/dashboard/backups"),
     )
 
     def _headers(self, service):

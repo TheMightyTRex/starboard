@@ -1,0 +1,285 @@
+{
+  "_about": "What Starboard controls (DASH-869). The hand-written part of docs/help/topics/what-starboard-controls.md; tools/controls_page.py adds the rest from the code and writes the page. A row is [who, what, where or why, batch]: who is starboard, app, later or no; batch, when set, names the batch or task that builds it (python3 tools/controls_page.py --pending lists them before 1.0). Media servers take their rows from admin_coverage_rows, so they have none here.",
+  "head": [
+    "[Help centre](../README.md) · Apps · reference",
+    "<!-- help: use / apps -->",
+    "<!-- Made by tools/controls_page.py from tools/controls.json and Starboard's own lists. Change those, then run it. -->",
+    "",
+    "# What Starboard controls",
+    "",
+    "For every app and plug-in Starboard installs, this page says what you can change in Starboard, and what stays in the app's own pages. Open an app's own pages from the Apps page.",
+    "",
+    "Each app has up to four lists:",
+    "",
+    "- **In Starboard:** you change it in Starboard, which reads the change back from the app and says what changed.",
+    "- **In the app:** it stays in the app's own pages. It is rare or risky, or the app has no safe way to change it from outside.",
+    "- **Not in Starboard yet:** planned for a later version. Until then, change it in the app.",
+    "- **Nobody can:** the app does not allow it, from Starboard or anywhere else on your server.",
+    "",
+    "Risky changes, such as removing something or changing the network, ask you first, and some ask for Starboard's password again. Read [Change what Starboard can access](change-what-starboard-can-access.md)."
+  ],
+  "tail": [
+    "## Find out more",
+    "",
+    "- [The apps Starboard works with](../basics/the-apps.md)",
+    "- [Everything Starboard does](everything-starboard-does.md)",
+    "- [Change or remove an app](change-or-remove-an-app.md)",
+    "- [Add a plug-in](add-a-plugin.md)"
+  ],
+  "schema_apps": {"subtitles": "reelix"},
+  "own_schemas": ["starboard"],
+  "schema_where": {"qbittorrent": "In Settings, Downloads, qBittorrent", "sabnzbd": "In Settings, Downloads, Usenet", "nzbget": "In Settings, Downloads, Usenet", "kapowarr": "In Settings, Apps, Kapowarr", "janitorr": "In Settings, Clean-up rules", "jellyfin": "In Settings, Apps, Jellyfin", "reelix": "In Settings, Apps, Reelix", "tdarr": "In the Tdarr plug-in's settings", "dispatcharr": "In Settings, Apps, Dispatcharr"},
+  "groups": [
+    {"title": "Media servers", "about": "The media server you chose plays your films, series and music. Its tab is Settings, Apps, followed by its name.", "apps": ["jellyfin", "plex", "emby"]},
+    {"title": "Films, series, music and books", "apps": ["reelix", "audiobookshelf", "kavita", "kapowarr"]},
+    {"title": "Downloads", "apps": ["qbittorrent", "sabnzbd", "nzbget", "slskd", "gluetun", "flaresolverr", "bazarr"]},
+    {"title": "Watching extras", "apps": ["seerr", "wizarr", "jellystat2", "jellystat", "dispatcharr", "tdarr"]},
+    {"title": "Server care", "apps": ["janitorr", "dozzle", "noip-duc"]},
+    {"title": "Apps Reelix replaced", "about": "Reelix does the work of these apps for new installs. Starboard keeps each one running on a server that already has it, and installs, updates, starts and stops it. Every setting stays in the app.", "replaced_words": "The apps:", "apps": ["radarr", "sonarr", "lidarr", "bookshelf", "prowlarr", "profilarr", "decluttarr", "unpackerr", "storyarr"]}
+  ],
+  "apps": {
+    "jellyfin": {},
+    "plex": {},
+    "emby": {},
+    "reelix": {"rows": [
+      ["starboard", "Install, update, start and stop, and the choice of Reelix Lite or the full edition", "Settings, Apps, Your install."],
+      ["starboard", "Sites to search: add, change, test and remove", "Settings, Apps, Reelix."],
+      ["starboard", "Download apps, media servers, notifications, tags, people and their roles", "Settings, Apps, Reelix. Starboard connects them for you at install."],
+      ["starboard", "Picture quality, the largest file, and the extras preferred or never taken", "Settings, Apps, Reelix."],
+      ["starboard", "Folders for each kind of media, and the season folder", "Settings, Apps, Reelix."],
+      ["starboard", "Lists to import, tasks, backups, logs, health and updates", "Settings, Apps, Reelix, and System."],
+      ["starboard", "Library, search, wanted, requests, the download queue and history", "The Library, Downloads and Requests pages."],
+      ["starboard", "Radio: the library, the shows you follow and their review", "Settings, Radio."],
+      ["later", "Naming for films, series, books and music, and Calibre", "Planned after version 1. Starboard sets safe names at install."],
+      ["later", "Import list exclusions, and radio tokens and sources", "Planned after version 1."],
+      ["app", "Permissions on files, delay and release profiles, quality size limits, custom formats in full, the site proxy, metadata files and music metadata profiles", "Settings for experts. Starboard sets safe values at install."],
+      ["app", "Sign-in methods, the port and address, the style of its pages, the set-up wizard, events and each person's own profile", "Set once, or personal to each person."]
+    ]},
+    "audiobookshelf": {"rows": [
+      ["starboard", "People: add, pause, remove, the libraries each can use and the right to download", "Settings, People."],
+      ["starboard", "Match books and tidy their details, and listening progress", "Settings, Apps, Audiobookshelf."],
+      ["starboard", "Update", "Settings, Updates."],
+      ["later", "Each person's detailed rights", "Planned after version 1."],
+      ["app", "Restore a backup, server settings, notifications, single sign-on, the cache, API keys, podcasts, share links, logs, the port and address", "Rare, risky or set once."]
+    ]},
+    "kavita": {"rows": [
+      ["starboard", "Install, update, start and stop", "Settings, Updates, and the Apps page."],
+      ["starboard", "Scan the libraries now, and clean up covers and the cache", "The Kavita plug-in's tab."],
+      ["later", "People, their roles and passwords, folder watching, backups, and the OPDS and Kobo switches", "Planned after version 1."],
+      ["app", "The host name, port and address, email, statistics, single sign-on, metadata settings and Kavita+", "Set once, or Kavita's own pages show them best."]
+    ]},
+    "kapowarr": {"rows": [
+      ["starboard", "Install, update, restart and stop", "Settings, Updates, and the Apps page."],
+      ["later", "Tasks: list and run now", "Planned after version 1, once Kapowarr documents its API."],
+      ["app", "Comic folders, naming, sites and their sign-ins, adding a volume, import, the block list, renaming, logs, the port and password", "Kapowarr's API is not documented yet, and adding a volume needs matching by eye."]
+    ]},
+    "qbittorrent": {"rows": [
+      ["starboard", "Download and upload speed limits, and the slower limits on or off", "Settings, Downloads, Speed limits."],
+      ["starboard", "Pause, resume, remove and repair a download", "The Downloads page."],
+      ["starboard", "The listening port, set from the VPN", "Starboard sets it for you."],
+      ["later", "Add a magnet link, check a download again, its priority, and a new web page password", "Planned after version 1."],
+      ["app", "The schedule for slower limits, connection limits, tags, the network interface, trackers, RSS, search plug-ins, programs to run and its own backup", "Starboard's download hours already pause and resume downloads."]
+    ]},
+    "sabnzbd": {"rows": [
+      ["starboard", "Pause and resume, the queue, warnings, logs and restart", "The Downloads page, and Settings, Downloads, Download hours."],
+      ["starboard", "Your Usenet provider", "Settings, Downloads, Usenet."],
+      ["starboard", "Pause when the disk is nearly full", "Settings, Downloads, Usenet, the SABnzbd folders: Pause when free space is under, in GB. 0 means it never pauses."],
+      ["later", "Pause for a set time", "Planned after version 1."],
+      ["app", "The speed limit, post-processing, notifications, its own schedule, RSS, the web page sign-in and its own backup", "A speed limit as a share of line speed can mislead, Reelix imports the files and Starboard has its own alerts and hours."]
+    ]},
+    "nzbget": {"rows": [
+      ["starboard", "Speed limit, pause and resume, the queue, logs, health, backup and restart", "The Downloads page, and Settings, Downloads."],
+      ["app", "Connections, the article cache, post-processing, scripts, its own schedule, RSS and the web page sign-in", "Settings for experts; Reelix imports the files."]
+    ]},
+    "slskd": {"rows": [
+      ["starboard", "Connect, disconnect and logs", "Settings, Plug-ins, Soulseek, and System, Logs."],
+      ["starboard", "Speed limits, upload slots, up to three shared folders with Scan again, and the downloads folder", "The Soulseek plug-in's settings."],
+      ["later", "Transfers: list, cancel and clear finished ones", "Planned after version 1."],
+      ["app", "The listen port, user groups, search, rooms and chat, other people, the web page sign-in, filters, integrations and old searches", "Search and chat belong in slskd's own pages."]
+    ]},
+    "gluetun": {"rows": [
+      ["starboard", "Provider, kind of VPN, sign-in details, country, region and city", "Settings, Downloads, VPN."],
+      ["starboard", "Port forwarding, the forwarded port, the proxy, health, the kill switch and which apps go through the VPN", "Settings, Downloads, VPN."],
+      ["starboard", "Start and stop the VPN", "Settings, Downloads, VPN. Stop asks first and needs Starboard's password."],
+      ["later", "The firewall lists, to read", "Planned after version 1."],
+      ["app", "A port set by hand, the server list update and DNS settings", "Starboard sets ports for you, and Gluetun updates its own list."]
+    ]},
+    "flaresolverr": {"rows": [
+      ["starboard", "Health, version, its address in Reelix, its proxy, memory and restart", "Settings, Apps, Your install, and System."],
+      ["later", "Clear stuck sessions", "Planned after version 1. A restart clears them now."],
+      ["app", "Log level, time-out and the captcha solver", "Rare."]
+    ]},
+    "bazarr": {"rows": [
+      ["starboard", "Its connection to Reelix, health and logs", "Starboard connects it at install."],
+      ["starboard", "Kinds of subtitle, languages and where they come from", "Settings, Apps, Reelix, Subtitles."],
+      ["app", "Its schedule, sync options, wanted lists, search for one item, sign-in throttling, path mapping, notifications, its sign-in and its own backup", "Bazarr's defaults suit most people."]
+    ]},
+    "seerr": {"rows": [
+      ["starboard", "Requests: list, approve and decline", "The Requests page."],
+      ["starboard", "Its connections to Reelix, version, update and backup", "Starboard connects it at install."],
+      ["starboard", "Scan the Jellyfin libraries now, and check what was added and what is available", "The Seerr plug-in's tab."],
+      ["app", "Retry, delete or change a request, issues, its media server connection, the cache, the network and Discover sliders", "Reelix does requests for Starboard installs; the connection is made once."]
+    ]},
+    "wizarr": {"rows": [
+      ["starboard", "Update and backup", "Settings, Updates."],
+      ["starboard", "Make an invitation", "The Wizarr plug-in's tab."],
+      ["app", "Media server connections, activity, the wizard's steps and text, Discord, sign-in methods, its admin account and request apps", "Set once in Wizarr."]
+    ]},
+    "jellystat2": {"rows": [
+      ["starboard", "Install, its connection to Jellyfin, its admin account, API key and update", "Starboard sets it up at install."],
+      ["later", "Sync now, and which libraries are counted", "Planned after version 1."],
+      ["app", "Statistics, restore, the activity interval, time zone, webhooks, people and logs", "Jellystat's own pages show these best."]
+    ]},
+    "jellystat": {"note": "Jellystat version 1 is archived. Starboard offers a guided move to version 2.", "rows": [
+      ["starboard", "Move to Jellystat version 2", "Settings, Apps, Manage apps."],
+      ["app", "Everything else", "Version 1 gets no new controls."]
+    ]},
+    "dispatcharr": {"rows": [
+      ["starboard", "Admin account and key, playlists, guide sources, channels from streams, and Jellyfin's tuner and guide", "Settings, Apps, Dispatcharr."],
+      ["starboard", "Version and update", "Settings, Updates."],
+      ["app", "Channel names, numbers, groups, logos and order, stream profiles, core settings, restore, people, plug-ins, recordings and notifications", "Dispatcharr's own editors are large; the TV studio does Starboard's own channels."]
+    ]},
+    "tdarr": {"rows": [
+      ["starboard", "Pause and resume", "The Tdarr plug-in's tab."],
+      ["app", "Extra libraries and their plug-ins, flows, other computers, notifications, the port and address", "Tdarr's flow editor is large."]
+    ]},
+    "janitorr": {"rows": [
+      ["starboard", "A safe first file with dry run on, and its connections to Jellyfin, Reelix and Jellystat", "Starboard writes them."],
+      ["starboard", "Protect by Reelix keep tag, and Jellyfin favourites: everyone's, or only those of the people you choose", "Settings, Clean-up rules."],
+      ["no", "Protect a folder", "Janitorr has no rule for a folder. Tag what is in it in Reelix instead."],
+      ["later", "Its schedule and the Leaving soon collection", "Planned after version 1."],
+      ["starboard", "Make a preview, which runs Janitorr once and changes nothing, then Remove files, which asks for Starboard's password", "Settings, Clean-up rules. Janitorr then runs at once and every hour."]
+    ]},
+    "dozzle": {"rows": [
+      ["starboard", "Read, search and copy a log, container stats, start, stop and restart", "System, Logs, and System."],
+      ["later", "Download a log", "Planned after version 1. Copy for a report works now."],
+      ["app", "Live follow, a shell in a container, its sign-in and other hosts", "Starboard never reads at rest, and a shell or sign-in is too risky to put on the dashboard."]
+    ]},
+    "noip-duc": {"rows": [
+      ["starboard", "Your No-IP sign-in, the host names to keep up to date, status, start, stop and restart, and port forwarding checks", "Settings, Apps, Your install."],
+      ["later", "Update now", "Planned after version 1. A restart does it now."],
+      ["app", "The check interval, and the host names in your No-IP account", "Five minutes suits everyone; the account is No-IP's own."]
+    ]},
+    "radarr": {"name": "Radarr", "replaced": true},
+    "sonarr": {"name": "Sonarr", "replaced": true},
+    "lidarr": {"name": "Lidarr", "replaced": true},
+    "bookshelf": {"name": "Bookshelf", "replaced": true},
+    "prowlarr": {"name": "Prowlarr", "replaced": true},
+    "profilarr": {"name": "Profilarr", "replaced": true},
+    "decluttarr": {"name": "Decluttarr", "replaced": true},
+    "unpackerr": {"name": "Unpackerr", "replaced": true},
+    "storyarr": {"name": "Storyarr (retired)", "replaced": true}
+  },
+  "plugins_head": [
+    "## Plug-ins",
+    "",
+    "You add, set up, turn on and turn off every plug-in in Settings, Plug-ins. Read [Add a plug-in](add-a-plugin.md)."
+  ],
+  "plugins_own_words": "These plug-ins work only through Starboard, so all of what they do is in Starboard:",
+  "plugins_same_words": "These plug-ins install an app that has its own heading on this page:",
+  "plugins": {
+    "livetv": {"name": "Live TV", "all": "starboard"},
+    "audio-description": {"name": "Audio description", "all": "starboard"},
+    "audio-description-tracks": {"name": "Audio description tracks", "all": "starboard"},
+    "audiobook-server": {"name": "Audiobook server", "all": "starboard"},
+    "audiobookbay": {"name": "AudioBookBay (cached)", "all": "starboard"},
+    "calibre-library": {"name": "Calibre library maker", "all": "starboard"},
+    "convert": {"name": "Convert", "all": "starboard"},
+    "direct-play": {"name": "Direct play", "all": "starboard"},
+    "disk-forecast": {"name": "Disk forecast", "all": "starboard"},
+    "download-summary": {"name": "Download summary", "all": "starboard"},
+    "library-cleanup": {"name": "Library clean-up", "all": "starboard"},
+    "library-health": {"name": "Library health", "all": "starboard"},
+    "line-speed": {"name": "Line speed", "all": "starboard"},
+    "most-watched": {"name": "Most watched", "all": "starboard"},
+    "notifications": {"name": "Notifications", "all": "starboard"},
+    "outside-services": {"name": "Uptime and status", "all": "starboard"},
+    "picture-shrinker": {"name": "Picture shrinker", "all": "starboard"},
+    "single-sign-on": {"name": "Single sign-on", "all": "starboard"},
+    "style-eras": {"name": "Style eras", "all": "starboard"},
+    "styles": {"name": "Styles", "all": "starboard"},
+    "tv-station": {"name": "Create your own TV channel", "all": "starboard"},
+    "vpn-check": {"name": "VPN check", "all": "starboard"},
+    "watch-stats": {"name": "Watch statistics", "all": "starboard"},
+    "watching-now": {"name": "Watching now", "all": "starboard"},
+    "jellystat": {"name": "Jellystat", "app": "jellystat2"},
+    "kavita": {"name": "Kavita", "app": "kavita"},
+    "seerr": {"name": "Seerr", "app": "seerr"},
+    "soulseek": {"name": "Soulseek", "app": "slskd"},
+    "tdarr": {"name": "Tdarr", "app": "tdarr"},
+    "wizarr": {"name": "Wizarr", "app": "wizarr"},
+    "calibre-web": {"name": "Calibre-Web", "rows": [
+      ["starboard", "Install, update, start and stop", "Settings, Plug-ins."],
+      ["app", "People, book details, covers and email", "Calibre-Web's admin pages offer no API."]
+    ]},
+    "checkrr": {"name": "Checkrr", "rows": [
+      ["starboard", "When it checks, and the report of damaged files", "The Checkrr plug-in's settings and tab."],
+      ["app", "Its other settings", "Rare."]
+    ]},
+    "dns-blocking": {"name": "Ad blocking", "rows": [
+      ["starboard", "The dashboard card", "The Ad blocking plug-in."],
+      ["app", "Block lists, clients, the query log, DHCP and upstream servers", "Pi-hole's or AdGuard Home's own pages. The query log lists every site your household opens, so it stays there."]
+    ]},
+    "home-assistant": {"name": "Home Assistant", "rows": [
+      ["starboard", "The things shown on the dashboard", "The Home Assistant plug-in's settings."],
+      ["later", "Turn a scene on", "Planned after version 1."],
+      ["app", "Everything else", "Home Assistant's own pages."]
+    ]},
+    "immich": {"name": "Immich", "rows": [
+      ["starboard", "Dashboard cards and job queues", "The Immich plug-in."],
+      ["app", "People, quotas, settings and photos", "Immich's own pages."]
+    ]},
+    "lingarr": {"name": "Lingarr", "rows": [
+      ["starboard", "Install, the language to translate to, and when it runs", "The Lingarr plug-in's settings."],
+      ["app", "Its other settings", "Lingarr's own pages."]
+    ]},
+    "maintainerr": {"name": "Maintainerr", "rows": [
+      ["starboard", "Connect it to Jellyfin", "The Maintainerr plug-in's settings."],
+      ["starboard", "Run the rules now, and act on the collections, which asks for Starboard's password because it can remove media", "The Maintainerr plug-in's tab."],
+      ["later", "Each rule on or off", "Planned after version 1."],
+      ["app", "The rule editor", "Its condition builder is large."]
+    ]},
+    "navidrome": {"name": "Navidrome", "rows": [
+      ["starboard", "When it scans the music folder, downloads and sharing", "The Navidrome plug-in's settings."],
+      ["starboard", "Scan now", "The Navidrome plug-in's tab. Starboard keeps Navidrome's admin password, encrypted."],
+      ["app", "People, playlists and transcoding", "Navidrome's own API for these is not documented."]
+    ]},
+    "philips-hue": {"name": "Philips Hue", "rows": [
+      ["starboard", "Your lights", "The Philips Hue plug-in."],
+      ["later", "A guided pairing", "Planned after version 1."],
+      ["app", "Adding lights and firmware", "The Hue app."]
+    ]},
+    "posterizarr": {"name": "Posterizarr", "rows": [
+      ["starboard", "Install, the libraries it works on, and when it runs", "The Posterizarr plug-in's settings."],
+      ["app", "Its other settings", "Posterizarr's own pages."]
+    ]},
+    "remote-access": {"name": "Remote access", "rows": [
+      ["starboard", "Which apps you reach from away, and the service it uses", "The Remote access plug-in's settings."],
+      ["later", "A guided sign-in", "Planned after version 1."],
+      ["app", "Tailscale's and Cloudflare's own consoles", "Your account with them."]
+    ]},
+    "themearr": {"name": "Themearr", "rows": [
+      ["starboard", "Your RapidAPI key and when it runs", "The Themearr plug-in's settings."],
+      ["later", "Retry one film", "Planned after version 1."]
+    ]},
+    "uptime-kuma": {"name": "Uptime Kuma", "rows": [
+      ["starboard", "Install, update, start and stop", "Settings, Plug-ins."],
+      ["app", "Monitors and status pages", "Uptime Kuma offers them only over its own live connection, with no API. The Uptime and status plug-in does this job in Starboard."]
+    ]},
+    "backups-watch": {"name": "Backups watch", "rows": [
+      ["starboard", "The dashboard card and alert", "The Backups watch plug-in."],
+      ["later", "Run a backup now", "Planned after version 1."],
+      ["app", "Restore, prune and repositories", "Backrest's or Kopia's own pages, because they are risky."]
+    ]},
+    "ups-power": {"name": "UPS and power", "rows": [
+      ["starboard", "The dashboard card and alert", "The UPS and power plug-in."],
+      ["app", "Your UPS's own settings", "NUT or PeaNUT."]
+    ]}
+  },
+  "operations_head": [
+    "## What plug-ins can ask Starboard to do in an app",
+    "",
+    "A plug-in never holds an app's key. It asks Starboard to run one of these. Starboard checks each request, keeps to a limit on how often, and writes it in the activity log."
+  ],
+  "operations_gate_words": "A person confirms it with Starboard's password first."
+}
