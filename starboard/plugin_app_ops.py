@@ -52,7 +52,7 @@ the address; NZBGet its control user and password. Each answers 200 when it refu
 jellyfin:manage also changes a library's options and a Jellyfin plug-in's settings, each after a person reviews it.
 Such an operation "merges": Starboard reads the current settings from the app, lays the reviewed changes over them
 and sends the whole back, so nothing else changes. A named setting must be there already, keeps its type, and can
-never be one whose name looks like a key or password.
+never be one whose name suggests a key or password.
 
 Nothing runs at rest: no thread, no timer. The rate buckets hold one small entry for each plug-in and operation used in
 the last hour, pruned when read; the waiting reviews hold at most 5 for each plug-in.
@@ -375,7 +375,7 @@ def clean_args(op, body):
             raise Refused(f"{op['id']} needs at least one change")
         named = m.get("named")
         if named and SECRET.search(str(out.get(named["name"], ""))):
-            raise Refused(f"Starboard never changes {out[named['name']]}: it looks like a key or password")
+            raise Refused(f"Starboard never changes {out[named['name']]}: its name suggests a key or password")
     return out
 
 
@@ -733,7 +733,7 @@ def merged(app_entry, op, args, body, service, opener=None):
     if m.get("named"):
         key, value = args[m["named"]["name"]], args[m["named"]["value"]]
         if SECRET.search(key):
-            raise Failed(f"Starboard never changes {key}: it looks like a key or password. Change it in {name} itself")
+            raise Failed(f"Starboard never changes {key}: its name suggests a key or password. Change it in {name} itself")
         if key not in current:
             raise Failed(f"{name} has no setting named {key} there")
         current[key] = _same_kind(key, current[key], value)
@@ -810,7 +810,7 @@ def _kept(kind, v):
 
 def keep(op, got):
     """Only the fields the operation lists, each of its kind; rows cut to 500 and the answer to 256 KB."""
-    if op["keep"] == {"*": "any"}:  # API 1.37: every plain field of one object, never one that looks like a key
+    if op["keep"] == {"*": "any"}:  # API 1.37: every plain field of one object, never one whose name suggests a key
         item = {}
         for k, v in (got.items() if isinstance(got, dict) else []):
             if len(item) >= MAX_FIELDS or not isinstance(k, str) or SECRET.search(k) or len(k) > 80:

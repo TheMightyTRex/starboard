@@ -19,7 +19,7 @@ the next major version.
 
 - **Added:** the capability `download-operations` and the permission `downloads:control`. A plug-in pauses, resumes and rechecks downloads in qBittorrent, SABnzbd and NZBGet through Starboard. Read [Download apps](plugin-api-reference.md#download-apps-api-137).
 - **Added:** `jellyfin:manage` also lists and changes a library's options and reads and changes one setting of a Jellyfin plug-in. Read [Jellyfin settings](plugin-api-reference.md#jellyfin-settings-api-137).
-- **Security:** a change to Jellyfin's settings waits for a person to review it. Starboard reads what Jellyfin has now and lays only the reviewed change over it. It never reads out or changes a setting whose name looks like a key or password. The plug-in never gets the download apps' keys or qBittorrent's sign-in.
+- **Security:** a change to Jellyfin's settings waits for a person to review it. Starboard reads what Jellyfin has now and lays only the reviewed change over it. It never reads out or changes a setting whose name suggests a key or password. The plug-in never gets the download apps' keys or qBittorrent's sign-in.
 
 ## Plug-in API 1.36.0, 22 December 2026
 

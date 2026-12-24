@@ -8,7 +8,6 @@ is refused; and the registry checks. Fake apps on this computer only, with test 
 """
 import http.server
 import json
-import os
 import shutil
 import tempfile
 import threading

@@ -11,7 +11,7 @@ add features.
 - **Plug-ins can pause downloads and change Jellyfin settings, through Starboard (DASH-883, plug-in API 1.37):**
   - With the new permission `downloads:control`, a plug-in can pause, resume and recheck downloads in qBittorrent, SABnzbd and NZBGet. Starboard keeps their keys. An older qBittorrent with no API key signs in with the password Install apps made up.
   - With `jellyfin:manage`, a plug-in can also change a library's options and one setting of a Jellyfin plug-in. Each change waits on the plug-in's page until you review it with your Starboard password. Starboard changes only that setting and keeps the rest as Jellyfin has it.
-  - Starboard never reads out or changes a setting whose name looks like a key or password.
+  - Starboard never reads out or changes a setting whose name suggests a key or password.
 - **Wizarr's invitations and people, and Seerr's people, jobs and notifications, from Starboard (DASH-864):** both plug-in pages have **Administration**.
   - Wizarr: make an invitation, with how long the link works, for one person or many, how long access lasts and which libraries.
   - Wizarr: remove an invitation, set when a person's access ends, or remove the person.

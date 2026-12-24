@@ -182,8 +182,8 @@ how to fix it. Accessibility is always tested: every style in light and dark, an
 - **Remove** and the plug-in's name stops the plug-in and its containers, and stops its key working. Its folder
   is kept in `data/plugins/.removed`, so you decide when to delete it.
 - **Turn off all plug-ins** turns off every active plug-in at once, if something goes wrong.
-- A plug-in can ask Starboard to do things in your other apps, such as pausing downloads in qBittorrent, SABnzbd or
-  NZBGet, or changing a Jellyfin library's options. It never gets those apps' keys or sign-in. A change to Jellyfin's
+- A plug-in can ask Starboard to act in your other apps. For example, it can pause downloads in qBittorrent, SABnzbd
+  or NZBGet, or change a Jellyfin library's options. It never gets those apps' keys or sign-in. A change to Jellyfin's
   settings waits on the plug-in's page until you review it and give your Starboard password. Each request is listed
   under **What it asked other apps to do**.
 
