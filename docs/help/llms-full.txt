@@ -5934,7 +5934,7 @@ waits for a person to review it, as `jellyfin.task.run` does.
   kind. A switch takes `true` or `false` and a number takes a whole number. Words take one line, up to 200
   characters. A list or a group is not changed.
 - **Never a key or password.** Starboard never reads out or changes a setting whose name suggests a key, token or
-  password. `jellyfin.plugin.settings.get` leaves those out, and words go through the masker.
+  password. `jellyfin.plugin.settings.get` leaves those out. Words go through the masker.
 
 ## Operations in its own app (API 1.34)
 
