@@ -202,12 +202,14 @@ check("T-INSTALL", "Take over my apps with no password puts focus on the passwor
 await open("settings-jellyfin.html");
 const sw = page.getByRole("button", { name: /^Switch with help/ }).first();
 await sw.focus(); await page.keyboard.press("Enter");
-await focusOn((e) => e?.id === "wizard-step-h");
+await focusOn((e) => e?.id === "wizard-q-way");
 await settle();
-for (let step = 1; step <= 2; step++) {
+// Each step of the shared wizard, then Check your answers (DASH-630) when there is a media server to switch to
+for (let step = 1; step <= 3; step++) {
   await scan("T-WSTEPS", `Switch media server, step ${step}`);
-  await tabOrder("T-WSTEPS", `Switch media server, step ${step}`, "#side-panel", { modal: true, start: "#wizard-step-h" });
-  const next = await tabTo((f) => f.tag === "BUTTON" && f.text === "Next", 20);
+  await tabOrder("T-WSTEPS", `Switch media server, step ${step}`, "#side-panel", { modal: true, start: "#side-panel .wizard__step:not([hidden]) .wizard__q" });
+  if (step === 3) break;
+  const next = await tabTo((f) => f.tag === "BUTTON" && /^(Continue|Check your answers)$/.test(f.text), 20);
   if (!next) break;
   await page.keyboard.press("Enter");
   await page.waitForFunction((n) => new RegExp(`Step ${n} of 3`).test(document.getElementById("side-panel")?.innerText || ""), step + 1, { timeout: 8000 }).catch(() => {});
@@ -219,12 +221,12 @@ await page.evaluate(() => document.querySelector("#places-add").focus());
 const drive = await tabTo((f) => f.id === "place-add-drive", 10);
 if (drive) {
   await page.keyboard.press("Enter");
-  await focusOn((e) => e?.id === "cloud-step-heading");
+  await focusOn((e) => e?.id === "cloud-q-signin");
   // B8: the sign-in card is drawn when the sign-in has started; walking it before that met a card drawn again mid-walk.
   await page.locator("#cloud-answer").waitFor({ timeout: 10000 }).catch(() => {});
   await settle();
   await scan("T-WSTEPS", "Connect a cloud service, sign-in step");
-  await tabOrder("T-WSTEPS", "Connect a cloud service, sign-in step", "#side-panel", { modal: true, start: "#cloud-step-heading" });
+  await tabOrder("T-WSTEPS", "Connect a cloud service, sign-in step", "#side-panel", { modal: true, start: "#cloud-q-signin" });
   await page.keyboard.press("Escape");
 }
 

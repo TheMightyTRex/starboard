@@ -41,11 +41,16 @@ you can use your own remote instead.
    ![The OneDrive sign-in, with Complete in this browser (step 4) outlined, with example data](../images/copy-backups-to-a-cloud-service-3-signin.png)
 
 5. **Choose the folder.** **Make a new folder (recommended)** is chosen, named `starboard-backups`. You can change
-   the name, or choose a folder that is there already. Select **Continue to the test**.
+   the name, or choose a folder that is there already. Select **Continue**.
 6. **Test the connection.** Starboard makes the folder, writes a small file, reads it back and removes it. Each
    check shows **Done** when it works. Starboard then shows **Connected**. Select **Continue**.
-7. **Check and save.** Enter how many backups to keep there in **Keep the newest** (5 unless you change it) and
-   **Your Starboard password**. Select **Save and finish**.
+7. **How many backups should stay there?** Enter how many to keep in **Keep the newest** (5 unless you change it).
+   Select **Check your answers**.
+8. **Check your answers.** Each answer has **Change**, which goes back to that step and then straight back here. A
+   changed folder or sign-in is tested again first. Enter **Your Starboard password**, then select **Copy backups to**
+   and the service's name.
+
+The browser's Back button goes back one step while the slide-out is open, with your answers kept.
 
 The slide-out closes and the service is in the list, turned on. Each new full backup is copied to it, and the oldest
 there is removed once there are more than you keep. To add another service, select it under **Add a place** and go
@@ -173,7 +178,7 @@ part of your `rclone.conf` from `[name]` to the next `[`. The command `rclone co
   and never sent back to the browser.
 - Signing in, the folder list, the test and each copy run in a short-lived helper. It is removed when it finishes,
   and when you close the slide-out part way.
-- Closing the slide-out before **Save and finish** saves nothing.
+- Closing the slide-out before **Copy backups to** saves nothing.
 - To stop copying to a place, turn it off, or select **Remove**. The copies already there stay.
 - Each step of signing in goes to Starboard's log, on **System**, **Logs**: when it started, when the sign-in page was
   ready, when the address was pasted back, and why one did not finish. The sign-in's address, code and token are never

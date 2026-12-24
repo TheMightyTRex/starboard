@@ -1,6 +1,6 @@
 // The switch wizard (DASH-565, owner, 26 November 2026): opened from Settings, Apps, the media server tab, by Switch with help.
 // Three steps in one slide-out: how to switch (import your own media, migrate from the old server, or start fresh), which media
-// server, and what will happen. Nothing changes until the last step's own button, which uses the same check and way back as
+// server, and Check your answers with what will happen (DASH-630: the shared wizard part, browser Back step to step). Nothing changes until the last step's own button, which uses the same check and way back as
 // Use this media server. Loaded only by that tab, and only drawn when it is opened.
 // DASH-587: for "import your own media" and "migrate", step 3 names each library and person that would be carried across, with a tick
 // for each part, and the last button does it (POST /api/media-server/migrate) while the panel says how each part went, then switches.
@@ -25,64 +25,62 @@ function openSwitchWizard(ms, opener, done) {
   const choices = [...ms.available.filter((a) => ms.added.includes(a.id) && a.id !== ms.active), { id: "", name: "None" }].filter((a) => a.id !== "" || ms.active);
   let way = "own";
   let target = choices[0]?.id ?? "";
+  let asked = 0;  // the plan asked last: an answer to an older question is dropped
   const said = el("div", { role: "status", "aria-live": "polite", class: "stack-2" });
-  const next = el("button", { type: "button", class: "btn btn--primary" });
-  const back = el("button", { type: "button", class: "btn" }, "Back");
+  const plan = el("div", { class: "stack-2", id: "wizard-plan" });
+  // The shared wizard (part wizard-steps, docs/WIZARD.md section 14): Continue, Back, Cancel in the slide-out's foot
+  const next = el("button", { type: "button", class: "btn btn--primary", "data-wizard-act": "next", text: "Continue" });
+  const finish = el("button", { type: "button", class: "btn btn--primary", "data-wizard-act": "finish", hidden: true });
+  const back = el("button", { type: "button", class: "btn", "data-wizard-act": "back", hidden: true, text: "Back" });
   const cancel = el("button", { type: "button", class: "btn btn--quiet", "data-closes": true, text: "Cancel" });
-  const panel = sidePanel({ title: "Switch media server", wide: true, opener, body: [], foot: [] });
-  const heading = (text) => el("h3", { id: "wizard-step-h", tabindex: "-1", text });
-  const stepTag = (n) => el("p", { class: "small muted", text: `Step ${n} of 3` });
-  const show = (nodes, foot) => { panel.setBody([...nodes, said]); panel.setFoot(foot); $("#wizard-step-h")?.focus(); };
+  let box = null;
+  const panel = sidePanel({ title: "Switch media server", wide: true, opener, body: [], foot: [next, finish, back, cancel], onClose: () => { if (box) SharedComponents.leaveWizards(box); } });
+  panel.foot.id = "ms-wizard-foot";
+  const nameOf = (id) => choices.find((c) => c.id === id)?.name || "None";
+  const finishWords = () => (target ? `Switch to ${nameOf(target)}` : "Use no media server");
 
-  const radios = (name, list, current, onPick) => el("fieldset", { class: "stack-2" },
+  const radios = (name, list, current, onPick) => el("div", { class: "stack-2" },
     ...list.map((o) => {
-      const input = el("input", { type: "radio", name, value: o.id, id: `${name}-${o.id || "none"}`, checked: o.id === current });
+      const input = el("input", { type: "radio", name, value: o.id, id: `${name}-${o.id || "none"}`, checked: o.id === current, "data-label": o.name });
       input.addEventListener("change", () => onPick(o.id));
       return el("label", { class: "option-card", for: input.id }, input, el("strong", { text: o.name }), o.text ? el("small", { text: o.text }) : null);
     }));
+  const step = (id, title, question, nodes, extra = {}) => el("section", { class: "wizard__step", "data-step": id, "data-title": title, ...extra },
+    el("h3", { class: "wizard__q", id: `wizard-q-${id}`, tabindex: "-1", text: question }), ...nodes);
 
-  function step1() {
-    next.textContent = "Next";
-    next.onclick = () => step2();
-    said.replaceChildren();
-    show([stepTag(1), heading("How do you want to switch?"),
-      el("p", { class: "small muted", text: "You choose now. Nothing changes until the last step, and you can go back for 24 hours afterwards." }),
-      el("fieldset", { class: "stack-2" }, el("legend", { class: "visually-hidden", text: "How to switch" }), radios("wizard-way", WIZARD_WAYS, way, (id) => { way = id; }))],
-    [next, cancel]);
-  }
-
-  function step2() {
-    next.textContent = "Next";
-    said.replaceChildren();
-    if (!choices.length) {
-      show([stepTag(2), heading("Which media server?"), notice("info", "There is no other media server to switch to", "Add Plex or Emby from the catalogue's Media servers tab first.")], [back, cancel]);
-      back.onclick = () => step1();
-      return;
-    }
-    next.onclick = () => step3();
-    back.onclick = () => step1();
-    show([stepTag(2), heading("Which media server?"),
-      el("p", { class: "small muted", text: "Only media servers that are added are listed. Starboard asks the one you choose to answer on the next step." }),
-      radios("wizard-target", choices.map((c) => ({ id: c.id, name: c.name, text: c.id ? "" : "Starboard draws no media server panel. Nothing is removed." })), target, (id) => { target = id; })],
-    [back, next, cancel]);
-  }
+  const s1 = step("way", "How to switch", "How do you want to switch?", [
+    el("p", { class: "small muted", text: "You choose now. Nothing changes until the last step, and you can go back for 24 hours afterwards." }),
+    el("fieldset", { class: "stack-2" }, el("legend", { class: "visually-hidden", text: "How to switch" }), radios("wizard-way", WIZARD_WAYS, way, (id) => { way = id; }))]);
+  const s2 = step("target", "Media server", "Which media server?", choices.length ? [
+    el("p", { class: "small muted", text: "Only media servers that are added are listed. Starboard asks the one you choose to answer before anything changes." }),
+    el("fieldset", { class: "stack-2" }, el("legend", { class: "visually-hidden", text: "Media server" }),
+      radios("wizard-target", choices.map((c) => ({ id: c.id, name: c.name, text: c.id ? "" : "Starboard draws no media server panel. Nothing is removed." })), target, (id) => { target = id; box.dataset.finish = finishWords(); }))]
+    : [notice("info", "There is no other media server to switch to", "Add Plex or Emby from the catalogue's Media servers tab first.")], { hidden: true });
+  const check = el("section", { class: "wizard__step wizard__check", "data-step": "check", hidden: true },
+    el("h3", { class: "wizard__q", id: "wizard-q-check", tabindex: "-1", text: "Check your answers" }), plan);
+  box = el("div", { class: "wizard panel-wizard", "data-wizard": "switch-media-server", "data-mode": "new", "data-foot": "ms-wizard-foot", "data-finish": finishWords(), "data-review": "Check your answers" },
+    el("p", { class: "wizard__count panel-wizard__count" }), s1, s2, check, said);
+  panel.setBody([box]);
 
   const list = (items) => el("ul", { class: "plain-list" }, items.map((t) => el("li", { text: t })));
   const rows = (items) => el("ul", { class: "plain-list" }, items.map((r) => {
     const [words, tone, ic] = WIZARD_STATE[r.state] || WIZARD_STATE.works;
     return el("li", {}, el("strong", { text: `${r.name}: ` }), chip(words, tone, ic), r.why ? el("span", { class: "small muted", text: ` ${r.why}` }) : null);
   }));
+  let current = null;  // the plan on Check your answers, with the ticks a person can change
 
-  async function step3() {
-    next.disabled = true;
-    said.replaceChildren(notice("info", "Checking…", "Asking the media server to answer. Nothing has changed."));
+  // Check your answers: the answers (drawn by the part), then what the switch does, asked of the server; nothing changes yet.
+  async function drawPlan() {
+    const mine = ++asked;
+    current = null;
+    finish.disabled = true;
+    plan.replaceChildren(notice("info", "Checking…", "Asking the media server to answer. Nothing has changed."));
     let p;
     try { p = await api("/api/media-server/plan", { method: "POST", body: { id: target, mode: way } }); }
-    catch (e) { said.replaceChildren(notice("danger", "Could not plan the switch", e.message)); next.disabled = false; return; }
-    next.disabled = false;
-    said.replaceChildren();
+    catch (e) { if (mine === asked) plan.replaceChildren(notice("danger", "Could not plan the switch", e.message)); return; }
+    if (mine !== asked) return;
     const ok = !p.to || p.same || p.check?.ok;
-    const head = [stepTag(3), heading(`Switch to ${p.to_name}`)];
+    const head = [];
     if (p.same) head.push(notice("info", "Already in use", `${p.to_name} is already your media server.`));
     else if (p.to) head.push(ok ? notice("success", `${p.to_name} answered`, p.check.said) : notice("warning", `${p.to_name} did not answer`, `${(p.check?.said || "").replace(/\.?$/, ".")} Nothing has changed. Fix its address or key in Manage apps, then try again.`));
     const parts = [el("h4", { text: p.mode_name }), list(p.moves)];
@@ -109,23 +107,34 @@ function openSwitchWizard(ms, opener, done) {
     parts.push(el("h4", { text: "What cannot move" }), list(p.cannot_move), el("h4", { text: "What keeps working with no change" }), list(p.unaffected));
     if (p.plugins.length) parts.push(el("h4", { text: "Plug-ins that need a media server" }), rows(p.plugins));
     if (p.features.length) parts.push(el("h4", { text: "Parts of Starboard and your apps that talk to the media server" }), rows(p.features));
+    plan.replaceChildren(...head, el("div", { class: "stack-2" }, parts));
     const word = !p.to ? "Use no media server" : doing && Object.keys(picks).length ? `Carry across and switch to ${p.to_name}` : `Switch to ${p.to_name}`;
-    next.textContent = word;
-    next.disabled = !ok || p.same;
-    next.onclick = async () => {
-      next.disabled = true;
-      const chosen = Object.keys(picks).filter((k) => picks[k].checked);
-      if (doing && chosen.length) { await migrate(p, chosen); return; }
-      try {
-        const r = await api("/api/media-server/choose", { method: "POST", body: { id: target } });
-        announce(r.said);
-        panel.close();
-        done(r.said, p);
-      } catch (e) { said.replaceChildren(notice("warning", "Nothing changed", e.message)); next.disabled = false; next.focus(); }
-    };
-    back.onclick = () => step2();
-    show([...head, el("div", { class: "stack-2" }, parts)], [back, next, cancel]);
+    box.dataset.finish = word;
+    finish.textContent = word;
+    finish.disabled = !ok || p.same;
+    current = { p, picks, doing };
   }
+
+  box.addEventListener("wizard-step", (e) => {
+    said.replaceChildren();
+    if (e.detail.step === "target" && !choices.length) next.hidden = true;  // nothing to choose: Back or Cancel only
+    if (e.detail.step === "check") drawPlan();
+  });
+  box.addEventListener("wizard-finish", async () => {
+    if (!current || finish.disabled) return;
+    const { p, picks, doing } = current;
+    finish.disabled = true;
+    const chosen = Object.keys(picks).filter((k) => picks[k].checked);
+    if (doing && chosen.length) { SharedComponents.leaveWizards(box); await migrate(p, chosen); return; }
+    try {
+      const r = await api("/api/media-server/choose", { method: "POST", body: { id: target } });
+      announce(r.said);
+      panel.close();
+      done(r.said, p);
+    } catch (err) { said.replaceChildren(notice("warning", "Nothing changed", err.message)); finish.disabled = false; finish.focus(); }
+  });
+  SharedComponents.setupWizards(panel.body);
+  $("#wizard-q-way")?.focus();
 
   // The doing: starts the move, then reads how it is going until it ends. The panel keeps the steps in one live region.
   async function migrate(p, chosen) {
@@ -144,7 +153,7 @@ function openSwitchWizard(ms, opener, done) {
       live.replaceChildren(head, ...lines);
       return st.state !== "running";
     };
-    panel.setBody([stepTag(3), heading("Carrying it across"), el("p", { class: "small muted", text: "Nothing is deleted from either media server, and your files are not touched." }), body, live]);
+    panel.setBody([el("p", { class: "panel-wizard__count", text: "Step 3 of 3" }), el("h3", { id: "wizard-step-h", tabindex: "-1", text: "Carrying it across" }), el("p", { class: "small muted", text: "Nothing is deleted from either media server, and your files are not touched." }), body, live]);
     panel.setFoot([close]);
     close.onclick = () => { panel.close(); if (last?.state === "done") done(last.said, p); };
     $("#wizard-step-h")?.focus();
@@ -162,6 +171,5 @@ function openSwitchWizard(ms, opener, done) {
     close.focus();
   }
 
-  step1();
   return panel;
 }

@@ -2792,9 +2792,9 @@ check("CLD-01", "Add a place offers each service with its logo, name and how man
   && /1 connected/.test(await addDrive.innerText()));
 await addDrive.focus();
 await page.keyboard.press("Enter");
-await page.locator("#cloud-step-heading").waitFor();
-check("CLD-02", "the slide-out opens at the sign-in with focus on its heading, as step 2 of 5", await activeId() === "cloud-step-heading"
-  && /step 2 of 5/.test(await page.locator(".wizard-progress").innerText()));
+await page.locator("#cloud-q-signin:visible").waitFor();
+check("CLD-02", "the slide-out opens at the sign-in with focus on its heading, as step 2 of 6", await activeId() === "cloud-q-signin"
+  && /Step 2 of 6/.test(await page.locator(".wizard-progress").innerText()));
 await page.locator("#cloud-way").waitFor();
 check("CLD-03", "Google Drive offers both ways to sign in, the same weight", await page.locator("#cloud-way .option-card").count() === 2
   && /Complete on the phone/.test(await page.locator("#cloud-way").innerText()) && /Complete in this browser/.test(await page.locator("#cloud-way").innerText()));
@@ -2815,22 +2815,25 @@ check("CLD-06", "the wait is said in a polite live region, with the time left", 
 await page.request.get(`${standin}/device/approve?user_code=${encodeURIComponent(code)}`);  // as the phone would
 await page.locator("[data-step=folder]").waitFor({ timeout: 20000 });
 check("CLD-06", "approved on the phone: the wizard moves on by itself and says so", /Approved on your phone/.test(await announced())
-  && await activeId() === "cloud-step-heading", await announced());
+  && await activeId() === "cloud-q-folder", await announced());
 await page.locator("#cloud-folder-list .check").first().waitFor();
 check("CLD-07", "the folder step: a new folder (recommended) and the folders there already", (await page.locator("#cloud-new-folder").inputValue()) === "starboard-backups"
   && await page.locator("#cloud-folder-list input[name=cloud-folder]").count() === 3);
-await page.locator(".side-panel__foot .btn--primary").click();
+await page.locator("#cloud-next").click();
 await page.locator("#cloud-test-box .notice").waitFor();
 check("CLD-08", "the test: each check done, said in words and in the live region", await page.locator(".test-checks li[data-state=done]").count() === 4
-  && /^Connected: Starboard can write to Google Drive, starboard-backups/.test(await page.locator("#cloud-test-status").innerText()) && await activeId() === "cloud-test-go");
+  && /^Connected: Starboard can write to Google Drive, starboard-backups/.test(await page.locator("#cloud-test-status").innerText()) && await activeId() === "cloud-next");
 await page.keyboard.press("Enter");
-await page.locator("#cloud-save").waitFor();
-check("CLD-09", "check and save: a table of the answers, each with Change", await page.locator(".side-panel .table tbody tr").count() === 3
-  && await page.locator(".side-panel .table tbody button", { hasText: "Change" }).count() === 3);
-await page.locator(".side-panel__foot .btn--primary").click();
-check("CLD-09", "a missing password is said beside its field", (await page.locator("#cloud-password").getAttribute("aria-invalid")) === "true" && await activeId() === "cloud-password");
+await page.locator("#cloud-keep:visible").waitFor();
+await page.locator("#cloud-next").click();
+await page.locator("#cloud-step-check .wizard-summary--check").waitFor();
+check("CLD-09", "Check your answers: a row for each answer, each with Change, and the button names the action", await page.locator("#cloud-step-check .wizard-summary--check li").count() === 5
+  && await page.locator("#cloud-step-check .wizard-summary--check a", { hasText: "Change" }).count() === 5 && (await page.locator("#cloud-save-go").innerText()) === "Copy backups to Google Drive");
+await page.locator("#cloud-save-go").click();
+check("CLD-09", "a missing password is said beside its field and in the error summary, which has focus", (await page.locator("#cloud-password").getAttribute("aria-invalid")) === "true"
+  && await page.evaluate(() => document.activeElement?.classList.contains("error-summary") && /There is a problem/.test(document.activeElement.textContent)));
 await page.locator("#cloud-password").fill(password);
-await page.keyboard.press("Enter");
+await page.locator("#cloud-save-go").click();
 await page.locator(".side-panel").waitFor({ state: "detached" });
 await page.waitForTimeout(600);
 check("CLD-10", "saved: the slide-out closes and focus is on Add a place", ["places-add", "place-add-drive"].includes(await activeId()), await activeId());
@@ -2856,7 +2859,7 @@ await page.locator("#place-add-dropbox").click();
 await page.locator("#cloud-open-signin").waitFor();
 check("CLD-12", "Dropbox signs in with the link in this browser only, no QR code", await page.locator("#cloud-way").count() === 0 && await page.locator(".qr-card").count() === 0);
 await page.locator("#cloud-answer").fill("http://127.0.0.1:53682/?state=SomeoneElse123&code=abc");
-await page.locator("#cloud-answer-go").click();
+await page.locator("#cloud-next").click();
 await page.waitForTimeout(400);
 check("CLD-12", "an address from another sign-in is refused beside the field", (await page.locator("#cloud-answer").getAttribute("aria-invalid")) === "true"
   && /different sign-in/.test(await page.locator("#cloud-answer-error").innerText()));
@@ -2935,7 +2938,7 @@ await page.evaluate(() => { navigator.clipboard.readText = () => Promise.resolve
 await page.locator("#cloud-answer-clipboard").click();
 check("CLD-18", "something else on the clipboard is put in the box to read and change, not sent", (await page.locator("#cloud-answer").inputValue()) === "some words"
   && /is not the address this sign-in ends on/.test(await page.locator("#cloud-paste-status").innerText()) && (await api("/api/backup/cloud/session")).state === "link");
-await page.locator("#cloud-answer-go").click();
+await page.locator("#cloud-next").click();
 await page.waitForTimeout(400);
 check("CLD-18", "Continue by hand still says what is wrong beside the box", (await page.locator("#cloud-answer").getAttribute("aria-invalid")) === "true"
   && /Paste the whole address/.test(await page.locator("#cloud-answer-error").innerText()));
