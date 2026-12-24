@@ -3404,9 +3404,9 @@ the next major version.
 
 ## Plug-in API 1.38.0, 24 December 2026
 
-- **Added:** the capability `jellyfin-operations-more` and seven Jellyfin operations. With `jellyfin:refresh` a plug-in tells Jellyfin a file or folder changed (`jellyfin.media.updated`), refreshes the Live TV guide (`jellyfin.guide.refresh`) and adds Live TV's own channel lists and guides. With `jellyfin:read` it lists Live TV's lists and guides and a library's items, 500 at a time. Read [App operations].
+- **Added:** the capability `jellyfin-operations-more` and seven Jellyfin operations. With `jellyfin:refresh` a plug-in tells Jellyfin a file or folder changed (`jellyfin.media.updated`). It also refreshes the Live TV guide (`jellyfin.guide.refresh`) and adds Live TV's own channel lists and guides. With `jellyfin:read` it lists Live TV's lists and guides and a library's items, 500 at a time. Read [App operations].
 - **Added:** `jellyfin.tasks.list` also keeps each task's `Key`.
-- **Changed:** Live TV no longer uses `jellyfin:key`. It asks for `jellyfin:refresh` and `jellyfin:read`. An added Live TV moves to them by itself, since the whole key it had covered them, and its `jellyfin.json` is removed. Library clean-up and On demand get the operations they need to tell Jellyfin what changed and to read libraries and items, and move off the key in their own releases. `jellyfin:key` stays for plug-ins from elsewhere until Starboard 1.0.
+- **Changed:** Live TV no longer uses `jellyfin:key`. It asks for `jellyfin:refresh` and `jellyfin:read`. An added Live TV moves to them by itself, since the whole key it had covered them. Starboard removes its `jellyfin.json`. Library clean-up and On demand can now tell Jellyfin what changed and read a library's items. They move off the key in their own releases. `jellyfin:key` stays for plug-ins from elsewhere until Starboard 1.0.
 - **Security:** a path is kept whole only when it is a path, never an address, so a channel list's address with a password is dropped. Live TV may add only its own file names, in one folder, with no `..`. Starboard finds the guide task itself: the plug-in cannot name another task.
 
 ## Plug-in API 1.37.0, 24 December 2026
@@ -4262,7 +4262,7 @@ Source: docs/help/developers/plugin-manifest-reference.md
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.37.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.38.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -5874,7 +5874,7 @@ only the fields the operation keeps, at most 500 rows.
 | `jellyfin.playing.list` | `jellyfin:read` | none | 60 a minute | What is playing: the item, the app and the position, never who is watching |
 | `jellyfin.library.refresh` | `jellyfin:refresh` | `item_id` (32 hex characters), `mode` (`default` or `full`) | 30 an hour | Refreshes a library or an item |
 | `jellyfin.libraries.scan` | `jellyfin:refresh` | none | 6 an hour | Scans all libraries for new files |
-| `jellyfin.media.updated` | `jellyfin:refresh` | `path` (a whole path as Jellyfin sees it, with no `..`), `change` (`created`, `modified` or `deleted`) | 600 an hour | Tells Jellyfin a file or folder was added, changed or removed, so it updates at once (API 1.38) |
+| `jellyfin.media.updated` | `jellyfin:refresh` | `path` (a whole path in Jellyfin, with no `..`), `change` (`created`, `modified` or `deleted`) | 600 an hour | Tells Jellyfin a file or folder was added, changed or removed, so it updates at once (API 1.38) |
 | `jellyfin.guide.refresh` | `jellyfin:refresh` | none | 30 an hour | Runs Jellyfin's Refresh guide task, which Starboard finds itself (API 1.38) |
 | `jellyfin.livetv.tuner.add` | `jellyfin:refresh` | `path` (Live TV's `channels.m3u`, `samsung.m3u`, `pluto.m3u` or `own.m3u`), `label` (`free-tv`, `samsung`, `pluto` or `own`) | 12 an hour | Adds one of Live TV's own channel lists to Jellyfin (API 1.38) |
 | `jellyfin.livetv.guide.add` | `jellyfin:refresh` | `path` (Live TV's `guide.xml`, `guide-samsung.xml`, `guide-pluto.xml` or `guide-own.xml`), and `tuner_id`, `guide_id` and `all_tuners` if wanted | 12 an hour | Adds one of Live TV's own guides, or links one already there to its channel list (API 1.38) |

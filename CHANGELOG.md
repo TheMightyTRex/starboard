@@ -114,7 +114,7 @@ add features.
 - **Switch media server and Connect a cloud service end with Check your answers (DASH-630):** each answer has Change. The last button names what it does, such as Switch to Plex.
   - The browser's Back button goes step to step while the slide-out is open, and a missing answer shows There is a problem.
   - Connect a cloud service asks how many backups to keep as its own step, and tests a changed folder again before the answers.
-- **Live TV no longer holds Jellyfin's key (DASH-882, plug-in API 1.38):** it asks Starboard to add its channel lists and guides to Jellyfin and to refresh the guide, with `jellyfin:refresh` and `jellyfin:read`. Starboard keeps the key.
+- **Live TV no longer holds Jellyfin's key (DASH-882, plug-in API 1.38):** it asks Starboard to act in Jellyfin, with `jellyfin:refresh` and `jellyfin:read`. Starboard adds its channel lists and guides and refreshes the guide. Starboard keeps the key.
   - An added Live TV moves by itself, with nothing to approve, since the whole key it had covered these. Its copy of the key is removed.
   - Plug-ins can also tell Jellyfin a file or folder changed, and read a library's items, through Starboard. Library clean-up and On demand need these to move off the key in their own releases.
   - No plug-in built into Starboard uses `jellyfin:key` now. The permission stays for plug-ins from elsewhere until Starboard 1.0, so nothing else changes for them.

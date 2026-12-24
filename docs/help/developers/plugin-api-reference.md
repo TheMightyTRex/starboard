@@ -456,7 +456,7 @@ only the fields the operation keeps, at most 500 rows.
 | `jellyfin.playing.list` | `jellyfin:read` | none | 60 a minute | What is playing: the item, the app and the position, never who is watching |
 | `jellyfin.library.refresh` | `jellyfin:refresh` | `item_id` (32 hex characters), `mode` (`default` or `full`) | 30 an hour | Refreshes a library or an item |
 | `jellyfin.libraries.scan` | `jellyfin:refresh` | none | 6 an hour | Scans all libraries for new files |
-| `jellyfin.media.updated` | `jellyfin:refresh` | `path` (a whole path as Jellyfin sees it, with no `..`), `change` (`created`, `modified` or `deleted`) | 600 an hour | Tells Jellyfin a file or folder was added, changed or removed, so it updates at once (API 1.38) |
+| `jellyfin.media.updated` | `jellyfin:refresh` | `path` (a whole path in Jellyfin, with no `..`), `change` (`created`, `modified` or `deleted`) | 600 an hour | Tells Jellyfin a file or folder was added, changed or removed, so it updates at once (API 1.38) |
 | `jellyfin.guide.refresh` | `jellyfin:refresh` | none | 30 an hour | Runs Jellyfin's Refresh guide task, which Starboard finds itself (API 1.38) |
 | `jellyfin.livetv.tuner.add` | `jellyfin:refresh` | `path` (Live TV's `channels.m3u`, `samsung.m3u`, `pluto.m3u` or `own.m3u`), `label` (`free-tv`, `samsung`, `pluto` or `own`) | 12 an hour | Adds one of Live TV's own channel lists to Jellyfin (API 1.38) |
 | `jellyfin.livetv.guide.add` | `jellyfin:refresh` | `path` (Live TV's `guide.xml`, `guide-samsung.xml`, `guide-pluto.xml` or `guide-own.xml`), and `tuner_id`, `guide_id` and `all_tuners` if wanted | 12 an hour | Adds one of Live TV's own guides, or links one already there to its channel list (API 1.38) |
