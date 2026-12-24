@@ -22,20 +22,25 @@ one of those copies back with no file to find.
 
    ![Settings, General, Backup/Logs, with Copies Starboard saved (step 2) outlined, with example data](../images/restore-a-saved-copy-2-copies.png)
 
-3. Select the date of a copy to show what it holds: how many apps, its categories and the apps' names.
-4. Select **Restore this copy**. You can also select **Restore** straight from the list.
-5. Starboard asks **Restore Starboard's settings?** Enter **Your password** and select **Restore settings**.
+3. Select the date of a copy to show what it holds: how many apps, its categories and the apps' names. To put
+   it back, select **Restore this copy**. It opens **Restore your settings** with that copy chosen.
+4. In **Restore your settings**, **Where are the settings you want back?** has **A copy Starboard saved** chosen.
+   Select **Continue**.
 
-   ![Settings, Updates, Restore, with Restore from a file outlined, with example data](../images/restore-a-saved-copy-3-file.png)
+   ![Settings, Updates, Restore, with the two places settings can come from outlined, with example data](../images/restore-a-saved-copy-3-file.png)
 
-Starboard shows **Settings restored** and how many apps it put back. The settings you had a moment ago are
+5. Under **Which copy should come back?**, choose the copy, newest first, and select **Continue**.
+6. **Check your answers** shows each answer with **Change**, what the copy holds and what stays as it is.
+   Enter **Your Starboard password** and select **Restore this copy**. Nothing changes before this button.
+
+Starboard shows **Settings restored** and how many apps it put back, with **Go to the dashboard**. The settings you had a moment ago are
 saved as a new copy, so you can change your mind.
 
 ## Things to note
 
 - A restore replaces your apps, categories and settings. Your password and sign-ins stay as they are.
 - To keep a copy somewhere else, open it and select **Download**. You can put it back later with
-  **Restore from a file**. Read [Back up and restore Starboard's settings](back-up-settings.md#restore-from-a-file).
+  **A file you downloaded** in **Restore your settings**. Read [Back up and restore Starboard's settings](back-up-settings.md#restore-from-a-file).
 - The copies are kept on the server, in the `data/backups` folder inside the Starboard folder. The page
   lists the newest 30.
 - "No saved copies yet" means Starboard has not restored or updated its settings so far.

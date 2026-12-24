@@ -106,23 +106,63 @@ const e2 = await focusOn((e) => e?.name === "password");
 check("T-FIRSTPW", "a short password puts focus on the password field", e2.name === "password", JSON.stringify(e2));
 await page.unroute("**/api/session*");
 
-// T-RESTORE A saved copy: the slide-out, then Restore this copy asks for the password in a dialog; Escape steps back out.
-await panelTask("T-RESTORE", "Saved copy slide-out", { page: "settings-restore.html", opener: /^Open the copy from/ });
+// T-RESTORE Restore your settings (DASH-630): the shared wizard (part wizard-steps) on Settings, Updates, Restore. By keyboard
+// alone: Continue lands on the next question's heading, the browser's Back goes to the step before, Change on Check your
+// answers goes to that question and then straight back, the confirm button names the action, and a missing password or a
+// missing file shows the error summary "There is a problem" with focus on it. Nothing is restored. axe scans each step.
 await open("settings-restore.html");
-const copy = page.getByRole("button", { name: /^Open the copy from/ }).first();
-await copy.focus(); await page.keyboard.press("Enter");
-await focusOn((e) => !!e?.closest("#side-panel"));
-const rest = await tabTo((f) => f.tag === "BUTTON" && /^Restore this copy/.test(f.text), 8);
-check("T-RESTORE", "Tab reaches Restore this copy", !!rest, rest ? rest.text : "not reached");
-if (rest) {
+await page.waitForSelector(".wizard[data-wizard=restore-settings] .wizard__q", { timeout: 10000 }).catch(() => {});
+const rsQ = () => focusOn((e) => !!e?.classList?.contains("wizard__q"));
+const rsGoOn = async () => { const b = await tabTo((f) => f.tag === "BUTTON" && /^(Continue|Check your answers)$/.test(f.text), 60); if (b) await page.keyboard.press("Enter"); return b; };
+const rsSummary = () => focusOn((e) => !!e?.closest?.(".error-summary"));
+check("T-RESTORE", "nothing has focus on the wizard when the page opens", await page.evaluate(() => !document.querySelector(".wizard")?.contains(document.activeElement)), "");
+check("T-RESTORE", "progress is shown in words", /^Step 1 of 3/.test(await page.locator(".wizard[data-wizard=restore-settings] .wizard__count").innerText()), "");
+await scan("T-RESTORE", "Restore your settings, step 1");
+await page.locator("input[name=restore-from][value=saved]").focus();
+check("T-RESTORE", "Continue is reached by Tab", !!(await rsGoOn()), "");
+const rs2 = await rsQ();
+check("T-RESTORE", "focus lands on the next question's heading", /Which copy should come back/.test(rs2.text), JSON.stringify(rs2));
+await scan("T-RESTORE", "Restore your settings, which copy");
+await page.goBack(); await settle();
+const rs1 = await rsQ();
+check("T-RESTORE", "the browser's Back button goes to the step before, as it was left", /Where are the settings/.test(rs1.text) && await page.locator("input[name=restore-from][value=saved]").isChecked(), JSON.stringify(rs1));
+await rsGoOn(); await rsQ();
+await rsGoOn();
+const rsc = await rsQ();
+check("T-RESTORE", "Check your answers has focus on its heading", /Check your answers/.test(rsc.text), JSON.stringify(rsc));
+check("T-RESTORE", "a row for each answer", (await page.locator(".wizard[data-wizard=restore-settings] .wizard-summary--check li").count()) === 2, "");
+await scan("T-RESTORE", "Restore your settings, Check your answers");
+const rsChange = await tabTo((f) => f.tag === "A" && /^Change Which copy/.test(f.text), 60);
+check("T-RESTORE", "Tab reaches a Change link named for its question", !!rsChange, rsChange ? rsChange.text : "");
+if (rsChange) {
   await page.keyboard.press("Enter");
-  const dlg = await focusOn((e) => !!e?.closest("dialog[open]"));
-  check("T-RESTORE", "Restore this copy opens a dialog with focus inside it", dlg.inPanel, JSON.stringify(dlg));
-  await scan("T-RESTORE", "Restore this copy, the confirm dialog");
-  await page.keyboard.press("Escape");
-  const again = await focusOn((e) => !!e && !e.closest("dialog[open]"));
-  check("T-RESTORE", "Escape closes the dialog and focus returns to Restore this copy", /^Restore this copy/.test(again.text), JSON.stringify(again));
+  const back = await rsQ();
+  check("T-RESTORE", "Change goes to that question", /Which copy should come back/.test(back.text), JSON.stringify(back));
+  await rsGoOn();
+  const again = await rsQ();
+  check("T-RESTORE", "and then straight back to Check your answers", /Check your answers/.test(again.text), JSON.stringify(again));
 }
+const rsGo = await tabTo((f) => f.tag === "BUTTON" && /^Restore this copy$/.test(f.text), 60);
+check("T-RESTORE", "Tab reaches the button that names the action, Restore this copy", !!rsGo, rsGo ? rsGo.text : "");
+if (rsGo) {
+  await page.keyboard.press("Enter");
+  const e = await rsSummary();
+  check("T-RESTORE", "with no password, focus goes to the error summary There is a problem", /There is a problem/.test(await page.locator(".wizard__check .error-summary").innerText()) && !e.lost, JSON.stringify(e));
+  await scan("T-RESTORE", "Restore your settings, the error summary");
+}
+// The other way: Change Restore from to a file. Continue goes to Which file, and with no file the error summary shows.
+const rsFrom = await tabTo((f) => f.tag === "A" && /^Change Restore from/.test(f.text), 60);
+if (rsFrom) {
+  await page.keyboard.press("Enter"); await rsQ();
+  await page.locator("input[name=restore-from][value=file]").focus();
+  await page.keyboard.press("Space");
+  await rsGoOn();
+  const wf = await focusOn((e) => !!e?.classList?.contains("wizard__q") && /Which file/.test(e.textContent));
+  check("T-RESTORE", "a file asks Which file should come back", /Which file should come back/.test(wf.text), JSON.stringify(wf));
+  await rsGoOn();
+  await rsSummary();
+  check("T-RESTORE", "with no file, the error summary links to the file field", (await page.locator("#restore-step-which .error-summary a[href='#restore-file-pick']").count()) === 1, "");
+} else check("T-RESTORE", "Tab reaches Change Restore from", false, "");
 
 // T-POOL Add a disk and Balance the files: each opens at its step heading, scans clean, and Cancel gives focus back.
 for (const [opener, heading] of [[/^Add a disk/, /Choose a disk/], [/^Balance the files/, /How to balance/]]) {

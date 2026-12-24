@@ -1878,11 +1878,13 @@ check("CP-02", "the result is said politely", /^Connected: /.test(await page.loc
 await page.locator("#place-add-smb").click();
 await page.locator("#place-smb").waitFor();
 await page.fill("#place-smb", "nas.home/backups");
+for (let i = 0; i < 3; i++) await page.locator("#side-panel [data-wizard-act=next]").click();  // the shared wizard: Where, keep, name, then Check your answers
+await page.locator("#place-mine").waitFor();
 await page.fill("#place-mine", password);
 await page.locator("#place-save").click();
-await page.locator("#place-error [role=alert]").waitFor({ timeout: 5000 }).catch(() => {});
-check("CP-03", "a share written wrongly is not saved, said in an alert that takes focus",
-  /\/\/computer\/share/.test(await page.locator("#place-error").innerText()) && await page.evaluate(() => document.activeElement.id) === "place-error");
+await page.locator("#place-step-where .error-summary").waitFor({ timeout: 5000 }).catch(() => {});
+check("CP-03", "a share written wrongly is not saved: the wizard goes back to the share, with There is a problem and focus on it",
+  /\/\/computer\/share/.test(await page.locator("#place-step-where .error-summary").innerText()) && await page.evaluate(() => !!document.activeElement.closest(".error-summary")));
 check("CP-03", "the password box never shows a kept value", (await page.locator("#place-smb-password").inputValue()) === "");
 await page.keyboard.press("Escape");
 await page.waitForFunction(() => !document.querySelector(".side-panel"));

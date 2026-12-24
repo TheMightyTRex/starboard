@@ -1,5 +1,6 @@
 // Settings, General, Backup/Logs, the backup half: the whole server (the server's own backup job), then Starboard's settings (download,
-// restore from a file or from a copy Starboard saved). The password is asked once, in the dialog that confirms.
+// and the copies Starboard saved). Restoring them is the wizard on Settings, Updates, Restore (drawRestoreWizard), which
+// Restore from a file and Restore this copy link to.
 
 let serverTimer = null;
 let server = null;
@@ -213,45 +214,149 @@ async function download() {
 
 const KEPT = "Starboard saves a copy of the current ones first, so you can go back. Your password and sign-ins stay as they are.";
 
-async function restoreFromFile(file) {
-  showSettingsMessage(null);
-  if (file.size > 2 * 1024 * 1024) { showSettingsMessage("danger", "That file is not a Starboard backup", "It is too large. Choose the file you downloaded here."); return; }
-  let backup;
-  try { backup = JSON.parse(await file.text()); } catch { backup = null; }
-  if (!backup || backup.format !== "starboard-settings") { showSettingsMessage("danger", "That file is not a Starboard backup", "Choose a file you downloaded with Download a backup."); return; }
-  const apps = Array.isArray(backup.services) ? backup.services.length : 0;
-  const made = backup.created ? formatDate(backup.created, true) : null;
-  const result = await withPassword({
-    title: "Restore Starboard's settings?",
-    message: [el("p", { text: `Your apps, categories and settings are replaced with the ones in ${file.name}${made ? `, made ${made}` : ""}, which has ${apps} ${apps === 1 ? "app" : "apps"}.` }), el("p", { text: KEPT })],
-    confirm: "Restore settings", danger: true,
-    run: (password) => api("/api/backup/restore", { method: "POST", body: { password, backup } }),
-  });
-  if (!result) return;
-  showSettingsMessage("success", "Settings restored", `${result.apps} ${result.apps === 1 ? "app" : "apps"} from ${file.name}. The settings from before are in the saved copies.`);
-  loadSaved();
+// Restore your settings (DASH-630): the shared wizard (the part wizard-steps, docs/WIZARD.md sections 10 and 15) on
+// Settings, Updates, Restore. Where from (a copy Starboard saved, or a file), which one, then Check your answers with what
+// it holds, what is kept and the password; nothing is written before Restore this copy. The browser's Back goes step to
+// step. Backup/Logs links here: ?copy=NAME chooses that copy, ?from=file the file.
+function restoreCard(name, value, title, line, { checked = false, disabled = false, label = title } = {}) {
+  const input = el("input", { type: "radio", name, value, "data-label": label, checked, disabled });
+  return el("label", { class: "option-card" }, input, el("strong", { text: title }), el("small", { text: line }));
 }
 
-async function restoreSaved(item, panel) {
-  showSettingsMessage(null);
-  const result = await withPassword({
-    title: "Restore Starboard's settings?",
-    message: [el("p", { text: `Your apps, categories and settings are replaced with the ones in the copy from ${when(item.saved)}.` }), el("p", { text: KEPT })],
-    confirm: "Restore settings", danger: true,
-    run: (password) => api("/api/backup/restore-saved", { method: "POST", body: { password, name: item.name } }),
+async function drawRestoreWizard(holder) {
+  let items = [];
+  try { ({ items } = await api("/api/backup/saved")); } catch (e) { holder.replaceChildren(notice("danger", "Could not list the saved copies", e.message)); return; }
+  const asked = new URLSearchParams(location.search);
+  const wanted = items.find((i) => i.name === asked.get("copy"));
+  const from = asked.get("from") === "file" || !items.length ? "file" : "saved";
+  const finishWords = { saved: "Restore this copy", file: "Restore this file" };
+  const password = passwordInput("restore-pw");
+  let file = null;      // the chosen file, read and checked: { name, backup }
+  let built = "";       // what the Which one step holds now
+  const sFrom = el("section", { class: "wizard__step", id: "restore-step-from", "data-step": "from", "data-title": "Restore from", "data-required": "", "data-error": "Choose where the settings come from" },
+    el("h3", { class: "wizard__q", text: "Where are the settings you want back?" }),
+    el("fieldset", { class: "option-cards" }, el("legend", { class: "visually-hidden", text: "Where the settings come from" }),
+      restoreCard("restore-from", "saved", "A copy Starboard saved", items.length ? `Made before each update and each restore. ${items.length} ${items.length === 1 ? "copy is" : "copies are"} kept.` : "There are no saved copies yet.",
+        { checked: from === "saved", disabled: !items.length }),
+      restoreCard("restore-from", "file", "A file you downloaded", "Made with Download a backup, on Settings, General, Backup/Logs.", { checked: from === "file" })));
+  const sWhich = el("section", { class: "wizard__step", id: "restore-step-which", "data-step": "which", "data-title": "Which one", "data-required": "" },
+    el("h3", { class: "wizard__q", text: "Which copy should come back?" }), el("div", { class: "stack-3", id: "restore-which" }));
+  const holds = el("div", { class: "stack-2", id: "restore-holds", "aria-live": "polite" });
+  const check = el("section", { class: "wizard__step wizard__check", id: "restore-step-check", "data-step": "check" },
+    el("h3", { class: "wizard__q", text: "Check your answers" }), holds,
+    passwordField(password, { hint: "Starboard asks again, because this replaces your settings." }));
+  const progress = el("div", { class: "meter wizard-progress" }, el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
+    el("div", { class: "progress", role: "progressbar", "aria-label": "Progress" }, el("span")));
+  const stepList = el("ol", { class: "steps", "aria-label": "Steps" }, ["Restore from", "Which one", "Check your answers"].map((t) => el("li", {}, t, el("span", { class: "visually-hidden" }))));
+  const foot = el("div", { class: "wizard__foot" },
+    el("button", { class: "btn btn--primary", type: "button", "data-wizard-act": "next", text: "Continue" }),
+    el("button", { class: "btn", type: "button", "data-wizard-act": "back", hidden: true, text: "Back" }),
+    el("button", { class: "btn btn--primary", type: "button", "data-wizard-act": "finish", id: "restore-go", hidden: true, text: finishWords[from] }));
+  const box = el("div", { class: "wizard", "data-wizard": "restore-settings", "data-mode": "new", "data-finish": finishWords[from], "data-review": "Check your answers" },
+    progress, stepList, sFrom, sWhich, check, foot);
+  holder.replaceChildren(el("div", { class: "panel stack-3" },
+    el("p", { class: "muted", text: "Two questions, then you check them. Starboard changes nothing until the last button." }), box));
+
+  const source = () => box.querySelector("input[name=restore-from]:checked")?.value || "file";
+  box.querySelectorAll("input[name=restore-from]").forEach((r) => r.addEventListener("change", () => { box.dataset.finish = finishWords[source()]; }));
+  // The Which one step holds the saved copies or the file field, for the answer to Restore from.
+  const buildWhich = () => {
+    const src = source();
+    if (built === src) return;
+    built = src;
+    const q = sWhich.querySelector(".wizard__q");
+    const body = $("#restore-which");
+    if (src === "saved") {
+      q.textContent = "Which copy should come back?";
+      sWhich.dataset.title = "Which copy";
+      sWhich.dataset.error = "Choose a copy";
+      body.replaceChildren(el("fieldset", { class: "option-cards" }, el("legend", { class: "visually-hidden", text: "Saved copies, newest first" }),
+        items.map((item, n) => restoreCard("restore-copy", item.name, when(item.saved),
+          [item.reason, item.version ? `Starboard ${item.version}` : null, formatBytes(item.size)].filter(Boolean).join(", "),
+          { checked: wanted ? item === wanted : n === 0, label: `The copy from ${when(item.saved)}` }))));
+    } else {
+      q.textContent = "Which file should come back?";
+      sWhich.dataset.title = "Which file";
+      sWhich.dataset.error = "Choose the file";
+      file = null;
+      const pick = el("input", { type: "file", class: "input", id: "restore-file-pick", accept: ".json,application/json", "aria-describedby": "restore-file-pick-hint" });
+      pick.addEventListener("change", () => { pick.dataset.label = pick.files[0]?.name || ""; file = null; });
+      body.replaceChildren(el("div", { class: "field" }, el("label", { for: pick.id, text: "Backup file" }),
+        el("span", { class: "hint", id: "restore-file-pick-hint", text: "The .json file you downloaded. Starboard reads it here and checks it before anything changes." }), pick));
+    }
+  };
+  buildWhich();
+  const backTo = (step, field, message) => {
+    box.querySelector(`.wizard-summary--check a[href="#${step.id}"]`)?.click();
+    if (message) setTimeout(() => SharedComponents.showErrors(step, [{ field, message }]), 0);
+  };
+  // Read and check the file before the answers are shown: a file that is not a Starboard backup sends the person back.
+  const readFile = async () => {
+    const f = $("#restore-file-pick")?.files[0];
+    if (!f) return "Choose the file";
+    if (f.size > 2 * 1024 * 1024) return "That file is too large to be a Starboard backup. Choose the file you downloaded with Download a backup";
+    let backup = null;
+    try { backup = JSON.parse(await f.text()); } catch { backup = null; }
+    if (!backup || backup.format !== "starboard-settings") return "That file is not a Starboard backup. Choose a file you downloaded with Download a backup";
+    file = { name: f.name, backup };
+    return "";
+  };
+  box.addEventListener("wizard-step", async (e) => {
+    if (e.detail.step === "which") { buildWhich(); return; }
+    if (e.detail.step !== "check") return;
+    holds.replaceChildren();
+    if (built !== source()) { buildWhich(); setTimeout(() => backTo(sWhich), 0); return; }
+    if (source() === "file") {
+      const wrong = await readFile();
+      if (wrong) { setTimeout(() => backTo(sWhich, "restore-file-pick", wrong), 0); return; }
+      const apps = Array.isArray(file.backup.services) ? file.backup.services.length : 0;
+      const made = file.backup.created ? formatDate(file.backup.created, true) : null;
+      holds.replaceChildren(el("h4", { text: "What happens" }), el("p", { text: `Your apps, categories and settings are replaced with the ones in ${file.name}${made ? `, made ${made}` : ""}, which has ${apps} ${apps === 1 ? "app" : "apps"}.` }), el("p", { text: KEPT }));
+      return;
+    }
+    const name = box.querySelector("input[name=restore-copy]:checked")?.value;
+    const item = items.find((i) => i.name === name);
+    if (!item) return;
+    holds.replaceChildren(el("h4", { text: "What happens" }), el("p", { text: `Your apps, categories and settings are replaced with the ones in the copy from ${when(item.saved)}.` }), el("p", { text: KEPT }),
+      el("p", { class: "small muted", text: "Reading what it holds…" }));
+    try {
+      const d = await api(`/api/backup/saved?name=${encodeURIComponent(item.name)}`);
+      holds.lastChild.replaceWith(facts([["Apps", el("span", { class: "numeric", text: String(d.apps) })], ["Categories", d.categories.join(", ") || "None"]]));
+    } catch (err) { holds.lastChild.textContent = `Could not read what it holds: ${err.message}`; }
   });
-  if (!result) return;
-  panel?.close(false);
-  showSettingsMessage("success", "Settings restored", `${result.apps} ${result.apps === 1 ? "app" : "apps"} from the copy of ${when(item.saved)}. The settings from before are saved as a new copy.`);
-  await loadSaved();
-  $("#saved .row__title button")?.focus();
+  box.addEventListener("wizard-finish", async () => {
+    SharedComponents.clearErrors(check);
+    if (!password.value) { SharedComponents.showErrors(check, [{ field: "restore-pw", message: "Enter your Starboard password" }]); return; }
+    const go = $("#restore-go");
+    go.disabled = true;
+    const src = source();
+    const item = items.find((i) => i.name === box.querySelector("input[name=restore-copy]:checked")?.value);
+    try {
+      const r = src === "file"
+        ? await api("/api/backup/restore", { method: "POST", body: { password: password.value, backup: file.backup } })
+        : await api("/api/backup/restore-saved", { method: "POST", body: { password: password.value, name: item.name } });
+      password.value = "";
+      const head = el("h3", { id: "restore-done-h", tabindex: "-1", text: "Settings restored" });
+      holder.replaceChildren(el("section", { class: "panel stack-3", "aria-labelledby": "restore-done-h" }, head,
+        notice("success", "Your settings are back", `${r.apps} ${r.apps === 1 ? "app" : "apps"} from ${src === "file" ? file.name : `the copy of ${when(item.saved)}`}. The settings from before are saved as a new copy.`),
+        el("div", { class: "actions" }, el("a", { class: "btn btn--primary", href: "/", text: "Go to the dashboard" }))));
+      head.focus();
+    } catch (err) {
+      go.disabled = false;
+      if (err.status === 401 || err.status === 429) SharedComponents.showErrors(check, [{ field: "restore-pw", message: err.status === 401 ? "That password is not right. Check Caps Lock and try again." : err.message }]);
+      else SharedComponents.showErrors(check, [{ field: "restore-pw", message: `Nothing was restored: ${err.message}` }]);
+    }
+  });
+  SharedComponents.setupWizards(holder);
+  // The shared wizard puts focus on its first question when it opens; a page that has only just loaded keeps focus where it was.
+  if (holder.contains(document.activeElement)) document.activeElement.blur();
 }
 
 function openSaved(item, opener) {
-  const restore = el("button", { type: "button", class: "btn btn--danger" }, icon("archive-restore"), "Restore this copy");
+  const restore = el("a", { class: "btn btn--danger", href: `/settings-restore.html?copy=${encodeURIComponent(item.name)}` }, icon("archive-restore"), "Restore this copy");
   const save = el("button", { type: "button", class: "btn" }, icon("download"), "Download");
   const holds = el("div", { "aria-live": "polite" }, el("p", { class: "small muted", text: "Reading what it holds…" }));
-  const panel = sidePanel({
+  sidePanel({
     title: `Saved copy, ${when(item.saved)}`, opener,
     body: [
       facts([["Made", when(item.saved)], ["Why", item.reason], ["Size", el("span", { class: "numeric", text: formatBytes(item.size) })], ["File", el("code", { text: item.name })]]),
@@ -260,7 +365,6 @@ function openSaved(item, opener) {
     ],
     foot: [save, restore],
   });
-  restore.addEventListener("click", () => restoreSaved(item, panel));
   save.addEventListener("click", async () => {
     const data = await withPassword({
       title: "Download this saved copy",
@@ -656,7 +760,7 @@ async function showKeepVersions() {
     try {
       await api("/api/config/general", { method: "PUT", body: { backup_keep_versions: Number(select.value) } });
       window.SharedComponents.savedHere(note);
-      await loadSaved();
+      if ($("#saved")) await loadSaved();
     } catch (e) { problem(e.message, select); }
   });
   row.replaceChildren(el("li", { class: "setting" },
@@ -681,16 +785,7 @@ async function showGoBack() {
 startPage().then((session) => {
   if (!session) return;
   // The same script runs Settings, General, Backup/Logs and Settings, Updates, Restore (no download or server there).
-  if ($("#back-command")) { showGoBack(); loadSaved(); showKeepVersions(); }
-  const picker = $("#restore-input");
-  $("#restore-file").addEventListener("click", () => picker.click());
-  picker.addEventListener("change", async () => {
-    const file = picker.files[0];
-    picker.value = "";
-    if (file) await restoreFromFile(file);
-    $("#restore-file").focus();
-  });
-  if ($("#back-command")) return;
+  if ($("#back-command")) { showGoBack(); showKeepVersions(); drawRestoreWizard($("#restore-wizard")); return; }
   $("#download").addEventListener("click", download);
   // Each tab asks for its own figures when it is first opened, not before (a hidden tab makes no request).
   whenOpen($("#full-body"), () => { loadFull(); loadServer(); });
