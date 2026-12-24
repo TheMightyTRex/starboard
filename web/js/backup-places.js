@@ -147,7 +147,8 @@ function openPlaceForm(opener, place, kind, onSaved) {
   const box = el("div", { class: "wizard panel-wizard", "data-wizard": "backup-place", "data-mode": "new", "data-finish": finish, "data-review": "Check your answers" },
     progress, el("p", { class: "small muted", text: adding ? "Nothing is added until the last button." : "Nothing changes until the last button." }),
     sWhere, sKeep, sName, check, foot);
-  const panel = sidePanel({ title: adding ? `Add: ${kindName}` : `Change ${place.title}`, opener, body: [box] });
+  // When it closes, the browser leaves the wizard's steps behind (WIZARD.md section 14, History).
+  const panel = sidePanel({ title: adding ? `Add: ${kindName}` : `Change ${place.title}`, opener, body: [box], onClose: () => SharedComponents.leaveWizards(box) });
   SharedComponents.setupWizards(box.parentElement);
   // A missing answer, or a number out of range, found when the answers are shown sends the person back to that question,
   // with the shared error summary (WIZARD.md section 11), as the AI tools wizard does.
@@ -167,7 +168,7 @@ function openPlaceForm(opener, place, kind, onSaved) {
   });
   box.addEventListener("wizard-finish", async () => {
     SharedComponents.clearErrors(check);
-    if (!mine.value) { SharedComponents.showErrors(check, [{ field: mine.id, message: "Enter your Starboard password" }]); return; }
+    if (!mine.value) { SharedComponents.showErrors(check, [{ field: mine.id, message: NEED_PASSWORD }]); return; }
     const save = $(`#${id("save")}`);
     save.disabled = true;
     try {

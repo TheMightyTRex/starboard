@@ -13,7 +13,9 @@
      `data-wizard-act="next|back|skip|recommended|finish"`. A choice is an input with `data-label`, and perhaps
      `data-current` (how it is now) and `data-recommended`. The browser's Back button goes step to step (history states);
      Change on Check your answers returns to that step and then to the answers. Fires `wizard-step` and `wizard-finish`
-     (`detail: { answers, skipped, changed }`). */
+     (`detail: { answers, skipped, changed }`). A step may cancel `wizard-next` (`detail: { step, index, toCheck }`) to check its
+     answer first, then call `box.wizardNext()`; `box.wizardGoTo(step, thenCheck)` goes to a step. `data-answer` on a step gives
+     the words Check your answers shows for it, and `data-foot="id"` names a foot outside the wizard (a slide-out's) that holds the buttons. */
   function wizardValue(step) {
     const out = [];
     step.querySelectorAll("input, select, textarea").forEach((c) => {
@@ -40,7 +42,9 @@
       let at = 0;
       let reached = 0;
       let back = false; // Change was pressed: after this step, go to Check your answers
-      const act = (n) => box.querySelector(`[data-wizard-act="${n}"]`);
+      // The buttons sit in .wizard__foot, or in the foot named by data-foot (a slide-out's own foot, outside its body)
+      const foot = box.dataset.foot ? document.getElementById(box.dataset.foot) : null;
+      const act = (n) => box.querySelector(`[data-wizard-act="${n}"]`) || foot?.querySelector(`[data-wizard-act="${n}"]`);
       const title = (s) => s.dataset.title || s.querySelector(".wizard__q")?.textContent.replace(/\(optional\)/, "").trim() || s.dataset.step;
       const skippable = (s) => s.hasAttribute("data-optional") && !s.hasAttribute("data-required");
       const before = (s) => [...s.querySelectorAll("[data-current]")].map((c) => ({ value: c.value, label: c.dataset.label || c.value }));
@@ -67,7 +71,8 @@
           const b = document.createElement("b");
           b.textContent = title(s);
           const a = document.createElement("span");
-          a.textContent = changed ? `Now: ${words(now)}` : skipped.has(s.dataset.step) ? `${words(now)} (skipped)` : words(now);
+          const said = s.dataset.answer || words(now); // data-answer: the words for a step whose answer is not its inputs (a sign-in, a test)
+          a.textContent = changed ? `Now: ${words(now)}` : skipped.has(s.dataset.step) ? `${said} (skipped)` : said;
           text.append(b, a);
           if (changed) { const w = document.createElement("span"); w.className = "wizard__was"; w.textContent = `Was: ${words(was)}`; text.append(w); }
           const link = document.createElement("a");
@@ -144,7 +149,7 @@
         const fin = act("finish");
         if (fin) { fin.hidden = !on; fin.textContent = box.dataset.finish || "Finish"; }
         if (!fromHistory) {
-          try { history.pushState({ wizard: id, step: at }, ""); } catch { /* no history here */ }
+          try { history.pushState({ wizard: id, step: at, depth: (history.state?.wizard === id ? history.state.depth || 0 : 0) + 1 }, ""); } catch { /* no history here */ }
         }
         box.dispatchEvent(new CustomEvent("wizard-step", { bubbles: true, detail: { step: steps[at].dataset.step, index: at } }));
         // The wizard speaks only after a step changes, never when it opens
@@ -162,9 +167,21 @@
       act("next")?.addEventListener("click", () => {
         const found = problems(steps[at]);
         if (found.length) { window.SharedComponents.showErrors(steps[at], found); return; }
+        // wizard-next can be cancelled by a step that checks its answer first (with the server, say): it then calls box.wizardNext()
+        const go = box.dispatchEvent(new CustomEvent("wizard-next", { bubbles: true, cancelable: true, detail: { step: steps[at].dataset.step, index: at, toCheck: back || at === last - 1 } }));
+        if (go) box.wizardNext();
+      });
+      box.wizardNext = () => {
         skipped.delete(steps[at].dataset.step);
         if (back) { back = false; show(last, true); } else show(at + 1, true);
-      });
+      };
+      // Goes to a step by its name, as a new history entry; thenCheck (true or false) says where its Continue goes, else that stays as it was
+      box.wizardGoTo = (name, thenCheck) => {
+        const i = steps.findIndex((s) => s.dataset.step === name);
+        if (i < 0) return;
+        if (typeof thenCheck === "boolean") back = thenCheck;
+        show(i, true);
+      };
       act("back")?.addEventListener("click", () => { back = false; if (history.state?.wizard === id && history.state.step === at && at > 0 && reached >= at) history.back(); else show(at - 1, true); });
       act("skip")?.addEventListener("click", () => { skipped.add(steps[at].dataset.step); show(at + 1, true); });
       act("recommended")?.addEventListener("click", () => {
@@ -185,14 +202,39 @@
       });
       // The browser's Back button goes step to step, to the step as it was left
       window.addEventListener("popstate", (e) => {
+        if (left) return;
         if (e.state?.wizard === id && box.isConnected) show(e.state.step, false, true);
         else if (!e.state && at !== 0 && box.isConnected) show(0, false, true);
       });
-      try { history.replaceState({ wizard: id, step: 0 }, ""); } catch { /* no history here */ }
+      // A wizard that closes before the page does (a slide-out): leaveWizards() takes the browser back past its steps and
+      // gives the page its own history state again, so the page's Back button works as it did before the wizard opened.
+      const base = history.state;
+      let left = false;
+      box.leaveWizard = () => {
+        if (left) return;
+        left = true;
+        const depth = history.state?.wizard === id ? history.state.depth || 0 : 0;
+        const restore = () => {
+          try { history.replaceState(base, ""); } catch { /* no history here */ }
+          // Going back to an address with #part, the browser puts focus on that part: focus stays where the slide-out left it
+          const keep = document.activeElement;
+          const hash = decodeURIComponent(location.hash.slice(1));
+          if (!hash || !keep || keep === document.body) return;
+          const guard = (e) => { if (e.target.id === hash && keep.isConnected) keep.focus({ preventScroll: true }); };
+          document.addEventListener("focusin", guard);
+          setTimeout(() => document.removeEventListener("focusin", guard), 500);
+        };
+        if (depth > 0) { window.addEventListener("popstate", restore, { once: true }); history.go(-depth); } else restore();
+      };
+      try { history.replaceState({ wizard: id, step: 0, depth: 0 }, ""); } catch { /* no history here */ }
       show(0, false, true);
     });
   }
+  /* Call when a wizard's slide-out closes (finished, Cancel, Close or Escape): each wizard in root leaves its history. */
+  function leaveWizards(root = document) {
+    [root, ...root.querySelectorAll(".wizard[data-wizard]")].forEach((b) => b?.leaveWizard?.());
+  }
 
-  Object.assign(S, { setupWizards });
+  Object.assign(S, { setupWizards, leaveWizards });
   S.addSetup(setupWizards);
 })();

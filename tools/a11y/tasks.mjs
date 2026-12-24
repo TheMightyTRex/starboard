@@ -387,15 +387,17 @@ if (test16) {
 // question's heading and progress in words; Continue with no share shows the error summary There is a problem; the keep
 // step says (optional) and has Skip this step; Check your answers has a Change link for each answer; the browser's Back
 // goes to the step before; the confirm button says Add this place; Escape closes it with focus back on the opener.
+// Waits until focus is on what the test asks for (no fixed sleep), then gives focus() as it is.
+const focusOn16 = async (want) => { await page.waitForFunction(want, null, { timeout: 5000 }).catch(() => {}); return focus(); };
 await page.locator("#place-add-smb").focus();
 await page.keyboard.press("Enter");
-const q16 = () => focusOn((e) => !!e?.classList?.contains("wizard__q"));
+const q16 = () => focusOn16(() => !!document.activeElement?.classList.contains("wizard__q"));
 const on16 = async () => { const b = await tabTo((f) => f.tag === "BUTTON" && /^(Continue|Check your answers)$/.test(f.text), 30); if (b) await page.keyboard.press("Enter"); return b; };
 const h16 = await q16();
 check("T16", "Add a place opens the wizard with focus on its question", /Which share should the copies go to/.test(h16.text) && h16.inPanel, JSON.stringify(h16));
 check("T16", "progress is shown in words", /^Step 1 of 4/.test(await page.locator("#side-panel .wizard__count").innerText()), "");
 await on16();
-const e16 = await focusOn((e) => !!e?.closest?.(".error-summary"));
+const e16 = await focusOn16(() => !!document.activeElement?.closest(".error-summary"));
 check("T16", "Continue with no share shows There is a problem, with focus on it", /There is a problem/.test(await page.locator("#place-step-where .error-summary").innerText()) && !e16.lost, JSON.stringify(e16));
 await page.locator("#place-smb").fill("//nas.home/backups");
 await on16();
@@ -414,7 +416,7 @@ await page.goBack(); await settle();
 const b16 = await q16();
 check("T16", "the browser's Back goes to the step before", /What should it be called/.test(b16.text), JSON.stringify(b16));
 await page.keyboard.press("Escape");
-const o16 = await focusOn((e) => !!e && !e.closest("#side-panel"));
+const o16 = await focusOn16(() => !document.querySelector("#side-panel") && document.activeElement !== document.body);
 check("T16", "Escape closes it with focus back on the opener", o16.id === "place-add-smb", JSON.stringify(o16));
 // T17 Recommended Jellyfin plug-ins (DASH-404): arrows choose Trakt's Install and turn on without doing anything,
 // Tab to Apply this choice and Enter installs it; focus stays in Trakt's choice and the result is said.

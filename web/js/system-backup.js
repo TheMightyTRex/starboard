@@ -326,7 +326,7 @@ async function drawRestoreWizard(holder) {
   });
   box.addEventListener("wizard-finish", async () => {
     SharedComponents.clearErrors(check);
-    if (!password.value) { SharedComponents.showErrors(check, [{ field: "restore-pw", message: "Enter your Starboard password" }]); return; }
+    if (!password.value) { SharedComponents.showErrors(check, [{ field: "restore-pw", message: NEED_PASSWORD }]); return; }
     const go = $("#restore-go");
     go.disabled = true;
     const src = source();
