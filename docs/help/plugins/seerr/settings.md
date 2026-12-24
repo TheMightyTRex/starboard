@@ -1,7 +1,19 @@
 # Seerr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Seerr has no settings in Starboard. Everything is set in the app itself, on its own page: open it with **Open Seerr** on its tab.
+Seerr has no settings in Starboard. Everything else is set in the app itself, on its own page: open it with **Open Seerr** on its tab.
+
+## Buttons that run in Seerr
+
+From version 1.2.0, Seerr's tab has these buttons under **Actions**. Each runs one of Seerr's own jobs:
+
+- **Scan the Jellyfin libraries now** reads every Jellyfin library again.
+- **Check what was added recently** reads only what Jellyfin added lately, which is quicker.
+- **Check what is available now** marks requests as available when the film or series has arrived.
+
+They work once Seerr is set up on its own page. Starboard reads Seerr's key from Seerr's folder each time, uses it only
+for these jobs, and never shows it or hands it to the plug-in. Each job can run 12 times an hour, and what they did is
+listed under **What it asked other apps to do**.
 
 ## Buttons
 

@@ -5,6 +5,16 @@ Tdarr's tab has a **Settings** section that Starboard draws: the same choices as
 
 The section is there while Tdarr is active. When it is not, it says to turn on Tdarr first. Each choice is used straight away and says so beside itself: there is nothing to save.
 
+## Pause and Resume
+
+From version 1.2.0, Tdarr's tab has two buttons under **Actions**:
+
+- **Pause Tdarr** stops it starting new work. What it is working on now finishes.
+- **Resume Tdarr** lets it start work again.
+
+Starboard makes a key for Tdarr when Tdarr starts, gives it to Tdarr as its seeded API key, and keeps it. The plug-in
+never holds it, and Starboard never shows it. What the buttons did is listed under **What it asked other apps to do**.
+
 ## Its settings
 
 | Setting | What it does | Default |

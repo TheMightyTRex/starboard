@@ -1,9 +1,20 @@
 # Kavita: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Kavita has no settings of its own. Everything is set in the app itself, on its own page.
+Kavita has no settings in Starboard. Everything else is set in the app itself, on its own page.
 
-Kavita has no buttons on its tab. Its tab shows its state, its versions, **Its web page** with **Open Kavita**, and what it may do.
+## Buttons that run in Kavita
+
+From version 1.2.0, Kavita's tab, in **Settings**, then **Plug-ins**, then **Kavita**, has these buttons under **Actions**:
+
+- **Scan the libraries now** asks Kavita to scan every library for new and changed files. Starboard says when Kavita has started.
+- **Clean up covers and the cache** runs Kavita's own clean-up of old covers, its cache and old backups.
+
+They work once you have made the first account in Kavita. Starboard reads Kavita's key from Kavita's folder each time,
+uses it only for these buttons, and never shows it or hands it to the plug-in. Each button can run 6 times an hour.
+What they did is listed under **What it asked other apps to do** on the same tab.
+
+Its tab also shows its state, its versions, **Its web page** with **Open Kavita**, and what it may do.
 
 ## Things to note
 

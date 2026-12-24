@@ -1,7 +1,20 @@
 # Maintainerr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Maintainerr has no settings in Starboard. Everything is set in the app itself, on its own page: open it with **Open Maintainerr** on its tab.
+Maintainerr has no settings in Starboard. Everything else is set in the app itself, on its own page: open it with **Open Maintainerr** on its tab.
+
+## Buttons that run in Maintainerr
+
+From version 1.2.0, Maintainerr's tab has these buttons under **Actions**:
+
+- **Run the rules now** fills Maintainerr's collections from its rules. It removes nothing.
+- **Act on the collections now** does what each rule says to the films and series in its collections, which can remove
+  them. It does not run at once: it waits under **What it asked other apps to do**, on the same tab, until you select
+  **Review**, read what it will do and give your Starboard password.
+
+Maintainerr has no sign-in, so Starboard needs no key for it. Its own page is open to anyone on your home network, and
+it shows the keys you give it, such as Jellyfin's. Give it a Jellyfin key made only for it, so you can stop that key in
+Jellyfin at any time.
 
 ## Buttons
 
