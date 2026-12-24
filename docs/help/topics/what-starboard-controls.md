@@ -9,7 +9,7 @@ For every app and plug-in Starboard installs, this page says what you can change
 Each app has up to four lists:
 
 - **In Starboard:** you change it in Starboard, which reads the change back from the app and says what changed.
-- **In the app:** it stays in the app's own pages, because it is rare, risky or the app offers no safe way to change it from outside.
+- **In the app:** it stays in the app's own pages. It is rare or risky, or the app has no safe way to change it from outside.
 - **Not in Starboard yet:** planned for a later version. Until then, change it in the app.
 - **Nobody can:** the app does not allow it, from Starboard or anywhere else on your server.
 
@@ -144,7 +144,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In the app:**
 
-- Permissions on files, delay and release profiles, size limits for each quality, full editing of custom formats, the site proxy, metadata files and music metadata profiles. Settings for experts. Starboard sets safe values at install.
+- Permissions on files, delay and release profiles, quality size limits, custom formats in full, the site proxy, metadata files and music metadata profiles. Settings for experts. Starboard sets safe values at install.
 - Sign-in methods, the port and address, the style of its pages, the set-up wizard, events and each person's own profile. Set once, or personal to each person.
 
 **Not in Starboard yet:**
@@ -673,7 +673,7 @@ These plug-ins install an app that has its own heading on this page:
 
 ## What plug-ins can ask Starboard to do in an app
 
-A plug-in never holds an app's key. It asks Starboard to run one of these, and Starboard checks each request, keeps to a limit on how often, and writes it in the activity log.
+A plug-in never holds an app's key. It asks Starboard to run one of these. Starboard checks each request, keeps to a limit on how often, and writes it in the activity log.
 
 **Jellyfin:**
 

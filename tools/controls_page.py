@@ -21,7 +21,6 @@ or when the page is out of date.
     python3 tools/controls_page.py --pending    rows still waiting for a batch to merge
 """
 import argparse
-import importlib.util
 import json
 import pathlib
 import sys
