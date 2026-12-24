@@ -12,6 +12,8 @@ computer. Every kind of access is optional: say no, and only that part of Starbo
 1. **Checks what is installed:** Docker and Docker Compose, or Python and systemd with `--native`. It changes
    nothing.
 2. **Asks what Starboard may access** (the table in the next section).
+   Then **Check your answers** shows one numbered line for each answer. Enter a number to change that answer;
+   you then come back to the answers. Press Enter to install Starboard, or enter `n` to write nothing and stop.
 3. **Saves your answers** in `.env` (only your user can read it) and `compose.access.yaml`. Git ignores both.
 4. **Builds and starts Starboard** with `docker compose up -d --build`, or as a systemd service for your user with
    `--native`. Neither needs `sudo`.
@@ -25,7 +27,7 @@ set-up in the browser or the terminal asks about folders, Live TV and disk healt
 | Question | What it is for | What it means for your computer | Recommended when new | Change it |
 |---|---|---|---|---|
 | **Can phones and other computers on your home network open Starboard?** | Phones and computers at home can open Starboard, with your password | Starboard listens on your network, behind your password | Yes | **Settings**, **Security**, or `--local-only` on a new install |
-| **Give Starboard access to Docker for app updates?** | **System**, **Apps**, **Updates**, and starting the apps that **Install apps** sets up | Docker's socket is shared with Starboard: full control of Docker, so of the computer | No | `--docker`, `--no-docker` |
+| **Give Starboard access to Docker?** | **System**, **Apps**, **Updates**, and starting the apps that **Install apps** sets up | Docker's socket is shared with Starboard: full control of Docker, so of the computer | No | `--docker`, `--no-docker` |
 | **Show each app's processor and memory use?** | **System**, **Monitor**: each app's processor and memory | `/sys/fs/cgroup` is shared read-only; two small files for each app are read while Monitor is open | No | `--app-use`, `--no-app-use` |
 | **Give Starboard a Live TV folder?** | Free Live TV channels and guides for Jellyfin | Jellyfin's Live TV folder is shared; Starboard writes playlists, guides and logos there while Live TV is active | None | `--livetv-folder /path`, `--no-livetv` |
 | **Choose folders to show?** | **System**, **Storage**: free space. Enter one folder per line, such as `Media=/mnt/media`, then press Enter on an empty line | Each folder is shared read-only; Starboard reads sizes, not files | None | `--disk Name=/path`, `--no-disks` |

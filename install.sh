@@ -585,7 +585,7 @@ step_welcome() {
   page "$STEP"
   para "This installs Starboard in this folder, or changes what it may access. In order, it:"
   hang "  1.  " "" "Checks that Docker (or, with --native, Python and systemd) is installed. It changes nothing."
-  hang "  2.  " "" "Asks what Starboard may access on this computer, one question at a time. Each is optional: say no and only that part of Starboard is missing."
+  hang "  2.  " "" "Asks what Starboard may access on this computer, one question at a time, then shows your answers to check. Say no to any of them and only that part of Starboard is missing."
   hang "  3.  " "" "Writes your answers to .env and compose.access.yaml in this folder (only you can read .env)."
   hang "  4.  " "" "Builds and starts Starboard. That needs no sudo. Disk health and Disk pools are the only steps that do, and only if you say yes to them."
   say ""
@@ -611,7 +611,7 @@ No: only this computer can open Starboard. You can change this later in Settings
 step_docker() {
   page "$STEP"
   para "Starboard can list your apps' containers and, when you choose Update, download the new version and restart the app. For that it needs the Docker socket, which is full control of Docker, and so of this computer."
-  yes_no_step "Give Starboard access to Docker for app updates?" "$DOCKER_HELP" STARBOARD_ALLOW_DOCKER "$DOCKER" \
+  yes_no_step "Give Starboard access to Docker?" "$DOCKER_HELP" STARBOARD_ALLOW_DOCKER "$DOCKER" \
     "Full control of Docker, and so of this computer." \
     "Apps, Updates says that updates are off, and the Run first window starts your apps. Nothing else changes." || return $?
   DOCKER=$YES
@@ -655,8 +655,8 @@ step_livetv() {
     ask "Folder, for example /srv/jellyfin/config/iptv [$LIVETV]:" "$LIVETV" \
 "The folder Jellyfin reads its Live TV playlists and guides from. Starboard writes there and nowhere else." || return $?
     folder="$ANSWER"
-    if [ ! -d "$folder" ]; then para "There is no folder $folder. Type another, or b to go back."; continue; fi
-    if [ ! -w "$folder" ]; then para "You cannot write in $folder. Give your user that folder first (for example: sudo chown -R $(id -un) \"$folder\"), then type it again."; continue; fi
+    if [ ! -d "$folder" ]; then para "There is a problem. No folder is called $folder. Type another, or b to go back."; continue; fi
+    if [ ! -w "$folder" ]; then para "There is a problem. You cannot write in $folder. Give your user that folder first (for example: sudo chown -R $(id -un) \"$folder\"), then type it again."; continue; fi
     LIVETV="$folder"; return 0
   done
 }
@@ -677,8 +677,8 @@ step_disks() {
     ask "Folder:" "" "One per line as Name=/path, such as Media=/mnt/media. An empty line finishes." || return $?
     line="$ANSWER"
     [ -z "$line" ] && return 0
-    if ! [[ "$line" =~ ^[^=,]+=/[^,]*$ ]]; then para "Write it as Name=/path, with no commas, such as Media=/mnt/media."; continue; fi
-    if [ ! -d "${line#*=}" ]; then para "There is no folder ${line#*=}. Type another."; continue; fi
+    if ! [[ "$line" =~ ^[^=,]+=/[^,]*$ ]]; then para "There is a problem. Write it as Name=/path, with no commas, such as Media=/mnt/media."; continue; fi
+    if [ ! -d "${line#*=}" ]; then para "There is a problem. No folder is called ${line#*=}. Type another."; continue; fi
     DISKS+=("$line")
   done
 }
@@ -943,6 +943,59 @@ needs_sudo() {
   { [ "$HEALTH" = 1 ] && [ ! -f /etc/systemd/system/starboard-smart.timer ]; } || \
   { [ "$POOL" = 1 ] && ! { [ -f /etc/systemd/system/starboard-pool.path ] && cmp -s starboard/pool_helper.py /usr/local/bin/starboard-pool; }; }
 }
+# Check your answers (docs/WIZARD.md section 10, TERMINAL.md section 4): before anything is written, one numbered line
+# for each question asked. A number asks that question again, then comes back here; n writes nothing; Enter installs.
+yes_no_words() { if [ "$1" = 1 ]; then printf 'Yes'; else printf 'No'; fi; }
+CHECK_STEP=0
+BACK_TO_CHECK=0
+GOTO=0
+step_check() {
+  local i s label value action rows=() steps=()
+  page "$STEP"
+  BACK_TO_CHECK=0
+  for i in "${!LIST[@]}"; do
+    s="${LIST[$i]}"
+    case "$s" in
+      network) label="Home network"; if [ "$NETWORK" = 1 ]; then value="Yes, with your password"; else value="No, only this computer"; fi ;;
+      docker) label="Docker access"; value="$(yes_no_words "$DOCKER")" ;;
+      appuse) label="Each app's use"; value="$(yes_no_words "$APPUSE")" ;;
+      livetv) label="Live TV"; value="${LIVETV:-No}" ;;
+      disks) label="Folders to show"; if [ "${#DISKS[@]}" -gt 0 ]; then value="$(IFS=,; printf '%s' "${DISKS[*]}" | sed 's/,/, /g')"; else value="No"; fi ;;
+      health) label="Disk health"; value="$(yes_no_words "$HEALTH")" ;;
+      pool) label="Disk pools"; value="$(yes_no_words "$POOL")" ;;
+      *) continue ;;
+    esac
+    rows+=("$label|$value"); steps+=("$(( i + 1 ))")
+  done
+  if [ "$FIRST" = 1 ]; then action="install Starboard"; else action="save your answers and start Starboard"; fi
+  for i in "${!rows[@]}"; do
+    if [ "$i" = 0 ]; then card "Check your answers" "$(( i + 1 )). ${rows[$i]%%|*}" "${rows[$i]#*|}"
+    else card_row "$(( i + 1 )). ${rows[$i]%%|*}" "${rows[$i]#*|}"; fi
+  done
+  card_end
+  say ""
+  para "Nothing has been written yet. Enter a number to change that answer, n to write nothing and stop, or b to go back."
+  while :; do
+    # The menu's right side names what Enter does. (The frame's ask says "Enter: carry on" for a line that starts
+    # "Press Enter", so this one starts "Enter".)
+    MENU_RIGHT="Enter: $action"; [ "$FANCY" = 1 ] && menu
+    ask "Enter to $action, or a number from 1 to ${#rows[@]} to change that answer:" "" \
+"Each line is one of your answers. Enter its number to ask that question again; you then come back to these answers.
+
+Nothing is written until you press Enter here: then the installer saves your answers to .env and compose.access.yaml and starts Starboard.
+
+n writes nothing and stops. Run ./install.sh again at any time." || return $?
+    case "$ANSWER" in
+      "") return 0 ;;
+      n|N|no|No) finish; echo; echo "Nothing was written. Run ./install.sh again at any time."; stopped_by_person; exit 1 ;;
+    esac
+    if [[ "$ANSWER" =~ ^[0-9]+$ ]] && [ "$ANSWER" -ge 1 ] && [ "$ANSWER" -le "${#rows[@]}" ]; then
+      GOTO="${steps[$(( ANSWER - 1 ))]}"; BACK_TO_CHECK=1; return 12
+    fi
+    say "  There is a problem. Enter a number from 1 to ${#rows[@]}, or press Enter to $action."
+  done
+}
+
 step_install() {
   local n
   page "$STEP"
@@ -1032,6 +1085,8 @@ LIST=()
 [ "$ASK_DISKS" = 1 ] && LIST+=(disks)
 [ "$ASK_HEALTH" = 1 ] && LIST+=(health)
 [ "$ASK_POOL" = 1 ] && LIST+=(pool)
+# Check your answers when the installer asked anything (not for the welcome alone).
+for s in "${LIST[@]+"${LIST[@]}"}"; do [ "$s" = welcome ] || { LIST+=(check); CHECK_STEP=${#LIST[@]}; break; }; done
 LIST+=(install)
 STEPS=${#LIST[@]}
 TITLES=("")
@@ -1045,6 +1100,7 @@ for s in "${LIST[@]}"; do
     disks) TITLES+=("Folders to show") ;;
     health) TITLES+=("Disk health") ;;
     pool) TITLES+=("Disk pools") ;;
+    check) TITLES+=("Check your answers") ;;
     install) TITLES+=("Install Starboard") ;;
   esac
 done
@@ -1054,8 +1110,10 @@ STEP=1
 while [ "$STEP" -le "$STEPS" ]; do
   "step_${LIST[$(( STEP - 1 ))]}"; rc=$?
   case "$rc" in
-    0) STEP=$(( STEP + 1 )); CAME_BACK=0 ;;
+    # A changed answer goes back to Check your answers, not on through the steps in between.
+    0) if [ "$BACK_TO_CHECK" = 1 ] && [ "$STEP" -lt "$CHECK_STEP" ]; then STEP=$CHECK_STEP; else STEP=$(( STEP + 1 )); fi; CAME_BACK=0 ;;
     10) STEP=$(( STEP - 1 )); [ "$STEP" -ge 1 ] || STEP=1; CAME_BACK=1 ;;
+    12) STEP=$GOTO; CAME_BACK=1 ;;
     *) ;;
   esac
 done

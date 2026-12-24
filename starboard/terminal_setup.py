@@ -1574,7 +1574,7 @@ class Terminal:
         for number, (label, hint, required, options) in enumerate(kind[4]):
             required = required and not problem
             if options:
-                lead = f"{label}. Press Enter to skip."
+                lead = f"{label} (optional). Press Enter to skip."
                 i = self._pick(title, lead, options, None if not required else "")
                 if i is not None:
                     answers.append((label, options[i]))
@@ -1583,7 +1583,7 @@ class Terminal:
             if problem and number == 0:
                 paras += ["Starboard said:", (f"  {clip(redact(problem, secrets), 300)}",),
                           "The report holds this error. Add a few words if you can."]
-            paras += [label + ("" if required else ". Press Enter to skip.")] + ([hint] if hint else [])
+            paras += [label + ("" if required else " (optional). Press Enter to skip.")] + ([hint] if hint else [])
             note = ""
             while True:
                 answer = self._ask_box(title, ([note] if note else []) + paras, "")
@@ -2364,7 +2364,7 @@ def bring_sources(api, term, state):
             options += [("Take one off the list", "nothing there is changed")]
         options += [("Skip this step", "bring media in later from Library, Bring in media")]
         # Enter carries on when there are sources, and skips the step when there are none, as Keep the defaults does.
-        what = options[term.choose(question("bring-sources"), options, 1 if srcs else len(options), help_key="bring")][0]
+        what = options[term.choose(question("bring-sources") + " (optional)", options, 1 if srcs else len(options), help_key="bring")][0]
         if what == "Continue":
             return True
         if what == "Skip this step":

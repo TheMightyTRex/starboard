@@ -50,15 +50,15 @@ class RunFirstChecksTest(unittest.TestCase):
         step4 = script[script.index("step_4() {"):script.index("step_5() {")]
         self.assertIn("err RF-06", step4)
         self.assertIn("err RF-07", step4)
-        step5 = script[script.index("step_5() {"):script.index("step_6() {")]
-        self.assertLess(step5.index("err RF-18"), step5.index("sudo_once"))
+        step6 = script[script.index("step_6() {"):script.index("step_7() {")]  # step 5 is Check your answers (DASH-630)
+        self.assertLess(step6.index("err RF-18"), step6.index("sudo_once"))
 
     def test_starboard_already_there_offers_update_change_or_keep(self):
         script = (ROOT / "run-first.sh").read_text()
-        step6 = script[script.index("step_6() {"):script.index("step_7() {")]
+        step7 = script[script.index("step_7() {"):script.index("step_8() {")]
         for words in ("Update it to the newest version (recommended)", "Change the settings", "Keep it as it is"):
-            self.assertIn(words, step6)
-        self.assertLess(step6.index("(recommended)"), step6.index("Change the settings|"))
+            self.assertIn(words, step7)
+        self.assertLess(step7.index("(recommended)"), step7.index("Change the settings|"))
 
     def test_the_hand_over_says_where_the_set_up_continues(self):
         self.assertIn("The set-up continues in your browser", (ROOT / "run-first.sh").read_text())

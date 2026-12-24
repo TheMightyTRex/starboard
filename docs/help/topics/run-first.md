@@ -49,20 +49,23 @@ or carries on in the terminal. It takes about 15 minutes.
 4. **Check this computer:** it lists what is already there, with a tick, and what is missing. This changes nothing.
    ![The Check this computer step, with the list of what is there and what is missing (step 4) outlined](../images/run-first-2-check.png)
 
-5. **Install what is missing:** it shows the commands it will run. Press Enter to install them. When sudo asks for
+5. **Check your answers:** one numbered line for each answer: how to finish setting up, where you are and
+   your keyboard. Nothing has changed yet. Enter a number to ask that question again; you then come back to the
+   answers. Press Enter to carry on, or enter `n` to change nothing and stop.
+6. **Install what is missing:** it shows the commands it will run. Press Enter to install them. When sudo asks for
    your password, enter it and press Enter. Nothing shows as you enter it.
 
    If Linux is installing its own updates, which is common soon after Linux is installed, the script waits for them.
    A progress bar called **Waiting for Linux to finish installing its updates** shows what is installing, how many
    are done and how much is downloaded. The script then carries on by itself. If updates start part-way through, it
    waits and tries again by itself.
-6. **Download Starboard:** it downloads Starboard into a folder called `starboard` in your home folder, or updates
+7. **Download Starboard:** it downloads Starboard into a folder called `starboard` in your home folder, or updates
    it if it is already there.
-7. **Ready to install:** check the summary and press Enter to start Starboard's installer.
-8. **Install Starboard:** answer the installer's questions. If you are unsure, press Enter for the recommended answer.
+8. **Ready to install:** check the summary and press Enter to start Starboard's installer.
+9. **Install Starboard:** answer the installer's questions. If you are unsure, press Enter for the recommended answer.
    Read [What the installer asks](what-the-installer-asks.md#the-access-it-asks-for). The script tells the set-up
    what it found on this computer, such as disks and apps already running, so it can recommend the right answers.
-9. Finish setting up:
+10. Finish setting up:
    - **In a browser, on a computer with a desktop:** the set-up page opens by itself with the set-up code filled in.
      Read [Create your password and sign in](create-your-password.md), then
      [Set up your dashboard after installing](../guides/set-up-your-dashboard.md).
@@ -74,7 +77,7 @@ or carries on in the terminal. It takes about 15 minutes.
    At the end, the script makes the set-up's changes to this computer, such as disk health. It asks for your password
    again if sudo needs it.
 
-   ![The Done step, with the Open Starboard box of addresses (step 9) outlined](../images/run-first-3-done.png)
+   ![The Done step, with the Open Starboard box of addresses (step 10) outlined](../images/run-first-3-done.png)
 
 ## How to answer
 
