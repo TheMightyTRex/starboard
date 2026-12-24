@@ -111,7 +111,7 @@ add features.
 - **Adding a place for backups and restoring your settings are now wizards (DASH-630):** one question a step, then Check your answers. Nothing changes before the last button, such as Add this place or Restore this copy.
   - The browser's Back button goes step to step, and a missing answer shows There is a problem.
   - On Backup/Logs, Restore from a file and Restore this copy open the restore wizard.
-- **Switch media server and Connect a cloud service end with Check your answers (DASH-630):** each answer has Change, and the last button names what it does, such as Switch to Plex or Copy backups to Dropbox.
+- **Switch media server and Connect a cloud service end with Check your answers (DASH-630):** each answer has Change. The last button names what it does, such as Switch to Plex.
   - The browser's Back button goes step to step while the slide-out is open, and a missing answer shows There is a problem.
   - Connect a cloud service asks how many backups to keep as its own step, and tests a changed folder again before the answers.
 - **One settings form for Starboard's own settings (DASH-868):** Settings, General uses it for Names, Coming up and the log limits. Security uses it for how long Remember me lasts, and People for a person's details. Starboard checks each value, and what you saved before keeps its meaning. Changing the password, signing out everywhere, API keys and forgetting a person still ask for your password.
