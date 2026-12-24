@@ -12,7 +12,6 @@
 .notice > .btn { align-self: center; }
 
 /* Settings sections on these pages share the page width up to the library's measure. */
-.settings-sections { display: grid; gap: var(--space-8); }
 .settings-section--wide { max-width: none; }
 .settings-section .actions { margin-top: var(--space-1); }
 .settings-section h3 { font-size: var(--text-md); }
@@ -70,20 +69,9 @@
 /* An open More actions menu sits above the rows below it (each row side is its own layer). */
 .row__side:has(.menu:not([hidden])) { z-index: 5; }
 .form-grid > .field { align-content: start; }
-/* app.css colours every notice as info; give success its own colours back. */
 .settings-section, .settings-section > form, .panel { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 720px) {
-  .notice { grid-template-columns: auto minmax(0, 1fr); }
-  .notice > .btn { grid-column: 2; justify-self: start; }
-}
 
-/* Settings pages: the same width as every other page (owner, 12 November 2026), with the heading and the sections
-   in one column so the heading's button lines up with the rows' buttons. Only text keeps a readable length; the
-   controls sit at the right edge. A little more room between the heading and the first section. */
-.page--settings > * { width: 100%; }
-.page--settings .page-head__summary, .page--settings .field .hint { max-width: 75ch; }  /* rows and section lines: the library */
-.page--settings > .page-head { margin-bottom: var(--space-2); }
-.page--settings .settings-sections { gap: var(--space-10); }
+/* Settings pages: the page width, heading and section gaps come from the shared page-topics part (DASH-741). */
 
 /* Manage apps: the status is an icon beside the name; its words are in hidden text and the tooltip. */
 /* .status-icon is in the shared library (components.css). */
@@ -134,12 +122,9 @@
 body:not(.show-advanced) [data-advanced] { display: none; }
 /* A link to a part under Advanced settings (#rx-mediaservers-h, #categories) shows that part anyway. */
 body:not(.show-advanced) :is([data-advanced]:has(:target), [data-advanced]:target, :target [data-advanced]) { display: revert; }
-/* A small switch at the right of the heading (12 November 2026). */
+/* A small switch at the right of the heading (12 November 2026); its size is the shared switch--compact (DASH-741). */
 .switch.advanced-toggle { display: inline-flex; justify-content: flex-start; gap: var(--space-2); min-height: auto;
   font-size: var(--text-sm); font-weight: var(--weight-strong); white-space: nowrap; }
-.switch.advanced-toggle input { width: 40px; height: 24px; }
-.switch.advanced-toggle input::after { width: 14px; height: 14px; }
-.switch.advanced-toggle input:checked::after { transform: translateX(16px); }
 
 /* Pictures of plug-in styles (DASH-284): small pages drawn in each style's colours, decoration only. The gallery is the library's
    .cards, so the pictures, titles, descriptions and buttons line up across each row (the card-alignment rule). */

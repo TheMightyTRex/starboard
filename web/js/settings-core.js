@@ -538,7 +538,7 @@ function advancedSwitch() {
   // A small switch at the right of the page's heading, where Sign out was (owner, 12 November 2026).
   note.classList.add("visually-hidden");
   input.setAttribute("aria-describedby", "advanced-note");
-  const box = el("label", { class: "switch advanced-toggle", title: "Shows everything each app can change" },
+  const box = el("label", { class: "switch switch--compact advanced-toggle", title: "Shows everything each app can change" },
     el("span", { text: "More settings" }), input, note);
   // On the heading's line, at the right (12 November 2026: it was among the page's own buttons on Manage apps).
   const h1 = $(".page-head h1", main);
