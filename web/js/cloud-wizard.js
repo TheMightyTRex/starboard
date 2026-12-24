@@ -1,22 +1,14 @@
 // Connect a cloud service (DASH-452, TheMightyTRexUK, 16 November 2026): a wizard in a slide-out, opened from Copies off
-// this computer. Five steps: choose a service, sign in, choose the folder, test, save. The services and their fields come
+// this computer. Six steps on the shared wizard part (DASH-630): choose a service, sign in, choose the folder, test, how many
+// to keep, then Check your answers with Change and the save. The services and their fields come
 // from /cloud-services.json through the server (one list for both). Rules: design system WIZARD.md, section 9, Signing
 // in to an outside service. Nothing is saved until the last step; closing part way ends the sign-in on the server (its
 // helper container goes) and focus goes back to the button that opened it.
-
-const CLOUD_STEPS = [["service", "Choose a service"], ["signin", "Sign in"], ["folder", "Choose the folder"], ["test", "Test the connection"], ["save", "Save"]];
 
 function minutesLeft(seconds) {
   if (seconds == null) return "";
   const m = Math.ceil(seconds / 60);
   return seconds < 60 ? "Less than a minute left" : `${m} ${m === 1 ? "minute" : "minutes"} left`;
-}
-
-// Each new step: focus on its heading, with the panel at its top so the progress bar above the heading stays in view.
-function focusStep(h) {
-  h.focus({ preventScroll: true });
-  const body = h.closest(".side-panel__body");
-  if (body) body.scrollTop = 0;
 }
 
 // Pasting the address back (28 November 2026, owner: "can you pull the url automatically at all?"). The browser checks the
@@ -109,86 +101,86 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
   let list;
   try { list = await api("/api/backup/cloud/services"); } catch (e) { problem(e.message, opener); return; }
   const services = list.services;
-  const st = { service: services.find((s) => s.id === serviceId) || null, way: list.last_way === "phone" ? "phone" : "browser", sess: null,
-    folder: folder || "starboard-backups", folders: null, folderChoice: folder ? "existing" : "new", saved: false, closed: false, timer: 0, at: 0, last: "" };
-  const panel = sidePanel({ title: "Connect a cloud service", opener, wide: true, body: [], onClose: () => {
+  const st = { service: services.find((s) => s.id === serviceId) || null, way: list.last_way === "phone" ? "phone" : "browser", sess: null, signedIn: false,
+    folder: folder || "starboard-backups", folders: null, folderChoice: folder ? "existing" : "new", tested: "", saved: false, closed: false, timer: 0, last: "" };
+  // The shared wizard (part wizard-steps, docs/WIZARD.md sections 10 and 14): Continue, Back and Cancel in the slide-out's foot,
+  // a history entry for each step while it is open, Check your answers with Change, and the error summary on a step.
+  const next = el("button", { type: "button", class: "btn btn--primary", "data-wizard-act": "next", id: "cloud-next", text: "Continue" });
+  const finish = el("button", { type: "button", class: "btn btn--primary", "data-wizard-act": "finish", id: "cloud-save-go", hidden: true });
+  const back = el("button", { type: "button", class: "btn", "data-wizard-act": "back", hidden: true, text: "Back" });
+  const cancel = el("button", { type: "button", class: "btn btn--quiet", "data-closes": true, text: "Cancel" });
+  let box = null;
+  const panel = sidePanel({ title: "Connect a cloud service", opener, wide: true, body: [], foot: [next, finish, back, cancel], onClose: () => {
     st.closed = true;
     clearTimeout(st.timer);
+    if (box) SharedComponents.leaveWizards(box);
     if (!st.saved && st.sess) { api("/api/backup/cloud/cancel", { method: "POST" }).catch(() => {}); announce("Closed: nothing was saved"); }
   } });
+  panel.foot.id = "cloud-wizard-foot";
   panel.layer.dataset.wizard = "cloud";
 
   const svc = () => st.service;
   const phoneOffered = () => !!(svc()?.signin === "oauth" && svc()?.phone);
+  const testKey = () => `${st.sess?.id || ""}|${st.folder}`;
+  const tested = () => !!st.tested && st.tested === testKey();
+  const errors = (step, list) => SharedComponents.showErrors(step, list);
 
-  function frame(index, heading, parts, foot) {
-    const [, name] = CLOUD_STEPS[index];
-    const left = CLOUD_STEPS.length - index - 1;
-    const h = el("h3", { tabindex: "-1", id: "cloud-step-heading", text: heading });
-    const progress = el("div", { class: "wizard-progress meter" },
-      el("div", { class: "meter__label" }, el("span", { text: `Connect a cloud service · step ${index + 1} of ${CLOUD_STEPS.length} · ${name}` }),
-        el("span", { class: "numeric", text: left ? `${left} to go` : "Last step" })),
-      el("div", { class: "progress", role: "progressbar", "aria-label": "Connect a cloud service", "aria-valuemin": "1", "aria-valuemax": String(CLOUD_STEPS.length),
-        "aria-valuenow": String(index + 1), "aria-valuetext": `Step ${index + 1} of ${CLOUD_STEPS.length}: ${name}` },
-        el("span")));
-    progress.querySelector(".progress > span").style.width = `${Math.round(((index + 1) / CLOUD_STEPS.length) * 100)}%`;  // the policy blocks style attributes
-    // The help opens in a new tab: a second slide-out would close this one (and end the sign-in).
-    const help = el("div", { class: "help-links" }, helpCentreLink("topics/copy-backups-to-a-cloud-service.md", "Help with this step"));
-    panel.body.replaceChildren(el("div", { class: "wizard stack-4", "data-step": CLOUD_STEPS[index][0] }, progress, h, ...parts.filter(Boolean), help));
-    panel.setFoot(foot.filter(Boolean));
-    return h;
-  }
-  function backButton(to) {
-    const b = el("button", { type: "button", class: "btn", text: "Back" });
-    b.addEventListener("click", to);
-    return b;
-  }
+  const step = (id, title, question, nodes, extra = {}) => el("section", { class: "wizard__step", id: `cloud-step-${id}`, "data-step": id, "data-title": title, hidden: id !== "service", ...extra },
+    el("h3", { class: "wizard__q", id: `cloud-q-${id}`, tabindex: "-1", text: question }), ...nodes);
+  const holder = (id) => el("div", { class: "stack-4", id });
+
+  // Step 1: choose a service -------------------------------------------------------------------------------------
+  const cards = el("fieldset", { class: "option-cards option-cards--row", id: "cloud-services" }, el("legend", { class: "visually-hidden", text: "Cloud service" }),
+    services.map((s) => el("label", { class: "option-card" },
+      el("input", { type: "radio", name: "cloud-service", id: `cloud-service-${s.id}`, value: s.id, checked: s.id === svc()?.id, "data-label": s.name }),
+      el("strong", { text: s.name }), el("small", { text: s.line }))));
+  const sService = step("service", "Service", "Where should the copies go?", [
+    el("p", { text: "Starboard copies each new full backup there and keeps the newest few. The backups are encrypted with your backup password before they leave this computer." }), cards],
+  { "data-required": "", "data-error": "Choose a service" });
+  // Step 2: sign in; 3: the folder; 4: the test; 5: how many to keep; then Check your answers -----------------------------
+  const signinBox = holder("cloud-signin");
+  const sSignin = step("signin", "Sign-in", "Sign in", [signinBox]);
+  const folderBox = holder("cloud-folder");
+  const sFolder = step("folder", "Folder", "Choose the folder", [folderBox]);
+  const testBox = holder("cloud-test");
+  const sTest = step("test", "Connection test", "Test the connection", [
+    el("p", { text: "Starboard makes the folder if it is not there, writes a small file, reads it back and removes it, so a backup copy will work." }), testBox]);
+  const keep = el("input", { class: "input input--narrow", id: "cloud-keep", type: "number", min: "1", max: "50", value: String(list.keep || 5), inputmode: "numeric", "aria-describedby": "cloud-keep-hint" });
+  const keepHint = el("span", { class: "hint", id: "cloud-keep-hint" });
+  const sKeep = step("keep", "Backups to keep", "How many backups should stay there?", [
+    el("div", { class: "field" }, el("label", { for: "cloud-keep", text: "Keep the newest" }), keepHint, keep)]);
+  const mine = el("input", { class: "input", id: "cloud-password", type: "password", autocomplete: "current-password", "aria-describedby": "cloud-password-hint" });
+  const sCheck = el("section", { class: "wizard__step wizard__check", id: "cloud-step-check", "data-step": "check", hidden: true },
+    el("h3", { class: "wizard__q", id: "cloud-q-check", tabindex: "-1", text: "Check your answers" }),
+    el("div", { class: "field" }, el("label", { for: "cloud-password", text: "Your Starboard password" }),
+      el("span", { class: "hint", id: "cloud-password-hint", text: "Asked each time where the copies go changes." }), mine),
+    el("p", { class: "small muted", text: "After saving, each new full backup is copied there. Test connection on the page checks it again at any time." }));
+  const progress = el("div", { class: "wizard-progress meter" },
+    el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
+    el("div", { class: "progress", role: "progressbar", "aria-label": "Connect a cloud service" }, el("span")));
+  // The help opens in a new tab: a second slide-out would close this one (and end the sign-in).
+  const help = el("div", { class: "help-links" }, helpCentreLink("topics/copy-backups-to-a-cloud-service.md", "Help with this step"));
+  box = el("div", { class: "wizard panel-wizard stack-4", "data-wizard": "cloud", "data-mode": "new", "data-foot": "cloud-wizard-foot", "data-review": "Check your answers", "data-finish": "Save" },
+    progress, sService, sSignin, sFolder, sTest, sKeep, sCheck, help);
+  panel.setBody([box]);
+  const goTo = (name, thenCheck) => box.wizardGoTo(name, thenCheck);
+  const at = () => box.querySelector(".wizard__step:not([hidden])")?.dataset.step;
+
   function errorNotice(text, actions = []) {
     return el("div", { class: "notice", "data-tone": "danger", role: "alert", id: "cloud-error", tabindex: "-1" }, icon("circle-alert"),
       el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: "That did not work" }), el("p", { text })), ...actions);
   }
-  function fieldError(input, text) {
-    const id = `${input.id}-error`;
-    let node = document.getElementById(id);
-    if (!node) {
-      node = el("span", { class: "field-error", id });
-      input.after(node);
-    }
-    if (text) errorWords(node, text); else node.replaceChildren();
-    node.hidden = !text;
-    input.setAttribute("aria-invalid", text ? "true" : "false");
-    const describedBy = new Set((input.getAttribute("aria-describedby") || "").split(" ").filter(Boolean));
-    if (text) describedBy.add(id); else describedBy.delete(id);
-    input.setAttribute("aria-describedby", [...describedBy].join(" "));
-    if (text) input.focus();
-  }
-
-  // Step 1: choose a service -------------------------------------------------------------------------------------
-  function stepService() {
-    st.at = 0;
-    const cards = el("fieldset", { class: "option-cards option-cards--row", id: "cloud-services" }, el("legend", { class: "visually-hidden", text: "Cloud service" }),
-      services.map((s) => el("label", { class: "option-card" },
-        el("input", { type: "radio", name: "cloud-service", value: s.id, checked: s.id === svc()?.id }),
-        el("strong", { text: s.name }), el("small", { text: s.line }))));
-    const err = errorWords(el("p", { class: "field-error", id: "cloud-service-error", hidden: true }), "Choose a service");
-    const go = el("button", { type: "button", class: "btn btn--primary", text: "Continue" });
-    go.addEventListener("click", () => {
-      const v = cards.querySelector("input:checked")?.value;
-      if (!v) { err.hidden = false; cards.querySelector("input")?.focus(); return; }
-      const changed = st.service?.id !== v;
-      st.service = services.find((s) => s.id === v);
-      if (changed) { st.sess = null; st.folders = null; st.test = null; }
-      stepSignin();
-    });
-    const h = frame(0, "Where should the copies go?", [
-      el("p", { text: "Starboard copies each new full backup there and keeps the newest few. The backups are encrypted with your backup password before they leave this computer." }),
-      cards, err], [go]);
-    focusStep(h);
+  // A part of a step drawn again: focus that was in it goes to the step's heading, never to the page.
+  function redraw(holderNode, nodes, heading) {
+    const had = holderNode.contains(document.activeElement);
+    holderNode.replaceChildren(...nodes.filter(Boolean));
+    if (had && !panel.layer.contains(document.activeElement)) heading.focus({ preventScroll: true });
   }
 
   // Step 2: sign in -------------------------------------------------------------------------------------------------
   async function startSignin() {
     clearTimeout(st.timer);
+    st.signedIn = false;
     st.sess = { state: "starting" };
     st.last = "";
     drawSignin();
@@ -201,6 +193,15 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
     drawSignin(true);
     follow();
   }
+  function signedIn(words) {
+    st.signedIn = true;
+    const s = svc();
+    sSignin.dataset.answer = s.signin === "oauth" ? (st.sess?.account ? `Signed in as ${st.sess.account}` : `Signed in${st.way === "phone" ? " on your phone" : " in this browser"}`)
+      : s.signin === "paste" ? "Your own rclone.conf" : "With the details you entered";
+    announce(words);
+    if (at() === "signin") goTo("folder");
+    else drawSignin(true);
+  }
   function follow() {
     clearTimeout(st.timer);
     if (st.closed || !st.sess || !["starting", "link", "checking", "phone"].includes(st.sess.state)) return;
@@ -208,8 +209,7 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
       try { st.sess = await api("/api/backup/cloud/session"); } catch { /* ask again */ }
       if (st.closed) return;
       if (st.sess.state === "signed-in") {
-        announce(st.way === "phone" && svc().signin === "oauth" ? `Approved on your phone. Signed in to ${svc().name}` : `Signed in to ${svc().name}`);
-        stepFolder();
+        signedIn(st.way === "phone" && svc().signin === "oauth" ? `Approved on your phone. Signed in to ${svc().name}` : `Signed in to ${svc().name}`);
         return;
       }
       drawSignin(st.sess.state !== st.last);
@@ -217,20 +217,26 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
     }), st.sess.state === "phone" ? 2000 : 1500);
   }
 
+  let sendSignin = null;  // what Continue does on the sign-in step: send the pasted address, or check the details
   function drawSignin(changed = true) {
-    st.at = 1;
     const s = svc();
     const sess = st.sess || { state: "none" };
+    const h = $("#cloud-q-signin");
+    h.textContent = s.signin === "oauth" ? `Sign in to ${s.name}` : s.signin === "paste" ? "Paste your own rclone remote" : `Connect to ${s.name}`;
     // Only the time left changes while waiting: the step is not drawn again, so focus and the pasted address stay.
     if (!changed && $("#cloud-time-left")) { $("#cloud-time-left").textContent = minutesLeft(sess.seconds_left); return; }
     st.last = sess.state;
+    sendSignin = null;
     const parts = [];
-    let foot = [backButton(() => { cancelSession(); stepService(); })];
-    if (s.signin === "oauth") {
+    if (st.signedIn) {
+      const again = el("button", { type: "button", class: "btn", id: "cloud-signin-again", text: "Sign in again" });
+      again.addEventListener("click", () => { cancelSession(); stepSignin(); });
+      parts.push(notice("success", "Signed in", `${sSignin.dataset.answer}. Continue to choose the folder.`), el("p", {}, again));
+    } else if (s.signin === "oauth") {
       parts.push(el("p", { text: `Sign in with ${s.name}'s own page. Starboard never receives your password: ${s.name} gives it a key for your files, which it keeps on this computer only.` }));
       if (phoneOffered()) parts.push(wayCards());
       if (sess.state === "starting") parts.push(waiting("Getting the sign-in ready…", sess.seconds_left));
-      else if (sess.state === "link") { const [card, go] = linkCard(sess); parts.push(card); foot = [go, ...foot]; }
+      else if (sess.state === "link") parts.push(linkCard(sess));
       else if (sess.state === "checking") parts.push(waiting(`Checking the sign-in with ${s.name}…`, sess.seconds_left));
       else if (sess.state === "phone") parts.push(phoneCard(sess));
       else if (sess.state === "failed" || sess.state === "expired") {
@@ -238,28 +244,22 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
         again.addEventListener("click", startSignin);
         parts.push(errorNotice(sess.error || "The sign-in did not finish.", [again]));
       }
-    } else {
-      const [form, go] = detailsForm(s);
-      parts.push(form);
-      foot = [go, ...foot];
-    }
-    const h = frame(1, s.signin === "oauth" ? `Sign in to ${s.name}` : s.signin === "paste" ? "Paste your own rclone remote" : `Connect to ${s.name}`, parts, foot);
-    if (sess.state === "failed" || sess.state === "expired") {
-      $("#cloud-error")?.focus();
-    } else if (changed && sess.state !== "phone" && (sess.state !== "checking" || !panel.layer.contains(document.activeElement))) focusStep(h);
+    } else parts.push(detailsForm(s));
+    redraw(signinBox, parts, h);
+    if (sess.state === "failed" || sess.state === "expired") $("#cloud-error")?.focus();
   }
 
   function wayCards() {
     const ways = [["phone", "Complete on the phone", "Scan a QR code and sign in on your phone. Starboard waits by itself."],
       ["browser", "Complete in this browser", "Open the sign-in page here. If Starboard cannot move on by itself, paste back the address it ends on."]];
-    const box = el("fieldset", { class: "option-cards option-cards--row", id: "cloud-way" }, el("legend", { class: "field__label", text: "How do you want to sign in?" }),
+    const cardsBox = el("fieldset", { class: "option-cards option-cards--row", id: "cloud-way" }, el("legend", { class: "field__label", text: "How do you want to sign in?" }),
       ways.map(([v, title, line]) => el("label", { class: "option-card" },
         el("input", { type: "radio", name: "cloud-way", value: v, checked: st.way === v }), el("strong", { text: title }), el("small", { text: line }))));
-    box.addEventListener("change", (e) => {
+    cardsBox.addEventListener("change", (e) => {
       st.way = e.target.value;
       startSignin().then(() => $(`input[name=cloud-way][value=${st.way}]`)?.focus());
     });
-    return box;
+    return cardsBox;
   }
 
   function waiting(words, seconds) {
@@ -278,50 +278,50 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
     const open = el("li", {}, el("p", { text: `Open ${s.name}'s sign-in page, sign in and allow Starboard to use your files.` }),
       el("p", {}, el("a", { class: "btn", id: "cloud-open-signin", href: sess.link, target: "_blank", rel: "noopener noreferrer" },
         icon("external-link"), "Open the sign-in page", el("span", { class: "visually-hidden", text: ` for ${s.name} (opens in a new tab)` }))));
-    const finish = auto
+    const finishLine = auto
       ? el("li", {}, el("p", { text: "Finish every check the service asks for, such as a code from your phone or approving the sign-in in an app. Your browser then shows Go back to Starboard, and this page moves on by itself." }))
       : el("li", {}, el("p", { text: "Finish every check the service asks for, such as a code from your phone or approving the sign-in in an app. Your browser then shows a page that does not load, such as This site cannot be reached. That is expected: its address holds the answer. It starts like this:" }),
         el("code", { class: "signin-example", text: "http://127.0.0.1:53682/?state=…&code=…" }));
     let clipboard = null;
     const field = el("div", { class: "field" }, el("label", { for: "cloud-answer", text: "Paste that whole address" }),
       el("span", { class: "hint", id: "cloud-answer-hint", text: "From the browser's address bar. It goes only to this sign-in, which then ends." }), paste, status);
-    const card = el("div", { class: "signin-card" }, el("ol", { class: "signin-steps" }, open, finish,
+    const card = el("div", { class: "signin-card" }, el("ol", { class: "signin-steps" }, open, finishLine,
       el("li", {}, auto ? el("p", { text: "Only if your browser shows a page that does not load, such as This site cannot be reached, copy its whole address. It starts http://127.0.0.1:53682/ or http://localhost:53682/." }) : null, field)),
     sess.capture_note ? el("p", { class: "small", id: "cloud-capture-note", text: `${sess.capture_note}.` }) : null,
     auto ? el("p", { class: "small muted", text: "Why this works by itself: this page is open on the same computer as Starboard. The service sends its answer straight to the sign-in helper, which listens only on this computer and only for these minutes." })
       : el("p", { class: "small muted", text: "Why: the sign-in answers an address on the computer that asked for it. Starboard runs in its own container, so you carry the answer across." }),
     waitingLine(sess, auto));
-    const go = el("button", { type: "button", class: "btn btn--primary", id: "cloud-answer-go", text: "Continue" });
     let sending = false;
     // text: the address, from the box (Continue) or from a right-looking paste (by itself).
     const send = async (text = paste.value, byItself = false) => {
       if (sending) return;
-      fieldError(paste, "");
+      SharedComponents.clearErrors(sSignin);
       say("");
-      if (!String(text).trim()) { fieldError(paste, "Paste the address from the browser's address bar"); return; }
+      if (!String(text).trim()) { errors(sSignin, [{ field: "cloud-answer", message: "Paste the address from the browser's address bar" }]); return; }
       sending = true;
-      go.disabled = true;
+      next.disabled = true;
       if (clipboard) clipboard.disabled = true;
       if (byItself) say("Address found. Sending it to the sign-in.");
       try {
         st.sess = await api("/api/backup/cloud/answer", { method: "POST", body: { id: st.sess.id, address: text } });
         paste.value = "";  // used: it is not kept in the box
+        next.disabled = false;
         announce(`Checking the sign-in with ${s.name}`);
         drawSignin(true);
         follow();
       } catch (e) {
         sending = false;
-        go.disabled = false;
+        next.disabled = false;
         if (clipboard) clipboard.disabled = false;
-        if (e.data && "field" in e.data) { say(""); fieldError(paste, e.message); }  // the address itself: said beside the field
+        if (e.data && "field" in e.data) { say(""); errors(sSignin, [{ field: "cloud-answer", message: e.message }]); }  // the address itself: said beside the field
         else { st.sess = await api("/api/backup/cloud/session").catch(() => ({ state: "failed", error: e.message })); drawSignin(true); }
       }
     };
-    go.addEventListener("click", () => send());
+    sendSignin = () => send();
     paste.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
     clipboard = pasteSignin({ input: paste, link: sess.link, send: (text) => send(text, true), say });
     if (clipboard) field.insertBefore(el("p", {}, clipboard), status);
-    return [card, go];
+    return card;
   }
   function waitingLine(sess, auto = false) {
     return el("p", { class: "small muted" }, auto ? el("span", { role: "status", id: "cloud-waiting-words", text: "Starboard is waiting for you to sign in. " }) : null,
@@ -345,7 +345,7 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
   }
 
   function detailsForm(s) {
-    const form = el("form", { class: "form-stack", id: "cloud-details", novalidate: true });
+    const form = el("div", { class: "form-stack", id: "cloud-details" });
     const inputs = {};
     if (s.signin === "paste") {
       inputs.remote = el("input", { class: "input", id: "cloud-f-remote", spellcheck: "false", autocomplete: "off", placeholder: "mycloud:starboard-backups", "aria-describedby": "cloud-f-remote-hint" });
@@ -367,64 +367,70 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
         }
         if (f.hint) input.setAttribute("aria-describedby", `${id}-hint`);
         inputs[f.id] = input;
+        // (optional) on a field that may be left, never an asterisk (WIZARD.md section 3)
         form.append(el("div", { class: "field" }, el("label", { for: id }, f.label, f.required ? null : el("span", { class: "muted", text: " (optional)" })),
-          f.hint ? el("span", { class: "hint", id: `${id}-hint`, text: f.hint }) : null, input));
+          f.hint ? el("span", { class: "hint", id: `${id}-hint` , text: f.hint }) : null, input));
       }
     }
-    const go = el("button", { type: "submit", class: "btn btn--primary", form: "cloud-details", id: "cloud-details-go", text: "Continue" });
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      Object.values(inputs).forEach((i) => fieldError(i, ""));
+    // Enter in a box does what Continue does
+    form.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); next.click(); } });
+    sendSignin = async () => {
+      SharedComponents.clearErrors(sSignin);
       $("#cloud-error")?.remove();
-      go.disabled = true;
+      const missing = s.signin === "paste" ? [] : s.fields.filter((f) => f.required && !inputs[f.id].value.trim()).map((f) => ({ field: `cloud-f-${f.id}`, message: `Enter ${f.label.toLowerCase()}` }));
+      if (missing.length) { errors(sSignin, missing); return; }
+      next.disabled = true;
       const values = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value]));
       try {
         if (!st.sess?.id) st.sess = await api("/api/backup/cloud/start", { method: "POST", body: { service: s.id, dest } });
         announce("Checking the details with rclone");
         st.sess = await api("/api/backup/cloud/details", { method: "POST", body: { id: st.sess.id, values } });
-        announce(`Details accepted for ${s.name}`);
-        stepFolder();
+        next.disabled = false;
+        signedIn(`Details accepted for ${s.name}`);
       } catch (err) {
-        go.disabled = false;
+        next.disabled = false;
         const field = err.data?.field;
-        if (field && inputs[field]) fieldError(inputs[field], err.message);
+        if (field && inputs[field]) errors(sSignin, [{ field: inputs[field].id, message: err.message }]);
         else { form.after(errorNotice(err.message)); $("#cloud-error").focus(); }
       }
-    });
-    return [form, go];
+    };
+    return form;
   }
 
   function cancelSession() {
     clearTimeout(st.timer);
     if (st.sess?.id) api("/api/backup/cloud/cancel", { method: "POST" }).catch(() => {});
     st.sess = null;
+    st.signedIn = false;
+    st.tested = "";
+    delete sSignin.dataset.answer;
   }
 
   function stepSignin() {
     if (svc().signin === "oauth") { if (!phoneOffered()) st.way = "browser"; startSignin(); }
-    else { st.sess = null; drawSignin(true); }
+    else { st.sess = null; st.signedIn = false; drawSignin(true); }
   }
 
   // Step 3: choose the folder -----------------------------------------------------------------------------------------
-  async function stepFolder() {
-    st.at = 2;
+  async function drawFolder() {
     clearTimeout(st.timer);
     const s = svc();
-    const name = el("input", { class: "input", id: "cloud-new-folder", value: st.folder, spellcheck: "false", autocomplete: "off", "aria-describedby": "cloud-new-folder-hint" });
+    $("#cloud-q-folder").textContent = `Where in ${s.name}?`;
+    const name = el("input", { class: "input", id: "cloud-new-folder", value: st.folderChoice === "new" ? st.folder : "starboard-backups", spellcheck: "false", autocomplete: "off", "aria-describedby": "cloud-new-folder-hint" });
     const listBox = el("div", { id: "cloud-folder-list" }, waiting(`Reading the folders in ${s.name}…`, null));
-    const go = el("button", { type: "button", class: "btn btn--primary", text: "Continue to the test" });
-    const h = frame(2, `Where in ${s.name}?`, [
-      s.folder_note ? el("p", { text: s.folder_note }) : null,
-      el("fieldset", { class: "stack-3" }, el("legend", { class: "field__label", text: "Folder for the backups" }),
+    redraw(folderBox, [s.folder_note ? el("p", { text: s.folder_note }) : null,
+      el("fieldset", { class: "stack-3", id: "cloud-folder-choice" }, el("legend", { class: "field__label", text: "Folder for the backups" }),
         el("label", { class: "check" }, el("input", { type: "radio", name: "cloud-folder", value: "", "data-new": "1", checked: st.folderChoice === "new" }),
           el("span", { class: "check__text" }, "Make a new folder (recommended)", el("span", { class: "check__hint", text: "Keeps the backups apart from your other files." }))),
         el("div", { class: "field" }, el("label", { for: "cloud-new-folder", text: "Name of the new folder" }),
           el("span", { class: "hint", id: "cloud-new-folder-hint", text: "Letters, numbers, spaces, dots and dashes, with / between folders." }), name),
-        listBox)], [go, backButton(() => { cancelSession(); stepSignin(); })]);
-    focusStep(h);
+        listBox)], $("#cloud-q-folder"));
+    name.addEventListener("input", () => { const r = folderBox.querySelector("input[data-new]"); if (r) r.checked = true; });
+    name.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); next.click(); } });
     try {
       const got = await api("/api/backup/cloud/folders", { method: "POST", body: { id: st.sess.id } });
       st.folders = got.folders;
+      if (!listBox.isConnected) return;
       listBox.replaceChildren(...(got.folders.length ? [el("p", { class: "small muted", text: `Or use a folder that is there already (${got.folders.length}):` }),
         ...got.folders.map((f) => el("label", { class: "check" }, el("input", { type: "radio", name: "cloud-folder", value: f, checked: st.folderChoice === "existing" && st.folder === f }),
           el("span", { class: "check__text", text: f })))] : [el("p", { class: "small muted", text: `${s.name} has no folders Starboard can open.` })]));
@@ -433,108 +439,130 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
       listBox.replaceChildren(el("p", { class: "small muted", text: `Starboard could not list the folders: ${w.text}. A new folder still works.` }),
         w.signin ? signinAgainButton() : null);
     }
-    go.addEventListener("click", () => {
-      const chosen = panel.body.querySelector("input[name=cloud-folder]:checked");
-      const isNew = !chosen || chosen.dataset.new;
-      const value = isNew ? name.value.trim().replace(/^\/+|\/+$/g, "") : chosen.value;
-      if (isNew && !value) { fieldError(name, "Enter a name for the new folder"); return; }
-      st.folder = value;
-      st.folderChoice = isNew ? "new" : "existing";
-      stepTest();
-    });
-    name.addEventListener("input", () => { const r = panel.body.querySelector("input[data-new]"); if (r) r.checked = true; });
+  }
+  function folderAnswer() {
+    const chosen = folderBox.querySelector("input[name=cloud-folder]:checked");
+    const isNew = !chosen || chosen.dataset.new;
+    const value = isNew ? $("#cloud-new-folder").value.trim().replace(/^\/+|\/+$/g, "") : chosen.value;
+    if (isNew && !value) { errors(sFolder, [{ field: "cloud-new-folder", message: "Enter a name for the new folder" }]); return false; }
+    st.folder = value;
+    st.folderChoice = isNew ? "new" : "existing";
+    sFolder.dataset.answer = isNew ? `${value} (a new folder)` : value;
+    return true;
   }
 
   function signinAgainButton() {
     const b = el("button", { type: "button", class: "btn", id: "cloud-signin-again", text: "Sign in again" });
-    b.addEventListener("click", () => { cancelSession(); stepSignin(); });
+    b.addEventListener("click", () => { cancelSession(); goTo("signin"); });
     return b;
   }
 
   // Step 4: test -------------------------------------------------------------------------------------------------------
-  async function stepTest() {
-    st.at = 3;
+  let testing = 0;
+  async function runTest() {
+    const mine = ++testing;
     const s = svc();
     const where = `${s.name}, ${st.folder}`;
+    st.tested = "";
+    delete sTest.dataset.answer;
     const status = el("p", { role: "status", id: "cloud-test-status", text: `Testing ${where}…` });
-    const box = el("div", { id: "cloud-test-box", class: "stack-3" }, testChecks(null, true));
-    const go = el("button", { type: "button", class: "btn btn--primary", id: "cloud-test-go", text: "Continue", disabled: true });
-    const again = el("button", { type: "button", class: "btn", id: "cloud-test-again", text: "Test again" });
-    const h = frame(3, "Test the connection", [
-      el("p", { text: `Starboard makes the folder if it is not there, writes a small file, reads it back and removes it, so a backup copy will work.` }),
-      status, box], [go, again, backButton(stepFolder)]);
-    focusStep(h);
-    go.addEventListener("click", stepSave);
-    again.addEventListener("click", stepTest);
-    again.disabled = true;
+    const checks = el("div", { id: "cloud-test-box", class: "stack-3" }, testChecks(null, true));
+    const again = el("button", { type: "button", class: "btn", id: "cloud-test-again", text: "Test again", disabled: true });
+    again.addEventListener("click", runTest);
+    redraw(testBox, [status, checks, el("p", {}, again)], $("#cloud-q-test"));
+    next.disabled = true;
     try {
       st.sess = await api("/api/backup/cloud/test", { method: "POST", body: { id: st.sess.id, folder: st.folder } });
     } catch (e) {
       st.sess = { ...st.sess, test: { ok: false, error: e.message } };
     }
-    if (st.closed || st.at !== 3) return;
+    if (st.closed || mine !== testing) return;
+    next.disabled = false;
     const t = st.sess.test || { ok: false };
     again.disabled = false;
     const w = testWords(t.error);
-    box.replaceChildren(testChecks(t, false), t.ok
+    checks.replaceChildren(testChecks(t, false), t.ok
       ? notice("success", "Connected", `Starboard can write to ${where}.${t.free != null ? ` ${formatBytes(t.free)} free there.` : ""}`)
       : el("div", { class: "notice", "data-tone": "danger", id: "cloud-error", tabindex: "-1" }, icon("circle-alert"),
         el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: "The test did not work" }), el("p", { text: w.text })),
         w.signin ? signinAgainButton() : null));
     status.textContent = t.ok ? `Connected: Starboard can write to ${where}` : `The test did not work: ${w.text}`;
     status.className = "visually-hidden";  // said once; the checks and the notice show it
-    go.disabled = !t.ok;
-    (t.ok ? go : $("#cloud-error"))?.focus();
+    if (t.ok) { st.tested = testKey(); sTest.dataset.answer = `Passed${t.free != null ? `, ${formatBytes(t.free)} free` : ""}`; }
+    if (at() === "test") (t.ok ? next : $("#cloud-error"))?.focus();
   }
 
-  // Step 5: save ------------------------------------------------------------------------------------------------------
-  function stepSave() {
-    st.at = 4;
-    const s = svc();
-    const keep = el("input", { class: "input input--narrow", id: "cloud-keep", type: "number", min: "1", max: "50", value: String(list.keep || 5), inputmode: "numeric", "aria-describedby": "cloud-keep-hint" });
-    const mine = el("input", { class: "input", id: "cloud-password", type: "password", autocomplete: "current-password", "aria-describedby": "cloud-password-hint" });
-    const row = (what, answer, to) => {
-      const b = el("button", { type: "button", class: "btn btn--quiet" }, "Change", el("span", { class: "visually-hidden", text: ` ${what.toLowerCase()}` }));
-      b.addEventListener("click", to);
-      return el("tr", {}, el("th", { scope: "row", "data-label": "What", text: what }), el("td", { "data-label": "Your answer", text: answer }), el("td", { "data-label": "" }, b));
-    };
-    const signedIn = s.signin === "oauth" ? (st.sess.account ? `Signed in as ${st.sess.account}` : `Signed in${st.way === "phone" ? " on your phone" : " in this browser"}`) : s.signin === "paste" ? "Your own rclone.conf" : "With the details you entered";
-    const table = el("div", { class: "table-wrap", "data-stack": true }, el("table", { class: "table table--fixed table--middle" },
-      el("caption", { class: "visually-hidden", text: "What will be saved" }),
-      el("colgroup", {}, el("col", { class: "col-quarter" }), el("col"), el("col", { class: "col-state" })),
-      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "What" }), el("th", { scope: "col", text: "Your answer" }), el("th", { scope: "col" }, el("span", { class: "visually-hidden", text: "Change" })))),
-      el("tbody", {}, row("Service", s.name, () => { cancelSession(); stepService(); }), row("Sign-in", signedIn, () => { cancelSession(); stepSignin(); }),
-        row("Folder", st.folder, stepFolder))));
-    const go = el("button", { type: "submit", class: "btn btn--primary", form: "cloud-save", id: "cloud-save-go", text: "Save and finish" });
-    const form = el("form", { class: "form-stack", id: "cloud-save", novalidate: true },
-      el("div", { class: "field" }, el("label", { for: "cloud-keep", text: "Keep the newest" }),
-        el("span", { class: "hint", id: "cloud-keep-hint", text: `How many full backups stay in ${s.name}. Older ones there are removed. From 1 to 50.` }), keep),
-      el("div", { class: "field" }, el("label", { for: "cloud-password", text: "Your Starboard password" }),
-        el("span", { class: "hint", id: "cloud-password-hint", text: "Asked each time where the copies go changes." }), mine));
-    const h = frame(4, "Check and save", [table, form,
-      el("p", { class: "small muted", text: "After saving, each new full backup is copied there. Test connection on the page checks it again at any time." })],
-    [go, backButton(stepTest)]);
-    focusStep(h);
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      fieldError(keep, ""); fieldError(mine, "");
-      const n = Number(keep.value);
-      if (!Number.isInteger(n) || n < 1 || n > 50) { fieldError(keep, "Give a number from 1 to 50"); return; }
-      if (!mine.value) { fieldError(mine, NEED_PASSWORD); return; }
-      go.disabled = true;
-      try {
-        await api("/api/backup/cloud/save", { method: "POST", body: { id: st.sess.id, keep: n, password: mine.value } });
-        st.saved = true;
-        panel.close();
-        announce(`Saved: each new full backup is copied to ${s.name}, ${st.folder}`);
-        onSaved?.();
-      } catch (err) {
-        go.disabled = false;
-        if (err.status === 401 || err.status === 429 || /password/i.test(err.message)) fieldError(mine, err.message);
-        else { form.after(errorNotice(err.message)); $("#cloud-error").focus(); }
+  // Each step's own check before Continue moves on (the part's wizard-next) -----------------------------------------------
+  box.addEventListener("wizard-next", (e) => {
+    const { step: name, toCheck } = e.detail;
+    const stop = () => e.preventDefault();
+    if (name === "service") {
+      const v = cards.querySelector("input:checked")?.value;
+      if (st.service?.id !== v) {
+        cancelSession();
+        st.service = services.find((s) => s.id === v);
+        st.folderChoice = "new";
+        st.folder = "starboard-backups";
+        delete sFolder.dataset.answer;
+        if (toCheck) { stop(); goTo("signin"); }
       }
-    });
-  }
+      return;
+    }
+    if (name === "signin" && !st.signedIn) {
+      stop();
+      if (sendSignin) sendSignin();
+      else announce(`Starboard is waiting for the sign-in to ${svc().name}. It moves on by itself.`);
+      return;
+    }
+    if (name === "folder" && !folderAnswer()) { stop(); return; }
+    if (name === "test" && !tested()) {
+      stop();
+      // No answer to point at: the test's own result says what went wrong, with Test again or Sign in again
+      if ($("#cloud-test-again")?.disabled) announce("The test is still running"); else $("#cloud-error")?.focus();
+      return;
+    }
+    if (name === "keep") {
+      const n = Number(keep.value);
+      if (!Number.isInteger(n) || n < 1 || n > 50) { stop(); errors(sKeep, [{ field: "cloud-keep", message: "Give a number from 1 to 50" }]); return; }
+      sKeep.dataset.answer = `The newest ${n}`;
+    }
+    // Going to Check your answers with the folder or the sign-in changed since the test: test again first, then the answers
+    if (toCheck && name !== "test" && !tested()) { stop(); goTo(st.signedIn ? "test" : "signin", true); }
+  });
+  // What each step does when it is shown, by Continue, Back, Change or the browser's Back
+  box.addEventListener("wizard-step", (e) => {
+    const name = e.detail.step;
+    if (name !== "signin") clearTimeout(st.timer);
+    if (name === "signin") { if (!st.sess || (!st.signedIn && ["failed", "expired"].includes(st.sess.state))) stepSignin(); else { drawSignin(true); follow(); } }
+    if (name === "folder") drawFolder();
+    if (name === "test" && !tested()) runTest();
+    if (name === "keep") keepHint.textContent = `How many full backups stay in ${svc()?.name || "the service"}. Older ones there are removed. From 1 to 50.`;
+    if (name === "check") {
+      if (!sKeep.dataset.answer) sKeep.dataset.answer = `The newest ${keep.value}`;
+      const word = `Copy backups to ${svc().name}`;
+      box.dataset.finish = word;
+      finish.textContent = word;
+    }
+  });
+  box.addEventListener("wizard-finish", async () => {
+    const s = svc();
+    SharedComponents.clearErrors(sCheck);
+    const n = Number(keep.value);
+    if (!mine.value) { errors(sCheck, [{ field: "cloud-password", message: NEED_PASSWORD }]); return; }
+    finish.disabled = true;
+    try {
+      await api("/api/backup/cloud/save", { method: "POST", body: { id: st.sess.id, keep: n, password: mine.value } });
+      st.saved = true;
+      panel.close();
+      announce(`Saved: each new full backup is copied to ${s.name}, ${st.folder}`);
+      onSaved?.();
+    } catch (err) {
+      finish.disabled = false;
+      if (err.status === 401 || err.status === 429 || /password/i.test(err.message)) errors(sCheck, [{ field: "cloud-password", message: err.message }]);
+      else { sCheck.querySelector("#cloud-error")?.remove(); mine.closest(".field").after(errorNotice(err.message)); $("#cloud-error").focus(); }
+    }
+  });
 
-  if (startAt === "signin" && st.service) stepSignin(); else stepService();
+  SharedComponents.setupWizards(panel.body);
+  if (startAt === "signin" && st.service) goTo("signin"); else $("#cloud-q-service")?.focus();
 }

@@ -796,45 +796,90 @@ if (addApp) {
   check("T-PLEX", "Escape closes the panel and focus goes back to Add an app", /^Add an app/.test(closed.text), JSON.stringify(closed));
 }
 
-// T-WIZARD (DASH-565) The switch wizard by keyboard alone: Switch with help is reached with Tab and opens the slide-out with focus on the
-// step's heading, a group of radio buttons is one Tab stop moved with the arrow keys, Next goes to step 2 and focus goes to its
-// heading, Back returns, the step is said as text ("Step 1 of 3"), and Escape closes it with focus back on Switch with help.
+// T-WIZARD (DASH-565, DASH-630) The switch wizard by keyboard alone, on the shared wizard part: Switch with help is reached with
+// Tab and opens the slide-out with focus on the step's heading, the step is said as text ("Step 1 of 3"), a group of radio
+// buttons is one Tab stop moved with the arrow keys, Continue goes to step 2 with focus on its heading. The browser's Back
+// goes to step 1 as it was left and Forward returns (R1). Check your answers has a row for each answer with Change named for
+// it; Change returns to that step and its Continue then goes straight back to the answers (R2); the confirm button names the
+// action. Escape closes it with focus back on Switch with help, and the browser's history is as it was before it opened.
+const msMock = async () => page.evaluate(async () => {
+  const real = window.api;
+  const mig = { problem: "", inside: "/data/media", libraries: [{ name: "Films", type: "movies", folders: ["/data/media/movies"], action: "add", why: "" }],
+    users: [{ name: "Sam", action: "add", why: "" }], history: { can: true, says: "Read from Jellyfin and marked in Emby for each person with the same name." } };
+  const done = { state: "done", said: "Done. The old media server stays added, and you can go back to it for 24 hours.", steps: [
+    { part: "libraries", title: "Libraries", state: "done", said: "Added 1 library to Emby", items: [] }, { part: "switch", title: "The switch", state: "done", said: "Emby is now your media server", items: [] }] };
+  window.api = async (p, o) => {
+    if (p === "/api/media-server" && !o) return { ...(await real(p, o)), available: [{ id: "jellyfin", name: "Jellyfin", page: "/settings-jellyfin.html", set_up: true, has_app: true }, { id: "emby", name: "Emby", page: "/settings-jellyfin.html", set_up: true, has_app: true }], added: ["jellyfin", "emby"] };
+    if (p === "/api/media-server/plan") return { ...(await real(p, o)), migration: mig, check: { ok: true, name: "Emby", said: "It answered.", libraries: ["Films"] } };
+    if (p === "/api/media-server/migrate") return done;
+    return real(p, o);
+  };
+  await startMediaServer();
+});
+const panelText = () => page.evaluate(() => document.getElementById("side-panel")?.innerText || "");
 await page.goto(`${base}/settings-jellyfin.html`);
 await settle();
-const sw1 = await tabTo((f) => f.tag === "BUTTON" && /^Switch with help/.test(f.text), 80);
+await msMock();
+await settle();
+const historyBefore = await page.evaluate(() => ({ length: history.length, state: JSON.stringify(history.state) }));
+const sw1 = await tabTo((f) => f.tag === "BUTTON" && /^Switch with help/.test(f.text), 200);
 check("T-WIZARD", "Tab reaches Switch with help", !!sw1, sw1 ? sw1.text : "not reached");
 if (sw1) {
   await page.keyboard.press("Enter");
   await settle();
   const first = await focus();
-  check("T-WIZARD", "the wizard opens with focus on the step's heading", first.id === "wizard-step-h" && first.inPanel, JSON.stringify(first));
-  check("T-WIZARD", "the step is said in words", /Step 1 of 3/.test(await page.evaluate(() => document.getElementById("side-panel")?.innerText || "")));
+  check("T-WIZARD", "the wizard opens with focus on the step's heading", first.id === "wizard-q-way" && first.inPanel, JSON.stringify(first));
+  check("T-WIZARD", "the step is said in words", /Step 1 of 3/.test(await panelText()));
   const radio = await tabTo((f) => f.tag === "INPUT" && f.name === "wizard-way", 6);
   check("T-WIZARD", "Tab reaches the way to switch, one stop for the group", !!radio, radio ? radio.id : "not reached");
   if (radio) {
     await page.keyboard.press("ArrowDown");
     const moved = await focus();
     check("T-WIZARD", "the Down arrow moves to the next way", moved.id === "wizard-way-migrate", JSON.stringify(moved));
-    const nextBtn = await tabTo((f) => f.tag === "BUTTON" && f.text === "Next", 4);
-    check("T-WIZARD", "Tab reaches Next", !!nextBtn);
+    const nextBtn = await tabTo((f) => f.tag === "BUTTON" && f.text === "Continue", 6);
+    check("T-WIZARD", "Tab reaches Continue, first in the foot", !!nextBtn);
     if (nextBtn) {
       await page.keyboard.press("Enter");
       await settle();
       const second = await focus();
-      check("T-WIZARD", "Next moves focus to the new step's heading", second.id === "wizard-step-h" && /Step 2 of 3/.test(await page.evaluate(() => document.getElementById("side-panel").innerText)), JSON.stringify(second));
-      const backBtn = await tabTo((f) => f.tag === "BUTTON" && f.text === "Back", 6);
-      if (backBtn) {
+      check("T-WIZARD", "Continue moves focus to the new step's heading", second.id === "wizard-q-target" && /Step 2 of 3/.test(await panelText()), JSON.stringify(second));
+      await page.goBack();
+      await settle();
+      const popped = await focus();
+      const kept = await page.evaluate(() => document.getElementById("wizard-way-migrate")?.checked);
+      check("T-WIZARD", "the browser's Back goes to step 1 as it was left, with focus on its heading (R1)", popped.id === "wizard-q-way" && kept && /Step 1 of 3/.test(await panelText()) && !!(await page.locator("#side-panel").count()), JSON.stringify(popped));
+      await page.goForward();
+      await settle();
+      check("T-WIZARD", "the browser's Forward returns to step 2", (await focus()).id === "wizard-q-target" && /Step 2 of 3/.test(await panelText()));
+      const toCheck = await tabTo((f) => f.tag === "BUTTON" && f.text === "Check your answers", 8);
+      check("T-WIZARD", "the last question's button says Check your answers", !!toCheck);
+      if (toCheck) {
         await page.keyboard.press("Enter");
         await settle();
-        const again = await focus();
-        check("T-WIZARD", "Back returns to step 1 with focus on its heading", again.id === "wizard-step-h" && /Step 1 of 3/.test(await page.evaluate(() => document.getElementById("side-panel").innerText)), JSON.stringify(again));
-      } else check("T-WIZARD", "Tab reaches Back", false, "not reached");
+        const rows = await page.evaluate(() => [...document.querySelectorAll("#side-panel .wizard-summary--check li")].map((li) => ({ q: li.querySelector("b")?.textContent, change: li.querySelector("a")?.textContent.trim() })));
+        check("T-WIZARD", "Check your answers has a row for each answer, each with Change named for it (R2)", (await focus()).id === "wizard-q-check" && rows.length === 2 && rows.every((r) => r.change === `Change ${r.q}`), JSON.stringify(rows));
+        await page.waitForFunction(() => /^(Carry across and switch to|Switch to|Use no media server)/.test(document.querySelector("#side-panel [data-wizard-act=finish]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+        const fin = await page.evaluate(() => document.querySelector("#side-panel [data-wizard-act=finish]")?.textContent || "");
+        check("T-WIZARD", "the confirm button names the action", /^(Carry across and switch to|Switch to) Emby$/.test(fin), fin);
+        const change = await tabTo((f) => f.tag === "A" && f.text === "Change How to switch", 12);
+        check("T-WIZARD", "Tab reaches Change How to switch", !!change);
+        if (change) {
+          await page.keyboard.press("Enter");
+          await settle();
+          check("T-WIZARD", "Change returns to that step with focus on its heading", (await focus()).id === "wizard-q-way");
+          const again = await tabTo((f) => f.tag === "BUTTON" && f.text === "Check your answers", 8);
+          if (again) { await page.keyboard.press("Enter"); await settle(); }
+          check("T-WIZARD", "and its Continue goes straight back to Check your answers", !!again && (await focus()).id === "wizard-q-check" && /Step 3 of 3/.test(await panelText()));
+        }
+      }
     }
   }
   await page.keyboard.press("Escape");
   await settle();
   const out = await focus();
   check("T-WIZARD", "Escape closes the wizard and focus goes back to Switch with help", /^Switch with help/.test(out.text), JSON.stringify(out));
+  const historyAfter = await page.evaluate(() => ({ length: history.length, state: JSON.stringify(history.state) }));
+  check("T-WIZARD", "closing it takes the browser back past its steps, to the page's own history state", historyAfter.state === historyBefore.state, JSON.stringify([historyBefore, historyAfter]));
 }
 
 // T-COMPARE (DASH-580) The comparison on the Plug-ins catalogue: each chart has a heading, bars that Tab reaches with their words, and a
@@ -960,20 +1005,7 @@ check("T-CAN", "it follows Installed side by side", can.after, "order");
 // in a polite live region, focus lands on Close when it ends, and Escape returns focus to Switch with help.
 await page.goto(`${base}/settings-jellyfin.html`);
 await settle();
-await page.evaluate(async () => {
-  const real = window.api;
-  const mig = { problem: "", inside: "/data/media", libraries: [{ name: "Films", type: "movies", folders: ["/data/media/movies"], action: "add", why: "" }],
-    users: [{ name: "Sam", action: "add", why: "" }], history: { can: true, says: "Read from Jellyfin and marked in Emby for each person with the same name." } };
-  const done = { state: "done", said: "Done. The old media server stays added, and you can go back to it for 24 hours.", steps: [
-    { part: "libraries", title: "Libraries", state: "done", said: "Added 1 library to Emby", items: [] }, { part: "switch", title: "The switch", state: "done", said: "Emby is now your media server", items: [] }] };
-  window.api = async (p, o) => {
-    if (p === "/api/media-server" && !o) return { ...(await real(p, o)), available: [{ id: "jellyfin", name: "Jellyfin", page: "/settings-jellyfin.html", set_up: true, has_app: true }, { id: "emby", name: "Emby", page: "/settings-jellyfin.html", set_up: true, has_app: true }], added: ["jellyfin", "emby"] };
-    if (p === "/api/media-server/plan") return { ...(await real(p, o)), migration: mig, check: { ok: true, name: "Emby", said: "It answered.", libraries: ["Films"] } };
-    if (p === "/api/media-server/migrate") return done;
-    return real(p, o);
-  };
-  await startMediaServer();
-});
+await msMock();
 await settle();
 const sw3 = await tabTo((f) => f.tag === "BUTTON" && /^Switch with help/.test(f.text), 200);
 if (sw3) {
@@ -982,7 +1014,7 @@ if (sw3) {
   const r3 = await tabTo((f) => f.tag === "INPUT" && f.name === "wizard-way", 12);
   if (r3) await page.keyboard.press("ArrowDown");
   for (let i = 0; i < 2; i++) {
-    const n = await tabTo((f) => f.tag === "BUTTON" && f.text === "Next", 12);
+    const n = await tabTo((f) => f.tag === "BUTTON" && /^(Continue|Check your answers)$/.test(f.text), 12);
     if (n) { await page.keyboard.press("Enter"); await settle(); }
   }
   await page.waitForFunction(() => /^Carry across/.test([...document.querySelectorAll("#side-panel button")].map((b) => b.textContent).find((t) => /^Carry across/.test(t)) || ""), null, { timeout: 8000 }).catch(() => {});
@@ -1076,9 +1108,9 @@ await page.evaluate(() => { const h = document.querySelector("#places-add"); h.f
 const connect30 = await tabTo((f) => f.id === "place-add-drive", 10);
 check("T30", "Tab reaches Google Drive in Add a place", !!connect30);
 await page.keyboard.press("Enter");
-await page.locator("#cloud-step-heading").waitFor({ timeout: 8000 }).catch(() => {});
+await page.locator("#cloud-q-signin:visible").waitFor({ timeout: 8000 }).catch(() => {});
 const f30 = await focus();
-check("T30", "the slide-out opens at the sign-in with focus on its heading", f30.id === "cloud-step-heading" && f30.inPanel, `${f30.tag} ${f30.id}`);
+check("T30", "the slide-out opens at the sign-in with focus on its heading", f30.id === "cloud-q-signin" && f30.inPanel && /Step 2 of 6/.test(await page.evaluate(() => document.getElementById("side-panel")?.innerText || "")), `${f30.tag} ${f30.id}`);
 const go30 = true;
 const way30 = await tabTo((f) => f.tag === "INPUT" && f.inPanel && f.name === "cloud-way", 6);
 check("T30", "Tab reaches the two ways to sign in", !!go30 && !!way30);
@@ -1108,7 +1140,7 @@ const dropbox30 = await tabTo((f) => f.id === "place-add-dropbox", 14);
 check("T30", "Tab reaches Dropbox in Add a place", !!dropbox30);
 await page.keyboard.press("Enter");
 await page.locator("#cloud-open-signin").waitFor({ timeout: 15000 }).catch(() => {});
-check("T30", "the link way opens with focus on its heading", (await focus()).id === "cloud-step-heading");
+check("T30", "the link way opens with focus on its heading", (await focus()).id === "cloud-q-signin");
 const link30 = await tabTo((f) => f.id === "cloud-open-signin", 4);
 check("T30", "Tab reaches Open the sign-in page", !!link30 && link30.inPanel);
 const clip30 = await tabTo((f) => f.id === "cloud-answer-clipboard" || f.id === "cloud-answer", 3);
@@ -1121,15 +1153,70 @@ if (hasClip30) {
   check("T30", "an empty or refused clipboard is said in a status, and focus goes to the box", status30.role === "status" && status30.text.length > 10 && (await focus()).id === "cloud-answer", `${status30.role} ${status30.text}`);
 } else if (!clip30 || clip30.id !== "cloud-answer") await tabTo((f) => f.id === "cloud-answer", 2);
 await page.keyboard.press("Enter");
-await page.waitForTimeout(300);
-const empty30 = await page.evaluate(() => ({ invalid: document.querySelector("#cloud-answer")?.getAttribute("aria-invalid"), words: document.querySelector("#cloud-answer-error")?.textContent || "", id: document.activeElement?.id }));
-check("T30", "Enter on an empty box says what to paste beside the box and keeps focus there", empty30.invalid === "true" && /Paste the address/.test(empty30.words) && empty30.id === "cloud-answer", JSON.stringify(empty30));
-const go30b = await tabTo((f) => f.id === "cloud-answer-go", 4);
+await page.waitForTimeout(400);
+const empty30 = await page.evaluate(() => { const sum = document.querySelector("#cloud-step-signin .error-summary:not([hidden])");
+  return { invalid: document.querySelector("#cloud-answer")?.getAttribute("aria-invalid"), words: document.querySelector("#cloud-answer-error")?.textContent || "", title: sum?.querySelector(".error-summary__title")?.textContent || "",
+    link: sum?.querySelector("a")?.getAttribute("href") || "", onSummary: document.activeElement === sum }; });
+check("T30", "Enter on an empty box shows There is a problem with a link to the box, and says it beside the box (R4)", empty30.invalid === "true" && /Paste the address/.test(empty30.words) && empty30.title === "There is a problem" && empty30.link === "#cloud-answer" && empty30.onSummary, JSON.stringify(empty30));
+const go30b = await tabTo((f) => f.id === "cloud-next", 12);
 check("T30", "Tab reaches Continue inside the slide-out", !!go30b && go30b.inPanel);
+// The whole way through (DASH-630): a right address signs in and moves to the folder by itself; the browser's Back goes to the
+// sign-in step and Forward returns (R1); the test, how many to keep, then Check your answers with a row and Change for each
+// answer; Change Folder goes to the folder, and Continue there tests again and then returns to the answers (R2); Save names the
+// action; an empty password shows the error summary (R4); Escape closes it and the page's own history is as before.
+const answer30 = await page.evaluate(() => { const u = new URL(document.getElementById("cloud-open-signin").href); return `http://localhost:53682/?state=${u.searchParams.get("state")}&code=example`; });
+await page.locator("#cloud-answer").fill(answer30);
+await page.locator("#cloud-answer").focus();
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => document.activeElement?.id === "cloud-q-folder", null, { timeout: 15000 }).catch(() => {});
+check("T30", "signed in, it moves to the folder by itself with focus on the step's heading", (await focus()).id === "cloud-q-folder");
+await page.goBack();
+await settle();
+check("T30", "the browser's Back goes to the sign-in step, which says it is signed in (R1)", (await focus()).id === "cloud-q-signin" && /Signed in/.test(await page.evaluate(() => document.getElementById("cloud-step-signin")?.innerText || "")));
+await page.goForward();
+await settle();
+check("T30", "the browser's Forward returns to the folder", (await focus()).id === "cloud-q-folder");
+const toTest30 = await tabTo((f) => f.id === "cloud-next", 20);
+if (toTest30) await page.keyboard.press("Enter");
+await page.waitForFunction(() => document.activeElement?.id === "cloud-next" && !document.activeElement.disabled, null, { timeout: 15000 }).catch(() => {});
+check("T30", "the test passes and focus is on Continue", (await focus()).id === "cloud-next" && /Connected/.test(await page.evaluate(() => document.getElementById("cloud-step-test")?.innerText || "")));
+await page.keyboard.press("Enter");
+await settle();
+check("T30", "how many to keep is its own question", (await focus()).id === "cloud-q-keep");
+const toCheck30 = await tabTo((f) => f.id === "cloud-next", 8);
+check("T30", "its button says Check your answers", !!toCheck30 && toCheck30.text === "Check your answers", toCheck30 ? toCheck30.text : "not reached");
+await page.keyboard.press("Enter");
+await settle();
+const rows30 = await page.evaluate(() => [...document.querySelectorAll("#cloud-step-check .wizard-summary--check li")].map((li) => ({ q: li.querySelector("b")?.textContent, a: li.querySelector("b + span")?.textContent, change: li.querySelector("a")?.textContent.trim() })));
+check("T30", "Check your answers has a row for each answer, each with Change named for it (R2)", (await focus()).id === "cloud-q-check" && rows30.length === 5 && rows30.every((r) => r.a && r.change === `Change ${r.q}`), JSON.stringify(rows30));
+check("T30", "the confirm button names the action", (await page.evaluate(() => document.getElementById("cloud-save-go")?.textContent)) === "Copy backups to Dropbox");
+const change30 = await tabTo((f) => f.tag === "A" && f.text === "Change Folder", 12);
+check("T30", "Tab reaches Change Folder", !!change30);
+if (change30) {
+  await page.keyboard.press("Enter");
+  await settle();
+  check("T30", "Change returns to the folder with focus on its heading", (await focus()).id === "cloud-q-folder");
+  await page.locator("#cloud-new-folder").fill("starboard-other");
+  const back30 = await tabTo((f) => f.id === "cloud-next", 20);
+  check("T30", "its button says Check your answers", !!back30 && back30.text === "Check your answers");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "cloud-next" && !document.activeElement.disabled, null, { timeout: 15000 }).catch(() => {});
+  check("T30", "a changed folder is tested again first", /starboard-other/.test(await page.evaluate(() => document.getElementById("cloud-step-test")?.innerText || "")));
+  await page.keyboard.press("Enter");
+  await settle();
+  const folderRow = await page.evaluate(() => [...document.querySelectorAll("#cloud-step-check .wizard-summary--check li")].find((li) => li.querySelector("b")?.textContent === "Folder")?.textContent || "");
+  check("T30", "then it returns to Check your answers with the new folder", (await focus()).id === "cloud-q-check" && /starboard-other/.test(folderRow), folderRow);
+}
+const save30 = await tabTo((f) => f.id === "cloud-save-go", 20);
+if (save30) await page.keyboard.press("Enter");
+await page.waitForTimeout(400);
+const pw30 = await page.evaluate(() => { const sum = document.querySelector("#cloud-step-check .error-summary:not([hidden])"); return { title: sum?.querySelector(".error-summary__title")?.textContent || "", link: sum?.querySelector("a")?.getAttribute("href") || "", onSummary: document.activeElement === sum }; });
+check("T30", "Save with no password shows There is a problem with a link to the password (R4)", pw30.title === "There is a problem" && pw30.link === "#cloud-password" && pw30.onSummary, JSON.stringify(pw30));
 await page.keyboard.press("Escape");
-await page.waitForTimeout(600);
+await page.waitForTimeout(800);
 const f30d = await focus();
 check("T30", "Escape closes it and gives focus back to Dropbox", f30d.id === "place-add-dropbox" && !(await page.locator("#side-panel").count()), `${f30d.tag} ${f30d.id}`);
+check("T30", "and the page's own history state is back", (await page.evaluate(() => history.state?.wizard)) === undefined);
 
 // T31 Bring in media by keyboard alone (DASH-455): the whole step, part by part. After each Continue, focus is on the
 // part's heading; the picker opens on its places with focus on the first place, opens a disk and a folder with Enter,

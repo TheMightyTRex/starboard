@@ -13,6 +13,8 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
          # the wizards show the error summary "There is a problem" on a step with errors (wizardProblem, 28 November 2026)
          "settings-ai.js": ["error-summary", "secret-field", "wizard-steps"], "install.js": ["error-summary"], "list-table.js": ["data-list"],
          "settings-setup.js": ["error-summary"], "bring-in.js": ["error-summary", "slide-out-wizard"], "backup-places.js": ["error-summary", "wizard-steps", "slide-out-wizard"],
+         # Switch media server on the shared wizard part (DASH-630)
+         "media-server-wizard.js": ["error-summary", "wizard-steps", "slide-out-wizard"],
          # the topic tabs on long settings pages and the list switch on Wanted (page-topics, DASH-734)
          "settings-core.js": ["page-topics"], "library-settings.js": ["page-topics"], "wanted.js": ["page-topics"], "plugins.js": ["page-topics"],
          # Restore, Backup and Tdarr draw their sections in the page-topics layout (settings.css keeps no copy of it, DASH-741)

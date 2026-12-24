@@ -121,7 +121,7 @@ The wizard is for moving over from one media server to another. It changes nothi
 back, set out under Go back, still lasts 24 hours.
 
 1. Under **Choose a media server**, select **Switch with help**. A panel opens.
-2. On **Step 1**, choose how to switch, then **Next**:
+2. On **Step 1**, choose how to switch, then **Continue**:
    - **Import your own media** adds libraries for your Films, Series and Music folders to the new media server. Nothing is copied from the old one.
    - **Migrate from your old media server** brings libraries, users and what was watched across, as far as the new media
      server can take them.
@@ -129,8 +129,8 @@ back, set out under Go back, still lasts 24 hours.
 
    ![The Switch media server panel, step 1, with the three ways to switch (step 2) outlined, with example data](../images/choose-your-media-server-10-wizard-start.png)
 
-3. On **Step 2**, choose the media server, or **None**, then **Next**. Only media servers that are added are listed.
-4. On **Step 3**, read what Starboard found. It asks the new media server to answer first. Then it lists:
+3. On **Step 2**, choose the media server, or **None**, then **Check your answers**. Only media servers that are added are listed.
+4. On **Step 3**, **Check your answers**, each answer has **Change**. Under the answers, read what Starboard found. It asks the new media server to answer first. Then it lists:
    - what moves;
    - what cannot move (collections, hand-made artwork, Live TV settings and each server's own plug-ins);
    - what keeps working with no change (your download apps, Reelix and anything else that saves into your media
