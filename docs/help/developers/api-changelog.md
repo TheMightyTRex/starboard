@@ -15,6 +15,12 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.37.0, 24 December 2026
+
+- **Added:** the capability `download-operations` and the permission `downloads:control`. A plug-in pauses, resumes and rechecks downloads in qBittorrent, SABnzbd and NZBGet through Starboard. Read [Download apps](plugin-api-reference.md#download-apps-api-137).
+- **Added:** `jellyfin:manage` also lists and changes a library's options and reads and changes one setting of a Jellyfin plug-in. Read [Jellyfin settings](plugin-api-reference.md#jellyfin-settings-api-137).
+- **Security:** a change to Jellyfin's settings waits for a person to review it. Starboard reads what Jellyfin has now and lays only the reviewed change over it. It never reads out or changes a setting whose name suggests a key or password. The plug-in never gets the download apps' keys or qBittorrent's sign-in.
+
 ## Plug-in API 1.36.0, 22 December 2026
 
 - **Added:** the capability `own-app-password` and the operation `navidrome.library.scan`. An own app with no API key, such as Navidrome, signs in with its admin's user name and password. Read [An app that signs in with a password](plugin-api-reference.md#an-app-that-signs-in-with-a-password-api-136).

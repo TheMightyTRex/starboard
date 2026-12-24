@@ -44,6 +44,16 @@ password in a secret setting that is "sealed": Starboard encrypts it when the pe
 form, which asks for Starboard's password (starboard/sealed.py). Starboard opens it only for a call, and sends a
 salted MD5 token, never the password itself. Navidrome answers 200 even when it refuses, so the answer is always read.
 
+Downloads and Jellyfin settings (plug-in API 1.37, capability app-operations-more, DASH-883): the permission
+downloads:control reaches the download apps saved in Starboard (qBittorrent, SABnzbd and NZBGet) to pause, resume
+and recheck. qBittorrent takes the API key Starboard made for it or, before qBittorrent 5.2, a cookie sign-in with the
+password Install apps made up (kept in data/stack/.env, never handed out); SABnzbd takes its key in a form, never in
+the address; NZBGet its control user and password. Each answers 200 when it refuses, so the answer is always read.
+jellyfin:manage also changes a library's options and a Jellyfin plug-in's settings, each after a person reviews it.
+Such an operation "merges": Starboard reads the current settings from the app, lays the reviewed changes over them
+and sends the whole back, so nothing else changes. A named setting must be there already, keeps its type, and can
+never be one whose name suggests a key or password.
+
 Nothing runs at rest: no thread, no timer. The rate buckets hold one small entry for each plug-in and operation used in
 the last hour, pruned when read; the waiting reviews hold at most 5 for each plug-in.
 """
@@ -64,7 +74,13 @@ OP = re.compile(r"^[a-z][a-z0-9-]{1,30}(\.[a-z][a-z0-9-]{1,30}){1,3}$")
 RATE = re.compile(r"^([1-9][0-9]{0,3})/(minute|hour)$")
 HOLE = re.compile(r"\{([a-z][a-z0-9_]{0,30})\}")
 WINDOW = {"minute": 60, "hour": 3600}
-KINDS = ("id", "number", "choice", "bool", "from")
+KINDS = ("id", "number", "choice", "bool", "from", "text")  # text: API 1.37, never in a path
+TEXT_ARG = re.compile(r"^[^\x00-\x1f\x7f]{0,200}$")
+SAVED_AUTH = ("mediabrowser", "x-api-key", "qbittorrent", "sabnzbd", "nzbget")  # nzbget and the others: API 1.37
+SAVED_NAMES = {"jellyfin": "Jellyfin", "reelix": "Reelix", "qbittorrent": "qBittorrent", "sabnzbd": "SABnzbd", "nzbget": "NZBGet"}
+# API 1.37 (DASH-883): a permission shared by several apps, such as the download apps
+SHARED = {"downloads:control": ("qbittorrent", "sabnzbd", "nzbget")}
+MAX_FIELDS = 200
 KEEP_KINDS = ("text", "hex32", "number", "bool")
 METHODS = ("GET", "POST", "DELETE")
 GATES = ("none", "person")
@@ -146,7 +162,7 @@ def app_problems(name, a):
     if not (isinstance(a, dict) and APP.match(str(name)) and isinstance(a.get("name"), str)):
         return [f"{name}: an app needs a plain id and a name"]
     if "plugin" not in a:
-        return [] if a.get("auth") in ("mediabrowser", "x-api-key") else [f"{name}: auth must be mediabrowser or x-api-key"]
+        return [] if a.get("auth") in SAVED_AUTH else [f"{name}: auth must be one of {', '.join(SAVED_AUTH)}"]
     out = []
     if not APP.match(str(a.get("plugin"))) or not re.match(r"^[a-z0-9-]{1,30}$", str(a.get("container"))):
         out.append(f"{name}: plugin and container must be plain ids")
@@ -206,7 +222,8 @@ def problems(op, apps):
     own = isinstance(apps.get(op.get("app")), dict) and "plugin" in apps[op.get("app")]
     if own and op.get("permission") != OWN_PERMISSION:
         out.append(f"{op.get('id')}: an own app's operation has the permission {OWN_PERMISSION}")
-    elif not own and (op.get("permission") not in plugins.APP_OPERATIONS or not str(op.get("permission")).startswith(str(op.get("app")) + ":")):
+    elif not own and (op.get("permission") not in plugins.APP_OPERATIONS
+                      or not (str(op.get("permission")).startswith(str(op.get("app")) + ":") or op.get("app") in SHARED.get(op.get("permission"), ()))):
         out.append(f"{op.get('id')}: permission must be one of the app's own operation permissions, never a whole key")
     if "said" in op and not (isinstance(op["said"], str) and 0 < len(op["said"]) <= 160
                              and all(f in (op.get("keep") or {}) for f in SAID_HOLE.findall(op["said"]))):
@@ -246,11 +263,48 @@ def problems(op, apps):
     for hole in HOLE.findall(str(path)):
         if hole not in args or args[hole]["kind"] not in ("id", "choice", "number", "from") or not (args[hole].get("required") or args[hole]["kind"] == "from"):
             out.append(f"{op.get('id')}: the path hole {hole} must be a required id, choice or number")
+    if "form" in op and not (op["form"] is True and op.get("method") == "POST" and isinstance(op.get("body"), dict)
+                             and all(isinstance(v, str) for v in op["body"].values())):
+        out.append(f"{op.get('id')}: form is true, on a POST whose body is plain words")
+    if "merge" in op:
+        out += merge_problems(op)
     keep = op.get("keep")
-    if not isinstance(keep, dict) or any(k not in KEEP_KINDS for k in keep.values()):
+    if isinstance(keep, dict) and "*" in keep:  # API 1.37: every plain field, except ones that look like a key or password
+        if keep != {"*": "any"} or op.get("list") is not None:
+            out.append(f"{op.get('id')}: keep * is alone, with the kind any, on one object")
+    elif not isinstance(keep, dict) or any(k not in KEEP_KINDS for k in keep.values()):
         out.append(f"{op.get('id')}: keep must name fields and their kinds")
     elif any(SECRET.search(f) for f in keep):
         out.append(f"{op.get('id')}: keep must never name a key, token or password field")
+    return out
+
+
+def merge_problems(op):
+    """What is wrong with a merge (API 1.37): where to read the current settings, and how to find and change them."""
+    m, args, oid = op["merge"], op.get("args") or {}, op.get("id")
+    if not (isinstance(m, dict) and set(m) <= {"read", "find", "take", "into", "named"} and isinstance(m.get("read"), str)
+            and m["read"].startswith("/") and re.match(r"^[A-Za-z0-9/_{}.-]+$", m["read"]) and ".." not in m["read"]):
+        return [f"{oid}: merge reads a plain path"]
+    out = []
+    if op.get("method") != "POST" or op.get("gate") != "person" or not isinstance(op.get("body"), dict) or "form" in op:
+        out.append(f"{oid}: a merge is a POST with a JSON body, after a person reviews it")
+    for hole in HOLE.findall(m["read"]):
+        if hole not in args or not args[hole].get("required") or args[hole]["kind"] not in ("id", "number", "choice"):
+            out.append(f"{oid}: the merge path hole {hole} must be a required id, choice or number")
+    f = m.get("find")
+    if f is not None and not (isinstance(f, dict) and set(f) == {"field", "arg"} and isinstance(f["field"], str)
+                              and (args.get(f["arg"]) or {}).get("required")):
+        out.append(f"{oid}: merge find names a field and a required argument")
+    for k in ("take", "into"):
+        if k in m and not (isinstance(m[k], str) and re.match(r"^[A-Za-z][A-Za-z0-9]{0,60}$", m[k])):
+            out.append(f"{oid}: merge {k} names one field")
+    if "into" in m and not isinstance((op.get("body") or {}).get(m["into"]), dict):
+        out.append(f"{oid}: merge into names an object in the body")
+    n = m.get("named")
+    if n is not None and not (isinstance(n, dict) and set(n) == {"name", "value"}
+                              and (args.get(n["name"]) or {}).get("kind") == "id" and (args.get(n["value"]) or {}).get("kind") == "text"
+                              and args[n["name"]].get("required") and args[n["value"]].get("required")):
+        out.append(f"{oid}: merge named takes a required id for the name and a required text for the value")
     return out
 
 
@@ -310,7 +364,18 @@ def clean_args(op, body):
         elif a["kind"] == "bool":
             if not isinstance(v, bool):
                 raise Refused(f"{name} must be true or false")
+        elif a["kind"] == "text":
+            if not (isinstance(v, str) and TEXT_ARG.match(v)):
+                raise Refused(f"{name} must be words, up to 200 characters, on one line")
         out[name] = v
+    m = op.get("merge") or {}
+    if m:  # API 1.37: a merge changes something, or there is nothing to review
+        fixed = {(m.get("find") or {}).get("arg")} | set(HOLE.findall(m["read"]))
+        if not set(out) - fixed:
+            raise Refused(f"{op['id']} needs at least one change")
+        named = m.get("named")
+        if named and SECRET.search(str(out.get(named["name"], ""))):
+            raise Refused(f"Starboard never changes {out[named['name']]}: its name suggests a key or password")
     return out
 
 
@@ -345,10 +410,25 @@ def build(op, args):
     return op["method"], path, body
 
 
-def service_of(services_list, app):
-    """{url, api_key} saved for the app now, or NotSetUp. Read on every call, so a changed address is used at once."""
+def service_of(services_list, app, data_dir=None):
+    """{url, api_key} saved for the app now, or NotSetUp. Read on every call, so a changed address is used at once.
+    qBittorrent with no API key (before 5.2, API 1.37) signs in with the password Install apps made up."""
     from . import services as svc
-    if app == "jellyfin":
+    name = SAVED_NAMES.get(app, app.capitalize())
+    if app in SHARED["downloads:control"]:
+        s = next((s for s in services_list or [] if s.get("type") == app and s.get("enabled", True) and s.get("url")), None)
+        url, extra = (s or {}).get("url", ""), {}
+        if s and app == "qbittorrent" and not s.get("api_key"):
+            from . import stack
+            password = stack.qbittorrent_password(data_dir) if data_dir else None
+            if not password:
+                raise NotSetUp(f"Starboard has no key or sign-in for {name}. Add its API key in Settings, Manage apps")
+            extra = {"user": "admin", "password": password}
+        elif s and (not s.get("api_key") or (app == "nzbget" and ":" not in s["api_key"])):
+            s = None
+        if s:
+            s = {"api_key": s.get("api_key") or "", **extra}
+    elif app == "jellyfin":
         s = next((s for s in services_list or [] if s.get("type") == "jellyfin" and s.get("enabled", True)
                   and s.get("url") and s.get("api_key")), None)
         url = (s or {}).get("url", "")
@@ -358,11 +438,11 @@ def service_of(services_list, app):
     else:
         s, url = None, ""
     if not s:
-        raise NotSetUp(f"Add {app.capitalize()} in Settings, Manage apps, with its key")
+        raise NotSetUp(f"Add {name} in Settings, Manage apps, with its key")
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.password:
-        raise NotSetUp(f"The address saved for {app.capitalize()} is not an http or https address")
-    return {"url": url.rstrip("/"), "api_key": s["api_key"]}
+        raise NotSetUp(f"The address saved for {name} is not an http or https address")
+    return {**s, "url": url.rstrip("/")}
 
 
 def _plain_open(base, rel):
@@ -478,7 +558,7 @@ def service_for(services_list, app, data_dir=None, registry_path=None):
         if not data_dir:
             raise NotSetUp(f"Starboard cannot reach {entry.get('name', app)} here")
         return own_service(data_dir, entry)
-    return service_of(services_list, app)
+    return service_of(services_list, app, data_dir)
 
 
 def fingerprint(pid, rid, op, args, base):
@@ -507,7 +587,13 @@ def _headers(app_entry, key):
     h = {"User-Agent": "Starboard", "Accept": "application/json"}
     if app_entry["auth"] == "mediabrowser":
         h["Authorization"] = f'MediaBrowser Token="{key}"'
-    elif app_entry["auth"] in ("none", "subsonic"):  # API 1.34: no sign-in, such as Maintainerr; 1.36: in the address
+    elif app_entry["auth"] == "qbittorrent":  # API 1.37: its API key (5.2 and later); a cookie otherwise, in _send
+        if key:
+            h["Authorization"] = f"Bearer {key}"
+    elif app_entry["auth"] == "nzbget":  # its control user and password, kept as "user:password"
+        import base64
+        h["Authorization"] = "Basic " + base64.b64encode(key.encode()).decode()
+    elif app_entry["auth"] in ("none", "subsonic", "sabnzbd"):  # sabnzbd: the key goes in the form, in _send  # API 1.34: no sign-in, such as Maintainerr; 1.36: in the address
         pass
     else:
         h["X-Api-Key"] = key
@@ -535,16 +621,60 @@ def subsonic_answer(name, raw):
     raise Failed(f"{name} answered with error {code}" if isinstance(code, int) else f"{name} did not do it")
 
 
-def call(app_entry, op, args, service, opener=None):
-    """Calls the app and answers what the operation keeps. Failed, in words, on anything else."""
-    method, path, body = build(op, args)
-    name = app_entry["name"]
-    data = json.dumps(body).encode() if body is not None else (b"" if method == "POST" else None)
+def _http_failed(name, code):
+    if 300 <= code < 400:
+        return Failed(f"{name} answered with a redirect, which Starboard does not follow")
+    if code in (401, 403):
+        return Failed(f"{name} refused Starboard's key")
+    if code == 404:
+        return Failed(f"{name} did not find that")
+    return Failed(f"{name} answered with error {code}")
+
+
+def qbit_cookie(service, opener=None):
+    """qBittorrent's sign-in cookie (API 1.37), for one call: before 5.2 it has no API key. It answers 200 "Fails."
+    for a wrong password, and 403 once it stops taking sign-ins from Starboard's address."""
+    base = service["url"]
+    req = urllib.request.Request(base + "/api/v2/auth/login", method="POST", headers={"Referer": base, "User-Agent": "Starboard"},
+                                 data=urllib.parse.urlencode({"username": service["user"], "password": service["password"]}).encode())
+    try:
+        with (opener or _opener()).open(req, timeout=TIMEOUT) as r:
+            text = r.read(200).decode("utf-8", "replace")
+            cookies = r.headers.get_all("Set-Cookie") or []
+    except urllib.error.HTTPError as e:
+        code = e.code
+        e.close()
+        if code == 403:
+            raise Failed("qBittorrent stopped taking sign-ins from Starboard for a while, after too many wrong ones") from None
+        raise _http_failed("qBittorrent", code) from None
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        raise Failed("Starboard cannot reach qBittorrent") from None
+    sid = next((m.group(1) for c in cookies for m in [re.match(r"^\s*SID=([A-Za-z0-9+/=_-]{8,200})", c)] if m), None)
+    if "fail" in text.lower() or not sid:
+        raise Failed("qBittorrent refused the sign-in Starboard made up. Give Starboard its API key in Settings, Manage apps")
+    return sid
+
+
+def _send(app_entry, service, method, path, body, opener=None, form=False):
+    """One request to the app, signed in its own way, without following a redirect. The raw answer, or Failed."""
+    name, auth = app_entry["name"], app_entry["auth"]
     headers = _headers(app_entry, service["api_key"])
-    if data is not None:
-        headers["Content-Type"] = "application/json"
-    if app_entry["auth"] == "subsonic":
+    if auth == "subsonic":
         path += ("&" if "?" in path else "?") + subsonic_query(service["user"], service["api_key"])
+    if auth == "sabnzbd":  # API 1.37: the key and the values as a form, never in the address
+        path, _, query = path.partition("?")
+        body, form = {**dict(urllib.parse.parse_qsl(query)), "apikey": service["api_key"], "output": "json"}, True
+        method = "POST"
+    if auth == "qbittorrent" and not service.get("api_key"):
+        headers["Cookie"] = "SID=" + qbit_cookie(service, opener)
+        headers["Referer"] = service["url"]
+    if form:
+        data = urllib.parse.urlencode(body or {}).encode()
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    else:
+        data = json.dumps(body).encode() if body is not None else (b"" if method == "POST" else None)
+        if data is not None:
+            headers["Content-Type"] = "application/json"
     req = urllib.request.Request(service["url"] + path, data=data, method=method, headers=headers)
     try:
         with (opener or _opener()).open(req, timeout=TIMEOUT) as r:
@@ -552,19 +682,94 @@ def call(app_entry, op, args, service, opener=None):
     except urllib.error.HTTPError as e:
         code = e.code
         e.close()
-        if 300 <= code < 400:
-            raise Failed(f"{name} answered with a redirect, which Starboard does not follow") from None
-        if code in (401, 403):
-            raise Failed(f"{name} refused Starboard's key") from None
-        if code == 404:
-            raise Failed(f"{name} did not find that") from None
-        raise Failed(f"{name} answered with error {code}") from None
+        raise _http_failed(name, code) from None
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
         raise Failed(f"Starboard cannot reach {name}") from None
     if len(raw) > MAX_READ:
         raise Failed(f"{name} answered with more than Starboard reads")
-    if app_entry["auth"] == "subsonic":
+    if auth == "subsonic":
         subsonic_answer(name, raw)
+    elif auth in ("sabnzbd", "nzbget"):
+        download_answer(name, auth, raw)
+    elif auth == "qbittorrent" and raw.strip().lower().startswith(b"fail"):
+        raise Failed(f"{name} did not do it")
+    return raw
+
+
+def download_answer(name, auth, raw):
+    """SABnzbd and NZBGet answer 200 when they refuse (API 1.37): Failed, in words, unless the answer says it worked."""
+    try:
+        got = json.loads(raw or b"null")
+    except ValueError:
+        raise Failed(f"{name} did not answer with JSON") from None
+    if not isinstance(got, dict):
+        raise Failed(f"{name} did not answer with JSON")
+    if got.get("error"):
+        if auth == "sabnzbd" and "api key" in str(got["error"]).lower():
+            raise Failed(f"{name} refused Starboard's key")
+        raise Failed(f"{name} did not do it")
+    if (auth == "sabnzbd" and got.get("status") is False) or (auth == "nzbget" and got.get("result") is False):
+        raise Failed(f"{name} did not do it")
+
+
+def merged(app_entry, op, args, body, service, opener=None):
+    """The body of a merge (API 1.37): the app's current settings, read now, with only the reviewed changes laid over
+    them, so nothing else changes. Failed, in words, when the thing or the named setting is not there."""
+    m, name = op["merge"], app_entry["name"]
+    read = HOLE.sub(lambda h: urllib.parse.quote(str(args[h.group(1)]), safe=""), m["read"])
+    try:
+        current = json.loads(_send(app_entry, service, "GET", read, None, opener) or b"null")
+    except ValueError:
+        raise Failed(f"{name} did not answer with JSON") from None
+    if m.get("find"):
+        want = str(args[m["find"]["arg"]]).replace("-", "").lower()
+        current = next((r for r in current if isinstance(r, dict)
+                        and str(_dig(r, m["find"]["field"]) or "").replace("-", "").lower() == want), None) if isinstance(current, list) else None
+    if m.get("take"):
+        current = current.get(m["take"]) if isinstance(current, dict) else None
+    if not isinstance(current, dict):
+        raise Failed(f"{name} did not find that")
+    current = dict(current)
+    if m.get("named"):
+        key, value = args[m["named"]["name"]], args[m["named"]["value"]]
+        if SECRET.search(key):
+            raise Failed(f"Starboard never changes {key}: its name suggests a key or password. Change it in {name} itself")
+        if key not in current:
+            raise Failed(f"{name} has no setting named {key} there")
+        current[key] = _same_kind(key, current[key], value)
+        return current
+    changes = body[m["into"]] if m.get("into") else body
+    current.update(changes)
+    return {**body, m["into"]: current} if m.get("into") else current
+
+
+def _same_kind(key, old, value):
+    """The new value as the same kind as the one there: a switch stays a switch, a number a number, words words."""
+    if isinstance(old, bool):
+        if value not in ("true", "false"):
+            raise Failed(f"{key} is a switch: send true or false")
+        return value == "true"
+    if isinstance(old, int):
+        if not re.fullmatch(r"-?[0-9]{1,15}", value):
+            raise Failed(f"{key} is a whole number")
+        return int(value)
+    if isinstance(old, float):
+        try:
+            return float(value)
+        except ValueError:
+            raise Failed(f"{key} is a number") from None
+    if isinstance(old, str) or old is None:
+        return value
+    raise Failed(f"Starboard changes only plain settings, and {key} is a list or a group")
+
+
+def call(app_entry, op, args, service, opener=None):
+    """Calls the app and answers what the operation keeps. Failed, in words, on anything else."""
+    method, path, body = build(op, args)
+    name = app_entry["name"]
+    if op.get("merge"):
+        body = merged(app_entry, op, args, body, service, opener)
+    raw = _send(app_entry, service, method, path, body, opener, form=op.get("form") is True)
     if not op["keep"]:
         return {"ok": True}
     try:
@@ -605,6 +810,15 @@ def _kept(kind, v):
 
 def keep(op, got):
     """Only the fields the operation lists, each of its kind; rows cut to 500 and the answer to 256 KB."""
+    if op["keep"] == {"*": "any"}:  # API 1.37: every plain field of one object, never one whose name suggests a key
+        item = {}
+        for k, v in (got.items() if isinstance(got, dict) else []):
+            if len(item) >= MAX_FIELDS or not isinstance(k, str) or SECRET.search(k) or len(k) > 80:
+                continue
+            v = _kept("bool" if isinstance(v, bool) else "number" if isinstance(v, (int, float)) else "text", v)
+            if v is not None:
+                item[k] = v
+        return {"ok": True, "item": item}
     where = op.get("list")
     if where == "*":  # API 1.34: an object keyed by id, such as Tdarr's nodes; the key is kept as _key
         rows = [{**v, "_key": k} for k, v in got.items() if isinstance(v, dict)] if isinstance(got, dict) else []

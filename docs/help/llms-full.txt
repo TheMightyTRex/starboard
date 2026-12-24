@@ -3402,6 +3402,12 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
+## Plug-in API 1.37.0, 24 December 2026
+
+- **Added:** the capability `download-operations` and the permission `downloads:control`. A plug-in pauses, resumes and rechecks downloads in qBittorrent, SABnzbd and NZBGet through Starboard. Read [Download apps].
+- **Added:** `jellyfin:manage` also lists and changes a library's options and reads and changes one setting of a Jellyfin plug-in. Read [Jellyfin settings].
+- **Security:** a change to Jellyfin's settings waits for a person to review it. Starboard reads what Jellyfin has now and lays only the reviewed change over it. It never reads out or changes a setting whose name suggests a key or password. The plug-in never gets the download apps' keys or qBittorrent's sign-in.
+
 ## Plug-in API 1.36.0, 22 December 2026
 
 - **Added:** the capability `own-app-password` and the operation `navidrome.library.scan`. An own app with no API key, such as Navidrome, signs in with its admin's user name and password. Read [An app that signs in with a password].
@@ -4249,7 +4255,7 @@ Source: docs/help/developers/plugin-manifest-reference.md
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.36.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.37.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -4393,6 +4399,7 @@ people read every one, and the plug-in's API key gets only the read permissions 
 |---|---|---|---|
 | `apps:read` | Your apps and whether they answer | low | `apps` |
 | `downloads:read` | What is downloading | low | `downloads` |
+| `downloads:control` | Pause, resume and recheck downloads in qBittorrent, SABnzbd and NZBGet, through Starboard. It never gets their keys (API 1.37) | medium | none |
 | `media:read` | Your films, series and books (the media folder, read only, and the library) | medium | `media` |
 | `system:read` | Processor, memory and disks | low | `system` |
 | `network:lan` | Reach other computers on your home network | medium | none |
@@ -4402,7 +4409,7 @@ people read every one, and the plug-in's API key gets only the read permissions 
 | `jellyfin:refresh` | Ask Starboard to refresh your Jellyfin libraries. It never gets Jellyfin's key (API 1.33) | low | none |
 | `jellyfin:read` | Read your Jellyfin libraries, tasks and what is playing, through Starboard, without who is watching (API 1.33) | medium | none |
 | `jellyfin:people` | Read the people who use Jellyfin, through Starboard (API 1.33) | high | none |
-| `jellyfin:manage` | Run Jellyfin's tasks through Starboard, each one only after you review it (API 1.33) | high | none |
+| `jellyfin:manage` | Run Jellyfin's tasks and change its library options and plug-in settings through Starboard, each change only after you review it (API 1.33, settings 1.37) | high | none |
 | `reelix:read` | Read what Reelix is downloading and what it still wants, through Starboard (API 1.33) | medium | none |
 | `reelix:search` | Ask Starboard to start a search in Reelix for one film, episode or series (API 1.33) | medium | none |
 | `reelix:offer` | Offer to add itself to Reelix as a download app or a site to search, only when you agree and give Reelix's admin password (API 1.31) | medium | none |
@@ -5381,6 +5388,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.37 | 24 December 2026 | `download-operations` and the permission `downloads:control`: pause, resume and recheck in qBittorrent, SABnzbd and NZBGet; `jellyfin:manage` also changes a library's options and one setting of a Jellyfin plug-in, after a person reviews it. Read [Download apps] |
 | 1.36 | 22 December 2026 | `own-app-password`: an own app that signs in with a password, such as Navidrome, which Starboard keeps encrypted; `navidrome.library.scan`. Read [An app that signs in with a password] |
 | 1.35 | 22 December 2026 | `more-resources` and the permission `resources:more`: a plug-in without its own page may ask for the app ceiling of 2048 MB and 4 cores. Read [Resources] |
 | 1.34 | 22 December 2026 | `own-app-operations` and the permission `app:own`: named operations in the app an app plug-in runs, with the app's key kept by Starboard; an action may name an `operation` with `args`; `{setting:<key>}` in `env`. Read [Operations in its own app] |
@@ -5860,6 +5868,17 @@ only the fields the operation keeps, at most 500 rows.
 | `jellyfin.libraries.scan` | `jellyfin:refresh` | none | 6 an hour | Scans all libraries for new files |
 | `jellyfin.people.list` | `jellyfin:people` | none | 60 a minute | The people who use Jellyfin: `Id`, `Name`, when each was last active, admin or not |
 | `jellyfin.task.run` | `jellyfin:manage` | `task_id` (32 hex characters) | 12 an hour | Runs a scheduled task, after a person reviews it |
+| `jellyfin.library.options.list` | `jellyfin:manage` | none | 60 a minute | The libraries with the options Starboard can change (API 1.37) |
+| `jellyfin.library.options.set` | `jellyfin:manage` | `item_id` and at least one option | 12 an hour | Changes a library's options, after a person reviews it (API 1.37) |
+| `jellyfin.plugins.list` | `jellyfin:manage` | none | 60 a minute | Jellyfin's plug-ins: `Id`, `Name`, `Version`, `Status` (API 1.37) |
+| `jellyfin.plugin.settings.get` | `jellyfin:manage` | `plugin_id` (32 hex characters) | 60 a minute | A Jellyfin plug-in's plain settings, never a key or password (API 1.37) |
+| `jellyfin.plugin.setting.set` | `jellyfin:manage` | `plugin_id`, `setting`, `value` | 12 an hour | Changes one setting of a Jellyfin plug-in, after a person reviews it (API 1.37) |
+| `qbittorrent.torrents.stop`, `.start`, `.recheck` | `downloads:control` | `torrent` (its 40 or 64 character hash, or `all`) | 60 an hour | Pauses, resumes or rechecks a torrent (API 1.37) |
+| `sabnzbd.queue.pause`, `.resume` | `downloads:control` | none | 60 an hour | Pauses or resumes all of SABnzbd's downloads (API 1.37) |
+| `sabnzbd.queue.pause-for` | `downloads:control` | `minutes` (1 to 1440) | 60 an hour | Pauses SABnzbd for a number of minutes (API 1.37) |
+| `sabnzbd.item.pause`, `.resume` | `downloads:control` | `item` (such as `SABnzbd_nzo_...`) | 60 an hour | Pauses or resumes one download (API 1.37) |
+| `nzbget.queue.pause`, `.resume` | `downloads:control` | none | 60 an hour | Pauses or resumes all of NZBGet's downloads (API 1.37) |
+| `nzbget.item.pause`, `.resume` | `downloads:control` | `item` (NZBGet's number for it) | 60 an hour | Pauses or resumes one download (API 1.37) |
 | `reelix.queue.list` | `reelix:read` | none | 60 a minute | What Reelix is downloading |
 | `reelix.wanted.list` | `reelix:read` | `kind` (`movie` or `episode`) | 60 a minute | What Reelix still wants |
 | `reelix.search.start` | `reelix:search` | `kind` (`movie`, `episode` or `series`), `id` (a Reelix id) | 30 an hour | Starts a search for one thing |
@@ -5885,6 +5904,37 @@ needs a Starboard release and a security review.
 Name `>=1.33` in `starboard_api` and `app-operations` in `capabilities.needs`. From API 1.33, a new plug-in cannot ask
 for `jellyfin:key` or `reelix:key`; it asks for these operations instead. Plug-ins that already have a whole key keep
 it until Starboard 1.0, and Starboard labels it **Has the whole key**.
+
+### Download apps (API 1.37)
+
+With `downloads:control`, a plug-in pauses, resumes and rechecks downloads in the download apps saved in Starboard.
+Name `>=1.37` in `starboard_api` and `download-operations` in `capabilities.needs`. Starboard keeps every key:
+
+- **qBittorrent** takes the API key Starboard made for it (qBittorrent 5.2 and later). An older qBittorrent has no API
+  key. Starboard then signs in with the password Install apps made up, and uses the cookie for that one call only.
+- **SABnzbd** takes its key in a form Starboard sends, never in the address, so no log or proxy records it.
+- **NZBGet** takes its control user name and password, as saved in Settings, Manage apps.
+- **A refusal is read.** SABnzbd and NZBGet answer 200 even when they refuse, so Starboard reads every answer and
+  answers 502 `app_failed` in words.
+
+Removing a download is not an operation: it stays in Starboard's queue, where a person does it.
+
+### Jellyfin settings (API 1.37)
+
+With `jellyfin:manage`, a plug-in also changes a library's options and one setting of a Jellyfin plug-in. Each change
+waits for a person to review it, as `jellyfin.task.run` does.
+
+- **Only the change.** Jellyfin replaces the whole set of options when it saves. So Starboard reads what Jellyfin has
+  now, lays only the reviewed change over it and sends the whole back. Nothing else changes.
+- **Library options.** `jellyfin.library.options.set` takes `item_id` and at least one option. The switches, each
+  `true` or `false`, are `realtime_monitor`, `chapter_images`, `chapter_images_on_scan`, `trickplay`,
+  `save_local_metadata` and `embedded_titles`. The others are `refresh_days` (0 to 365), `language` (such as `en-GB`)
+  and `country` (such as `GB`).
+- **A plug-in's setting.** `jellyfin.plugin.setting.set` changes one setting that is there already, and keeps its
+  kind. A switch takes `true` or `false` and a number takes a whole number. Words take one line, up to 200
+  characters. A list or a group is not changed.
+- **Never a key or password.** Starboard never reads out or changes a setting whose name suggests a key, token or
+  password. `jellyfin.plugin.settings.get` leaves those out. Words go through the masker.
 
 ## Operations in its own app (API 1.34)
 

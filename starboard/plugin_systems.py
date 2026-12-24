@@ -32,6 +32,7 @@ FROM_PERMISSIONS = {
     "jellyfin:refresh": ("jellyfin",), "jellyfin:read": ("jellyfin",), "jellyfin:people": ("jellyfin",), "jellyfin:manage": ("jellyfin",),
     "reelix:read": ("reelix",), "reelix:search": ("reelix",),  # API 1.33 (DASH-859)
     "reelix:key": ("reelix",), "usenet:servers": ("sabnzbd", "nzbget"),
+    "downloads:control": ("qbittorrent", "sabnzbd", "nzbget"),  # API 1.37 (DASH-883)
 }
 
 

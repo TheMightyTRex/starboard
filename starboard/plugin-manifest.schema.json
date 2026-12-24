@@ -404,6 +404,7 @@
      "app:own",
      "appearance:styles",
      "apps:read",
+     "downloads:control",
      "downloads:read",
      "fetch",
      "handoff:receive",

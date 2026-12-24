@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.36.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.37.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -148,6 +148,7 @@ people read every one, and the plug-in's API key gets only the read permissions 
 |---|---|---|---|
 | `apps:read` | Your apps and whether they answer | low | `apps` |
 | `downloads:read` | What is downloading | low | `downloads` |
+| `downloads:control` | Pause, resume and recheck downloads in qBittorrent, SABnzbd and NZBGet, through Starboard. It never gets their keys (API 1.37) | medium | none |
 | `media:read` | Your films, series and books (the media folder, read only, and the library) | medium | `media` |
 | `system:read` | Processor, memory and disks | low | `system` |
 | `network:lan` | Reach other computers on your home network | medium | none |
@@ -157,7 +158,7 @@ people read every one, and the plug-in's API key gets only the read permissions 
 | `jellyfin:refresh` | Ask Starboard to refresh your Jellyfin libraries. It never gets Jellyfin's key (API 1.33) | low | none |
 | `jellyfin:read` | Read your Jellyfin libraries, tasks and what is playing, through Starboard, without who is watching (API 1.33) | medium | none |
 | `jellyfin:people` | Read the people who use Jellyfin, through Starboard (API 1.33) | high | none |
-| `jellyfin:manage` | Run Jellyfin's tasks through Starboard, each one only after you review it (API 1.33) | high | none |
+| `jellyfin:manage` | Run Jellyfin's tasks and change its library options and plug-in settings through Starboard, each change only after you review it (API 1.33, settings 1.37) | high | none |
 | `reelix:read` | Read what Reelix is downloading and what it still wants, through Starboard (API 1.33) | medium | none |
 | `reelix:search` | Ask Starboard to start a search in Reelix for one film, episode or series (API 1.33) | medium | none |
 | `reelix:offer` | Offer to add itself to Reelix as a download app or a site to search, only when you agree and give Reelix's admin password (API 1.31) | medium | none |
@@ -1136,6 +1137,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.37 | 24 December 2026 | `download-operations` and the permission `downloads:control`: pause, resume and recheck in qBittorrent, SABnzbd and NZBGet; `jellyfin:manage` also changes a library's options and one setting of a Jellyfin plug-in, after a person reviews it. Read [Download apps](plugin-api-reference.md#download-apps-api-137) |
 | 1.36 | 22 December 2026 | `own-app-password`: an own app that signs in with a password, such as Navidrome, which Starboard keeps encrypted; `navidrome.library.scan`. Read [An app that signs in with a password](plugin-api-reference.md#an-app-that-signs-in-with-a-password-api-136) |
 | 1.35 | 22 December 2026 | `more-resources` and the permission `resources:more`: a plug-in without its own page may ask for the app ceiling of 2048 MB and 4 cores. Read [Resources](#resources) |
 | 1.34 | 22 December 2026 | `own-app-operations` and the permission `app:own`: named operations in the app an app plug-in runs, with the app's key kept by Starboard; an action may name an `operation` with `args`; `{setting:<key>}` in `env`. Read [Operations in its own app](plugin-api-reference.md#operations-in-its-own-app-api-134) |
