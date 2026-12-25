@@ -1836,7 +1836,7 @@ await settle();
 await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});
 const tabNames = await page.locator("#topic-tabs [role=tab]").allTextContents();
 check("T-GEN1", "the topics are tabs, in the order people do things, and there is no On this page list",
-  JSON.stringify(tabNames.filter((n) => !/^Reelix/.test(n))) === JSON.stringify(["When backups are made", "Where backups go", "Settings only", "The whole server", "Logs", "Send feedback"])
+  JSON.stringify(tabNames.filter((n) => !/^Reelix/.test(n))) === JSON.stringify(["When backups are made", "Where backups go", "Settings only", "The whole server", "Restore your settings", "Go back to an earlier version"])  // DASH-780
   && await page.locator("nav[aria-label='On this page'], .page-links").count() === 0, tabNames.join("|"));
 check("T-GEN1", "the tablist is named, each tab says which panel it controls, and the first tab is selected",
   await page.locator("#topic-tabs [role=tablist][aria-label]").count() === 1
@@ -1851,16 +1851,21 @@ check("T-GEN1", "Right moves to the next tab, focus follows, and the panel shows
   /^Where backups go/.test(second.text) && await page.locator("#backup-where").isVisible() && await page.locator("#backup-when").isHidden());
 check("T-GEN1", "the address names the tab and no history step was added", (await page.evaluate(() => location.hash)) === "#backup-where");
 await page.keyboard.press("End");
-check("T-GEN1", "End goes to the last tab", /^Send feedback/.test((await focus()).text));
+check("T-GEN1", "End goes to the last tab", /^Reelix's backups/.test((await focus()).text));
 await page.keyboard.press("Home");
 check("T-GEN1", "Home goes to the first tab", /^When backups are made/.test((await focus()).text));
 await page.keyboard.press("ArrowLeft");
-check("T-GEN1", "Left on the first tab wraps to the last", /^Send feedback/.test((await focus()).text));
+check("T-GEN1", "Left on the first tab wraps to the last", /^Reelix's backups/.test((await focus()).text));
 await page.keyboard.press("Home");
 await page.keyboard.press("Tab");
 check("T-GEN1", "Tab from the tab goes into its panel", await page.evaluate(() => !!document.activeElement.closest("#backup-when")), (await focus()).text);
 check("T-GEN1", "the page has one h1 and every tab has a heading", await page.locator("main h1").count() === 1 && await page.evaluate(() => { const t = [...document.querySelectorAll("#topic-tabs [role=tab]")]; return t.length > 0 && t.every((x) => document.getElementById(x.getAttribute("aria-controls"))?.querySelector("h2")); }));
-for (const [old, want] of [["logs", "Logs"], ["delete-logs", "Logs"], ["testing", "Send feedback"], ["bk-full-h", "The whole server"], ["bk-sb-h", "Settings only"]]) {
+for (const old of ["logs", "delete-logs", "testing"]) {  // Logs and feedback is its own page (DASH-780)
+  await page.goto(`${base}/settings-general-backup.html#${old}`);
+  await page.waitForURL(/settings-logs\.html/, { timeout: 8000 }).catch(() => {});
+  check("T-GEN1", `the old address #${old} opens the Logs page`, new URL(page.url()).pathname === "/settings-logs.html");
+}
+for (const [old, want] of [["rs-copies-h", "Restore your settings"], ["bk-full-h", "The whole server"], ["bk-sb-h", "Settings only"]]) {
   await page.goto(`${base}/settings-general-backup.html#${old}`);
   await settle();
   await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});

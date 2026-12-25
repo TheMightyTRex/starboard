@@ -3,7 +3,9 @@
 // Restore from a file and Restore this copy link to.
 
 // Logs and feedback left this page for its own (DASH-780): an older link to one of its parts opens it there.
-if (["#logs", "#delete-logs", "#testing", "#logs-now", "#feedback-list"].includes(location.hash) && location.pathname === "/settings-general-backup.html") location.replace(`/settings-logs.html${location.hash}`);
+const toLogs = () => { if (["#logs", "#delete-logs", "#testing", "#logs-now", "#feedback-list"].includes(location.hash) && location.pathname === "/settings-general-backup.html") location.replace(`/settings-logs.html${location.hash}`); };
+toLogs();
+addEventListener("hashchange", toLogs);
 
 let serverTimer = null;
 let server = null;

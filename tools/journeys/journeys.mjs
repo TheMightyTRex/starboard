@@ -2379,8 +2379,8 @@ await page.locator("#updates-list:not([aria-busy])").waitFor({ timeout: 5000 }).
 const ready = await page.locator("#up-list-summary").textContent();
 check("UPD-05", "Ready to update says in a live region what is ready", /^Last checked at \d\d:\d\d · \d+ updates available: .*Starboard|^Not checked yet · \d+ updates available: .*Starboard/.test(ready)
   && (await page.locator("#up-list-summary[role=status]").count()) === 1, ready);
-check("UPD-05", "Starboard waits for you; the plug-in updates by itself", (await page.locator('[data-key="starboard"]').textContent()).includes("Waits for you")
-  && (await page.locator('[data-key="plugin:picture-shrinker"]').textContent()).includes("Updates by itself"));
+check("UPD-05", "Starboard waits for you; the plug-in updates by itself", (await page.locator('#up-starboard [data-key="starboard"]').textContent()).includes("Waits for you")
+  && (await page.locator('#up-starboard [data-key="plugin:picture-shrinker"]').textContent()).includes("Updates by itself"));
 const autoSwitches = page.locator("#updates-auto").getByRole("switch");
 check("UPD-01", "Update by themselves has a switch for each of the five parts", (await autoSwitches.count()) === 5);
 const auto = page.getByRole("switch", { name: "Starboard: update by itself" });
@@ -2400,7 +2400,7 @@ await page.locator("#up-list-summary", { hasText: "Last checked at" }).waitFor({
 const checkedSays = await page.locator("#up-list-summary").textContent();
 check("UPD-09", "it says in the live region when it checked and what is ready, Jellyfin's plug-ins too", /^Last checked at \d\d:\d\d · \d+ updates available: .*Playback Reporting 20\.0\.0\.0 for Jellyfin/.test(checkedSays), checkedSays);
 check("UPD-09", "focus stays on Check for updates", await page.evaluate(() => document.activeElement?.id === "check-updates-now"));
-check("UPD-09", "Jellyfin's row names the new version", (await page.locator('[data-key="jellyfin-plugins"]').textContent()).includes("Playback Reporting 20.0.0.0"));
+check("UPD-09", "Jellyfin's row names the new version", (await page.locator('#up-starboard [data-key="jellyfin-plugins"]').textContent()).includes("Playback Reporting 20.0.0.0"));
 const readyNow = (checkedSays.match(/(\d+) updates available/) || [])[1];
 check("UPD-09", "Install all updates counts what the check found", (await page.locator("#install-all").textContent()).trim() === `Install all ${readyNow} updates`, readyNow);
 
@@ -2454,7 +2454,7 @@ await page.waitForTimeout(500);
 check("UPD-07", "a part's switch saves at once", (await api("/api/config")).apps_auto_update === true);
 await appsAuto.uncheck();
 await page.waitForTimeout(500);
-const goNow = page.locator('[data-key="starboard"]').getByRole("button", { name: "Update now" });
+const goNow = page.locator('#up-starboard [data-key="starboard"]').getByRole("button", { name: "Update now" });
 check("UPD-02", "a newer release offers Update now on Starboard's row", (await goNow.count()) === 1);
 await goNow.click();
 const ask = page.getByRole("dialog");
@@ -2483,7 +2483,7 @@ check("UPD-03", "the page says how it ended", (await page.locator("#self-update-
 const back = await api("/api/self-update");
 check("UPD-04", "the record says who started it and how it ended", back.update?.by === "you" && back.update?.outcome === "updated", JSON.stringify(back.update));
 // Jellyfin's plug-ins from the same place, with the same password dialog and progress (DASH-422).
-const jfGo = page.locator('[data-key="jellyfin-plugins"]').getByRole("button", { name: "Check for updates and install them" });
+const jfGo = page.locator('#up-starboard [data-key="jellyfin-plugins"]').getByRole("button", { name: "Check for updates and install them" });
 await jfGo.waitFor({ timeout: 5000 }).catch(() => {});
 await jfGo.click();
 await page.getByRole("dialog").locator("input[type=password]").fill(password);
@@ -2811,7 +2811,7 @@ await addDrive.focus();
 await page.keyboard.press("Enter");
 await page.locator("#cloud-q-signin:visible").waitFor();
 check("CLD-02", "the slide-out opens at the sign-in with focus on its heading, as step 2 of 6", await activeId() === "cloud-q-signin"
-  && /Step 2 of 6/.test(await page.locator(".wizard-progress").innerText()));
+  && /Step 2 of 6/.test(await page.locator("#side-panel .wizard-progress").innerText()));
 await page.locator("#cloud-way").waitFor();
 check("CLD-03", "Google Drive offers both ways to sign in, the same weight", await page.locator("#cloud-way .option-card").count() === 2
   && /Complete on the phone/.test(await page.locator("#cloud-way").innerText()) && /Complete in this browser/.test(await page.locator("#cloud-way").innerText()));
