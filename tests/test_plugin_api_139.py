@@ -29,7 +29,7 @@ def add(d, pid, manifest):
 
 
 class TheField(unittest.TestCase):
-    def test_the_groups_are_the_registrys_groups_in_order(self):
+    def test_the_groups_are_those_of_the_registry_in_order(self):
         reg = json.loads(read("web", "settings-registry.json"))
         self.assertEqual(list(plugins.SETTINGS_GROUPS), [g["id"] for g in reg["groups"]])
         self.assertIn(plugins.DEFAULT_SETTINGS_GROUP, plugins.SETTINGS_GROUPS)

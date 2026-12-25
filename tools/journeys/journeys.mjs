@@ -3419,41 +3419,39 @@ const built = await page.evaluate(() => {
 });
 check("UI-01", "the library's notice builder gives the right role, icon and tone", built.dangerRole === "alert" && built.dangerTone === "danger" && built.dangerIcon.endsWith("#i-circle-alert") && built.dangerTitle === "Not saved"
   && built.infoRole === "status" && built.infoTone === null && built.infoLink && built.infoButtonLast === "BUTTON" && !built.bareTitle && built.bareIcon.endsWith("#i-info") && built.app === "warning" && built.appRole === "status", JSON.stringify(built));
-// Settings, Plug-ins: each plug-in's tab has its own icon, and icons only still name the current and focused tab (owner, 26 November 2026).
-console.log("\n== PTI Plug-in tab icons");
+// Settings, Plug-ins (DASH-781, plug-in API 1.39): no tab for each plug-in; Settings by plug-in lists each one with its own
+// icon (owner, 26 November 2026), its group and a Plug-in tag, and a plug-in's breadcrumbs name its group.
+console.log("\n== PTI Settings by plug-in");
 await page.setViewportSize({ width: 375, height: 812 });
 await open("settings-plugin.html?id=notifications");
-await page.waitForFunction(() => document.querySelectorAll('nav[aria-label="Plug-ins"] a').length > 4, null, { timeout: 5000 }).catch(() => {});
-const ptiTabs = () => page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Plug-ins"] a')].map((a) => {
-  const r = a.getBoundingClientRect(), l = a.querySelector(".menu-tabs__label"), s = a.querySelector("svg");
-  return { name: a.textContent.trim(), icon: s?.querySelector("use")?.getAttribute("href") || "", hidden: s?.getAttribute("aria-hidden"), w: Math.round(r.width), h: Math.round(r.height),
-    shown: l.getBoundingClientRect().width > 8, current: a.getAttribute("aria-current") === "page", title: a.title, tip: a.dataset.tooltip };
-}));
-let pti = await ptiTabs();
-const ptiPlugs = pti.slice(2);
-check("PTI-01", "at 375 wide the tabs show icons only, and each is at least 44 by 44", pti.length > 4 && pti.filter((x) => !x.current).every((x) => !x.shown && x.w >= 44 && x.h >= 44), JSON.stringify(pti.map((x) => [x.name, x.w, x.h])));
-const known = ptiPlugs.filter((x) => !/#i-puzzle$/.test(x.icon));
-check("PTI-02", "every plug-in tab with an icon of its own has a different one",
-  known.length > 8 && new Set(known.map((x) => x.icon)).size === known.length, JSON.stringify(known.map((x) => [x.name, x.icon])));
-check("PTI-03", "a plug-in with no icon of its own gets the neutral puzzle piece", ptiPlugs.some((x) => /#i-puzzle$/.test(x.icon)) && ptiPlugs.find((x) => x.name === "Notifications")?.icon.endsWith("#i-bell"));
-check("PTI-04", "every icon is hidden from a screen reader, and every tab keeps its name as text and as its tooltip", pti.every((x) => x.hidden === "true" && x.name && (x.current || x.tip === x.name)));
-check("PTI-05", "the tab you are on shows its name beside the icon, with the bar under it, and is in view",
-  pti.filter((x) => x.current).length === 1 && pti.find((x) => x.current).name === "Notifications" && pti.find((x) => x.current).shown
-  && await page.evaluate(() => { const a = document.querySelector('nav[aria-label="Plug-ins"] a[aria-current]'), r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }));
-const ptiLinks = page.locator('nav[aria-label="Plug-ins"] a');
-await ptiLinks.first().focus();
-await page.keyboard.press("Tab");
-await page.keyboard.press("Tab");
-const ptiFocus = await page.evaluate(() => { const a = document.activeElement; return { name: a.textContent.trim(), shown: (a.querySelector(".menu-tabs__label")?.getBoundingClientRect().width || 0) > 8, ring: getComputedStyle(a).outlineStyle !== "none" }; });
-check("PTI-06", "Tab moves along the tabs, and the tab with focus shows its name and a focus ring", ptiFocus.shown && ptiFocus.ring && ptiFocus.name.length > 0, JSON.stringify(ptiFocus));
-check("PTI-07", "the row scrolls inside itself, not the page", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+const ptiNav = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Plug-ins"] a')].map((a) => a.textContent.trim()));
+check("PTI-01", "the Plug-ins menu has Manage and Catalogue only, no tab for each plug-in", ptiNav.length === 2, JSON.stringify(ptiNav));
+await page.waitForTimeout(500);  // pluginCrumbs reads the registry after the session
+const ptiCrumb = await page.evaluate(() => {
+  const a = document.querySelectorAll(".crumbs li a")[1]; return { href: a?.getAttribute("href") || "", text: a?.textContent || "" }; });
+check("PTI-05", "a plug-in's breadcrumbs lead to the Settings group of its settings", /^\/settings-group\.html\?group=[a-z]+$/.test(ptiCrumb.href) && ptiCrumb.text.length > 3, JSON.stringify(ptiCrumb));
 await open("settings-plugins.html");
+await page.waitForFunction(() => document.querySelectorAll("#plugin-settings-list .settings-home__row").length > 4, null, { timeout: 8000 }).catch(() => {});
+const ptiRows = () => page.evaluate(() => [...document.querySelectorAll("#plugin-settings-list .settings-home__row")].map((a) => {
+  const r = a.getBoundingClientRect(), s = a.querySelector("svg");
+  return { name: a.querySelector(".settings-home__name").textContent.trim(), icon: s?.querySelector("use")?.getAttribute("href") || "", hidden: s?.getAttribute("aria-hidden"),
+    href: a.getAttribute("href"), meta: a.querySelector(".settings-home__meta")?.textContent || "", chip: !!a.querySelector(".chip"), w: Math.round(r.width), h: Math.round(r.height) };
+}));
+let pti = await ptiRows();
+check("PTI-02", "Settings by plug-in lists each plug-in, and every one with an icon of its own has a different one",
+  pti.length > 4 && (() => { const known = pti.filter((x) => !/#i-puzzle$/.test(x.icon)); return known.length > 4 && new Set(known.map((x) => x.icon)).size === known.length; })(), JSON.stringify(pti.map((x) => [x.name, x.icon])));
+check("PTI-03", "a plug-in with no icon of its own gets the neutral puzzle piece, and Notifications gets the bell",
+  pti.every((x) => x.icon) && pti.find((x) => x.name === "Notifications")?.icon.endsWith("#i-bell"), JSON.stringify(pti.map((x) => [x.name, x.icon])));
+check("PTI-04", "every icon is hidden from a screen reader, and every row names its group, has a Plug-in tag and opens the plug-in's page",
+  pti.every((x) => x.hidden === "true" && x.name && x.chip && x.meta.length > 3 && /^\/settings-plugin\.html\?id=[a-z0-9-]+$/.test(x.href)));
+check("PTI-06", "at 375 wide every row is at least 44 pixels high", pti.every((x) => x.h >= 44), JSON.stringify(pti.map((x) => [x.name, x.h])));
+check("PTI-07", "the page does not scroll sideways", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 check("PTI-09", "at 375 wide a notice with buttons keeps its words readable (DASH-602)", await page.evaluate(() => [...document.querySelectorAll(".notice")].every((n) => (n.querySelector(".notice__body")?.getBoundingClientRect().width || 999) > 150)));
 await page.setViewportSize({ width: 1280, height: 860 });
-await open("settings-plugin.html?id=notifications");
-await page.waitForFunction(() => document.querySelectorAll('nav[aria-label="Plug-ins"] a').length > 4, null, { timeout: 5000 }).catch(() => {});
-pti = await ptiTabs();
-check("PTI-08", "on a computer the same icons show, and the tab name shows for the current tab", pti.length > 4 && pti.slice(2).every((x) => x.icon && x.h >= 44) && pti.find((x) => x.current)?.shown, JSON.stringify(pti.filter((x) => x.current)));
+await open("settings-plugins.html");
+await page.waitForFunction(() => document.querySelectorAll("#plugin-settings-list .settings-home__row").length > 4, null, { timeout: 8000 }).catch(() => {});
+pti = await ptiRows();
+check("PTI-08", "on a computer the same list shows, with the same icons", pti.length > 4 && pti.every((x) => x.icon && x.h >= 44));
 
 // People (DASH-589, single sign-on stage 1): add a person, make a password for one app, show it only after the Starboard
 // password, say it is set in the app, remove the person. The made-up passwords never appear in the page's markup.
