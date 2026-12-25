@@ -36,14 +36,14 @@ upgrade guide and the notes on GitHub. So they always say the same thing.
 
    Keep the long detail, owner quotes and ticket numbers in `TASKS.md` and
    the help, not in the changelog. The release entry in `starboard/releases.py` uses the same words. At release time:
-   - run `python3 tools/changelog.py release X.Y.Z "4 November 2026"`. It joins the fragments and any lines already
-     under `## [Unreleased]` into `## [X.Y.Z] (4 November 2026)`, adds a new, empty `## [Unreleased]` above it, moves
-     the compare links on (below), and removes the fragments with `git rm`. `python3 tools/changelog.py preview` shows
+   - run `python3 tools/changelog.py release X.Y.Z "4 November 2026"`. It joins the fragments and the lines under
+     `## [Unreleased]` into `## [X.Y.Z] (4 November 2026)`. It adds a new, empty `## [Unreleased]` above it. It
+     moves the compare links on (below) and removes the fragments with `git rm`. `python3 tools/changelog.py preview` shows
      the result first. The release commit is the only one that may change CHANGELOG.md, because it also changes
      `VERSION`;
    - check it says the same as the release entry in `starboard/releases.py`, in the same types;
-   - the tool does this step: at the end of the file, it changes the Unreleased link to compare from the new tag, and adds the new version's
-     link under it:
+   - the tool also changes the links at the end of the file. The Unreleased link compares from the new tag, and the
+     new version's link goes under it:
 
      ```markdown
      [Unreleased]: https://github.com/TheMightyTRex/starboard/compare/vX.Y.Z...HEAD

@@ -9,8 +9,8 @@ Do not change `CHANGELOG.md` in a pull request. Add one file in `changelog.d/` i
 example `changelog.d/DASH-897.md`. Two pull requests then never change the same lines, so neither needs a rebase for
 the changelog.
 
-A fragment holds one or more sections. Each is a heading with one of the changelog's types (Added, Changed,
-Deprecated, Removed, Fixed or Security) and its entries, written as they will read in the changelog:
+A fragment holds one or more sections. Each starts with a heading that names a type: Added, Changed, Deprecated,
+Removed, Fixed or Security. Its entries follow, written as they will read in the changelog:
 
 ```markdown
 ### Added
