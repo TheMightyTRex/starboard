@@ -938,6 +938,10 @@ if (!pages.length || pages.some((p) => p.includes("settings-plugin"))) {
     await page.getByRole("button", { name: "Read the libraries" }).click();
     await page.getByRole("button", { name: "Read the scheduled tasks" }).click();
     await page.waitForTimeout(500);
+    // The click scrolls the page 130px, which leaves the breadcrumbs half under the sticky header and its Settings tabs,
+    // so axe measured a covered crumb (DASH-782). Read the page from the top, as every other page is read.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
     await axe("settings-plugin.html?id=kavita, shared parts", "light");
     await structure("settings-plugin.html?id=kavita, shared parts");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));

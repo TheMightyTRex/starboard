@@ -4121,6 +4121,12 @@
   .breadcrumbs [aria-current] {
     font-weight: var(--weight-strong);
   }
+  /* Each link is at least 24px tall, the WCAG 2.2 target size (2.5.8), so the links side by side are not too close. */
+  .breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
 
   /* Shelf: a heading row (title, caption, View all) over one row of covers that scrolls sideways,
      with 44px arrow buttons on computers. */
