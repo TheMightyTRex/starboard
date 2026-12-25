@@ -7,7 +7,8 @@
 # journeys run and the unit suite). It prints a table of each step, its result, its seconds and its log, and ends with
 # DONE-CHECK PASSED or DONE-CHECK FAILED: <steps>. The same table is written to done-check-out/summary.md: paste it
 # into the pull request. Failures already on main are listed in tools/done-check-baseline.json and do not fail it.
-# The steps, the environment variables (ONLY, SKIP, FAIL_FAST, CHANGED_ONLY, FULL) and the rules are in
+# The steps, the environment variables (ONLY, SKIP, FAIL_FAST, CHANGED_ONLY, FULL, PARALLEL), which steps a change
+# needs (the table STEP_TABLE) and the rules are in
 # tools/done_check.py.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1

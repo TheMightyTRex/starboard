@@ -148,5 +148,40 @@ class ChangedPagesTest(unittest.TestCase):
         self.assertTrue(shared and kinds["checks"])
 
 
+class StepChoiceTest(unittest.TestCase):
+    """DASH-899: the slow steps a change needs, from the table in tools/done_check.py."""
+
+    def test_a_docs_only_change_skips_the_browser_steps_and_says_why(self):
+        need, skipped, rows = gate.choose_steps(["docs/help/topics/a.md", "README.md", "changelog.d/DASH-1.md"])
+        self.assertEqual(need, set())
+        self.assertEqual(set(skipped), set(gate.SLOW))
+        self.assertIn("help or docs", skipped["journeys"])
+        self.assertEqual(len(rows), 3)
+
+    def test_web_or_server_or_an_unknown_file_runs_everything(self):
+        for f in ("web/js/app.js", "starboard/server.py", "install.sh", "Dockerfile", "plugins/x/manifest.json"):
+            with self.subTest(f=f):
+                need, skipped, _ = gate.choose_steps(["docs/x.md", f])
+                self.assertEqual(need, set(gate.SLOW))
+                self.assertEqual(skipped, {})
+
+    def test_developer_help_runs_the_api_checks_only(self):
+        need, skipped, _ = gate.choose_steps(["docs/help/developers/api-changelog.md"])
+        self.assertEqual(need, {"api"})
+        self.assertIn("journeys", skipped)
+
+    def test_a_change_to_a_check_runs_that_check(self):
+        self.assertEqual(gate.choose_steps(["tools/journeys/x.mjs"])[0], {"journeys"})
+        self.assertEqual(gate.choose_steps(["tools/a11y/order.mjs"])[0], gate.A11Y)
+
+    def test_full_or_nothing_changed_runs_everything(self):
+        self.assertEqual(gate.choose_steps(["docs/x.md"], full=True)[0], set(gate.SLOW))
+        self.assertEqual(gate.choose_steps([])[0], set(gate.SLOW))
+
+    def test_the_cheap_steps_are_never_in_the_table(self):
+        for name in ("unit", "help", "verbose", "words", "private", "checks"):
+            self.assertNotIn(name, gate.SLOW)
+
+
 if __name__ == "__main__":
     unittest.main()
