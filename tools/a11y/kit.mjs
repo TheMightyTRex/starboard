@@ -122,8 +122,13 @@ export async function start() {
   const scan = async (id, what) => {
     await page.addScriptTag({ content: AXE });
     const v = await page.evaluate(async () => {
+      // A page is read from the top, then put back: after a Tab walk the breadcrumbs can sit half under the sticky
+      // header, and axe target-size then measures a covered link (DASH-782). The rule stays on.
+      const y = window.scrollY;
+      if (!document.querySelector("#side-panel, dialog[open]")) { window.scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => r())); }
       // An open slide-out or dialog is scanned on its own: the page behind it belongs to the page's own scan.
       const res = await window.axe.run(document.querySelector("#side-panel, dialog[open]") || document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] });
+      window.scrollTo(0, y);
       return res.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`);
     });
     check(id, `${what}: axe finds nothing`, v.length === 0, v.join("; "));
