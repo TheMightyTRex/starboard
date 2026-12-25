@@ -3437,8 +3437,8 @@ check("UI-01", "the library's notice builder gives the right role, icon and tone
 console.log("\n== PTI Settings by plug-in");
 await page.setViewportSize({ width: 375, height: 812 });
 await open("settings-plugin.html?id=notifications");
-const ptiNav = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Plug-ins"] a')].map((a) => a.textContent.trim()));
-check("PTI-01", "the Plug-ins menu has Manage and Catalogue only, no tab for each plug-in", ptiNav.length === 2, JSON.stringify(ptiNav));
+const ptiNav = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Apps and plug-ins"] a')].map((a) => a.textContent.trim()));
+check("PTI-01", "Apps and plug-ins has Your apps, Reelix, Plug-ins and Catalogue, no tab for each plug-in (DASH-779)", ptiNav.join("|") === "Your apps|Reelix|Plug-ins|Catalogue", JSON.stringify(ptiNav));
 await page.waitForTimeout(500);  // pluginCrumbs reads the registry after the session
 const ptiCrumb = await page.evaluate(() => {
   const a = document.querySelectorAll(".crumbs li a")[1]; return { href: a?.getAttribute("href") || "", text: a?.textContent || "" }; });
