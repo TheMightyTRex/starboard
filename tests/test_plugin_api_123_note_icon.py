@@ -68,7 +68,7 @@ class Icon(unittest.TestCase):
         # every icon the menu's own list uses is in the set, so the fallback never draws nothing
         with open(os.path.join(ROOT, "web", "js", "common.js"), encoding="utf-8") as f:
             text = f.read()
-        block = text[text.index("const PLUGIN_TAB_ICONS"):text.index("function pluginTabs")]
+        block = text[text.index("const PLUGIN_ICONS"):text.index("function pluginIcon")]
         for name in re.findall(r'"[a-z0-9-]+": "([a-z0-9-]+)"', block):
             self.assertIn(name, names, name)
         self.assertIn("puzzle", names)
@@ -87,7 +87,7 @@ class Icon(unittest.TestCase):
 
     def test_the_menu_prefers_the_manifest_then_its_own_list_then_the_puzzle(self):
         with open(os.path.join(ROOT, "web", "js", "common.js"), encoding="utf-8") as f:
-            self.assertIn('icon(p.icon || PLUGIN_TAB_ICONS[p.id] || "puzzle")', f.read())
+            self.assertIn('p.icon || PLUGIN_ICONS[p.id] || "puzzle"', f.read())
 
 
 if __name__ == "__main__":

@@ -48,7 +48,7 @@ A security fix is the one exception, and it has its own rules in Security fixes.
   it, with a warning. It stops no sooner than 22 December 2027, and only in plug-in API 2.0. Move to the app operations
   permissions, such as `jellyfin:read`, `jellyfin:refresh` and `reelix:search`.
 
-Nothing else is going. From plug-in API 1.0 to 1.38, every change added something and nothing was taken away.
+Nothing else is going. From plug-in API 1.0 to 1.39, every change added something and nothing was taken away.
 
 ## How your plug-in says what it needs
 

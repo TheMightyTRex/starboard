@@ -129,7 +129,7 @@ MENU = [
                                       ("settings-security-sessions.html", "Sign out everywhere", "log-out")]),
         # Owner, 26 November 2026 (DASH-589, single sign-on stage 1): the people who use the apps and their passwords in each.
         ("People", "users", [("settings-people.html", "People", "users")]),
-        # Level 2: Manage, Catalogue, then one tab per added plug-in, which common.js adds from /api/session (DASH-318).
+        # Level 2: Manage and Catalogue (DASH-318). A plug-in has no tab of its own since DASH-781: its settings sit in a Settings group.
         ("Plug-ins", "puzzle", [("settings-plugins.html", "Manage", "list-checks"),
                                 ("settings-plugins-catalogue.html", "Catalogue", "layout-grid")]),
         ("Updates", "circle-arrow-up", [("settings-updates.html", "Updates", "circle-arrow-up"),

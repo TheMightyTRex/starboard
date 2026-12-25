@@ -7,7 +7,11 @@ add features.
 
 ## [Unreleased]
 
+### Added
+- **Plug-in settings by job (DASH-781, plug-in API 1.39):** a plug-in names the Settings group of its settings in `settings_group`. Starboard lists it there, on the Settings home and in its search, with a Plug-in tag. **Settings by plug-in**, on the Plug-ins page, lists every plug-in and its group. A manifest without the field still works, and its settings show in Apps and plug-ins.
+
 ### Changed
+- **No plug-in tabs (DASH-781):** a plug-in has no tab of its own in the Plug-ins menu. Its page and address are the same, and its breadcrumbs name its group.
 - **Plainer words everywhere (DASH-593):** help, guides, pages and messages now use sentences of 25 words or fewer. Paragraphs have 4 sentences or fewer, with no filler. Every fact and warning stays.
 - **Whole keys stay for older plug-ins (DASH-603):** `jellyfin:key` and `reelix:key` are now listed as going. The plug-in's page and the tester warn about them. They stop no sooner than 22 December 2027, and only in plug-in API 2.0, as the developer promise says.
 

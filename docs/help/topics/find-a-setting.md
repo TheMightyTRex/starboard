@@ -56,6 +56,9 @@ bookmark keeps working.
 - **Keep it healthy:** updates, backups, restore and performance.
 - **More settings and about:** release notes, About, and settings that are rarely changed.
 
+A plug-in's settings sit in the group of the job they do, with a **Plug-in** tag. Live TV is in **Watch and listen**,
+for example. **Settings by plug-in**, on the **Plug-ins** page, lists every plug-in you added and its group.
+
 ## General
 
 - **General:** the server and dashboard names, and a link to Reelix's indexers (sites to search). With **More settings**: categories, what app cards show
@@ -83,7 +86,7 @@ bookmark keeps working.
 - **Reelix:** Reelix's version, its indexers (sites to search), download apps, media servers and its own settings. Read
   [Change Reelix's settings in Starboard](change-reelix-settings.md).
 - **Jellyfin:** watch history from another server and the same defaults for every user. Live TV has its own
-  tab under **Settings**, then **Plug-ins**, once you add it. Read [Set up free Live TV in Jellyfin](set-up-live-tv.md),
+  page in **Watch and listen**, once you add it. Read [Set up free Live TV in Jellyfin](set-up-live-tv.md),
   [Import watch history into Jellyfin](import-watch-history.md) and
   [Give every Jellyfin user the same defaults](jellyfin-user-defaults.md).
 - **Audiobookshelf:** with **More settings**, where everyone is in each audiobook, copied from another
@@ -102,7 +105,7 @@ bookmark keeps working.
   Read [Choose who can open Starboard](choose-who-can-open-starboard.md),
   [Change your password](change-your-password.md), [Make an API key and use Starboard's API](use-starboards-api.md)
   and [Sign out everywhere](sign-out-everywhere.md).
-- **Plug-ins:** **Manage**, **Catalogue** and a page for each plug-in you added. Read
+- **Plug-ins:** **Manage**, with **Settings by plug-in**, and **Catalogue**. Read
   [Add a plug-in](add-a-plugin.md).
 - **Updates:** **Updates** has Ready to update, Update by themselves, Recent updates and What Starboard can
   access. **Releases** lists what changed in each version. **Restore** puts back saved settings or an earlier

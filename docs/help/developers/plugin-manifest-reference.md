@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.38.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.39.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -26,7 +26,7 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `support_url` | yes | Where people report problems | An `https` address |
 | `starboard_api` | yes | The plug-in API versions it works with | A range such as `>=1.0 <2.0`, using `>=`, `>`, `<=`, `<` and `=`; this Starboard's API must be inside it |
 | `replaces_or_adds` | no | One line on what it replaces or adds to (API 1.23) | Plain text on one line, up to 140 characters, with no `<`, `>` or back quotes. Read [What it replaces or adds to](#what-it-replaces-or-adds-to-replaces_or_adds) |
-| `icon` | no | The icon for its tab in Settings, Plug-ins (API 1.23) | The name of one icon in Starboard's set, such as `bell` or `tv`. Read [The tab icon](#the-tab-icon-icon) |
+| `icon` | no | The icon beside its name on the Settings home and in Settings by plug-in (API 1.23) | The name of one icon in Starboard's set, such as `bell` or `tv`. Read [The tab icon](#the-tab-icon-icon) |
 | `starboard_tested` | no | The newest plug-in API version you tested with (API 1.22) | Text such as `1.22`. Starboard never refuses a plug-in for it; the plug-in tester says when it is missing or newer than this Starboard |
 | `capabilities` | no | Optional parts it needs or uses, by name (API 1.22) | An object with `needs` and `uses`, each up to 12 names from [Capabilities](#capabilities-api-122). A plug-in that needs a name this Starboard does not have is not added, and a catalogue version that needs one is not offered |
 | `provides` | no | What it is for Starboard itself: `media-server` for a media server with its own container (API 1.27) | The text `media-server`, with the permission `slot:media-server` and a `media_server` block. Read [A media server in its own container](#a-media-server-in-its-own-container-provides-and-media_server) |
@@ -37,6 +37,7 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `containers` | no | The small apps Starboard runs for it | One to four; none only for a plug-in with only `styles` |
 | `resources` | no | Memory and processor for each container | Read [Resources](#resources) |
 | `settings` | no | Its settings, drawn by Starboard | Read [Settings](#settings) |
+| `settings_group` | no | The Settings group its settings show in (API 1.39) | One of `setup`, `find`, `watch`, `apps`, `people`, `look`, `health` or `adv`. Without it, `apps`. Read [Where its settings go](#where-its-settings-go-settings_group) |
 | `setup_required` | no | It must be set up before it can start | `true` or `false`. API 1.4 |
 | `cards` | no | Its dashboard cards | Read [Cards](#cards) |
 | `actions` | no | Its buttons | Read [Actions](#actions) |
@@ -470,8 +471,9 @@ refreshes them itself."
 
 ## Settings
 
-Starboard draws a plug-in's settings in its section of **Settings**, then **Plug-ins**, checks each value, and saves
-them in the plug-in's `settings.json`. Read [Settings and key files](plugin-api-reference.md#settings-and-key-files).
+Starboard draws a plug-in's settings on its own page, checks each value, and saves them in the plug-in's
+`settings.json`. The page is listed in the plug-in's Settings group and in **Settings by plug-in** on the **Plug-ins**
+page. Read [Settings and key files](plugin-api-reference.md#settings-and-key-files).
 
 | Field | What it is |
 |---|---|
@@ -524,6 +526,41 @@ hyphens, such as `tv-pack`. Both mount the same folder, `data/handoff/<kind>`, a
 - People are told before install that it needs setting up.
 
 Both came in API 1.4. Read [States](plugin-api-reference.md#states).
+
+### Where its settings go (settings_group)
+
+From API 1.39, `settings_group` names the Settings group of the job the settings do for the person. Starboard lists
+the plug-in there, on the Settings home and in its search, with a **Plug-in** tag. A plug-in has no tab of its own in
+the menu. **Settings by plug-in**, on the **Plug-ins** page, lists every plug-in with its group.
+
+| Value | Group | For settings about |
+|---|---|---|
+| `setup` | Set up your server | Folders, the install and bringing in media |
+| `find` | Find and download | Sites to search, download apps, the VPN, quality and hours |
+| `watch` | Watch and listen | The media server, audiobooks, radio, Live TV and lists |
+| `apps` | Apps and plug-ins | Apps and the plug-in itself. The default |
+| `people` | People and access | People, passwords, sign-in and keys |
+| `look` | Display and alerts | Appearance and alerts |
+| `health` | Keep it healthy | Updates, backups, performance and logs |
+| `adv` | More settings and about | Settings people rarely change |
+
+A manifest without `settings_group`, such as every manifest before API 1.39, still works. Its settings show in Apps
+and plug-ins, as before. Any other value is refused. To use the field, name `>=1.39` in `starboard_api` or the
+capability `settings-group`.
+
+**The rule for a new plug-in setting:**
+
+1. Put it in the group of the job it does for the person, named in `settings_group`. With no `settings_group`, it
+   goes in Apps and plug-ins.
+2. If Starboard already has that setting, such as download hours, alerts, people or sign-in, use Starboard's. Do not
+   add a second one.
+3. It shows once, with a **Plug-in** tag, and the Settings search finds it.
+4. It is never a new tab or menu item.
+5. A setting people rarely change has `"advanced": true`.
+
+```json
+"settings_group": "find"
+```
 
 ### How Starboard lays them out
 
@@ -1147,6 +1184,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.39 | 25 December 2026 | `settings_group` and the capability `settings-group`: a plug-in's settings show in the Settings group of their job, and in Settings by plug-in on the Plug-ins page. Plug-ins have no tabs of their own in the menu. Without the field, Apps and plug-ins |
 | 1.38 | 24 December 2026 | `jellyfin-operations-more`: `jellyfin:refresh` also tells Jellyfin a path changed, refreshes the Live TV guide and adds Live TV's own lists and guides; `jellyfin:read` lists Live TV's lists and guides and a library's items. Live TV no longer uses `jellyfin:key`. Read [App operations](plugin-api-reference.md#app-operations-api-133) |
 | 1.37 | 24 December 2026 | `download-operations` and the permission `downloads:control`: pause, resume and recheck in qBittorrent, SABnzbd and NZBGet; `jellyfin:manage` also changes a library's options and one setting of a Jellyfin plug-in, after a person reviews it. Read [Download apps](plugin-api-reference.md#download-apps-api-137) |
 | 1.36 | 22 December 2026 | `own-app-password`: an own app that signs in with a password, such as Navidrome, which Starboard keeps encrypted; `navidrome.library.scan`. Read [An app that signs in with a password](plugin-api-reference.md#an-app-that-signs-in-with-a-password-api-136) |

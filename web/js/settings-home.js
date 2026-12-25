@@ -1,4 +1,4 @@
-// Settings home, group pages and search (DASH-777, DASH-778). One static list, /settings-registry.json, is read here and by
+// Settings home, group pages and search (DASH-777, DASH-778), and Settings by plug-in (DASH-781). One static list, /settings-registry.json, is read here and by
 // starboard/shell.py (the breadcrumbs), so there is no server work for the home. Plug-ins you have added are listed from
 // /api/session. The home shows the groups in three ways at once: a side menu (group, then item), cards (the important items)
 // and search; every Settings page has breadcrumbs (Settings / Group / Item).
@@ -6,6 +6,13 @@
 let settingsRegistry = null;
 
 function homeItemHref(item) { return `/${item.page}`; }
+
+// Plug-ins you have added, as Settings items (DASH-781): each sits in the group its manifest names in settings_group (plug-in
+// API 1.39), or Apps and plug-ins when it names none. Read by the home, its search and Settings by plug-in on the Plug-ins page.
+function pluginSettingItems(plugins) {
+  return plugins.map((p) => ({ id: `plugin-${p.id}`, title: p.name, group: p.group || "apps", page: `settings-plugin.html?id=${encodeURIComponent(p.id)}`,
+    important: false, advanced: false, plugin: true, owner: "plug-in", keywords: `plug-in settings ${p.id}`, icon: pluginIcon(p) }));
+}
 
 function homeWhere(reg, item) {
   const at = reg.pages[item.page.split("#")[0]];
@@ -61,7 +68,7 @@ function homeRows(reg, items, showGroup) {
   return el("ul", { class: "settings-home__rows" }, items.map((i) => {
     const where = homeWhere(reg, i);
     const a = el("a", { class: "settings-home__row", href: homeItemHref(i) },
-      el("span", { class: "settings-home__name", text: i.title }),
+      el("span", { class: "settings-home__name" }, i.icon ? icon(i.icon, 18) : null, el("span", { text: i.title })),
       el("span", { class: "settings-home__meta muted small", text: [showGroup ? groups[i.group] : "", where && where !== i.title ? `On the ${where} page` : ""].filter(Boolean).join(" · ") }),
       i.advanced ? el("span", { class: "chip", "data-tone": "muted" }, el("span", { text: "More settings" })) : null,
       i.plugin ? el("span", { class: "chip", "data-tone": "muted" }, el("span", { text: "Plug-in" })) : null);
@@ -103,9 +110,7 @@ async function startSettingsHome() {
   settingsRegistry = reg;
   let plugins = [];
   try { plugins = (await api("/api/session")).plugins || []; } catch { /* the list is still useful without them */ }
-  const pluginItems = plugins.map((p) => ({ id: `plugin-${p.id}`, title: p.name, group: "apps", page: `settings-plugin.html?id=${encodeURIComponent(p.id)}`,
-    important: false, advanced: false, plugin: true, owner: "plug-in", keywords: "plug-in settings" }));
-  const all = [...reg.items, ...pluginItems];
+  const all = [...reg.items, ...pluginSettingItems(plugins)];
   const byGroup = Object.fromEntries(reg.groups.map((g) => [g.id, all.filter((i) => i.group === g.id)]));
   const params = new URLSearchParams(location.search);
   const group = reg.groups.find((g) => g.id === params.get("group"));
@@ -148,6 +153,19 @@ async function startSettingsHome() {
   input.value = params.get("q") || "";
   run(input.value);
   body.removeAttribute("aria-busy");
+}
+
+// Settings by plug-in, on Settings, Plug-ins, Manage (DASH-781): every plug-in you added, the group its settings are in,
+// and a link to them. The same rows as the group pages and search, so there is no second pattern.
+async function pluginSettingsList(mount) {
+  let reg, plugins;
+  try { [reg, plugins] = await Promise.all([fetch("/settings-registry.json").then((r) => r.json()), api("/api/session").then((r) => r.plugins || [])]); }
+  catch { mount.replaceChildren(); return; }
+  if (!plugins.length) { mount.replaceChildren(); return; }
+  mount.replaceChildren(el("section", { class: "stack-2", "aria-labelledby": "pl-by-plugin-h" },
+    el("h2", { id: "pl-by-plugin-h", text: "Settings by plug-in" }),
+    el("p", { class: "muted", text: "Each plug-in's settings sit in the Settings group of the job they do. Search on the Settings home finds them too." }),
+    homeRows(reg, pluginSettingItems(plugins), true)));
 }
 
 if ($("#home-body")) {

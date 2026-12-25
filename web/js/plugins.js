@@ -2053,6 +2053,7 @@ async function startPlugins() {
   const holder = $("#plugins-sections");
   // One list for every plug-in you added, with its update in the same row (owner, 28 November 2026): plugin-updates.js draws it.
   const listMount = el("div", { class: "settings-sections", id: "plugin-updates", "aria-busy": "true" });
+  const bySettings = el("div", { id: "plugin-settings-list" });  // Settings by plug-in (DASH-781), drawn by settings-home.js
   let area = null;
   const draw = async () => {
     let r;
@@ -2064,12 +2065,13 @@ async function startPlugins() {
       try { const o = await api("/api/plugins/stop-all", { method: "POST" }); toast(o.stopped.length ? `Turned off ${o.stopped.join(", ")}` : "No plug-in was active"); area?.reload?.(); }
       catch (err) { problem(err.message, stopAll); }
     });
-    holder.replaceChildren(...setupOffers(r, null, draw), listMount,
+    holder.replaceChildren(...setupOffers(r, null, draw), listMount, bySettings,
       r.plugins.length ? dangerSection("pl-all", "All plug-ins at once", "Stops every plug-in, for example while you find the cause of a problem.", el("div", { class: "actions" }, stopAll)) : null);
     if (!area) {
       area = pluginUpdatesArea({ mount: listMount, manage: true });
       area.then(() => listMount.removeAttribute("aria-busy"));
     }
+    pluginSettingsList(bySettings);
   };
   draw();
 }

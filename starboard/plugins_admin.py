@@ -255,9 +255,16 @@ def parse(raw):
     return m
 
 
+def settings_group(m):
+    """The Settings group a plug-in's settings show in (API 1.39, DASH-781): the one its manifest names, or Apps and
+    plug-ins for a manifest without settings_group (every plug-in before 1.39) or with a group this Starboard lacks."""
+    g = m.get("settings_group") if isinstance(m, dict) else None
+    return g if g in plugins.SETTINGS_GROUPS else plugins.DEFAULT_SETTINGS_GROUP
+
+
 def added(data_dir):
-    """The plug-ins added (any state), [{id, name}], for the menus: a plug-in's pages and its tab in Settings,
-    Plug-ins show only once it is added."""
+    """The plug-ins added (any state), [{id, name, icon, group}], for the menus and Settings: a plug-in's pages show
+    only once it is added, and its settings show in its Settings group and in Settings by plug-in."""
     try:
         names = sorted(os.listdir(root(data_dir)))
     except OSError:
@@ -267,6 +274,7 @@ def added(data_dir):
         m = _read_kept(os.path.join(folder(data_dir, p), "manifest.json")) if re.match(plugins.ID, p) else None
         if isinstance(m, dict) and not is_media_server(m):  # a media server plug-in shows in Manage and the Catalogue only (DASH-565)
             out.append({"id": p, "name": str(m.get("name") or p)[:40], "icon": plugins.clean_icon(m.get("icon")),  # icon: API 1.23 (DASH-604)
+                        "group": settings_group(m),  # API 1.39 (DASH-781): the Settings group its settings show in
                         **({"discover": {"label": str((m.get("discover") or {}).get("label") or "")[:30], "icon": str((m.get("discover") or {}).get("icon") or "compass")}}
                            if isinstance(m.get("discover"), dict) else {})})  # a Discover page (API 1.29, DASH-840)
     return sorted(out, key=lambda x: x["name"].lower())
