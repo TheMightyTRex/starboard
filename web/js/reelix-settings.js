@@ -1,27 +1,40 @@
-// Settings, Reelix: sites to search, download apps and media servers, with forms drawn from Reelix's own description
-// of each setting (/{kind}/schema), so a field Reelix adds shows here without a Starboard update (DASH-154 to 156).
-// Reelix keeps these behind its admin password. Starboard keeps only a manager key, so each change asks for the
-// password, signs in to Reelix for that change and signs out again (starboard/reelix_admin.py). The page holds the
-// typed password for 5 minutes after it was last used, in this page only, so a few changes in a row ask once.
-// Uses field, section, notice and switchRow from settings.js, which loads first. 8 November 2026.
+// Reelix's own settings, with forms drawn from Reelix's own description of each setting (/{kind}/schema), so a field
+// Reelix adds shows here without a Starboard update (DASH-154 to 156). Since DASH-779 (25 December 2026) each part is on
+// the page of its job (Indexers, Download apps, Media folders and others); a page names the parts it shows with
+// data-reelix-sections, and Settings, Reelix is a list of links to them.
+// Reelix keeps these behind its admin password. Starboard keeps only a manager key, so the first change of a visit
+// asks for the password. Starboard signs in to Reelix with it and keeps that sign-in, never the password, for this
+// browser's session: 15 minutes unused, an hour at most, and until you sign out (starboard/reelix_admin.py). The
+// browser keeps nothing; it only knows the sign-in is kept. Uses field, section, notice and switchRow from
+// settings-core.js, which loads first. 8 November 2026.
 
-const RX_HOLD_MS = 5 * 60 * 1000;
-const rxHeld = { password: "", user: "admin", timer: null };
+const rxHeld = { open: false, user: "admin" };
 let rxAbout = null;
+let rxGate = null;  // one password question at a time; the other requests wait for its answer
 
 function rxForget() {
-  rxHeld.password = "";
-  clearTimeout(rxHeld.timer);
+  rxHeld.open = false;
 }
 
-function rxHold(password, user) {
-  rxHeld.password = password;
+function rxHold(user) {
+  rxHeld.open = true;
   rxHeld.user = user || "admin";
-  clearTimeout(rxHeld.timer);
-  rxHeld.timer = setTimeout(rxForget, RX_HOLD_MS);
 }
 
-// The password dialog: what it is for, where it goes, and that nothing is kept. Resolves { password, user } or null.
+// The words in place of a locked section's settings; the mark lets a kept sign-in open it (rxAutoOpen).
+function rxLockedNote() {
+  return el("p", { class: "small muted", "data-rx-locked": "", text: "Reelix keeps these behind its admin password, so Starboard asks for it once for each visit." });
+}
+
+// Once the password is given for this visit, a locked section opens by itself: at once when the sign-in is kept, and
+// as soon as another section is opened with the password.
+function rxAutoOpen(body, open) {
+  const go = () => { if (body.querySelector("[data-rx-locked]")) open(); };
+  if (rxHeld.open) queueMicrotask(go);
+  document.addEventListener("rx-open", go);
+}
+
+// The password dialog: what it is for, where it goes, and what is kept. Resolves { password, user } or null.
 async function rxAskPassword(what, error = "") {
   const pw = el("input", { class: "input", type: "password", autocomplete: "current-password", id: "rx-password" });
   const user = el("input", { class: "input", type: "text", autocomplete: "username", value: rxHeld.user || "admin", id: "rx-user", spellcheck: "false" });
@@ -32,33 +45,41 @@ async function rxAskPassword(what, error = "") {
   if (error) queueMicrotask(() => setError(pw, error));
   const where = rxAbout?.address ? ` at ${rxAbout.address}` : "";
   const message = el("div", { class: "stack-2" },
-    el("p", { text: `To ${what}, Starboard signs in to Reelix${where} for this change only, then signs out.` }),
-    el("p", { class: "small muted", text: "Starboard keeps neither the password nor the sign-in. This page remembers the password for 5 minutes, so a few changes in a row ask once." }));
+    el("p", { text: `To ${what}, Starboard signs in to Reelix${where}.` }),
+    el("p", { class: "small muted", text: "You enter it once for this visit. Starboard keeps the sign-in, not the password, for 15 minutes after you last use it and an hour at most. Signing out ends it." }));
   setTimeout(() => pw.focus(), 50);
   const ok = await confirmDialog({ title: "Enter your Reelix password", message, confirm: "Continue", fields: [pwField, more] });
   if (!ok || !pw.value) return null;
   return { password: pw.value, user: user.value.trim() || "admin" };
 }
 
-// One call to Reelix's admin settings through Starboard. Asks for the password when none is held, and again when
-// Reelix refuses it. Returns the answer, or null when the person cancelled.
+// One call to Reelix's admin settings through Starboard. Uses the sign-in kept for this visit, or asks for the
+// password when there is none, and again when Reelix refuses it. Returns the answer, or null when the person cancelled.
 async function rxCall(kind, action, body, what) {
   return rxPost(`/api/reelix/admin/${kind}/${action}`, body, what);
 }
 
-// The same, for any Starboard route that signs in to Reelix for one request (the settings pages drawn from a schema).
+// The same, for any Starboard route that signs in to Reelix (the settings pages drawn from a schema).
 async function rxPost(path, body, what) {
   let error = "";
   for (let tries = 0; tries < 4; tries++) {
-    let creds = rxHeld.password ? { password: rxHeld.password, user: rxHeld.user } : await rxAskPassword(what, error);
-    if (!creds) return null;
+    while (rxGate) { if (await rxGate === "cancel") return null; }
+    let creds = {};
+    let release = null;
+    if (!rxHeld.open) {
+      rxGate = new Promise((r) => { release = r; });
+      creds = await rxAskPassword(what, error);
+      if (!creds) { rxGate = null; release("cancel"); return null; }
+    }
     try {
       const out = await api(path, { method: "POST", body: { ...body, ...creds } });
-      rxHold(creds.password, creds.user);
+      if (release) { rxHold(creds.user); document.dispatchEvent(new Event("rx-open")); }
       return out;
     } catch (e) {
-      if (e.status === 401 || e.status === 429) { rxForget(); error = e.message; if (e.status === 429) throw e; continue; }
+      if (e.status === 401 || e.status === 429) { error = release ? e.message : ""; rxForget(); if (e.status === 429) throw e; continue; }
       throw e;
+    } finally {
+      if (release) { rxGate = null; release("done"); }
     }
   }
   return null;
@@ -290,7 +311,7 @@ function rxKindSection(kind, description) {
   const unlockButton = () => el("div", { class: "actions" },
     el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), `Show ${words.title.toLowerCase()}`));
   const locked = () => body.replaceChildren(
-    el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }),
+    rxLockedNote(),
     unlockButton());
 
   const schemaFor = async (c) => {
@@ -382,6 +403,7 @@ function rxKindSection(kind, description) {
     redraw(body, [repair, offers, table, buttons, known, kind === "indexers" ? searchSettings() : null].filter(Boolean));
   };
   locked();
+  rxAutoOpen(body, open);
   return section(`rx-${kind}`, words.title, description, body);
 }
 
@@ -425,7 +447,7 @@ function rxLibrarySection() {
     } catch (e) { body.replaceChildren(notice("danger", "Reelix could not be asked", e.message), unlock()); }
   };
   const unlock = () => el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), "Show naming and background work"));
-  const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
+  const locked = () => body.replaceChildren(rxLockedNote(), unlock());
   const draw = (r) => {
     const inputs = {};
     const examples = {};
@@ -468,6 +490,7 @@ function rxLibrarySection() {
       el("div", { class: "actions" }, save, note));
   };
   locked();
+  rxAutoOpen(body, open);
   return section("rx-library", "Naming and background work", "The names Reelix gives film and series folders and files, and how hard it works in the background.", body);
 }
 
@@ -501,7 +524,7 @@ function rxRadioSection() {
 function rxQualitySection() {
   const body = el("div", { class: "stack-4" });
   const unlock = () => el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), "Show picture quality"));
-  const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
+  const locked = () => body.replaceChildren(rxLockedNote(), unlock());
   async function open() {
     body.replaceChildren(el("p", { class: "muted", text: "Asking Reelix…" }));
     try { const r = await rxCall("quality", "open", {}, "show picture quality"); if (!r) { locked(); return; } draw(r); }
@@ -593,6 +616,7 @@ function rxQualitySection() {
     render();
   };
   locked();
+  rxAutoOpen(body, open);
   return section("rx-quality", "Picture quality", "How good films and series should be, and how far Reelix upgrades them.", body);
 }
 
@@ -601,7 +625,7 @@ function rxQualitySection() {
 function rxBasicsSection() {
   const body = el("div", { class: "stack-4" });
   const unlock = () => el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), "Show the basic settings"));
-  const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
+  const locked = () => body.replaceChildren(rxLockedNote(), unlock());
   async function open() {
     body.replaceChildren(el("p", { class: "muted", text: "Asking Reelix…" }));
     try { const r = await rxCall("basics", "open", {}, "show Reelix's basic settings"); if (!r) { locked(); return; } draw(r); }
@@ -636,6 +660,7 @@ function rxBasicsSection() {
       field("Who can ask", who, { hint: "For people who get a Reelix account from now on. Settings, Reelix, People changes those who have one." }));
   };
   locked();
+  rxAutoOpen(body, open);
   return section("rx-basics", "Basic settings", "What Reelix searches for, and how good it should be.", body);
 }
 
@@ -643,7 +668,7 @@ function rxBasicsSection() {
 function rxLockedSection(id, title, about, kind, openBody, draw, what, openAction = "open", opener = null) {
   const body = el("div", { class: "stack-4" });
   const unlock = () => el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), `Show ${title.toLowerCase()}`));
-  const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
+  const locked = () => body.replaceChildren(rxLockedNote(), unlock());
   async function open() {
     body.replaceChildren(el("p", { class: "muted", text: "Asking Reelix…" }));
     try {
@@ -656,6 +681,7 @@ function rxLockedSection(id, title, about, kind, openBody, draw, what, openActio
     catch (e) { body.replaceChildren(notice("danger", "Reelix could not be asked", e.message), unlock()); }
   }
   locked();
+  rxAutoOpen(body, open);
   return section(id, title, about, body);
 }
 
@@ -966,40 +992,54 @@ function rxSiteListSection() {
   return rxLockedSection("rx-sitelist", "Site list updates", "The list of sites Reelix can search, and how it keeps it up to date.", "extras", {}, draw, "show the site list", "site-list");
 }
 
-function reelixAdminSections() {
-  const holder = el("div", { class: "rx-admin" });
+// Each of Reelix's settings by the name a page gives it in data-reelix-sections (DASH-779), and the page it lives on.
+const RX_SECTIONS = {
+  indexers: () => rxKindSection("indexers", "The indexers (sites to search) Reelix uses to find films, series, books and music, for torrent and Usenet. Nothing is added unless you add it."),
+  sitelist: () => rxSiteListSection(),
+  downloadclients: () => rxKindSection("downloadclients", "The apps that download what Reelix chooses."),
+  mappings: () => rxMappingsSection(),
+  direct: () => (rxAbout?.edition === "full" ? rxDirectSection() : null),
+  basics: () => rxBasicsSection(),
+  quality: () => rxQualitySection(),
+  information: () => rxFormSection("information", "Information", "Where Reelix finds details about films and series."),
+  folders: () => rxFoldersSection(),
+  mediaservers: () => rxKindSection("mediaservers", "Reelix tells Jellyfin and Audiobookshelf about each new file, so it shows in them at once."),
+  importlists: () => rxKindSection("importlists", "Lists Reelix follows, such as a Trakt or IMDb list, to add what is on them."),
+  radio: () => rxRadioSection(),
+  requests: () => rxFormSection("requests", "Requests", "What happens when someone asks for something."),
+  people: () => rxPeopleSection(),
+  notifications: () => rxKindSection("notifications", "Where Reelix tells you what it did: Discord, email, ntfy and others."),
+  library: () => rxLibrarySection(),
+  files: () => rxFormSection("files", "Files", "How Reelix moves finished downloads into your library."),
+  subtitles: () => rxFormSection("subtitles", "Subtitles", "Which subtitles Reelix and Bazarr fetch, in which languages, and from where.",
+    { app: "subtitles", page: "settings", after: rxLingarrNote }),
+  tags: () => rxTagsSection(),
+  books: () => rxFormSection("books", "Books", "How Reelix handles books and audiobooks."),
+  music: () => rxFormSection("music", "Music", "How Reelix handles albums."),
+};
+
+// Reelix's settings named by `names`, once Starboard knows where Reelix is.
+function reelixSections(names) {
+  const holder = el("div", { class: "rx-admin stack-6" });
   api("/api/reelix/admin/about").then((a) => {
     rxAbout = a;
+    if (a.held) rxHold(rxHeld.user);
     if (!a.address) {
-      holder.replaceChildren(section("rx-admin", "Sites, download apps and media servers", "Reelix's own settings show here once it is on your dashboard.",
-        notice("info", "Reelix is not on your dashboard", "Add it in Manage apps, or install it with Install apps.",
-          el("a", { class: "btn", href: "/settings.html" }, "Manage apps"))));
+      holder.replaceChildren(section("rx-admin", "Reelix's settings", "Reelix's own settings show here once it is on your dashboard.",
+        notice("info", "Reelix is not on your dashboard", "Add it in Your apps, or install it with Install apps.",
+          el("a", { class: "btn", href: "/settings.html" }, "Your apps"))));
       return;
     }
-    const full = a.edition === "full";
-    holder.replaceChildren(
-      rxBasicsSection(),
-      rxQualitySection(),
-      rxRadioSection(),
-      ...(full ? [rxDirectSection()] : []),  // replaceChildren writes a null as the word "null"
-      rxKindSection("indexers", "The indexers (sites to search) Reelix uses to find films, series, books and music, for torrent and Usenet. Nothing is added unless you add it."),
-      rxSiteListSection(),
-      rxKindSection("mediaservers", "Reelix tells Jellyfin and Audiobookshelf about each new file, so it shows in them at once."),
-      rxKindSection("downloadclients", "The apps that download what Reelix chooses."),
-      rxMappingsSection(),
-      rxLibrarySection(),
-      rxFoldersSection(),
-      rxFormSection("information", "Information", "Where Reelix finds details about films and series."),
-      rxFormSection("files", "Files", "How Reelix moves finished downloads into your library."),
-      rxFormSection("requests", "Requests", "What happens when someone asks for something."),
-      rxFormSection("subtitles", "Subtitles", "Which subtitles Reelix and Bazarr fetch, in which languages, and from where.",
-        { app: "subtitles", page: "settings", after: rxLingarrNote }),
-      rxKindSection("notifications", "Where Reelix tells you what it did: Discord, email, ntfy and others."),
-      rxKindSection("importlists", "Lists Reelix follows, such as a Trakt or IMDb list, to add what is on them."),
-      rxTagsSection(),
-      rxPeopleSection(),
-      rxFormSection("books", "Books", "How Reelix handles books and audiobooks."),
-      rxFormSection("music", "Music", "How Reelix handles albums."));
-  }).catch((e) => holder.replaceChildren(notice("danger", "Could not read Reelix's sites", e.message)));
+    holder.replaceChildren(...names.map((n) => RX_SECTIONS[n]?.()).filter(Boolean));  // replaceChildren writes a null as the word "null"
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }).catch((e) => holder.replaceChildren(notice("danger", "Could not read Reelix's settings", e.message)));
   return holder;
 }
+
+// A page names the Reelix settings it shows: <div data-reelix-sections="indexers sitelist"></div>.
+document.addEventListener("DOMContentLoaded", () => {
+  for (const spot of document.querySelectorAll("[data-reelix-sections]")) {
+    spot.replaceChildren(reelixSections(spot.dataset.reelixSections.split(/\s+/).filter(Boolean)));
+    spot.removeAttribute("aria-busy");
+  }
+});

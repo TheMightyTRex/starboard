@@ -1,15 +1,16 @@
 // Reelix's own backups (Settings, General, Backup/Logs), log and scheduled tasks (System, Logs): DASH-201, 202, 203. Reelix keeps them
-// behind its admin password, so each section asks for it when opened, uses it for that change only, and this page
-// remembers it for 5 minutes, as Settings, Reelix does. Loaded after common.js on those two pages.
+// behind its admin password, so a section asks for it when opened. Starboard keeps the sign-in, never the password,
+// for the visit, as on every Reelix settings page (DASH-779). Loaded after common.js on those two pages.
 
-const rsHeld = { password: "", timer: null };
+const rsHeld = { open: false };
+api("/api/reelix/admin/about").then((a) => { rsHeld.open = !!a.held; }).catch(() => {});
 
 async function rsAsk(what, error = "") {
   const pw = el("input", { class: "input", type: "password", autocomplete: "current-password", id: "rs-password" });
   const err = el("p", { class: "field-error", role: "alert", text: error });
   setTimeout(() => pw.focus(), 50);
   const ok = await confirmDialog({ title: "Enter your Reelix password", confirm: "Continue",
-    message: `To ${what}, Starboard signs in to Reelix for this change only, then signs out. This page remembers the password for 5 minutes.`,
+    message: `To ${what}, Starboard signs in to Reelix. You enter it once for this visit: Starboard keeps the sign-in, not the password, until you sign out or for an hour at most.`,
     fields: [el("div", { class: "field" }, el("label", { class: "field__label", for: "rs-password", text: "Reelix password" }),
       el("p", { class: "hint", text: "If Starboard set Reelix up, it is the same as your Starboard password." }), pw, error ? err : null)] });
   return ok && pw.value ? pw.value : null;
@@ -18,16 +19,14 @@ async function rsAsk(what, error = "") {
 async function rsCall(action, body, what) {
   let error = "";
   for (let i = 0; i < 3; i++) {
-    const password = rsHeld.password || await rsAsk(what, error);
-    if (!password) return null;
+    const password = rsHeld.open ? "" : await rsAsk(what, error);
+    if (!password && !rsHeld.open) return null;
     try {
-      const out = await api(`/api/reelix/admin/system/${action}`, { method: "POST", body: { ...body, password } });
-      rsHeld.password = password;
-      clearTimeout(rsHeld.timer);
-      rsHeld.timer = setTimeout(() => { rsHeld.password = ""; }, 5 * 60 * 1000);
+      const out = await api(`/api/reelix/admin/system/${action}`, { method: "POST", body: password ? { ...body, password } : body });
+      rsHeld.open = true;
       return out;
     } catch (e) {
-      if (e.status === 401) { rsHeld.password = ""; error = e.message; continue; }
+      if (e.status === 401) { error = password ? e.message : ""; rsHeld.open = false; continue; }
       throw e;
     }
   }

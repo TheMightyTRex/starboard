@@ -1361,7 +1361,8 @@ async function startYourInstall() {
       (d.outside || []).length ? notice("info", `${d.outside.join(", ")} ${d.outside.length === 1 ? "runs" : "run"} from your own Compose file`,
         "So a change here does not add them again as new, empty apps. Take them over in Apps you already run: then they are part of your install.",
         el("a", { class: "btn", href: "#in-takeover-h" }, "Apps you already run")) : null, installCards),
-    section("in-usenet", "Usenet app", "The app that downloads from Usenet. Your Usenet servers move across from SABnzbd to NZBGet.", usenetCards),
+    section("in-usenet", "Usenet app", "The app that downloads from Usenet. Your Usenet servers move across from SABnzbd to NZBGet.", usenetCards,
+      el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-downloads-usenet.html" }, icon("server"), "Open Usenet"))),
     section("in-reelix", "Reelix", "Reelix, or Reelix with YouTube and Spotify downloads. The library, users and settings stay.", reelixBox),
     section("in-confirm", "Make the change", "", form, status), takeoverSection(), how);
   describe();

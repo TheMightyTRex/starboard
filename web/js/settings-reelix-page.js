@@ -1,4 +1,40 @@
-// Settings, Apps, Reelix.
+// Settings, Apps and plug-ins, Reelix.
+
+// Reelix's settings moved to the page of their job (DASH-779, 25 December 2026). An older link to a section of this
+// page opens that section where it is now.
+const RX_MOVED = { indexers: "settings-indexers.html", sitelist: "settings-indexers.html", search: "settings-indexers.html",
+  downloadclients: "settings-download-apps.html", mappings: "settings-download-apps.html", direct: "settings-download-apps.html",
+  basics: "settings-quality.html", quality: "settings-quality.html", information: "settings-quality.html",
+  folders: "settings-folders.html", mediaservers: "settings-jellyfin.html", importlists: "settings-general-lists.html",
+  radio: "settings-radio.html", requests: "settings-people.html", people: "settings-people.html",
+  notifications: "settings-general-alerts.html", library: "settings-reelix-extras.html", files: "settings-reelix-extras.html",
+  subtitles: "settings-reelix-extras.html", tags: "settings-reelix-extras.html", books: "settings-reelix-extras.html",
+  music: "settings-reelix-extras.html" };
+(() => {
+  const m = /^#rx-([a-z]+?)(-h)?$/.exec(location.hash);
+  if (m && RX_MOVED[m[1]]) location.replace(`/${RX_MOVED[m[1]]}#rx-${m[1]}`);
+})();
+
+// Where each of Reelix's settings is now: the registry's rows for Reelix (settings-home.js draws them), and Lock Reelix
+// settings, which ends the sign-in kept for this visit.
+function reelixPlaces() {
+  const rows = el("div", { class: "stack-2" }, SharedComponents.wait("Loading the list of settings"));
+  const lock = el("div", { class: "actions" });
+  fetch("/settings-registry.json").then((r) => r.json()).then((reg) => {
+    rows.replaceChildren(homeRows(reg, reg.items.filter((i) => i.owner === "reelix" && i.id !== "reelix"), true));
+  }).catch(() => rows.replaceChildren(notice("danger", "Could not load the list of settings", "Reload the page to try again.")));
+  api("/api/reelix/admin/about").then((a) => {
+    if (!a.held) return;
+    const said = el("p", { class: "small muted", "aria-live": "polite" });
+    const b = el("button", { type: "button", class: "btn" }, icon("lock"), "Lock Reelix settings");
+    b.addEventListener("click", async () => {
+      try { await api("/api/reelix/admin/visit/forget", { method: "POST", body: {} }); b.remove(); said.textContent = "Locked. Reelix asks for its password again next time."; }
+      catch (err) { said.textContent = err.message; }
+    });
+    lock.replaceChildren(b, said);
+  }).catch(() => {});
+  return section("rx-places", "Reelix's settings", "Each of Reelix's settings is on the page of the job it does. Reelix asks for its password once for each visit.", rows, lock);
+}
 
 // Settings, Reelix: which version runs, and switching either way (stack.switch_reelix). Both versions use the same
 // settings folder, so the library, users and settings stay. Reelix's own settings are in reelix-settings.js.
@@ -102,6 +138,6 @@ async function startReelix() {
     section("rx-version", "Version", "Which Reelix runs is part of your install: change it, and the rest of your install, on Settings, Your install.",
       el("p", {}, "Now: ", el("strong", { text: names[d.current] || d.image || "Not installed by Starboard" })),
       el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-install.html" }, icon("layers"), "Open Your install"))),
-    reelixAdminSections());  // sites to search, media servers and download apps (reelix-settings.js)
+    reelixPlaces());  // where each of Reelix's settings is (DASH-779)
   root.removeAttribute("aria-busy");
 }

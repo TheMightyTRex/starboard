@@ -4,7 +4,7 @@
 function radioSourcesSection() {
   const body = el("div", { class: "stack-4" });
   const unlock = () => el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), "Show the sources"));
-  const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
+  const locked = () => body.replaceChildren(rxLockedNote(), unlock());
   async function open() {
     body.replaceChildren(el("p", { class: "muted", text: "Asking Reelix…" }));
     try { const r = await rxCall("radio", "sources", {}, "show the radio sources"); if (!r) { locked(); return; } draw(r); }
@@ -74,6 +74,7 @@ function radioSourcesSection() {
       choice("radio-language", "Language searches prefer", s.languages, s.language, "")), form);
   }
   locked();
+  rxAutoOpen(body, open);
   return section("radio-sources", "Sources", "Where Reelix finds radio programmes when you search or follow a show.", body);
 }
 

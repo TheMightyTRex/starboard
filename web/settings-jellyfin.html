@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="/css/parts/settings-fields.css">
 <link rel="stylesheet" href="/css/parts/people-grid.css">
 <link rel="stylesheet" href="/css/parts/settings-form.css">
+<link rel="stylesheet" href="/css/parts/tag-input.css">
 <link rel="stylesheet" href="/css/settings.css">
 <script src="/js/components.js" data-manual></script>
 <script src="/js/parts/error-summary.js"></script>
@@ -36,6 +37,7 @@
 <script src="/js/parts/people-grid.js"></script>
 <script src="/js/parts/settings-form.js"></script>
 <script src="/js/parts/data-list.js"></script>
+<script src="/js/parts/tag-input.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/settings-core.js" defer></script>
 <script src="/js/settings-schema.js" defer></script>
@@ -45,6 +47,7 @@
 <script src="/js/list-table.js" defer></script>
 <script src="/js/shared-pages.js" defer></script>
 <script src="/js/settings-media-admin.js" defer></script>
+<script src="/js/reelix-settings.js" defer></script>
 </head>
 <body class="page-settings with-rail">
 <!-- shell:start (filled in by starboard/shell.py; edit the menus there) -->
@@ -60,6 +63,7 @@
   <div class="settings-sections" id="media-server-sections" aria-busy="true"></div>
   <div class="settings-sections" id="media-admin-sections" aria-busy="true"></div>
   <div class="settings-sections" id="jellyfin-sections" aria-busy="true"></div>
+  <div class="settings-sections" data-reelix-sections="mediaservers" aria-busy="true"></div>
 </div>
 </main>
 </body>

@@ -23,7 +23,7 @@ def read(*parts):
 
 
 SHELL = load_shell()
-TITLES = {"Lists": "Lists and Discover rows", "Performance": "Performance and pictures", "Hours": "Download hours"}  # tab name: page heading (DASH-595)
+TITLES = {"Who can open": "Who can open the dashboard", "Radio": "Sources", "Add a show": "Add a show from a link", "Podcasts": "Your podcast library", "Lists": "Lists and Discover rows", "Performance": "Performance and pictures", "Hours": "Download hours"}  # tab name: page heading (DASH-595)
 SCRIPTS = "".join(read(WEB, "js", name) for name in (*sorted(n for n in os.listdir(os.path.join(WEB, "js")) if n.startswith("settings-")),  # settings.js, split by page
                                                      "radio-settings.js", "library-settings.js"))
 
@@ -39,20 +39,23 @@ def parts_of(page):
 
 
 class SettingsMenusTest(unittest.TestCase):
+    # Level 2 is the eight groups of the Settings home since DASH-779 (owner, 15 December 2026).
     WANT = {
-        "General": ["General", "Appearance", "Lists", "Hours", "Alerts", "Performance", "Backup/Logs"],
-        "Downloads": ["VPN", "Usenet", "Download hours", "Speed limits", "qBittorrent"],
-        "Radio": ["Sources", "Add a show from a link", "Your podcast library", "Station logos"],
-        "Security": ["Who can open the dashboard", "Password", "Sign-in methods", "API keys", "Connect an AI tool", "Sign out everywhere"],
+        "Set up your server": ["General", "Your install", "Media folders"],
+        "Find and download": ["Indexers", "Download apps", "VPN", "Usenet", "Quality", "Hours", "Speed limits", "Comics"],
+        "Watch and listen": ["Media server", "Audiobooks", "Radio", "Add a show", "Podcasts", "Station logos", "Live TV", "Lists"],
+        "Apps and plug-ins": ["Your apps", "Reelix", "Plug-ins", "Catalogue"],
+        "People and access": ["People", "Who can open", "Password", "Sign-in methods", "API keys", "Connect an AI tool", "Sign out everywhere"],
+        "Display and alerts": ["Appearance", "Alerts"],
+        "Keep it healthy": ["Updates", "Plug-in updates", "Backup/Logs", "Restore", "Performance"],
+        "More settings and about": ["Releases", "Reelix extras"],
     }
 
-    BEFORE = {
-        "General": ["gn-name", "gn-idx", "gn-cat", "gn-card", "gn-up", "gn-dh", "gn-guide", "gn-logs", "gn-design", "gn-style", "gn-test", "gn-scroll",
-                    "pf-now", "pf-preset", "pf-bg", "pf-pages", "pf-pictures", "pf-danger"],  # Performance's parts moved in (DASH-584)
-        "Downloads": ["dl-vpn", "dl-usenet", "dl-hours"],
-        "Radio": ["radio-sources", "radio-link", "radio-library", "radio-logos"],
-        "Security": ["sc-who", "sc-pw", "sc-ses", "sc-keys", "ai-keys", "sc-danger"],
-    }
+    # The parts the old General, Downloads, Radio and Security pages showed. The way in to Indexers from General
+    # (gn-idx) went when Indexers got its own page, and General's copy of Download hours (gn-dh) with its page.
+    BEFORE = ["gn-name", "gn-cat", "gn-card", "gn-up", "gn-guide", "gn-logs", "gn-design", "gn-style", "gn-test", "gn-scroll",
+              "pf-now", "pf-preset", "pf-bg", "pf-pages", "pf-pictures", "pf-danger", "dl-vpn", "dl-usenet", "dl-hours",
+              "radio-sources", "radio-link", "radio-library", "radio-logos", "sc-who", "sc-pw", "sc-ses", "sc-keys", "ai-keys", "sc-danger"]
 
     def test_each_group_has_its_pages_on_the_level_2_menu(self):
         for group, labels in self.WANT.items():
@@ -62,10 +65,11 @@ class SettingsMenusTest(unittest.TestCase):
         for group in self.WANT:
             seen = []
             for page, label, _ in level2(group):
+                if not parts_of(page):  # a page of Reelix's settings (data-reelix-sections) or an app's own page
+                    continue
                 if page in ("settings-general-backup.html", "settings-general-alerts.html"):  # backup and logs: one page of panels, with its own check below (DASH-595); alerts: one page, every part shown (DASH-584)
                     continue
                 parts = parts_of(page)
-                self.assertTrue(parts, f"{page} has no data-parts")
                 self.assertIn(f"<h1>{TITLES.get(label, label)}</h1>", read(WEB, page))  # the tab's name is short; the page's heading is in full
                 for part in parts:
                     if part.startswith("dr-"):  # Discover rows: a section per area in DISCOVER_AREAS (DASH-396)
@@ -84,20 +88,18 @@ class SettingsMenusTest(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, "docs", "help", path)), path)
 
     def test_every_part_the_one_page_used_to_show_is_on_a_page_of_the_group(self):
-        # Every part the one page used to show is on one of the group's pages now.
-        for group, before in self.BEFORE.items():
-            now = [p for page, _, _ in level2(group) for p in parts_of(page)]
-            self.assertEqual(sorted(set(before) - set(now)), [], f"{group}: parts on no page")
+        # Every part the old pages showed is on a Settings page now.
+        now = [p for group in self.WANT for page, _, _ in level2(group) for p in parts_of(page)]
+        self.assertEqual(sorted(set(self.BEFORE) - set(now)), [], "parts on no page")
 
     def test_download_hours_is_one_shared_field(self):
         self.assertEqual(len(re.findall(r"^function downloadHoursSection\(", SCRIPTS, re.M)), 1)
-        self.assertIn('downloadHoursSection("gn-dh")', SCRIPTS)
         self.assertIn('downloadHoursSection("dl-hours")', SCRIPTS)
         self.assertNotIn("Change download hours", SCRIPTS, "Downloads shows the field itself, not a link to General")
         self.assertEqual(SCRIPTS.count('"dh-on-l"'), 2, "one switch, defined once, labelled once")
 
     def test_appearance_replaces_style(self):
-        labels = [label for _, label, _ in level2("General")]
+        labels = [label for _, label, _ in level2("Display and alerts")]
         self.assertIn("Appearance", labels)
         self.assertNotIn("Style", labels)
         self.assertIn('"gn-access", "Accessibility"', SCRIPTS)
@@ -187,10 +189,11 @@ class BackupLogsTabTest(unittest.TestCase):
         self.assertNotIn('"gn-logs"', advanced)
         self.assertNotIn('"gn-logdel"', advanced)
 
-    def test_the_general_tab_names_are_short(self):
-        labels = [label for _, label, _ in level2("General")]
-        self.assertLessEqual(sum(len(label) for label in labels), 75, labels)
-        self.assertTrue(all(len(label) <= 11 for label in labels), labels)
+    def test_the_busiest_groups_tab_names_are_short(self):
+        for group in ("Find and download", "Watch and listen"):
+            labels = [label for _, label, _ in level2(group)]
+            self.assertLessEqual(sum(len(label) for label in labels), 75, labels)
+            self.assertTrue(all(len(label) <= 15 for label in labels), labels)
 
 
 def load_server():

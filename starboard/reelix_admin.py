@@ -4,7 +4,11 @@ Starboard keeps only Reelix's manager key. Reelix's providers (sites to search, 
 notifications and import lists) and its search settings need Reelix's admin rights, and an admin key could run any
 command through Reelix's Custom Script notifier. So each change here signs in to Reelix with the admin password the
 person has just typed (the `x-reelix-request` header Reelix wants for cookie sign-ins), makes the change, and signs
-out again. Nothing of the sign-in is kept: not the password, not the session.
+out again. The password is never kept. Since 25 December 2026 (DASH-779, owner's decision 4) the Reelix sign-in itself
+is kept for the visit, in Starboard's memory only: tied to the Starboard session that typed the password, and to its
+address, for 15 minutes unused and an hour at most. Signing out of Starboard, Sign out everywhere, a new password,
+Lock Reelix settings and Reelix refusing the sign-in all drop it. The browser keeps nothing. The security look is in
+the owner's notes (design/REELIX-PASSWORD-ONCE-SECURITY-2026-12-25.md).
 
 The forms come from Reelix itself: `/{kind}/schema` describes each kind of setting, so a field Reelix adds shows in
 Starboard without a Starboard release. Starboard sends back only fields the schema names, with the kind of value the
@@ -37,6 +41,95 @@ class WrongPassword(Exception):
     pass
 
 
+HOLD_IDLE = 15 * 60  # seconds a kept Reelix sign-in lasts unused (DASH-779)
+HOLD_MOST = 60 * 60  # and at most, however often it is used
+_held = {}  # hash of the Starboard session -> {"session", "base", "address", "version", "idle", "ends"}
+_held_lock = threading.Lock()
+
+
+def _log_out(session):
+    try:
+        session.call("POST", "/auth/logout", ok=(200, 204, 401), timeout=5)
+    except reelix_setup.ReelixError:
+        pass  # it ends on its own
+
+
+def _let_go(sessions):
+    if sessions:
+        threading.Thread(target=lambda: [_log_out(x) for x in sessions], daemon=True).start()
+
+
+def hold_for(handler):
+    """Who may use a kept sign-in: (hash of this browser's Starboard session, its address, the session version)."""
+    from . import auth
+    token = handler.token() if hasattr(handler, "token") else None
+    if not token:
+        return None
+    return auth.Sessions._key(token), handler.client_address_text(), handler.app.session_version
+
+
+def _kept(hold, base):
+    """The kept sign-in for this session, or None. Drops every one that ran out or no longer matches."""
+    now, gone, found = time.monotonic(), [], None
+    with _held_lock:
+        for key, h in list(_held.items()):
+            if now > h["idle"] or now > h["ends"] or (hold and h["version"] != hold[2]):  # a new password or Sign out everywhere
+                gone.append(_held.pop(key)["session"])
+        h = _held.get(hold[0]) if hold else None
+        if h and (h["base"], h["address"], h["version"]) == (base, hold[1], hold[2]):
+            h["idle"] = now + HOLD_IDLE
+            found = h["session"]
+        elif h:
+            gone.append(_held.pop(hold[0])["session"])
+    _let_go(gone)
+    return found
+
+
+def _keep(hold, base, session):
+    now = time.monotonic()
+    with _held_lock:
+        old = _held.pop(hold[0], None)
+        _held[hold[0]] = {"session": session, "base": base, "address": hold[1], "version": hold[2],
+                          "idle": now + HOLD_IDLE, "ends": now + HOLD_MOST}
+    _let_go([old["session"]] if old and old["session"] is not session else [])
+
+
+def held(handler):
+    """True when this browser's session has a kept Reelix sign-in, so the page need not ask."""
+    hold = hold_for(handler)
+    with _held_lock:
+        h = _held.get(hold[0]) if hold else None
+    return bool(h) and _kept(hold, h["base"]) is not None
+
+
+def forget(key):
+    """Drops the kept sign-in of one Starboard session (by its hash), or every one with key None."""
+    with _held_lock:
+        gone = [h["session"] for h in _held.values()] if key is None else [h["session"] for h in [_held.pop(key, None)] if h]
+        if key is None:
+            _held.clear()
+    _let_go(gone)
+
+
+class _Kept:
+    """A kept sign-in in use: Reelix refusing it (it ran out at Reelix's end) asks for the password again."""
+
+    def __init__(self, session, key):
+        self.session, self.key = session, key
+
+    def call(self, *a, **kw):
+        try:
+            return self.session.call(*a, **kw)
+        except reelix_setup.ReelixError as e:
+            if "said 401 " in f"{e} ":
+                forget(self.key)
+                raise WrongPassword("Reelix asked for its password again") from None
+            raise
+
+    def __getattr__(self, name):
+        return getattr(self.session, name)
+
+
 def base_url(data_dir, services):
     """Reelix's address: the one Install apps gave it, or else the Reelix entry on the dashboard (a Reelix the person
     added by hand). The dialog shows this address, so the person sees where the password goes."""
@@ -64,15 +157,20 @@ class Visit:
     """Signed in to Reelix as an admin for one change: `with Visit(base, password) as reelix: reelix.call(...)`.
     Signs out on the way out, whatever happened."""
 
-    def __init__(self, base, password, user=reelix_setup.ADMIN, opener=None):
+    def __init__(self, base, password, user=reelix_setup.ADMIN, opener=None, hold=None):
         if not base:
-            raise ValueError("Starboard does not know where Reelix is. Add Reelix in Settings, Manage apps first")
-        if not password:
-            raise WrongPassword("Enter your Reelix password")
+            raise ValueError("Starboard does not know where Reelix is. Add Reelix in Settings, Your apps first")
         self.base, self.password, self.user, self.opener = base, password, user or reelix_setup.ADMIN, opener
-        self.session = None
+        self.hold, self.session, self.kept = hold, None, None
+        if not password:
+            self.kept = _kept(hold, base) if hold else None
+            if self.kept is None:
+                raise WrongPassword("Enter your Reelix password")
 
     def __enter__(self):
+        if self.kept is not None:
+            self.session = self.kept
+            return _Kept(self.kept, self.hold[0])
         self.session = reelix_setup.Session(self.base, opener=self.opener)
         try:
             self.session.call("POST", "/auth/login", {"username": self.user, "password": self.password, "remember_me": False})
@@ -82,9 +180,16 @@ class Visit:
             raise
         finally:
             self.password = None  # used once, then gone
+        if self.hold:
+            _keep(self.hold, self.base, self.session)  # the sign-in, not the password, for the visit (DASH-779)
+            self.kept = self.session
+            return _Kept(self.session, self.hold[0])
         return self.session
 
     def __exit__(self, *exc):
+        if self.kept is not None:
+            self.session = None
+            return False
         try:
             self.session.call("POST", "/auth/logout", ok=(200, 204, 401))
         except reelix_setup.ReelixError:
@@ -267,6 +372,17 @@ def remove(reelix, kind, provider_id):
 _ROUTE = re.compile(r"^/api/reelix/admin/(?P<kind>[a-z]+)/(?P<action>[a-z-]+)$")
 
 
+def visit(handler, base, body):
+    """The Visit for a request from a Settings page: the password typed now, or the sign-in kept for this visit."""
+    return Visit(base, str(body.get("password") or ""), str(body.get("user") or reelix_setup.ADMIN), hold=hold_for(handler))
+
+
+def counts(app, address, body):
+    """A request with a password counts towards Starboard's limit on password attempts; one that uses the kept
+    sign-in does not. False when the limit is reached."""
+    return not body.get("password") or app.limits.attempt(address)
+
+
 def route(handler, method, path):
     """POST /api/reelix/admin/{kind}/{open|schema|test|save|remove} and /api/reelix/admin/search/{open|vpn}, with the
     Reelix password in the body (never in the address). Answers through the handler. A wrong password counts
@@ -274,7 +390,11 @@ def route(handler, method, path):
     app = handler.app
     m = _ROUTE.match(path)
     if method == "GET" and path == "/api/reelix/admin/about":
-        return handler.json(200, about(app))
+        return handler.json(200, {**about(app), "held": held(handler)})
+    if method == "POST" and path == "/api/reelix/admin/visit/forget":  # Lock Reelix settings (DASH-779)
+        hold = hold_for(handler)
+        forget(hold[0] if hold else "")
+        return handler.json(200, {"held": False})
     if method != "POST" or not m:
         return handler.error(404, "Not found")
     kind, action = m.group("kind"), m.group("action")
@@ -282,11 +402,11 @@ def route(handler, method, path):
         return handler.error(404, "Starboard does not change that part of Reelix")
     body = handler.body()
     address = handler.client_address_text()
-    if not app.limits.attempt(address):
+    if not counts(app, address, body):
         return handler.error(429, "Too many attempts. Wait 15 minutes and try again", reason="password")
     base = base_url(app.data_dir, app.config.data["services"])
     try:
-        with Visit(base, str(body.get("password") or ""), str(body.get("user") or reelix_setup.ADMIN)) as reelix:
+        with visit(handler, base, body) as reelix:
             app.limits.clear(address)
             out = _act(app, reelix, base, kind, action, body)
             if kind == "indexers" and isinstance(out, dict) and isinstance(out.get("items"), list):
