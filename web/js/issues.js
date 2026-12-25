@@ -4,7 +4,7 @@
 let issuesShown = "open";
 
 function issueWhen(iso) {
-  return iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  return iso ? formatWhen(iso, "dayTime") : "";
 }
 
 // The thread and the comment form are in the issue's slide-out, not open inside the row (DASH-309, R6): the row
@@ -60,7 +60,7 @@ async function issuesLoad() {
   try {
     const r = await api(`/api/issues?status=${issuesShown}`);
     $("#issues-summary").textContent = `${r.open} open`;
-    list.replaceChildren(...(r.items.length ? r.items.map(issueRow) : [el("li", { class: "empty", text: issuesShown === "open" ? "No open issues." : "No issues." })]));
+    list.replaceChildren(...(r.items.length ? r.items.map(issueRow) : [emptyState(issuesShown === "open" ? "No open issues." : "No issues.", "", null, { tag: "li" })]));
   } catch (e) {
     $("#issues-summary").textContent = e.message;
     list.replaceChildren();

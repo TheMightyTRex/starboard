@@ -646,7 +646,7 @@ async function startGuide() {
     steps = build();
     index = Math.max(0, Math.min(i, steps.length - 1));
     const step = steps[index];
-    step.nodes = [el("p", { class: "muted", text: "Loading…" })];
+    step.nodes = [SharedComponents.wait("Loading the step")];
     step.goTo = (sid) => go(Math.max(0, build().findIndex((x) => x.id === sid)));  // Change on a check table
     let save = async () => true;
     let loading = true;  // Continue waits until the step has loaded, so a quick click cannot skip it
@@ -767,7 +767,7 @@ async function startUpgrade() {
   const go = async (index) => {
     const step = steps[index];
     let save = async () => true;
-    step.nodes = [el("p", { class: "muted", text: "Loading…" })];
+    step.nodes = [SharedComponents.wait("Loading the step")];
     let loading = true;
     const frame = () => wizardFrame({ root, steps, index, busy: loading, continueText: step.id === "done" ? "Go to Apps" : "Continue",
       onBack: () => go(index - 1), onSkip: () => go(index + 1),
@@ -816,7 +816,7 @@ async function startAbout() {
     else { top.replaceChildren(); chipSlot.replaceChildren(chip("You have the newest version", "success")); }
     const facts = $("#about-facts");
     facts.replaceChildren(el("dt", { text: "Version" }), el("dd", { class: "numeric", text: v.current }));
-    if (v.since) facts.append(el("dt", { text: "Running since" }), el("dd", { text: new Date(v.since * 1000).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) }));
+    if (v.since) facts.append(el("dt", { text: "Running since" }), el("dd", { text: formatWhen(v.since * 1000, "dayTime") }));
     if (repo) facts.append(el("dt", { text: "Source code" }), el("dd", {}, el("a", { href: `https://github.com/${repo}`, target: "_blank", rel: "noopener noreferrer" }, "Starboard on GitHub", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))));
     facts.append(el("dt", { text: "Support" }), el("dd", {}, el("a", { href: DISCORD_INVITE, target: "_blank", rel: "noopener noreferrer" }, "Discord support server", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))));
   };
@@ -1045,8 +1045,8 @@ async function startUpdatesPlace() {
     if (batch.running()) return;
     const n = waitingCount();
     const had = document.activeElement?.id;
-    const check = el("button", { type: "button", class: "btn", id: "check-updates-now", "aria-describedby": "install-all-hint" },
-      icon("refresh-cw"), checking ? "Checking…" : "Check for updates");
+    const check = SharedComponents.checkNow({ id: "check-updates-now", words: checking ? "Checking…" : "Check for updates" });
+    check.setAttribute("aria-describedby", "install-all-hint");
     if (checking) check.setAttribute("aria-disabled", "true");
     check.addEventListener("click", () => checkNow());
     const buttons = [check];
@@ -1327,7 +1327,7 @@ async function startYourInstall() {
       // so it never looks stuck. Starboard writes change-result.json when it has finished (data/stack).
       const waiting = el("div", { class: "meter", role: "status" },
         el("div", { class: "meter__label" }, el("span", { text: "Waiting for the command to be run on the server…" })),
-        el("div", { class: "progress progress--busy", role: "progressbar", "aria-label": "Waiting for the command", "aria-valuetext": "Waiting" }, el("span")));
+        SharedComponents.progress({ busy: true, label: "Waiting for the command" }));
       status.append(waiting);
       const asked = Date.now() / 1000;
       for (let n = 0; n < 720; n++) { // an hour, as long as Starboard waits for the command itself
@@ -1830,9 +1830,8 @@ async function hostChange(opener) {
     try { await api("/api/setup/host/apply", { method: "POST", body: { password: input.value } }); break; }
     catch (e) { err.textContent = e.status === 401 ? "That password is not right. Check Caps Lock and try again." : e.message; err.hidden = false; input.setAttribute("aria-invalid", "true"); input.value = ""; }
   }
-  const bar = el("span");  // its width is set from here (a style property), which the content policy allows
-  bar.style.width = "0%";
-  const meter = el("div", { class: "progress", role: "progressbar", "aria-label": "Changing the server", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" }, bar);
+  const meter = SharedComponents.progress({ label: "Changing the server", value: 0 });
+  const bar = meter.firstChild;  // its width is set from here (a style property), which the content policy allows
   const now = el("p", { "aria-live": "polite", text: "Waiting for the helper on the server…" });
   const out = el("pre", { class: "code-block host-output", tabindex: "0", "aria-label": "What the installer says", hidden: true });
   const close = el("button", { type: "button", class: "btn", text: "Close" });

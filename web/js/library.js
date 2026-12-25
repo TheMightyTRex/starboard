@@ -142,7 +142,7 @@ function showNotice(data) {
 }
 
 function empty(text, extra = null) {
-  return el("div", { class: "empty" }, el("p", { text }), extra);
+  return emptyState(null, text, extra);
 }
 
 async function load(extra = {}) {

@@ -178,7 +178,7 @@ function drawGroups(words) {
   window.SharedComponents.azJump(nav, new Set(shown.map((g) => g.letter)));
   $("#groups-count").textContent = shown.length ? `${shown.length.toLocaleString("en-GB")} of ${pool.length.toLocaleString("en-GB")}` : "";
   if (!shown.length && !box.querySelector(".collection-card--group, .found-in")) {
-    box.append(el("div", { class: "empty" }, el("p", { text: allGroups.length ? "Nothing matches. Check the spelling." : "There is nothing to group yet." })));
+    box.append(emptyState(null, allGroups.length ? "Nothing matches. Check the spelling." : "There is nothing to group yet."));
   }
 }
 
@@ -191,8 +191,7 @@ startPage().then(async () => {
     drawGroups("");
     window.addEventListener("popstate", () => showGroup(new URLSearchParams(location.search).get("in") || "", { push: false }));
   } catch (e) {
-    $("#groups").replaceChildren(el("div", { class: "empty" }, el("p", {
-      text: e.status === 409 ? "Starboard shows your library from Reelix. Add Reelix with its key first." : e.message }),
+    $("#groups").replaceChildren(emptyState(null, e.status === 409 ? "Starboard shows your library from Reelix. Add Reelix with its key first." : e.message,
       e.status === 409 ? el("a", { class: "btn btn--primary", href: "/settings.html" }, "Manage apps") : null));
   } finally {
     $("#groups").setAttribute("aria-busy", "false");

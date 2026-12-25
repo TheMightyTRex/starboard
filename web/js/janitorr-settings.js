@@ -19,7 +19,7 @@ function jnPreviewTable(p) {
 const jnCount = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 function jnWhen(iso) {
-  try { return new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }); } catch { return iso; }
+  return formatWhen(iso, "dayTime") || iso;
 }
 
 async function jnDraw({ focus = "", said = null } = {}) {

@@ -12,17 +12,17 @@ const AW_TYPE = Object.fromEntries(["films", "tv", "music", "books", "audiobooks
 }));
 const awCount = (n, [one, many]) => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 
-// "Today at 08:30", "Yesterday at 22:10", "9 December at 22:10" (with the year when it is not this year), "Never".
+// "Today at 08:30", "Yesterday at 22:10", "9 Dec at 22:10" (with the year when it is not this year), "Never".
 function awWhen(ts) {
   if (!ts) return "Never";
   const d = new Date(ts * 1000), now = new Date();
-  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const time = formatWhen(d, "time");
   const days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 86400000);
   if (days === 0) return `Today at ${time}`;
   if (days === 1) return `Yesterday at ${time}`;
-  return `${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) })} at ${time}`;
+  return `${formatWhen(d, "day")} at ${time}`;
 }
-const awDay = (ts) => new Date(ts * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+const awDay = (ts) => formatWhen(ts * 1000, "day");
 
 function awLastTime(run) {
   if (!run) return "No search yet.";

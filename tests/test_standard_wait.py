@@ -12,8 +12,7 @@ PLAIN = re.compile(r'el\("(?:p|li)", \{ class: "muted(?: small)?", text: "Loadin
 
 class OneWait(unittest.TestCase):
     def test_no_plain_loading_paragraph_in_page_scripts(self):
-        # plugins.js and settings-setup.js are being changed by other work at the time of writing: listed, not forgotten.
-        waiting = {"plugins.js", "settings-setup.js", "components.js", "snaglist.js"}
+        waiting = {"components.js", "snaglist.js"}
         found = sorted(p.name for p in (WEB / "js").glob("*.js") if p.name not in waiting and PLAIN.search(p.read_text()))
         self.assertEqual(found, [], f"a plain Loading… line: {found}")
 

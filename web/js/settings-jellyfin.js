@@ -28,7 +28,7 @@ function accountRows(accounts, users, { caption, app, none, userOf, counts, put 
 const JOB_STATE = { running: ["Running", "info"], done: ["Last run worked", "success"], failed: ["Last run failed", "danger"] };
 
 function jobRun(job) {
-  const when = job.finished ? new Date(job.finished * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const when = job.finished ? formatWhen(job.finished * 1000, "dayTime") : "";
   const [words, tone] = JOB_STATE[job.state] || ["Not run yet", "muted"];
   return el("div", { class: "job-run" }, chip(words, tone),
     el("span", { class: "small muted", text: [when, job.summary].filter(Boolean).join(" · ") }));
@@ -150,7 +150,7 @@ async function startJellyfin() {
       try { await api("/api/import/mapping", { method: "PUT", body: { mapping: m } }); await startJellyfin(); settingSaved(`Matched ${countWords(Object.keys(m).length, "account", "accounts")}`); }
       catch (err) { problem(err.message); }
     } }, icon("users"), "Match accounts with the same name") : null;
-  const imported = h.imported ? el("p", { class: "small muted", text: `${h.source}, read ${new Date(h.imported).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. ${h.accounts.length} ${h.accounts.length === 1 ? "account" : "accounts"}.` }) : null;
+  const imported = h.imported ? el("p", { class: "small muted", text: `${h.source}, read ${formatWhen(h.imported, "dayTime")}. ${h.accounts.length} ${h.accounts.length === 1 ? "account" : "accounts"}.` }) : null;
   const result = d.import_result ? notice(d.import_result.ok ? "success" : "danger", d.import_result.ok ? "History read" : "The import did not work", d.import_result.message) : null;
   const applyRows = el("ul", { class: "settings-rows" },
     settingRow("Keep applying every hour", withCost("History for films and episodes you do not have yet is applied when they arrive. Inactive: only when you choose Apply now.", "importKeep"),
@@ -359,7 +359,7 @@ async function startListening() {
   let d;
   try { d = await api("/api/listening"); } catch (e) { root.replaceChildren(notice("danger", "Could not load", e.message)); return; }
   const redraw = () => startListening();
-  const when = (t) => new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const when = (t) => formatWhen(t * 1000, "dayTime");
 
   // Audiobookshelf itself
   const top = !d.abs

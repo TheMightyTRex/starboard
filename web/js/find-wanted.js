@@ -102,7 +102,7 @@ function findShow(tab, button, first) {
       if (!panel.querySelector("#find-bar")) {
         panel.replaceChildren(el("h2", { class: "lib-panel-heading", id: "find-panel-h", text: tab === "all" ? "Searching again for everything" : tab === "radio" ? "Finding wanted episodes" : `Finding wanted ${noun[1]}` }),
           el("p", { id: "find-text", role: "status" }),
-          el("div", { class: "progress", id: "find-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100" }, el("span")),
+          SharedComponents.progress({ id: "find-bar" }),
           el("div", { class: "actions" }, el("button", { type: "button", class: "btn", id: "find-stop", onclick: (e) => {
             e.currentTarget.disabled = true; api("/api/find-wanted", { method: "POST", body: { action: "stop" } }).catch(() => {}); } }, icon("pause"), "Stop"),
           el("span", { class: "small muted", text: "You can leave this page. Starboard carries on." })));

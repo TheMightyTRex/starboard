@@ -108,7 +108,7 @@ function tempCharts(d) {
   const rows = (data.history || {})[d.serial || d.device] || [];
   if (rows.length > 1) {
     const chart = lineChart({ level: 3, title: "Temperature, last 30 days", series: [{ key: "temp", name: "Temperature" }], format: (v) => `${Math.round(v)}°C`,
-      xFormat: (t) => new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" }), points: [] });
+      xFormat: (t) => formatWhen(t * 1000, "day"), points: [] });
     chart.update({ points: rows.map(([t, temp]) => ({ t, temp })), span: "the last 30 days", note: "One reading an hour, recorded while Disk health is open or Starboard watches in the background." });
     out.push(chart);
   }
@@ -135,7 +135,7 @@ async function readNow() {
 }
 
 function openReport(d, opener) {
-  const again = el("button", { type: "button", class: "btn" }, icon("refresh-cw"), el("span", { text: "Check now" }));
+  const again = SharedComponents.checkNow();
   const panel = sidePanel({ title: `${nameOf(d)}, SMART report`, opener, body: reportBody(d), foot: [again] });
   again.addEventListener("click", async () => {
     await load();
@@ -165,18 +165,16 @@ function meterPanel(id, title, hint, rows) {
   return el("section", { class: "panel", "aria-labelledby": id },
     el("div", { class: "panel__head" }, el("h2", { id, text: title }), el("span", { class: "small muted", text: hint })),
     el("ul", { class: "meter-list" }, rows.map((r) => {
-      const fill = el("span");
-      fill.style.width = `${Math.min(100, Math.max(1, r.pct))}%`;
       return el("li", { class: "meter" },
         el("div", { class: "meter__label" }, el("span", { text: r.label }), el("span", { class: "numeric", text: r.value })),
-        el("div", { class: "progress", "data-tone": r.tone || null, "aria-hidden": "true" }, fill));
+        SharedComponents.progress({ decorative: true, tone: r.tone || null, value: Math.min(100, Math.max(1, r.pct)) }));
     })));
 }
 
 function disksEmpty(title, text) {
-  $("#disks").replaceChildren(el("div", { class: "empty" }, icon("heart-pulse", 32), el("h2", { text: title }), el("p", { text }),
+  $("#disks").replaceChildren(emptyState(title, text,
     repo ? el("a", { class: "btn", href: `https://github.com/${repo}#disk-health`, target: "_blank", rel: "noopener noreferrer" },
-      el("span", { text: "Open the set-up guide" }), el("span", { class: "visually-hidden", text: " (opens in a new tab)" })) : null));
+      el("span", { text: "Open the set-up guide" }), el("span", { class: "visually-hidden", text: " (opens in a new tab)" })) : null, { icon: "heart-pulse" }));
   $("#disk-stats").replaceChildren();
   $("#disk-meters").replaceChildren();
   $("#events-panel").hidden = true;
@@ -248,7 +246,7 @@ startPage().then((session) => {
   $("#read-now").addEventListener("click", readNow);
   repo = session?.repo || "";
   const refresh = $("#refresh");
-  refresh.replaceChildren(icon("refresh-cw"), el("span", { text: "Check now" }));
+  refresh.replaceChildren(...SharedComponents.checkNow().childNodes);
   refresh.addEventListener("click", async () => { await load(); announce(`Checked again at ${timeNow()}.`); });
   load();
 });

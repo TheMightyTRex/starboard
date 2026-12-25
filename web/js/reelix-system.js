@@ -35,7 +35,7 @@ async function rsCall(action, body, what) {
 }
 
 function rsWhen(iso) {
-  return iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  return iso ? formatWhen(iso, "dayTime") : "";
 }
 
 // tab: the section is a page topic (a tab of Backup/Logs) in the page's list of sections, not a block under the page.
@@ -158,7 +158,7 @@ async function rsBackups(body, locked) {
       : p && p.restart && !r.restore_waiting ? el("p", { class: "small", text: "The new backup folder waits for Reelix to restart. Add Reelix in Manage apps to restart it from here." }) : null;
     const onSameDisk = !p || p.now !== "media";
     body.replaceChildren(...[note, restore, moving,
-      el("ul", { class: "rows" }, rows.length ? rows : [el("li", { class: "empty", text: "No backups yet." })]),
+      el("ul", { class: "rows" }, rows.length ? rows : [emptyState("No backups yet.", "", null, { tag: "li" })]),
       el("div", { class: "actions" }, now),
       el("ul", { class: "settings-rows" }, settings), placeNote,
       r.folder ? el("p", { class: "small muted", text: onSameDisk
@@ -176,7 +176,7 @@ async function rsLogs(body, locked) {
     try {
       const r = await rsCall("logs", { level: level.value, lines: 300 }, "read Reelix's log");
       if (!r) { locked(); return; }
-      out.textContent = r.lines.map((l) => `${l.when ? new Date(l.when).toLocaleTimeString("en-GB") : ""} ${l.level.toUpperCase().padEnd(5)} ${l.message}`).join("\n") || "Nothing in the log.";
+      out.textContent = r.lines.map((l) => `${formatWhen(l.when, "time", { seconds: true })} ${l.level.toUpperCase().padEnd(5)} ${l.message}`).join("\n") || "Nothing in the log.";
     } catch (e) { rsFailed(body, locked, e); }
   };
   level.addEventListener("change", load);

@@ -396,7 +396,7 @@ function taskJob({ title, url, failedWord = STATUS.failed[0], intro = "", return
   const close = el("button", { type: "button", class: "icon-btn", "aria-label": `Close ${title}` }, icon("x", 20));
   const label = el("span", { text: `${title}…` });
   const count = el("span", { class: "numeric" });
-  const bar = el("div", { class: "progress progress--busy", role: "progressbar", "aria-labelledby": `${id}-bar`, "aria-valuetext": "Starting" }, el("span"));
+  const bar = SharedComponents.progress({ busy: true, labelledby: `${id}-bar`, valuetext: "Starting" });
   const meter = el("div", { class: "meter" }, el("div", { class: "meter__label", id: `${id}-bar` }, label, count), bar);
   const now = el("p", { class: "task-now small" });
   const list = el("ul", { class: "task-list", "aria-label": "Steps" });

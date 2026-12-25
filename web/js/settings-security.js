@@ -141,7 +141,7 @@ const KEY_SCOPES = {
 function apiKeys() {
   const box = el("div", { class: "stack-4" });
   const list = el("ul", { class: "rows" });
-  const when = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const when = (d) => formatWhen(d, "date");
   const stateOf = (k) => {
     if (k.expires_at && new Date(k.expires_at) - Date.now() < 14 * 864e5) return chip("Ends soon", "warning");
     return k.last_used_at ? chip("In use", "success") : chip("Not used yet", "muted");

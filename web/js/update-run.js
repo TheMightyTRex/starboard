@@ -108,7 +108,7 @@ function updateBatchPanel({ mount, result, ready, kinds, onSettled, onClosed }) 
     const head = el("h3", { id: "update-all-h", tabindex: "-1", text: b.finished ? "Install all updates finished" : "Installing all updates" });
     const count = el("span", { class: "numeric" });
     const label = el("span", { text: b.finished ? batchEnd(b) : "Installing updates" });
-    const bar = el("div", { class: `progress${b.finished ? "" : " progress--running"}`, role: "progressbar", "aria-labelledby": "update-all-count", "aria-valuemin": "0" }, el("span"));
+    const bar = SharedComponents.progress({ running: !b.finished, labelledby: "update-all-count" });
     const meter = el("div", { class: "meter" }, el("div", { class: "meter__label", id: "update-all-count" }, label, count), bar);
     const now = el("p", { class: "task-now small", role: "status" });
     const list = el("ul", { class: "task-list", "aria-label": "Each update" });

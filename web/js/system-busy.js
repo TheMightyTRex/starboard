@@ -12,7 +12,7 @@ function table(caption, columns, rows) {
 }
 
 function draw(r) {
-  const at = new Date(r.at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const at = formatWhen(r.at * 1000, "time", { seconds: true });
   $("#busy-notes").replaceChildren(...(r.notes || []).map((n) => notice("info", n)));
   const cs = r.containers || [];
   $("#busy-containers").hidden = !cs.length;

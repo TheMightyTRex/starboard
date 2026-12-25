@@ -44,7 +44,7 @@
         const line = p.phase === "searching" ? `${what} ${p.searched.toLocaleString("en-GB")} of ${p.searching.toLocaleString("en-GB")} that are out, 10 at a time, a minute apart.`
           : `${what} ${noun(p.total, p.format)}: ${p.done.toLocaleString("en-GB")} done.`;
         say(el("div", { class: "notice" }, icon("loader"), el("div", {}, el("p", { text: line }),
-          el("div", { class: "progress progress--busy" }, el("span")))));
+          SharedComponents.progress({ busy: true, decorative: true }))));
         await new Promise((r) => setTimeout(r, 1500));
         await visible();
         continue;

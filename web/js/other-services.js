@@ -52,7 +52,7 @@ function summary(list) {
   const parts = [`${list.length} ${list.length === 1 ? "service" : "services"}`, `${count("up")} running`];
   if (count("down")) parts.push(`${count("down")} not responding`);
   if (count("unknown") + count("checking")) parts.push(`${count("unknown") + count("checking")} not checked`);
-  parts.push(`checked at ${AppDetails.clock(state.checkedAt)}`);
+  parts.push(`${SharedComponents.checkedLine(state.checkedAt, { lower: true })}`);
   return parts.join(" · ");
 }
 

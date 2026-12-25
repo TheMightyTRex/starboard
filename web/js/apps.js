@@ -161,7 +161,7 @@ function summaryText(services) {
   const parts = [`${up} of ${services.length} running`];
   if (down) parts.push(`${down} not responding`);
   if (updates) parts.push(`${updates} ${updates === 1 ? "update" : "updates"} available`);
-  parts.push(`checked at ${AppDetails.clock(state.checkedAt)}`);
+  parts.push(`${SharedComponents.checkedLine(state.checkedAt, { lower: true })}`);
   return parts.join(" · ");
 }
 
@@ -228,20 +228,18 @@ function appsEmpty(services) {
   const box = $("#apps-empty");
   let node = null;
   if (!services.length) {
-    node = el("div", { class: "empty" }, icon("layout-grid", 32), el("h2", { text: "No apps yet" }),
-      el("p", { text: "Add the apps you run, such as Jellyfin or Sonarr. Starboard checks them and links to them from here." }),
-      el("a", { class: "btn btn--primary", href: "/settings.html" }, icon("plus"), "Add an app"));
+    node = emptyState("No apps yet", "Add the apps you run, such as Jellyfin or Sonarr. Starboard checks them and links to them from here.",
+      el("a", { class: "btn btn--primary", href: "/settings.html" }, icon("plus"), "Add an app"), { icon: "layout-grid" });
   } else if (!filtered(services).length) {
     const onlyUpdates = pressed.size === 1 && pressed.has("updates") && !nameFilter.trim();
     const all = el("button", { type: "button", class: "btn", onclick: showAll }, "Show all apps");
     if (onlyUpdates && !AppDetails.state.loaded.has("updates")) {
-      node = el("div", { class: "empty" }, el("p", { text: "Asking your apps about updates…" }));
+      node = emptyState(null, "", SharedComponents.wait("Asking your apps about updates"));
     } else if (onlyUpdates) {
-      node = el("div", { class: "empty" }, icon("circle-check", 32), el("h2", { text: "No updates available" }),
-        el("p", { text: "Sonarr, Radarr, Lidarr, Readarr and Prowlarr say when they have an update, and none has one. Other apps update when their container image is updated." }), all);
+      node = emptyState("No updates available", "Sonarr, Radarr, Lidarr, Readarr and Prowlarr say when they have an update, and none has one. Other apps update when their container image is updated.",
+        all, { icon: "circle-check" });
     } else {
-      node = el("div", { class: "empty" }, icon("filter", 32), el("h2", { text: "No apps match" }),
-        el("p", { text: "Change the filter, or show all apps." }), all);
+      node = emptyState("No apps match", "Change the filter, or show all apps.", all, { icon: "filter" });
     }
   }
   const sig = node ? node.textContent : "";

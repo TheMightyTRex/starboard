@@ -15,7 +15,7 @@ function startsAfter(range) {
 }
 
 const nameOf = (id) => finishedState.categories.find((c) => c.id === id)?.name || "Other";
-const finishedWhen = (iso) => new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const finishedWhen = (iso) => formatWhen(iso, "dayTime");
 
 // The items that pass every filter except the one named (so each choice's count says what choosing it would show).
 function finishedMatching(skip = "") {

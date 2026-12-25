@@ -246,7 +246,7 @@ async function drawRestoreWizard(holder) {
     el("h3", { class: "wizard__q", text: "Check your answers" }), holds,
     passwordField(password, { hint: "Starboard asks again, because this replaces your settings." }));
   const progress = el("div", { class: "meter wizard-progress" }, el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
-    el("div", { class: "progress", role: "progressbar", "aria-label": "Progress" }, el("span")));
+    SharedComponents.progress({ label: "Progress" }));
   const stepList = el("ol", { class: "steps", "aria-label": "Steps" }, ["Restore from", "Which one", "Check your answers"].map((t) => el("li", {}, t, el("span", { class: "visually-hidden" }))));
   const foot = el("div", { class: "wizard__foot" },
     el("button", { class: "btn btn--primary", type: "button", "data-wizard-act": "next", text: "Continue" }),

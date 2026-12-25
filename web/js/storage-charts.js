@@ -185,7 +185,7 @@ function growthChart(label, readings, width = 640) {
   const sentence = pts.length < 7
     ? `Starboard has ${pts.length} ${pts.length === 1 ? "day" : "days"} of readings. The forecast appears after a week.`
     : !rate || rate <= 0 ? `${label} has not grown over the last ${pts.length} days.`
-      : `${label} grows by about ${formatBytes(rate * 30)} a month. At this rate it is full in about ${daysLeft > 730 ? `${Math.round(daysLeft / 365)} years` : daysLeft > 60 ? `${Math.round(daysLeft / 30)} months` : `${Math.round(daysLeft)} days`} (${fullOn.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}).`;
+      : `${label} grows by about ${formatBytes(rate * 30)} a month. At this rate it is full in about ${daysLeft > 730 ? `${Math.round(daysLeft / 365)} years` : daysLeft > 60 ? `${Math.round(daysLeft / 30)} months` : `${Math.round(daysLeft)} days`} (${formatWhen(fullOn, "month")}).`;
   const W = Math.max(320, Math.round(width)), H = 220, pad = { l: 64, r: 12, t: 18, b: 24 }; // drawn at the real width
   const ahead = daysLeft ? Math.min(daysLeft, Math.max(30, pts.length)) : 0;
   const d0 = pts[0].day, d1 = last.day + ahead;

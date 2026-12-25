@@ -137,7 +137,7 @@ function openPlaceForm(opener, place, kind, onSaved) {
     el("h3", { class: "wizard__q", text: "Check your answers" }),
     placeField("Your Starboard password", mine, "Asked each time, as a share's password and rclone's config are kept."));
   const progress = el("div", { class: "meter wizard-progress" }, el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
-    el("div", { class: "progress", role: "progressbar", "aria-label": "Progress" }, el("span")));
+    SharedComponents.progress({ label: "Progress" }));
   const finish = adding ? "Add this place" : "Save this place";
   const foot = el("div", { class: "wizard__foot" },
     el("button", { class: "btn btn--primary", type: "button", "data-wizard-act": "next", text: "Continue" }),

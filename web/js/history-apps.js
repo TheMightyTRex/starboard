@@ -12,7 +12,7 @@ function acrossRow(h) {
 }
 
 function historyWhenAcross(iso) {
-  return iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  return iso ? formatWhen(iso, "dayTime") : "";
 }
 
 const ACROSS_EMPTY = { all: "Nothing has happened yet. Entries arrive as your apps add, fail or upgrade something.",
@@ -27,7 +27,7 @@ async function acrossLoad(more = false) {
     list.append(...r.items.map(acrossRow));
     acrossState.items += r.items.length;
     acrossState.total = r.total;
-    if (!acrossState.items) list.replaceChildren(el("li", { class: "empty", text: ACROSS_EMPTY[acrossState.which] }));
+    if (!acrossState.items) list.replaceChildren(emptyState(ACROSS_EMPTY[acrossState.which], "", null, { tag: "li" }));
     $("#across-more").hidden = acrossState.items >= r.total;
     const n = r.total.toLocaleString("en-GB");
     $("#across-summary").textContent = `${n} ${r.total === 1 ? "entry" : "entries"}, newest first. Starboard keeps the newest ${r.cap.toLocaleString("en-GB")}.`;

@@ -102,7 +102,7 @@ const PluginPages = (() => {
     const box = el("div", { class: "wizard", "data-wizard": wid, "data-mode": data.mode, "data-finish": data.finish, ...(data.review ? { "data-review": data.review } : {}) },
       data.mode_label ? el("p", { class: "muted", text: data.mode_label }) : null,
       el("div", { class: "meter wizard-progress" }, el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
-        el("div", { class: "progress", role: "progressbar", "aria-label": `${data.title || "Set-up"} progress` }, el("span"))),
+        SharedComponents.progress({ label: `${data.title || "Set-up"} progress` })),
       steps, ...data.steps.map((s) => stepNode(ctx, s, wid, level)),
       el("section", { class: "wizard__step wizard__check", "data-step": "check", "data-title": "Check your answers" }, el(`h${Math.min(6, level)}`, { class: "wizard__q", text: "Check your answers" })),
       foot(data));

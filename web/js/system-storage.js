@@ -27,8 +27,7 @@ function status(d) {
 }
 
 function bar(pct, tone) {
-  const node = el("div", { class: "progress", "data-tone": tone === "success" ? null : tone, role: "img", "aria-label": `${pct}% used` }, el("span"));
-  node.firstChild.style.width = `${pct}%`;
+  const node = SharedComponents.progress({ img: true, tone: tone === "success" ? null : tone, label: `${pct}% used`, value: pct });
   return node;
 }
 
@@ -61,7 +60,7 @@ function folderBody(d) {
 }
 
 function openFolder(d, opener) {
-  const again = el("button", { type: "button", class: "btn" }, icon("refresh-cw"), el("span", { text: "Check now" }));
+  const again = SharedComponents.checkNow();
   const panel = sidePanel({ title: d.label, opener, body: folderBody(d).filter(Boolean), foot: [again] });
   again.addEventListener("click", async () => {
     await load();
@@ -94,10 +93,9 @@ async function load() {
     const stats = $("#storage-stats");
     if (!disks.length) {
       stats.replaceChildren();
-      box.replaceChildren(el("div", { class: "empty" }, icon("hard-drive", 32),
-        el("h2", { text: "No folders set up yet" }),
-        el("p", { text: "Starboard shows free space for the folders listed in STARBOARD_DISKS, each mounted read-only. Add them to the compose file and restart Starboard." }),
-        repo ? guideLink("Open the set-up guide", "free-space-on-the-system-page") : null));
+      box.replaceChildren(emptyState("No folders set up yet",
+        "Starboard shows free space for the folders listed in STARBOARD_DISKS, each mounted read-only. Add them to the compose file and restart Starboard.",
+        repo ? guideLink("Open the set-up guide", "free-space-on-the-system-page") : null, { icon: "hard-drive" }));
       $("#storage-summary").textContent = "Not set up";
       return;
     }
@@ -250,7 +248,7 @@ startPage().then(async (session) => {
   repo = session?.repo || "";
   try { perf = (await api("/api/config")).performance || {}; } catch { perf = {}; }
   const refresh = $("#refresh");
-  refresh.replaceChildren(icon("refresh-cw"), el("span", { text: "Check now" }));
+  refresh.replaceChildren(...SharedComponents.checkNow().childNodes);
   refresh.addEventListener("click", async () => { await load(); announce("Checked again."); });
   await load();
   await loadUsage();

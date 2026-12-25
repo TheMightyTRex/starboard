@@ -28,8 +28,8 @@ function addPanel(r, button, opts = {}) {
   const kind = r.kind === "books" && r.audiobook ? "audiobooks" : r.kind;
   const t = mediaType(kind);
   const ids = { p: "add-profile", f: "add-folder", s: "add-search", e: "add-error", fe: "add-ebook", fa: "add-audiobook", fo: "add-follow" };
-  const profile = el("select", { class: "select", id: ids.p }, el("option", { text: "Loading…" }));
-  const folder = el("select", { class: "select", id: ids.f }, el("option", { text: "Loading…" }));
+  const profile = el("select", { class: "select", id: ids.p }, el("option", { text: "Loading the profiles" }));
+  const folder = el("select", { class: "select", id: ids.f }, el("option", { text: "Loading the folders" }));
   const search = el("input", { type: "checkbox", id: ids.s, checked: true });
   const ebook = el("input", { type: "checkbox", id: ids.fe, checked: !r.audiobook });  // Discover, Audiobooks: audiobook only
   const audio = el("input", { type: "checkbox", id: ids.fa, checked: true });
