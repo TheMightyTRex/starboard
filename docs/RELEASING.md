@@ -26,7 +26,8 @@ upgrade guide and the notes on GitHub. So they always say the same thing.
    releases and delete the older files (`git rm`). `CHANGELOG.md` and `starboard/releases.py` keep every release.
    `python3 tools/release_notes.py X.Y.Z` writes any file again.
 4. **Changelog.** `CHANGELOG.md` follows the design system's changelog rules (`docs/CHANGELOGS.md` in the
-   design system). Each change goes under `## [Unreleased]` as it is made. The types are Added, Changed, Deprecated,
+   design system). Each pull request adds its lines in a fragment, `changelog.d/<task id>.md`, not in CHANGELOG.md
+   (DASH-897, [CONTRIBUTING.md](../CONTRIBUTING.md)). The release joins them. The types are Added, Changed, Deprecated,
    Removed, Fixed and Security, in that order; every security fix goes under Security.
 
    **Each entry is one plain sentence** of about 15 to 20 words, never over 25. It follows a short bold title:
@@ -35,10 +36,13 @@ upgrade guide and the notes on GitHub. So they always say the same thing.
 
    Keep the long detail, owner quotes and ticket numbers in `TASKS.md` and
    the help, not in the changelog. The release entry in `starboard/releases.py` uses the same words. At release time:
-   - rename `## [Unreleased]` to `## [X.Y.Z] (4 November 2026)`, with the release date written that way, and
-     add a new, empty `## [Unreleased]` above it;
+   - run `python3 tools/changelog.py release X.Y.Z "4 November 2026"`. It joins the fragments and any lines already
+     under `## [Unreleased]` into `## [X.Y.Z] (4 November 2026)`, adds a new, empty `## [Unreleased]` above it, moves
+     the compare links on (below), and removes the fragments with `git rm`. `python3 tools/changelog.py preview` shows
+     the result first. The release commit is the only one that may change CHANGELOG.md, because it also changes
+     `VERSION`;
    - check it says the same as the release entry in `starboard/releases.py`, in the same types;
-   - at the end of the file, change the Unreleased link to compare from the new tag, and add the new version's
+   - the tool does this step: at the end of the file, it changes the Unreleased link to compare from the new tag, and adds the new version's
      link under it:
 
      ```markdown

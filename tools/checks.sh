@@ -33,7 +33,7 @@ run() {  # run <command...>: one command in the checks image, with the checkout 
     -v "$PWD:/src:ro" -w /src "$IMAGE" "$@"
 }
 
-WORDS=(CHANGELOG.md docs web)  # where Vale reads: the release notes, the help, the other docs and the pages
+WORDS=(CHANGELOG.md changelog.d docs web)  # where Vale reads: the release notes, the help, the other docs and the pages
 VALE=(vale --config tools/checks/vale/vale.ini --output line)
 
 case "${1:-}" in
@@ -49,7 +49,7 @@ case "${1:-}" in
         case "$f" in
           docs/help/plugins/*) run sh -c 'vale --config tools/checks/vale/vale.ini --output line "$1" && typos --format brief "$1"' - "$f" ;;
           docs/help/*) run sh -c 'vale --config tools/checks/vale/vale.ini --output line "$1" && python3 tools/check_words.py "$1" && typos --format brief "$1"' - "$f" ;;
-          CHANGELOG.md | docs/*) run sh -c 'vale --config tools/checks/vale/vale.ini --output line "$1" && typos --format brief "$1"' - "$f" ;;
+          CHANGELOG.md | changelog.d/* | docs/*) run sh -c 'vale --config tools/checks/vale/vale.ini --output line "$1" && typos --format brief "$1"' - "$f" ;;
           web/*) run sh -c 'vale --config tools/checks/vale/vale.ini --output line "$1" && python3 tools/check_words.py "$1" && typos --format brief "$1"' - "$f" ;;
           *) run typos --format brief "$f" ;;
         esac ;;
