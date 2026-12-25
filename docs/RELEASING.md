@@ -55,7 +55,8 @@ upgrade guide and the notes on GitHub. So they always say the same thing.
    Also run the tests as GitHub does, with `tools/test-as-another-user.sh` (a fresh copy, as uid 1001, in a
    container). This finds a test that passes only as your own user before the image fails to build.
 
-   `tests/test_design_system_copies.py` checks the design system's copies. Change the library and sync, never the
+   `tests/test_design_system_copies.py` checks the design system's copies against the library at the commit in
+   `design-system.pin` (DASH-898), which the design system's `tools/sync.py` writes. Change the library and sync, never the
    copies.
 
    The API and the plug-ins must not break. Run `bash tools/check-api.sh` (DASH-281). In one command, it:
