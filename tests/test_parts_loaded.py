@@ -23,7 +23,9 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
          # media type tags and groups on Search, Discover and All wanted (DASH-755)
          "add-panel.js": ["media-types"], "wanted-all.js": ["media-types"],
          # the shared settings renderer (DASH-856): the design system's settings form and the parts it draws with
-         "settings-schema.js": ["settings-form"]}
+         "settings-schema.js": ["settings-form"],
+         # Settings, Updates is one page with tabs Starboard, Apps and Plug-ins; the Apps tab is app-updates.js (DASH-780)
+         "app-updates.js": ["tabs"]}
 # Loaded by plugin-pages.js only when a plug-in answers with them (plug-in API 1.26), and picture-viewer by common.js only when
 # a help article has pictures (DASH-715), never by a page's own tags
 LAZY = {"wizard-steps", "wizard-preview", "option-media", "sentence", "more-rows", "desktop-notice", "picture-viewer"}

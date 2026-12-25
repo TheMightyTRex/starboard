@@ -600,6 +600,9 @@ MOVED_PAGES = {"/settings-media-server.html": "/settings-jellyfin.html",  # Sett
                # Pages that moved on 12 November 2026 (they were a page with a script that sent the browser on): now a 301 too
                # DASH-779: Download hours is one page, in Find and download
                "/settings-general-hours.html": "/settings-downloads-hours.html",
+               # DASH-780: one Updates page with tabs; Restore is on Backups
+               "/apps-updates.html": "/settings-updates.html#up-apps", "/settings-updates-plugins.html": "/settings-updates.html#up-plugins",
+               "/settings-restore.html": "/settings-general-backup.html#rs-copies-h",
                "/wanted.html": "/wanted-films.html", "/wanted-quality.html": "/wanted-films.html?list=cutoff", "/discover-trending.html": "/discover-films.html"}
 MOVED_BY_REELIX = ("radarr", "sonarr", "lidarr", "bookshelf", "prowlarr", "seerr")  # what Reelix's migrator reads
 

@@ -353,7 +353,7 @@ async function drawRestoreWizard(holder) {
 }
 
 function openSaved(item, opener) {
-  const restore = el("a", { class: "btn btn--danger", href: `/settings-restore.html?copy=${encodeURIComponent(item.name)}` }, icon("archive-restore"), "Restore this copy");
+  const restore = el("a", { class: "btn btn--danger", href: `/settings-general-backup.html?copy=${encodeURIComponent(item.name)}#rs-copies-h` }, icon("archive-restore"), "Restore this copy");
   const save = el("button", { type: "button", class: "btn" }, icon("download"), "Download");
   const holds = el("div", { "aria-live": "polite" }, el("p", { class: "small muted", text: "Reading what it holds…" }));
   sidePanel({

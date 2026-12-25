@@ -110,7 +110,7 @@ await page.unroute("**/api/session*");
 // alone: Continue lands on the next question's heading, the browser's Back goes to the step before, Change on Check your
 // answers goes to that question and then straight back, the confirm button names the action, and a missing password or a
 // missing file shows the error summary "There is a problem" with focus on it. Nothing is restored. axe scans each step.
-await open("settings-restore.html");
+await open("settings-general-backup.html#rs-copies-h");
 await page.waitForSelector(".wizard[data-wizard=restore-settings] .wizard__q", { timeout: 10000 }).catch(() => {});
 const rsQ = () => focusOn((e) => !!e?.classList?.contains("wizard__q"));
 const rsGoOn = async () => { const b = await tabTo((f) => f.tag === "BUTTON" && /^(Continue|Check your answers)$/.test(f.text), 60); if (b) await page.keyboard.press("Enter"); return b; };

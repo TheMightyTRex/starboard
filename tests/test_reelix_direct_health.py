@@ -37,7 +37,7 @@ class Problems(unittest.TestCase):
         [p] = self.found()
         self.assertEqual(p["level"], "error")
         self.assertIn("yt-dlp", p["message"])
-        self.assertEqual(p["fix"]["href"], "/apps-updates.html")
+        self.assertEqual(p["fix"]["href"], "/settings-updates.html#up-apps")
 
     def test_an_expired_spotify_session_only_after_it_was_connected(self):
         rdh.record(self.dir, state=state(session=False, connected=False))
@@ -91,7 +91,7 @@ class InReelixHealth(unittest.TestCase):
             items = services.health(REELIX, data_dir=self.tmp.name)["items"]
         self.assertEqual(calls, ["/system/health", "/downloads/health"])
         self.assertEqual([i["source"] for i in items], ["indexers", "direct"])
-        self.assertEqual(items[1]["fix"]["label"], "Apps, Updates")
+        self.assertEqual(items[1]["fix"]["label"], "Settings, Updates")
 
     def test_not_asked_when_direct_downloads_were_never_seen_on(self):
         calls = []

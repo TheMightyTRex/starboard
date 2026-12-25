@@ -19,11 +19,13 @@
 <link rel="stylesheet" href="/css/designs.css">
 <link rel="stylesheet" href="/css/parts/folds.css">
 <link rel="stylesheet" href="/css/parts/places.css">
+<link rel="stylesheet" href="/css/parts/tabs.css">
 <link rel="stylesheet" href="/css/settings.css">
 <link rel="stylesheet" href="/css/apps.css">
 <script src="/js/components.js" data-manual></script>
 <script src="/js/parts/data-list.js"></script>
 <script src="/js/parts/error-summary.js"></script>
+<script src="/js/parts/tabs.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/settings-core.js" defer></script>
 <script src="/js/list-table.js" defer></script>
@@ -31,20 +33,27 @@
 <script src="/js/update-run.js" defer></script>
 <script src="/js/plugin-updates.js" defer></script>
 <script src="/js/settings-setup.js" defer></script>
+<script src="/js/app-updates.js" defer></script>
 </head>
 <body class="page-settings with-rail">
 <!-- shell:start (filled in by starboard/shell.py; edit the menus there) -->
 <!-- shell:end -->
 <main id="main" tabindex="-1">
+
 <div class="page page--settings">
   <div class="page-head">
     <div class="page-head__text">
       <div class="title-chip"><h1>Updates</h1><span id="version-chip"></span></div>
-      <p class="page-head__summary">Everything Starboard can update, what updates by itself, and what is new.</p>
+      <p class="page-head__summary">Starboard and Reelix, your apps and your plug-ins: what can be updated, what updates by itself, and what is new.</p>
     </div>
   </div>
+  <div class="tabs" id="updates-tabs" data-no-topic-tabs>
+    <div class="tabs__list" role="tablist" aria-label="Updates">
+      <button type="button" class="tabs__tab" role="tab" id="tab-starboard" aria-controls="up-starboard" aria-selected="true" tabindex="0">Starboard</button><button type="button" class="tabs__tab" role="tab" id="tab-apps" aria-controls="up-apps" aria-selected="false" tabindex="-1">Apps</button><button type="button" class="tabs__tab" role="tab" id="tab-plugins" aria-controls="up-plugins" aria-selected="false" tabindex="-1">Plug-ins</button>
+    </div>
+    <section class="tabs__panel" role="tabpanel" id="up-starboard" aria-labelledby="tab-starboard" tabindex="0">
   <div id="version-notice"></div>
-  <div class="settings-sections">
+  <div class="settings-sections" data-topic-min="9">
     <section class="settings-section" aria-labelledby="up-list-h">
       <div class="settings-section__head"><h2 id="up-list-h">Ready to update</h2><p class="small muted" id="up-list-summary" role="status" aria-live="polite">Checking what can be updated…</p></div>
       <div id="updates-all" class="stack-2"></div>
@@ -71,75 +80,37 @@
         <li>If the new version does not start, it goes back to the previous one.</li>
       </ol>
     </section>
-    <section class="settings-section" id="access" aria-labelledby="ab-ac-h">
-      <div class="settings-section__head"><h2 id="ab-ac-h">What Starboard can access</h2><p class="small muted">Everything Starboard can reach or control, whether it is active now, and how to change it. Switches apply at once; the rest you choose when you run the installer.</p></div>
-      <ul class="settings-rows" id="access-rows" aria-busy="true"></ul>
+  </div>
     </section>
-    <section class="settings-section" aria-labelledby="ab-ab-h">
-      <div class="settings-section__head"><h2 id="ab-ab-h">About</h2></div>
-      <p><strong>Starboard is a lightweight dashboard for smaller servers.</strong> It uses little processor
-        time and memory, so it leaves your server's power for your apps.</p>
-      <ul class="small">
-        <li>Almost no third-party packages: Python's standard library and plain HTML, CSS and JavaScript. Pillow (open source) turns Live TV logos white, only while that is active. Credits: THIRD-PARTY.md in the source code.</li>
-        <li>Nothing runs unless a page you have open, or a schedule you turned on, needs it.</li>
-        <li>It only asks your apps for what a page shows, and only reaches what you allow.</li>
-      </ul>
-      <dl class="facts" id="about-facts"></dl>
-      <h3 id="ab-access-h">Accessibility</h3>
-      <p>Starboard is built and tested to WCAG 2.2 level AA. You can use it with a mouse, a keyboard alone, a
-        screen reader, voice control, large text or zoom. It works on a computer, a phone or a television. Read
-        <a href="https://themightytrex.github.io/starboard/help/accessibility/overview.html" target="_blank" rel="noopener noreferrer">Accessibility in Starboard<span class="visually-hidden"> (opens in a new tab)</span></a> for the whole picture.</p>
-      <h4>Always on</h4>
-      <ul class="small">
-        <li><strong>Readable type:</strong> Atkinson Hyperlegible Next, a typeface designed for readers with low vision, comes with Starboard.</li>
-        <li><strong>Strong colours:</strong> text has at least 4.5 to 1 contrast, and the edges of controls and the focus outline at least 3 to 1, in every theme.</li>
-        <li><strong>Large controls:</strong> buttons and fields are 44 pixels high, and nothing you select is smaller than 24 by 24 pixels.</li>
-        <li><strong>Keyboard first:</strong> everything works with the keyboard. A thick focus outline shows where you are, and the sticky header never covers it. Skip to main content is the first Tab on every page. There are no shortcuts of a single letter.</li>
-        <li><strong>Slide-outs and dialogs:</strong> focus goes in, stays in, and returns to what opened it. Escape, Close, Done or Cancel closes them.</li>
-        <li><strong>Screen readers:</strong> every page has landmarks, one main heading, headings in order and a title that names the page, and is marked as British English. Short messages such as Saved are said without moving you. A problem is said beside its field. Every icon button has a name, and a list that refreshes by itself is not read out again.</li>
-        <li><strong>Never by colour alone:</strong> every state is shown in words with an icon, and the second line of a chart is dashed.</li>
-        <li><strong>Charts as tables:</strong> each chart has a sentence that says what it shows, and Show as a table.</li>
-        <li><strong>Nothing moves by itself:</strong> no slide-out opens on its own, and focus never jumps to the top of the page after a save or a delete.</li>
-        <li><strong>Zoom and small screens:</strong> pages work at 400% zoom and at 320 pixels wide with no sideways scrolling of the page. They work on a phone layout with a Menu button, and in portrait or landscape.</li>
-        <li><strong>The set-up in the terminal:</strong> an accessible mode gives plain numbered lines for screen readers.</li>
-      </ul>
-      <h4>You choose, in Display</h4>
-      <p class="small">Display is the last button in the header of every page, including Sign in. Each choice applies at once and is kept in your browser.</p>
-      <ul class="small">
-        <li><strong>Text size:</strong> from 100% to 175%, and wider spacing between lines, letters and words.</li>
-        <li><strong>Theme:</strong> Light, Dark, Soft dark or Match device, and High contrast for stronger colours and borders.</li>
-        <li><strong>Reduce motion:</strong> no sliding, shimmering or smooth scrolling. It follows your device unless you choose.</li>
-        <li><strong>Underline links:</strong> every link underlined, so a link is never shown by colour alone.</li>
-      </ul>
-      <h4>How it is checked</h4>
-      <p class="small">Before every change is merged and before every release, an automatic scan with axe-core checks every page in Light, Dark and High contrast. Further checks read the reading order and walk the main tasks with the keyboard only. They check where focus lands after each action and that changes are announced. No person has yet listened to Starboard with a real screen reader. We have not tested it with people who use assistive technology every day. The help says what else is not tested.
-        Read <a href="https://themightytrex.github.io/starboard/help/accessibility/how-starboard-is-tested.html" target="_blank" rel="noopener noreferrer">How Starboard is tested<span class="visually-hidden"> (opens in a new tab)</span></a>, <a href="https://themightytrex.github.io/starboard/help/accessibility/latest-test-results.html" target="_blank" rel="noopener noreferrer">the latest test results<span class="visually-hidden"> (opens in a new tab)</span></a> and <a href="https://themightytrex.github.io/starboard/help/accessibility/limits-and-known-gaps.html" target="_blank" rel="noopener noreferrer">the limits and known gaps<span class="visually-hidden"> (opens in a new tab)</span></a>.
-        If something is hard to use, <a href="https://themightytrex.github.io/starboard/help/accessibility/tell-us-about-a-problem.html" target="_blank" rel="noopener noreferrer">tell us about it<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
-      <h3 id="ab-lean-h">How lean Starboard is</h3>
-      <p>Starboard is built to leave your server's power for your apps. These figures come from the server Starboard runs on, with Starboard 0.45.0, at 15:48 UTC on 16 December 2026. The page size is from 22 November 2026.</p>
-      <div class="table-wrap" data-stack><table class="table">
-        <caption class="visually-hidden">How much of the server Starboard uses</caption>
-        <thead><tr><th scope="col">What</th><th scope="col">Measured</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Memory of Starboard's container</th><td class="numeric">21.3 MiB</td></tr>
-          <tr><th scope="row">Memory of Starboard's process</th><td class="numeric">19.1 MiB</td></tr>
-          <tr><th scope="row">Processor, six readings</th><td class="numeric">0.00% five times, 0.01% once</td></tr>
-          <tr><th scope="row">Processor over 34 hours 18 minutes</th><td class="numeric">252.8 seconds, 0.20% of one processor</td></tr>
-          <tr><th scope="row">Starboard's image</th><td class="numeric">110 MB</td></tr>
-          <tr><th scope="row">Median page, compressed (22 November 2026)</th><td class="numeric">132,649 bytes</td></tr>
-        </tbody>
-      </table></div>
-      <p class="small">For comparison, on the same server at the same time, Reelix used 399.2 MiB with a 1.11 GB image. Jellyfin used 780.9 MiB with a 1.29 GB image, and qBittorrent 21.0 MiB with a 338 MB image.</p>
-      <ul class="small">
-        <li><strong>Almost no packages:</strong> Starboard uses Python's standard library and plain HTML, CSS and JavaScript.</li>
-        <li><strong>Nothing runs unless it is needed:</strong> Starboard works only for a page you have open or a schedule you turned on, and the Performance page says what each background job costs.</li>
-        <li><strong>Pages load only what they use:</strong> a page loads a part of the design system only when it uses it, which cut the median page by 10.9%.</li>
-      </ul>
-      <p class="small">How each figure was measured, and what it does not show, is in <a href="https://themightytrex.github.io/starboard/help/topics/how-lean-starboard-is.html" target="_blank" rel="noopener noreferrer">How lean Starboard is<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
-      <h3>Affiliate links and copyright</h3>
-      <p>Starboard suggests some Usenet providers for SABnzbd through affiliate links, marked Ad. If you sign up through
-        one, the provider pays a small commission towards Starboard's development. You pay the same price.</p>
-      <div id="download-rights"></div>
+    <section class="tabs__panel" role="tabpanel" id="up-apps" aria-labelledby="tab-apps" tabindex="0" hidden>
+
+  <div class="page-head page-head--panel">
+    <div class="page-head__text">
+      <h2 id="up-apps-h">Your apps</h2>
+      <p class="page-head__summary" id="updates-summary">Loading your apps…</p>
+      <p class="small muted">Your apps' new versions, to update together. What updates by itself is on the Starboard tab.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="check-updates" disabled><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-refresh-cw"/></svg><span>Check now</span></button>
+      <button type="button" class="btn btn--primary" id="update-all" disabled><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-download"/></svg><span>Update all</span></button>
+    </div>
+  </div>
+  <div id="updates-notice"></div>
+  <div id="jellystat-move"></div>
+  <div id="updates"></div>
+  <div class="selection-bar" id="updates-chosen" role="region" aria-label="Chosen updates" hidden>
+    <span class="selection-bar__text" id="updates-chosen-text" aria-live="polite">0 chosen</span>
+    <button type="button" class="btn" id="update-chosen" disabled><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-download"/></svg><span>Update chosen</span></button>
+    <button type="button" class="btn btn--quiet" id="clear-chosen">Clear</button>
+  </div>
+  <details class="disclosure" id="updates-log" hidden>
+    <summary>What the last update did</summary>
+    <div class="disclosure__body"><pre class="code-block" id="updates-log-text"></pre></div>
+  </details>
+    </section>
+    <section class="tabs__panel" role="tabpanel" id="up-plugins" aria-labelledby="tab-plugins" tabindex="0" hidden>
+      <h2 class="visually-hidden" id="up-plugins-h">Plug-ins</h2>
+      <div class="settings-sections" id="plugin-updates" data-full data-topic-min="9" aria-busy="true"></div>
     </section>
   </div>
 </div>

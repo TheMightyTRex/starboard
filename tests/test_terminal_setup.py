@@ -136,7 +136,7 @@ class TerminalSetupTest(unittest.TestCase):
         self.assertIn(wide, " ".join(open(os.path.join(web, "..", "README.md"), encoding="utf-8").read().split()))
         self.assertIn('$("#download-rights")?.append(downloadRights())',
                       open(os.path.join(web, "js", "settings-core.js"), encoding="utf-8").read())
-        self.assertIn('id="download-rights"', open(os.path.join(web, "settings-updates.html"), encoding="utf-8").read())
+        self.assertIn('id="download-rights"', open(os.path.join(web, "settings-about.html"), encoding="utf-8").read())
 
     def test_help_mismatch_and_short_passwords_ask_again(self):
         term, out = self.term(["", "", "", "", "", "", "2", "", "", "", ""], ["?", "short", SIGN_IN_WORDS, "different words", SIGN_IN_WORDS, SIGN_IN_WORDS])

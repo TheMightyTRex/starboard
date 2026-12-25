@@ -12,8 +12,8 @@ const password = fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim();
 const MINUTE = Number(process.env.MINUTE_MS || 60000);
 const PAGES = ["dashboard.html", "downloads.html", "downloads-finished.html", "downloads-issues.html", "downloads-requests.html", "history.html",
   "system.html", "system-monitor.html", "system-storage.html", "system-disks.html", "system-network.html", "system-busy.html", "system-pool.html",
-  "system-logs.html", "apps-services.html", "apps-updates.html", "bring-in.html", "upcoming.html", "search.html",
-  "settings-general-backup.html", "settings-general-performance.html", "settings-jellyfin.html", "settings-updates.html", "settings-updates-plugins.html",
+  "system-logs.html", "apps-services.html", "bring-in.html", "upcoming.html", "search.html",
+  "settings-general-backup.html", "settings-general-performance.html", "settings-jellyfin.html", "settings-updates.html",
   "settings-plugins.html", "settings-plugins-catalogue.html", "settings-plugin.html?id=direct-play", "settings-plugin.html?id=picture-shrinker",
   "discover-films.html", "discover-tv.html", "library-films.html", "wanted-films.html"];
 // Pages whose code promises one refresh when the tab comes back (visibilitychange).

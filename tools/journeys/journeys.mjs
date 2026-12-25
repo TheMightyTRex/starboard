@@ -6,10 +6,10 @@ import fs from "fs";
 
 const base = process.env.BASE || "http://127.0.0.1:18792";
 const password = fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim();
-const PAGES = ["index.html", "apps-services.html", "apps-updates.html", "search.html", "downloads.html", "downloads-requests.html",
+const PAGES = ["index.html", "apps-services.html", "search.html", "downloads.html", "downloads-requests.html",
   "upcoming.html", "system.html", "system-storage.html", "system-disks.html", "system-monitor.html", "system-busy.html", "system-network.html",
   "system-logs.html", "settings-general-backup.html", "settings.html", "settings-general.html", "settings-security.html",
-  "settings-general-alerts.html", "settings-updates.html", "settings-updates-plugins.html", "settings-releases.html", "settings-restore.html", "settings-general-performance.html", "settings-jellyfin.html",
+  "settings-general-alerts.html", "settings-updates.html", "settings-releases.html", "settings-about.html", "settings-logs.html", "settings-indexers.html", "settings-download-apps.html", "settings-quality.html", "settings-folders.html", "settings-reelix-extras.html", "settings-general-performance.html", "settings-jellyfin.html",
   "settings-audiobookshelf.html", "copy-settings.html", "install-apps.html", "setup-guide.html", "bring-in.html", "upgrade.html", "settings-install.html",
   // The Library, from the made-up Reelix (DASH-163)
   "library-tv.html", "library-tv-networks.html", "library-films.html", "library-films-collections.html", "library-music.html",
@@ -105,7 +105,7 @@ check("CON-01", "the next try clears it", await beside.count() === 0);
 await open("index.html");
 await page.evaluate(() => problem("A made-up journey error"));
 check("CON-01", "with nothing in use, an error toast", await page.locator('#toast-stack .toast[data-tone="danger"]').count() === 1);
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 const summary = await page.locator("#updates-summary").textContent();
 const label = (await page.locator("#check-updates").textContent()).trim();
 check("DASH-50", "the Updates button says Check now, before and after the first check", label === "Check now", `${label} / ${summary}`);
@@ -113,7 +113,7 @@ check("DASH-50", "the Updates button says Check now, before and after the first 
 // APP-01: What is new in Reelix, from its changelog (the example server's made-up Reelix: seen at 0.7.0, now 0.7.1,
 // with 0.7.2 waiting)
 console.log("\n== APP-01 What is new in Reelix");
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 const rxNotice = page.locator(".app-change", { hasText: "Reelix is updated to 0.7.1" });
 check("APP-01", "Apps, Updates shows Reelix's notice after its version went up", await rxNotice.count() === 1);
 await open("index.html");
@@ -125,7 +125,7 @@ const afterHeads = await rxPanel.locator("h3").allTextContents();
 check("APP-01", "the notice opens the changes from 0.7.0 to 0.7.1 only", afterHeads.join() === "Version 0.7.1", afterHeads.join());
 check("APP-01", "entries are text, with bold and code kept", await rxPanel.locator("li strong", { hasText: "Large libraries:" }).count() === 1);
 await page.keyboard.press("Escape");
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 await page.click("#check-updates");
 await page.locator("#updates").getByRole("button", { name: "What is new in Reelix" }).waitFor({ timeout: 5000 }).catch(() => {});
 await page.locator("#updates").getByRole("button", { name: "What is new in Reelix" }).click();
@@ -136,7 +136,7 @@ check("APP-01", "before updating, What is new lists the waiting 0.7.2", beforeHe
 check("APP-01", "under the change types, in order", types.join() === "Added,Fixed", types.join());
 await page.keyboard.press("Escape");
 await page.locator(".app-change").getByRole("button", { name: "Close the notice about Reelix" }).click();
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 check("APP-01", "a closed notice stays closed", await page.locator(".app-change").count() === 0);
 
 // FB-01: Snaglist's Send feedback, saved in Starboard
@@ -1508,7 +1508,7 @@ check("AP-08", "the catalogue groups the apps together, each with what it uses a
 await open("settings-plugin.html?id=tdarr");
 check("AP-07", "an app plug-in that is not active says a port is chosen when it is", /chooses a free port/.test(await page.locator('section[aria-labelledby="pl-tdarr-web-h"]').innerText()));
 // Check for updates now and the plug-in update list (owner, 26 November 2026).
-await open("settings-updates-plugins.html");
+await open("settings-updates.html#up-plugins");
 const pu = page.locator("#plugin-updates");
 check("PU-01", "Updates, Plug-ins lists each plug-in in a data list with the version you have and the new one under it, and a check button, Update all and When they update",
   (await pu.locator("table.table--list th", { hasText: "Version" }).count()) === 1 && (await pu.locator("table.table--list th", { hasText: "Status" }).count()) === 1 && (await pu.locator("table.table--list th", { hasText: /^(Installed|Latest)$/ }).count()) === 0
@@ -1527,9 +1527,9 @@ check("PU-04", "the first row has a tick and What is new, and Update chosen show
   (await puRow.locator("input.updates-choose").count()) === 1 && (await puRow.getByRole("button", { name: /What is new/ }).count()) === 1 && (await page.locator("#plu-chosen").isHidden()));
 await puRow.locator("input.updates-choose").check();
 check("PU-05", "ticking a plug-in shows Update chosen with the count", (await page.locator("#plu-chosen").isVisible()) && /1 chosen/.test(await page.locator("#plu-chosen-text").innerText()));
-check("PU-06", "Update by themselves and History are on the page, and the menu has a Plug-ins entry under Updates",
+check("PU-06", "Update by themselves and History are on the page, and Updates has a Plug-ins tab (DASH-780)",
   (await page.locator("#plu-auto").count()) === 1 && (await page.locator("#plu-history-h").count()) === 1
-  && (await page.locator('nav a[href="/settings-updates-plugins.html"]').count()) >= 1);
+  && (await page.locator('#tab-plugins[aria-selected="true"]').count()) === 1);
 await open("settings-plugins.html");
 check("PU-07", "Manage is one list: a row for each plug-in with its update in the row, no second group, and the check button above it",
   (await page.locator("#plugin-updates table.table--list").count()) === 1 && (await page.locator("#pl-yours-h").count()) === 1 && (await page.locator("#plu-h").count()) === 0

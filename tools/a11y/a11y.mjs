@@ -526,7 +526,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-updates-plugins") ||
     await page.evaluate(() => document.documentElement.classList.remove("pref-contrast"));
   };
   try {
-    for (const name of ["settings-updates-plugins.html", "settings-plugins.html"]) {
+    for (const name of ["settings-updates.html#up-plugins", "settings-plugins.html"]) {
       await page.goto(`${base}/${name}`);
       await settle();
       await page.locator("#plu-check").click();
@@ -539,7 +539,7 @@ if (!pages.length || pages.some((p) => p.includes("settings-updates-plugins") ||
     await scanP("settings-plugins.html, What is new in a plug-in");
     await page.keyboard.press("Escape");
     console.log("checked the plug-in update list");
-  } catch (e) { add("settings-updates-plugins.html", "page", "error", why(e)); }
+  } catch (e) { add("settings-updates.html#up-plugins", "page", "error", why(e)); }
 }
 
 if (!pages.length || pages.some((p) => /^system\.html|settings-updates|settings-jellyfin/.test(p))) {

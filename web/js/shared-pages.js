@@ -313,7 +313,7 @@ function versionRow(app) {
     el("div", { class: "setting__text" }, el("span", { class: "setting__label", text: "Version" }), hint), el("div", { class: "setting__control" }, value));
   api(`/api/shared/${encodeURIComponent(app)}/version`).then((v) => {
     value.textContent = v.version || "Not reported";
-    if (v.update === true) hint.replaceChildren(chip(v.said, "info", "circle-arrow-up"), " ", el("a", { href: "/apps-updates.html", text: "Update it in Apps, Updates" }));
+    if (v.update === true) hint.replaceChildren(chip(v.said, "info", "circle-arrow-up"), " ", el("a", { href: "/settings-updates.html#up-apps", text: "Update it in Settings, Updates" }));
     else hint.textContent = v.said;
   }).catch((err) => { value.textContent = "Not reported"; hint.textContent = err.message; });
   return el("ul", { class: "settings-rows", "aria-label": "Version" }, row);

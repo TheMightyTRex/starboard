@@ -1907,7 +1907,7 @@ await page.setViewportSize({ width: 1280, height: 860 });
 // T-PLU Plug-in updates by keyboard (owner, 26 November 2026): Tab reaches Check now; Enter reads the
 // catalogues, says what it found in a polite live region and focus stays on the button; Tab then reaches a tick, Space
 // ticks it and the count is said; Update all asks for the password with focus in the field, and Escape gives focus back.
-await page.goto(`${base}/settings-updates-plugins.html`);
+await page.goto(`${base}/settings-updates.html#up-plugins`);
 await settle();
 const chk = await tabTo((f) => f.id === "plu-check", 80);
 check("T-PLU", "Tab reaches Check now", !!chk, "not reached");

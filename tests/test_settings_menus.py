@@ -23,7 +23,7 @@ def read(*parts):
 
 
 SHELL = load_shell()
-TITLES = {"Who can open": "Who can open the dashboard", "Radio": "Sources", "Add a show": "Add a show from a link", "Podcasts": "Your podcast library", "Lists": "Lists and Discover rows", "Performance": "Performance and pictures", "Hours": "Download hours"}  # tab name: page heading (DASH-595)
+TITLES = {"Logs": "Logs and feedback", "Who can open": "Who can open the dashboard", "Radio": "Sources", "Add a show": "Add a show from a link", "Podcasts": "Your podcast library", "Lists": "Lists and Discover rows", "Performance": "Performance and pictures", "Hours": "Download hours"}  # tab name: page heading (DASH-595)
 SCRIPTS = "".join(read(WEB, "js", name) for name in (*sorted(n for n in os.listdir(os.path.join(WEB, "js")) if n.startswith("settings-")),  # settings.js, split by page
                                                      "radio-settings.js", "library-settings.js"))
 
@@ -47,8 +47,8 @@ class SettingsMenusTest(unittest.TestCase):
         "Apps and plug-ins": ["Your apps", "Reelix", "Plug-ins", "Catalogue"],
         "People and access": ["People", "Who can open", "Password", "Sign-in methods", "API keys", "Connect an AI tool", "Sign out everywhere"],
         "Display and alerts": ["Appearance", "Alerts"],
-        "Keep it healthy": ["Updates", "Plug-in updates", "Backup/Logs", "Restore", "Performance"],
-        "More settings and about": ["Releases", "Reelix extras"],
+        "Keep it healthy": ["Updates", "Backups", "Logs", "Performance"],
+        "More settings and about": ["About", "Releases", "Reelix extras"],
     }
 
     # The parts the old General, Downloads, Radio and Security pages showed. The way in to Indexers from General
@@ -135,15 +135,17 @@ class BackupLogsTabTest(unittest.TestCase):
 
     PAGE = "settings-general-backup.html"
 
-    def test_one_page_holds_the_backups_and_the_logs(self):
+    def test_backups_and_restore_on_one_page_logs_on_their_own(self):
+        """DASH-780 (owner's decision 5, 15 December 2026): Restore is with Backups; Logs and feedback is its own page."""
         html = read(WEB, self.PAGE)
-        for part in ("bk-when-h", "bk-full-h", "bk-copies-h", "bk-sb-h", "bk-server-h"):
+        for part in ("bk-when-h", "bk-full-h", "bk-copies-h", "bk-sb-h", "bk-server-h", "rs-copies-h", "rs-back-h"):
             self.assertIn(f'id="{part}"', html)
-        self.assertEqual(parts_of(self.PAGE), ["gn-logs", "gn-test", "gn-logdel"])
-        for script in ("settings-core.js", "settings-general.js", "system-backup.js", "backup-places.js", "cloud-wizard.js", "reelix-system.js"):
+        self.assertEqual(parts_of(self.PAGE), [])
+        self.assertEqual(parts_of("settings-logs.html"), ["gn-logs", "gn-test", "gn-logdel"])
+        for script in ("settings-core.js", "system-backup.js", "backup-places.js", "cloud-wizard.js", "reelix-system.js"):
             self.assertIn(f'/js/{script}"', html)
         self.assertEqual(html.count("<h1>"), 1)
-        self.assertIn("<h1>Backup/Logs</h1>", html)
+        self.assertIn("<h1>Backups</h1>", html)
 
     def test_the_topics_are_tabs_not_a_list_of_links(self):
         """DASH-635 (owner, 28 November 2026): 'The on this page should be separate tabs as standard.' The page has no
@@ -154,6 +156,7 @@ class BackupLogsTabTest(unittest.TestCase):
         self.assertNotIn("page-links", html)
         headings = re.findall(r'<h2 id="(bk-[a-z]+-h)">([^<]+)</h2>', html)
         self.assertEqual([h for _, h in headings], ["When backups are made", "Where backups go", "Settings only", "The whole server"])
+        self.assertRegex(html, r'(?s)id="bk-server-h".*id="rs-copies-h".*id="rs-back-h"')  # Restore after them (DASH-780)
         # Full without media sits inside The whole server, so its old address (bk-full-h) opens that tab.
         self.assertRegex(html, r'(?s)id="bk-server-h".*id="bk-full-h"')
         # Logs and Send feedback come after them, drawn by settings-general.js; Delete all logs is a card inside Logs.

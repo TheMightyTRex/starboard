@@ -1,10 +1,9 @@
-// Updates: every app on the Apps page, in the same categories and order, with the container it runs in, the
+// Settings, Updates, the Apps tab (DASH-780; it was System, Apps, Updates): every app on the Apps page, in the same categories and order, with the container it runs in, the
 // version installed and the newest one. Update all is the page's one action; to update some, tick them and use
 // Update chosen in the selection bar (DESIGN-SYSTEM.md section 10: no Update on every row). Checking asks each image's registry; updating downloads
 // the new image and restarts the app with Docker Compose. Needs Docker access (see About and updates).
 
-let data = null;
-let config = null;
+let data = null;  // config is settings-core.js's
 let poll = null;
 let busyBefore = false;
 const chosen = new Set(); // ids ticked for Update chosen
@@ -145,7 +144,7 @@ function showUnavailable() {
     el("div", { class: "notice__body" },
       el("span", { class: "notice__title", text: "Starboard cannot reach your apps' containers" }),
       el("p", {}, "To check and install updates, Starboard needs access to Docker on the server. That access is full control of Docker, so it is inactive unless you choose it. ",
-        el("a", { href: "/settings-updates.html#access", text: "What Starboard can access, and how to change it" }), "."))));
+        el("a", { href: "/settings-about.html#access", text: "What Starboard can access, and how to change it" }), "."))));
 }
 
 async function refresh() {
@@ -241,8 +240,8 @@ async function showJellystatMove() {
   slot.replaceChildren(el("div", { class: "notice", role: "status" }, icon("info"), el("div", { class: "notice__body" }, ...body)));
 }
 
-startPage().then(async () => {
-  config = await api("/api/config").catch(() => ({ groups: [] }));
+// settings-core.js starts it with the page's other parts, once config is read (SETTINGS_STARTS).
+async function startAppUpdates() {
   $("#check-updates").addEventListener("click", check);
   $("#update-all").addEventListener("click", () => runUpdate(data.items.filter(safe)));
   $("#update-chosen").addEventListener("click", () => runUpdate(data.items.filter((r) => chosen.has(r.id) && r.update)));
@@ -257,4 +256,5 @@ startPage().then(async () => {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && poll) refresh(); }); // catch up at once
   const wanted = new URLSearchParams(location.search).get("app");
   if (wanted && data.available) openFor(wanted);
-});
+}
+SETTINGS_STARTS.push(["#up-apps", "startAppUpdates"]);
