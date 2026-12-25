@@ -73,8 +73,8 @@ if ! { : < /dev/tty; } 2>/dev/null; then
 fi
 [ "$(id -u)" -ne 0 ] || { echo "Stopped: run this as your normal user, not root or sudo. It asks for your password when it needs it." >&2; err RF-03 >&2; exit 1; }
 
-STEPS=8
-TITLES=("" "Welcome" "Where you are" "Your keyboard" "Check this computer" "Install what is missing" "Download Starboard"
+STEPS=9
+TITLES=("" "Welcome" "Where you are" "Your keyboard" "Check this computer" "Check your answers" "Install what is missing" "Download Starboard"
         "Ready to install" "Install Starboard" "Done")
 
 # terminal-frame: start (a copy of lib/terminal-frame.sh; change that file, then copy it here)
@@ -1297,7 +1297,7 @@ You can change your mind later: the terminal set-up can be run again, and the br
 }
 
 # Step 2: where this computer is (DASH-259). The recommended answer is what the computer has now (or the last
-# answer, after Back); a time zone not in the list is kept, first. Nothing changes until step 5 asks.
+# answer, after Back); a time zone not in the list is kept, first. Nothing changes until Check your answers, step 5.
 step_2() {
   page 2
   read_place
@@ -1368,7 +1368,7 @@ try_keys() {
   KB_TESTED=1
   say ""
   para "Try your keys: type the symbols marked on them, | \\ # ~ @ \" in that order, then press Enter. Press Enter alone to skip."
-  ask "Your symbols:" "" "$(symbols_help "$CHOSEN_KB")" || return $?
+  ask "Your symbols (optional):" "" "$(symbols_help "$CHOSEN_KB")" || return $?
   if [ -z "$ANSWER" ]; then return 0; fi
   if [ "$ANSWER" = '| \ # ~ @ "' ] || [ "${ANSWER// /}" = '|\#~@"' ]; then ok "Every key typed what is marked on it."
   else
@@ -1403,8 +1403,52 @@ step_4() {
 Your user needs to be allowed to use Docker, so Starboard's installer does not need your password every time. This is the same as administrator control of the computer, so only do it for your own user." || return $?
 }
 
+# Step 5: Check your answers (docs/WIZARD.md section 10, TERMINAL.md section 4), before anything changes on this
+# computer: one numbered line for each answer. A number asks that question again, then comes back here; n changes
+# nothing; Enter goes on to the next step, which shows the exact commands and asks once more before it installs.
+CHECK_STEP=5
+BACK_TO_CHECK=0
+GOTO=0
 step_5() {
   page 5
+  BACK_TO_CHECK=0
+  local how="In a browser" place kb i action
+  [ "$FINISH" = terminal ] && how="Here in the terminal"
+  i="$(place_index "${CHOSEN_TZ:-}" || echo -1)"
+  if [ "$i" -ge 0 ]; then place="${PLACE_TITLE[$i]} (${CHOSEN_TZ})"; else place="Keep this computer's time zone (${CHOSEN_TZ:-Etc/UTC})"; fi
+  kb="$(kb_title "${CHOSEN_KB:-}" || printf '%s' "${CHOSEN_KB:-}")"
+  [ -n "$kb" ] || kb="The keyboard this computer has now"
+  check
+  if [ ${#NEED[@]} -gt 0 ]; then action="install what is missing"
+  elif [ -d "$DIR/.git" ]; then action="choose what happens to Starboard"
+  else action="download Starboard"; fi
+  card "Check your answers" "1. Finish set-up" "$how"
+  card_row "2. Where you are" "$place"
+  card_row "3. Your keyboard" "$kb"
+  card_end
+  say ""
+  para "Nothing has changed yet. Enter a number to change that answer, n to change nothing and stop, or b to go back."
+  while :; do
+    # The menu's right side names what Enter does. (The frame's ask says "Enter: carry on" for a line that starts
+    # "Press Enter", so this one starts "Enter".)
+    MENU_RIGHT="Enter: $action"; [ "$FANCY" = 1 ] && menu
+    ask "Enter to $action, or a number from 1 to 3 to change that answer:" "" \
+"Each line is one of your answers. Enter its number to ask that question again; you then come back to these answers.
+
+Nothing on this computer changes until you press Enter here. The next step shows the exact commands and asks once more before it installs anything.
+
+n changes nothing and stops. Run this again at any time." || return $?
+    case "$ANSWER" in
+      "") return 0 ;;
+      1|2|3) GOTO="$ANSWER"; BACK_TO_CHECK=1; return 12 ;;
+      n|N|no|No) finish; echo; echo "Nothing was changed. Run this again at any time."; stopped_by_person; exit 1 ;;
+      *) say "  There is a problem. Enter a number from 1 to 3, or press Enter to $action." ;;
+    esac
+  done
+}
+
+step_6() {
+  page 6
   check
   if [ ${#NEED[@]} -eq 0 ]; then
     ok "Nothing to install."
@@ -1462,7 +1506,7 @@ $(symbols_help "${CHOSEN_KB:-gb}")" \
       printf '  %s\n' "${FIX[@]}"
       exit 1 ;;
   esac
-  page 5
+  page 6
   : > "$LOG"
   if [[ " ${FIX[*]} " == *"sudo "* ]] && { ! has sudo || ! sudo_allowed; }; then
     note "$(sudo_steps "$USER")"; finish; err RF-18; exit 1
@@ -1480,12 +1524,12 @@ $(symbols_help "${CHOSEN_KB:-gb}")" \
       if is_package_job "${FIX[$i]}" && held_lock && [ "$lock_tries" -lt 2 ]; then
         lock_tries=$(( lock_tries + 1 ))
         printf 'The package lock was held: waiting for the updates, then trying again\n' >> "$LOG"
-        jobs_page 5 "Making the changes this computer needs…"
+        jobs_page 6 "Making the changes this computer needs…"
         sleep 5
         continue
       fi
       problem "${FIX_NAME[$i]}"
-      jobs_page 5 "Making the changes this computer needs…"
+      jobs_page 6 "Making the changes this computer needs…"
     done
   done
   [[ " ${FIX[*]} " == *"usermod -aG docker"* ]] && NEW_GROUP=1
@@ -1501,8 +1545,8 @@ $(symbols_help "${CHOSEN_KB:-gb}")" \
   ask "Press Enter to carry on" "" "Docker is installed and running. You do not need to sign out: the installer runs with your new Docker access straight away." || return $?
 }
 
-step_6() {
-  page 6
+step_7() {
+  page 7
   local where="${DIR/#$HOME/~}"
   if [ -d "$DIR/.git" ]; then
     # SET-41 (DASH-114): Starboard is here already, so the person chooses, as in How do you want to start?
@@ -1539,7 +1583,7 @@ Keep it as it is changes nothing and shows where to open Starboard." \
     until work "Downloading Starboard" "git clone -q $(printf '%q %q' "$REPO" "$DIR")" 1 1; do
       rm -rf "$DIR"
       problem "Downloading Starboard"
-      jobs_page 6 "Downloading Starboard into ${DIR/#$HOME/~}. This can take a minute or two."
+      jobs_page 7 "Downloading Starboard into ${DIR/#$HOME/~}. This can take a minute or two."
     done
     # DASH-416: the clone is on the main branch, which can have changes not released yet; the newest release, as
     # ./update.sh installs it, unless --main asked for main.
@@ -1549,8 +1593,8 @@ Keep it as it is changes nothing and shows where to open Starboard." \
   ask "Press Enter to carry on" "" "Starboard's own files go in this folder, with your settings in its data folder. Updates come with ./update.sh, from the same folder." || return $?
 }
 
-step_7() {
-  page 7
+step_8() {
+  page 8
   local look="Standard"; [ "$FANCY" = 0 ] && look="Accessible: plain lines"
   local how="In a browser"; [ "$FINISH" = terminal ] && how="Here in the terminal"
   card "Ready" "Finish set-up" "$how"
@@ -1583,8 +1627,10 @@ if [ "$CHECK" = 1 ]; then n=4; else n=1; fi
 while [ "$n" -lt "$STEPS" ]; do
   "step_$n"; rc=$?
   case "$rc" in
-    0) n=$(( n + 1 )); CAME_BACK=0 ;;
+    # A changed answer goes back to Check your answers, not on through the steps in between.
+    0) if [ "$BACK_TO_CHECK" = 1 ] && [ "$n" -lt "$CHECK_STEP" ]; then n=$CHECK_STEP; else n=$(( n + 1 )); fi; CAME_BACK=0 ;;
     10) n=$(( n - 1 )); CAME_BACK=1 ;;
+    12) n=$GOTO; CAME_BACK=1 ;;
     *) ;;
   esac
 done
@@ -1703,9 +1749,9 @@ handover() {
 }
 handover
 
-# Step 6: Starboard's installer takes the window and draws the same frame (lib/terminal-frame.sh): what Starboard may
+# Step 9: Starboard's installer takes the window and draws the same frame (lib/terminal-frame.sh): what Starboard may
 # access, one question at a time, then a bar for each job. On the terminal path, the terminal set-up follows it.
-page 8
+page 9
 para "Starting Starboard's installer. It asks what Starboard may access, one question at a time, then builds and starts Starboard."
 finish
 export STARBOARD_FROM_RUN_FIRST=1
@@ -1751,7 +1797,7 @@ url="http://localhost:$port/"
 [ -n "$code" ] && url="http://localhost:$port/setup.html#code=$code"
 
 # The end: "Done", where to open Starboard and the set-up code, then the window goes back to the terminal.
-page 9
+page 10
 KEYS=""; MENU_RIGHT=""
 [ "$FANCY" = 1 ] && menu
 ok "Starboard is installed and running."
