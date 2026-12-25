@@ -198,12 +198,13 @@ def parse_verbose(log, ctx):
 
 
 def parse_ds(log, ctx):
-    """Which file differs depends on the library's commit, so it is named in the log and counted once here (DASH-609)."""
+    """Which file differs is named in the log and counted once here (DASH-609). The copies are compared with the library at
+    the commit in design-system.pin (DASH-898); a note, never a failure, says when the library's main is ahead of it."""
     found = {}
     if any(path.startswith(str(ROOT)) for path in re.findall(r"^differs\s+(\S+)", log, re.M)):
         found["a copy of a design system file differs from the library"] = 1
     found.update(parse_unit(log, ctx)[0])
-    return found, []
+    return found, re.findall(r"^note: (design-system main is \d+ commits ahead of the pin \w+)", log, re.M)
 
 
 def parse_named_lines(log, ctx):
@@ -359,7 +360,7 @@ def steps(ch):
          else (nodocker if not docker and k["css"] else "no style file in web/css changed, or the design system has no tools/check_card_align.mjs"), parse_named_lines),
         ("ds", "Design system copies",
          {"cmds": [[sys.executable, "-m", "unittest", "tests.test_parts_loaded", "tests.test_design_system_copies", "tests.test_reelix_parts_once"],
-                   [sys.executable, str(LIBRARY / "tools/sync.py"), "--check"]], "env": {"STARBOARD_WEB": str(ROOT / "web")}}
+                   [sys.executable, "tools/ds_pinned.py"]], "env": {"STARBOARD_WEB": str(ROOT / "web")}}
          if (LIBRARY / "tools/sync.py").exists() else "the design system is not on this computer (STARBOARD_DESIGN_SYSTEM)", parse_ds),
     ]
     if (ROOT / "tools/check-wizard-coverage.py").exists():
@@ -466,7 +467,7 @@ def main():
         found, notes = parser(log, ctx)
         found = {k: v for k, v in found.items() if v > 0}
         if name == "ds":
-            rc = 0  # sync.py --check also reports the other repositories' copies; only the lines for this checkout count (parse_ds)
+            rc = 0  # the pinned sync.py --check also reports other repositories' copies; only this checkout's lines count (parse_ds)
         late = owed(name, found, baseline)
         result, new, old = judge(name, rc, found, baseline)
         secs = round(time.time() - t)
