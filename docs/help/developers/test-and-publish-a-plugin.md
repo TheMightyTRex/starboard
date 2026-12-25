@@ -19,7 +19,7 @@ Accessibility is always tested: every style in light and dark, the labels and hi
 
 ### In Starboard
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Test a plug-in**, choose the plug-in's `starboard-plugin.json`.
 3. While its images are not pinned yet, select **Allow images without a digest (while you develop it)**.
 4. Select **Test it**.
@@ -157,7 +157,7 @@ changed since the catalogue listed it. Publish a new version instead.
 
 To try your catalogue, or to add one someone else publishes:
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Catalogue sources**, paste the address into **Catalogue address**.
 3. Select **Add catalogue**. Starboard reads it and says how many plug-ins it lists.
 

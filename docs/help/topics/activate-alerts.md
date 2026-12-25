@@ -21,7 +21,7 @@ Choose where alerts go. Starboard can send them to one of these:
 
 ### Choose where alerts go
 
-1. Go to **Settings**, then **General**, then **Alerts**.
+1. Go to **Settings**, then **Display and alerts**, then **Alerts**.
 2. Under **Where alerts go**, in **Send alerts to**, choose **ntfy**, **Gotify** or **A webhook (JSON)**.
 3. In **Address**, enter the full address. For ntfy, that is the topic's address, such as
    `https://ntfy.sh/` followed by your topic's name.

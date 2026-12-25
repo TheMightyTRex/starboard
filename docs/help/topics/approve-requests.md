@@ -60,7 +60,7 @@ People can report a problem with a film or series in Reelix. Starboard shows tho
 ## If it does not work
 
 - **Add Reelix or Seerr to show requests here:** Starboard has no Reelix or Seerr app with an API key. Add one
-  in **Settings**, then **Apps**, then **Manage apps**. Read [Change or remove an app](change-or-remove-an-app.md#change-an-apps-details).
+  in **Settings**, then **Apps and plug-ins**, then **Your apps**. Read [Change or remove an app](change-or-remove-an-app.md#change-an-apps-details).
 - **Could not ask Seerr** and a message: the app did not answer. Check it is running. Read
   [An app shows as not responding](app-not-responding.md).
 - **Not done** and a message: the app refused the action. Open the app to check the request.

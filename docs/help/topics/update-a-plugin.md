@@ -46,7 +46,7 @@ On **Settings**, **Updates**, **Plug-ins**, **Update by themselves** turns on au
 
 ## Update a plug-in
 
-1. Go to **Settings**, then **Plug-ins**. In **Your plug-ins**, a plug-in with a newer version shows an **Update available** chip and the new version in its row.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Plug-ins**. In **Your plug-ins**, a plug-in with a newer version shows an **Update available** chip and the new version in its row.
 
    ![Settings, Apps and plug-ins, Plug-ins with example data, with the Update available chip in Picture shrinker's row (step 1) outlined](../images/update-a-plugin-1-manage.png)
 

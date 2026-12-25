@@ -30,7 +30,7 @@ Everything also has the No-IP updater. Apps that need another app bring it with 
 
 ## Steps
 
-1. Go to **Settings**, then **Apps**, then **Your install**. **Your install now** shows the install, which Reelix
+1. Go to **Settings**, then **Set up your server**, then **Your install**. **Your install now** shows the install, which Reelix
    runs, the Usenet app, the apps and the memory they use.
 
    ![Settings, Set up your server, Your install, with Your install now (step 1) outlined, with example data](../images/change-your-install-1-now.png)

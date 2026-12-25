@@ -16,7 +16,7 @@ Starboard names four phone apps that work well with Kavita: KOReader and Kover f
 
 ### Find the apps in Starboard
 
-1. Go to **Settings**, then **Apps**, then **Manage apps**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**.
 2. Select **Edit** beside Kavita.
 
    ![Manage apps with Kavita in the list, with its Edit button (step 2) outlined, with example data](../images/read-kavita-books-on-your-phone-1-manage.png)
@@ -25,7 +25,7 @@ Starboard names four phone apps that work well with Kavita: KOReader and Kover f
 
    ![The Edit Kavita panel, with Read on your phone (step 3) outlined, with example data](../images/read-kavita-books-on-your-phone-2-apps.png)
 
-   If you use the plug-in, **Manage apps** does not list Kavita. Its card is on the **Apps** page. The same list is on **Settings**, then **Plug-ins**, **Manage**, then **Settings** beside Kavita, under **Read on your phone**.
+   If you use the plug-in, **Manage apps** does not list Kavita. Its card is on the **Apps** page. The same list is on **Settings**, then **Apps and plug-ins**, then **Plug-ins**, **Manage**, then **Settings** beside Kavita, under **Read on your phone**.
 
 ### Use an app on your phone
 

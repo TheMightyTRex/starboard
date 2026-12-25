@@ -143,7 +143,7 @@ Read [Basics, Full install and Everything](install-types.md#at-a-glance) to comp
 - **You do not have a VPN account yet:** choose **Continue without a VPN** on the **VPN** step, and add one later.
   Read [Download without a VPN](download-without-a-vpn.md).
 - **Gluetun shows as unhealthy, and the download apps do not open:** the VPN details are not right, and the download
-  apps wait for the VPN. Go to **Settings**, then **Downloads**, and check the provider, the key and the address
+  apps wait for the VPN. Go to **Settings**, then **Find and download**, and check the provider, the key and the address
   (ending in /32) under 'VPN'.
 - **An app is missing from your apps after 30 minutes:** it had not answered by then. Read
   [Search for apps already on your server](search-for-new-apps.md).

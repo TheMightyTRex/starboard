@@ -15,7 +15,7 @@ interface, or Starboard does not do it yet, the page says so. It links to the se
 
 ## Read and run the server
 
-1. Go to **Settings**, then **Apps**, then the tab named for your media server.
+1. Go to **Settings**, then **Watch and listen**, then the tab named for your media server.
    ![Settings, Watch and listen, Media server, with the Jellyfin tab (step 1) outlined, with example data](../images/run-your-media-server-from-starboard-1-tab.png)
 2. Find **Administration**. It starts with the **Version** row: the version the server runs and what the last update check found. Then it has a part for each thing the server lets Starboard do. These parts are the same for every app Starboard runs this way.
    ![The Jellyfin page on its Administration tab, with the Administration heading (step 2) outlined, with example data](../images/run-your-media-server-from-starboard-2-administration.png)
@@ -70,7 +70,7 @@ interface, or Starboard does not do it yet, the page says so. It links to the se
 
 ## Audiobookshelf
 
-**Settings**, then **Apps**, then **Audiobookshelf** has the same **Administration** parts, for what Audiobookshelf allows:
+**Settings**, then **Watch and listen**, then **Audiobooks** has the same **Administration** parts, for what Audiobookshelf allows:
 
 - **Libraries:** each library with its kind, folders and how many items it holds. **Scan** finds new and changed files.
 - **Add a library** and **Change** ask for the name and folders, as named inside Audiobookshelf, such as /media/audiobooks.
@@ -84,14 +84,14 @@ interface, or Starboard does not do it yet, the page says so. It links to the se
 
 ## Tdarr and Dispatcharr
 
-**Settings**, then **Apps**, then **Tdarr** has **Administration** under its own settings:
+**Settings**, then **Watch and listen**, then **Video conversion** has **Administration** under its own settings:
 
 - **Libraries:** **Scan** finds new and changed files in one library, and **Scan every library** in all of them.
 - **Scheduled tasks:** **Convert and check files** shows whether Tdarr is working. **Pause** stops it starting new work;
   what is running finishes. **Resume** lets it start again.
 - **Try failed files again** shows how many conversions and health checks failed, and puts them back in Tdarr's queue.
 
-**Settings**, then **Apps**, then **Dispatcharr** has **Administration** too:
+**Settings**, then **Watch and listen**, then **Live TV** has **Administration** too:
 
 - **Backups:** Dispatcharr's own backups, newest first, with **Back up now**.
 - **Scheduled tasks:** **Back up Dispatcharr** with when it runs. **Change when** sets every day or one day a week, the time and
@@ -99,7 +99,7 @@ interface, or Starboard does not do it yet, the page says so. It links to the se
 
 ## Kavita
 
-Kavita runs as a plug-in. Its page, under **Settings**, then **Plug-ins**, then **Kavita**, has the same **Administration** parts:
+Kavita runs as a plug-in. Its page, under **Settings**, then **Watch and listen**, then **Kavita**, has the same **Administration** parts:
 
 - **Libraries:** each library with its kind and folders. **Scan** finds new and changed files.
 - **Add a library** and **Change** ask for the name and folders, as named inside Kavita, such as /media/books/manga.

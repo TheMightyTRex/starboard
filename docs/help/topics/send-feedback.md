@@ -32,7 +32,7 @@ q2: What do you want to do?
 
 **Send feedback** is active on every page unless you turn it off. To hide it:
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**, and select the **Send feedback** tab.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**, and select the **Send feedback** tab.
 2. Turn off **Send feedback**. Turn it on again the same way.
 
    ![Settings, Keep it healthy, Backups, with Send feedback (step 2) outlined, with example data](../images/send-feedback-1-logs-page.png)
@@ -58,7 +58,7 @@ q2: What do you want to do?
 
 ## Find the reports saved in Starboard
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**, and select the **Send feedback** tab.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**, and select the **Send feedback** tab.
 2. The saved reports are listed, newest first. Open **The full report** to read one.
 
    ![Settings, Keep it healthy, Backups, where the reports saved in Starboard are listed (step 1), with example data](../images/send-feedback-3-saved.png)

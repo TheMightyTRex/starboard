@@ -18,7 +18,7 @@ is ready to use.
 
 ## Steps
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**. The catalogue lists the plug-ins built into
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**. The catalogue lists the plug-ins built into
    Starboard, the Starboard plug-ins collection by kind, and the plug-ins in any catalogue you added.
 2. Find the plug-in and select **Install…**. For a plug-in built into Starboard, select **Add** and its name.
    A plug-in that is not in any catalogue can be added by its address: read
@@ -94,7 +94,7 @@ each plug-in's files and what it asks for before it is listed. The **Reviewed** 
 who read it and when. It is off until you tick it, and ticking it installs nothing: each plug-in still shows what it
 asks for before you install it.
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Catalogue sources**, tick **Stallboard catalogue**. Starboard says "Stallboard catalogue added".
 3. Open the new **Stallboard** tab, which lists its plug-ins by kind. Select **Install** next to one to read its warning.
 
@@ -114,7 +114,7 @@ nothing: each plug-in still shows its warning before it is installed.
 1. On the page of the person or project that makes the plug-ins, copy the catalogue's address. It starts with
    `https://` and usually ends with `catalogue.json`, such as
    `https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/catalogue.json`.
-2. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+2. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 3. Under **Catalogue sources**, paste the address into **Catalogue address**, then select **Add catalogue**.
    Starboard reads it and says how many plug-ins it lists.
 4. Its plug-ins appear in their own section of the Catalogue, named after the catalogue.
@@ -159,7 +159,7 @@ you to review it again.
 
 ## Test a plug-in
 
-If you make plug-ins, test one before you share it. In **Settings**, then **Plug-ins**, then **Catalogue**, under **Test a plug-in**,
+If you make plug-ins, test one before you share it. In **Settings**, then **Apps and plug-ins**, then **Catalogue**, under **Test a plug-in**,
 choose its `starboard-plugin.json` and select **Test it**. Starboard lists every issue with where it is, what is wrong and
 how to fix it. Accessibility is always tested: every style in light and dark, and the words people read.
 

@@ -81,13 +81,13 @@ Radio shows already in Audiobookshelf's Radio library can come into your library
 - To change how Reelix follows a show, open it in **Library**, then **Radio**. In **Following**, choose **Every
   episode**, **New episodes from now on** or **Not following**.
 - Coming up and Downloads need the key Starboard made when it set up Reelix. A Reelix you added by hand shows no radio
-  until you add its API key. Add it to the **Reelix** entry in **Settings**, then **Apps**, then **Manage apps**. Read
+  until you add its API key. Add it to the **Reelix** entry in **Settings**, then **Apps and plug-ins**, then **Your apps**. Read
   [Find an app's API key](find-an-api-key.md).
 
 ## If it does not work
 
 - **No Radio under Not in your library:** Starboard has no Reelix with its key. Install Reelix in
-  **Install apps**, or add it in **Settings**, then **Apps**, then **Manage apps**.
+  **Install apps**, or add it in **Settings**, then **Apps and plug-ins**, then **Your apps**.
 - **No radio in Coming up:** none of the shows you follow has an episode due in that time. Choose a longer time
   in **How far ahead**. Read [Find out what is coming up](coming-up.md).
 - **Episodes download but are not in Audiobookshelf:** check the podcast library's folder is `/media/radio`.

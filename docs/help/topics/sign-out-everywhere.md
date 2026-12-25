@@ -8,7 +8,7 @@ after you lose a phone, or when you signed in on someone else's computer.
 
 ## Steps
 
-1. Go to **Settings**, then **Security**.
+1. Go to **Settings**, then **People and access**.
 2. Turn on **More settings**, if it is not active already.
 3. Under **Sessions**, find **Sign out**, then select **Sign out everywhere**.
 

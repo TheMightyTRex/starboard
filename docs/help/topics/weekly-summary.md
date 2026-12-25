@@ -12,7 +12,7 @@ Every Monday morning, Starboard can send you a short message that says how the w
 
 ## Steps
 
-1. Go to **Settings**, then **General**, then **Alerts**.
+1. Go to **Settings**, then **Display and alerts**, then **Alerts**.
 
    ![Settings, Display and alerts, Alerts, with More settings (step 2) outlined, with example data](../images/weekly-summary-3-more.png)
 

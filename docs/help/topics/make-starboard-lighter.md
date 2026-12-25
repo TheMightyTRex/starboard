@@ -8,7 +8,7 @@ preset, or turn each piece of work on or off one by one.
 
 ## Steps
 
-1. Go to **Settings**, then **General**, then **Performance**.
+1. Go to **Settings**, then **Keep it healthy**, then **Performance**.
 2. Under **Preset**, choose one. The change applies at once.
    - **Small server:** for a small or busy server. No history, no watching, no card numbers, no posters, no hourly
      Jellyfin or Audiobookshelf jobs, and slower pages.

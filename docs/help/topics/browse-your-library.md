@@ -85,7 +85,7 @@ A series counts for a format only when you already have or follow a book of it i
 
 When you change the order, the layout, the cover size or a filter, **Save this view as default** appears. Select
 it, and that kind always opens that way, on any device you sign in from. To go back to A to Z with medium covers,
-go to **Settings**, then **General**, then **Lists**, and select **Reset Library views**.
+go to **Settings**, then **Watch and listen**, then **Lists**, and select **Reset Library views**.
 
 ![Settings, Watch and listen, Lists with example data, with Reset Library views outlined](../images/browse-your-library-4-reset.png)
 
@@ -101,13 +101,13 @@ go to **Settings**, then **General**, then **Lists**, and select **Reset Library
 ![Library, Audiobooks, Series with example data, with the Group card for a publisher's folder of 20 series outlined](../images/browse-your-library-5-group.png)
 
 - **Each book has one real series.** Open Library files a book under every series it ever had, such as an imprint or an edition. Starboard keeps one real series for each book, for example Discworld. A book with no real series shows under its author only, and a series named in Audiobookshelf is used.
-- To change how groups work, go to **Settings**, then **Apps**, then **Audiobookshelf**, and find **Series groups**.
+- To change how groups work, go to **Settings**, then **Watch and listen**, then **Audiobooks**, and find **Series groups**.
   You can turn grouping off, choose how many series make a group (8 by default), give a group another name and add
   series by name. A series Reelix adds later joins its group when its publisher names the group.
 - Something added in the last few minutes may take a moment to appear. Starboard reads the list again from
   Reelix when it is more than five minutes old.
 - Covers come through Starboard, so your browser never contacts the image sites. To show plain tiles instead,
-  go to **Settings**, then **General**, then **Performance**. Turn on **More settings**, then turn off **Posters on Coming up
+  go to **Settings**, then **Keep it healthy**, then **Performance**. Turn on **More settings**, then turn off **Posters on Coming up
   and the Library**.
 - With the keyboard, Tab reaches the letter row once. Use the arrow keys to move along the letters, and Enter to
   jump. The page moves to that letter's heading.
@@ -115,7 +115,7 @@ go to **Settings**, then **General**, then **Lists**, and select **Reset Library
 ## If it does not work
 
 - **Add Reelix with its key first:** Starboard has no Reelix with a key. Install Reelix with
-  [Install apps](install-apps.md), or add it in **Settings**, then **Apps**, then **Manage apps**, with its key.
+  [Install apps](install-apps.md), or add it in **Settings**, then **Apps and plug-ins**, then **Your apps**, with its key.
   Read [Find an app's API key](find-an-api-key.md).
 - **Showing what Starboard read last time:** Reelix did not answer the last time Starboard asked. The page shows
   the list from before, and Starboard tries again in a few minutes. Check that Reelix is running on the **Apps**

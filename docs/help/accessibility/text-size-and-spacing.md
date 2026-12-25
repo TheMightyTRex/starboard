@@ -23,7 +23,7 @@ letters and words. Both are in **Display**, apply at once, and are kept in the b
 ![The Display and accessibility slide-out, with Text size (step 2) and Wider text spacing (step 3) outlined](../images/a11y-panel-text.png)
 
 To go back, choose **100%** and turn off **Wider text spacing**, or select **Reset** to put every Display choice
-back to its default. The same choices are in **Settings**, then **General**, then **Appearance**, under
+back to its default. The same choices are in **Settings**, then **Display and alerts**, then **Appearance**, under
 **Accessibility**.
 
 ## What text size changes

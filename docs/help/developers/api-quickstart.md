@@ -16,7 +16,7 @@ can change Starboard's settings.
 
 ## 1. Make a key
 
-1. Go to **Settings**, then **Security**.
+1. Go to **Settings**, then **People and access**.
 2. Find **API keys** and select **Make a key**.
 3. In **Name it after what will use it**, enter a name, such as `My script`.
 4. In **What it may do**, keep **Read only** unless the script must act, such as pausing downloads.

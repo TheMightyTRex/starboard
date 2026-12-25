@@ -33,7 +33,7 @@ assistant is not built yet.
 
 ### Turn on AI assistants
 
-1. Go to **Settings**, then **Security**, then **API keys**.
+1. Go to **Settings**, then **People and access**, then **API keys**.
 2. Under **AI assistants**, turn on **Let AI assistants connect**. Starboard says **Active** and shows the
    **Address for the assistant**, such as `http://192.0.2.10:8095/api/v1/mcp`.
 

@@ -96,7 +96,7 @@ carry on.
 
 ## Revoke a key
 
-Go to **Settings**, then **Security**, then **API keys**, and select **Revoke** beside the key. Anything using it
+Go to **Settings**, then **People and access**, then **API keys**, and select **Revoke** beside the key. Anything using it
 stops working at once. Changing your password or signing out everywhere does not stop a key: revoke it.
 
 The list shows when each key was last used, to the nearest minute, so you can find keys nothing uses any more.

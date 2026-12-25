@@ -152,7 +152,7 @@ sites to search names `"settings_group": "find"` and `>=1.39` in `starboard_api`
 The tester checks the manifest against Starboard's rules, accessibility always included, and says how to fix each
 issue.
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Test a plug-in**, choose your `starboard-plugin.json`.
 3. Select **Allow images without a digest (while you develop it)**, because the image is not pinned yet.
 4. Select **Test it**.
@@ -190,11 +190,11 @@ When you share the plug-in, push the image to a public registry instead and pin 
 
 ## 7. Add it to your Starboard
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Add one from elsewhere**, choose your `starboard-plugin.json` in **Or its manifest file**.
 3. Select **What it does**. Read what it may do: for Hello card, it reaches only Starboard.
 4. Select **Install** and its name, and enter your Starboard password.
-5. In **Settings**, then **Plug-ins**, then **Manage**, select **Turn on** next to Hello card.
+5. In **Settings**, then **Apps and plug-ins**, then **Plug-ins**, select **Turn on** next to Hello card.
 6. On the dashboard, select **Edit dashboard** and add the Hello card card.
 
 It worked when the card shows how long Hello card has been running. Starboard asks `/card` at most once a minute,

@@ -9,7 +9,7 @@ video on your server, and which device it used. When one does not work, it says 
 
 ## Before you begin
 
-- Jellyfin is added in **Settings**, then **Apps**, and it is running.
+- Jellyfin is added in **Settings**, then **Apps and plug-ins**, and it is running.
 - Starboard can control Docker. The test runs inside Jellyfin's container. Read
   [Change what Starboard can access](change-what-starboard-can-access.md) if the page says it cannot reach Docker.
 
@@ -59,11 +59,11 @@ and choose the way that works.
 - **Jellyfin's user may not open the device:** add the device's group under `group_add` for Jellyfin in
   `compose.yaml`. The row gives the number. Then recreate the container.
 - **The graphics driver could not start, or the chip cannot encode H.264:** update Jellyfin's image in
-  **Settings**, then **Updates**. An older chip cannot encode at all, so software conversion stays.
+  **Settings**, then **Keep it healthy**, then **Updates**. An older chip cannot encode at all, so software conversion stays.
 - **No NVIDIA card is passed to Jellyfin:** install the NVIDIA Container Toolkit, give Jellyfin `runtime: nvidia`
   and `NVIDIA_VISIBLE_DEVICES=all`, then recreate the container.
 - **Starboard cannot reach Docker:** run `./install.sh` again and answer Yes to the Docker question.
-- **Starboard could not find Jellyfin's container:** add Jellyfin in **Settings**, then **Apps**, or name its
+- **Starboard could not find Jellyfin's container:** add Jellyfin in **Settings**, then **Apps and plug-ins**, or name its
   container there if it is not called `jellyfin`.
 - **A check is already running:** wait for it to finish.
 

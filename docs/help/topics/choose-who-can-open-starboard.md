@@ -14,7 +14,7 @@ open it. The change takes effect at once, and Starboard shows the addresses that
 
 ## Steps
 
-1. Go to **Settings**, then **Security**.
+1. Go to **Settings**, then **People and access**.
 2. Find **Who can open the dashboard**.
 3. Turn on or off **Phones and other computers on your home network**:
    - Active: phones and other computers on your home network can open the sign-in page, and need your

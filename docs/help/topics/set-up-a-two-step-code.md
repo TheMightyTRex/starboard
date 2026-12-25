@@ -17,7 +17,7 @@ off until you set it up, and you can turn it off again whenever you like.
 
 ## Steps
 
-1. Go to **Settings**, then **Security**, then **Sign-in methods**.
+1. Go to **Settings**, then **People and access**, then **Sign-in methods**.
 2. Select the **Two-step code** tab. It is the first one.
 3. Select **Set up a two-step code**.
 

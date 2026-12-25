@@ -20,11 +20,11 @@ numbered the way Sky numbers them. Live TV is a plug-in built into Starboard, so
 
 ### Add Live TV
 
-1. Go to **Settings**, then **Plug-ins**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Plug-ins**.
 2. Under **Built into Starboard**, select **Add Live TV**.
 3. Read **What it may do**, enter **Your Starboard password** and select **Add Live TV**. Starboard shows
    "Live TV added and active".
-4. Live TV's own page opens, under **Settings**, then **Plug-ins**. Select its **Settings** tab and check **Address
+4. Live TV's own page opens, under **Settings**, then **Apps and plug-ins**, then **Plug-ins**. Select its **Settings** tab and check **Address
    Jellyfin uses to reach Starboard**, such as `http://192.168.1.20:8095`.
 5. Check **Live TV folder inside Jellyfin**, such as `/config/iptv`, then select **Save**.
 

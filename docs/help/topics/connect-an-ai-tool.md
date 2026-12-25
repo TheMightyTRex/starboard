@@ -27,7 +27,7 @@ Nothing runs by itself and nothing costs anything. Starboard answers only when a
 
 ### Make the key
 
-1. Go to **Settings**, then **Security**, then **Connect an AI tool**.
+1. Go to **Settings**, then **People and access**, then **Connect an AI tool**.
 2. Under **Which AI tool will you connect?**, choose **Claude Desktop**, **Claude Code** or **Another MCP tool, such as
    Goose or Jan**, then select **Continue**.
 

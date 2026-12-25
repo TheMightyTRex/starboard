@@ -33,7 +33,7 @@ Eight styles for Starboard, each checked for accessibility in light and dark.
 - **How to add it:** paste the install address. Or unzip the download and run its installer,
   `python3 install.py`, or choose its `starboard-plugin.json` under **Or its manifest file**.
 - **Version:** 1.0.0. Made by TheMightyTRexUK. Licence: MIT.
-- **Choosing a style:** in **Settings**, then **Plug-ins**, the Styles section shows a picture of each style,
+- **Choosing a style:** on the Styles plug-in's page, the Styles section shows a picture of each style,
   light and dark, with **Use this style**. **Style** in the Display panel has the same choice. Read
   [Choose a style from a plug-in](../topics/display-and-accessibility.md#choose-a-style-from-a-plug-in).
 
@@ -44,7 +44,7 @@ No style in the collection has see-through panels, because they change how well 
 ## Live TV
 
 Free TV channels and guides for Jellyfin's Live TV, from Samsung TV Plus, Pluto TV and Free-TV, numbered like Sky.
-It comes with Starboard: add it in **Settings**, then **Plug-ins**, under **Built into Starboard**.
+It comes with Starboard: add it in **Settings**, then **Apps and plug-ins**, then **Plug-ins**, under **Built into Starboard**.
 
 - **Install address and download:** none needed. It is part of Starboard, so there is nothing to download.
 - **What it may do:** reach the internet and your home network (to fetch guides and test channels). It may also use
@@ -58,7 +58,7 @@ It comes with Starboard: add it in **Settings**, then **Plug-ins**, under **Buil
 ## Make your own
 
 A plug-in is a folder with a `starboard-plugin.json`. [Write a plug-in](write-a-plugin.md) explains the manifest,
-styles and dashboard cards, and how to use AI to write one. Test it in **Settings**, then **Plug-ins**, under
+styles and dashboard cards, and how to use AI to write one. Test it in **Settings**, then **Apps and plug-ins**, then **Plug-ins**, under
 **Test a plug-in**. It lists every issue with how to fix it, accessibility always included.
 
 ## Find out more

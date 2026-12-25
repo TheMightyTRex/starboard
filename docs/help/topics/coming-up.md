@@ -39,7 +39,7 @@ to return.
 
 ### Change how far ahead it shows
 
-1. On the Coming up page, select **Change how far ahead**. This opens **Settings**, then **General**, then
+1. On the Coming up page, select **Change how far ahead**. This opens **Settings**, then **Watch and listen**, then
    **Lists**. The **Coming up** section shows when **More settings** is active: turn it on if the
    section is not there.
 2. In **How far ahead**, choose **1 week**, **2 weeks**, **30 days**, **60 days** or **90 days**. The change
@@ -67,7 +67,7 @@ To stop every calendar that uses the address, select **Add to your calendar**, t
 
 ### Show or hide posters
 
-1. Go to **Settings**, then **General**, then **Performance**, and turn on **More settings**.
+1. Go to **Settings**, then **Keep it healthy**, then **Performance**, and turn on **More settings**.
 2. Select the **Background work** tab, then turn on or off **Posters on Coming up and the Library**. When it is
    inactive, each release shows its app's icon instead.
 

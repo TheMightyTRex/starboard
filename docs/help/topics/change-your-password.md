@@ -13,7 +13,7 @@ device you use, and every other browser and phone is signed out.
 
 ## Steps
 
-1. Go to **Settings**, then **Security**.
+1. Go to **Settings**, then **People and access**.
 2. Find **Password**.
 
    ![Settings, People and access, Password, with Password (step 2) outlined, with example data](../images/change-your-password-1-page.png)

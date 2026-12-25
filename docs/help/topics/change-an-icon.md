@@ -18,7 +18,7 @@ collection, the web address of a picture, or a picture file of your own.
 
 1. Find the icon's name in the [dashboard-icons collection](https://github.com/homarr-labs/dashboard-icons). The
    name is the file name without its ending, such as `jellyfin` or `home-assistant`.
-2. Go to **Settings**, then **Apps**, then **Manage apps**, and select **Edit** for the app.
+2. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**, and select **Edit** for the app.
 
    ![Settings, Apps and plug-ins, Your apps, with Edit beside Jellyfin (step 2) outlined, with example data](../images/change-an-icon-1-edit.png)
 

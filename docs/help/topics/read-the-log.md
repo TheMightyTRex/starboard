@@ -103,7 +103,7 @@ it.
 Starboard keeps its logs for 30 days and lets them take no more than 50 MB, unless you change it. Whichever
 limit comes first removes the oldest days.
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**, and select the **Logs** tab.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**, and select the **Logs** tab.
 2. Choose in **Keep logs for**: 7, 14, 30, 60, 90 or 180 days, or a year.
 3. Choose in **No more than**: 10, 25, 50, 100, 250 or 500 MB.
 
@@ -121,7 +121,7 @@ each in their own set-up, so they stay small even without that setting.
 
 ## Delete all logs
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**. Or go to
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**. Or go to
    **System**, then **Logs**.
 2. Select the **Logs** tab, then select **Delete all logs**, in its own card at the end of the tab. On System, Logs, it is at the top of the page.
 3. Starboard asks **Delete all logs?** and says how much goes. Enter your Starboard password.

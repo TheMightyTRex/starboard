@@ -3,7 +3,7 @@
 
 # Use menus that show icons only
 
-Some pages have a row of tabs under the header, such as the tabs in **Settings**, then **General**. When the names do
+Some pages have a row of tabs under the header, such as the tabs in **Settings**, then **Set up your server**, then **General**. When the names do
 not fit, Starboard shows icons only, and the tab you are on keeps its name. Starboard measures the row, so a narrow
 phone, bigger text and wider spacing all give the right result.
 

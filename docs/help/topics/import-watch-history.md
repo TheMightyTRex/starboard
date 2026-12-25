@@ -22,7 +22,7 @@ At the end, films and episodes show as watched in Jellyfin, with resume points f
 
 ### Read the history
 
-1. Go to **Settings**, then **Apps**, then **Jellyfin**.
+1. Go to **Settings**, then **Watch and listen**, then **Media server**.
 
    ![Settings, Jellyfin, with the Import watch history tab (step 1) outlined, with example data](../images/import-watch-history-3-tab.png)
 

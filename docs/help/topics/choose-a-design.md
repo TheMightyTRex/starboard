@@ -18,7 +18,7 @@ their own in the Display panel.
 
 ### Set the design for you and for everyone
 
-1. Go to **Settings**, then **General**, then **Appearance**, and turn on **More settings**.
+1. Go to **Settings**, then **Display and alerts**, then **Appearance**, and turn on **More settings**.
 2. Find **Design**.
 3. Choose a design, such as **Tiles**. The Apps page changes for you at once.
 4. To make it the design for everyone who has not chosen their own, tick **Make it the default design**. With the tick cleared, the design changes for you only.

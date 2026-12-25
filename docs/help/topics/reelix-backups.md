@@ -16,7 +16,7 @@ which disk they are on. You can also make one now, or go back to one.
 
 ### Open Reelix's backups
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**.
 2. Select the **Reelix's backups** tab, then select **Show Reelix's backups**.
 3. Enter the **Reelix password** and select **Continue**. You enter it once for each visit.
 

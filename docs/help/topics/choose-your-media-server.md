@@ -21,8 +21,8 @@ switches by itself.
 
 ### Check that your media server answers
 
-1. Go to **Settings**, then **Apps**, then the tab named for your media server: **Jellyfin**, **Plex** or **Emby**, or
-   **Media server** when none is in use. Find **In use**.
+1. Go to **Settings**, then **Watch and listen**, then the media server's tab. It is named
+   **Jellyfin**, **Plex** or **Emby**, or **Media server** when none is in use. Find **In use**.
 2. Under **In use**, read the name and the state: **In use**, **Not set up** or **None**.
 3. Select **Check it now**. Starboard asks the media server to answer and says what it found: its version and its libraries.
 
@@ -39,7 +39,7 @@ switches by itself.
 
 ### Compare Jellyfin, Plex and Emby
 
-**How much each uses** is under **Settings**, then **Plug-ins**, then **Catalogue**, on the **Media servers** tab. It
+**How much each uses** is under **Settings**, then **Apps and plug-ins**, then **Catalogue**, on the **Media servers** tab. It
 shows four charts: memory at rest, processor at rest, time to start and size of the image. Each chart has a table of
 the same figures behind **Show as a table**.
 
@@ -71,9 +71,9 @@ table of every job for Jellyfin, Plex and Emby. It says why a job is not offered
   real Plex or Emby. If a link does not open the right page, say so on the Starboard Discord support server.
 
 1. Starboard adds the plug-in for you once the app is in **Manage apps**, so you can skip this step. To add it first,
-   go to **Settings**, then **Plug-ins**, then **Catalogue**, then the **Media servers** tab. Select **Install** beside
+   go to **Settings**, then **Apps and plug-ins**, then **Catalogue**, then the **Media servers** tab. Select **Install** beside
    **Emby** or **Plex**, read **What it may do**, enter your Starboard password and select **Install**.
-2. Go to **Settings**, then **Apps**, then **Manage apps** and select **Add an app**. In **Kind of app**, choose **Emby** or
+2. Go to **Settings**, then **Apps and plug-ins**, then **Your apps** and select **Add an app**. In **Kind of app**, choose **Emby** or
    **Plex**. Starboard names it for you and shows the usual address. Enter the address Starboard uses to reach it and its
    key.
    - For Emby, make a key in its dashboard under **API keys**.
@@ -93,7 +93,7 @@ table of every job for Jellyfin, Plex and Emby. It says why a job is not offered
 
    ![Manage apps with Plex in the list, with its Edit button (step 2) outlined, with example data](../images/choose-your-media-server-8-plex-listed.png)
 
-3. Go to **Settings**, then **Apps**, then the media server tab, choose it and select **Use this media server**. Starboard
+3. Go to **Settings**, then **Watch and listen**, then the media server tab, choose it and select **Use this media server**. Starboard
    checks that it answers first.
 
 Starboard sends the key in a header, never in an address, so it does not reach a log.
@@ -169,7 +169,7 @@ For 24 hours after a change, **The way back** says which media server you had.
 
 ### Find the media server plug-ins
 
-1. Go to **Settings**, then **Plug-ins**, then **Manage**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Plug-ins**.
 2. Find **Jellyfin** in **Your plug-ins**. It says **Built into Starboard**, **Active** and **In use as media server**.
 
    ![Manage, with Jellyfin and its In use as media server state (step 2) outlined, with example data](../images/choose-your-media-server-1-manage.png)

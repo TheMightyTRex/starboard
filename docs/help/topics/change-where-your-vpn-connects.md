@@ -21,7 +21,7 @@ The card never shows your public internet address. It can be on a screen other p
 
 ## Choose another place
 
-1. Go to **Settings**, then **Downloads**, then **VPN**.
+1. Go to **Settings**, then **Find and download**, then **VPN**.
 2. Under **Location**, select **Choose a location**. Starboard asks the VPN app for its list of places. This takes a
    second or two, and happens only when you select the button.
 3. Choose a place in the **Location** list. Each country is a group: **All of** the country lets the provider pick
@@ -71,7 +71,7 @@ place. The warning says so for those providers.
 
 ## Stop and start the VPN
 
-To stop every download that goes through the VPN at once, go to **Settings**, then **Downloads**, then **VPN**. Under
+To stop every download that goes through the VPN at once, go to **Settings**, then **Find and download**, then **VPN**. Under
 **Start and stop**, select **Stop the VPN**. Starboard asks first, then asks for your password.
 
 While the VPN is stopped, the apps that go through it, such as qBittorrent, have no internet. They never use your own

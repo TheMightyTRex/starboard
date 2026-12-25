@@ -34,7 +34,7 @@ connections, how long files are kept (retention) and the price.
 
    ![Settings, Apps and plug-ins, Your apps, with the Usenet providers (step 1) outlined, with example data](../images/choose-a-usenet-provider-1-providers.png)
 
-2. Go to **Settings**, then **Downloads**, and find 'Usenet provider'.
+2. Go to **Settings**, then **Find and download**, and find 'Usenet provider'.
 3. Enter the **Server address**, **Port**, **User name**, **Password** and **Connections**. Keep **Encrypted
    connection (recommended)** ticked, with port 563.
 
