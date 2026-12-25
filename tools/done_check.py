@@ -272,6 +272,15 @@ def parse_contract(log, ctx):
     return found, notes + ([f"{ran.group(1)} of {ran.group(2)} Reelix routes"] if ran else [])
 
 
+def parse_changelog(log, ctx):
+    """tools/changelog.py check: one line for each problem, then 'N fragments, M problems'."""
+    found = {}
+    for line in log.splitlines():
+        if line and not line.startswith(("$ ", "[exit")) and not re.match(r"^\d+ fragments, \d+ problems$", line):
+            found[line[:160]] = 1
+    return found, []
+
+
 def parse_none(log, ctx):
     return {}, []
 
@@ -358,6 +367,8 @@ def steps(ch):
     steps += [
         ("lists", "Tables and lists use the data list (no own row colours, no table class outside the standard)", {"cmds": [[sys.executable, "tools/check_lists.py", "web"]]}, parse_none),
         ("polls", "Every timer in web/js stops while the tab is hidden", {"cmds": [[sys.executable, "tools/check_polls.py"]]}, parse_polls),
+        ("changelog", "Changelog fragments (changelog.d/, and CHANGELOG.md only at release)",
+         {"cmds": [[sys.executable, "tools/changelog.py", "check", "--base", BASE]]}, parse_changelog),
         ("words", "Banned words", {"cmds": [[sys.executable, "tools/check_words.py"]]}, parse_words),
         ("verbose", "Long sentences on the lines this change adds", {"cmds": [[sys.executable, "tools/verbose-check.py", "ci", "--base", BASE, "--fail"]]}, parse_verbose),
         ("help", "Help centre", {"cmds": [[sys.executable, "tools/check-help.py"]]}, parse_help),

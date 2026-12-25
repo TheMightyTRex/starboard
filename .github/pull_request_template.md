@@ -27,5 +27,5 @@ Help pictures and README screenshots wait for the release batch (HELP-AND-PICTUR
 
 - [ ] I read my own diff line by line
 - [ ] Words follow the content rules (British English, no em dashes, no contractions, no "see" or "look")
-- [ ] The release notes (CHANGELOG.md) say what changed, and Security if it fixes one
+- [ ] A changelog fragment (`changelog.d/<task id>.md`, not CHANGELOG.md) says what changed, and Security if it fixes one
 - [ ] I did not merge or release; both need the owner's OK

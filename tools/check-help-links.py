@@ -92,7 +92,7 @@ def main():
 
     # Links from the release notes, the pages, the scripts and the code.
     others = [ROOT / "CHANGELOG.md", ROOT / "README.md", ROOT / "starboard" / "shell.py"]
-    others += sorted((ROOT / "docs" / "releases").glob("*.md"))
+    others += sorted((ROOT / "changelog.d").glob("*.md")) + sorted((ROOT / "docs" / "releases").glob("*.md"))
     others += sorted((ROOT / "web").glob("*.html")) + sorted((ROOT / "web" / "js").glob("*.js"))
     others += sorted((ROOT / "starboard").glob("*.py")) + sorted((ROOT / "starboard").glob("*.sh"))
     others += sorted(ROOT.glob("*.sh")) + sorted((ROOT / "tools").glob("*.sh"))
