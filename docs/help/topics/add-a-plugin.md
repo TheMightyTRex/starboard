@@ -23,16 +23,16 @@ is ready to use.
 2. Find the plug-in and select **Install…**. For a plug-in built into Starboard, select **Add** and its name.
    A plug-in that is not in any catalogue can be added by its address: read
    [Add a plug-in by its address](#add-a-plug-in-by-its-address).
-3. A slide-out opens. It says the plug-in is installed at your own risk, then lists what it **can read**, what it
-   **can change**, what it **can reach**, what it runs and what it can never reach. Read it all.
+3. A slide-out opens. It says the plug-in is installed at your own risk. It lists what it **can read**, what it **can
+   change**, what it **can reach**, what it runs and what it can never reach. Read it all.
 
    ![Settings, Plug-ins, Catalogue, with the install slide-out for a made-up plug-in open: the warning, and It can read (step 3) outlined](../images/add-a-plugin-1-preview.png)
 
 4. To go ahead, enter your Starboard password and select **Install** and the plug-in's name. To stop, select
    **Cancel**: nothing is installed.
 5. The plug-in's own tab opens, under **Settings**, then **Plug-ins**, and Starboard turns it on: its state is
-   **Active**. A plug-in that needs settings first says what to enter: save them, then select **Turn on**. To
-   stop it later, select **Turn off** in **General**, **State**.
+   **Active**. A plug-in that needs settings first says what to enter: save them, then select **Turn on**. To stop it
+   later, select **Turn off** on the **General** tab, under **State**.
 
    When you turn a plug-in on again, Starboard first shows what it can read, change and reach, and what it runs.
    Select **Turn on** there to give it that access again.
@@ -55,9 +55,9 @@ tab, **General**, has a card each for **State**, **Versions**, **Jobs** (when it
 ### Find a plug-in's tab by its icon
 
 Each plug-in you add has its own tab in **Settings**, then **Plug-ins**, after **Catalogue**. Every tab has its own
-icon, drawn in the same line style as the menu's other icons, such as a bell for **Notifications** and a palette for **Styles**.
-A plug-in that has no icon of its own in Starboard shows a puzzle piece. On a phone, and whenever the names do not fit,
-the tabs show icons only. The names are still there:
+icon in the menu's line style, such as a bell for **Notifications** and a palette for **Styles**. A plug-in with no
+icon of its own in Starboard shows a puzzle piece. On a phone, and whenever the names do not fit, the tabs show icons
+only; the names are still there:
 
 1. Select the icon. The tab you are on shows its name beside the icon, and the bar under it marks it as the current tab.
 2. Move to a tab with the keyboard (press **Tab**). The tab with focus shows its name too.
@@ -74,8 +74,9 @@ Each tab is at least 44 pixels wide, the size of a fingertip. Scroll the row sid
 ### Check which system a plug-in needs
 
 Some plug-ins work with one system only, such as a plug-in for Jellyfin. Starboard says so in words, next to the
-plug-in's name, so you know before you install it. Read the tag in three places: the **Catalogue**, the list under
-**Settings**, **Plug-ins**, **Manage**, and the plug-in's own **General** tab, in the **State** card, on the **What it needs** line.
+plug-in's name, so you know before you install it. The tag is in three places: the **Catalogue**, and the list under
+**Settings**, **Plug-ins**, **Manage**. The third is the plug-in's own **General** tab, in the **State** card, on the
+**What it needs** line.
 
 1. In the **Catalogue**, find the tag under the plug-in's description, such as **Jellyfin only**, **Plex or Emby** or
    **Needs Reelix**.
@@ -94,9 +95,9 @@ such as Jellyfin's key. Read [The `requires` field](../developers/plugin-manifes
 ### Add the Stallboard catalogue
 
 Stallboard is a second catalogue, run by TheMightyTRexUK, that lists plug-ins made by other people. A person reads
-each plug-in's files and what it asks for before it is listed, and the **Reviewed** mark on Stallboard's own pages
-names who read it and when. It is off until you tick it, and ticking it installs nothing: each plug-in still
-shows what it asks for before you install it.
+each plug-in's files and what it asks for before it is listed. The **Reviewed** mark on Stallboard's own pages names
+who read it and when. It is off until you tick it, and ticking it installs nothing: each plug-in still shows what it
+asks for before you install it.
 
 1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
 2. Under **Catalogue sources**, tick **Stallboard catalogue**. Starboard says "Stallboard catalogue added".
@@ -123,15 +124,15 @@ nothing: each plug-in still shows its warning before it is installed.
    Starboard reads it and says how many plug-ins it lists.
 4. Its plug-ins appear in their own section of the Catalogue, named after the catalogue.
 
-Starboard reads each catalogue at most once a day. To take one off, select **Remove** next to it under
-**Catalogue sources**. Plug-ins you already installed from it stay. The Starboard plug-ins collection is always
-there and cannot be removed. Starboard reads 10 catalogues at most.
+Starboard reads each catalogue at most once a day, and at most 10 catalogues. To take one off, select **Remove** next
+to it under **Catalogue sources**. Plug-ins you already installed from it stay. The Starboard plug-ins collection is
+always there and cannot be removed.
 
 Only add catalogues from people you trust. Starboard did not make the plug-ins in them.
 
 ### Add a plug-in by its address
 
-On the **Catalogue** page, under **Add one from elsewhere**, paste the address of the plug-in's
+On the **Catalogue** page, go to **Add one from elsewhere**. Paste the address of the plug-in's
 `starboard-plugin.json` into **The plug-in's manifest address**, or choose the file in **Or its manifest file**.
 Select **What it does**, read the test results, then select **Install** and its name. Carry on from step 3.
 

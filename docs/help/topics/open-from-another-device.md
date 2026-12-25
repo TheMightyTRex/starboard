@@ -63,9 +63,9 @@ as `http://192.168.1.20:8095`. At the end, Starboard opens in the device's brows
 
 - **It works on the server but not on the phone:** check the phone is on your home Wi-Fi, not mobile data or a guest
   network. Guest networks often cannot reach other devices.
-- **"This site cannot be reached" from every other device:** in Starboard on the server, go to **Settings**, then
-  **Security**, and check **Phones and other computers on your home network** is active. Read
-  [Choose who can open Starboard](choose-who-can-open-starboard.md).
+- **"This site cannot be reached" from every other device:** open Starboard on the server and go to **Settings**, then
+  **Security**. Check **Phones and other computers on your home network** is active. Read [Choose who can open
+  Starboard](choose-who-can-open-starboard.md).
 - **The server has a firewall:** a firewall on the server can block port 8095. Follow
   [Open the port in the firewall](starboard-does-not-open.md#open-the-port-in-the-firewall).
 

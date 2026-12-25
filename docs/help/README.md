@@ -1,7 +1,7 @@
 # Starboard help centre
 
 Help for installing and using Starboard, written for people who have never run a server before. Start with
-a guide if you have a goal in mind, use a topic for one task, and read the basics for anything that is new
+a guide if you have a goal in mind. Use a topic for one task. Read the basics for anything that is new
 to you.
 
 **Stuck, or want to talk to other people who use Starboard?** Join the [Starboard Discord support server](https://discord.gg/xN9bf2H4vv).

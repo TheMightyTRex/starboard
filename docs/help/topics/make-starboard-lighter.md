@@ -3,8 +3,8 @@
 
 # Make Starboard use less of your server
 
-Starboard is built to be light, but some of its features do work in the background. The Performance page lets
-you choose a preset, or turn on and turn off each piece of work one by one.
+Starboard is built to be light, but some of its features do work in the background. On the Performance page, choose a
+preset, or turn each piece of work on or off one by one.
 
 ## Steps
 

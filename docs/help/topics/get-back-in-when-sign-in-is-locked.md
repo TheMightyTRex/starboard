@@ -3,8 +3,8 @@
 
 # Get back in when sign-in is locked
 
-If you cannot sign in because the two-step code or single sign-on is in the way, one command on the server turns both
-off and allows the password again. Your password, apps and settings stay as they are.
+If the two-step code or single sign-on stops you signing in, one command on the server turns both off and allows the
+password again. Your password, apps and settings stay as they are.
 
 ## Before you begin
 

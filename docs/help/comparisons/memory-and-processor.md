@@ -27,11 +27,10 @@ of 13 November 2026, and do not change.
 ## Read these figures with care
 
 > [!IMPORTANT]
-> The computer was very busy during the tests. Another program was converting a video on 6 to 9 of its 12
-> processor threads, and its memory was nearly full. When memory runs short, Linux takes back file cache that Docker
-> counts as an app's memory. So **every memory figure here is lower than it would be on a quiet computer.** Every app
-> ran under the same conditions, so the apps compare fairly with each other. Compare figures within this page, not
-> with figures measured on another day.
+> During the tests, another program was converting a video on 6 to 9 of the computer's 12 processor threads,
+> and its memory was nearly full. When memory runs short, Linux takes back file cache that Docker
+> counts as an app's memory. So **every memory figure here is lower than it would be on a quiet computer.**
+> Every app ran under the same conditions, so compare apps within this page, not with figures measured on another day.
 
 - **Units.** Memory is in mebibytes (MiB), as Docker reports it; 1 MiB is about 1.05 megabytes. Processor is a
   percentage of one processor core, so 100% is one core fully busy.
@@ -63,9 +62,9 @@ of a core, and we counted them the same way for every stack.
 </tbody>
 </table>
 
-Leave out the shared apps, which every stack has, and Starboard's stack uses about 18 times less memory than the
-classic stack and about 25 to 26 times less than a stack led by a dashboard. On the whole stack it saves about 610 MiB
-against the classic stack and about 845 to 870 MiB against a stack led by a dashboard.
+Leave out the shared apps, which every stack has. Then Starboard's stack uses about 18 times less memory than the
+classic stack. It uses about 25 to 26 times less than a stack led by a dashboard. On the whole stack it saves about 610 MiB
+against the classic stack, and about 845 to 870 MiB against one led by a dashboard.
 
 Bazarr, for subtitles, is left out of every stack, because every one of them needs it until Reelix has subtitles of
 its own. It used 173.6 MiB on a fresh start.
@@ -157,7 +156,9 @@ it took 17.3 seconds and peaked at 138 MiB and 82% of a core.
 
 The same test on 4 November 2026, on a quieter computer, gave higher figures for every app. Radarr used 163.0 MB
 then and 106.3 MiB now. Reelix against the five apps it replaces was about 33 times smaller then and about 29 times
-smaller now, so the gap is about the same. Treat 13 November as a fair comparison between apps, and 4 November as
+smaller now. So the gap is about the same.
+
+Treat 13 November as a fair comparison between apps, and 4 November as
 closer to what a quiet computer shows.
 
 ## Find out more

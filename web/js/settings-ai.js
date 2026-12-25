@@ -112,7 +112,7 @@ function aiWizard(d, redraw, holder) {
     el("fieldset", { class: "form-stack" }, el("legend", { class: "visually-hidden", text: "What the AI tool may read" }), ...boxes),
     notice("info", "Whatever you choose, the key never lets the tool:", "", { after: el("ul", { class: "plain-list" }, d.cannot.map((t) => el("li", { text: t }))) }),
   ], { required: true, error: "Choose at least one thing the AI tool may read",
-    help: [aiHelp("Why are some of these off?", "Why are some of these off?", "Give an AI tool only what it needs. Library titles are text that anyone can write, so a title could hold instructions meant to trick a tool. Logs can hold a lot of detail. Updates tell a tool what is out of date.",
+    help: [aiHelp("Why are some of these off?", "Why are some of these off?", "Give an AI tool only what it needs. Library titles are text that anyone can write, so a title could hold instructions meant to trick a tool. Logs can hold detailed information. Updates tell a tool what is out of date.",
       "You can make another key later with more, and revoke this one.")] });
 
   // 4. When the key ends

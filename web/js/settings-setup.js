@@ -1116,7 +1116,7 @@ async function startUpdatesPlace() {
           !i.none && !i.problem ? link(i, "Release page") : null) : null,
         ...body.filter(Boolean));
     });
-    panel.setBody([el("p", { text: "Everything new from the version you have to the one ready, for each update. Each kind of change lists the newest first." }),
+    panel.setBody([el("p", { text: "Everything new, for each update, from the version you have up to the one ready. Each kind of change lists the newest first." }),
       r.items.length > 1 ? jump : null, ...sections].filter(Boolean));
   };
   // Install all updates: the plan, the password and the panel are shared with Settings, Plug-ins, Manage (update-run.js).
@@ -1238,7 +1238,7 @@ async function startYourInstall() {
       el("li", { text: "Going from the full Reelix to Lite works when Lite is on the same release or newer; Starboard says when it has to wait." })));
   if (!d.written) {
     root.replaceChildren(section("in-now", "Your install", "", notice("info", "Nothing installed by Starboard yet",
-      "Install apps sets up your media server. Once it has, this page shows what is installed and changes it."),
+      "Install apps sets up your media server. Once it has, this is where you check what is installed and change it."),
       el("div", { class: "actions" }, el("a", { class: "btn btn--primary", href: "/install-apps.html" }, icon("download"), "Install apps"))), takeoverSection(), how);
     return;
   }
@@ -1292,7 +1292,7 @@ async function startYourInstall() {
         const r = el("input", { type: "radio", name: "your-reelix", id: `your-reelix-${e.key}`, value: e.key, checked: want.reelix_edition === e.key, disabled: !e.available && e.key !== cur.reelix_edition });
         r.addEventListener("change", () => { want.reelix_edition = e.key; describe(); });
         return el("label", { class: "option-card" }, r, el("strong", { text: e.name }), el("small", { text: e.about }),
-          el("small", { class: "muted", text: e.key === cur.reelix_edition ? "In use now" : !e.available ? "Cannot be downloaded at the moment" : "" }));
+          el("small", { class: "muted", text: e.key === cur.reelix_edition ? "In use now" : !e.available ? "Cannot be downloaded now" : "" }));
       }))));
   };
   reelixRadios();
@@ -1349,7 +1349,7 @@ async function startYourInstall() {
       await visible();
       const j = await api("/api/stack/job").catch(() => ({}));
       if (!j.finished) continue;
-      status.replaceChildren(j.ok ? notice("success", "Your install is changed", "Finishing off: the dashboard and Reelix are being updated. This page shows what was done.")
+      status.replaceChildren(j.ok ? notice("success", "Your install is changed", "Finishing off: the dashboard and Reelix are being updated. The page now lists what was done.")
         : notice("danger", "The apps did not all start", "The details follow. The old set-up file is kept in data/stack."), j.ok ? "" : el("pre", { class: "code-block", text: j.log || "" }));
       if (j.ok) setTimeout(() => startYourInstall(), 20000);
       return;
@@ -1598,7 +1598,7 @@ function takeoverSection() {
           // DASH-129: the old apps may have needed no password, because qBittorrent lets their addresses in.
           q.allow_list?.length ? notice("info", "Your old apps did not need qBittorrent's password",
             `qBittorrent lets in addresses from ${q.allow_list.join(", ")} without one (its allow list in Options, Web UI). Reelix reaches qBittorrent by its name, from an address that may not be on that list, so give the password in this section.`) : null,
-          field("qBittorrent's password (optional)", qbit, { hint: `What it is for: Reelix sends each download to qBittorrent, so it needs qBittorrent's password. ${userLine} Starboard checks it with qBittorrent first and keeps it only in Reelix. Leave it empty to connect qBittorrent later in Settings, Reelix, Download apps. A fixed address Reelix has for it, such as Gluetun's IP address, still becomes its name.` }),
+          field("qBittorrent's password (optional)", qbit, { hint: `What it is for: Reelix needs it to send downloads to qBittorrent. ${userLine} Starboard checks it with qBittorrent first and keeps it only in Reelix. Leave it empty to connect qBittorrent later in Settings, Reelix, Download apps. A fixed address Reelix has for it, such as Gluetun's IP address, still becomes its name.` }),
           el("label", { class: "check" }, hold, el("span", { class: "check__text" }, el("strong", { text: "Hold the sites to search" }),
             el("span", { class: "check__hint", text: "Turned off in Reelix after the move, so only your old apps search until Starboard runs your apps. Turn them on in the review step." })))),
         el("div", { class: "actions" }, preview), shown,

@@ -15,7 +15,9 @@ existing set-up, come after them.
 
 Reelix keeps a list of the films, series, books, audiobooks, music and radio you want. It searches sites for them,
 sends the best copy to a download app, then renames the file and moves it into your library. The people you share
-with can ask for things in it too. The default install has Reelix Lite. Read [What Reelix is](what-is-reelix.md).
+with can ask for things in it too.
+
+The default install has Reelix Lite. Read [What Reelix is](what-is-reelix.md).
 
 ### The downloaders: qBittorrent and NZBGet
 
@@ -61,7 +63,7 @@ from them.
 ## Apps from an existing set-up
 
 Reelix does the work of older apps: Sonarr, Radarr, Lidarr, Readarr, Prowlarr and Seerr. A new install does not have
-them. If you run them already, Starboard still works with them, and can move them into Reelix: read
+them. If you run them already, Starboard still works with them, and can move them into Reelix. Read
 [Move from Radarr, Sonarr and the others to Reelix](../topics/move-your-apps-to-reelix.md).
 
 ## How they fit together
@@ -83,8 +85,8 @@ step3: Reelix puts it in your films folder
 end: Jellyfin plays it
 ```
 
-The diagram shows the same journey: Reelix takes the request and finds the film, qBittorrent downloads it behind
-Gluetun, Reelix puts it in your films folder, and Jellyfin plays it from there.
+The diagram shows the same journey. Reelix takes the request and finds the film, and qBittorrent downloads it behind
+Gluetun. Reelix puts it in your films folder, and Jellyfin plays it from there.
 
 ## What this means for Starboard
 

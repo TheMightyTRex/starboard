@@ -44,8 +44,10 @@ Follow [Install Starboard on a Linux computer](install-on-a-linux-computer.md) o
 ## Step 3: Restore the backup on the new computer
 
 In the set-up's **How to start** step, choose **Restore a backup**. Choose the backup file and enter the password
-you chose. The set-up then asks only what the backup does not hold, such as where your media goes and your VPN
-details, when the apps need installing again. In the terminal set-up, enter where the backup file is.
+you chose. When the apps need installing again, the set-up then asks only what the backup does not hold. For example,
+it asks where your media goes and for your VPN details.
+
+In the terminal set-up, enter where the backup file is.
 
 A backup from an older version of Starboard is brought up to date as it is restored. Your new password stays: a
 backup never holds the password. If you already finished the set-up, follow

@@ -1,7 +1,7 @@
 # Starboard API errors
 
-Every error from `/api/v1` is an RFC 9457 problem: `type` links to its entry below, `code` is the same word for
-scripts, `title` and `detail` say what happened, and `instance` is the request id, also in the `X-Request-Id` header.
+Every error from `/api/v1` is an RFC 9457 problem. The `type` links to its entry below, and `code` is the same word for
+scripts. The `title` and `detail` say what happened. The `instance` is the request id, also in the `X-Request-Id` header.
 
 ## key_needed
 
@@ -15,8 +15,8 @@ that works.
 
 ## rate_limited
 
-**429.** More than 120 requests a minute with one key. Wait the seconds in `Retry-After`. A `304` counts as a
-request too, but it has no body to read, so send `If-None-Match` with the last `ETag` and ask no more often than
+**429.** More than 120 requests a minute with one key, so wait the seconds in `Retry-After`. A `304` counts as a
+request too but has no body, so send `If-None-Match` with the last `ETag`. Ask no more often than
 `Cache-Control` says.
 
 ## not_found
@@ -49,7 +49,7 @@ the page about the change. Before it was removed, every answer from it carried `
 
 ## not_set_up
 
-**409.** What the address needs is not set up yet, such as Reelix for the Library and history. `detail` says what to
+**409.** What the address needs is not set up yet, such as Reelix for the Library and history. The `detail` says what to
 add, in **Settings**, **Manage apps**.
 
 ## update_running
@@ -59,9 +59,9 @@ which, and try again once its run has finished.
 
 ## cannot_update
 
-**409.** Starboard cannot do that update or roll back now (API 1.2.0). `detail` says why, for example that no newer
-version is known yet (look for app updates first with `POST /api/v1/containers/check`), that the app was not started
-by Docker Compose, or that Starboard and the apps go back by themselves and only a plug-in can be rolled back later.
+**409.** Starboard cannot do that update or roll back now (API 1.2.0). The `detail` says why: perhaps no newer
+version is known yet, so look for app updates first with `POST /api/v1/containers/check`. Or Docker Compose did not start
+the app, or only a plug-in can be rolled back later (Starboard and the apps go back by themselves).
 
 ## app_failed
 

@@ -9,9 +9,9 @@ takes about 600 MB more disk. You can switch either way at any time, and your li
 
 ## Before you begin
 
-- Reelix was installed by [Install apps](install-apps.md). For a Reelix you set up yourself, change its image in
-  your own Compose file instead: `ghcr.io/themightytrex/reelix:lite` for Reelix, or
-  `ghcr.io/themightytrex/reelix:full` for the version with YouTube and Spotify downloads.
+- Reelix was installed by [Install apps](install-apps.md). For a Reelix you set up yourself, change its image in your
+  own Compose file instead. Use `ghcr.io/themightytrex/reelix:lite` for Reelix, or `ghcr.io/themightytrex/reelix:full`
+  for the version with YouTube and Spotify downloads.
 - You know your Starboard password.
 
 ## Steps
@@ -46,9 +46,9 @@ If the Run first window is still open, Starboard asks it to start Reelix instead
 - Starboard keeps the old set-up file next to the new one in `data/stack`, named `compose.yaml.before-` and the date.
 - Both versions come from TheMightyTRex's copy of Reelix, so they have the same fixes. If the version with YouTube
   and Spotify downloads cannot be downloaded from there, Starboard uses Reelix's own.
-- **Going back to Reelix without YouTube and Spotify downloads** stops those downloads: any still waiting are
-  paused, and the YouTube and Spotify settings are kept for if you switch back. The API reference page,
-  `/api/docs`, is only in the version with downloads. Everything else, your library included, stays as it was.
+- **Going back to Reelix without YouTube and Spotify downloads** stops those downloads. Any still waiting are paused,
+  and the YouTube and Spotify settings are kept for if you switch back. The API reference page, `/api/docs`, is only
+  in the version with downloads. Everything else, your library included, stays as it was.
 - **After switching to the version with downloads,** YouTube and Spotify downloads are not active at first. Set
   them up in Reelix itself.
 - Reelix updates its database when a newer release starts, and an older release cannot read it afterwards. So
@@ -56,8 +56,8 @@ If the Run first window is still open, Starboard asks it to start Reelix instead
 
 ## If it does not work
 
-- **Cannot be downloaded at the moment:** neither source for that version can be downloaded now. Try again later,
-  or keep the version you have.
+- **The version cannot be downloaded:** neither source for that version can be downloaded now. Try again later, or
+  keep the version you have.
 - **It cannot go back to an older version:** the other version is behind. Try again the next day.
 - **Reelix was not installed here by Starboard:** change the image in your own Compose file, as in
   [Before you begin](#before-you-begin).

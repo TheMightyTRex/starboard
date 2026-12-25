@@ -4,7 +4,7 @@
 # Quick start: one command sets up everything
 
 The quickest way to a working media server is the **Run first script**. Once Linux is on the computer, you run one
-command and it does the rest: it checks the computer, installs what is missing, downloads Starboard and starts the
+command and it does the rest. It checks the computer, installs what is missing, downloads Starboard and starts the
 set-up, in your browser or in the terminal. It suits people who have set up servers before too: it checks every
 step, and you can change anything afterwards.
 

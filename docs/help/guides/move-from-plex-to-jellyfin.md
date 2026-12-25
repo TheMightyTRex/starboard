@@ -49,7 +49,9 @@ Audiobookshelf. It never changes progress someone already has there. Follow
 
 Both pages list what Starboard could not match: **Not in Jellyfin yet** and **Books not found in
 Audiobookshelf**. Usually the new app has not scanned it yet, or its details differ. Fix those in Jellyfin or
-Audiobookshelf, then select **Apply now** again. Nothing is applied twice. With **Keep applying every hour**
+Audiobookshelf, then select **Apply now** again.
+
+Nothing is applied twice. With **Keep applying every hour**
 active, Starboard picks up the rest as it arrives.
 
 ## Step 4: Give every Jellyfin user the same defaults

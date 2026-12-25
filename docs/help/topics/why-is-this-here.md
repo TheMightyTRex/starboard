@@ -19,15 +19,12 @@ what answered. This helps when an app turns up that you did not expect, or when 
 
    ![System, Apps, Other services, with Why is this here? (step 2) outlined, with example data](../images/why-is-this-here-1-button.png)
 
-3. Read **Found**. Each app has three lines: **Found by** says what led Starboard to it (the app's usual port, or
-   a Docker container that publishes a port), **Matched on** says what it recognised it by (a page title, or a
-   status address that answered), and **Address tried** gives the address. A label at the end of the row says whether the
+3. Read **Found**. Each app has three lines: **Found by** says what led Starboard to it (the app's usual port, or a Docker container that publishes a port). **Matched on** says what it recognised it by (a page title, or a status address that answered), and **Address tried** gives the address. A label at the end of the row says whether the
    app is already in Starboard.
 
    ![The Why is this here? panel, with the Found list (step 3) outlined, with example data](../images/why-is-this-here-2-found.png)
 
-4. Read **Not found**. Each app Starboard knows but did not find has a line for each address it tried, with what
-   answered and why that was not a match. **No answer** means nothing answered as a web page: the app is not
+4. Read **Not found**. Each app Starboard knows but did not find has a line for each address tried, with what answered and why it did not match. **No answer** means nothing answered as a web page: the app is not
    running, or it uses another port. An answer that matched nothing means something else is on that port.
 
    ![The Why is this here? panel, with the Not found list (step 4) outlined, with example data](../images/why-is-this-here-3-not-found.png)

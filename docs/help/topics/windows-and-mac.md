@@ -8,8 +8,7 @@ use a Windows or Mac computer to open Starboard in a browser, once it runs on a 
 
 ## Why Starboard needs Linux
 
-Starboard runs in Docker with a setting called host networking. This lets it reach your other apps and decide who
-may connect to it. Host networking works fully only with Docker on Linux. On Windows and Mac, Docker runs inside a
+Starboard runs in Docker with a setting called host networking, so it can reach your other apps and decide who may connect to it. Host networking works fully only with Docker on Linux. On Windows and Mac, Docker runs inside a
 hidden Linux computer of its own, and Starboard cannot work properly through it. Read
 [What Docker is](../basics/what-is-docker.md).
 

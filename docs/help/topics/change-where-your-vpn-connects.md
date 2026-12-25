@@ -47,7 +47,7 @@ The answer is the places that reply soonest from your server. It is **not** how 
 depends on how busy the server is. Some providers' servers do not answer these checks. When none answers,
 Starboard says so and you choose from the list yourself.
 
-Select **Choose this** beside a place to put it in the **Location** list, then change the location in the same way.
+Select **Choose this** beside a place to put it in the **Location** list, then change the location with the same steps.
 
 ## When there is no list
 

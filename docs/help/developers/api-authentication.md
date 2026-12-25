@@ -3,7 +3,7 @@
 
 # Authentication and keys
 
-Every call to Starboard's API needs a key of its own, sent in a header. This page explains what a key is, what it
+Every call to Starboard's API needs a key of its own, sent in a header. Here you can read what a key is, what it
 can read, how long it lasts, and the limits on it. To make one and use it, read [API quickstart](api-quickstart.md).
 
 ## What a key is
@@ -54,7 +54,7 @@ with a person signed in to Starboard. Read [What the API covers](api-coverage.md
 
 A key's scopes narrow what it reads and does. A key with no scopes reaches everything its right allows. In
 **Settings**, **Security**, **What it may read**, tick only what the app or script needs. Plug-in keys only read, with
-the scopes of the read permissions the person approved. Read
+the scopes of the read permissions the person approved, as
 [The plug-in's API key](plugin-api-reference.md#the-plug-ins-api-key).
 
 | Scope | Shown as | What it covers |
@@ -68,11 +68,11 @@ the scopes of the read permissions the person approved. Read
 | `logs` | **Logs** | `/logs`: Starboard's log, with addresses, names and keys taken out, and `/logs/limits`. With Read and manage, also change the log limits and delete all logs. Only a key with `logs` ticked has it: a key with no scopes does not |
 | `updates` | **Updates** | `/updates`, `/updates/runs` and `/updates/runs/{id}`; with **Read and manage**, starting an update and rolling a plug-in back. Only a key with `updates` ticked has it: a key with no scopes does not. API 1.2.0 |
 
-`/api/v1/` and `/me` work with any key. `/openapi.json` needs no key. `/events` works with any key, and each event
+`/api/v1/` and `/me` work with any key. `/openapi.json` needs no key. `/events` works with any key. Each event
 reaches only the keys whose scopes cover it.
 
-A key asking for something outside its scopes gets `404` [`not_found`](../../api/errors.md#not_found), not `403`,
-so a key cannot find out what exists beyond what it may read.
+A key asking for something outside its scopes gets `404` [`not_found`](../../api/errors.md#not_found), not `403`.
+So a key cannot find out what exists beyond what it may read.
 
 Whatever the key, the API never sends a secret. An app's API key shows only as `api_key_set`, `true` or `false`,
 and the API leaves out the VPN's own internet address.
@@ -122,10 +122,10 @@ Starboard writes a line to its audit log, `data/logs/audit.jsonl`, in these case
 - each time a key changes something (`api_write`, with the key's id, the address and the answer's status);
 - each time Starboard refuses a wrong key, with the address it came from;
 - each time someone adds, updates, rolls back, turns on or removes a plug-in;
-- each sign-in step beyond the password: the two-step code turned on or off, a code or recovery code used or refused,
-  single sign-on set up, tested, turned on or off, and each sign-in it allowed or refused, with the address it came
-  from (`totp_enabled`, `sign_in_code_ok`, `sign_in_code_failed`, `sign_in_recovery_code_used`, `sso_configured`,
-  `sign_in_sso`, `sso_refused` and the like).
+- each sign-in step beyond the password: the two-step code turned on or off, and a code or recovery code used or
+  refused. Single sign-on set up, tested, turned on or off, and each sign-in it allowed or refused, with its address.
+  The events include `totp_enabled`, `sign_in_code_ok`, `sign_in_code_failed`, `sign_in_recovery_code_used`,
+  `sso_configured`, `sign_in_sso` and `sso_refused`.
 
 The log never holds a key or a password. It keeps 5 files of about 1 MB each, and counts towards the log limits in
 Settings, General, Backup/Logs. Its older files go with the oldest days, and Delete all logs empties it (the

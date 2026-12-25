@@ -30,15 +30,15 @@ names. The prompts are written for plug-in API 1.38, in the Starboard release af
 The three plug-in prompts end with the same checklist. The assistant must follow it, and say how it did:
 
 - **Permissions:** the fewest that work, each explained in one sentence.
-- **Memory limits:** the smallest that work, within 512 MB and 1.0 processor core (an app plug-in with `network:port`
-  up to 2048 MB and 4 cores); `"start": "when_needed"` when Starboard is the only way it is reached.
-- **Accessibility:** labels under 60 characters in sentence case, with no colon; a hint on every switch and choice; a
-  title on every card, and `titles` for each size within its limit, so each stays on one line; a logo with an `alt`
-  that says what it shows.
-- **Updates:** `changes` for each version; `update.before` and `update.after` when it works in the background; a
-  `health` path that answers 200 only when it can really work.
-- **Card refresh times:** cards answer from a small file the plug-in keeps, never by doing the work when asked;
-  `refresh_seconds` (10 to 3600) only for a card that shows progress, and the slowest one that still feels current.
+- **Memory limits:** the smallest that work, within 512 MB and 1.0 processor core. An app plug-in with `network:port`
+  may use up to 2048 MB and 4 cores. Use `"start": "when_needed"` when Starboard is the only way it is reached.
+- **Accessibility:** labels under 60 characters in sentence case, with no colon, and a hint on every switch and
+  choice. A title on every card, and `titles` for each size within its limit, so each stays on one line. A logo with
+  an `alt` that says what it shows.
+- **Updates:** `changes` for each version, and `update.before` and `update.after` when it works in the background. A
+  `health` path that answers 200 only when it can work.
+- **Card refresh times:** cards answer from a small file the plug-in keeps, never by doing the work when asked. Set
+  `refresh_seconds` (10 to 3600) only for a card that shows progress, at the slowest one that still feels current.
 - **The content rules:** British English, sentence case, no em dashes, no contractions, no exclamation marks; settings
   are turned on or off.
 
@@ -322,7 +322,7 @@ The pages:
   first with a **Recommended** chip. Leave it out of your own catalogue: Starboard ignores it there, and nothing is
   ever added until the person chooses it.
 - **Examples to copy:** the [starboard-plugins collection](https://github.com/TheMightyTRex/starboard-plugins) has a
-  plug-in of each kind, and its [help centre](https://themightytrex.github.io/starboard-plugins/help/) explains how each
+  plug-in of each kind. Its [help centre](https://themightytrex.github.io/starboard-plugins/help/) explains how each
   is built, with Direct play's card worked through.
 - An AI assistant can be wrong with confidence. Test every plug-in with the plug-in tester, and test every script
   with a key you can revoke.

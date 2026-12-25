@@ -30,8 +30,8 @@ Audiobookshelf into your Audiobookshelf. At the end, each person carries on from
 
    ![Settings, Audiobookshelf, Copy listening progress, with Read from (step 2) and Read the progress (step 4) outlined, with example data](../images/copy-listening-progress-1-read.png)
 
-Starboard shows "Reading the progress. This can take a minute or two." When it ends, it shows **Progress
-read** and a table of the accounts it found, with how many books each one has started and finished.
+Starboard shows "Reading the progress. This can take a minute or two." When it ends, it shows **Progress read** and a
+table of the accounts it found. The table has how many books each one has started and finished.
 
 ### Match each account to an Audiobookshelf user
 
@@ -46,9 +46,9 @@ Each choice saves straight away.
 
 ### Scan Audiobookshelf for new books
 
-If you added books a moment ago, Audiobookshelf has to scan them in before progress can be applied to them. Select **Scan Audiobookshelf now**.
-Starboard asks each library to scan its folders and says which it asked. Audiobookshelf says when it is done, in its own page.
-You do not need to open Audiobookshelf to start the scan.
+If you added books a moment ago, Audiobookshelf has to scan them in before progress can be applied to them. Select
+**Scan Audiobookshelf now**; you do not need to open Audiobookshelf to start the scan. Starboard asks each library to
+scan its folders and says which it asked. Audiobookshelf says when it is done, in its own page.
 
 ### Apply the progress
 

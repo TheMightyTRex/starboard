@@ -48,8 +48,8 @@ these apps, they are made by others, and Starboard has not tested them with your
 
 ## If it does not work
 
-- **The app cannot reach Calibre-Web:** check that the phone is on the same network, and that the address uses the port
-  Starboard shows, such as `:8083`.
+- **The app cannot reach Calibre-Web:** check that the phone is on the same network. Check also that the address uses
+  the port Starboard shows, such as `:8083`.
 - **KOReader shows no books:** the catalogue address must end in `/opds`.
 - **Sign-in is refused:** use the user name and password of a Calibre-Web user, not your Starboard password.
 

@@ -191,7 +191,7 @@ def explain(kind, output, probe, node=None, container=""):
         if "va_opendriver" in low or "failed to initialise vaapi" in low or "failed to initialize vaapi" in low or "no va display" in low \
                 or "libva" in low or "init_hw_device" in low or "vaapi" in low:
             return ("The graphics driver inside Jellyfin could not start for this chip. The driver is missing or too old.",
-                    "Update Jellyfin's image (Settings, Updates). A very new chip may need a newer image than the one installed. "
+                    "Update Jellyfin's image (Settings, Updates). A new chip may need a newer image than the one installed. "
                     "On AMD, the image needs the Mesa driver; on Intel, the media driver.")
     if kind == "nvenc":
         if not probe["nvidia"]:

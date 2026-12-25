@@ -3,7 +3,7 @@
 
 # Underline links
 
-**Underline links** puts a line under every link in Starboard, so a link is shown by its line as well as its colour.
+**Underline links** puts a line under every link in Starboard, so a link is shown by its line and its colour.
 It is in **Display**, applies at once, and is kept in the browser you use.
 
 ## Who it helps

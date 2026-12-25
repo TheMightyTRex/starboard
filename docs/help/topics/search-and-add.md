@@ -117,10 +117,11 @@ The covers and the list come from the plug-in, which keeps its own copy on your 
 
 ## Without Reelix
 
-When Starboard has no Reelix with a key, Search uses every Sonarr, Radarr, Lidarr and Readarr you have added.
-Enter the name and select **Search**. Select **Add** beside a result, check the **Quality profile**, **Folder** and
-**Start searching for it now**, then select **Add to** and the app's name, such as **Add to Radarr**. A result you
-already have says **In library**. Read [Add an app](add-an-app.md).
+When Starboard has no Reelix with a key, Search uses every Sonarr, Radarr, Lidarr and Readarr you have added. Enter
+the name and select **Search**. Select **Add** beside a result and check the **Quality profile**, **Folder** and
+**Start searching for it now**. Then select **Add to** and the app's name, such as **Add to Radarr**.
+
+A result you already have says **In library**. Read [Add an app](add-an-app.md).
 
 ## If it does not work
 

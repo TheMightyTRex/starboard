@@ -49,8 +49,10 @@ made-up data.
 
 On 0.18.0 the scan found one 320 pixel sideways scroll on System, Backup while the computer was busy. This is the
 same timing effect that we found before, and the page passed when we checked it again on its own. The layout check is
-new in 0.18.0. It covers the four problems we fixed in this release (the side menu and header at large text, short
-windows and Reduce motion Off) and found none.
+new in 0.18.0.
+
+It covers the four problems we fixed in this release, and found none. These were the side menu and header at
+large text, short windows and Reduce motion Off.
 
 We had two findings on 0.17.0: a 4 pixel sideways scroll on System, Backup and one Tab step on Library, Films. Both
 came from timing while the computer was busy, and both pages passed when we checked them again on their own.

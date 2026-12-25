@@ -34,9 +34,9 @@ Starboard signs everyone out and shows the sign-in page. Everyone needs the pass
   That also signs out everyone else.
 - API keys are not signed out. To stop one, read
   [Make an API key and use Starboard's API](use-starboards-api.md#revoke-a-key).
-- In the same **Sessions** section, **Remember me keeps people signed in for** sets how many days a sign-in
-  with **Remember me on this device** lasts, from 1 to 90. Enter a number and select **Save**. Without it,
-  people are signed out when they close the browser, or after a day.
+- In the same **Sessions** section is **Remember me keeps people signed in for**. It sets how many days a sign-in with
+  **Remember me on this device** lasts, from 1 to 90. Enter a number and select **Save**. Without it, people are
+  signed out when they close the browser, or after a day.
 
 ## If it does not work
 

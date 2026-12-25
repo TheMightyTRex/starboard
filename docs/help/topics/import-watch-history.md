@@ -38,8 +38,8 @@ At the end, films and episodes show as watched in Jellyfin, with resume points f
 
    ![Settings, Jellyfin, Import watch history, with Read the history (step 5) outlined, with example data](../images/import-watch-history-1-read.png)
 
-Starboard shows "Reading the history. This can take a few minutes." When it ends, it shows **History read**
-and a table of the accounts it found, with the films and episodes each one watched.
+Starboard shows "Reading the history. This can take a few minutes." When it ends, it shows **History read** and a
+table of the accounts it found. The table has the films and episodes each one watched.
 
 ### Match each account to a Jellyfin user
 
@@ -81,8 +81,8 @@ hour**.
 - **"The import did not work":** check the server address and the token or API key, then select
   **Read the history** again.
 - **An account has no Jellyfin user to choose:** make the user in Jellyfin first, then open this page again.
-- **A film stays in Not in Jellyfin yet:** check in Jellyfin that the film is identified correctly, with a
-  TMDB or IMDb ID, then select **Apply now** again.
+- **A film stays in Not in Jellyfin yet:** check in Jellyfin that the film is identified correctly, with a TMDB or
+  IMDb ID. Then select **Apply now** again.
 
 ## Find out more
 

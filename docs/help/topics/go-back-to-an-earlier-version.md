@@ -78,10 +78,9 @@ backed up first, and you can update again when you are ready.
 
 ## Go back to a version before 0.40.0
 
-Starboard 0.40.0 changed how your settings are stored on purpose, and older versions may not understand them. You can
-still go back to a version before 0.40.0, such as `v0.31.0`, with the usual steps. Some settings may then not match or
-may be ignored. The safe way is to put back the backup of your settings that the update to 0.40.0 saved. Settings you
-changed after that update are lost when you do.
+Starboard 0.40.0 changed how your settings are stored on purpose, and older versions may not understand them. You can still go back to a version before 0.40.0, such as `v0.31.0`, as usual, but some settings may then not match or be
+ignored. The safe way is to put back the backup of your settings that the update to 0.40.0 saved. Settings you changed
+after that update are lost when you do.
 
 1. List the backups in the Starboard folder. The update to 0.40.0 saved the one made before it. Its name ends with
    the short code of the version you had then:
@@ -99,8 +98,7 @@ changed after that update are lost when you do.
 
    With `--restore`, the updater first saves the settings you have now, so nothing is lost, then installs that
    version and puts the backup back. The settings you had when you went back stay in the folder `data.failed-update`.
-   Without `--restore`, the updater warns you in plain words that your settings may not match, saves a fresh backup of
-   them and goes on to install that version.
+   Without `--restore`, the updater warns you in plain words that your settings may not match. It saves a fresh backup of them and goes on to install that version.
 
 3. Reload Starboard in your browser.
 
@@ -116,7 +114,7 @@ Read [Update Starboard](update-starboard.md#update-to-0400-from-an-older-version
 ## Going back for Reelix, apps and plug-ins
 
 - **Starboard:** when a new version does not start, Starboard goes back by itself, whether you used **Update now**,
-  the automatic update or `./update.sh`. Going back later is done on the server, with the steps in this article.
+  the automatic update or `./update.sh`. Going back later is done on the server, with the steps on this page.
 - **Reelix:** when its automatic update, or an update through Starboard's API, is not healthy within five minutes,
   Starboard puts the version before back by itself. Its settings from before are in `reelix-before-update.tgz`
   beside the set-up files. Read [Updates for Reelix](update-your-apps.md#updates-for-reelix).
@@ -130,10 +128,10 @@ Read [Update Starboard](update-starboard.md#update-to-0400-from-an-older-version
 
 - Staying on an older version means you miss fixes, including security fixes. Go forward again once the problem is
   solved.
-- A newer version can change how settings are stored. When it does, Starboard keeps a copy of the old settings in
-  `data/backups` first. If something is wrong on the older version, put back the backup from before the update. Read
-  [If it does not work](#if-it-does-not-work). From 0.40.0, going back past it is safest with that backup. Read
-  [Go back to a version before 0.40.0](#go-back-to-a-version-before-0400).
+- A newer version can change how settings are stored; when it does, Starboard keeps a copy of the old settings in
+  `data/backups` first. If something is wrong on the older version, put back the backup from before the update: read
+  [If it does not work](#if-it-does-not-work). From 0.40.0, going back past it is safest with that backup: read [Go
+  back to a version before 0.40.0](#go-back-to-a-version-before-0400).
 - Tell the people who make Starboard what went wrong, so it can be fixed. Read
   [Read the log and report a problem](read-the-log.md).
 
@@ -141,8 +139,7 @@ Read [Update Starboard](update-starboard.md#update-to-0400-from-an-older-version
 
 - **"Stopped: there is no release called":** the version name is wrong. Check it in the list from Step 2, including the
   `v` at the start.
-- **Settings are wrong on the older version (installer):** each update saved your `data` folder in the `backups`
-  folder, in a file named with the date and time, such as `starboard-data-2026-11-01-093000-a1b2c3d.tar.gz`. To put
+- **Settings are wrong on the older version (installer):** each update saved your `data` folder in the `backups` folder. The file is named with the date and time, such as `starboard-data-2026-11-01-093000-a1b2c3d.tar.gz`. To put
   one back:
   1. List the backups. The names include the date and time:
 
@@ -181,8 +178,8 @@ Read [Update Starboard](update-starboard.md#update-to-0400-from-an-older-version
   If you installed with `--native`, use `systemctl --user stop starboard` and `systemctl --user start starboard` in
   place of the two docker commands.
 - **Settings are wrong on the older version (ready-made image):** do the same with the copy you made before updating,
-  `starboard-data-before-update.tar.gz`, and the commands `docker compose -f compose.image.yaml down` and
-  `docker compose -f compose.image.yaml up -d`.
+  `starboard-data-before-update.tar.gz`. Use the commands `docker compose -f compose.image.yaml down` and `docker
+  compose -f compose.image.yaml up -d`.
 
 ## Find out more
 

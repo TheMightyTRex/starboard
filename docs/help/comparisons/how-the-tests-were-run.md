@@ -10,8 +10,8 @@ conditions, and how to run the same tests on your own computer. The results are 
 ## What was measured
 
 How much memory and processor each app uses at rest, on a fresh, empty set-up: 26 apps in all. These were Starboard,
-both versions of Reelix and the On demand plug-in, the apps Reelix replaces, five other dashboards, and ten apps
-people often add to a media stack. We read four apps that every stack shares (Jellyfin, Audiobookshelf, qBittorrent
+both versions of Reelix and the On demand plug-in, and the apps Reelix replaces. They also included five other
+dashboards and ten apps people often add to a media stack. We read four apps that every stack shares (Jellyfin, Audiobookshelf, qBittorrent
 and NZBGet) on a real server on the same day.
 
 ## The method
@@ -49,11 +49,11 @@ before we measured it without internet like the others.
 
 ## The conditions, which matter
 
-The computer was very busy. A video conversion ran the whole time, other work built software and tested in a browser, and the swap was full.
+The computer was busy. A video conversion ran the whole time, other work built software and tested in a browser, and the swap was full.
 Between 3.0 and 6.7 GiB of memory was free.
 
 - **Memory figures are lower than on a quiet computer.** When memory runs short, Linux takes back file cache that
-  Docker counts as an app's memory. This happened to every app, so the apps still compare fairly with each other.
+  Docker counts as an app's memory. This happened to every app, so the comparison between apps is still fair.
 - **Processor figures at rest are still fair,** because each container's own use is measured. Short peaks can seem
   longer, because an app may wait for a free processor.
 - **Compare apps within one run.** The same test on 4 November 2026 gave higher figures for every app. Compare

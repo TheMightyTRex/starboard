@@ -5,7 +5,7 @@
 
 Docker is a program that runs apps in sealed boxes called containers. Each box holds one app and everything it
 needs, and keeps it apart from the rest of the computer. It is like a lunchbox: everything for the meal is packed
-inside, it does not spill into the bag, and you can take it out and swap it without touching anything else.
+inside, and it does not spill into the bag. You can take it out and swap it without touching anything else.
 
 ## Why apps come in boxes
 

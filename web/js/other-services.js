@@ -107,7 +107,7 @@ function whyBody(last) {
   const found = last.found || [], missing = last.missing || [];
   const list = (rows) => el("ul", { class: "rows" }, rows);
   return [
-    el("p", { class: "small muted", text: `Last search ${timeAgo(last.at * 1000)}. ${last.docker ? "Docker access was on, so every port a container publishes was tried as well as each app's usual port."
+    el("p", { class: "small muted", text: `Last search ${timeAgo(last.at * 1000)}. ${last.docker ? "Docker access was on, so every port a container publishes was tried, and each app's usual port."
       : "Docker access was off, so only each app's usual port was tried."} Opening this searches nothing again.` }),
     el("h3", { text: `Found (${found.length})` }),
     found.length ? list(found.map((f) => el("li", { class: "row row--no-lead" },

@@ -53,8 +53,8 @@ collection, the web address of a picture, or a picture file of your own.
 
 ## If it does not work
 
-- **The icon must be a name such as sonarr, or an address starting with https://:** use only lowercase letters,
-  numbers and hyphens, or an address that starts with `https://`.
+- **The icon must be a name such as sonarr, or an address starting with https://:** use lowercase letters, numbers and
+  hyphens only. Or use an address that starts with `https://`.
 - **The card still shows two letters:** check that the name is spelt as in the collection. Starboard waits a
   day before it tries a missing name again. Until then, use your own file or a web address.
 

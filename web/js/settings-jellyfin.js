@@ -78,7 +78,7 @@ async function startJellyfin() {
   const liveSection = lt ? (() => {
     const address = el("input", { class: "input", inputmode: "url", autocomplete: "off", value: x().livetv_address, placeholder: d.self_url });
     const addressForm = el("form", { class: "form-stack", novalidate: true },
-      field("Address Jellyfin uses to reach Starboard", address, { hint: `For channel logos and Pluto streams. Blank: ${d.self_url}. Jellyfin must be able to open it, so Starboard needs home network access on.` }),
+      field("Address Jellyfin uses to reach Starboard", address, { hint: `For channel logos and Pluto streams. Blank: ${d.self_url}. Jellyfin must reach it, so Starboard needs home network access on.` }),
       el("div", { class: "actions" }, el("button", { type: "submit", class: "btn", text: "Save" }), SharedComponents.savedSlot("livetv-address-saved")));
     addressForm.addEventListener("submit", async (e) => {
       e.preventDefault();

@@ -29,13 +29,13 @@ large library, mostly because of Jellyfin. Converting video needs much more proc
 ## Memory and processor
 
 **The computer these figures are for:** an AMD Ryzen 5 1600 (6 cores, 12 threads, 3.2 GHz, from 2017) with 16 GB of
-memory and an NVIDIA GeForce GT 710, which cannot convert video, so the processor does all video work. "Core" means
-one of its 12 threads. A Raspberry Pi 5 core does about half as much, so double the processor figures there. A
-recent Intel processor does about the same or more, and converts video with its own hardware.
+memory. Its NVIDIA GeForce GT 710 cannot convert video, so the processor does all video work. "Core" means one of its
+12 threads; a Raspberry Pi 5 core does about half as much, so double the processor figures there. A recent Intel
+processor does about the same or more, and converts video with its own hardware.
 
-**Idle**, or at rest, means nothing is downloading, scanning or playing. **At load**, or while working, means
-downloading at about 100 Mbit/s through the VPN, Reelix scanning a new folder and one film playing directly (not
-converted), all at once. Figures marked **measured** were read on that computer; the rest are typical for each app.
+**Idle**, or at rest, means nothing is downloading, scanning or playing. **At load**, or while working, means three
+things at once. A download runs at about 100 Mbit/s through the VPN, Reelix scans a new folder and one film plays
+directly (not converted). Figures marked **measured** were read on that computer; the rest are typical for each app.
 
 **Library size matters.** Reelix and Jellyfin keep more in memory the more films, series and music you have. The
 measurements of 13 November 2026 were taken on a server with a large library while Reelix was working.
@@ -138,8 +138,8 @@ An app always brings what it needs: choosing Jellystat also installs Jellyfin, a
 there is no download app.
 
 **Storyarr** was retired on 11 November 2026 and is no longer offered. Reelix does its work: books, audiobooks and
-radio. An install that has Storyarr keeps it until you take it away in [Change your install](change-your-install.md);
-read [Move your apps to Reelix](move-your-apps-to-reelix.md) for what to do with its books.
+radio. An install that has Storyarr keeps it until you take it away in [Change your install](change-your-install.md).
+Read [Move your apps to Reelix](move-your-apps-to-reelix.md) for what to do with its books.
 
 ## What you need for each
 
@@ -170,7 +170,7 @@ read [Move your apps to Reelix](move-your-apps-to-reelix.md) for what to do with
   keep their settings folders, so adding one back carries on where it left off.
 - **Add-ons:** any app can be added to any install. Go to **System**, then **Apps**, then **Install apps**, and
   select **Add** beside it under 'You can add'.
-- **Choose myself:** Install apps also lets you tick each group, and with **More settings** each app.
+- **Choose myself:** in Install apps you can also tick each group, and with **More settings** each app.
 - **Apps already running** on the server are left out of a new install.
 - **Converting video** (Jellyfin for phones and browsers, or Tdarr) is the heaviest work on any install. With an
   Intel processor from 2018 or later, Jellyfin uses its video hardware.

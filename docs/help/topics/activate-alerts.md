@@ -3,8 +3,9 @@
 
 # Turn on alerts
 
-Starboard can send a message to your phone when an app stops answering, a disk has a problem or fills up, a
-download is stuck, a backup fails or a certificate runs out. Alerts are inactive until you turn on watching.
+Starboard can send a message to your phone when an app stops answering or a disk has a problem or fills up. It can
+also tell you when a download is stuck, a backup fails or a certificate runs out. Alerts are inactive until you turn
+on watching.
 
 ## Before you begin
 
@@ -90,7 +91,7 @@ minute.
 - Starboard keeps the token on the server and never shows it again. To keep the saved token when you change the
   address, leave **Token** empty.
 - Watching also keeps each app's uptime history, shown in the app's details.
-- Watching costs very little. Read [Make Starboard use less of your server](make-starboard-lighter.md#background-work).
+- Watching costs little. Read [Make Starboard use less of your server](make-starboard-lighter.md#background-work).
 - Anyone who knows your ntfy topic's name can read its messages, so keep the name long and private.
 - An API key can never change where alerts go. Only someone signed in to Starboard can.
 

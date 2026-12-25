@@ -3,7 +3,7 @@
 
 # Accessibility limits and known gaps
 
-We build and test Starboard to WCAG 2.2 AA, but we have not tested some things yet, some are outside Starboard's
+We build and test Starboard to WCAG 2.2 AA. But we have not tested some things yet, some are outside Starboard's
 control, and some are still open. This page lists them honestly, so you know what to expect. If something here
 stops you, or you find something that is not listed, [report a problem](tell-us-about-a-problem.md).
 
@@ -20,14 +20,14 @@ stops you, or you find something that is not listed, [report a problem](tell-us-
   control or magnifiers every day.
 - **Browsers:** the automated checks run in Chromium, the engine of Chrome and Edge. Firefox and Safari are not part
   of the checks.
-- **Zoom at 400%:** checked through a page 320 pixels wide, which is what 400% zoom gives on a computer, but not by
-  zooming each page on its own.
+- **Zoom at 400%:** checked through a page 320 pixels wide, which is what 400% zoom gives on a computer. We have not
+  zoomed each page on its own.
 - **Voice control and switch access:** we expect these to work, because everything works by keyboard and every
-  control has a visible name, but we have not tried them.
+  control has a visible name. But we have not tried them.
 - **The set-up in the terminal:** its accessible mode gives plain numbered lines for screen readers, but no person
   has tried it with a screen reader.
-- **Two keyboard tasks need more example data:** **Show more** on Wanted and the Live TV channel lists are skipped
-  by the keyboard walk, because the example server has no second page of Wanted and no Live TV channels.
+- **Two keyboard tasks need more example data:** the keyboard walk skips **Show more** on Wanted and the Live TV channel lists.
+  The example server has no second page of Wanted and no Live TV channels.
 - **The checks are not yet on GitHub:** they run before we merge every change and before every release, on a
   computer with Docker. They do not yet run in GitHub's own checks on each pull request.
 
@@ -49,8 +49,8 @@ stops you, or you find something that is not listed, [report a problem](tell-us-
   - **Plug-in styles:** Starboard checks every colour pair of a style for contrast, in light and dark, and writes
     the style itself. High contrast, text size, spacing, underlined links and reduced motion always win over it.
   - **Plug-in cards and settings:** Starboard draws them the same way as its own, and the plug-in tester checks
-    their labels and titles. The words and pictures a plug-in sends, such as a card's text or a logo's description,
-    are written by its maker, and may not be as clear.
+    their labels and titles. A plug-in's maker writes the words and pictures it sends, such as a card's text or a logo's
+    description. These may not be as clear.
 - **Outside Starboard's control:**
   - **Jellyfin, Audiobookshelf and their players,** where you watch and listen, including subtitles and audio
     description in the player.
@@ -70,8 +70,8 @@ These are known and on the list to do:
 - **Plain words for every error:** Starboard still shows some errors from Docker and the installer as they come, and
   they can be hard to understand.
 - **Time to come back:** a long install should survive a break. This is only partly done.
-- **A profile for each person:** one place to set subtitles, audio language, audio description and a simpler mode
-  for each person who watches is not built yet.
+- **A profile for each person:** this is not built yet. It would be one place to set subtitles, audio language,
+  audio description and a simpler mode for each person who watches.
 - **An accessible remote:** a page of player controls that says what changes is not built yet.
 - **Subtitles and audio description:** Bazarr and the Audio description plug-ins help today; choosing subtitles and
   described versions by default is only partly done.

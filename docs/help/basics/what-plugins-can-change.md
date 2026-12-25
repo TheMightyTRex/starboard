@@ -25,8 +25,10 @@ shows each permission in plain words with a risk level (low, medium or high) bef
   clean-up. They go to a holding folder inside your media folder, `media/.holding`, keeping their folders, and you can put
   each one back with **Put back**. The plug-in gets your whole media folder, so its risk is high. Add only a plug-in
   you trust.
-- **Ask Starboard to hold its heavy jobs,** only when it asks for this and you agree, such as UPS and power while the
-  computer runs on battery. While it holds, Starboard does not start its background jobs, scheduled backups or
+- **Ask Starboard to hold its heavy jobs,** only when it asks for this and you agree. An example is UPS and power while
+  the computer runs on battery.
+
+  While it holds, Starboard does not start its background jobs, scheduled backups or
   downloads by itself. The hold ends by itself after at most 30 minutes unless the plug-in asks again, and everything
   that was waiting then starts. A job you start yourself still runs. The risk is low.
 - **Fetch from named websites** for it, only when it asks for this and you agree. Starboard shows you the exact sites first and makes each request itself, one at a time. It refuses anything on your own computer or home network. The plug-in's page lists each fetch under **What it fetched**, and the risk is medium.
@@ -42,11 +44,11 @@ shows each permission in plain words with a risk level (low, medium or high) bef
 These are refused whatever a plug-in asks for. Starboard does not offer them, so no plug-in can be given them.
 
 - **Add code to Starboard's pages.** A plug-in sends data, never scripts or CSS. Starboard draws everything on the page.
-- **Change how Starboard works for you,** such as the layout and order of pages, the size of buttons, text size,
-  spacing, underlined links, reduced motion and **High contrast**. Your **Display** choices always win over a style.
-- **Use a style that fails accessibility.** Starboard checks every style in light and dark. Text needs a contrast of
-  at least 4.5 to 1 with what is behind it, and edges and the focus ring need 3 to 1, as WCAG 2.2 asks. Nobody can
-  add or choose a style that fails.
+- **Change how Starboard works for you,** such as the layout and order of pages and the size of buttons. It can
+  also change text size, spacing, underlined links, reduced motion and **High contrast**. Your **Display** choices always win over a style.
+- **Use a style that fails accessibility.** Starboard checks every style in light and dark, and nobody can add
+  or choose a style that fails. Text needs a contrast of at least 4.5 to 1 with what is behind it. Edges and the
+  focus ring need 3 to 1, as WCAG 2.2 asks.
 - **Control Docker or the computer.** No plug-in gets the Docker socket, administrator rights, the computer's own
   network, its devices, or any folder but its own.
 - **Read or change other apps' settings, keys or passwords,** or Starboard's own data and password.

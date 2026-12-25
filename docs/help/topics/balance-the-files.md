@@ -56,10 +56,10 @@ slowly. Until they do:
 
 ## mergerfs.balance
 
-`mergerfs.balance` is a balancer from the mergerfs-tools project. It is not installed with Starboard. It moves
-single files until the disks are even, so a series can end up spread over several disks, and it has no check
-before it starts. To use it, install it from the [mergerfs-tools project](https://github.com/trapexit/mergerfs-tools),
-then select it under **Balancer**.
+`mergerfs.balance` is a balancer from the mergerfs-tools project, not installed with Starboard. It moves single files
+until the disks are even, so a series can end up spread over several disks. It has no check before it starts. To use
+it, install it from the [mergerfs-tools project](https://github.com/trapexit/mergerfs-tools), then select it under
+**Balancer**.
 
 ## If it does not work
 

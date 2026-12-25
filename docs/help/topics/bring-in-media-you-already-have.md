@@ -4,17 +4,18 @@
 # Bring in media you already have
 
 **Bring in media** copies the films, series, music, books and audiobooks you already have into Starboard's media
-folder, tidied and named so Reelix and Jellyfin match them. It reads from folders on this computer, another disk,
-a network share, OneDrive or Google Drive. Nothing where your media is now is renamed, moved or deleted: Starboard only reads it.
+folder. It tidies and names them so Reelix and Jellyfin match them. It reads from folders on this computer, another
+disk, a network share, OneDrive or Google Drive. Nothing where your media is now is renamed, moved or deleted:
+Starboard only reads it.
 
-You can do it as you set up Starboard (an optional step, after you choose where your media goes), or later from
+You can do it as you set up Starboard, as an optional step after you choose where your media goes. Or do it later from
 **Library**, **Bring in media**, or **Still to set up** on the dashboard.
 
 ## Before you begin
 
 - Your media folder has room for the copies. Starboard says how much space is needed before it copies anything.
-- For a network share, you know its address (such as `//192.0.2.20/media` for a Windows computer or a NAS, or
-  `192.0.2.20:/export/media` for NFS), and a user name and password if it needs one.
+- For a network share, you know its address and a user name and password if it needs one. Examples:
+  `//192.0.2.20/media` for a Windows computer or a NAS, or `192.0.2.20:/export/media` for NFS.
 
 ## Steps
 
@@ -25,8 +26,8 @@ You can do it as you set up Starboard (an optional step, after you choose where 
 
    ![Bring in media you already have, Where your media is, with Add a source (step 2) outlined, with example data](../images/bring-in-media-you-already-have-1-sources.png)
 
-3. Add every place your media is in. Put them in order with **Move up** and **Move down**: when the same title is
-   in two places, the one higher in the list is brought in. Select **Continue**.
+3. Add every place your media is in. Put them in order with **Move up** and **Move down**. When the same title is in
+   two places, the one higher in the list is brought in. Select **Continue**.
 
    ![The list of places with Move up and Move down (step 3) outlined, with example data](../images/bring-in-media-you-already-have-2-order.png)
 
@@ -43,9 +44,9 @@ You can do it as you set up Starboard (an optional step, after you choose where 
    Under them, the space needed and what is free. Select **Continue**.
 6. **Copy:** check the table, then select **Start copying**. (In the set-up, the copy starts once the apps are
    running.)
-7. The copy runs in the background. Its progress is on the dashboard and in **Activity**, **Downloads**. Select
-   **Pause** to stop it for now and **Carry on** to go on. When it finishes, the report lists what was copied,
-   what needs attention and what was left where it is, each with what to do. Select **Got it**.
+7. The copy runs in the background, with its progress on the dashboard and in **Activity**, **Downloads**. Select
+   **Pause** to stop it for now and **Carry on** to go on. When it finishes, the report lists what was copied, what
+   needs attention and what was left where it is, each with what to do. Select **Got it**.
 
 ## How files are named and placed
 
@@ -70,16 +71,18 @@ library and gives every file Reelix's own name.
 - **It goes gently.** The copy runs at the lowest priority, one at a time, so your server stays quick. It carries
   on where it was after a restart.
 - **Link films and series on the same disk instead of copying them** is off to start with. When it is on, a film or
-  episode on the same disk as your media folder is linked, not copied, so it uses no extra space. The library file is
-  then the same file as the original, so anything that changes the file's contents changes the original too. Music,
-  books and audiobooks are always copied, so their originals never change. On a pool whose disks are different, a
-  link cannot be made and the file is copied instead; the report says so.
+  episode on the same disk as your media folder is linked, not copied. It uses no extra space. The library file is
+  then the same file as the original, so anything that changes the file's contents changes the original too.
+
+  Music, books and audiobooks are always copied, so their originals never change. On a pool whose disks are different,
+  a link cannot be made and the file is copied instead; the report says so.
 - **OneDrive and Google Drive:** choose one as a place and sign in. Starboard asks only to read your files, and never
   receives your password. For OneDrive, choose **Complete on the phone** (when it is offered) or **Complete in this
-  browser**. For Google Drive, only **Complete in this browser** works: Google lets apps read the files you already have
-  only when you sign in in a browser. The files are copied down to a folder on your media disk first, so they need
-  twice their space until you remove that folder. At the end it is moved to `.starboard-holding` in your media folder,
-  and the report says where.
+  browser**. For Google Drive, only **Complete in this browser** works; Google lets apps read your existing files only
+  after a sign-in in a browser.
+
+  The files are copied down to a folder on your media disk first, so they need twice their space until you remove that
+  folder. At the end it is moved to `.starboard-holding` in your media folder, and the report says where.
 
 ## Find out more
 

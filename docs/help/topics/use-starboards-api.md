@@ -34,20 +34,20 @@ key can change Starboard's settings. Make one key for each app that uses it.
 
    ![My script's key, shown once with a made-up key, with Copy (step 9) outlined](../images/use-starboards-api-2-copy.png)
 
-The key appears in the list with its name, the start of the key, what it may do, when it ends and whether it has
-been used.
+The key appears in the list with its name, the start of the key and what it may do. The list also shows when it ends
+and whether it has been used.
 
 ### Use the key
 
-Send the key in the `Authorization` header, as `Bearer` and then the key. For example, from the server:
+Send the key in the `Authorization` header, as `Bearer` followed by the key. For example, from the server:
 
 ```bash
 curl -H "Authorization: Bearer sb_read_..." http://127.0.0.1:8095/api/v1/status
 ```
 
-Every address starts with `/api/v1`. A key reads your apps and their status, problems the apps report,
-downloads, Coming up, requests, the Library, recently added media, what is playing in Jellyfin, and the server's
-processor, memory and disks, within the areas you ticked.
+Every address starts with `/api/v1`. Within the areas you ticked, a key reads your apps and their status, problems the
+apps report, downloads, Coming up and requests. It also reads the Library, recently added media, what is playing in
+Jellyfin, and the server's processor, memory and disks.
 
 ### Revoke a key
 

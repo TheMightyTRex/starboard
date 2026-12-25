@@ -3,10 +3,10 @@
 
 # Show any service's JSON on a dashboard card
 
-Many services answer a web address with JSON, a plain list of names and values. Examples are a download app's queue,
-a router's status and a home automation hub. A custom card shows the fields you choose from that answer. It appears
-on your dashboard as a small table of labels and values, with a status for each field that you define. You do not
-need a plug-in.
+Many services answer a web address with JSON, a plain list of names and values. Examples are a download app's queue, a
+router's status and a home automation hub. A custom card shows the fields you choose from that answer, and you do not
+need a plug-in. It appears on your dashboard as a small table of labels and values, with a status for each field that
+you define.
 
 ## Before you begin
 
@@ -29,16 +29,21 @@ need a plug-in.
 
    ![The Add a custom card panel, with the Name, Address and Key boxes (step 3) outlined](../images/json-card-2-address.png)
 
-4. Select **Ask the address for its fields**. Starboard asks the address once and lists every field it answered
-   with, and an example of each value. Tick the fields you want. Use **Find a field** to narrow the list, or enter
-   a path such as `data.queue.total` in **Add a field by its path**. A path reaches into the answer with dots. A number picks an entry in a list, such as `items.0.name`. A path that reaches a list shows how many entries it has.
+4. Select **Ask the address for its fields**. Starboard asks the address once and lists every field it answered with,
+   and an example of each value. Tick the fields you want. Use **Find a field** to narrow the list, or enter a path
+   such as `data.queue.total` in **Add a field by its path**.
+
+   A path reaches into the answer with dots. A number picks an entry in a list, such as `items.0.name`. A path that
+   reaches a list shows how many entries it has.
 
    ![The custom card panel after Ask the address, with the list of fields the example service answered with (step 4) outlined](../images/json-card-3-fields.png)
 
 5. Under **On the card**, give each field a **Label** and, if you like, a **Unit** such as GB or items. Choose a
-   **Status rule** to show whether the value is good, for example **Good when the value is more than** 100. When the rule
-   does not hold, choose whether the field shows **Needs attention** or **Not working**. The card's own status is the
-   worst of its fields. With **No rule**, a field shows its value only. Use the arrow buttons to change the order.
+   **Status rule** to show whether the value is good, for example **Good when the value is more than** 100. When the
+   rule does not hold, choose whether the field shows **Needs attention** or **Not working**.
+
+   The card's own status is the worst of its fields. With **No rule**, a field shows its value only. Use the arrow
+   buttons to change the order.
 
    ![One chosen field in the custom card panel, with its Label, Unit and Status rule (step 5) outlined](../images/json-card-4-rule.png)
 
@@ -50,20 +55,19 @@ need a plug-in.
 
 ## Things to note
 
-- **It costs nothing at rest.** A card asks its address only when the dashboard shows it. It never asks while the
-  page is closed or the tab is hidden. Starboard keeps the answer for the time you chose (one minute to one hour),
-  however many people have the dashboard open. It keeps only the fields you chose, never the whole answer. If a
-  service fails, Starboard does not ask it again for 30 seconds.
+- **It costs nothing at rest.** A card asks its address only when the dashboard shows it, never while the page is
+  closed or the tab is hidden. Starboard keeps the answer for the time you chose (one minute to one hour), however
+  many people have the dashboard open. It keeps only the fields you chose, never the whole answer; if a service fails,
+  Starboard does not ask it again for 30 seconds.
 - **Home network only, by default.** Starboard asks this computer and your home network (addresses starting 10., 172.16
   to 172.31, 192.168., and 100.64 to 100.127 as Tailscale uses). To ask a public address, turn on **Allow addresses
   outside your home network** under **Custom cards**; the key is then sent over `https://` only. Cloud metadata and
   link-local addresses are never asked.
-- **Safe by design.** Starboard resolves the address once and connects to that very address. It never follows a
+- **Safe by design.** Starboard resolves the address once and connects to that same address. It never follows a
   redirect, waits at most 8 seconds, and reads at most 256 KB. If the service answers with a redirect, use the address
   it redirects to.
-- **Your key stays on the server.** The page never gets it back. If you change the address to a different server,
-  Starboard does not send the saved key there. Enter the key again, or select **Remove the saved key**. Fields that resemble
-  secrets (a name with token or password in it) show no example value in the list.
+- **Your key stays on the server.** The page never gets it back. If the address moves to another server, Starboard does not send the saved key there: enter it again, or select **Remove the saved key**. Fields that
+  resemble secrets (a name with token or password in it) show no example value in the list.
 - **A field that has gone.** If the service stops sending a field, the card says **Not in the answer** and shows
   **Needs attention**.
 - **Remove a card** with **Remove card** in its panel. It also leaves the dashboard. The service is not touched.

@@ -3,9 +3,9 @@
 
 # Set up everything with the Run first script
 
-Once you have installed Linux, the Run first script sets up everything else. It checks the computer, installs
-Docker and anything else that is missing, downloads Starboard and starts its installer. Then the set-up opens in your browser,
-or carries on in the terminal. It takes about 15 minutes.
+After you install Linux, the Run first script sets up everything else. It checks the computer, installs Docker and
+anything else that is missing, downloads Starboard and starts its installer. Then the set-up opens in your browser, or
+carries on in the terminal. It takes about 15 minutes.
 
 ## Before you begin
 

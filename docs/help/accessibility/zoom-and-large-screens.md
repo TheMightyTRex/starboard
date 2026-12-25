@@ -23,7 +23,7 @@ As you zoom in, the page needs less width:
 - Cards and rows move into fewer columns.
 - At the width of a phone, the side menu moves under **Menu** in the header, and the search under the search
   button.
-- At 400% zoom on a computer, the page is 320 pixels wide. Every page is checked at that width, and nothing needs
+- At 400% zoom on a computer, the page is 320 pixels wide. Every page is checked at that width. Nothing needs
   sideways scrolling, apart from inside a wide table or a row of covers, which scroll on their own.
 
 ![The Apps page 320 pixels wide, as on a computer zoomed to 400%: one column of cards, the menu under Menu, and nothing to scroll sideways](../images/a11y-reflow-320.png)
@@ -38,7 +38,7 @@ checked at 175% for anything that needs sideways scrolling. Read [Change text si
 ## Large screens and televisions
 
 On a wide display, Starboard uses the width: more cards in each row, and Settings across the whole page. From
-across a room, set **Text size** to 150% or 175% in **Display** on that browser; it is kept for that device only,
+across a room, set **Text size** to 150% or 175% in **Display** on that browser. It is kept for that device only,
 so your phone and computer keep their own sizes.
 
 ![The Apps page on a large display with Text size at 150%: more cards in each row, with the text large enough to read from further away](../images/a11y-large-screen.png)

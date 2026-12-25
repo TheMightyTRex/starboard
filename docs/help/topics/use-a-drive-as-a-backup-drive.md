@@ -54,8 +54,8 @@ The first check runs that night at 02:00. Parity's first check reads every disk 
 ## Things to note
 
 - **Backup disks** on the Pool page shows the last check and its result, in words.
-- If more than 5% of the files were deleted since the last check, the parity check does not run, so they can
-  still be got back. Starboard says so. Check the pool; the next night's check then runs as usual.
+- If more than 5% of the files were deleted since the last check, the parity check does not run. So they can still be
+  got back. Starboard says so. Check the pool; the next night's check then runs as usual.
 - Once a week the parity check also re-reads 8% of the files, to find damage early.
 - To stop using a backup disk, select **Stop using** beside it. The disk is not erased. Without a parity disk,
   nothing can rebuild a failed pool disk.

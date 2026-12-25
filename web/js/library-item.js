@@ -39,7 +39,7 @@ async function chooseDownload(extra, what, opener = document.activeElement) {
   const params = new URLSearchParams({ tab: ITEM_TAB, id: String(current.id), ...Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, String(v)])) });
   try {
     const r = await api(`/api/library/releases?${params}`);
-    if (!r.releases.length) { box.replaceChildren(el("p", { text: "No site has it at the moment. Reelix keeps searching while it follows it." })); return panel; }
+    if (!r.releases.length) { box.replaceChildren(el("p", { text: "No site has it now. Reelix keeps searching while it follows it." })); return panel; }
     box.replaceChildren(el("ul", { class: "rows" }, r.releases.map((x) => {
       const meta = [x.quality, x.size ? formatBytes(x.size) : "", x.seeders != null ? `${x.seeders} seeders` : "", x.site,
         x.age_minutes != null ? (x.age_minutes < 1440 ? "today" : Math.round(x.age_minutes / 1440) === 1 ? "1 day old" : `${Math.round(x.age_minutes / 1440)} days old`) : "", x.languages.join(", ")].filter(Boolean).join(" · ");

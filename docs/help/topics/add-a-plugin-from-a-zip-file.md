@@ -36,8 +36,8 @@ the plug-in may do and builds its container on your server. At the end, the plug
    **Cancel**: nothing is installed.
 6. A window shows each step: **Checking the zip**, **Building its container from the zip** and **Installing**. The
    build can take a few minutes the first time, while it fetches what the plug-in needs.
-7. When it finishes, the plug-in's own page opens, and Starboard turns it on: its **State** says **Active**. A
-   plug-in that needs settings first says what to enter: save them, then select **Turn on** in **General**,
+7. When it finishes, the plug-in's own page opens, and Starboard turns it on: its **State** says **Active**. A plug-in
+   that needs settings first says what to enter: save them, then select **Turn on** on the **General** tab, under
    **State**.
 
 ### Update it from a newer zip
@@ -58,12 +58,12 @@ server. Read [Update a plug-in and roll it back](update-a-plugin.md).
 
 ## Things to note
 
-- **What Starboard checks in the zip:** up to 50 MB, unpacking to at most 200 MB in at most 2,000 files;
-  `starboard-plugin.json` at the top; no links, no names that point outside the zip, nothing encrypted.
-- **What the build may do:** fetch what the plug-in's `Dockerfile` names from the internet, with up to 2 GB of memory
-  and 2 processor cores, for up to 20 minutes. It never reaches your folders, your other apps or Docker itself. Once
-  built, the plug-in runs locked down like any other.
-- Starboard keeps the zip of the version you have and the one before, beside the plug-in, so it can build the
+- **What Starboard checks in the zip:** up to 50 MB, unpacking to at most 200 MB in at most 2,000 files. The file
+  `starboard-plugin.json` must be at the top. No links, no names that point outside the zip, nothing encrypted.
+- **What the build may do:** fetch what the plug-in's `Dockerfile` names from the internet, for up to 20 minutes. It
+  has up to 2 GB of memory and 2 processor cores. It never reaches your folders, your other apps or Docker itself.
+  Once built, the plug-in runs locked down like any other.
+- Starboard keeps the zip of the version you have and the one before, beside the plug-in. So it can build the
   container again if it goes missing.
 - A plug-in that builds its own container can only be added from its zip, never from an address or a catalogue.
 

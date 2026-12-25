@@ -17,9 +17,9 @@ never stops, restarts or changes anything: it only tells you.
 ## Steps
 
 1. Go to **System**, then **Overview**, then **Busy now**. Starboard reads for about a second and a half.
-2. Read **Containers**. Each row has the container's name, its **Processor** (a share of the whole processor), its
-   **Memory**, and **What Starboard thinks it is**: one of your apps, a plug-in, Starboard itself, or not one of
-   Starboard's apps.
+2. Read **Containers**. Each row has the container's name, its **Processor** (a share of the whole processor) and its
+   **Memory**. It also has **What Starboard thinks it is**: one of your apps, a plug-in, Starboard itself, or not one
+   of Starboard's apps.
 
    ![System, Overview, Busy now, with the Containers list (step 2) outlined, with example data](../images/find-out-what-is-using-the-processor-1-containers.png)
 
@@ -34,13 +34,12 @@ never stops, restarts or changes anything: it only tells you.
 
 ## Things to note
 
-- Starboard reads only when you open the page or select **Check now**. It keeps nothing, and nothing runs when
-  the page is closed. A reading takes about a second and a half and uses well under a quarter of one processor core
-  for that time, and about 1 MB of memory.
+- Starboard reads only when you open the page or select **Check now**. It keeps nothing, and nothing runs when the
+  page is closed. A reading takes about a second and a half. It uses well under a quarter of one processor core for
+  that time, and about 1 MB of memory.
 - **Processor** is a share of the whole processor over the last second, as on the Monitor page. A container that
   uses one of four cores completely shows 25%.
-- The lists are short on purpose: the busiest few by processor, and the biggest by memory, so a quiet container that
-  holds a lot of memory still shows.
+- The lists are short on purpose: the busiest few by processor, and the biggest by memory. So a quiet container that holds much memory still shows.
 - A container that Docker does not answer for in time is left out, and the notice says how many.
 - To watch the whole server change over minutes, use [Find out what each app is using](monitor-apps.md).
 

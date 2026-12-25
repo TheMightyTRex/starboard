@@ -3,8 +3,10 @@
 
 # What Starboard is
 
-Starboard is a dashboard for a home media server: one place that shows all your media apps, whether each one is
-working, and what they are doing. Think of it as the front desk of a hotel. Behind it, many rooms are busy, but
+Starboard is a dashboard for a home media server. It is one place that shows all your media apps, whether each one is
+working, and what they are doing.
+
+Think of it as the front desk of a hotel. Behind it, many rooms are busy. But
 you only need to visit the desk to find out what is going on and to ask for something.
 
 ## The problem it solves
@@ -40,7 +42,7 @@ Starboard's menu has three levels:
    server's name, if you gave it one in **Settings**, then **General**.
 3. **The level 2 menu**, under the level 1 menu, lists a page's own tabs. Only pages with tabs have one.
 
-In this help, a place is written as its path: **Settings**, then **Apps**, then **Jellyfin** means the Settings
+In this help, a place is written as its path. **Settings**, then **Apps**, then **Jellyfin** means the Settings
 section, its Apps page, then the Jellyfin tab.
 
 On a phone, select the **Menu** button in the header. It lists the sections, each with its pages.
@@ -50,10 +52,10 @@ The **Library** and a few other places say they come with Reelix. They fill in o
 ## Light on your server
 
 Starboard is built for smaller servers, such as a Raspberry Pi or an old laptop. It uses about 15 MB of memory on its own while it is idle. With typical use that grows to about 30 MB (measured on 0.45.0, 14 December 2026).
-It uses very little of the processor, so your server's power goes to your apps.
+It uses little of the processor, so your server's power goes to your apps.
 
-**Settings**, then **General**, then **Performance**, shows what Starboard uses and lets you turn off each piece of background
-work. Read [Make Starboard use less of your server](../topics/make-starboard-lighter.md).
+**Settings**, then **General**, then **Performance**, shows what Starboard uses. You can turn off each piece of background
+work there. Read [Make Starboard use less of your server](../topics/make-starboard-lighter.md).
 
 ## Safe by default
 

@@ -1086,7 +1086,7 @@ function pluginPage(p, redraw, ms = null, read = null) {
     pluginFormSection(p),
     ...groups.map((g) => section(g.id, g.group || "Settings", "Saved for everyone who uses this Starboard.", g.body)),
     ...custom.map((c) => section(`pl-${p.id}-${c.key}`, c.label, c.hint || "", customScreen(p, c))),
-    buttons.length ? section(`pl-${p.id}-actions`, "Actions", p.state === "enabled" ? "Things it can do now, as well as on its own schedule." : "Turn it on to use these.",
+    buttons.length ? section(`pl-${p.id}-actions`, "Actions", p.state === "enabled" ? "Things it can do now, not only on its own schedule." : "Turn it on to use these.",
       el("div", { class: "actions" }, ...buttons), said, taskResults(p)) : null].filter(Boolean);
 }
 

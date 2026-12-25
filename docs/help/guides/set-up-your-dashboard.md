@@ -7,7 +7,7 @@ This guide takes you from a new password to a working media server with the defa
 Reelix Lite, with the apps they need to find, download and play your films, series, books, audiobooks, music and
 radio. It takes about 20 minutes, most of it waiting for downloads.
 
-This page covers the default install, **Basics**. More apps are in [Add more apps](#add-more-apps), and what you
+Here you set up the default install, **Basics**. More apps are in [Add more apps](#add-more-apps), and what you
 can change later is in [More options](#more-options).
 
 ## Before you begin
@@ -100,7 +100,7 @@ something to watch: follow [Search for and add films, series, music and books](.
 The default install is complete on its own. Add these only when you want what they do.
 
 - **An app Starboard offers,** such as Jellystat for watch statistics, Kavita for reading ebooks, Wizarr for
-  invitations or Tdarr for smaller files: go to **System**, then **Apps**, then **Install apps**. Select **Add**
+  invitations or Tdarr for smaller files. Go to **System**, then **Apps**, then **Install apps**. Select **Add**
   beside it under **You can add**. Read [Install apps with Starboard](../topics/install-apps.md).
 - **A bigger install,** Full install or Everything, or the version of Reelix with YouTube and Spotify downloads.
   Read [Basics, Full install and Everything](../topics/install-types.md), then

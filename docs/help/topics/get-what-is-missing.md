@@ -3,9 +3,9 @@
 
 # Find and get what is missing
 
-**Activity**, then **Wanted** lists the films and episodes Reelix follows but does not have yet, and those it has
-at a lower quality than you want. You can ask Reelix to search for one, for a few you tick, or for the whole list,
-and stop following the ones you no longer want.
+**Activity**, then **Wanted** lists the films and episodes Reelix follows but does not have yet. It also lists those
+it has at a lower quality than you want. You can ask Reelix to search for one, for a few you tick, or for the whole
+list. You can also stop following the ones you no longer want.
 
 ## Before you begin
 
@@ -23,10 +23,12 @@ and stop following the ones you no longer want.
    - For a few, tick the box at the start of each row, then select **Search again** in the bar at the foot of the
      list. Read [Act on several at once](#act-on-several-at-once).
    - For the whole list, select **Find all wanted**. A question says how many Reelix will search for, how fast and
-     that you can stop. Select the button in the question to start. Starboard asks for 10 at a time, with a minute
-     between groups, and at most 100 in one go. It leaves out anything it searched for in the last day. Its progress
-     appears under the page heading, with **Stop**, and a summary when it ends. It carries on if you leave the page.
-     **Find all wanted** is also at the top of each Library tab.
+     that you can stop. Select the button in the question to start. **Find all wanted** is also at the top of each
+     Library tab.
+
+     Starboard asks for 10 at a time, with a minute between groups, and at most 100 in one go. It leaves out anything
+     it searched for in the last day. Its progress appears under the page heading, with **Stop**, and a summary when
+     it ends. It carries on if you leave the page.
 
      It searches at any hour, even while [download hours](set-download-hours.md) pause downloads. Anything it finds
      waits in the download app until the hours open.
@@ -48,7 +50,7 @@ with a link to the type's own page.
 1. To search every type at once, select **Search again for everything**. A question lists, for each type, how many
    are wanted and how many this run searches. **Skipped** counts the ones Starboard searched in the last day.
 
-   One run covers 100 at most, shared fairly between the types, so one long list cannot fill it. The ones searched
+   One run covers 100 at most, shared evenly between the types, so one long list cannot fill it. The ones searched
    longest ago go first.
 2. Select **Search again for** and the number to start. The progress says which types are done and which is now,
    with **Stop**. It carries on if you leave the page.

@@ -3,10 +3,11 @@
 
 # Write a plug-in that updates safely
 
-People update plug-ins from the plug-in's page, or with Starboard's API. This guide makes a plug-in's update safe:
-it finishes its work before the update, moves its own settings to the new version, proves the new version works, and
-goes back by itself if it does not. Everything here is in plug-in API 1.14 and is optional. It takes about 30
-minutes, with a plug-in you have already made.
+People update plug-ins from the plug-in's page, or with Starboard's API. This guide makes a plug-in's update safe.
+The plug-in finishes its work first and moves its own settings to the new version. Starboard proves the new version
+works, and goes back by itself if it does not.
+
+Everything here is in plug-in API 1.14 and is optional. It takes about 30 minutes, with a plug-in you have already made.
 
 Read [Make your first plug-in](make-a-plugin.md) first if you have not made one. Every field is in
 [Updates](plugin-manifest-reference.md#updates) in the manifest reference.
@@ -62,7 +63,7 @@ nobody loses what they chose. Name the version that made the change.
 
 - `rename` moves the value to the new key. The new key must be in `settings`.
 - `remove` drops a key the new version no longer has.
-- `defaults` changes a default for people who never chose their own value: someone still on 1.0.0's default of 15
+- `defaults` changes a default for people who never chose their own value. Someone still on 1.0.0's default of 15
   gets 30; someone who chose 5 keeps 5.
 - Keep every older step when you make the next version. Someone updating from 1.0.0 to 3.0.0 gets each step between,
   oldest first.
@@ -104,7 +105,7 @@ def do_POST(self):
 
 ## 4. Prove the new version works
 
-Make `health` answer 200 only when the plug-in can really do its work: its settings read, its folder writable, its
+Make `health` answer 200 only when the plug-in can do its work: its settings read, its folder writable, its
 database open. Give it time to start:
 
 ```json
@@ -112,9 +113,9 @@ database open. Give it time to start:
 "update": {"health_wait_seconds": 90}
 ```
 
-Starboard asks every 3 seconds, for up to 90 seconds here (60 when left out). If the new version does not start or
-does not answer 200 in time, Starboard goes back to the version before by itself, with its settings as they were, and
-says why on the plug-in's **State** and in an alert.
+Starboard asks every 3 seconds, for up to 90 seconds here (60 when left out). The new version may not start, or not
+answer 200 in time. Starboard then goes back to the version before by itself, with its settings as they were. It says
+why on the plug-in's **State** and in an alert.
 
 ## 5. Test the update before you publish
 
@@ -125,7 +126,7 @@ says why on the plug-in's **State** and in an alert.
    python3 -m starboard.plugin_tester --dev path/to/starboard-plugin.json
    ```
 
-2. In a test Starboard, add the version before, choose some settings, then use **Update from an address** on the
+2. In a test Starboard, add the version before and choose some settings. Then use **Update from an address** on the
    plug-in's page with the new version's address. Check each step in the dialog, the settings after, and
    **What is new**.
 3. Choose **Roll back** and check the settings are as they were.

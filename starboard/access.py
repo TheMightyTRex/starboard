@@ -80,7 +80,7 @@ def summary(app):
               d["extras"].get("import_keep") or d["extras"].get("defaults"), "setting", link="/settings-jellyfin.html", cost="About 1 second of processor and up to 40 MB of memory for 20 seconds an hour (import); defaults, nothing noticeable."),
         _item("listening", "Audiobookshelf: listening progress",
               "With an admin API key, Starboard makes a key for each person. The key works for up to 15 minutes. Starboard writes their progress "
-              "and then deletes the key. Progress a person already has is never changed.",
+              "then deletes the key. Progress a person already has is never changed.",
               d["extras"].get("listening_keep"), "setting", link="/settings-audiobookshelf.html", cost="Reads your Audiobookshelf library once an hour: about a second of processor."),
         _item("disks", "Your folders, for free space",
               "Reads how full the folders you chose are, on System, Storage. Read-only.",

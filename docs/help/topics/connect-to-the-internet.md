@@ -3,9 +3,9 @@
 
 # Connect to the internet, by cable or Wi-Fi
 
-Check that your server is online, and connect it by network cable or Wi-Fi: with the network icon on a computer
-with a desktop, or with commands in the terminal on one without. At the end, the server can reach the internet
-and you are ready to run the Run first script.
+Check that your server is online, and connect it by network cable or Wi-Fi. On a computer with a desktop, use the
+network icon; on one without, use commands in the terminal. At the end, the server can reach the internet and you are
+ready to run the Run first script.
 
 ## Before you begin
 
@@ -13,9 +13,9 @@ and you are ready to run the Run first script.
 - A monitor and keyboard on the server. With no desktop, a terminal open on it: read
   [The terminal: entering commands](../basics/the-terminal.md).
 - For Wi-Fi: your Wi-Fi network's name and password.
-- Some commands in this article have quotes `"` and other symbols in them. If a symbol is not where you expect on your
-  keyboard, read
-  [Symbols that are in different places on different keyboards](../basics/the-terminal.md#symbols-that-are-in-different-places-on-different-keyboards).
+- Some commands here have quotes `"` and other symbols in them. If a symbol is not where you expect on your keyboard,
+  read [Symbols that are in different places on different
+  keyboards](../basics/the-terminal.md#symbols-that-are-in-different-places-on-different-keyboards).
 
 ## Check whether the server is online
 
@@ -29,7 +29,7 @@ and you are ready to run the Run first script.
    - **Lines that end in a time, such as `time=14.2 ms`, and "0% packet loss":** the server is online. You do not need
      the rest of this page.
    - **"Temporary failure in name resolution" or "Network is unreachable":** the server is not online. Follow the
-     section for your connection in this article.
+     section for your connection on this page.
 
 ## Connect with Wi-Fi on a desktop
 
@@ -151,7 +151,7 @@ Keep the cable plugged in until Wi-Fi works.
 
 ## Things to note
 
-- For a server, a network cable is better: Wi-Fi is slower, drops out more often, and can slow down films that are
+- For a server, a network cable is better. Wi-Fi is slower, drops out more often, and can slow down films that are
   playing on other devices.
 - Give the server the same address every time, so your bookmarks keep working. Most routers call this an address
   reservation or a static lease.
@@ -160,7 +160,7 @@ Keep the cable plugged in until Wi-Fi works.
 
 - **`ping` works with `1.1.1.1` but not with `debian.org`:** the server is online but cannot find the addresses for names. Restart
   it and try again; if it still fails, check the DNS setting on your router.
-- **`nmcli: command not found`:** this Linux does not use NetworkManager. Use the section for your Linux in this article.
+- **`nmcli: command not found`:** this Linux does not use NetworkManager. Use the section for your Linux on this page.
 - **"No Wi-Fi device found" or no name starting with `wl`:** the server has no Wi-Fi, or its Wi-Fi needs extra files.
   Use a network cable.
 - **`Error: Connection activation failed: Secrets were required`:** the password was not right. Run the connect

@@ -69,13 +69,13 @@ so remove it too.
 
    It says "Removed the Disk health timer". The reports it already saved stay in the `smart` folder.
 
-If you set up Disk pools, remove the pool helper in the same way, with `sudo deploy/install-pool.sh --remove`.
-Your pool and the files on its disks stay as they are.
+If you set up Disk pools, remove the pool helper too, with `sudo deploy/install-pool.sh --remove`. Your pool and the
+files on its disks stay as they are.
 
 ## Your settings and the Starboard folder
 
 The Starboard folder still holds your settings, API keys and backups, in the `data` and `backups` folders and the
-`.env` file. None of the steps in this article removes them.
+`.env` file. None of the steps on this page removes them.
 
 - **If you might use Starboard again:** keep the folder as it is. To start Starboard again later, run
   `docker compose up -d` in it, or `docker compose -f compose.image.yaml up -d` for the ready-made image.

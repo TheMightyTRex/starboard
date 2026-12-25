@@ -47,10 +47,9 @@ seconds for each series, so over an hour for 200 series. Your library works in R
 - Films and series, with which ones are monitored, their folders and their quality profile.
 - Your files: Reelix finds them in the folders and reads their quality, size and media details.
 - Library folders, tags and remote path mappings.
-- Quality profiles. Reelix does not copy a profile with the same name as one of its own, such as **HD-1080p**.
-  It keeps its own, and the preview says so. Check them in **Settings**, **Profiles** after the move. A name
-  used by another kind of profile (Lidarr's **Any** after Radarr's) comes across with the app's name added, such as
-  **Any (Lidarr)**.
+- Quality profiles. Reelix does not copy a profile named like one of its own, such as **HD-1080p**: it keeps its own, as the preview says. Check them in **Settings**, **Profiles** after the move. A name used by
+  another kind of profile (Lidarr's **Any** after Radarr's) comes across with the app's name added, such as **Any
+  (Lidarr)**.
 - Indexers from Prowlarr, and download apps (qBittorrent, SABnzbd and others), with the details each app shows.
 - Users and requests from Jellyseerr or Seerr. Jellyfin, Emby and Plex users keep signing in with their media
   server account.
@@ -82,14 +81,14 @@ Your old apps hide passwords and API keys, so Reelix cannot copy them:
   addresses in without one), Reelix cannot, as it has its own address. Enter qBittorrent's user name and password in
   Starboard: go to **Settings**, then **Apps**, then **Reelix**, and select **Change** on qBittorrent under
   'Download apps'.
-- **qBittorrent through a VPN:** if your old apps reached qBittorrent by a fixed number address for the VPN
-  container, change the host to the VPN container's name, such as `gluetun`.
+- **qBittorrent through a VPN:** your old apps may have reached qBittorrent by a fixed number address for the VPN
+  container. If so, change the host to the VPN container's name, such as `gluetun`.
 - **Local Jellyseerr or Seerr users** need a new password in Reelix: **Settings**, **Users**.
 
 ## Books and audiobooks
 
-Reelix moves authors from Readarr or Bookshelf. For any other app, or for books it does not know, add the folder
-in Reelix: **Books**, **Import Library**, choose the books or audiobooks folder, then **Import books**. Reelix
+Reelix moves authors from Readarr or Bookshelf. For any other app, or for books it does not know, add the folder in
+Reelix. Go to **Books**, **Import Library**, choose the books or audiobooks folder, then **Import books**. Reelix
 suggests an author for each folder from Open Library.
 
 - A folder named after two authors, such as `Larry Niven, Jerry Pournelle`, gets no suggestion. Search for one of

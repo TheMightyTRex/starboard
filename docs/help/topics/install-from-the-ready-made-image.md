@@ -52,8 +52,8 @@ to answer. At the end, Starboard is running and you have the set-up code for cho
    id -g
    ```
 
-7. If both are `1000`, go to Step 8. If not, or if you want to set your time zone, change the Compose file. Open it
-   in the text editor nano:
+7. If both are `1000`, go to Step 8. If not, or to set your time zone, change the Compose file. Open it in the text
+   editor nano:
 
    ```bash
    nano compose.image.yaml
@@ -91,10 +91,10 @@ that explains it. To turn one on, follow
 
 - **Folders for System, Storage:** shows how full your disks are. You need two lines: the `STARBOARD_DISKS` line,
   and one line for each folder under `volumes`, such as `/mnt/media:/disks/media:ro`. The `:ro` means read-only.
-- **The Docker socket:** lets **System**, **Apps**, **Updates** update your other apps, and lets Starboard find
-  their API keys. This gives Starboard full control of Docker, which is the same as full control of the computer.
-  Leave it out if you are unsure. It needs three lines: the `docker.sock` line, and the `group_add:` line with the
-  number under it. Put your own number there. This command prints it:
+- **The Docker socket:** lets **System**, **Apps**, **Updates** update your other apps, and lets Starboard find their
+  API keys. This gives Starboard full control of Docker, which is the same as full control of the computer; leave it
+  out if you are unsure. It needs three lines: the `docker.sock` line, and the `group_add:` line with your own number
+  under it. This command prints it:
 
   ```bash
   stat -c %g /var/run/docker.sock
@@ -116,8 +116,7 @@ that explains it. To turn one on, follow
   Docker. Sign out, sign in and try again.
 - **"no configuration file provided" or "no such file":** you are not in the Starboard folder. Run `cd ~/starboard`
   first.
-- **Starboard stops straight after it starts, or the log says it cannot write to `/data`:** the `data` folder belongs
-  to another user, or the numbers on the `user:` line are not yours. Check Steps 4 to 7.
+- **Starboard stops straight after it starts, or the log says it cannot write to `/data`:** the `data` folder belongs to another user. Or the numbers on the `user:` line are not yours. Check Steps 4 to 7.
 - **No set-up code in the log:** a password has already been chosen. If you have forgotten it, read
   [Reset a forgotten password](reset-a-forgotten-password.md).
 

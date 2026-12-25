@@ -8,10 +8,10 @@ trouble weeks before they fail, so checking here can save your files.
 
 ## Before you begin
 
-- Disk health is set up. Run `./install.sh` again and answer Yes to **Set up Disk health reports?** The installer
-  asks for your computer's password, because reading a disk's report needs administrator rights. You enter it
-  in the terminal yourself. Read
-  [Change what Starboard can access](change-what-starboard-can-access.md#change-access-with-the-installer).
+- Disk health is set up. Run `./install.sh` again and answer Yes to **Set up Disk health reports?** The installer asks
+  for your computer's password, which you enter in the terminal yourself, because reading a disk's report needs
+  administrator rights. Read [Change what Starboard can
+  access](change-what-starboard-can-access.md#change-access-with-the-installer).
 - The computer needs smartmontools, the program that reads the reports. The installer installs it if it is
   missing.
 

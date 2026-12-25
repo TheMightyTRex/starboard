@@ -734,7 +734,7 @@ A plug-in never holds an app's key. It asks Starboard to run one of these. Starb
 
 - Pause all downloads in SABnzbd.
 - Resume all downloads in SABnzbd.
-- Pause all downloads in SABnzbd for a number of minutes.
+- Pause all downloads in SABnzbd for some minutes.
 - Pause one download in SABnzbd.
 - Resume one download in SABnzbd.
 

@@ -4,8 +4,9 @@
 # Change text size, theme and other display settings
 
 The **Display and accessibility** panel changes Starboard's colours, text and movement for you. You can choose light
-or dark, bigger text, higher contrast, less movement, underlined links, wider spacing, the design of the Apps page and
-styles from plug-ins. Each choice applies at once, stays in the browser you use, and you undo it the same way.
+or dark, bigger text, higher contrast, less movement, underlined links and wider spacing. You can also choose the
+design of the Apps page and styles from plug-ins. Each choice applies at once, stays in the browser you use, and you
+undo it the same way.
 
 ![Where Display is in the header, and a table of what each setting in the Display and accessibility panel changes](../images/a11y-display-map.svg)
 
@@ -81,9 +82,8 @@ High contrast already has no shadows.
 
 ## Choose a style from a plug-in
 
-A style changes Starboard's colours and shape. Styles come from plug-ins. Starboard checks each one for
-accessibility before you can choose it, and every colour pair must meet WCAG 2.2 AA, in light and in dark. **Style**
-shows in the Display panel only when an active plug-in has styles. Read [Add a plug-in](add-a-plugin.md).
+A style changes Starboard's colours and shape; styles come from plug-ins. Starboard checks each one for accessibility before you can choose it: every colour pair must meet WCAG 2.2 AA, in light and in dark. **Style** shows
+in the Display panel only when an active plug-in has styles. Read [Add a plug-in](add-a-plugin.md).
 
 1. Select **Display** in the header.
 2. Under **Style**, choose a style. **Starboard's own style** is the standard style.

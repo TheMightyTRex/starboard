@@ -144,7 +144,7 @@ def _clean(card_type, data):
             if not isinstance(points, list) or not 1 <= len(points) <= SPARK_POINTS:
                 raise ValueError(f"Each series in a sparkline card needs points: a list of 1 to {SPARK_POINTS} numbers")
             if not all(p is None or (isinstance(p, (int, float)) and not isinstance(p, bool) and math.isfinite(p) and p >= 0) for p in points):
-                raise ValueError("Each point in a sparkline card must be a number of 0 or more, or null for a gap")
+                raise ValueError("Each point in a sparkline card must be 0 or more, or null for a gap")
             unit = _text(s.get("unit"), 8)
             out.append({"title": _text(s["title"], 80), "points": points, "unit": unit, "detail": _text(s.get("detail"), 120),
                         "summary": spark_summary(points, unit)})

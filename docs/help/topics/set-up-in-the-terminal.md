@@ -3,9 +3,9 @@
 
 # Set up Starboard in the terminal, with no browser
 
-For a server with no desktop, and no phone or other computer to finish on. The terminal asks the same set-up
-questions as the browser, in the same order: your password, the apps for your media server and your download
-hours. It takes about 10 minutes, plus the time to download the apps.
+For a server with no desktop, and no phone or other computer to finish on. The terminal asks the same set-up questions
+as the browser, in the same order. They are your password, the apps for your media server and your download hours. It
+takes about 10 minutes, plus the time to download the apps.
 
 ## Before you begin
 
@@ -37,10 +37,11 @@ hours. It takes about 10 minutes, plus the time to download the apps.
    ![The What to set up step in the terminal, with Basics, Full install, Everything and Let me choose (step 6) outlined](../images/set-up-in-the-terminal-1-what-to-set-up.png)
 
 7. **VPN:** press Enter for **Use my VPN account (recommended)**. Without a VPN account, choose **Continue without a
-   VPN**: a warning says what that means, and Enter keeps **Cancel**. Read
-   [Download without a VPN](download-without-a-vpn.md). Then enter the number of your provider. No answer is
-   recommended here. If yours is not listed, choose
-   **Another one that Gluetun supports** and enter its name as Gluetun's list writes it. Then enter its details. The
+   VPN**: a warning says what that means, and Enter keeps **Cancel**; read
+   [Download without a VPN](download-without-a-vpn.md).
+
+   Then enter the number of your provider; no answer is recommended here. If yours is not listed, choose
+   **Another one that Gluetun supports**, enter its name as Gluetun's list writes it, then its details. The
    password or key does not show as you enter it. A link marked **(Ad)** is an affiliate link, as the note before the
    list says.
    ![The VPN step in the terminal, with the Ad note and the list of VPN providers and their websites (step 7) outlined](../images/set-up-in-the-terminal-2-vpn.png)
@@ -49,9 +50,10 @@ hours. It takes about 10 minutes, plus the time to download the apps.
 9. **Sites to search** and **Films and series**, when you have Reelix: the sites to use, such as `1,4`, and
    a free TMDB key, optional. Read
    [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md).
-10. **How much it does:** Balanced, Small server or Everything. The recommended one is first. Small server is
-    recommended on a computer with less than 1 GB of memory. Straight after it, **Remove drop shadows?** asks the
-    same question as the browser set-up: with Reelix Lite, the recommended answer, first, is to remove them; with
+10. **How much it does:** Balanced, Small server or Everything, with the recommended one first. Small server is
+    recommended on a computer with less than 1 GB of memory.
+
+    Straight after it, **Remove drop shadows?** asks the same question as the browser set-up. With Reelix Lite, the recommended answer, first, is to remove them; with
     any other install, to keep them. Drop shadows cost a little processor on every scroll, so removing them helps small and older computers. Read [Remove drop shadows](display-and-accessibility.md#remove-drop-shadows).
 11. **Check:** read the list, then press Enter to write the apps' files, and again to start them. Downloading them
     can take several minutes. Starboard adds each app once it answers.
@@ -83,10 +85,10 @@ hours. It takes about 10 minutes, plus the time to download the apps.
 
 ## Other answers
 
-- **How to start:** **Move from apps you already run** adds the media apps already on this computer; read
-  [Move from Radarr, Sonarr and the others to Reelix](move-your-apps-to-reelix.md). **Restore a backup** asks where
-  the backup file is, then only what the backup does not hold. Starboard recommends one of these when it finds media
-  apps or a backup on this computer.
+- **How to start:** **Move from apps you already run** adds the media apps already on this computer. Read [Move from
+  Radarr, Sonarr and the others to Reelix](move-your-apps-to-reelix.md). **Restore a backup** asks where the backup
+  file is, then only what the backup does not hold. Starboard recommends one of these when it finds media apps or a
+  backup on this computer.
 - **What to set up:** **Full install**, **Everything** or **Let me choose**. Read
   [Basics, Full install and Everything](install-types.md) for what each has. Full install and Everything then ask
   **Which app downloads from Usenet?**: NZBGet (recommended) or SABnzbd.
@@ -121,7 +123,7 @@ error filled in. Enter `q` at any feedback question to go back to the step.
   your feedback: one on its own could stay in it. If something private is in the report, enter `q` and start again.
 - The QR code is made to fit your window. In a window 80 characters by 24 lines it holds only the report's title; a
   larger window, or smaller text, fits more. With `STARBOARD_PLAIN=1`, there is no QR code: it shows the link.
-- The Usenet providers listed for SABnzbd are affiliate links: if you sign up through one, the provider pays a small
+- The Usenet providers listed for SABnzbd are affiliate links. If you sign up through one, the provider pays a small
   commission towards Starboard's development, and you pay the same price.
 
 ## If it does not work

@@ -22,7 +22,8 @@ them later. Each app keeps its settings, its ports and what it relies on, and yo
 The steps on the page are numbered. The numbers change with what your server needs.
 
 1. Go to **Settings**, then **Apps**, then **Your install**, and find **Apps you already run**. Starboard lists the
-   apps it takes over, the apps Reelix or NZBGet replaces, the apps it installs new and the apps it leaves as they are.
+   apps it takes over and the apps Reelix or NZBGet replaces. It also lists the apps it installs new and the apps it
+   leaves as they are.
 
    ![Settings, Apps, Your install, with the Apps you already run tab (step 1) outlined, with example data](../images/take-over-your-apps-1-tab.png)
 
@@ -86,7 +87,7 @@ Until you choose **Keep it**, **Apps you already run** shows **Roll back**.
 2. Starboard stops the apps it took over and puts its own set-up back as it was. Then it starts your old apps
    from your own Compose file, on the versions they ran.
 
-Your old apps do not have anything that changed since the takeover, such as new downloads in the new qBittorrent
+Your old apps do not have anything that changed since the takeover. Examples are new downloads in the new qBittorrent
 or new watch history in Jellyfin. They carry on from the moment they stopped.
 
 ## Keep it

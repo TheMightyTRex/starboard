@@ -3,8 +3,8 @@
 
 # Tell us about an accessibility problem
 
-If part of Starboard is hard to use with your tools or needs, such as a keyboard, a screen reader, zoom, contrast or
-motion, tell us with **Feedback** in the side menu. It says which page and which part of it, and keeps nothing
+Part of Starboard may be hard to use with your tools or needs, such as a keyboard, a screen reader, zoom, contrast or
+motion. Tell us with **Feedback** in the side menu. It says which page and which part of it, and keeps nothing
 personal. You can also have the page checked automatically and choose which problems to send.
 
 ## Before you begin
@@ -24,7 +24,7 @@ personal. You can also have the page checked automatically and choose which prob
 3. Choose what to show: **One thing on the page**, **A series of steps** or **Describe it in words**. With a
    keyboard or screen reader, **Describe it in words** needs no pointing.
 4. Under **What is wrong**, say what you expected and what happened. Under **What were you using**, choose what you
-   use, such as **Keyboard only**, **A screen reader**, **Zoom or large text**, **Voice control**, **Switch access** or
+   use. Choices include **Keyboard only**, **A screen reader**, **Zoom or large text**, **Voice control**, **Switch access** or
    **High contrast or forced colours**. Then choose **How bad is it**.
    ![Send feedback after choosing Hard to use with my tools or needs: What is wrong, What were you using set to Keyboard only, and How bad is it](../images/a11y-feedback-using.png)
 5. Select **Review what is sent**. All of it is shown, and you can clear anything you would rather not send.
@@ -34,7 +34,7 @@ personal. You can also have the page checked automatically and choose which prob
 ## What helps us fix it
 
 - What you were trying to do, and what happened instead.
-- What you use: the screen reader, browser and device, with their versions if you know them, and any settings such
+- What you use: the screen reader, browser and device, with their versions if you know them. Add any settings such
   as zoom, text size or high contrast.
 - Whether it happens every time.
 

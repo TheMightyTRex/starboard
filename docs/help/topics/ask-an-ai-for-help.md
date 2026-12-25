@@ -3,9 +3,9 @@
 
 # Ask an AI assistant to help you set up
 
-An AI assistant, such as Claude or ChatGPT, can walk you through setting up Starboard, read error messages with you
-and explain what each command does. Copy one of the prompts in this article into it, fill in the parts in square brackets,
-and it follows Starboard's own help with you, one step at a time.
+An AI assistant, such as Claude or ChatGPT, can walk you through setting up Starboard. It can read error messages with
+you and explain what each command does. Copy one of the prompts on this page into it and fill in the parts in square
+brackets. It then follows Starboard's own help with you, one step at a time.
 
 ## Before you begin
 

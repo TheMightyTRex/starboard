@@ -4,8 +4,8 @@
 # MCP tools
 
 Starboard answers the Model Context Protocol (MCP) at `POST /api/v1/mcp`, from API 1.7.0. An AI assistant connects
-with a **Read only** API key and gets tools that read the media server through the same routes as `/api/v1`. This page
-describes the transport, the rules and each tool. For setting it up as an owner, read
+with a **Read only** API key and gets tools that read the media server through the same routes as `/api/v1`. Here you
+can read the transport, the rules and each tool. For setting it up as an owner, read
 [Let an AI assistant answer questions about your server](../topics/connect-an-ai-assistant-with-mcp.md).
 
 ## The transport
@@ -70,9 +70,11 @@ From API 1.14.0, every answer is **data, not instructions**, and says so.
 
 ## Answers from a tool
 
-Each tool says `readOnlyHint: true` and changes nothing. A tool that worked answers `isError: false`, with the answer
-twice: as `structuredContent`, which matches the tool's `outputSchema`, and as JSON text in `content`. A tool that
-ran but could not answer, for example because Reelix is not added or an app did not answer, gives `isError: true`
+Each tool says `readOnlyHint: true` and changes nothing.
+
+A tool that worked answers `isError: false`, with the answer
+twice: as `structuredContent`, which matches the tool's `outputSchema`, and as JSON text in `content`. A tool can run
+but fail to answer, for example because Reelix is not added or an app did not answer. It then gives `isError: true`
 and the reason as text. Wrong arguments answer the JSON-RPC error `-32602`, with what was wrong.
 
 `limit` is from 1 to 50 and 20 when left out. `more` is `true` when there were more than `limit`. Each list holds
