@@ -2363,7 +2363,10 @@ check("T-SERIES", "the result is said in the polite status and focus is not lost
 
 // T-SUBTITLES Settings, Reelix, Subtitles (DASH-862): Show subtitles asks for Reelix's password, focus lands on the first
 // setting (not the page), and a switch saves at once with focus kept on it and the save said.
-await page.goto(`${base}/settings-reelix.html#rx-subtitles`);
+// The Reelix sign-in is kept for the visit (DASH-779): lock it first, so the password step is walked here.
+await page.goto(`${base}/settings-reelix-extras.html#rx-subtitles`);
+await page.evaluate(() => api("/api/reelix/admin/visit/forget", { method: "POST", body: {} })).catch(() => {});
+await page.reload();
 await settle();
 const subShow = page.getByRole("button", { name: "Show subtitles" });
 await subShow.waitFor({ timeout: 10000 }).catch(() => {});
@@ -2411,9 +2414,11 @@ if (bzRead) {
 // T-REQDEFAULTS Settings, Reelix, Requests (DASH-892), under More settings: the folder and quality profile of each kind are
 // groups of choices named by their legend, reached after Reelix's password, and Down saves a new folder at once with the save
 // said and focus kept on the choice.
-await page.goto(`${base}/settings-reelix.html`);
+// Requests is on People since DASH-779; lock the kept sign-in first, so the password step is walked here too.
+await page.goto(`${base}/settings-people.html#rx-requests`);
+await page.evaluate(() => api("/api/reelix/admin/visit/forget", { method: "POST", body: {} })).catch(() => {});
+await page.reload();
 await settle();
-if (!(await page.locator("#advanced-switch").isChecked().catch(() => true))) { await page.locator("#advanced-switch").focus(); await page.keyboard.press("Space"); await page.waitForTimeout(400); }
 await page.locator("#topic-tabs [role=tab]", { hasText: /^Requests$/ }).first().click().catch(() => {});
 await page.waitForTimeout(400);
 const rqShow = page.getByRole("button", { name: "Show requests" });

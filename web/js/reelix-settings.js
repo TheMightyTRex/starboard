@@ -1030,7 +1030,9 @@ function reelixSections(names) {
           el("a", { class: "btn", href: "/settings.html" }, "Your apps"))));
       return;
     }
-    holder.replaceChildren(...names.map((n) => RX_SECTIONS[n]?.()).filter(Boolean));  // replaceChildren writes a null as the word "null"
+    // Each section answers to #rx-<name>, so a link from the registry, search or an older address finds it
+    const made = names.map((n) => { const node = RX_SECTIONS[n]?.(); if (node && !node.id) node.id = `rx-${n}`; return node; });
+    holder.replaceChildren(...made.filter(Boolean));  // replaceChildren writes a null as the word "null"
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }).catch((e) => holder.replaceChildren(notice("danger", "Could not read Reelix's settings", e.message)));
   return holder;
