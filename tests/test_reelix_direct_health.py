@@ -46,7 +46,7 @@ class Problems(unittest.TestCase):
         rdh.record(self.dir, state=state(session=False, connected=False))
         [p] = self.found()
         self.assertIn("Spotify is no longer connected", p["message"])
-        self.assertEqual(p["fix"]["href"], "/settings-reelix.html#rx-direct-h")
+        self.assertEqual(p["fix"]["href"], "/settings-download-apps.html#rx-direct-h")
 
     def test_failing_youtube_downloads_point_at_an_update(self):
         rdh.record(self.dir, state=state())

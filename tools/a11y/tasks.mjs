@@ -2436,7 +2436,9 @@ await page.locator("[data-group=where-films] fieldset").first().locator("input[t
 await page.keyboard.press("ArrowDown");
 await page.waitForFunction(() => /Saved/.test([...document.querySelectorAll("[role=status], #announcer, .saved-note:not([hidden])")].map((n) => n.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
 const rqDone = await focus();
-check("T-REQDEFAULTS", "a new folder saves at once, the save is said and focus stays on the choice", /movie_folder-\d+$/.test(rqDone.id) && /Saved/.test(await said()), JSON.stringify(rqDone));
+// On People (DASH-779) the page's own notices come first, so the field's saved note is read itself.
+const rqSaid = await page.locator("[id$=movie_folder-saved]").first().textContent().catch(() => "");
+check("T-REQDEFAULTS", "a new folder saves at once, the save is said and focus stays on the choice", /movie_folder-\d+$/.test(rqDone.id) && /Saved/.test(rqSaid + (await said())), JSON.stringify(rqDone));
 
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);

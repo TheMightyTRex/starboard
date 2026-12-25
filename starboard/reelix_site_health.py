@@ -23,7 +23,7 @@ from . import jsonhttp, services
 
 FILE = "reelix-sites.json"
 KEEP_FOR = 7 * 86400
-PAGE = "/settings-reelix.html#rx-indexers"
+PAGE = "/settings-indexers.html#rx-indexers"
 FAILING = re.compile(r"^Indexer (.+) is (?:unavailable due to failures|misconfigured)")
 
 

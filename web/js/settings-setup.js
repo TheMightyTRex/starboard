@@ -1650,7 +1650,7 @@ function takeoverSection() {
         r.held.length ? el("div", { class: "actions" }, all) : null, said,
         sites.length ? el("h4", { text: `Sites Reelix cannot search yet (${sites.length})` }) : null,
         sites.length ? el("ul", { class: "stack-1" }, sites) : null,
-        sites.length ? el("p", {}, el("a", { href: "/settings-reelix.html#rx-indexers", text: "Add a site in Settings, Reelix, Indexers (sites to search)" })) : null,
+        sites.length ? el("p", {}, el("a", { href: "/settings-indexers.html#rx-indexers", text: "Add a site in Settings, Reelix, Indexers (sites to search)" })) : null,
         r.titles_count ? el("h4", { text: `Titles that did not move (${r.titles_count})` }) : null,
         waitingTitles ? el("p", {}, `${plural(waitingTitles, "title is", "titles are")} waiting for a match: Starboard adds them by itself once they match. They are listed in `,
           el("a", { href: "#tk-waiting-h", text: "Titles waiting for a match" }), ".") : null,

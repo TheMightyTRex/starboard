@@ -955,15 +955,15 @@ def _health_one(service):
 
 
 # Where in Starboard each of Reelix's own checks is put right (DASH-160), by the check's source.
-REELIX_FIX = {"indexers": ("Indexers (sites to search)", "/settings-reelix.html#rx-indexers"),
-              "download_clients": ("Download apps", "/settings-reelix.html#rx-downloadclients-h"),
-              "media_servers": ("Media servers", "/settings-reelix.html#rx-mediaservers-h"),
+REELIX_FIX = {"indexers": ("Indexers (sites to search)", "/settings-indexers.html#rx-indexers"),
+              "download_clients": ("Download apps", "/settings-download-apps.html#rx-downloadclients-h"),
+              "media_servers": ("Media servers", "/settings-jellyfin.html#rx-mediaservers-h"),
               "root_folders": ("Your install", "/settings-install.html"),
               "data_dir": ("Your install", "/settings-install.html"),
               "database": ("Your install", "/settings-install.html"),
               # Should Reelix add its direct downloads to its own checks (DASH-218)
-              "direct": ("YouTube and Spotify", "/settings-reelix.html#rx-direct-h"),
-              "downloads": ("YouTube and Spotify", "/settings-reelix.html#rx-direct-h")}
+              "direct": ("YouTube and Spotify", "/settings-download-apps.html#rx-direct-h"),
+              "downloads": ("YouTube and Spotify", "/settings-download-apps.html#rx-direct-h")}
 
 
 FLARESOLVERR_OFFER = {"label": "Install FlareSolverr: it gets past the browser check this site uses, with about 300 MB of memory",

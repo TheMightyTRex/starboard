@@ -12,7 +12,7 @@ const RX_MOVED = { indexers: "settings-indexers.html", sitelist: "settings-index
   music: "settings-reelix-extras.html" };
 (() => {
   const m = /^#rx-([a-z]+?)(-h)?$/.exec(location.hash);
-  if (m && RX_MOVED[m[1]]) location.replace(`/${RX_MOVED[m[1]]}#rx-${m[1]}`);
+  if (m && RX_MOVED[m[1]]) location.replace(`/${RX_MOVED[m[1]]}${location.search}#rx-${m[1]}`);  // ?panel=1 stays: a slide-out opens it too
 })();
 
 // Where each of Reelix's settings is now: the registry's rows for Reelix (settings-home.js draws them), and Lock Reelix

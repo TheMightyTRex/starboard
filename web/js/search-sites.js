@@ -117,7 +117,7 @@ function drawAnswers() {
     found.note ? notice("info", found.note, "") : null,
     failed.length ? notice("warning", `${failed.length} of ${found.sites.length} sites did not answer`,
       `${failed.map((s) => s.name).join(", ")}. Their results are missing. Settings, Reelix, Indexers (sites to search) shows why.`,
-      el("a", { class: "btn", href: "/settings-reelix.html#rx-indexers-h" }, "Indexers (sites to search)")) : null,
+      el("a", { class: "btn", href: "/settings-indexers.html#rx-indexers-h" }, "Indexers (sites to search)")) : null,
     found.sites.length ? el("details", { class: "disclosure" }, el("summary", { text: "Each site's answer" }), el("div", { class: "disclosure__body" }, list)) : null);
 }
 

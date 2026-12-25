@@ -46,7 +46,7 @@ class ReelixHealth(unittest.TestCase):
     def test_each_problem_says_where_to_put_it_right(self):
         result, _ = self.asked(REPORT)
         fixes = [i["fix"] for i in result["items"]]
-        self.assertEqual(fixes[0], {"label": "Indexers (sites to search)", "href": "/settings-reelix.html#rx-indexers"})
+        self.assertEqual(fixes[0], {"label": "Indexers (sites to search)", "href": "/settings-indexers.html#rx-indexers"})
         self.assertIsNone(fixes[2])
 
     def test_a_cloudflare_check_offers_flaresolverr_until_it_is_installed(self):

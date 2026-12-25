@@ -185,7 +185,7 @@ function radioLibrarySection() {
     });
     redraw(body, [
       !r.read ? notice("warning", "Reelix has not read the library yet", "Connect Audiobookshelf's Radio library in Settings, Reelix, Radio, then read it.",
-        el("a", { class: "btn", href: "/settings-reelix.html#rx-radio-h" }, "Connect it")) : null,
+        el("a", { class: "btn", href: "/settings-radio.html#rx-radio-h" }, "Connect it")) : null,
       r.shows_waiting ? notice("info", `${r.shows_waiting} ${r.shows_waiting === 1 ? "podcast is" : "podcasts are"} not in your library yet`,
         `${r.shows_waiting_files} files in all. Starboard finds each one on Reelix's radio sources and brings it in. Nothing is moved.`,
         el("a", { class: "btn", href: "/library-radio.html" }, "Bring them in")) : null,
