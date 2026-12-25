@@ -54,6 +54,14 @@ Such an operation "merges": Starboard reads the current settings from the app, l
 and sends the whole back, so nothing else changes. A named setting must be there already, keeps its type, and can
 never be one whose name suggests a key or password.
 
+Built-in plug-ins off the whole key (plug-in API 1.38, capability jellyfin-operations-more, DASH-882): Live TV, Library
+clean-up and On demand can work without jellyfin:key; Live TV does from now on. jellyfin:refresh also tells Jellyfin a path changed, refreshes the
+Live TV guide and adds Live TV's own channel lists and guides (only those file names, in one folder, with no ".."); and
+jellyfin:read lists Live TV's lists and guides and a library's items. An argument of kind "from" may now fill from a
+Jellyfin list too, but only with "where", one row picked by fixed values, such as the task whose Key is RefreshGuide. A
+text argument may carry a whole pattern. The keep kind hex32s keeps a list of ids, and path keeps a file or folder whole,
+unmasked, so a plug-in can match it with its own; an address or anything else is dropped.
+
 Nothing runs at rest: no thread, no timer. The rate buckets hold one small entry for each plug-in and operation used in
 the last hour, pruned when read; the waiting reviews hold at most 5 for each plug-in.
 """
@@ -81,7 +89,7 @@ SAVED_NAMES = {"jellyfin": "Jellyfin", "reelix": "Reelix", "qbittorrent": "qBitt
 # API 1.37 (DASH-883): a permission shared by several apps, such as the download apps
 SHARED = {"downloads:control": ("qbittorrent", "sabnzbd", "nzbget")}
 MAX_FIELDS = 200
-KEEP_KINDS = ("text", "hex32", "number", "bool")
+KEEP_KINDS = ("text", "hex32", "number", "bool", "hex32s", "path")  # hex32s, a list of ids, and path: API 1.38
 METHODS = ("GET", "POST", "DELETE")
 GATES = ("none", "person")
 SECRET = re.compile(r"(api_?key|token|password|secret|cookie|authori[sz]ation|pass|pin|hash|session)", re.I)
@@ -256,10 +264,16 @@ def problems(op, apps):
             out.append(f"{op.get('id')}: argument {name} needs choices")
         if a["kind"] == "number" and not (isinstance(a.get("min"), int) and isinstance(a.get("max"), int)):
             out.append(f"{op.get('id')}: argument {name} needs min and max")
-        if a["kind"] == "from" and not (own and isinstance(a.get("op"), str) and a["op"].startswith(op["app"] + ".")
+        if a["kind"] == "text" and "pattern" in a and not (isinstance(a["pattern"], str) and a["pattern"].startswith("^") and a["pattern"].endswith("$")):
+            out.append(f"{op.get('id')}: argument {name} needs a whole pattern, from ^ to $")
+        where = a.get("where")  # API 1.38: from a saved app's list only with fixed values that pick the row
+        picked = isinstance(where, dict) and bool(where) and all(isinstance(k, str) and isinstance(v, str) for k, v in where.items())
+        if a["kind"] == "from" and not ((own or picked) and isinstance(a.get("op"), str) and a["op"].startswith(op["app"] + ".")
                                         and isinstance(a.get("field"), str) and isinstance(a.get("pattern"), str)
                                         and a["pattern"].startswith("^") and a["pattern"].endswith("$")):
             out.append(f"{op.get('id')}: argument {name} comes from one of the same own app's lists, with a field and a whole pattern")
+        elif a["kind"] == "from" and "where" in a and not picked:
+            out.append(f"{op.get('id')}: argument {name} has where, with fixed words for each field")
     for hole in HOLE.findall(str(path)):
         if hole not in args or args[hole]["kind"] not in ("id", "choice", "number", "from") or not (args[hole].get("required") or args[hole]["kind"] == "from"):
             out.append(f"{op.get('id')}: the path hole {hole} must be a required id, choice or number")
@@ -367,6 +381,8 @@ def clean_args(op, body):
         elif a["kind"] == "text":
             if not (isinstance(v, str) and TEXT_ARG.match(v)):
                 raise Refused(f"{name} must be words, up to 200 characters, on one line")
+            if "pattern" in a and not re.fullmatch(a["pattern"], v):  # API 1.38
+                raise Refused(f"{name} is not one Starboard takes here")
         out[name] = v
     m = op.get("merge") or {}
     if m:  # API 1.37: a merge changes something, or there is nothing to review
@@ -802,6 +818,10 @@ def _kept(kind, v):
         return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
     if kind == "bool":
         return v if isinstance(v, bool) else None
+    if kind == "path":  # API 1.38: a file or folder as the app sees it, kept whole so the plug-in can match it; never an address
+        return v if isinstance(v, str) and v.startswith("/") and len(v) <= 1000 and not re.search(r"[\x00-\x1f\x7f]", v) else None
+    if kind == "hex32s":  # API 1.38: a list of ids, such as the channel lists a Live TV guide is for
+        return [x.lower() for x in v if isinstance(x, str) and HEX32.match(x.lower())][:50] if isinstance(v, list) else None
     if not isinstance(v, str):
         return None
     v = masker.mask(v[: TEXT * 2])[0]
@@ -978,9 +998,11 @@ def _from_lists(app_entry, op, args, service, opener=None, registry_path=None):
     out = dict(args)
     for name, a in wanted.items():
         src = ops.get(a["op"])
-        if not src or src["app"] != op["app"] or src["method"] != "GET" or a["field"] not in src["keep"]:
+        where = a.get("where") or {}
+        if not src or src["app"] != op["app"] or src["method"] != "GET" or a["field"] not in src["keep"] or any(f not in src["keep"] for f in where):
             raise Failed(f"Starboard cannot fill {name}")
         rows = call(app_entry, src, {}, service, opener).get("items") or []
+        rows = [r for r in rows if all(_dig(r, f) == v for f, v in where.items())]
         vals = [_dig(r, a["field"]) for r in rows]
         vals = [v for v in vals if v is not None and not isinstance(v, bool) and re.fullmatch(a["pattern"], str(v))]
         if not vals:

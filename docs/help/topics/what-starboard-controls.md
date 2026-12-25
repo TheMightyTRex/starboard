@@ -682,6 +682,13 @@ A plug-in never holds an app's key. It asks Starboard to run one of these. Starb
 - List what is playing in Jellyfin, without who is watching.
 - Refresh a library or an item in Jellyfin.
 - Scan all libraries in Jellyfin for new files.
+- Tell Jellyfin a file or folder was added, changed or removed.
+- Ask Jellyfin to read its Live TV guides again.
+- Add one of Live TV's own channel lists to Jellyfin.
+- Add or link one of Live TV's own guides in Jellyfin.
+- List the channel lists in Jellyfin's Live TV.
+- List the guides in Jellyfin's Live TV.
+- List the films, series or episodes in a Jellyfin library, 500 at a time.
 - List the people who use Jellyfin.
 - Run one of Jellyfin's scheduled tasks. A person confirms it with Starboard's password first.
 - List Jellyfin's libraries with their options.

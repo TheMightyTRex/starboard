@@ -452,10 +452,17 @@ only the fields the operation keeps, at most 500 rows.
 | Operation | Permission | Arguments | Limit | What it does |
 |---|---|---|---|---|
 | `jellyfin.libraries.list` | `jellyfin:read` | none | 60 a minute | The libraries: `Name`, `ItemId`, `CollectionType` |
-| `jellyfin.tasks.list` | `jellyfin:read` | none | 60 a minute | Scheduled tasks: `Id`, `Name`, `Category`, `State` and how each last ran |
+| `jellyfin.tasks.list` | `jellyfin:read` | none | 60 a minute | Scheduled tasks: `Id`, `Key` (API 1.38), `Name`, `Category`, `State` and how each last ran |
 | `jellyfin.playing.list` | `jellyfin:read` | none | 60 a minute | What is playing: the item, the app and the position, never who is watching |
 | `jellyfin.library.refresh` | `jellyfin:refresh` | `item_id` (32 hex characters), `mode` (`default` or `full`) | 30 an hour | Refreshes a library or an item |
 | `jellyfin.libraries.scan` | `jellyfin:refresh` | none | 6 an hour | Scans all libraries for new files |
+| `jellyfin.media.updated` | `jellyfin:refresh` | `path` (a whole path in Jellyfin, with no `..`), `change` (`created`, `modified` or `deleted`) | 600 an hour | Tells Jellyfin a file or folder was added, changed or removed, so it updates at once (API 1.38) |
+| `jellyfin.guide.refresh` | `jellyfin:refresh` | none | 30 an hour | Runs Jellyfin's Refresh guide task, which Starboard finds itself (API 1.38) |
+| `jellyfin.livetv.tuner.add` | `jellyfin:refresh` | `path` (Live TV's `channels.m3u`, `samsung.m3u`, `pluto.m3u` or `own.m3u`), `label` (`free-tv`, `samsung`, `pluto` or `own`) | 12 an hour | Adds one of Live TV's own channel lists to Jellyfin (API 1.38) |
+| `jellyfin.livetv.guide.add` | `jellyfin:refresh` | `path` (Live TV's `guide.xml`, `guide-samsung.xml`, `guide-pluto.xml` or `guide-own.xml`), and `tuner_id`, `guide_id` and `all_tuners` if wanted | 12 an hour | Adds one of Live TV's own guides, or links one already there to its channel list (API 1.38) |
+| `jellyfin.livetv.tuners.list` | `jellyfin:read` | none | 60 a minute | Live TV's channel lists: `Id`, `Type`, `FriendlyName` and `Url` when it is a path (API 1.38) |
+| `jellyfin.livetv.guides.list` | `jellyfin:read` | none | 60 a minute | Live TV's guides: `Id`, `Type`, `Path`, `EnableAllTuners`, `EnabledTuners` (API 1.38) |
+| `jellyfin.items.list` | `jellyfin:read` | `library_id` (32 hex characters), `kind` (`films`, `series` or `episodes`), `start` | 60 a minute | 500 items of a library from `start`: `Id`, `Name`, `Type`, `Path`, `ProductionYear` and the TMDB, IMDb and TVDB ids, never who watched them (API 1.38) |
 | `jellyfin.people.list` | `jellyfin:people` | none | 60 a minute | The people who use Jellyfin: `Id`, `Name`, when each was last active, admin or not |
 | `jellyfin.task.run` | `jellyfin:manage` | `task_id` (32 hex characters) | 12 an hour | Runs a scheduled task, after a person reviews it |
 | `jellyfin.library.options.list` | `jellyfin:manage` | none | 60 a minute | The libraries with the options Starboard can change (API 1.37) |

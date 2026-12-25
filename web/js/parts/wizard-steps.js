@@ -202,9 +202,15 @@
       });
       // The browser's Back button goes step to step, to the step as it was left
       window.addEventListener("popstate", (e) => {
-        if (left) return;
-        if (e.state?.wizard === id && box.isConnected) show(e.state.step, false, true);
-        else if (!e.state && at !== 0 && box.isConnected) show(0, false, true);
+        if (left || !box.isConnected) return;
+        if (e.state?.wizard === id) show(e.state.step, false, true);
+        else if (!e.state && at !== 0) show(0, false, true);
+        else return;
+        // On a page opened at an address with #part, the browser moves focus to that part after the step is drawn:
+        // the step's question takes it back (DASH-895).
+        if (location.hash) setTimeout(() => {
+          if (!left && box.isConnected && !box.contains(document.activeElement)) steps[at].querySelector(".wizard__q")?.focus({ preventScroll: true });
+        }, 50);
       });
       // A wizard that closes before the page does (a slide-out): leaveWizards() takes the browser back past its steps and
       // gives the page its own history state again, so the page's Back button works as it did before the wizard opened.

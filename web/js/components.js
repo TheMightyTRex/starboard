@@ -1114,7 +1114,56 @@
     const [single, several] = Array.isArray(one) ? one : [one, many || `${one}s`];
     return `${num(n)} ${Number(n) === 1 ? single : several}`;
   };
-  const clock = (when = new Date()) => new Date(when).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const clock = (when = new Date()) => formatWhen(when, "time");
+  /* Dates and times, one standard (DASH-601, 25 December 2026). formatWhen(when, style, options): when is a Date, an ISO
+     string or milliseconds. The names are written here, not by the browser, so every browser says the same.
+     time 14:05 · day 26 Nov · dayTime Thu 26 Nov, 14:05 · date 26 November 2026 · weekday Thursday 26 November ·
+     month November 2026 · at "at 14:05", "yesterday at 21:04", "on 26 Nov at 14:05" (after a word such as Checked) ·
+     ago "30 seconds ago", "2 hours ago", "yesterday at 21:04", then dayTime: only where a page already says ago.
+     day, dayTime and weekday add the year only when it is not this year. options: seconds (14:05:09 in time and
+     dayTime), now (the moment to count from, for tests). An empty or wrong date gives "". */
+  const WHEN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const WHEN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function formatWhen(when, style = "dayTime", options = {}) {
+    if (when == null || when === "") return "";
+    const d = new Date(when);
+    if (Number.isNaN(d.getTime())) return "";
+    const now = options.now == null ? new Date() : new Date(options.now);
+    const two = (n) => String(n).padStart(2, "0");
+    const time = `${two(d.getHours())}:${two(d.getMinutes())}${options.seconds ? `:${two(d.getSeconds())}` : ""}`;
+    const year = d.getFullYear() === now.getFullYear() ? "" : ` ${d.getFullYear()}`;
+    const month = WHEN_MONTHS[d.getMonth()];
+    const day = `${d.getDate()} ${month.slice(0, 3)}${year}`;
+    const sameDay = (a, b) => a.toDateString() === b.toDateString();
+    const yesterday = sameDay(d, new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    if (style === "time") return time;
+    if (style === "day") return day;
+    if (style === "date") return `${d.getDate()} ${month} ${d.getFullYear()}`;
+    if (style === "weekday") return `${WHEN_DAYS[d.getDay()]} ${d.getDate()} ${month}${year}`;
+    if (style === "month") return `${month} ${d.getFullYear()}`;
+    if (style === "at") return sameDay(d, now) ? `at ${time}` : yesterday ? `yesterday at ${time}` : `on ${day} at ${time}`;
+    if (style === "ago") {
+      const secs = Math.max(0, Math.round((now - d) / 1000));
+      if (secs < 5) return "a moment ago";
+      if (secs < 60) return `${secs} seconds ago`;
+      if (secs < 3600) return `${plural(Math.round(secs / 60), "minute")} ago`;
+      if (secs < 86400 && sameDay(d, now)) return `${plural(Math.round(secs / 3600), "hour")} ago`;
+      if (secs < 172800 && yesterday) return `yesterday at ${time}`;
+    }
+    return `${WHEN_DAYS[d.getDay()].slice(0, 3)} ${day}, ${time}`;
+  }
+  /* Check now and the checked line (DASH-601): checkNow({ id, className, words }) returns the button that asks again
+     (the refresh icon and "Check now"; a plug-in says the same). checkedLine(when, { lower }) is "Checked at 14:05",
+     "Checked yesterday at 21:04" or "Checked on 26 Nov at 14:05"; lower starts it "checked", for the end of a line. */
+  function checkNow(options = {}) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = options.className || "btn";
+    if (options.id) button.id = options.id;
+    button.innerHTML = `${sprite("refresh-cw")}<span>${escapeHtml(options.words || "Check now")}</span>`;
+    return button;
+  }
+  const checkedLine = (when, options = {}) => `${options.lower ? "c" : "C"}hecked ${formatWhen(when, "at", options)}`;
   /* Say something through the shared polite region (or the alert region when urgent). Never put a secret in it. */
   function say(text, urgent = false) {
     const region = announcer(urgent ? "toast-alert" : "toast-status", urgent ? "alert" : "status");
@@ -1386,6 +1435,7 @@
   Object.assign(window.SharedComponents, { wait }); // the waiting mark builder
   Object.assign(window.SharedComponents, { notice }); // the notice builder
   Object.assign(window.SharedComponents, { plural, clock, num }); // counts and clock times in words
+  Object.assign(window.SharedComponents, { formatWhen, checkNow, checkedLine }); // dates and times, Check now
   Object.assign(window.SharedComponents, { progress, setProgress }); // the progress bar builder
   // An app that wires its own behaviour (Starboard's page scripts) loads this file with data-manual, or
   // sets window.SharedComponentsManual = true first, and calls setup() or openLayer() itself.

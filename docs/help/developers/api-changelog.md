@@ -15,6 +15,16 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.38.0, 24 December 2026
+
+- **Added:** the capability `jellyfin-operations-more` and seven Jellyfin operations. Read [App operations](plugin-api-reference.md#app-operations-api-133).
+- **Added:** with `jellyfin:refresh` a plug-in tells Jellyfin a file or folder changed (`jellyfin.media.updated`). It also refreshes the Live TV guide (`jellyfin.guide.refresh`) and adds Live TV's own channel lists and guides.
+- **Added:** with `jellyfin:read` a plug-in lists Live TV's lists and guides and a library's items, 500 at a time.
+- **Added:** `jellyfin.tasks.list` also keeps each task's `Key`.
+- **Changed:** Live TV no longer uses `jellyfin:key`. It asks for `jellyfin:refresh` and `jellyfin:read`. An added Live TV moves to them by itself, since the whole key it had covered them. Starboard removes its `jellyfin.json`.
+- **Changed:** Library clean-up and On demand can now tell Jellyfin what changed and read a library's items. They move off the key in their own releases. `jellyfin:key` stays for plug-ins from elsewhere until Starboard 1.0.
+- **Security:** a path is kept whole only when it is a path, never an address, so a channel list's address with a password is dropped. Live TV may add only its own file names, in one folder, with no `..`. Starboard finds the guide task itself: the plug-in cannot name another task.
+
 ## Plug-in API 1.37.0, 24 December 2026
 
 - **Added:** the capability `download-operations` and the permission `downloads:control`. A plug-in pauses, resumes and rechecks downloads in qBittorrent, SABnzbd and NZBGet through Starboard. Read [Download apps](plugin-api-reference.md#download-apps-api-137).

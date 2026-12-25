@@ -1,12 +1,12 @@
 [Help centre](../README.md) · Developers
 <!-- help: dev / plugins -->
-<!-- plugin-api: 1.37 -->
+<!-- plugin-api: 1.38 -->
 
 # AI prompts for developers
 
 An AI assistant, such as Claude, can write a Starboard plug-in or a script that reads Starboard's API, if you give
 it the rules. Copy one of the prompts on this page, fill in the parts in square brackets, and paste in the pages it
-names. The prompts are written for plug-in API 1.37, in the Starboard release after 0.24.0 and later.
+names. The prompts are written for plug-in API 1.38, in the Starboard release after 0.24.0 and later.
 
 ## Before you begin
 
@@ -49,7 +49,7 @@ For a plug-in that shows something on the dashboard, such as Watching now or Dis
 [Make your first plug-in](make-a-plugin.md).
 
 ```text
-Write a Starboard plug-in for plug-in API 1.37 that [say what it should do, and what its card shows].
+Write a Starboard plug-in for plug-in API 1.38 that [say what it should do, and what its card shows].
 Starboard is a lightweight home-server dashboard (https://github.com/TheMightyTRex/starboard). I have
 pasted three pages from its help centre below: the plug-in manifest reference, the plug-in API reference
 and the "Make your first plug-in" tutorial. Use only what they describe.
@@ -135,7 +135,7 @@ Paste in [Plug-in manifest reference](plugin-manifest-reference.md) (in particul
 and [Resources](plugin-manifest-reference.md#resources)) and [Test and publish a plug-in](test-and-publish-a-plugin.md).
 
 ```text
-Write a Starboard app plug-in for plug-in API 1.37 that runs [the app, with its image name and the
+Write a Starboard app plug-in for plug-in API 1.38 that runs [the app, with its image name and the
 version I want] so people on my home network can use it. Starboard is a lightweight home-server
 dashboard (https://github.com/TheMightyTRex/starboard). I have pasted its manifest reference and its page
 on testing and publishing below. Use only what they describe.
@@ -182,7 +182,7 @@ Picture shrinker. Paste in these pages:
 - [Write a plug-in that updates safely](update-a-plugin-safely.md).
 
 ```text
-Write a Starboard plug-in for plug-in API 1.37 that [say what it converts, and why], one file at a time.
+Write a Starboard plug-in for plug-in API 1.38 that [say what it converts, and why], one file at a time.
 Starboard is a lightweight home-server dashboard (https://github.com/TheMightyTRex/starboard). I have
 pasted its manifest reference, its plug-in API reference and its page on updating a plug-in safely
 below. Use only what they describe. Direct play, in the starboard-plugins collection, is the model:
@@ -216,8 +216,8 @@ Its list card, worked through (Direct play's):
   the card is asked, and the worker writes the file only as often as the card is asked.
 
 Then follow this checklist and say, for each line, what you did:
-1. Permissions: only the folders it changes, and jellyfin:key or reelix:key only if it must tell
-   Jellyfin or Reelix; each explained.
+1. Permissions: only the folders it changes, and jellyfin:refresh (jellyfin.media.updated) only if it
+   must tell Jellyfin what changed, never jellyfin:key; each explained.
 2. Memory limits: within 512 MB and 1.0 core; the converter runs only while a file is converted.
 3. Accessibility: labels under 60 characters, sentence case; a hint on every switch and choice; both
    cards titled; the logo's alt says what it shows; progress in words, not only a number.
