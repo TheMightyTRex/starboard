@@ -88,11 +88,11 @@ def session(handler, body):
     on password attempts, as on every Reelix admin change."""
     app = handler.app
     address = handler.client_address_text()
-    if not app.limits.attempt(address):
+    if not reelix_admin.counts(app, address, body):
         raise settings_pages.AppProblem("Too many attempts. Wait 15 minutes and try again", 429, "password")
     base = reelix_admin.base_url(app.data_dir, app.config.data["services"])
     try:
-        with reelix_admin.Visit(base, str(body.get("password") or ""), str(body.get("user") or reelix_setup.ADMIN)) as reelix:
+        with reelix_admin.visit(handler, base, body) as reelix:
             app.limits.clear(address)
             yield reelix
     except reelix_admin.WrongPassword as e:

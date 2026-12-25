@@ -1327,7 +1327,7 @@ if (IN_PANEL && location.hash.length > 1 && new URLSearchParams(location.search)
     new MutationObserver(narrow).observe(document.body, { childList: true, subtree: true });
   });
 }
-// The address of a Starboard page for a slide-out: ?panel=1 before any #part, such as /settings-reelix.html#rx-indexers-h.
+// The address of a Starboard page for a slide-out: ?panel=1 before any #part, such as /settings-indexers.html#rx-indexers-h.
 // { only: true } shows just that part (Still to set up).
 function panelUrl(href, { only = false } = {}) {
   const url = new URL(href, location.origin);

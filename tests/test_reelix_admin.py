@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -331,6 +332,7 @@ class RouteTest(StandInTest):
 
     def setUp(self):
         super().setUp()
+        reelix_admin.forget(None)  # no sign-in kept from another test (DASH-779)
         auth.ITERATIONS = 1000
         for k in ("STARBOARD_HISTORY", "STARBOARD_SCHEDULE", "STARBOARD_WATCH", "STARBOARD_JOBS"):
             os.environ[k] = "0"
@@ -383,9 +385,51 @@ class RouteTest(StandInTest):
         self.assertEqual((resp.status, out["items"][0]["name"]), (200, "EZTV"))
         resp, out = self.request("POST", "/api/reelix/admin/mediaservers/connect", {"password": PASSWORD})
         self.assertEqual(out["done"], ["Connected Reelix to Jellyfin"])
-        self.assertEqual(self.state.logins, self.state.logouts)  # every visit signed out again
+        self.request("POST", "/api/logout")
+        self.until(lambda: self.state.logins == self.state.logouts)  # every sign-in ends with Starboard's
         with open(os.path.join(self.tmp.name, "config.json")) as f:
             self.assertNotIn(PASSWORD, f.read())  # never kept
+
+    def until(self, ok, seconds=3):
+        end = time.time() + seconds
+        while not ok() and time.time() < end:
+            time.sleep(0.05)
+        self.assertTrue(ok())
+
+    def test_the_sign_in_is_kept_for_the_visit_never_the_password(self):
+        """DASH-779 (owner's decision 4): the password once for each visit. The Reelix sign-in is kept in Starboard's
+        memory for this Starboard session; the password is not kept anywhere, and signing out ends it."""
+        resp, _ = self.request("POST", "/api/reelix/admin/indexers/open", {})
+        self.assertEqual(resp.status, 401)  # nothing kept yet
+        self.assertFalse(self.request("GET", "/api/reelix/admin/about")[1]["held"])
+        resp, _ = self.request("POST", "/api/reelix/admin/indexers/open", {"password": PASSWORD})
+        self.assertEqual(resp.status, 200)
+        self.assertTrue(self.request("GET", "/api/reelix/admin/about")[1]["held"])
+        resp, out = self.request("POST", "/api/reelix/admin/indexers/open", {})
+        self.assertEqual((resp.status, out["items"]), (200, []))
+        self.assertEqual(self.state.logins, 1)  # asked once
+        self.assertFalse(any(PASSWORD in repr(v) for v in reelix_admin._held.values()))
+        # Lock Reelix's settings ends it, and so does signing out of Starboard
+        self.assertEqual(self.request("POST", "/api/reelix/admin/visit/forget", {})[0].status, 200)
+        self.until(lambda: self.state.logouts == 1)
+        self.assertEqual(self.request("POST", "/api/reelix/admin/indexers/open", {})[0].status, 401)
+        self.request("POST", "/api/reelix/admin/indexers/open", {"password": PASSWORD})
+        self.request("POST", "/api/logout")
+        self.until(lambda: self.state.logouts == 2)
+        self.assertEqual(reelix_admin._held, {})
+
+    def test_a_kept_sign_in_runs_out_and_is_for_one_session_only(self):
+        self.request("POST", "/api/reelix/admin/indexers/open", {"password": PASSWORD})
+        hold = next(iter(reelix_admin._held.values()))
+        hold["idle"] = 0  # 15 minutes unused
+        self.assertEqual(self.request("POST", "/api/reelix/admin/indexers/open", {})[0].status, 401)
+        self.request("POST", "/api/reelix/admin/indexers/open", {"password": PASSWORD})
+        mine = self.cookie
+        self.cookie = None
+        resp, _ = self.request("POST", "/api/login", {"password": "correct horse battery"})
+        self.cookie = resp.getheader("Set-Cookie").split(";")[0]
+        self.assertNotEqual(mine, self.cookie)
+        self.assertEqual(self.request("POST", "/api/reelix/admin/indexers/open", {})[0].status, 401)  # another browser asks
 
     def test_a_wrong_password_stays_on_the_page_and_counts(self):
         resp, out = self.request("POST", "/api/reelix/admin/indexers/open", {"password": "wrong"})

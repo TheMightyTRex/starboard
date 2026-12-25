@@ -106,12 +106,12 @@ def items(cfg, data_dir):
         health = _reelix_health(svcs)
         msgs = {c.get("source"): c.get("message", "") for c in health or [] if c.get("level") in ("warning", "error")}
         out.append({"key": "sites", "title": "Add a site to search", "why": "Reelix needs at least one site to find releases.",
-                    "href": "/settings-reelix.html#rx-indexers-h", "done": None if health is None else "No indexers" not in msgs.get("indexers", "")})
+                    "href": "/settings-indexers.html#rx-indexers-h", "done": None if health is None else "No indexers" not in msgs.get("indexers", "")})
         out.append({"key": "download", "title": "Connect a download app", "why": "Reelix hands what it finds to a download app.",
-                    "href": "/settings-reelix.html#rx-downloadclients-h",
+                    "href": "/settings-download-apps.html#rx-downloadclients-h",
                     "done": None if health is None else "No download clients" not in msgs.get("download_clients", "")})
         out.append({"key": "tmdb", "title": "Add a TMDB key", "why": "Reelix finds films and series far better with a free TMDB key.",
-                    "href": "/settings-reelix.html#rx-basics-h", "done": bool(state.get("tmdb"))})
+                    "href": "/settings-quality.html#rx-basics-h", "done": bool(state.get("tmdb"))})
     if "reelix" in keys:  # DASH-186: media already on disk that Reelix does not know yet
         from . import media_import
         for tab, words in (("films", "films"), ("tv", "series"), ("audiobooks", "audiobooks"), ("books", "books"), ("music", "music")):
@@ -139,7 +139,7 @@ def items(cfg, data_dir):
         if radio or "radio" in groups:
             out.append({"key": "radio", "title": "Point Reelix's radio at Audiobookshelf",
                         "why": "Radio shows then play in Audiobookshelf, and the ones you have come in.",
-                        "href": "/settings-reelix.html#rx-radio-h",
+                        "href": "/settings-radio.html#rx-radio-h",
                         "done": radio["connected"] if radio else bool(state.get("radio"))})
         if radio and radio["connected"] and radio["waiting"]:
             out.append({"key": "import-radio", "title": "Bring in radio shows already on disk",
@@ -164,7 +164,7 @@ def items(cfg, data_dir):
                     "href": "/settings-audiobookshelf.html", "done": has("audiobookshelf")})
     if "reelix" in keys and keys & {"jellyfin", "audiobookshelf"}:
         out.append({"key": "mediaservers", "title": "Connect Reelix to your media servers", "why": "New files then show in them at once.",
-                    "href": "/settings-reelix.html#rx-mediaservers-h", "done": bool(state.get("media_servers"))})
+                    "href": "/settings-jellyfin.html#rx-mediaservers-h", "done": bool(state.get("media_servers"))})
     # Apps Starboard does not set up by itself, on purpose (DASH-230, DASH-231): one short step in the app, then
     # Done on the checklist. Wizarr's own pages change with its updates, so Starboard does not script them;
     # Dispatcharr has an API, so Settings, Apps, Dispatcharr sets it up (DASH-228).
@@ -184,7 +184,8 @@ def items(cfg, data_dir):
 
 # The pages Still to set up shows inside its slide-out (Starboard's own steps). The server lets only Starboard's own
 # pages frame them; tests/test_setup_left.py checks every step's page is here.
-PANEL_PAGES = frozenset({"/settings-reelix.html", "/settings-jellyfin.html", "/settings-audiobookshelf.html",
+PANEL_PAGES = frozenset({"/settings-reelix.html", "/settings-indexers.html", "/settings-download-apps.html", "/settings-quality.html", "/settings-folders.html", "/settings-reelix-extras.html", "/settings-radio.html",  # DASH-779: Reelix by job
+                         "/settings-jellyfin.html", "/settings-audiobookshelf.html",
                          "/install-apps.html", "/library-films.html", "/library-tv.html", "/library-radio.html",
                          "/library-audiobooks.html", "/library-books.html", "/settings-tdarr.html",
                          "/settings-dispatcharr.html", "/bring-in.html"})

@@ -1361,7 +1361,8 @@ async function startYourInstall() {
       (d.outside || []).length ? notice("info", `${d.outside.join(", ")} ${d.outside.length === 1 ? "runs" : "run"} from your own Compose file`,
         "So a change here does not add them again as new, empty apps. Take them over in Apps you already run: then they are part of your install.",
         el("a", { class: "btn", href: "#in-takeover-h" }, "Apps you already run")) : null, installCards),
-    section("in-usenet", "Usenet app", "The app that downloads from Usenet. Your Usenet servers move across from SABnzbd to NZBGet.", usenetCards),
+    section("in-usenet", "Usenet app", "The app that downloads from Usenet. Your Usenet servers move across from SABnzbd to NZBGet.", usenetCards,
+      el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-downloads-usenet.html" }, icon("server"), "Open Usenet"))),
     section("in-reelix", "Reelix", "Reelix, or Reelix with YouTube and Spotify downloads. The library, users and settings stay.", reelixBox),
     section("in-confirm", "Make the change", "", form, status), takeoverSection(), how);
   describe();
@@ -1649,7 +1650,7 @@ function takeoverSection() {
         r.held.length ? el("div", { class: "actions" }, all) : null, said,
         sites.length ? el("h4", { text: `Sites Reelix cannot search yet (${sites.length})` }) : null,
         sites.length ? el("ul", { class: "stack-1" }, sites) : null,
-        sites.length ? el("p", {}, el("a", { href: "/settings-reelix.html#rx-indexers", text: "Add a site in Settings, Reelix, Indexers (sites to search)" })) : null,
+        sites.length ? el("p", {}, el("a", { href: "/settings-indexers.html#rx-indexers", text: "Add a site in Settings, Reelix, Indexers (sites to search)" })) : null,
         r.titles_count ? el("h4", { text: `Titles that did not move (${r.titles_count})` }) : null,
         waitingTitles ? el("p", {}, `${plural(waitingTitles, "title is", "titles are")} waiting for a match: Starboard adds them by itself once they match. They are listed in `,
           el("a", { href: "#tk-waiting-h", text: "Titles waiting for a match" }), ".") : null,

@@ -598,6 +598,8 @@ MOVED_PAGES = {"/settings-media-server.html": "/settings-jellyfin.html",  # Sett
                # DASH-595: Backup and restore, and Logs and feedback, are one tab, Settings, General, Backup/Logs
                "/system-backup.html": "/settings-general-backup.html", "/settings-general-logs.html": "/settings-general-backup.html",
                # Pages that moved on 12 November 2026 (they were a page with a script that sent the browser on): now a 301 too
+               # DASH-779: Download hours is one page, in Find and download
+               "/settings-general-hours.html": "/settings-downloads-hours.html",
                "/wanted.html": "/wanted-films.html", "/wanted-quality.html": "/wanted-films.html?list=cutoff", "/discover-trending.html": "/discover-films.html"}
 MOVED_BY_REELIX = ("radarr", "sonarr", "lidarr", "bookshelf", "prowlarr", "seerr")  # what Reelix's migrator reads
 
@@ -1238,10 +1240,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error(405, "Not allowed")
             body = self.body()
             address = self.client_address_text()
-            if not app.limits.attempt(address):
+            if not reelix_admin.counts(app, address, body):
                 return self.error(429, "Too many attempts. Wait 15 minutes and try again", reason="password")
             base = reelix_admin.base_url(app.data_dir, app.config.data["services"])
-            with reelix_admin.Visit(base, str(body.get("password") or ""), str(body.get("user") or reelix_setup.ADMIN)) as reelix:
+            with reelix_admin.visit(self, base, body) as reelix:
                 app.limits.clear(address)
                 return self.json(200, ro.add(app.data_dir, reelix, pid, body.get("fingerprint")))
         except reelix_admin.WrongPassword as e:
@@ -1636,6 +1638,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/oidc/callback" and method == "GET":
                 return self.sso_callback()
             if path == "/api/logout" and method == "POST":
+                hold = reelix_admin.hold_for(self)  # the Reelix sign-in kept for this visit goes too (DASH-779)
+                if hold:
+                    reelix_admin.forget(hold[0])
                 app.sessions.end(self.token())
                 return self.json(200, {"ok": True}, {"Set-Cookie": self.session_cookie("", 0)})
 

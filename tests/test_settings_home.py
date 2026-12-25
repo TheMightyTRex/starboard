@@ -38,8 +38,10 @@ class Registry(unittest.TestCase):
             self.assertTrue([i for i in REG["items"] if i["group"] == g["id"] and i["important"]], f"{g['id']} has no card items")
 
     def test_old_addresses_keep_working(self):
-        # nothing left the menu: every earlier Settings page is still a page of the Settings section
-        for page in ("settings-general.html", "settings-general-hours.html", "settings.html", "settings-reelix.html", "settings-jellyfin.html",
+        # every earlier Settings page is still a page of the Settings section, or its address opens the new place
+        from starboard import server
+        self.assertEqual(server.MOVED_PAGES["/settings-general-hours.html"], "/settings-downloads-hours.html")
+        for page in ("settings-general.html", "settings.html", "settings-reelix.html", "settings-jellyfin.html",
                      "settings-downloads-hours.html", "settings-security.html", "settings-updates.html", "settings-restore.html",
                      "settings-plugins.html", "settings-radio.html", "settings-people.html", "setup-guide.html", "copy-settings.html"):
             self.assertEqual(shell.PAGES[page][0], "settings", page)
@@ -56,10 +58,13 @@ class Registry(unittest.TestCase):
 
 
 class Menu(unittest.TestCase):
-    def test_settings_opens_the_home_and_the_levels_are_kept(self):
+    def test_settings_opens_the_home_and_level_2_is_the_eight_groups(self):
         settings = next(s for s in shell.MENU if s[0] == "settings")
         self.assertEqual(settings[3][0][2][0][0], "settings-home.html")
-        self.assertEqual([lvl[0] for lvl in settings[3][1:]], ["General", "Apps", "Downloads", "Radio", "Security", "People", "Plug-ins", "Updates"])
+        self.assertEqual([lvl[0] for lvl in settings[3][1:]], [g["title"] for g in REG["groups"]])  # DASH-779
+        for n, (_label, _icon, pages) in enumerate(settings[3][1:]):  # each page sits in its registry group
+            for page, _l, _i in pages:
+                self.assertEqual(REG["pages"][page][0], REG["groups"][n]["id"], page)
         self.assertIn('href="/settings-home.html" aria-current="page"', shell.shell("settings-home.html"))
 
     def test_the_group_page_shows_the_home_tab_as_current(self):

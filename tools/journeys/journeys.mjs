@@ -852,11 +852,11 @@ for (const trick of ["//evil.example/", "/%09/evil.example", "https://evil.examp
 
 // RX-01: Reelix's settings (DASH-154): the password is asked, used in a request body only, never kept by the page's
 // storage or put in an address; a site is added, tested and removed again; the unlocked page fits a phone.
-console.log("\n== RX-01 Settings, Reelix");
+console.log("\n== RX-01 Reelix's settings by job (DASH-779)");
 const RXPASS = "made-up-reelix-password-41c2";
 const addresses = [];
 page.on("request", (r) => addresses.push(r.url()));
-await open("settings-reelix.html");
+await open("settings-indexers.html");
 // DASH-775: the first site is made dead in the answer, to check Not working, its reason and Turn off.
 await page.route("**/api/reelix/admin/indexers/open", async (route) => {
   const res = await route.fetch(); const j = await res.json();
@@ -894,6 +894,18 @@ check("RX-01", "the unlocked page does not scroll sideways at 375 wide",
   await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
 await page.setViewportSize({ width: 1280, height: 860 });
 check("RX-01", "the password is never in an address", !addresses.some((a) => a.includes(RXPASS)));
+// DASH-779: the password once for each visit. Another page's Reelix settings open by themselves, with no question.
+await open("settings-download-apps.html");
+await page.locator("section[aria-labelledby=rx-downloadclients-h] .rows").waitFor({ timeout: 15000 }).catch(() => {});
+check("RX-01", "another page's Reelix settings open without asking again", await page.locator("#rx-password").count() === 0
+  && await page.locator("section[aria-labelledby=rx-downloadclients-h] [data-rx-locked]").count() === 0);
+await open("settings-reelix.html");
+await page.getByRole("button", { name: /^Lock Reelix/ }).waitFor({ timeout: 10000 }).catch(() => {});
+check("RX-01", "Settings, Reelix lists where each setting is, with Lock Reelix's settings",
+  await page.locator("section[aria-labelledby=rx-places-h] a", { hasText: "Indexers (sites to search)" }).count() >= 1
+  && await page.getByRole("button", { name: /^Lock Reelix/ }).count() === 1);
+await page.getByRole("button", { name: /^Lock Reelix/ }).click().catch(() => {});
+await page.waitForTimeout(500);
 check("RX-01", "the page keeps no copy in browser storage",
   !(await page.evaluate((p) => JSON.stringify({ ...localStorage, ...sessionStorage }).includes(p) || document.cookie.includes(p), RXPASS)));
 
@@ -1157,11 +1169,12 @@ await api(`/api/services/${dispatcharr.id}`, { method: "DELETE" }).catch(() => {
 console.log("\n== MENU2 General on the level 2 menu");
 const level2 = async (p) => { await open(p); return (await page.locator(".site-header__tabs .menu-tabs a").evaluateAll((as) => as.map((a) => a.textContent.trim()))).join("|"); };
 const headings = () => page.locator("main .settings-sections h2").evaluateAll((hs) => hs.map((h) => h.textContent.trim()).join("|"));
-check("MENU2-01", "General has General, Appearance, Lists, Discover, Hours, Alerts, Performance, Pictures, Backup/Logs",
-  (await level2("settings-general.html")) === "General|Appearance|Lists|Hours|Alerts|Performance|Backup/Logs", await level2("settings-general.html"));
-check("MENU2-01", "each page shows only its own parts", (await headings()) === "Names|Indexers (sites to search)|Categories|App cards|Set-up guide", await headings());
+// DASH-779: level 2 is the eight groups; General is in Set up your server.
+check("MENU2-01", "Set up your server has General, Your install and Media folders",
+  (await level2("settings-general.html")) === "General|Your install|Media folders", await level2("settings-general.html"));
+check("MENU2-01", "each page shows only its own parts", (await headings()) === "Names|Categories|App cards|Set-up guide", await headings());
 await open("settings-general-appearance.html");
-check("MENU2-02", "Appearance holds style and colours, the design and accessibility", (await headings()) === "Style and colours|Design|Accessibility", await headings());
+check("MENU2-02", "Appearance holds style and colours, the design, accessibility and Long lists", (await headings()) === "Style and colours|Design|Accessibility|Long lists", await headings());
 check("MENU2-02", "Design has the tick that makes it the default design (#283)", await page.getByLabel("Make it the default design").count() === 1);
 check("MENU2-02", "and Style is called Appearance on the menu", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Appearance");
 await page.locator("#ap-pref-underline").check();
@@ -1174,13 +1187,13 @@ await page.locator("#side-panel #pref-underline").uncheck();
 await page.keyboard.press("Escape");
 await page.waitForTimeout(300);
 check("MENU2-02", "and a change in Display shows on the page", !(await page.locator("#ap-pref-underline").isChecked()));
-await open("settings-general-lists.html");
-check("MENU2-03", "Lists has Long lists", await page.locator("#gn-scroll-h").count() === 1);
+await open("settings-general-appearance.html");
+check("MENU2-03", "Appearance has Long lists (DASH-779)", await page.locator("#gn-scroll-h").count() === 1);
 
 // DASH-390: Downloads has VPN, Usenet and Download hours on the level 2 menu; Download hours is the same field as
 // General's, so a change in one shows in the other.
 console.log("\n== MENU2 Downloads on the level 2 menu");
-check("MENU2-04", "Downloads has VPN, Usenet, Download hours, Speed limits and qBittorrent", (await level2("settings-downloads.html")) === "VPN|Usenet|Download hours|Speed limits|qBittorrent");
+check("MENU2-04", "Find and download has Indexers, Download apps, VPN, Usenet, Quality, Hours, Speed limits and Comics", (await level2("settings-downloads.html")) === "Indexers|Download apps|VPN|Usenet|Quality|Hours|Speed limits|Comics", await level2("settings-downloads.html"));
 check("MENU2-04", "VPN shows only the VPN", (await headings()) === "VPN", await headings());
 await open("settings-downloads-hours.html");
 const hoursWas = await page.locator("[aria-labelledby=dh-on-l]").isChecked();
@@ -1188,7 +1201,7 @@ await page.locator("[aria-labelledby=dh-on-l]").click();
 await page.waitForTimeout(500);
 check("MENU2-04", "Download hours on Downloads is the switch itself and saves", (await api("/api/config")).download_hours.enabled === !hoursWas);
 await open("settings-general-hours.html");
-check("MENU2-04", "and General, Hours shows the same", (await page.locator("[aria-labelledby=dh-on-l]").isChecked()) === !hoursWas);
+check("MENU2-04", "and the old General, Hours address opens the one page", await page.evaluate(() => location.pathname) === "/settings-downloads-hours.html");
 await api("/api/config/general", { method: "PUT", body: { download_hours: { enabled: hoursWas } } });
 await open("index.html");
 await open("settings-downloads-hours.html");
@@ -1197,14 +1210,14 @@ check("MENU2-04", "Download hours on Downloads has its own page", await page.eva
 // DASH-391: Radio, Performance and Security have their parts as pages on the level 2 menu; old anchors go there;
 // a page made only of parts under Advanced settings shows them anyway.
 console.log("\n== MENU2 Radio, Performance and Security on the level 2 menu");
-check("MENU2-05", "Radio has Sources, Add a show from a link, Your podcast library, Station logos",
-  (await level2("settings-radio.html")) === "Sources|Add a show from a link|Your podcast library|Station logos", await level2("settings-radio.html"));
-check("MENU2-05", "Sources shows only the sources", (await headings()) === "Sources", await headings());
-check("MENU2-05", "General has seven tabs: Discover is part of Lists and Pictures is part of Performance", (await level2("settings-general-performance.html")) === "General|Appearance|Lists|Hours|Alerts|Performance|Backup/Logs");
+check("MENU2-05", "Watch and listen has the media server, Audiobooks, Radio, Add a show, Podcasts, Station logos, Live TV and Lists",
+  (await level2("settings-radio.html")).endsWith("|Audiobooks|Radio|Add a show|Podcasts|Station logos|Live TV|Lists"), await level2("settings-radio.html"));
+check("MENU2-05", "Sources shows the sources, then Reelix's radio (DASH-779)", (await headings()) === "Sources|Radio", await headings());
+check("MENU2-05", "Performance is in Keep it healthy", (await level2("settings-general-performance.html")).split("|").includes("Performance"), await level2("settings-general-performance.html"));
 await open("settings-general-performance.html#pf-pictures-h");
 check("MENU2-05", "Performance has the picture cache and its Clear", (await page.locator("#pf-pictures-h").isVisible()) && (await page.locator("#pf-danger-h").count()) === 1, await headings());
-check("MENU2-05", "Security has Who can open the dashboard, Password, Sign-in methods, API keys, Connect an AI tool, Sign out everywhere",
-  (await level2("settings-security.html")) === "Who can open the dashboard|Password|Sign-in methods|API keys|Connect an AI tool|Sign out everywhere", await level2("settings-security.html"));
+check("MENU2-05", "People and access has People, Who can open, Password, Sign-in methods, API keys, Connect an AI tool, Sign out everywhere",
+  (await level2("settings-security.html")) === "People|Who can open|Password|Sign-in methods|API keys|Connect an AI tool|Sign out everywhere", await level2("settings-security.html"));
 for (const [from, to] of [["settings-general-pictures.html", "/settings-general-performance.html"], ["settings-general-discover.html", "/settings-general-lists.html"]]) {
   await open("index.html");
   await open(from);
@@ -1226,34 +1239,34 @@ for (const [from, to] of [["/settings-general-discover.html", "/settings-general
   check("MENU3-01", `${from} answers 301 to ${to}`, status === 301 && where === to, `${status} ${where}`);
 }
 await page.setViewportSize({ width: 375, height: 812 });
-await open("settings-general-hours.html");
+await open("settings-downloads-hours.html");  // the busiest row since DASH-779
 await page.waitForTimeout(600);
 const mrow = await page.evaluate(() => {
-  const nav = document.querySelector('.site-header__tabs nav[aria-label="General"]');
+  const nav = document.querySelector('.site-header__tabs nav[aria-label="Find and download"]');
   const as = [...nav.querySelectorAll("a")];
   const label = (a) => a.querySelector(".menu-tabs__label").getBoundingClientRect().width > 2;
   return { compact: nav.classList.contains("is-compact"), tabs: as.length, minW: Math.min(...as.map((a) => a.getBoundingClientRect().width)),
     named: as.filter(label).map((a) => a.textContent.trim()), current: as.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent.trim()) };
 });
-check("MENU3-02", "General has seven tabs and at 375 px shows icons only", mrow.tabs === 7 && mrow.compact, JSON.stringify(mrow));
+check("MENU3-02", "Find and download has eight tabs and at 375 px shows icons only", mrow.tabs === 8 && mrow.compact, JSON.stringify(mrow));
 check("MENU3-02", "every tab is at least 44 px wide", mrow.minW >= 43.9, String(mrow.minW));
 check("MENU3-02", "only the current tab, Hours, shows its name", mrow.named.join() === "Hours" && mrow.current.join() === "Hours", JSON.stringify(mrow));
-await page.locator('.site-header__tabs nav[aria-label="General"] a').first().focus();
+await page.locator('.site-header__tabs nav[aria-label="Find and download"] a').first().focus();
 await page.keyboard.press("ArrowRight");
 const mmoved = await page.evaluate(() => ({ text: document.activeElement.textContent.trim(), named: document.activeElement.querySelector(".menu-tabs__label").getBoundingClientRect().width > 2 }));
-check("MENU3-03", "the right arrow moves focus to the next tab, which shows its name", mmoved.text === "Appearance" && mmoved.named, JSON.stringify(mmoved));
+check("MENU3-03", "the right arrow moves focus to the next tab, which shows its name", mmoved.text === "Download apps" && mmoved.named, JSON.stringify(mmoved));
 await page.keyboard.press("End");
 // The row scrolls the focused tab into view a frame after the focus (and the name opens a little wider), so wait for that, not for a time.
-const lastInView = () => page.evaluate(() => { const a = document.activeElement, n = a.closest("nav"); const r = a.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.textContent.trim() === "Backup/Logs" && r.right <= b.right + 1 && r.left >= b.left - 1; });
-await page.waitForFunction(() => { const a = document.activeElement, n = a.closest("nav"); if (!n) return false; const r = a.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.textContent.trim() === "Backup/Logs" && r.right <= b.right + 1 && r.left >= b.left - 1; }, null, { timeout: 3000 }).catch(() => {});
+const lastInView = () => page.evaluate(() => { const a = document.activeElement, n = a.closest("nav"); const r = a.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.textContent.trim() === "Comics" && r.right <= b.right + 1 && r.left >= b.left - 1; });
+await page.waitForFunction(() => { const a = document.activeElement, n = a.closest("nav"); if (!n) return false; const r = a.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.textContent.trim() === "Comics" && r.right <= b.right + 1 && r.left >= b.left - 1; }, null, { timeout: 3000 }).catch(() => {});
 check("MENU3-03", "End goes to the last tab, in view", await lastInView());
 await page.keyboard.press("Home");
-check("MENU3-03", "Home goes to the first tab", await page.evaluate(() => document.activeElement.textContent.trim()) === "General");
+check("MENU3-03", "Home goes to the first tab", await page.evaluate(() => document.activeElement.textContent.trim()) === "Indexers");
 check("MENU3-04", "an icon-only tab has a tooltip, and the page does not scroll sideways",
-  await page.evaluate(() => document.querySelector('.site-header__tabs nav[aria-label="General"] a:not([aria-current]):not(:focus)').dataset.tooltip.length > 0) && await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
+  await page.evaluate(() => document.querySelector('.site-header__tabs nav[aria-label="Find and download"] a:not([aria-current]):not(:focus)').dataset.tooltip.length > 0) && await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
 await page.setViewportSize({ width: 1280, height: 860 });
 await page.waitForTimeout(500);
-check("MENU3-05", "at 1280 px General shows every name", await page.evaluate(() => !document.querySelector('.site-header__tabs nav[aria-label="General"]').classList.contains("is-compact")));
+check("MENU3-05", "at 1280 px Find and download shows every name", await page.evaluate(() => !document.querySelector('.site-header__tabs nav[aria-label="Find and download"]').classList.contains("is-compact")));
 
 // DASH-595: Plex signs in with its own link code, or the token is pasted. Starboard never reads it from Plex's container;
 // the token stays on the server; nothing is asked of plex.tv once the panel is closed. plex.tv is a made-up stand-in here.
@@ -1640,7 +1653,7 @@ await page.evaluate(() => localStorage.setItem("starboard.topic-tabs", "off"));
 await open("settings-general-lists.html");
 await page.locator("#dr-films-list").waitFor({ timeout: 10000 });
 check("DR-01", "Lists has a section for each Discover area, after its own, in the Discover menu's order",
-  (await headings()).endsWith("Films|TV|Music|Radio|Books|Audiobooks"), await headings());
+  (await headings()).replace(/\|Lists$/, "").endsWith("Films|TV|Music|Radio|Books|Audiobooks"), await headings());  // Reelix's import lists follow (DASH-779)
 await page.evaluate(() => localStorage.removeItem("starboard.topic-tabs"));
 const asked = [];
 const askedFor = (r) => { const m = r.url().match(/discover-layout\?tab=(\w+)/); if (m) asked.push(m[1]); };
@@ -3424,8 +3437,8 @@ check("UI-01", "the library's notice builder gives the right role, icon and tone
 console.log("\n== PTI Settings by plug-in");
 await page.setViewportSize({ width: 375, height: 812 });
 await open("settings-plugin.html?id=notifications");
-const ptiNav = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Plug-ins"] a')].map((a) => a.textContent.trim()));
-check("PTI-01", "the Plug-ins menu has Manage and Catalogue only, no tab for each plug-in", ptiNav.length === 2, JSON.stringify(ptiNav));
+const ptiNav = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Apps and plug-ins"] a')].map((a) => a.textContent.trim()));
+check("PTI-01", "Apps and plug-ins has Your apps, Reelix, Plug-ins and Catalogue, no tab for each plug-in (DASH-779)", ptiNav.join("|") === "Your apps|Reelix|Plug-ins|Catalogue", JSON.stringify(ptiNav));
 await page.waitForTimeout(500);  // pluginCrumbs reads the registry after the session
 const ptiCrumb = await page.evaluate(() => {
   const a = document.querySelectorAll(".crumbs li a")[1]; return { href: a?.getAttribute("href") || "", text: a?.textContent || "" }; });

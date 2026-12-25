@@ -434,7 +434,7 @@ async function radioNote() {
     el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: title }), el("p", { text })), action));
   if (!s.connected) {
     $(".page-head").after(box("Bring in radio shows already on disk", "Reelix does not read Audiobookshelf's Radio library yet, so it cannot find the shows you have. Connect it once in Settings, Reelix, Radio.",
-      el("a", { class: "btn", href: "/settings-reelix.html#rx-radio-h" }, "Connect it")));
+      el("a", { class: "btn", href: "/settings-radio.html#rx-radio-h" }, "Connect it")));
     return;
   }
   if (!s.waiting) return;

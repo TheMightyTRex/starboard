@@ -4,7 +4,7 @@
 function radioSourcesSection() {
   const body = el("div", { class: "stack-4" });
   const unlock = () => el("div", { class: "actions" }, el("button", { type: "button", class: "btn", onclick: open }, icon("lock"), "Show the sources"));
-  const locked = () => body.replaceChildren(el("p", { class: "small muted", text: "Reelix keeps these behind its admin password, so Starboard asks for it before showing them." }), unlock());
+  const locked = () => body.replaceChildren(rxLockedNote(), unlock());
   async function open() {
     body.replaceChildren(el("p", { class: "muted", text: "Asking Reelix…" }));
     try { const r = await rxCall("radio", "sources", {}, "show the radio sources"); if (!r) { locked(); return; } draw(r); }
@@ -74,6 +74,7 @@ function radioSourcesSection() {
       choice("radio-language", "Language searches prefer", s.languages, s.language, "")), form);
   }
   locked();
+  rxAutoOpen(body, open);
   return section("radio-sources", "Sources", "Where Reelix finds radio programmes when you search or follow a show.", body);
 }
 
@@ -184,7 +185,7 @@ function radioLibrarySection() {
     });
     redraw(body, [
       !r.read ? notice("warning", "Reelix has not read the library yet", "Connect Audiobookshelf's Radio library in Settings, Reelix, Radio, then read it.",
-        el("a", { class: "btn", href: "/settings-reelix.html#rx-radio-h" }, "Connect it")) : null,
+        el("a", { class: "btn", href: "/settings-radio.html#rx-radio-h" }, "Connect it")) : null,
       r.shows_waiting ? notice("info", `${r.shows_waiting} ${r.shows_waiting === 1 ? "podcast is" : "podcasts are"} not in your library yet`,
         `${r.shows_waiting_files} files in all. Starboard finds each one on Reelix's radio sources and brings it in. Nothing is moved.`,
         el("a", { class: "btn", href: "/library-radio.html" }, "Bring them in")) : null,

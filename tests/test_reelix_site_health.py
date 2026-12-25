@@ -92,7 +92,7 @@ class Line(unittest.TestCase):
     def test_the_line_with_a_link_to_the_page_that_lists_them(self):
         rsh.record(self.dir.name, [{"enabled": True}] * 39 + [{"enabled": False}] + [{"enabled": True}])
         got = self.line(checks("A", "B", "C"))
-        self.assertEqual(got, {"r1": {"text": "3 of 40 sites failing", "href": "/settings-reelix.html#rx-indexers"}})
+        self.assertEqual(got, {"r1": {"text": "3 of 40 sites failing", "href": "/settings-indexers.html#rx-indexers"}})
 
     def test_reelix_not_answering_says_nothing(self):
         rsh.record(self.dir.name, [{"enabled": True}] * 40)

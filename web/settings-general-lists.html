@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/css/parts/settings-fields.css">
 <link rel="stylesheet" href="/css/parts/people-grid.css">
 <link rel="stylesheet" href="/css/parts/settings-form.css">
+<link rel="stylesheet" href="/css/parts/tag-input.css">
 <link rel="stylesheet" href="/css/settings.css">
 <script src="/js/components.js" data-manual></script>
 <script src="/js/parts/error-summary.js"></script>
@@ -31,12 +32,14 @@
 <script src="/js/parts/settings-fields.js"></script>
 <script src="/js/parts/people-grid.js"></script>
 <script src="/js/parts/settings-form.js"></script>
+<script src="/js/parts/tag-input.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/settings-core.js" defer></script>
 <script src="/js/settings-schema.js" defer></script>
 <script src="/js/settings-general.js" defer></script>
 <script src="/js/media-types.js" defer></script>
 <script src="/js/library-settings.js" defer></script>
+<script src="/js/reelix-settings.js" defer></script>
 </head>
 <body class="page-settings with-rail">
 <!-- shell:start (filled in by starboard/shell.py; edit the menus there) -->
@@ -49,9 +52,10 @@
       <p class="page-head__summary">What Coming up shows, how long lists load, the Library's views, and which rows each area of Discover shows. Changes apply at once.</p>
     </div>
   </div>
-  <div class="settings-sections" id="general-sections" data-parts="gn-up gn-scroll" aria-busy="true"></div>
+  <div class="settings-sections" id="general-sections" data-parts="gn-up" aria-busy="true"></div>
   <div class="settings-sections" id="library-views"></div>
   <div class="settings-sections" id="discover-areas" data-parts="dr-films dr-tv dr-music dr-radio dr-books dr-audiobooks"></div>
+  <div class="settings-sections" data-reelix-sections="importlists" aria-busy="true"></div>
 </div>
 </main>
 </body>

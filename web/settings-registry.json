@@ -76,9 +76,9 @@
 "id": "folders",
 "title": "Media folders",
 "group": "setup",
-"page": "settings-reelix.html#rx-folders",
+"page": "settings-folders.html#rx-folders",
 "important": true,
-"advanced": true,
+"advanced": false,
 "owner": "reelix",
 "step": "folders",
 "keywords": "library paths movies series music books where media is"
@@ -120,7 +120,7 @@
 "id": "indexers",
 "title": "Indexers (sites to search)",
 "group": "find",
-"page": "settings-reelix.html#rx-indexers",
+"page": "settings-indexers.html#rx-indexers",
 "important": true,
 "advanced": false,
 "owner": "reelix",
@@ -128,15 +128,37 @@
 "keywords": "indexers sites to search trackers prowlarr torrent usenet sites failing dead"
 },
 {
+"id": "site-list",
+"title": "Site list updates",
+"group": "find",
+"page": "settings-indexers.html#rx-sitelist",
+"important": false,
+"advanced": false,
+"owner": "reelix",
+"step": "sites",
+"keywords": "indexer list update prowlarr definitions cardigann"
+},
+{
 "id": "download-apps",
 "title": "Download apps",
 "group": "find",
-"page": "settings-reelix.html#rx-downloadclients",
+"page": "settings-download-apps.html#rx-downloadclients",
 "important": true,
-"advanced": true,
+"advanced": false,
 "owner": "reelix",
 "step": "sites",
 "keywords": "qbittorrent nzbget sabnzbd clients downloaders"
+},
+{
+"id": "path-mappings",
+"title": "Path mappings",
+"group": "find",
+"page": "settings-download-apps.html#rx-mappings",
+"important": false,
+"advanced": true,
+"owner": "reelix",
+"step": "",
+"keywords": "remote path mapping folder download docker"
 },
 {
 "id": "vpn",
@@ -164,7 +186,7 @@
 "id": "quality",
 "title": "Language and picture quality",
 "group": "find",
-"page": "settings-reelix.html#rx-basics",
+"page": "settings-quality.html#rx-basics",
 "important": true,
 "advanced": false,
 "owner": "reelix",
@@ -175,9 +197,9 @@
 "id": "tmdb",
 "title": "Films and series information",
 "group": "find",
-"page": "settings-reelix.html#rx-information",
+"page": "settings-quality.html#rx-information",
 "important": false,
-"advanced": true,
+"advanced": false,
 "owner": "reelix",
 "step": "films",
 "keywords": "tmdb key metadata posters"
@@ -249,6 +271,17 @@
 "keywords": "radio stations podcasts sources shows"
 },
 {
+"id": "rx-radio",
+"title": "Radio shows you already have",
+"group": "watch",
+"page": "settings-radio.html#rx-radio",
+"important": false,
+"advanced": false,
+"owner": "reelix",
+"step": "",
+"keywords": "audiobookshelf radio library connect reelix"
+},
+{
 "id": "radio-link",
 "title": "Add a show from a link",
 "group": "watch",
@@ -318,9 +351,9 @@
 "id": "import-lists",
 "title": "Reelix import lists",
 "group": "watch",
-"page": "settings-reelix.html#rx-importlists",
+"page": "settings-general-lists.html#rx-importlists",
 "important": false,
-"advanced": true,
+"advanced": false,
 "owner": "reelix",
 "step": "",
 "keywords": "trakt imdb lists follow"
@@ -329,9 +362,9 @@
 "id": "rx-media",
 "title": "Reelix media server connections",
 "group": "watch",
-"page": "settings-reelix.html#rx-mediaservers",
+"page": "settings-jellyfin.html#rx-mediaservers",
 "important": false,
-"advanced": true,
+"advanced": false,
 "owner": "reelix",
 "step": "",
 "keywords": "link jellyfin plex emby to reelix"
@@ -439,12 +472,23 @@
 "id": "requests",
 "title": "Requests (let other people ask)",
 "group": "people",
-"page": "settings-reelix.html#rx-requests",
+"page": "settings-people.html#rx-requests",
+"important": false,
+"advanced": false,
+"owner": "reelix",
+"step": "people",
+"keywords": "request approval seerr"
+},
+{
+"id": "rx-people",
+"title": "People in Reelix",
+"group": "people",
+"page": "settings-people.html#rx-people",
 "important": false,
 "advanced": true,
 "owner": "reelix",
 "step": "people",
-"keywords": "request approval seerr"
+"keywords": "reelix users accounts admin"
 },
 {
 "id": "who",
@@ -527,7 +571,7 @@
 "id": "design",
 "title": "Design",
 "group": "look",
-"page": "settings-general.html#gn-design",
+"page": "settings-general-appearance.html#gn-design",
 "important": false,
 "advanced": true,
 "owner": "starboard",
@@ -538,7 +582,7 @@
 "id": "long-lists",
 "title": "Long lists",
 "group": "look",
-"page": "settings-general.html#gn-scroll",
+"page": "settings-general-appearance.html#gn-scroll",
 "important": false,
 "advanced": false,
 "owner": "starboard",
@@ -560,9 +604,9 @@
 "id": "rx-notify",
 "title": "Reelix notifications",
 "group": "look",
-"page": "settings-reelix.html#rx-notifications",
+"page": "settings-general-alerts.html#rx-notifications",
 "important": false,
-"advanced": true,
+"advanced": false,
 "owner": "reelix",
 "step": "alerts",
 "keywords": "reelix alerts messages"
@@ -646,14 +690,25 @@
 },
 {
 "id": "rx-extras",
-"title": "Reelix extras (naming, files, books, music)",
+"title": "Reelix extras (naming, files, subtitles, tags, books, music)",
 "group": "adv",
-"page": "settings-reelix.html#rx-library",
+"page": "settings-reelix-extras.html",
 "important": false,
 "advanced": true,
 "owner": "reelix",
 "step": "",
 "keywords": "naming files path mappings tags"
+},
+{
+"id": "rx-subtitles",
+"title": "Subtitles",
+"group": "adv",
+"page": "settings-reelix-extras.html#rx-subtitles",
+"important": false,
+"advanced": false,
+"owner": "reelix",
+"step": "",
+"keywords": "subtitles bazarr languages srt"
 },
 {
 "id": "ms-extras",
@@ -693,10 +748,6 @@
 "Usenet providers"
 ],
 "settings-downloads-hours.html": [
-"find",
-"Download hours"
-],
-"settings-general-hours.html": [
 "find",
 "Download hours"
 ],
@@ -839,6 +890,26 @@
 "settings-releases.html": [
 "adv",
 "Release notes"
+],
+"settings-indexers.html": [
+"find",
+"Indexers (sites to search)"
+],
+"settings-download-apps.html": [
+"find",
+"Download apps"
+],
+"settings-quality.html": [
+"find",
+"Language and picture quality"
+],
+"settings-folders.html": [
+"setup",
+"Media folders"
+],
+"settings-reelix-extras.html": [
+"adv",
+"Reelix extras"
 ]
 }
 }

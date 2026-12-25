@@ -20,9 +20,10 @@ class Menu(unittest.TestCase):
     def test_the_tabs_are_general_s(self):
         settings = next(items for key, _n, _i, items in shell.MENU if key == "settings")
         groups = {name: [p for p, _l, _i in pages] for name, _icon, pages in settings}
-        for page, label in NEW.items():
-            self.assertIn(page, groups["General"])
-            self.assertEqual(shell.PAGES[page], ("settings", [n for n, _i, _p in settings].index("General")))
+        # Since DASH-779 each is in the group of its job: Alerts in Display and alerts, Performance in Keep it healthy.
+        for page, group in (("settings-general-alerts.html", "Display and alerts"), ("settings-general-performance.html", "Keep it healthy")):
+            self.assertIn(page, groups[group])
+            self.assertEqual(shell.PAGES[page], ("settings", [n for n, _i, _p in settings].index(group)))
         self.assertNotIn("Alerts", groups)
         self.assertNotIn("Performance", groups)
         labels = [(p, l) for _name, _icon, pages in settings for p, l, _i in pages]

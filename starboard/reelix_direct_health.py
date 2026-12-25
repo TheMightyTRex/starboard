@@ -20,7 +20,7 @@ import time
 FILE = "reelix-direct-health.json"
 KEEP_FOR = 7 * 86400  # a look older than this is not shown: it may be long put right
 UPDATE = {"label": "Apps, Updates", "href": "/apps-updates.html"}  # shown as "Put it right in Apps, Updates"
-SPOTIFY = {"label": "YouTube and Spotify", "href": "/settings-reelix.html#rx-direct-h"}
+SPOTIFY = {"label": "YouTube and Spotify", "href": "/settings-download-apps.html#rx-direct-h"}
 # What a failed YouTube download says when YouTube changed and the tools in Reelix are out of date.
 YOUTUBE_BROKE = re.compile(r"yt-dlp|sign in to confirm|http error 403|unable to extract|nsig|po token|player response|rustypipe", re.I)
 

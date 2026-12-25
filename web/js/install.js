@@ -1019,17 +1019,17 @@ function connectGuide(state, apps) {
       el("ul", {}, ...[
         // Until the set-ups ask for it (DASH-178), the TMDB key is the one setting still made in Reelix's own pages.
         el("li", {}, "Films and series information: add a free TMDB key, from themoviedb.org, in ",
-          el("a", { href: "/settings-reelix.html#rx-basics-h", text: "Settings, Reelix, Basic settings" }), ", if you did not give it in the Films and series step."),
+          el("a", { href: "/settings-quality.html#rx-basics-h", text: "Settings, Reelix, Basic settings" }), ", if you did not give it in the Films and series step."),
         el("li", {}, "Sites to search: the ones you chose are added. Each one's state, and the way to add more, is in ",
           el("a", { href: "/settings-reelix.html", text: "Settings, Reelix, Indexers (sites to search)" }), "."),
         has("jellyfin") || has("audiobookshelf") ? el("li", {}, `Reelix is connected to ${[has("jellyfin") ? "Jellyfin" : "", has("audiobookshelf") ? "Audiobookshelf" : ""].filter(Boolean).join(" and ")}, so new things show up there at once. Check it, or connect again, in `,
-          el("a", { href: "/settings-reelix.html#rx-mediaservers", text: "Settings, Reelix, Media servers" }), ".") : null,
+          el("a", { href: "/settings-jellyfin.html#rx-mediaservers", text: "Settings, Reelix, Media servers" }), ".") : null,
       ].filter(Boolean))));
   }
   if (has("qbittorrent") && has("reelix")) {
     steps.push(el("li", {}, el("strong", { text: "qBittorrent. " }), open("qbittorrent"), ". Starboard gave it a password of its own and saved it in Reelix, so nothing to do. ",
       "To sign in to qBittorrent yourself, choose a new password in its Options, Web UI, then change it for Reelix in ",
-      el("a", { href: "/settings-reelix.html#rx-downloadclients", text: "Settings, Reelix, Download apps" }), "."));
+      el("a", { href: "/settings-download-apps.html#rx-downloadclients", text: "Settings, Reelix, Download apps" }), "."));
   } else if (has("qbittorrent")) {
     steps.push(el("li", {}, el("strong", { text: "qBittorrent. " }), open("qbittorrent"), ". Its first password is in its log (on the server: ", code("docker logs qbittorrent"),
       "). Sign in as ", code("admin"), ", then choose your own password in Options, Web UI. In Options, Downloads, set the default save path to ", code("/data/downloads/torrents"), "."));

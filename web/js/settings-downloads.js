@@ -2,10 +2,10 @@
 
 // Settings, Downloads (DASH-226): the VPN (provider, connection, key; the location has its own block), the Usenet provider's server with
 // Test, and download hours. The same words as the set-ups (web/setup-answers.json). Each is its own level 2 page
-// (DASH-390); Download hours is the same field as Settings, General, Hours (downloadHoursSection), so it
-// asks the server for nothing more.
+// (DASH-390). Download hours is one page since DASH-779; its old General address opens it.
 async function startDownloadsSettings() {
   const root = $("#downloads-sections");
+  $("#usenet-section")?.append(usenetProviders());  // DASH-779: the one place for Usenet providers
   if (partsOf(root)?.includes("dl-speed")) { await speedLimitsPage(root); return; }  // DASH-578
   if (partsOf(root)?.includes("dl-qbittorrent")) { await appSettingsPage(root, "qbittorrent", "downloads", "qBittorrent"); return; }  // DASH-861
   if (!wants(root, "dl-vpn") && !wants(root, "dl-usenet")) {

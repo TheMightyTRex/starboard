@@ -119,7 +119,7 @@ if (sw && sw.role === "switch") {
 
 // T5b Appearance (DASH-389): Tab reaches Underline links among the accessibility options; Space applies it at once,
 // focus stays on the switch, and the saved note says so.
-await page.goto(`${base}/settings-general-appearance.html`);
+await page.goto(`${base}/settings-general-appearance.html#gn-access-h`);  // its own topic tab since Long lists joined (DASH-779)
 await settle();
 const under = await tabTo((f) => f.id === "ap-pref-underline", 80);
 check("T5b", "Underline links on Appearance can be reached with Tab", !!under);
@@ -1413,21 +1413,21 @@ if (sitesLink) {
   check("T-REELIXSITES", "it says how many and what it is about", /^\d+ (of \d+ )?sites? failing$|^All /.test(sitesLink.text), sitesLink.text);
   await page.keyboard.press("Enter");
   await page.waitForURL(/settings-reelix\.html/, { timeout: 8000 }).catch(() => {});
-  check("T-REELIXSITES", "Enter opens Settings, Reelix", /settings-reelix\.html#rx-indexers/.test(page.url()), page.url());
+  check("T-REELIXSITES", "Enter opens the Indexers page (DASH-779)", /settings-(reelix|indexers)\.html#rx-indexers/.test(page.url()), page.url());
 }
 
 // T-INDEXERS (DASH-780) Indexers (sites to search) by keyboard alone: General has the way in, Tab reaches it, Enter opens the
 // Reelix tab. The dead-indexer row is checked in journeys.mjs RX-01.
 {
-  await page.goto(`${base}/settings-general.html#gn-idx-h`);
+  // DASH-779: the way in is the first item on the Settings home's Find and download card, and the page is Indexers.
+  await page.goto(`${base}/settings-home.html`);
   await settle();
-  await page.locator("#gn-idx-h").waitFor({ timeout: 10000 }).catch(() => {});
-  const way = await tabTo((f) => f.tag === "A" && /^Open indexers \(sites to search\)$/.test(f.text), 200);
-  check("T-INDEXERS", "General has Open indexers (sites to search) in the Tab order", !!way, way ? way.text : "");
+  const way = await tabTo((f) => f.tag === "A" && /^Indexers \(sites to search\)$/.test(f.text), 200);
+  check("T-INDEXERS", "the Settings home has Indexers (sites to search) in the Tab order", !!way, way ? way.text : "");
   if (way) {
     await page.keyboard.press("Enter");
-    await page.waitForURL(/settings-reelix\.html/, { timeout: 8000 }).catch(() => {});
-    check("T-INDEXERS", "Enter opens Settings, Reelix at the indexers", /settings-reelix\.html#rx-indexers-h/.test(page.url()), page.url());
+    await page.waitForURL(/settings-indexers\.html/, { timeout: 8000 }).catch(() => {});
+    check("T-INDEXERS", "Enter opens the Indexers page", /settings-indexers\.html#rx-indexers/.test(page.url()), page.url());
     await settle();
     // The dead-indexer row (Not working, its reason, Turn off) is checked in journeys.mjs RX-01.
   }
@@ -1874,34 +1874,34 @@ check("T-GEN1", "the old address opens it", new URL(page.url()).pathname === "/s
 // End move along the row, the tab with focus shows its name, focus is never lost and stays in view, Enter opens the page, and a
 // change of text size keeps focus on the same link.
 await page.setViewportSize({ width: 375, height: 812 });
-await page.goto(`${base}/settings-general-hours.html`);
+await page.goto(`${base}/settings-downloads-hours.html`);  // the busiest row since DASH-779
 await settle();
-const rowNav = page.locator('.site-header__tabs nav[aria-label="General"]');
+const rowNav = page.locator('.site-header__tabs nav[aria-label="Find and download"]');
 const rowFocus = () => page.evaluate(() => { const a = document.activeElement, n = a.closest("nav"); const r = a.getBoundingClientRect(), b = n ? n.getBoundingClientRect() : r;
   return { text: a.textContent.trim(), inNav: !!n, named: !!a.querySelector(".menu-tabs__label") && a.querySelector(".menu-tabs__label").getBoundingClientRect().width > 2, inView: r.left >= b.left - 1 && r.right <= b.right + 1 }; });
-const rowReached = await tabTo((f) => f.tag === "A" && /^General$/.test(f.text), 40);
+const rowReached = await tabTo((f) => f.tag === "A" && /^Indexers$/.test(f.text), 40);
 check("T-ROW1", "Tab reaches the first tab of the row", !!rowReached);
 let f = await rowFocus();
 check("T-ROW1", "the tab with focus shows its name", f.named && f.inNav, JSON.stringify(f));
 await page.keyboard.press("ArrowRight");
 f = await rowFocus();
-check("T-ROW1", "the right arrow moves to the next tab, in view, with its name", f.text === "Appearance" && f.named && f.inView, JSON.stringify(f));
+check("T-ROW1", "the right arrow moves to the next tab, in view, with its name", f.text === "Download apps" && f.named && f.inView, JSON.stringify(f));
 await page.keyboard.press("End");
 await page.waitForTimeout(300);
 f = await rowFocus();
-check("T-ROW1", "End goes to the last tab, in view", f.text === "Backup/Logs" && f.inView, JSON.stringify(f));
+check("T-ROW1", "End goes to the last tab, in view", f.text === "Comics" && f.inView, JSON.stringify(f));
 await page.keyboard.press("Home");
-check("T-ROW1", "Home goes to the first tab", (await rowFocus()).text === "General");
+check("T-ROW1", "Home goes to the first tab", (await rowFocus()).text === "Indexers");
 await page.evaluate(() => document.documentElement.classList.add("pref-text-175"));
 await page.waitForTimeout(500);
 f = await rowFocus();
-check("T-ROW1", "a larger text size keeps focus on the same link, in view", f.text === "General" && f.inView, JSON.stringify(f));
+check("T-ROW1", "a larger text size keeps focus on the same link, in view", f.text === "Indexers" && f.inView, JSON.stringify(f));
 await page.evaluate(() => document.documentElement.classList.remove("pref-text-175"));
 await page.keyboard.press("ArrowRight");
 await page.keyboard.press("Enter");
 await page.waitForLoadState("domcontentloaded");
 await settle();
-check("T-ROW1", "Enter opens the page, and its row shows that tab as current", new URL(page.url()).pathname === "/settings-general-appearance.html" && await rowNav.locator("a[aria-current=page]").textContent() === "Appearance");
+check("T-ROW1", "Enter opens the page, and its row shows that tab as current", new URL(page.url()).pathname === "/settings-download-apps.html" && (await rowNav.locator("a[aria-current=page]").textContent()).trim() === "Download apps");
 await page.setViewportSize({ width: 1280, height: 860 });
 
 // T-PLU Plug-in updates by keyboard (owner, 26 November 2026): Tab reaches Check now; Enter reads the
@@ -2363,7 +2363,10 @@ check("T-SERIES", "the result is said in the polite status and focus is not lost
 
 // T-SUBTITLES Settings, Reelix, Subtitles (DASH-862): Show subtitles asks for Reelix's password, focus lands on the first
 // setting (not the page), and a switch saves at once with focus kept on it and the save said.
-await page.goto(`${base}/settings-reelix.html#rx-subtitles`);
+// The Reelix sign-in is kept for the visit (DASH-779): lock it first, so the password step is walked here.
+await page.goto(`${base}/settings-reelix-extras.html#rx-subtitles`);
+await page.evaluate(() => api("/api/reelix/admin/visit/forget", { method: "POST", body: {} })).catch(() => {});
+await page.reload();
 await settle();
 const subShow = page.getByRole("button", { name: "Show subtitles" });
 await subShow.waitFor({ timeout: 10000 }).catch(() => {});
@@ -2411,9 +2414,11 @@ if (bzRead) {
 // T-REQDEFAULTS Settings, Reelix, Requests (DASH-892), under More settings: the folder and quality profile of each kind are
 // groups of choices named by their legend, reached after Reelix's password, and Down saves a new folder at once with the save
 // said and focus kept on the choice.
-await page.goto(`${base}/settings-reelix.html`);
+// Requests is on People since DASH-779; lock the kept sign-in first, so the password step is walked here too.
+await page.goto(`${base}/settings-people.html#rx-requests`);
+await page.evaluate(() => api("/api/reelix/admin/visit/forget", { method: "POST", body: {} })).catch(() => {});
+await page.reload();
 await settle();
-if (!(await page.locator("#advanced-switch").isChecked().catch(() => true))) { await page.locator("#advanced-switch").focus(); await page.keyboard.press("Space"); await page.waitForTimeout(400); }
 await page.locator("#topic-tabs [role=tab]", { hasText: /^Requests$/ }).first().click().catch(() => {});
 await page.waitForTimeout(400);
 const rqShow = page.getByRole("button", { name: "Show requests" });
@@ -2431,7 +2436,9 @@ await page.locator("[data-group=where-films] fieldset").first().locator("input[t
 await page.keyboard.press("ArrowDown");
 await page.waitForFunction(() => /Saved/.test([...document.querySelectorAll("[role=status], #announcer, .saved-note:not([hidden])")].map((n) => n.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
 const rqDone = await focus();
-check("T-REQDEFAULTS", "a new folder saves at once, the save is said and focus stays on the choice", /movie_folder-\d+$/.test(rqDone.id) && /Saved/.test(await said()), JSON.stringify(rqDone));
+// On People (DASH-779) the page's own notices come first, so the field's saved note is read itself.
+const rqSaid = await page.locator("[id$=movie_folder-saved]").first().textContent().catch(() => "");
+check("T-REQDEFAULTS", "a new folder saves at once, the save is said and focus stays on the choice", /movie_folder-\d+$/.test(rqDone.id) && /Saved/.test(rqSaid + (await said())), JSON.stringify(rqDone));
 
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);

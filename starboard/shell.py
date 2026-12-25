@@ -90,52 +90,50 @@ MENU = [
         # The Settings home (DASH-777, owner, 15 December 2026): search and the eight groups in the wizard's order. The rest of
         # this menu is as it was: the groups are in the side tree on the home and the breadcrumbs of every Settings page.
         ("Settings home", "house", [("settings-home.html", "Settings home", "house")]),
-        # Level 2 (owner, 13 November 2026: "The general sub menu should be on menu 2"; DASH-389).
-        ("General", "sliders-horizontal", [("settings-general.html", "General", "tags"),
-                                           ("settings-general-appearance.html", "Appearance", "sun"),
-                                           ("settings-general-lists.html", "Lists", "list"),
-                                           ("settings-general-hours.html", "Hours", "clock"),
-                                           # Owner, 26 November 2026 (DASH-584): Alerts and Performance are part of General now.
-                                           # Their old addresses move here (MOVED_PAGES in server.py).
-                                           ("settings-general-alerts.html", "Alerts", "bell"),
-                                           ("settings-general-performance.html", "Performance", "gauge"),
-                                           # Owner, 26 November 2026 (DASH-595): Backup and restore (it was System, Backup, then
-                                           # General) and Logs and feedback are one tab. The names are short so every tab keeps its
-                                           # name at 1280 pixels wide. The old addresses move here (MOVED_PAGES in server.py).
-                                           ("settings-general-backup.html", "Backup/Logs", "archive-restore")]),
-        ("Apps", "app-window", [("settings.html", "Manage apps", "app-window"), ("settings-install.html", "Your install", "layers"),
-                                ("settings-reelix.html", "Reelix", "film"),
-                                ("settings-jellyfin.html", "Jellyfin", "tv"), ("settings-audiobookshelf.html", "Audiobookshelf", "headphones"),
-                                # Owner, 19 December 2026 (DASH-584): the media server and Reelix get a tab here; every other app is a
-                                # plug-in. Tdarr is one, so its choices are on its plug-in's page (Settings, Plug-ins, Tdarr); the old
-                                # page stays for older links and Still to set up, under Plug-ins (TAB_OF).
-                                ("settings-dispatcharr.html", "Dispatcharr", "radio"),
-                                # DASH-863: Kapowarr is an app Install apps installs, as Dispatcharr is, so it has a tab here.
-                                ("settings-kapowarr.html", "Kapowarr", "book-open")]),
-        # Level 2 (owner, 13 November 2026: "VPN, Usenet and Download hours should be on menu 2"; DASH-390).
-        ("Downloads", "download", [("settings-downloads.html", "VPN", "lock"), ("settings-downloads-usenet.html", "Usenet", "server"),
-                                   ("settings-downloads-hours.html", "Download hours", "clock"),
-                                   ("settings-downloads-speed.html", "Speed limits", "gauge"),
-                                   # DASH-861 (batch A2): each download app's own settings, categories and folders.
-                                   ("settings-downloads-qbittorrent.html", "qBittorrent", "sliders-horizontal")]),
-        # Level 2 (owner, 13 November 2026: "All should have those on Menu 2"; DASH-391), as General and Downloads.
-        ("Radio", "radio", [("settings-radio.html", "Sources", "radio"), ("settings-radio-link.html", "Add a show from a link", "link"),
-                            ("settings-radio-library.html", "Your podcast library", "library"), ("settings-radio-logos.html", "Station logos", "layout-grid")]),
-        ("Security", "shield-check", [("settings-security.html", "Who can open the dashboard", "network"),
-                                      ("settings-security-password.html", "Password", "key-round"),
-                                      ("settings-security-signin.html", "Sign-in methods", "shield-check"),
-                                      ("settings-security-keys.html", "API keys", "lock"),
-                                      ("settings-security-ai.html", "Connect an AI tool", "bot"),
-                                      ("settings-security-sessions.html", "Sign out everywhere", "log-out")]),
+        # Level 2 is the eight groups of the Settings home, in the wizard's order (DASH-779, owner, 15 December 2026:
+        # "check all the settings and work out where everything should be"). Each setting is on the page of its job;
+        # an old address opens the new place (MOVED_PAGES in server.py, RX_MOVED in settings-reelix-page.js).
+        ("Set up your server", "server-cog", [("settings-general.html", "General", "tags"),
+                                               ("settings-install.html", "Your install", "layers"),
+                                               ("settings-folders.html", "Media folders", "folder")]),
+        # Indexers first (owner, 15 December 2026: the item he could not find); Download hours is one page (it was also in General).
+        ("Find and download", "download", [("settings-indexers.html", "Indexers", "search"),
+                                           ("settings-download-apps.html", "Download apps", "download"),
+                                           ("settings-downloads.html", "VPN", "lock"), ("settings-downloads-usenet.html", "Usenet", "server"),
+                                           ("settings-quality.html", "Quality", "sliders-horizontal"),
+                                           ("settings-downloads-hours.html", "Hours", "clock"),
+                                           ("settings-downloads-speed.html", "Speed limits", "gauge"),
+                                           ("settings-kapowarr.html", "Comics", "book-open")]),
+        # The media server's tab keeps one name (decision 7, 15 December 2026); the server's own name is in its heading.
+        ("Watch and listen", "tv", [("settings-jellyfin.html", "Media server", "tv"),
+                                    ("settings-audiobookshelf.html", "Audiobooks", "headphones"),
+                                    ("settings-radio.html", "Radio", "cast"), ("settings-radio-link.html", "Add a show", "link"),
+                                    ("settings-radio-library.html", "Podcasts", "library"), ("settings-radio-logos.html", "Station logos", "layout-grid"),
+                                    ("settings-dispatcharr.html", "Live TV", "radio"),
+                                    ("settings-general-lists.html", "Lists", "list")]),
+        # Level 2: Your apps, Reelix (a page of links to where its settings are), Plug-ins and Catalogue; a plug-in's own
+        # settings page has no tab (TAB_OF).
+        ("Apps and plug-ins", "app-window", [("settings.html", "Your apps", "app-window"), ("settings-reelix.html", "Reelix", "film"),
+                                             ("settings-plugins.html", "Plug-ins", "list-checks"),
+                                             ("settings-plugins-catalogue.html", "Catalogue", "layout-grid")]),
         # Owner, 26 November 2026 (DASH-589, single sign-on stage 1): the people who use the apps and their passwords in each.
-        ("People", "users", [("settings-people.html", "People", "users")]),
-        # Level 2: Manage and Catalogue (DASH-318). A plug-in has no tab of its own since DASH-781: its settings sit in a Settings group.
-        ("Plug-ins", "puzzle", [("settings-plugins.html", "Manage", "list-checks"),
-                                ("settings-plugins-catalogue.html", "Catalogue", "layout-grid")]),
-        ("Updates", "circle-arrow-up", [("settings-updates.html", "Updates", "circle-arrow-up"),
-                                         ("settings-updates-plugins.html", "Plug-ins", "puzzle"),
-                                         ("settings-releases.html", "Releases", "scroll-text"),
-                                         ("settings-restore.html", "Restore", "archive-restore")]),
+        ("People and access", "users", [("settings-people.html", "People", "users"),
+                                        ("settings-security.html", "Who can open", "network"),
+                                        ("settings-security-password.html", "Password", "key-round"),
+                                        ("settings-security-signin.html", "Sign-in methods", "shield-check"),
+                                        ("settings-security-keys.html", "API keys", "lock"),
+                                        ("settings-security-ai.html", "Connect an AI tool", "bot"),
+                                        ("settings-security-sessions.html", "Sign out everywhere", "log-out")]),
+        ("Display and alerts", "sun", [("settings-general-appearance.html", "Appearance", "sun"),
+                                       ("settings-general-alerts.html", "Alerts", "bell")]),
+        # Owner, 26 November 2026 (DASH-595): Backup and restore and Logs and feedback are one tab (DASH-780 splits them).
+        ("Keep it healthy", "heart-pulse", [("settings-updates.html", "Updates", "circle-arrow-up"),
+                                            ("settings-updates-plugins.html", "Plug-in updates", "puzzle"),
+                                            ("settings-general-backup.html", "Backup/Logs", "archive-restore"),
+                                            ("settings-restore.html", "Restore", "rotate-ccw"),
+                                            ("settings-general-performance.html", "Performance", "gauge")]),
+        ("More settings and about", "info", [("settings-releases.html", "Releases", "scroll-text"),
+                                             ("settings-reelix-extras.html", "Reelix extras", "film")]),
     ]),
 ]
 HOME = "index.html"  # the logo opens it
@@ -212,10 +210,15 @@ HELP = {
     "settings-general.html": ("topics/organise-categories.md", "organising apps into categories"),
     "settings-general-appearance.html": ("topics/display-and-accessibility.md", "the display, colours and accessibility"),
     "settings-general-lists.html": ("topics/coming-up.md", "what Coming up and the lists show"),
-    "settings-general-hours.html": ("topics/set-download-hours.md", "setting download hours"),
     "settings.html": ("topics/change-or-remove-an-app.md", "changing or removing an app"),
     "settings-install.html": ("topics/change-your-install.md", "changing your install"),
     "settings-reelix.html": ("topics/change-reelix-settings.md", "changing Reelix's settings"),
+    # Reelix's settings by job (DASH-779)
+    "settings-indexers.html": ("topics/choose-sites-to-search.md", "choosing Reelix's indexers (sites to search)"),
+    "settings-download-apps.html": ("topics/control-your-download-apps.md", "your download apps"),
+    "settings-quality.html": ("topics/change-reelix-settings.md", "changing Reelix's settings"),
+    "settings-folders.html": ("topics/change-reelix-settings.md", "changing Reelix's settings"),
+    "settings-reelix-extras.html": ("topics/change-reelix-settings.md", "changing Reelix's settings"),
     "settings-jellyfin.html": ("topics/choose-your-media-server.md", "your media server"),  # the active media server's tab (Jellyfin, Plex or Emby)
     "settings-audiobookshelf.html": ("README.md#jellyfin-and-audiobookshelf", "Jellyfin and Audiobookshelf"),
     "settings-tdarr.html": ("README.md#jellyfin-and-audiobookshelf", "Jellyfin and Audiobookshelf"),
@@ -264,6 +267,8 @@ for key, _, _, items in MENU:
 # Pages with no tab of their own show the page they open from as current: the guides open from Settings,
 # General, and Copy settings from Manage apps.
 TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "settings-tdarr.html": "settings-plugins.html", "settings-bazarr.html": "settings-reelix.html", "settings-janitorr.html": "settings.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
+          # qBittorrent is a download app: its page opens from Download apps (DASH-779).
+          "settings-downloads-qbittorrent.html": "settings-download-apps.html",
           # An item's page shows its Library tab as current.
           "library-film.html": "library-films.html", "library-tv-show.html": "library-tv.html", "library-artist.html": "library-music.html",
           "library-radio-show.html": "library-radio.html", "library-book.html": "library-books.html",
