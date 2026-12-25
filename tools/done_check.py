@@ -21,7 +21,11 @@ Environment:
   SKIP=a,b            leave these steps out (also labelled as partial)
   FAIL_FAST=1         stop at the first new failure
   CHANGED_ONLY=1      with a shared script or style file changed, check the fixed sample of pages, not every page
-  FULL=1              run every step, and the accessibility steps on every page, whatever changed
+  FULL=1              run every step, and the accessibility steps on every page, whatever changed (before a release)
+  PARALLEL=3          how many slow browser steps run side by side (1 to 3; the other lanes wait for a heavy-job slot)
+  HEAVY_RUN=PATH      the slot wrapper for the other lanes (default /mnt/pool/build-cache/heavy-run-wt2; without it, 1 lane)
+Without FULL=1 the slow steps run only when a changed file needs them: the table STEP_TABLE below says which, and the
+summary names each step left out and why. Unit, help, verbose, words, private and the other quick checks always run.
   DONE_CHECK_OUT=DIR  where the summary and logs go (default done-check-out in the repository)
 Ports for the example servers are picked when the run starts (free blocks of four, locked in STARBOARD_PORT_LOCKS), so
 runs at the same time do not clash; A11Y_PORT, JOURNEYS_PORT, HIDDEN_POLLS_PORT and CARDS_PORT set them by hand.
@@ -30,6 +34,7 @@ talks to Reelix changed or with FULL=1; REELIX_SRC and BENCH_TARGET say where th
 """
 import atexit
 import fcntl
+import fnmatch
 import json
 import os
 import pathlib
@@ -38,6 +43,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -55,6 +61,93 @@ FLAKY = [
     ("tasks", "T-ADD", "T-ADD, the Shift+Tab walk of the Add slide-out"),
     ("hidden", "HID-0", "the hidden-tab timer (HID-02 and HID-03)"),
 ]
+
+# Which steps a change needs (DASH-899). The cheap steps always run; the slow ones below run only when a changed file
+# needs them. Each changed file takes the first row whose pattern it matches (fnmatch: * also matches /). A file no row
+# matches needs every slow step, and so does any change with FULL=1, so the table leans towards running a step.
+# The contract step keeps its own rule (a file that talks to Reelix), and axe, order and layout still check only the
+# pages a change touches (tools/changed-pages.py).
+SLOW = ["api", "journeys", "hidden", "axe", "order", "tasks", "layout", "cards"]
+BROWSER = {"journeys", "hidden", "axe", "order", "tasks", "layout", "cards"}
+A11Y = {"axe", "order", "tasks", "layout"}
+API = {"api"}
+NONE = set()
+STEP_TABLE = [
+    # pattern                          slow steps it needs  what it is
+    ("docs/help/developers/*",          API,                 "developer help (the API checks read it)"),
+    ("docs/api/*",                      API,                 "developer help (the API checks read it)"),
+    ("docs/*",                          NONE,                "help or docs"),
+    ("changelog.d/*",                   NONE,                "a changelog fragment"),
+    ("*.md",                            NONE,                "a Markdown file"),
+    ("help-centre.json",                NONE,                "the help site's settings"),
+    (".github/*",                       NONE,                "GitHub workflows and templates (the checks step reads them)"),
+    ("tests/test_*.py",                 NONE,                "a unit test (the unit step runs it)"),
+    ("tools/journeys.sh",               {"journeys"},        "the journeys"),
+    ("tools/journeys/*",                {"journeys"},        "the journeys"),
+    ("tools/a11y.sh",                   A11Y,                "the accessibility checks"),
+    ("tools/a11y/*",                    A11Y,                "the accessibility checks"),
+    ("tools/hidden-polls.sh",           {"hidden"},          "the hidden tab check"),
+    ("tools/card-align.sh",             {"cards"},           "the card rows check"),
+    ("tools/check-api.sh",              API,                 "the API checks"),
+    ("tools/api_compat.py",             API,                 "the API checks"),
+    ("tools/oasdiff-check.sh",          API,                 "the API checks"),
+    ("tools/make_openapi.py",           API,                 "the API checks"),
+    ("tools/make_api_reference.py",     API,                 "the API checks"),
+    ("tools/make_llms_full.py",         API,                 "the API checks"),
+    ("tools/update_smoke.py",           API,                 "the API checks"),
+    ("tools/checks.sh",                 NONE,                "a cheap check (always runs)"),
+    ("tools/checks/*",                  NONE,                "a cheap check (always runs)"),
+    ("tools/check_*.py",                NONE,                "a cheap check (always runs)"),
+    ("tools/check-help*.py",            NONE,                "a cheap check (always runs)"),
+    ("tools/check-private.sh",          NONE,                "a cheap check (always runs)"),
+    ("tools/verbose-check.py",          NONE,                "a cheap check (always runs)"),
+    ("tools/changelog.py",              NONE,                "a cheap check (always runs)"),
+    ("tools/ds_pinned.py",              NONE,                "a cheap check (always runs)"),
+    ("tools/*-allowed.txt",             NONE,                "a cheap check's list (always runs)"),
+    ("tools/done-check-baseline.json",  NONE,                "the done-check's known failures"),
+    ("tools/release_notes.py",          NONE,                "a release tool"),
+    ("tools/bench/*",                   NONE,                "the benchmarks (not part of the done-check)"),
+    ("tools/vm/*",                      NONE,                "the virtual machine tests (not part of the done-check)"),
+    ("_typos.toml",                     NONE,                "a cheap check's settings"),
+    ("ruff.toml",                       NONE,                "a cheap check's settings"),
+    ("biome.jsonc",                     NONE,                "a cheap check's settings"),
+    # Everything else, web/ and starboard/ included, needs every slow step.
+]
+
+
+def choose_steps(files, full=False):
+    """(the slow steps the change needs, {step: why it is left out}, [one line for each table row used])."""
+    if full or not files:
+        why = "FULL=1" if full else "no changed file found against BASE"
+        return set(SLOW), {}, [f"every step ({why})"]
+    need, used = set(), {}
+    for f in files:
+        row = next((r for r in STEP_TABLE if fnmatch.fnmatch(f, r[0])), None)
+        pattern, steps, what = row if row else ("(no row)", set(SLOW), "not in the table, so every step")
+        need |= steps
+        used.setdefault((pattern, what), []).append(f)
+    rows = [f"{pattern}: {what} ({len(fs)} file{'s' if len(fs) != 1 else ''}, for example {fs[0]})"
+            for (pattern, what), fs in used.items()]
+    kinds = sorted({what for (_, what) in used})
+    skipped = {s: "only " + "; ".join(kinds) + " changed, and none of it needs this step" for s in SLOW if s not in need}
+    return need, skipped, rows
+
+
+# Side by side (DASH-899): the slow browser steps run in up to PARALLEL lanes (default 3, the machine's heavy-job
+# slots). Lane 1 runs in the slot this done-check already holds; each other lane takes a slot of its own through
+# HEAVY_RUN (default /mnt/pool/build-cache/heavy-run-wt2) for each command, so the machine never runs more than three
+# heavy jobs. Without HEAVY_RUN, or with PARALLEL=1, they run one after another. The longest go first.
+HEAVY_RUN = os.environ.get("HEAVY_RUN", "/mnt/pool/build-cache/heavy-run-wt2")
+LONGEST_FIRST = ["journeys", "axe", "tasks", "order", "hidden", "layout", "cards"]
+
+
+def lanes():
+    try:
+        n = max(1, min(3, int(os.environ.get("PARALLEL", "3"))))
+    except ValueError:
+        n = 3
+    return n if os.access(HEAVY_RUN, os.X_OK) else 1
+
 
 # Ports (B8): each step that starts an example server gets its own block of four free ports (the server, its made-up
 # apps, the sign-in stand-in and rclone's listener stand-in), reserved when the run starts and held by a lock file in
@@ -301,8 +394,10 @@ def changes():
     if os.environ.get("FULL"):
         pages, shared = mod.all_pages(), True
         kinds = {k: True for k in kinds}  # every step runs, whatever changed (a change to the tools themselves included)
+    need, skipped, rows = choose_steps(files, bool(os.environ.get("FULL")))
     return {"files": files, "pages": pages, "reasons": reasons, "kinds": kinds, "shared": shared,
-            "all": shared and not sample or bool(os.environ.get("FULL")), "ok": True}
+            "all": shared and not sample or bool(os.environ.get("FULL")), "ok": True,
+            "need": need, "skipped": skipped, "rows": rows}
 
 
 def page_arg(ch):
@@ -343,17 +438,17 @@ def steps(ch):
         ("hidden", "Hidden tab: no timer or request while the tab is hidden",
          {"cmds": [["bash", "tools/hidden-polls.sh"]]} if docker else nodocker, parse_named_lines),
         ("axe", "Accessibility: axe, WCAG 2.2 AA",
-         {**a11y_run(ch, {}), "json": ROOT / "tools/a11y/a11y.json", "clean": clean_json} if docker and web and pages_ok
+         {**a11y_run(ch, {}), "json": ROOT / "tools/a11y/a11y.json", "clean": clean_json[:1]} if docker and web and pages_ok
          else (nodocker if not docker else no_pages), parse_axe),
         ("order", "Accessibility: reading and Tab order",
-         {**a11y_run(ch, {"ORDER": "1"}), "json": ROOT / "tools/a11y/order.json", "clean": clean_json} if docker and web and pages_ok
+         {**a11y_run(ch, {"ORDER": "1"}), "json": ROOT / "tools/a11y/order.json", "clean": clean_json[1:2]} if docker and web and pages_ok
          else (nodocker if not docker else no_pages), parse_order),
         ("tasks", "Accessibility: keyboard tasks",
          {"cmds": [["bash", "tools/a11y.sh"]], "env": {"TASKS": "1", "ORDER": "", "LAYOUT": ""}} if docker and (web or k["server"]) else
          (nodocker if not docker else "no page, script, style or server file changed"), parse_named_lines),
         ("layout", "Layout at large text, wide spacing and short windows",
          {"cmds": [["bash", "tools/a11y.sh"]], "env": {"LAYOUT": "1", "TASKS": "", "ORDER": "", "PAGES": "" if ch["all"] or not ch["pages"] else ",".join(ch["pages"])},
-          "clean": clean_json} if docker and k["css"] else (nodocker if not docker and k["css"] else "no style file in web/css changed"), parse_layout),
+          "clean": clean_json[2:]} if docker and k["css"] else (nodocker if not docker and k["css"] else "no style file in web/css changed"), parse_layout),
         ("cards", "Rows of cards line up (buttons, bands, titles, descriptions)",
          {"cmds": [["bash", "tools/card-align.sh"]], "env": {"STARBOARD_DESIGN_SYSTEM": str(LIBRARY)}}
          if docker and (LIBRARY / "tools/check_card_align.mjs").exists() and k["css"]
@@ -377,17 +472,25 @@ def steps(ch):
         ("checks", "Code and writing checks (Ruff, Biome, Vale, typos, workflows)",
          {"cmds": [["bash", "tools/checks.sh"]]} if docker else nodocker, parse_checks),
     ]
-    return steps
+    # The table (DASH-899): a slow step the change does not need is left out, with the reason in the summary.
+    return [(name, title, ch["skipped"][name] if name in ch.get("skipped", {}) else spec, parser)
+            for name, title, spec, parser in steps]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 
-def run_step(spec, log_path):
+def run_step(spec, log_path, lane=0):
+    """Lane 0 runs in this done-check's own slot; another lane runs each command through HEAVY_RUN, which waits for a
+    free heavy-job slot. Steps side by side each pick their own example-server ports (tools/ports.sh)."""
     env = {**os.environ, **{k: str(v) for k, v in spec.get("env", {}).items()}}
+    if spec.get("side_by_side"):
+        env["A11Y_PORT"] = ""  # the four tools/a11y.sh steps would share it
     for stale in spec.get("clean", []):
         stale.unlink(missing_ok=True)  # an old result file must never stand in for this run
     out, rc = [], 0
     for cmd in spec.get("cmds") or [spec["cmd"]]:
+        if lane:
+            cmd = [HEAVY_RUN, *cmd]
         proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                                 errors="replace", start_new_session=True)
         _running.append(proc)
@@ -431,6 +534,34 @@ def git_line(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
+def run_side_by_side(browser):
+    """Runs the slow browser steps in lanes (DASH-899) before the others: {name: (exit code, log, seconds)}."""
+    n = lanes()
+    if n < 2 or len(browser) < 2:
+        return {}
+    order = sorted(browser, key=lambda s: LONGEST_FIRST.index(s[0]) if s[0] in LONGEST_FIRST else 99)
+    queue, results, lock = list(order), {}, threading.Lock()
+    print(f"side by side: {', '.join(s[0] for s in order)} in {min(n, len(order))} lanes", flush=True)
+
+    def lane(i):
+        while True:
+            with lock:
+                if not queue:
+                    return
+                name, _title, spec, _parser = queue.pop(0)
+            began = time.time()
+            print(f"run   {name} (lane {i + 1}) ...", flush=True)
+            rc, log = run_step({**spec, "side_by_side": True}, OUT / "logs" / f"{name}.log", lane=i)
+            results[name] = (rc, log, time.time() - began)
+
+    threads = [threading.Thread(target=lane, args=(i,), daemon=True) for i in range(min(n, len(order)))]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    return results
+
+
 def main():
     only = [s for s in os.environ.get("ONLY", "").split(",") if s]
     skip = [s for s in os.environ.get("SKIP", "").split(",") if s]
@@ -448,9 +579,9 @@ def main():
     dirty = bool(git_line("status", "--porcelain", "--untracked-files=no"))
     started = time.time()
     rows, failed_steps, notes_all, flaky_seen = [], [], [], {}
-    for name, title, spec, parser in steps(ch):
-        if (only and name not in only) or name in skip:
-            continue
+    chosen = [s for s in steps(ch) if not ((only and s[0] not in only) or s[0] in skip)]
+    early = run_side_by_side([s for s in chosen if s[0] in BROWSER and not isinstance(s[2], str)])
+    for name, title, spec, parser in chosen:
         t = time.time()
         if isinstance(spec, str):
             # A step that cannot run for want of Docker cannot pass; one with nothing to check is just left out.
@@ -462,7 +593,11 @@ def main():
             continue
         log_path = OUT / "logs" / f"{name}.log"
         print(f"run   {name} ...", flush=True)
-        rc, log = run_step(spec, log_path)
+        if name in early:
+            rc, log, ran_for = early[name]
+            t = time.time() - ran_for
+        else:
+            rc, log = run_step(spec, log_path)
         ctx = {"json": spec.get("json")}
         found, notes = parser(log, ctx)
         found = {k: v for k, v in found.items() if v > 0}
@@ -505,6 +640,12 @@ def main():
              "", "| Step | Result | Seconds | Notes | Log |", "|---|---|---|---|---|"]
     for name, title, label, secs, log_path, detail in rows:
         lines.append(f"| {title} (`{name}`) | {label} | {secs} | {detail or '-'} | `{log_path}` |")
+    lines += ["", "Steps chosen by the files changed (the table in tools/done_check.py; FULL=1 runs every step):"]
+    lines += [f"- {r}" for r in ch["rows"]]
+    left = [n for n in SLOW if n in ch["skipped"] and not ((only and n not in only) or n in skip)]
+    lines += [f"- Left out: {', '.join(left)}. {ch['skipped'][left[0]].capitalize()}." if left else "- Left out: none."]
+    if early:
+        lines += [f"- Side by side, in up to {lanes()} heavy-job slots: {', '.join(n for n in LONGEST_FIRST if n in early)}."]
     lines += ["", f"Pages checked for accessibility: {'every page' if ch['all'] else (', '.join(ch['pages']) or 'none')}."]
     shown = [f"- {n}: {k}" for n, _, old, _ in notes_all for k in list(old)[:6]]
     if shown:

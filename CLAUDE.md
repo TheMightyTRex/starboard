@@ -29,7 +29,7 @@ Starboard is a lightweight, accessible dashboard for a home media server (Python
 - API, plug-in contract and smoke test: `bash tools/check-api.sh`.
 - Lint, writing rules and spelling: `tools/checks.sh` (about 15 seconds); `python3 tools/check-help.py` for help.
 - Browser journeys: `tools/journeys.sh`. Accessibility: `tools/a11y.sh`. Hidden tabs make no requests: `tools/hidden-polls.sh`.
-- Full check: `/mnt/pool/build-cache/heavy-run-wt2 tools/done-check.sh`. It takes about an hour. Run it once, on the final tip.
+- Done-check: `/mnt/pool/build-cache/heavy-run-wt2 tools/done-check.sh`. Run it once, on the final tip. It runs the slow steps a change's files need (`STEP_TABLE` in `tools/done_check.py`) and names the ones it leaves out. Every step runs only with `FULL=1`, before a release.
 - Once: `tools/install-hooks.sh` (keeps private details out of commits).
 
 ## How to change it
@@ -41,6 +41,8 @@ Starboard is a lightweight, accessible dashboard for a home media server (Python
 - Change shared parts in the design-system repository (its own worktree), never here. Starboard takes them with its `tools/sync.py`; never pass it `--help`.
 - After any change run the API contract tests and example plug-ins (`tools/check-api.sh`) before merging.
 - Help pictures and README screenshots wait for the release batch; do not retake them in a feature pull request.
+- Changelog: add `changelog.d/<task id>.md` (for example `changelog.d/DASH-899.md`); never change `CHANGELOG.md` outside a release (`CONTRIBUTING.md`).
+- Design system copies are checked against the commit in `design-system.pin`. A sync from design-system main moves the pin, in a pull request of its own.
 
 ## Rules for every change
 
