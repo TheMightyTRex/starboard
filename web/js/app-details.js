@@ -14,7 +14,7 @@ const AppDetails = (() => {
   const listeners = new Set();
 
   const sentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
-  const clock = (d = new Date()) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const clock = (d = new Date()) => formatWhen(d, "time");
   const service = (id) => state.config?.services.find((s) => s.id === id) || null;
   const hasOutside = () => state.config?.services.some((s) => s.enabled && s.outside_link);
   const hasUpdates = () => state.config?.services.some((s) => s.enabled && UPDATE_TYPES.includes(s.type));
@@ -177,7 +177,7 @@ const AppDetails = (() => {
     const line = [];
     if (st?.state === "up" && st.ms !== undefined) line.push(`Replied in ${st.ms} ms`);
     if (st?.follows) line.push(`Follows ${st.follows}`);
-    if (state.checkedAt) line.push(`checked at ${clock(state.checkedAt)}`);
+    if (state.checkedAt) line.push(`${SharedComponents.checkedLine(state.checkedAt, { lower: true })}`);
     out.push(el("div", { class: "app-details__lead" }, appIcon(s),
       el("div", { class: "app-details__state" }, chip(words.label, words.tone),
         line.length ? el("span", { class: "small muted", text: line.join(" · ").replace(/^c/, "C") }) : null)));
@@ -288,7 +288,7 @@ const AppDetails = (() => {
 
   function clockOrDay(t) {
     const d = new Date(t * 1000);
-    return d.toDateString() === new Date().toDateString() ? clock(d) : d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? clock(d) : formatWhen(d, "dayTime");
   }
 
   function recentBlock(s) {
@@ -321,7 +321,7 @@ const AppDetails = (() => {
     const times = (n) => `${n} ${n === 1 ? "time" : "times"}`;
     const lines = [`Last 24 hours: answering ${pct(row.pct24)} of the time.`,
       row.pct7 === null ? "" : `Last 7 days: ${pct(row.pct7)}, stopped answering ${times(row.downs7)}.`,
-      row.last_down ? `Last stopped ${new Date(row.last_down * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""];
+      row.last_down ? `Last stopped ${formatWhen(row.last_down * 1000, "dayTime")}.` : ""];
     return el("div", { class: "uptime" },
       el("p", { text: lines.filter(Boolean).join(" ") }),
       // The words above carry the meaning; the strip is a picture of the same 24 hours.
@@ -333,7 +333,8 @@ const AppDetails = (() => {
     const st = state.status[s.id];
     const down = st?.state === "down";
     const link = !s.background && s.link ? reachableUrl(s.link) : "";
-    const check = el("button", { type: "button", class: down || !link ? "btn btn--primary" : "btn btn--quiet", "data-check": true }, icon("refresh-cw"), el("span", { text: "Check now" }));
+    const check = SharedComponents.checkNow({ className: down || !link ? "btn btn--primary" : "btn btn--quiet" });
+    check.dataset.check = "true";
     check.addEventListener("click", async () => {
       check.disabled = true;
       check.setAttribute("aria-busy", "true");
@@ -351,7 +352,7 @@ const AppDetails = (() => {
       const again = current?.panel.foot.querySelector("[data-check]");
       if (again) { again.disabled = false; again.removeAttribute("aria-busy"); again.focus(); }
       const words = status(s);
-      announce(`${s.name}: ${words.label}, checked at ${clock(state.checkedAt || new Date())}`);
+      announce(`${s.name}: ${words.label}, ${SharedComponents.checkedLine(state.checkedAt || new Date(), { lower: true })}`);
     });
     const open = link ? el("a", { class: down ? "btn" : "btn btn--primary", href: link, target: "_blank", rel: "noopener noreferrer" },
       icon("external-link"), el("span", { text: `Open ${s.name}` }), el("span", { class: "visually-hidden", text: " (opens in a new tab)" })) : null;

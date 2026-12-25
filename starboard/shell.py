@@ -322,6 +322,45 @@ LOGO = ('<svg viewBox="0 0 32 32" width="{s}" height="{s}" aria-hidden="true" fo
         '<path fill="var(--color-logo-star)" d="M25.2 0.2L26.8 4.9L31.8 5.0L27.8 8.0L29.3 12.8L25.2 10.0L21.1 12.8L22.6 8.0L18.6 5.0L23.6 4.9Z"/></svg>')
 
 
+# Display and accessibility: one template for every page (DASH-601). shell() writes it; Sign in and Set up, which have
+# no menus, carry the marker <!-- display-panel --> and the server puts the same template there (server.static_file).
+DISPLAY_PANEL = '''<template id="display-panel">
+  <form class="form-stack" data-display-form>
+      <fieldset><legend>Theme</legend>
+        <div class="segmented">
+          <label><input type="radio" name="theme" value="system"><span>Match device</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="soft-dark"><span>Soft dark</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Text size</legend>
+        <div class="segmented">
+          <label><input type="radio" name="text" value="100"><span>100%</span></label>
+          <label><input type="radio" name="text" value="125"><span>125%</span></label>
+          <label><input type="radio" name="text" value="150"><span>150%</span></label>
+          <label><input type="radio" name="text" value="175"><span>175%</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Reduce motion</legend>
+        <div class="segmented">
+          <label><input type="radio" name="motion" value="device"><span>Match device</span></label>
+          <label><input type="radio" name="motion" value="on"><span>On</span></label>
+          <label><input type="radio" name="motion" value="off"><span>Off</span></label>
+        </div>
+      </fieldset>
+      <label class="switch" for="pref-contrast"><span>High contrast</span><input type="checkbox" role="switch" id="pref-contrast" name="contrast"></label>
+      <label class="switch" for="pref-underline"><span>Underline links</span><input type="checkbox" role="switch" id="pref-underline" name="underline"></label>
+      <label class="switch" for="pref-spacing"><span>Wider text spacing</span><input type="checkbox" role="switch" id="pref-spacing" name="spacing"></label>
+      <fieldset><legend>Design</legend>
+        <p class="hint">Applies to this browser only. Set the default for everyone in Settings, General, Appearance.</p>
+        <div class="option-cards" data-design-options></div>
+      </fieldset>
+  </form>
+</template>'''
+DISPLAY_MARKER = "<!-- display-panel -->"
+
+
 def shell(current):
     page = current
     key, at = PAGES[current]
@@ -404,40 +443,7 @@ def shell(current):
   </nav>
 </div>
 <!-- Display and accessibility: a slide-out (common.js builds it from this template when Display is pressed). -->
-<template id="display-panel">
-  <form class="form-stack" data-display-form>
-      <fieldset><legend>Theme</legend>
-        <div class="segmented">
-          <label><input type="radio" name="theme" value="system"><span>Match device</span></label>
-          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-          <label><input type="radio" name="theme" value="soft-dark"><span>Soft dark</span></label>
-        </div>
-      </fieldset>
-      <fieldset><legend>Text size</legend>
-        <div class="segmented">
-          <label><input type="radio" name="text" value="100"><span>100%</span></label>
-          <label><input type="radio" name="text" value="125"><span>125%</span></label>
-          <label><input type="radio" name="text" value="150"><span>150%</span></label>
-          <label><input type="radio" name="text" value="175"><span>175%</span></label>
-        </div>
-      </fieldset>
-      <fieldset><legend>Reduce motion</legend>
-        <div class="segmented">
-          <label><input type="radio" name="motion" value="device"><span>Match device</span></label>
-          <label><input type="radio" name="motion" value="on"><span>On</span></label>
-          <label><input type="radio" name="motion" value="off"><span>Off</span></label>
-        </div>
-      </fieldset>
-      <label class="switch" for="pref-contrast"><span>High contrast</span><input type="checkbox" role="switch" id="pref-contrast" name="contrast"></label>
-      <label class="switch" for="pref-underline"><span>Underline links</span><input type="checkbox" role="switch" id="pref-underline" name="underline"></label>
-      <label class="switch" for="pref-spacing"><span>Wider text spacing</span><input type="checkbox" role="switch" id="pref-spacing" name="spacing"></label>
-      <fieldset><legend>Design</legend>
-        <p class="hint">Applies to this browser only. Set the default for everyone in Settings, General, Appearance.</p>
-        <div class="option-cards" data-design-options></div>
-      </fieldset>
-  </form>
-</template>
+{DISPLAY_PANEL}
 <div id="announcer" class="visually-hidden" aria-live="polite"></div>
 {breadcrumbs(page) if key == "settings" else ""}'''
 

@@ -108,6 +108,10 @@ add features.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
+- **One standard for dates, waiting lines, progress bars, empty states, filters, Check now and Display (DASH-601).** Each of these now comes from one shared builder, so every page shows it the same way.
+  - The design system writes every date and time, in one of its named styles. The year shows only when it is not this year.
+  - Every wait shows the waiting ring and says what is loading. Empty state titles are no longer headings.
+  - A check from an earlier day says "checked yesterday at 21:04". Display on Set up now opens the slide-out, as on every other page.
 - **Adding a place for backups and restoring your settings are now wizards (DASH-630):** one question a step, then Check your answers. Nothing changes before the last button, such as Add this place or Restore this copy.
   - The browser's Back button goes step to step, and a missing answer shows There is a problem.
   - On Backup/Logs, Restore from a file and Restore this copy open the restore wizard.

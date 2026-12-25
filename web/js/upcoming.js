@@ -21,12 +21,12 @@ function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d
 function dayHeading(date) {
   const today = startOfToday();
   const diff = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - today) / 86400000);
-  const words = date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const words = formatWhen(date, "weekday");
   return diff === 0 ? `Today, ${words}` : diff === 1 ? `Tomorrow, ${words}` : diff === -1 ? `Yesterday, ${words}` : words;
 }
 
 function hasTime(i) { return i.kind === "radio" || services.get(i.service_name)?.type === "sonarr"; }
-const timeOf = (i) => new Date(i.when).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const timeOf = (i) => formatWhen(i.when, "time");
 
 // Sonarr sends the series as the title and "S02E03 · Episode name" as the detail.
 function describe(i) {
@@ -145,7 +145,7 @@ function renderCalendar(list) {
   const todayKey = dayKey(startOfToday());
   const months = [];
   for (let m = new Date(first.getFullYear(), first.getMonth(), 1); m <= last; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
-    const name = m.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    const name = formatWhen(m, "month");
     const id = `m-${m.getFullYear()}-${m.getMonth() + 1}`;
     const inMonth = list.filter((i) => { const d = new Date(i.when); return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth(); }).length;
     const start = new Date(m);
@@ -173,7 +173,7 @@ function renderCalendar(list) {
 
 function monthNav(shownMonth) {
   const go = (step) => goToMonth(new Date(shownMonth.getFullYear(), shownMonth.getMonth() + step, 1));
-  const name = (step) => new Date(shownMonth.getFullYear(), shownMonth.getMonth() + step, 1).toLocaleDateString("en-GB", { month: "long" });
+  const name = (step) => formatWhen(new Date(shownMonth.getFullYear(), shownMonth.getMonth() + step, 1), "month");
   return el("div", { class: "actions" },
     el("button", { type: "button", class: "btn", onclick: () => go(-1) }, icon("chevron-left"), `Earlier: ${name(-1)}`),
     month ? el("button", { type: "button", class: "btn btn--quiet", onclick: () => goToMonth(null) }, "Back to now") : null,
@@ -188,7 +188,7 @@ async function goToMonth(start) {
     month = { start, items: data.items };
     renderDays();
     $("#calendar .group-heading")?.focus?.();
-    announce(`Showing ${start.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`);
+    announce(`Showing ${formatWhen(start, "month")}`);
   } catch (e) { problem(e.message); }
 }
 
@@ -218,7 +218,7 @@ function dayCell(d, month, first, last, groups, todayKey) {
 function openDay(d, dayItems, opener) {
   const wanted = dayItems.filter((i) => !i.have).length;
   sidePanel({
-    title: d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), opener,
+    title: formatWhen(d, "weekday"), opener,
     body: [
       el("p", { class: "small muted", text: `${releases(dayItems.length)} · ${wanted} wanted` }),
       el("ul", { class: "rows" }, dayItems.map((i) => {
@@ -247,13 +247,13 @@ function renderDays() {
   root.replaceChildren(...(view === "calendar" ? renderCalendar(list) : renderList(list)));
   const ahead = days === 7 ? "this week" : `the next ${days} days`;
   if (!list.length) {
-    const empty = el("p", { class: "empty", text: items.length
+    const empty = emptyState(items.length
       ? "Nothing matches these filters. Turn off a filter to show more."
-      : `Nothing is due in ${ahead}. New episodes, films, albums and books from your apps appear here.` });
+      : `Nothing is due in ${ahead}. New episodes, films, albums and books from your apps appear here.`, "", null, { tag: "p" });
     if (view === "calendar") root.prepend(empty); else root.append(empty);
   }
   const wanted = list.filter((i) => !i.have).length;
-  const span = month ? month.start.toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : ahead;
+  const span = month ? formatWhen(month.start, "month") : ahead;
   $("#calendar-summary").textContent = list.length
     ? `${releases(list.length)} in ${span} · ${wanted} wanted · ${list.length - wanted} already in the library`
     : `Nothing due in ${span}.`;
@@ -325,7 +325,7 @@ function openItem(i, opener) {
 
 // A phone or calendar app subscribes to /calendar.ics with a token that opens that file and nothing else. Starboard
 // keeps only a scrambled copy of the token, so the address shows once, when it is made; a new one stops the old one.
-const madeOn = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const madeOn = (iso) => formatWhen(iso, "date");
 
 function feedLead(state) {
   const weeks = Math.round(state.ahead_days / 7);

@@ -395,23 +395,11 @@ function pluginLogo(p, { compact = false, alt = false } = {}) {
 // "at 09:12", with the day when it was not today, and "before Starboard restarted" in words when the look is the one kept
 // from before a restart (DASH-548): the words carry it, not a colour.
 function checkedWhen(seconds, restored) {
-  const at = new Date(seconds * 1000);
-  const today = at.toDateString() === new Date().toDateString();
-  const time = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const day = today ? "" : ` on ${at.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
-  return `at ${time}${day}${restored ? ", before Starboard restarted" : ""}`;
+  return `${formatWhen(seconds * 1000, "at")}${restored ? ", before Starboard restarted" : ""}`;
 }
 
 // How long ago, in words a screen reader reads as they are ("30 seconds ago", "2 minutes ago", "yesterday at 21:04").
-function timeAgo(when) {
-  const secs = Math.max(0, Math.round((Date.now() - when) / 1000));
-  if (secs < 60) return secs < 5 ? "a moment ago" : `${secs} seconds ago`;
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
-  return new Date(when).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-}
+function timeAgo(when) { return formatWhen(when, "ago"); }
 
 // The loading line under the menu (owner, 12 November 2026): the shared .loading-bar on the header's lower edge.
 // It shows once any request has taken longer than WAIT_MS, so quick answers never flicker it, and while the next
@@ -702,12 +690,9 @@ function formatBytes(n) {
   return `${(n / 1024 ** i).toFixed(i >= 3 ? 1 : 0)} ${units[i]}`;
 }
 
-function formatDate(iso, withTime = false) {
-  const d = new Date(iso);
-  const opts = { weekday: "short", day: "numeric", month: "long" };
-  if (withTime) Object.assign(opts, { hour: "2-digit", minute: "2-digit" });
-  return d.toLocaleString("en-GB", opts);
-}
+// Dates and times: the library's one formatter (DASH-601); styles in its LIBRARY.md, Dates and times.
+function formatWhen(when, style, options) { return SharedComponents.formatWhen(when, style, options); }
+function formatDate(iso, withTime = false) { return formatWhen(iso, withTime ? "dayTime" : "day"); }
 
 function monogram(name) {
   const words = String(name).replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean);
@@ -925,7 +910,7 @@ function restartButton({ name, what, restart, back, done = null, every = 3000, l
   const n = ++restartCount;
   const hint = el("p", { class: "small", id: `restart-${n}-what`, text: what });
   const status = el("p", { class: "small", role: "status", id: `restart-${n}-status`, tabindex: "-1" });
-  const busy = el("div", { class: "progress progress--busy", hidden: true }, el("span"));
+  const busy = Object.assign(SharedComponents.progress({ busy: true, decorative: true }), { hidden: true });
   const button = el("button", { type: "button", class: "btn btn--primary", "aria-describedby": hint.id }, icon("rotate-ccw"), `Restart ${name}`);
   const box = el("div", { class: "stack-2", "data-restart": "" }, el("div", { class: "actions" }, button), hint, busy, status);
   const working = (on) => {
@@ -1485,9 +1470,14 @@ function notice(tone, title, text, action = null, options = {}) {
   return window.SharedComponents.notice(tone, title, text, { ...options, actions: action });
 }
 
-// Settings pattern 7: what is missing and the one thing to do.
-function emptyState(title, text, action = null) {
-  return el("div", { class: "empty" }, el("p", {}, el("strong", { text: title })), text ? el("p", { text }) : null, action);
+// Settings pattern 7: what is missing, why, and the one thing to do. Every empty state is built here (DASH-601).
+// options: icon (a 32 pixel icon above the title), tag ("li" in a list or "p" for one line: the title only, no
+// action), id, tabindex. A title is a strong line, never a heading, so the page outline stays the page's own.
+function emptyState(title, text = "", action = null, options = {}) {
+  const { icon: name, tag = "div", ...attrs } = options;
+  if (tag !== "div") return el(tag, { class: "empty", ...attrs, text: title || "" });
+  return el("div", { class: "empty", ...attrs }, name ? icon(name, 32) : null, title ? el("p", {}, el("strong", { text: title })) : null,
+    text ? el("p", { text }) : null, action);
 }
 
 // The folder picker, Idea A (DASH-455, owner, 16 November 2026), used by every page that picks a folder: a first
@@ -1628,8 +1618,7 @@ async function bringInBanner(after) {
     const tone = j.state === "stopped" ? "warning" : j.state === "done" ? "success" : null;
     const node = el("div", { class: "notice bring-banner", "data-tone": tone, role: "status" }, icon(j.state === "done" ? "circle-check" : j.state === "stopped" ? "triangle-alert" : "download"),
       el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: title }), el("p", { text: words }),
-        ["running", "waiting", "paused"].includes(j.state) ? el("div", { class: "progress", role: "progressbar", "aria-label": "Bringing in your media",
-          "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-valuetext": words }, (() => { const s = el("span"); s.style.width = `${pct}%`; return s; })()) : null),
+        ["running", "waiting", "paused"].includes(j.state) ? SharedComponents.progress({ label: "Bringing in your media", value: pct, valuetext: words }) : null),
       el("a", { class: "btn btn--compact", href: "/bring-in.html" }, j.state === "done" ? "Open the report" : "Open", el("span", { class: "visually-hidden", text: " Bring in media" })));
     if (box) box.replaceWith(node); else after.after(node);
     box = node;
@@ -2168,13 +2157,14 @@ function logoTone(img, name, tone, kind = "network") {
 
 // One of several (DASH-309, R4: DESIGN-SYSTEM.md section 10): a segmented control of radios, All first, each
 // choice with its count ("Films 12"). Radios give the arrow keys; the ids stay the same when it is drawn again, so
-// focus comes back to the chosen one. options: [[value, words, count]], count may be left out.
+// focus comes back to the chosen one. options: [[value, words, count]], count may be left out. Every one of several
+// built in script is built here (DASH-601); onChange may be left out when the page reads the choice itself.
 function segmentedFilter({ name, label, options, value, onChange }) {
   const box = el("fieldset", { class: "segmented", "data-filter": name }, el("legend", { class: "visually-hidden", text: label }));
   for (const [v, words, count] of options) {
     const id = `${name}-${String(v || "all").replace(/[^\w-]+/g, "-").toLowerCase()}`;
     const input = el("input", { type: "radio", name, id, value: String(v ?? ""), checked: String(v ?? "") === String(value ?? "") });
-    input.addEventListener("change", () => { if (input.checked) onChange(v); });
+    input.addEventListener("change", () => { if (input.checked) onChange?.(v); });
     box.append(el("label", { for: id }, input, el("span", { text: count == null ? words : `${words} ${Number(count).toLocaleString("en-GB")}` })));
   }
   return box;
@@ -2271,7 +2261,7 @@ function shelfScroller(list, name) {
 // System, Logs. Says what goes (with the size) and what stays. Resolves the server's answer, or null when cancelled;
 // a wrong password throws, for the page to say beside its button.
 const logBytes = (n) => (n < 1024 ? "less than 1 KB" : formatBytes(n));
-const logDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+const logDay = (d) => formatWhen(`${d}T12:00:00`, "weekday");
 async function deleteAllLogs(summary) {
   const s = summary || {};
   const pw = passwordInput(`logs-delete-pw-${Date.now()}`);

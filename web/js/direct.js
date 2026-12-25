@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const list = el("div", { class: "rows" });
   const body = () => ({ url: link.value.trim(), mode: mode.value, playlist: true });
   const showQueue = (r) => {
-    if (!r.items.length) { list.className = "rows"; list.removeAttribute("role"); list.removeAttribute("aria-labelledby"); list.replaceChildren(el("div", { class: "empty", text: "Nothing downloaded from a link yet." })); return; }
+    if (!r.items.length) { list.className = "rows"; list.removeAttribute("role"); list.removeAttribute("aria-labelledby"); list.replaceChildren(emptyState(null, "Nothing downloaded from a link yet.")); return; }
     list.className = "rows rows--grid";
     list.setAttribute("role", "table");
     list.setAttribute("aria-labelledby", "dl-queue-h");

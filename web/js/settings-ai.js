@@ -138,7 +138,7 @@ function aiWizard(d, redraw, holder) {
   const check = el("section", { class: "wizard__step wizard__check", "data-step": "check" }, el("h3", { class: "wizard__q", text: "Check your answers" }), can, pwField);
 
   const progress = el("div", { class: "meter wizard-progress" }, el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
-    el("div", { class: "progress", role: "progressbar", "aria-label": "Progress" }, el("span")));
+    SharedComponents.progress({ label: "Progress" }));
   const stepList = el("ol", { class: "steps", "aria-label": "Steps" }, ["AI tool", "Where it runs", "What it may read", "When the key ends", "Name", "Check your answers"].map((t) => el("li", {}, t, el("span", { class: "visually-hidden" }))));
   const foot = el("div", { class: "wizard__foot" },
     el("button", { class: "btn btn--primary", type: "button", "data-wizard-act": "next", text: "Continue" }),
@@ -219,7 +219,7 @@ function aiResult(holder, d, r, a, redraw, client) {
   const copyKey = el("button", { type: "button", class: "btn btn--primary", "data-secret-copy": "" }, icon("copy"), "Copy", el("span", { class: "visually-hidden", text: " the key" }));
   const secret = el("div", { class: "secret-field", "data-secret": "", "data-name": "API key" }, value,
     el("button", { type: "button", class: "btn", "data-secret-show": "", "aria-controls": "ai-key-made" }, icon("eye"), "Show"), copyKey);
-  const ends = r.item.expires_at ? new Date(r.item.expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "Never";
+  const ends = r.item.expires_at ? formatWhen(r.item.expires_at, "date") : "Never";
   const addr = el("div", { class: "address" }, el("code", { text: address }), copyButton(address, "the address"));
   const test = el("button", { type: "button", class: "btn", text: "Check that it answers" });
   const said = el("p", { class: "small", role: "status", "aria-live": "polite" });
@@ -259,7 +259,7 @@ function aiResult(holder, d, r, a, redraw, client) {
 // Under the wizard: keys, activity and the off switch ---------------------------------------------------------------------
 
 function drawAiRest(box, d, redraw) {
-  const when = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const when = (t) => formatWhen(t, "date");
   const list = el("ul", { class: "rows" }, d.keys.length ? d.keys.map((k) => {
     const revoke = el("button", { type: "button", class: "btn btn--danger btn--compact" }, icon("trash-2"), "Revoke", el("span", { class: "visually-hidden", text: ` ${k.name}` }));
     revoke.addEventListener("click", async () => {

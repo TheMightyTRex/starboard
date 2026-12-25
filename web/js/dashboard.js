@@ -55,7 +55,7 @@ let editing = null;  // the cards while Edit dashboard is open
 let timer = null;
 
 const cardsOf = (d) => (d.cards || LAYOUTS[d.layout].cards.map(([id, size]) => ({ id, size })));
-const ago = (iso) => (iso ? new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+const ago = (iso) => (iso ? formatWhen(iso, "dayTime") : "");
 const line = (title, meta, href) => el("li", { class: "row row--no-lead" }, el("div", {},
   el("div", { class: "row__title" }, href ? el("a", { href, text: title }) : title), meta ? el("div", { class: "row__meta", text: meta }) : null));
 const empty = (text, href, label) => el("p", { class: "small muted" }, text, href ? [" ", el("a", { href, text: label })] : null);
@@ -324,7 +324,7 @@ const FORMATS = {
   bytes: (v) => { let n = Number(v), u = 0; const units = ["bytes", "KB", "MB", "GB", "TB"]; while (n >= 1024 && u < 4) { n /= 1024; u++; } return `${n.toFixed(u ? 1 : 0)} ${units[u]}`; },
   percent: (v) => `${Math.round(Number(v))}%`,
   duration: (v) => { const m = Math.round(Number(v) / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; },
-  date: (v) => new Date(Number(v) * 1000).toLocaleDateString("en-GB"),
+  date: (v) => formatWhen(Number(v) * 1000, "date"),
 };
 // A card's own refresh time (plug-in API 1.14, owner 14 November 2026): the answer's refresh_seconds, never under
 // 10 seconds. Cards due together are asked in one request, and nothing is asked while the tab is hidden.
@@ -425,15 +425,13 @@ function ageBandTimes() {
 // A guide card (plug-in API 1.8, DASH-359, owner 13 November 2026): what is on now on each channel, how far through
 // it is and what is next, such as Live TV's On TV now.
 function guideCard(d) {
-  const hm = (t) => new Date(t * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const hm = (t) => formatWhen(t * 1000, "time");
   const now = Date.now() / 1000;
   if (!d.items.length) return empty(d.note || "Nothing on now.");
   return el("div", { class: "stack-2" }, d.note ? el("p", { class: "small muted", text: d.note }) : null,
     el("ul", { class: "rows guide-card" }, d.items.map((it) => {
       const pct = it.start && it.stop && it.stop > it.start ? Math.max(0, Math.min(100, Math.round(100 * (now - it.start) / (it.stop - it.start)))) : null;
-      const bar = pct === null ? null : el("div", { class: "progress", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100",
-        "aria-label": `${it.now}: ${pct}% through` }, el("span"));
-      if (bar) bar.firstChild.style.width = `${pct}%`;  // set in script: the page's policy blocks style attributes
+      const bar = pct === null ? null : SharedComponents.progress({ label: `${it.now}: ${pct}% through`, value: pct });
       return el("li", { class: "row row--no-lead" }, el("div", { class: "guide-card__item" },
         el("div", { class: "row__title" }, el("span", { class: "guide-card__num", text: it.number }), ` ${it.channel}`),
         el("div", { text: it.now + (it.start && it.stop ? `, ${hm(it.start)} to ${hm(it.stop)}` : "") }),

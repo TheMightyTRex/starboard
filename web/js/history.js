@@ -4,7 +4,7 @@
 const historyState = { which: "all", page: 1, items: 0, total: 0 };
 
 function historyWhen(iso) {
-  return iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  return iso ? formatWhen(iso, "dayTime") : "";
 }
 
 function historyRow(h) {
@@ -45,7 +45,7 @@ async function historyLoad(more = false) {
     list.append(...added);
     historyState.items += r.items.length;
     historyState.total = r.total;
-    if (!historyState.items) list.replaceChildren(el("li", { class: "empty", text: refused ? "Nothing is on the refused list." : "Nothing has happened yet." }));
+    if (!historyState.items) list.replaceChildren(emptyState(refused ? "Nothing is on the refused list." : "Nothing has happened yet.", "", null, { tag: "li" }));
     $("#history-more").hidden = historyState.items >= r.total;
     if (!more) setTimeout(() => announce($("#history-summary").textContent), 0);  // Show more says its own (UX-52)
     $("#history-summary").textContent = refused

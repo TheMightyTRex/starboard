@@ -198,9 +198,8 @@ function rxEditPanel(kind, words, schema, existing, done, onRemove = null) {
 // its form.
 function rxAddPanel(kind, words, catalogue, chosen, { have = [], suggested = [] } = {}) {
   const query = el("input", { class: "input", type: "search", placeholder: `Search ${catalogue.length} ${words.many}`, "aria-label": `Search ${words.many}` });
-  const privacy = kind === "indexers" ? el("div", { class: "segmented", role: "radiogroup", "aria-label": "Account" },
-    [["all", "All"], ["public", "No account needed"], ["account", "Needs an account"]].map(([v, t], i) =>
-      el("label", {}, el("input", { type: "radio", name: "rx-privacy", value: v, checked: i === 0 }), el("span", { text: t })))) : null;
+  const privacy = kind === "indexers" ? segmentedFilter({ name: "rx-privacy", label: "Account",
+    options: [["all", "All"], ["public", "No account needed"], ["account", "Needs an account"]], value: "all" }) : null;
   const english = el("input", { type: "checkbox", checked: kind === "indexers" && catalogue.length > 10 });
   const onlyEnglish = kind === "indexers" && catalogue.length > 10 ? el("label", { class: "check" }, english, el("span", { class: "check__text", text: "Only sites in English" })) : null;
   const added = new Set(have.map((i) => i.implementation));
@@ -237,7 +236,7 @@ function rxAddPanel(kind, words, catalogue, chosen, { have = [], suggested = [] 
 // The chip holds no time (DASH-309, R3): when it rests until is in the row's meta line (rxRestingUntil).
 function rxRestingUntil(i) {
   const until = i.status?.disabled_until ? new Date(i.status.disabled_until) : null;
-  return until && until > new Date() ? `Resting until ${until.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "";
+  return until && until > new Date() ? `Resting until ${formatWhen(until, "time")}` : "";
 }
 // A site that has failed this many searches in a row is not working, not just resting (a dead site can fail hundreds of times).
 const RX_DEAD_AFTER = 5;
@@ -535,9 +534,8 @@ function rxQualitySection() {
     lvl.rows.forEach((row) => { if (row.key === lvl.stop) list.append(stopRow); list.append(rowNode(row)); });
     if (!list.contains(stopRow)) list.prepend(stopRow);
     Object.values(ticks).forEach((t) => t.addEventListener("change", () => t.closest(".sortable__row").classList.toggle("sortable__row--off", !t.checked)));
-    const extras = lvl.extras.map((x) => el("fieldset", { class: "rx-extra" }, el("legend", { text: x.name }),
-      el("div", { class: "segmented" }, ["prefer", "neutral", "never"].map((c) =>
-        el("label", {}, el("input", { type: "radio", name: `rx-extra-${x.id}`, value: c, checked: x.choice === c }), el("span", { text: c[0].toUpperCase() + c.slice(1) }))))));
+    const extras = lvl.extras.map((x) => el("div", { class: "rx-extra" }, el("span", { class: "rx-extra__name", "aria-hidden": "true", text: x.name }),
+      segmentedFilter({ name: `rx-extra-${x.id}`, label: x.name, options: ["prefer", "neutral", "never"].map((c) => [c, c[0].toUpperCase() + c.slice(1)]), value: x.choice })));
     const upgrades = el("input", { type: "checkbox", id: "rx-quality-upgrades", checked: lvl.upgrades });
     const largest = el("input", { class: "input", id: "rx-quality-largest", inputmode: "decimal", value: lvl.largest_gb ?? "", autocomplete: "off" });
     const go = el("button", { type: "button", class: "btn btn--primary" }, `Save ${lvl.title}`);
@@ -941,7 +939,8 @@ function rxSiteListSection() {
       catch (e) { update.disabled = false; problem(e.message, update); }
     });
     // No polling (lightweight): while Reelix updates, Check now asks once.
-    const again = r.syncing ? el("button", { type: "button", class: "btn btn--quiet", "data-check-again": true }, "Check now") : null;
+    const again = r.syncing ? SharedComponents.checkNow({ className: "btn btn--quiet" }) : null;
+    if (again) again.dataset.checkAgain = "true";
     again?.addEventListener("click", async () => {
       try {
         const o = await rxCall("extras", "site-list", {}, "show the site list");

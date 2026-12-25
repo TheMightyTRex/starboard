@@ -5,7 +5,7 @@ let range = null;
 let config = null;
 const charts = {};
 
-function checkAgainLabel(button) { button.replaceChildren(icon("refresh-cw"), el("span", { text: "Check now" })); }
+function checkAgainLabel(button) { button.replaceChildren(...SharedComponents.checkNow().childNodes); }
 
 const tempTone = (c) => (c == null ? null : c >= 85 ? ["danger", "Very hot"] : c >= 75 ? ["warning", "Hot"] : null);
 const busyTone = (pct, word) => (pct >= 90 ? ["warning", word] : null);
@@ -86,8 +86,7 @@ function renderWarnings(items) {
   const worst = items.some((i) => i.tone === "danger") ? "danger" : items.some((i) => i.tone === "warning") ? "warning" : null;
   if (worst) panel.dataset.tone = worst; else delete panel.dataset.tone;
   if (!items.length) {
-    box.replaceChildren(el("div", { class: "empty" }, icon("circle-check", 32),
-      el("h3", { text: "Nothing needs attention" }), el("p", { text: "Your apps and disks report no problems." })));
+    box.replaceChildren(emptyState("Nothing needs attention", "Your apps and disks report no problems.", null, { icon: "circle-check" }));
     return;
   }
   let list = $("ul.rows", box);
@@ -159,11 +158,7 @@ async function load() {
 // Jellyfin: its own state, who is watching now (and whether the server is converting it), and what was added.
 // Shown only when a Jellyfin app has an API key.
 function ago(iso) {
-  const mins = Math.round((Date.now() - new Date(iso)) / 60000);
-  if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 48) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return formatWhen(iso, "ago");
 }
 
 function renderJellyfin(j) {
@@ -233,7 +228,7 @@ function renderJobs(d) {
   $("#jobs-panel").hidden = !d.items.length;
   renderKeyed($("#jobs"), d.items, (j) => j.name, (j) => {
     const [words, tone] = JOB_WORDS[j.status] || ["Not run yet", "muted"];
-    const finished = j.finished ? new Date(j.finished * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    const finished = j.finished ? formatWhen(j.finished * 1000, "dayTime") : "";
     const busy = j.status === "running" || j.status === "waiting";
     return el("li", { class: "row row--no-lead", "data-key": j.name },
       el("div", {}, el("div", { class: "row__title", text: j.title }),
@@ -319,7 +314,7 @@ function renderTranscode(r, note) {
           e.detail && e.status === "fails" ? el("details", { class: "disclosure" }, el("summary", { text: "What ffmpeg said" }), el("div", { class: "disclosure__body" }, el("pre", { class: "code-block", text: e.detail }))) : null),
         el("div", { class: "row__side" }, chip(words, chipTone)));
     })));
-    parts.push(el("p", { class: "small muted", text: `Tested ${new Date(r.checked_at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} in the ${r.container} container, as ${r.user}, with ${r.clip}. No media was opened and nothing was changed.` }));
+    parts.push(el("p", { class: "small muted", text: `Tested ${formatWhen(r.checked_at * 1000, "time")} in the ${r.container} container, as ${r.user}, with ${r.clip}. No media was opened and nothing was changed.` }));
   } else {
     parts.push(el("p", { class: "small muted", text: "Starboard runs a short test picture through Jellyfin's own ffmpeg, once for each way of converting video: VAAPI, Intel Quick Sync, NVIDIA NVENC and software. It opens no media and changes nothing. It runs only when you press the button." }));
   }

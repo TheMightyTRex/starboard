@@ -157,7 +157,7 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
     el("p", { class: "small muted", text: "After saving, each new full backup is copied there. Test connection on the page checks it again at any time." }));
   const progress = el("div", { class: "wizard-progress meter" },
     el("div", { class: "meter__label" }, el("span", { class: "wizard__count" }), el("span", { class: "numeric" })),
-    el("div", { class: "progress", role: "progressbar", "aria-label": "Connect a cloud service" }, el("span")));
+    SharedComponents.progress({ label: "Connect a cloud service" }));
   // The help opens in a new tab: a second slide-out would close this one (and end the sign-in).
   const help = el("div", { class: "help-links" }, helpCentreLink("topics/copy-backups-to-a-cloud-service.md", "Help with this step"));
   box = el("div", { class: "wizard panel-wizard stack-4", "data-wizard": "cloud", "data-mode": "new", "data-foot": "cloud-wizard-foot", "data-review": "Check your answers", "data-finish": "Save" },
@@ -266,7 +266,7 @@ async function cloudWizard({ opener = document.activeElement, startAt = "service
     return el("div", { class: "signin-wait" },
       el("div", { class: "signin-wait__words" }, el("span", { role: "status", id: "cloud-wait-words", text: words }),
         el("span", { class: "muted", id: "cloud-time-left", text: minutesLeft(seconds) })),
-      el("div", { class: "progress progress--busy", role: "progressbar", "aria-label": words.replace(/…$/, ""), "aria-valuetext": "Waiting" }, el("span")));
+      SharedComponents.progress({ busy: true, label: words.replace(/…$/, "") }));
   }
 
   function linkCard(sess) {

@@ -7,7 +7,7 @@ const PEOPLE_STATE = { active: ["Active", "success"], paused: ["Paused", "warnin
 const ACCOUNT_STATE = { none: ["No account", "muted"], made: ["Password made, not set", "warning"], "in-use": ["Password set in the app", "success"] };
 
 function peopleDate(iso) {
-  return iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+  return iso ? formatWhen(iso, "date") : "";
 }
 
 function peopleTable(caption, columns, rows) {

@@ -17,10 +17,6 @@ function helpLink(text, page) {
 
 
 // Widths are set through the style object: the page's security rules refuse style attributes.
-function widthOf(node, pct) {
-  node.style.width = `${pct}%`;
-  return node;
-}
 
 function sized(node, styles) {
   Object.assign(node.style, styles);
@@ -32,7 +28,7 @@ function meter(used, size) {
   const tone = pct >= 90 ? "danger" : pct >= 80 ? "warning" : null;
   return el("div", { class: "meter" },
     el("div", { class: "meter__label" }, el("span", { text: `${formatBytes(used)} of ${formatBytes(size)} used` }), el("span", { class: "numeric", text: `${pct}%` })),
-    el("div", { class: "progress", "data-tone": tone, role: "img", "aria-label": `${pct}% used` }, widthOf(el("span"), pct)));
+    SharedComponents.progress({ img: true, tone, label: `${pct}% used`, value: pct }));
 }
 
 // Waiting for the helper ---------------------------------------------------------------------------------
@@ -102,7 +98,7 @@ function jobView(job) {
   if (job.current) parts.push(el("p", { class: "small muted", text: `Now moving ${job.current}` }));
   if (job.of) {
     const pct = Math.round((job.moved / job.of) * 100);
-    parts.push(el("div", { class: "progress", role: "img", "aria-label": `${pct}% done` }, widthOf(el("span"), pct)));
+    parts.push(SharedComponents.progress({ img: true, label: `${pct}% done`, value: pct }));
   }
   parts.push(el("ul", { class: "rows", "aria-label": "Steps done" }, job.steps.map((s) => el("li", { class: "row row--no-lead" },
     el("div", {}, el("div", { class: "row__title", text: s.say })),
@@ -234,7 +230,7 @@ function checkView(plan) {
   const commands = plan.steps.flatMap((s) => s.commands || []);
   const moves = plan.moves || [];
   return [
-    notice("info", "Dry run: nothing has changed yet", `The pool helper checked this on the server at ${new Date(plan.made * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}. These are the changes it will make, in order. The check is good for 15 minutes.`),
+    notice("info", "Dry run: nothing has changed yet", `The pool helper checked this on the server at ${formatWhen(plan.made * 1000, "time")}. These are the changes it will make, in order. The check is good for 15 minutes.`),
     steps,
     plan.drives ? balanceTable(plan.drives) : null,
     commands.length ? el("details", { class: "disclosure" }, el("summary", { text: "The exact commands" }), el("div", { class: "disclosure__body" }, el("pre", { class: "code-block", text: commands.join("\n") }))) : null,

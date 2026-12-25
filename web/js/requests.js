@@ -4,7 +4,7 @@
 let pendingOnly = true;
 
 function when(iso) {
-  return iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  return iso ? formatWhen(iso, "dayTime") : "";
 }
 
 function row(r) {
@@ -39,7 +39,7 @@ function render(d) {
   $("span", open).textContent = `Open ${d.name}`;
   $("#requests-summary").textContent = `${d.pending} waiting for approval${pendingOnly ? "" : ` · the newest ${d.items.length}`}`;
   const list = $("#requests");
-  if (!d.items.length) list.replaceChildren(el("li", { class: "empty", text: pendingOnly ? "Nothing is waiting for approval." : "No requests yet." }));
+  if (!d.items.length) list.replaceChildren(emptyState(pendingOnly ? "Nothing is waiting for approval." : "No requests yet.", "", null, { tag: "li" }));
   else renderKeyed(list, d.items, (r) => String(r.id), row);
 }
 

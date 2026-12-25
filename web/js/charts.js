@@ -27,7 +27,7 @@ function niceBytes(value) {
   return niceMax(value / unit) * unit;
 }
 
-const timeLabel = (t) => new Date(t * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const timeLabel = (t) => formatWhen(t * 1000, "time");
 
 let chartCount = 0;
 
@@ -255,14 +255,9 @@ function rangePicker(onChange, { live = false } = {}) {
   let hours = "1";
   try { hours = localStorage.getItem(RANGE_KEY) || "1"; } catch { /* private window */ }
   if (!["1", "6", "24"].includes(hours)) hours = "1";
-  const box = el("div", { class: "segmented" });
-  for (const [value, label] of [["1", "Last hour"], ["6", "6 hours"], ["24", "24 hours"]]) {
-    const input = el("input", { type: "radio", name: "range", value, checked: value === hours });
-    input.addEventListener("change", () => { try { localStorage.setItem(RANGE_KEY, value); } catch { /* ignore */ } onChange(value); });
-    box.append(el("label", {}, input, el("span", { text: label })));
-  }
-  const element = el("fieldset", { class: "range-picker" },
-    el("legend", { class: "visually-hidden", text: "Time range" }),
+  const box = segmentedFilter({ name: "range", label: "Time range", options: [["1", "Last hour"], ["6", "6 hours"], ["24", "24 hours"]], value: hours,
+    onChange: (value) => { try { localStorage.setItem(RANGE_KEY, value); } catch { /* ignore */ } onChange(value); } });
+  const element = el("div", { class: "range-picker" },
     el("span", { class: "small muted", "aria-hidden": "true", text: "Time range" }), box,
     live ? el("a", { class: "btn btn--quiet", href: "/system-monitor.html" }, icon("chart-line"), el("span", { text: "Live" })) : null);
   return { element, get value() { return box.querySelector("input:checked").value; } };

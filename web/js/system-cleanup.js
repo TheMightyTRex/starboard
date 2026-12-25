@@ -4,7 +4,7 @@
 // undone, with their password. Sizes are read when the page opens, never in the background.
 
 const HOLDING_PAGE = location.pathname.endsWith("system-holding.html");
-const heldWhen = (t) => (t ? new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+const heldWhen = (t) => (t ? formatWhen(t * 1000, "dayTime") : "");
 let cleanup = null;
 
 function sizeWords(i) { return `${formatBytes(i.size)}${i.at_least ? " or more" : ""}`; }

@@ -59,7 +59,7 @@ function percent(item) { return Math.round(item.progress || 0); }
 
 
 function newBar() {
-  return el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100" }, el("span"));
+  return SharedComponents.progress({});
 }
 
 function setProgress(bar, item, label) {
@@ -185,7 +185,7 @@ function renderRows() {
   let empty = $("#queue-empty");
   if (!shown.length) {
     const text = items.length ? `Nothing in the queue matches these choices right now.` : "Nothing is downloading. New downloads from your apps appear here.";
-    if (!empty) { empty = el("p", { id: "queue-empty", class: "empty", tabindex: "-1" }); box.after(empty); }
+    if (!empty) { empty = emptyState("", "", null, { tag: "p", id: "queue-empty", tabindex: "-1" }); box.after(empty); }
     empty.textContent = text;
   } else {
     empty?.remove();
@@ -373,7 +373,7 @@ function renderSummary() {
   const attention = items.filter((i) => i.problem).length;
   const parts = [`${items.length} in the queue`, `${active} downloading`];
   if (attention) parts.push(`${attention} ${attention === 1 ? "needs" : "need"} attention`);
-  if (checkedAt) parts.push(`checked at ${checkedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`);
+  if (checkedAt) parts.push(SharedComponents.checkedLine(checkedAt, { lower: true }));
   if (paused) parts.push("updates paused");
   $("#queue-summary").textContent = parts.join(" · ");
 }
@@ -405,7 +405,7 @@ function detailsBody(item, { brief = false } = {}) {
       el("h3", { id: "dd-msg-h", text: `Messages from ${item.service_name}` }),
       el("ul", { class: "rows" }, item.messages.map((m) => el("li", { class: "row row--no-lead" }, el("div", { class: "row__title", text: m }))))));
   }
-  const added = item.added ? new Date(item.added).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const added = item.added ? formatWhen(item.added, "dayTime") : "";
   const facts = [["App", item.service_name], ["Download client", item.client], ["State", label], ["Size", item.size ? formatBytes(item.size) : ""],
     ["Time left", timeLeftWords(item.time_left)], ["Added", added], ["Release", item.title]].filter(([, v]) => v);
   body.push(el("dl", { class: "facts" }, facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])));
@@ -760,7 +760,7 @@ async function deleteFiles(item, d, block, button) {
 function unpackNotice(job) {
   return el("div", { class: "notice", id: "na-unpack" }, icon("archive-restore"),
     el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: "Unpacking" }),
-      el("p", { text: job.words || "Unpacking the archives" }), el("div", { class: "progress progress--busy", "aria-hidden": "true" }, el("span"))));
+      el("p", { text: job.words || "Unpacking the archives" }), SharedComponents.progress({ busy: true, decorative: true })));
 }
 
 function stopUnpackWatch() {
@@ -959,10 +959,10 @@ async function issuesExport(how, button) {
 function heldWhen(iso) {
   if (!iso) return "";
   const d = new Date(iso);
-  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const time = formatWhen(d, "time");
   const days = Math.round((new Date(d.toDateString()) - new Date(new Date().toDateString())) / 86400000);
   if (d <= new Date()) return "Goes at the next check";
-  return days === 0 ? `Goes at ${time}` : days === 1 ? `Goes at ${time} tomorrow` : `Goes on ${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} at ${time}`;
+  return days === 0 ? `Goes at ${time}` : days === 1 ? `Goes at ${time} tomorrow` : `Goes on ${formatWhen(d, "day")} at ${time}`;
 }
 
 function heldRow(h, old) {
@@ -1096,7 +1096,7 @@ const hourText = (h) => `${String(h).padStart(2, "0")}:00`;
 
 function whenText(iso) {
   const d = new Date(iso);
-  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const time = formatWhen(d, "time");
   return d.toDateString() === new Date().toDateString() ? time : `${time} tomorrow`;
 }
 

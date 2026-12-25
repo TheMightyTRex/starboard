@@ -35,7 +35,7 @@ function fetchedSection(p) {
       el("caption", { class: "visually-hidden", text: `What ${p.name} fetched, newest first` }),
       el("thead", {}, el("tr", {}, ...["When", "Site", "What for", "Size", "Result"].map((t) => el("th", { scope: "col", text: t })))),
       el("tbody", {}, rows.map((r) => el("tr", {},
-        el("th", { scope: "row", text: new Date(r.at * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) }),
+        el("th", { scope: "row", text: formatWhen(r.at * 1000, "dayTime") }),
         el("td", { text: r.host }), el("td", { text: r.what || "Not said" }),
         el("td", { class: "num", text: formatBytes(r.size) }), el("td", { text: r.result }))))))
     : emptyState("Nothing fetched yet", `${p.name} has not fetched anything. It shows here each time it does.`));
@@ -56,7 +56,7 @@ function pluginPermissions(list) {
 // back only the fingerprint of what was shown. Read when the page is drawn, never in the background.
 function appCallsSection(p) {
   if (!p.app_operations?.length) return null;
-  const when = (t) => new Date(t * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const when = (t) => formatWhen(t * 1000, "dayTime");
   const said = el("p", { class: "small", role: "status" });
   const box = el("div", { class: "stack-4", "aria-live": "polite" }, el("p", { class: "small muted", text: "Loading what it asked…" }));
   const load = () => api(`/api/plugins/${p.id}/app-calls`).then(draw)
@@ -643,7 +643,7 @@ function pluginForm(p, page, box, { heading = 3, what = "" } = {}) {
 }
 function pluginFormSection(p) {
   if (!p.settings_schema) return null;
-  const box = el("div", { class: "stack-4" }, el("p", { class: "muted", text: "Loading…" }));
+  const box = el("div", { class: "stack-4" }, SharedComponents.wait("Loading the settings"));
   pluginForm(p, "settings", box);
   return section(`pl-${p.id}-form`, "Settings", "Saved for everyone who uses this Starboard.", box);
 }
@@ -694,7 +694,7 @@ function sharedAppSection(p) {
   if (!SHARED_PLUGINS.includes(p.id) || p.state !== "enabled") return null;
   const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", tabindex: "-1" });
   const say = (tone, title, text) => said.replaceChildren(notice(tone, title, text));
-  const box = el("div", { class: "stack-4", "aria-busy": "true" }, el("p", { class: "muted", text: "Loading…" }));
+  const box = el("div", { class: "stack-4", "aria-busy": "true" }, SharedComponents.wait("Loading the list"));
   if (!$('link[href="/css/parts/data-list.css"]')) document.head.append(el("link", { rel: "stylesheet", href: "/css/parts/data-list.css" }));
   schemaParts().then(() => loadScript("/js/parts/data-list.js")).then(() => loadScript("/js/list-table.js")).then(() => loadScript("/js/shared-pages.js"))
     .then(async () => { const parts = await sharedParts(p.id, say); box.removeAttribute("aria-busy"); box.replaceChildren(versionRow(p.id), ...parts); })
@@ -706,7 +706,7 @@ function appSettingsSection(p) {
   const app = APP_SETTINGS[p.id];
   if (!app) return null;
   if (p.state !== "enabled") return section(`pl-${p.id}-app`, "Settings", `Turn on ${p.name} on State to change its settings.`);
-  const box = el("div", { class: "stack-4", "aria-busy": "true" }, el("p", { class: "muted", text: "Loading…" }));
+  const box = el("div", { class: "stack-4", "aria-busy": "true" }, SharedComponents.wait("Loading the settings"));
   schemaParts().then(() => loadScript(app.script)).then(() => window[app.draw]("", box, true))
     .catch((err) => { box.removeAttribute("aria-busy"); box.replaceChildren(el("p", { class: "field-error", text: err.message })); });
   return section(`pl-${p.id}-app`, "Settings", app.about, box);
@@ -747,7 +747,7 @@ function adoptSection(p, redraw) {
     } catch (err) { problem(err.message, go); }
     finally { go.disabled = false; }
   });
-  const done = p.adopted ? `Copied from your ${a.name} on ${new Date(p.adopted.at).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}.` : "";
+  const done = p.adopted ? `Copied from your ${a.name} on ${formatWhen(p.adopted.at, "dayTime")}.` : "";
   return section(`pl-${p.id}-adopt`, `Your ${a.name}`, stateOf(p) === "enabled"
     ? `To copy the ${a.name} you already have, turn off ${p.name} first. ${done}`.trim()
     : `If the main install already runs ${a.name}, copy its settings and history into ${p.name} before you turn it on. ${done}`.trim(),
@@ -828,7 +828,7 @@ function firstSignInSection(p) {
   if (!f) return null;
   const said = el("div", { class: "stack-2", "aria-live": "polite" });
   const words = f.state === "shown"
-    ? `Starboard showed the password for ${f.user} on ${new Date(f.shown_at).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })} and does not show it again. Change it in ${p.name} when you like.`
+    ? `Starboard showed the password for ${f.user} on ${formatWhen(f.shown_at, "dayTime")} and does not show it again. Change it in ${p.name} when you like.`
     : f.state === "ready"
       ? `Starboard made a long password for ${p.name} and set it before ${p.name} first started. Sign in as ${f.user}. Starboard shows the password once, after you enter your Starboard password.`
       : `Starboard makes a password for ${p.name} when it first starts and shows it here once. If ${p.name} was set up before this version, keep signing in as you do now.`;
@@ -1104,7 +1104,7 @@ function taskResults(p) {
 const CUSTOM_STATE = { ok: STATUS.running, warning: STATUS.needsAttention, problem: STATUS.notResponding,
   off: STATUS.inactive, unknown: STATUS.notChecked };
 function customScreen(p, s) {
-  const box = el("div", { class: "stack-4" }, el("p", { class: "muted", text: "Loading…" }));
+  const box = el("div", { class: "stack-4" }, SharedComponents.wait("Loading the screen"));
   // The screen's headings go on from its section's (accessibility check, 20 November 2026: groups were h4 straight
   // under the section's h2): the first level is one below the section's heading, which is h2, or h3 in a group.
   const level = () => { const h = box.closest("section")?.querySelector("h2, h3, h4"); return Math.min(5, h ? Number(h.tagName[1]) + 1 : 3); };
@@ -1189,18 +1189,15 @@ function customScreen(p, s) {
     const noun = (data.title || "items").toLowerCase();
     const count = { all: pool.length, on: pool.filter((it) => it.on).length };
     count.off = count.all - count.on;
-    return el("fieldset", { class: "segmented" }, el("legend", { class: "visually-hidden", text: `Show ${noun}` }),
-      [["all", "All"], ["on", "Active"], ["off", "Inactive"]].map(([value, label]) => {
-        const input = el("input", { type: "radio", name: `show-${p.id}-${s.key}`, id: `show-${p.id}-${s.key}-${value}`, value, checked: value === show });
-        input.addEventListener("change", () => {
-          show = value;
-          stay.clear();
-          draw(last);
-          document.getElementById(input.id)?.focus();
-          announce(`${count[value]} ${noun} shown`);
-        });
-        return el("label", { for: input.id }, input, el("span", { text: `${label} (${count[value]})` }));
-      }));
+    const name = `show-${p.id}-${s.key}`;
+    return segmentedFilter({ name, label: `Show ${noun}`, options: [["all", "All", count.all], ["on", "Active", count.on], ["off", "Inactive", count.off]],
+      value: show, onChange: (value) => {
+        show = value;
+        stay.clear();
+        draw(last);
+        document.getElementById(`${name}-${value}`)?.focus();
+        announce(`${count[value]} ${noun} shown`);
+      } });
   };
   // Sub menus (plug-in API 1.7, DASH-361, owner, 12 November 2026: "simplify the channels with sub menus"): the
   // first level lists the menus as rows that open (Settings pattern 8, in place of a slide-out); an opened menu has a
@@ -1324,12 +1321,8 @@ function customScreen(p, s) {
     const base = `pick-${p.id}-${s.key}`;
     const st = { filter: pk.filters[0]?.[0] || "", q: "", pages: new Map(), picked: new Map() };
     const search = el("input", { class: "input", type: "search", id: `${base}-q`, autocomplete: "off", spellcheck: "false" });
-    const filters = pk.filters.length > 1 ? el("fieldset", { class: "segmented" }, el("legend", { class: "visually-hidden", text: "Show" }),
-      pk.filters.map(([value, words]) => {
-        const r = el("input", { type: "radio", name: `${base}-f`, id: `${base}-f-${value}`, value, checked: value === st.filter });
-        r.addEventListener("change", () => { st.filter = value; load(true); });
-        return el("label", { for: r.id }, r, el("span", { text: words }));
-      })) : null;
+    const filters = pk.filters.length > 1 ? segmentedFilter({ name: `${base}-f`, label: "Show", options: pk.filters.map(([value, words]) => [value, words]), value: st.filter,
+      onChange: (value) => { st.filter = value; load(true); } }) : null;
     const list = el("ul", { class: "settings-rows", id: `${base}-list`, "aria-label": pk.title });
     const status = el("p", { class: "small muted", role: "status" });
     const more = el("button", { type: "button", class: "btn", hidden: true }, "Show more");
@@ -1457,9 +1450,7 @@ function customScreen(p, s) {
         el("span", { class: "visually-hidden", text: `: ${n.title}` })) : null;
       close?.addEventListener("click", () => run({ action: "dismiss", id: n.id }, close));
       const bar = n.progress !== null && n.progress !== undefined
-        ? el("div", { class: "progress", "data-tone": "warning", role: "progressbar", "aria-valuenow": String(n.progress), "aria-valuemin": "0", "aria-valuemax": "100",
-          "aria-label": n.title }, el("span")) : null;
-      if (bar) bar.firstChild.style.width = `${n.progress}%`;  // set in script: the page's policy blocks style attributes
+        ? SharedComponents.progress({ tone: "warning", label: n.title, value: n.progress }) : null;
       const node = notice(n.tone, n.title, n.text, close);
       if (bar) {
         node.querySelector(".notice__body")?.append(bar);  // under its words, the width of the notice

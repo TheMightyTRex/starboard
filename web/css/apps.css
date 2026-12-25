@@ -57,7 +57,6 @@
 @media (max-width: 420px) { .side-panel .facts { grid-template-columns: minmax(0, 1fr); } .side-panel .facts dd { margin-bottom: var(--space-2); } }
 
 /* Other services ---------------------------------------------------------------------------- */
-.page-other-services .empty h2 { font-size: var(--text-lg); }
 
 /* Custom cards (DASH-555): the fields an address answers with, to tick, and each chosen field's own settings. */
 .json-card__choices { max-height: 18rem; overflow: auto; border: 1px solid var(--color-border); }

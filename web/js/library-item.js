@@ -144,12 +144,6 @@ function tabs(parts) {
 }
 
 // The bar's width is set through the style object: the page's security policy refuses style attributes.
-function bar(progress) {
-  const span = el("span");
-  span.style.width = `${Math.round(100 * progress.have / Math.max(1, progress.total))}%`;
-  return span;
-}
-
 // DASH-206: a film's or series' quality and folder, in a slide-out (settings pattern 8): two choices and Save.
 async function qualityAndFolder(item, opener) {
   let c;
@@ -407,8 +401,7 @@ function head(item) {
         : el("span", { text: m }))),
       item.overview ? el("p", { class: "series-head__desc clamp-3", text: item.overview }) : null,
       item.progress ? el("div", { class: "series-head__progress" }, el("span", { text: item.progress.text }),
-        el("div", { class: "progress", role: "progressbar", "aria-label": item.progress.text, "aria-valuenow": String(Math.round(100 * item.progress.have / Math.max(1, item.progress.total))),
-          "aria-valuemin": "0", "aria-valuemax": "100" }, bar(item.progress))) : null,
+        SharedComponents.progress({ label: item.progress.text, value: Math.round(100 * item.progress.have / Math.max(1, item.progress.total)) })) : null,
       actions.length ? el("div", { class: "series-head__actions" }, ...actions) : null,
       playNote(item)),
     fan);

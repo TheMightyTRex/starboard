@@ -520,9 +520,8 @@ async function installStep(id, state, data, apps, go) {
     const showOther = () => { otherBox.hidden = picked() !== "other"; };
     provider.addEventListener("change", showOther);
     showOther();
-    const type = el("fieldset", { class: "segmented" }, el("legend", { class: "visually-hidden", text: "Connection" }),
-      [["wireguard", "WireGuard"], ["openvpn", "OpenVPN"]].map(([v, t]) => el("label", {},
-        el("input", { type: "radio", name: "vpn-type", value: v, checked: (state.vpn.type || "wireguard") === v }), el("span", { text: t }))));
+    const type = segmentedFilter({ name: "vpn-type", label: "Connection", options: [["wireguard", "WireGuard"], ["openvpn", "OpenVPN"]],
+      value: state.vpn.type || "wireguard" });
     const inputs = {
       wireguard_private_key: el("input", { class: "input", type: "password", autocomplete: "off", value: state.vpn.wireguard_private_key || "" }),
       wireguard_addresses: el("input", { class: "input", autocomplete: "off", placeholder: "ends with /32", value: state.vpn.wireguard_addresses || "" }),
@@ -830,7 +829,7 @@ async function installStep(id, state, data, apps, go) {
         // One bar while the apps open their ports; Starboard adds them by itself too, so leaving the page is fine.
         after.replaceChildren(el("h3", { text: "Add them to Starboard" }),
           el("div", { class: "meter" }, el("div", { class: "meter__label", "aria-live": "polite" }, waiting),
-            el("div", { class: "progress progress--busy", role: "progressbar", "aria-label": "Waiting for the apps to answer", "aria-valuetext": "Working" }, el("span"))),
+            SharedComponents.progress({ busy: true, label: "Waiting for the apps to answer", valuetext: "Working" })),
           el("p", { class: "small muted", text: "Starboard adds them when they answer, even if you carry on with the set-up." }));
       }
       const finder = await appFinder(undefined, { expect: settle ? [...state.apps] : null, shown: (t) => { waiting.textContent = t; } });
@@ -847,7 +846,7 @@ async function installStep(id, state, data, apps, go) {
       const box = el("div", { class: "stack-4" });
       const words = el("span", { text: "Waiting for Reelix to finish setting up, so it can read your apps…" });
       box.replaceChildren(el("h3", { text: "Move your apps into Reelix" }), el("div", { class: "meter" }, el("div", { class: "meter__label", "aria-live": "polite" }, words),
-        el("div", { class: "progress progress--busy", role: "progressbar", "aria-label": "Waiting for Reelix", "aria-valuetext": "Working" }, el("span"))));
+        SharedComponents.progress({ busy: true, label: "Waiting for Reelix", valuetext: "Working" })));
       const began = Date.now();
       const look = async () => {
         if (!box.isConnected && Date.now() - began > 5000) return;  // the person left the step
@@ -889,8 +888,7 @@ async function installStep(id, state, data, apps, go) {
           // After the timer: how many apps are on the computer, then how many are running (from Docker).
           const count = el("span", { class: "numeric nowrap" });
           const counted = (p) => !p ? "" : p.installed < p.total ? `${p.installed} of ${p.total} installed` : `${p.running} of ${p.total} running`;
-          const bar = el("div", { class: "progress progress--busy", role: "progressbar", "aria-label": "Starting the apps",
-            "aria-valuetext": "Working" }, el("span"));
+          const bar = SharedComponents.progress({ busy: true, label: "Starting the apps", valuetext: "Working" });
           status.replaceChildren(el("div", { class: "meter" }, el("div", { class: "meter__label" }, words,
             el("span", { class: "nowrap" }, time, count)), bar));
           const began = Date.now();

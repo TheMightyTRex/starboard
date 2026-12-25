@@ -9,7 +9,7 @@ let query = "";
 let entries = [];
 let state = null;
 
-const when = (t) => new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const when = (t) => formatWhen(t * 1000, "dayTime", { seconds: true });
 
 async function load() {
   const r = await api(`/api/logs?level=${level}&q=${encodeURIComponent(query)}`);
@@ -86,7 +86,7 @@ function renderHead() {
     el("a", { class: "btn", href: "/api/logs/download", download: "" }, icon("download"), "Download"), del);
   $("#logs-notice").replaceChildren(...(state.detailed
     ? [notice("info", "Detailed logging is active", state.settings.detail === "day"
-      ? `Until ${new Date(state.settings.detail_until * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. It records every page request and every call to your apps, to help find a problem.`
+      ? `Until ${formatWhen(state.settings.detail_until * 1000, "dayTime")}. It records every page request and every call to your apps, to help find a problem.`
       : "Until you turn it off. It records every page request and every call to your apps, to help find a problem.")]
     : []));
 }
@@ -124,7 +124,7 @@ function renderReport() {
   });
   // S-DIAG: the same details as one file, for an issue that takes an attachment.
   const download = el("a", { class: "btn", href: "/api/logs/report?download=1", download: "" }, icon("download"), "Download the details");
-  const preview = el("pre", { class: "code-block", text: "Loading…" });
+  const preview = el("pre", { class: "code-block" }, SharedComponents.wait("Loading the details"));
   const details = el("details", {}, el("summary", { text: "Show the details" }), preview);
   details.addEventListener("toggle", async () => {
     if (details.open) preview.textContent = await (await fetch("/api/logs/report", { credentials: "same-origin" })).text();
@@ -173,12 +173,8 @@ function render() {
 
 function toolbar() {
   // One of three at a time, so a segmented control (filter chips are for toggles that can be on together).
-  const chips = el("fieldset", { class: "segmented" }, el("legend", { class: "visually-hidden", text: "Show" }),
-    [["all", "Everything"], ["problems", "Problems"], ["detail", "Detailed"]].map(([value, label]) => {
-      const input = el("input", { type: "radio", name: "log-level", value, checked: value === level });
-      input.addEventListener("change", () => { level = value; load(); });
-      return el("label", {}, input, el("span", { text: label }));
-    }));
+  const chips = segmentedFilter({ name: "log-level", label: "Show", options: [["all", "Everything"], ["problems", "Problems"], ["detail", "Detailed"]],
+    value: level, onChange: (value) => { level = value; load(); } });
   const search = el("input", { class: "input", type: "search", placeholder: "Search the log", "aria-label": "Search the log" });
   let timer = null;
   search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { query = search.value; load(); }, 300); });

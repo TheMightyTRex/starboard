@@ -5,7 +5,7 @@
 let odKind = "all";
 
 function odRow(it) {
-  const when = it.last ? `Last watched ${new Date(it.last.replace(" ", "T")).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "";
+  const when = it.last ? `Last watched ${formatWhen(it.last.replace(" ", "T"), "day")}` : "";
   const meta = [it.kind === "movie" ? "Film" : "Series", it.year, it.episode ? `up to ${it.episode}` : "", when].filter(Boolean).join(" · ");
   const want = it.in_library
     ? (it.href ? el("a", { class: "btn btn--quiet btn--compact", href: it.href }, icon("library"), STATUS.inLibrary[0]) : chip(...STATUS.inLibrary))
@@ -28,7 +28,7 @@ async function odLoad() {
       ? `${plural(r.items.length, odKind === "movie" ? ["film", "films"] : odKind === "series" ? ["series", "series"] : ["title", "titles"])} you started watching in On demand.`
       : "What you started watching in On demand.";
     list.replaceChildren(...(r.items.length ? r.items.map(odRow)
-      : [el("li", { class: "empty", text: odKind === "all" ? "Nothing watched in On demand yet." : "Nothing of this kind watched yet." })]));
+      : [emptyState(odKind === "all" ? "Nothing watched in On demand yet." : "Nothing of this kind watched yet.", "", null, { tag: "li" })]));
   } catch (e) {
     list.replaceChildren(el("li", {}, notice(e.status === 404 ? "info" : "danger", "On demand history is not available", e.message)));
   }

@@ -182,6 +182,9 @@ def static_file(full, depth=0):
         if full.endswith(".html") and b"<!-- shell:start" in data:  # the menus, written once here (starboard/shell.py)
             from . import shell
             data = shell.fill(os.path.basename(full), data.decode("utf-8")).encode("utf-8")
+        elif full.endswith(".html") and b"<!-- display-panel -->" in data:  # Sign in and Set up: the one Display template
+            from . import shell
+            data = data.replace(shell.DISPLAY_MARKER.encode(), shell.DISPLAY_PANEL.encode())
         if full.endswith((".html", ".js", ".css")):
             data, deps = _versioned(full, data, depth)
     # Only the compressed copy is kept when there is one; the rare browser without gzip gets it unpacked.

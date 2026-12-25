@@ -160,7 +160,7 @@ function cloudSignIn(place, opener, then) {
   const left = (s) => s == null ? "" : s < 60 ? "Less than a minute left" : `${Math.ceil(s / 60)} minutes left`;
   const waiting = (words) => el("div", { class: "signin-wait" }, el("div", { class: "signin-wait__words" },
     el("span", { role: "status", text: words }), el("span", { class: "muted", id: "bring-cloud-left", text: left(st.sess?.seconds_left) })),
-  el("div", { class: "progress progress--busy", role: "progressbar", "aria-label": words.replace(/…$/, ""), "aria-valuetext": "Waiting" }, el("span")));
+  SharedComponents.progress({ busy: true, label: words.replace(/…$/, "") }));
   const draw = (focusIt = false) => {
     const s = st.sess || { state: "none" };
     const parts = [el("p", { text: `Starboard asks ${place.name} only to read your files. It copies them down, brings them in, and never changes anything there. Starboard never receives your password.` })];
@@ -353,7 +353,7 @@ async function bringNames(ctx) {
     space.replaceChildren(
       el("p", { text: `${formatBytes(sp.needed)} to copy${sp.linked ? `, ${formatBytes(sp.linked)} linked (no space)` : ""}; ${sp.free != null ? `${formatBytes(sp.free)} free on the media disk` : "free space not known yet"}.` }),
       sp.free != null ? el("div", { class: "meter" }, el("div", { class: "meter__label" }, el("span", { text: "Space the copy needs" }), el("span", { text: `${pct}% of what is free` })),
-        el("div", { class: "progress", "data-tone": sp.enough ? (pct > 80 ? "warning" : null) : "danger", "aria-hidden": "true" }, (() => { const s = el("span"); s.style.width = `${pct}%`; return s; })())) : null,
+        SharedComponents.progress({ decorative: true, tone: sp.enough ? (pct > 80 ? "warning" : null) : "danger", value: pct })) : null,
       sp.enough ? el("p", { class: "small muted", text: "Starboard always keeps 10 GB free." }) :
         notice("danger", "Not enough space", "Leave some titles or a source out, or free some space on the media disk, then check names again."));
   };
@@ -458,7 +458,7 @@ async function bringCopy(ctx) {
 function bringProgress(box, job, ctx = {}) {
   const words = el("p", { class: "wizard-job__words" });
   const count = el("span", { class: "wizard-job__count" });
-  const bar = el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-label": "Bringing in your media" }, el("span"));
+  const bar = SharedComponents.progress({ label: "Bringing in your media" });
   const problemBox = el("div", { id: "bring-problem" });
   const pause = el("button", { type: "button", class: "btn", text: "Pause" });
   const carry = el("button", { type: "button", class: "btn btn--primary", text: "Carry on" });

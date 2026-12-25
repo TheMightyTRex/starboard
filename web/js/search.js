@@ -166,8 +166,8 @@ async function openPanel(r, opener) {
   }
 
   const ids = { q: "add-quality", f: "add-root", m: "add-meta", s: "add-search", e: "add-error" };
-  const quality = el("select", { class: "select", id: ids.q, name: "quality_profile_id" }, el("option", { text: "Loading…" }));
-  const root = el("select", { class: "select", id: ids.f, name: "root_folder" }, el("option", { text: "Loading…" }));
+  const quality = el("select", { class: "select", id: ids.q, name: "quality_profile_id" }, el("option", { text: "Loading the profiles" }));
+  const root = el("select", { class: "select", id: ids.f, name: "root_folder" }, el("option", { text: "Loading the folders" }));
   const meta = el("select", { class: "select", id: ids.m, name: "metadata_profile_id" });
   const metaField = el("div", { class: "field", hidden: true }, el("label", { for: ids.m, text: "Metadata profile" }), meta);
   const search = el("input", { type: "checkbox", id: ids.s, name: "search", checked: true });

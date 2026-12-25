@@ -35,8 +35,8 @@ function renderThreads(cores) {
     let r = threadRows[i];
     if (!r) {
       const value = el("span", { class: "numeric" });
-      const fill = el("span");
-      const bar = el("div", { class: "progress", "aria-hidden": "true" }, fill);
+      const bar = SharedComponents.progress({ decorative: true });
+      const fill = bar.firstChild;
       const node = el("li", { class: "meter" }, el("div", { class: "meter__label" }, el("span", { text: `Thread ${i + 1}` }), value), bar);
       r = threadRows[i] = { node, value, fill, bar };
       list.append(node);

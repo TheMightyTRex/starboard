@@ -80,8 +80,7 @@ function renderServices() {
     ? `${apps} ${apps === 1 ? "app" : "apps"}${bg ? ` and ${bg} ${bg === 1 ? "service" : "services"}` : ""}, in the order they appear on the dashboard.`
     : "The apps on your dashboard, in the order they appear.";
   if (!config.services.length) {
-    root.replaceChildren(el("div", { class: "empty" },
-      el("p", { text: "No apps yet. Add the first one, with the address Starboard uses to reach it." }),
+    root.replaceChildren(emptyState(null, "No apps yet. Add the first one, with the address Starboard uses to reach it.",
       el("button", { type: "button", class: "btn btn--primary", onclick: (e) => openService(null, e.currentTarget) }, icon("plus"), "Add an app")));
     return;
   }

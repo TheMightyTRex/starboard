@@ -22,7 +22,7 @@
 </head>
 <body class="page-auth">
 <!-- A slim header with the name and the Display button. Sign in and Set up have no menus, so tools/apply_shell.py
-     does not write this page; the Display dialog below is a copy of the one it writes for the other pages. -->
+     does not write this page; the server puts shell.py's one Display template at the display-panel marker below. -->
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header site-header--no-rail auth-header">
   <div class="site-header__bar">
@@ -32,50 +32,7 @@
     </div>
   </div>
 </header>
-<dialog class="dialog" id="display-panel" aria-labelledby="display-panel-title">
-  <form method="dialog">
-    <div class="panel-header">
-      <h2 class="panel-header__title" id="display-panel-title">Display and accessibility</h2>
-      <button type="button" class="icon-btn" data-dialog-close aria-label="Close display and accessibility"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-    </div>
-    <div class="dialog__body">
-      <fieldset><legend>Theme</legend>
-        <div class="segmented">
-          <label><input type="radio" name="theme" value="system"><span>Match device</span></label>
-          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-          <label><input type="radio" name="theme" value="soft-dark"><span>Soft dark</span></label>
-        </div>
-      </fieldset>
-      <fieldset><legend>Text size</legend>
-        <div class="segmented">
-          <label><input type="radio" name="text" value="100"><span>100%</span></label>
-          <label><input type="radio" name="text" value="125"><span>125%</span></label>
-          <label><input type="radio" name="text" value="150"><span>150%</span></label>
-          <label><input type="radio" name="text" value="175"><span>175%</span></label>
-        </div>
-      </fieldset>
-      <fieldset><legend>Reduce motion</legend>
-        <div class="segmented">
-          <label><input type="radio" name="motion" value="device"><span>Match device</span></label>
-          <label><input type="radio" name="motion" value="on"><span>On</span></label>
-          <label><input type="radio" name="motion" value="off"><span>Off</span></label>
-        </div>
-      </fieldset>
-      <label class="switch" for="pref-contrast"><span>High contrast</span><input type="checkbox" role="switch" id="pref-contrast" name="contrast"></label>
-      <label class="switch" for="pref-underline"><span>Underline links</span><input type="checkbox" role="switch" id="pref-underline" name="underline"></label>
-      <label class="switch" for="pref-spacing"><span>Wider text spacing</span><input type="checkbox" role="switch" id="pref-spacing" name="spacing"></label>
-      <fieldset><legend>Design</legend>
-        <p class="hint">Applies to this browser only. Set the default for everyone in Settings, General, Appearance.</p>
-        <div class="option-cards" data-design-options></div>
-      </fieldset>
-    </div>
-    <div class="dialog__foot">
-      <button type="submit" class="btn btn--primary">Done</button>
-      <button type="button" class="btn" data-display-reset>Reset</button>
-    </div>
-  </form>
-</dialog>
+<!-- display-panel -->
 <div id="announcer" class="visually-hidden" aria-live="polite"></div>
 <main id="main" tabindex="-1" class="auth-main">
 <div class="page page--narrow">

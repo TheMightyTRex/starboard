@@ -39,9 +39,9 @@ function wantedRow(w) {
   pick.checked = wantedState.chosen.has(w.id);
   pick.disabled = wantedState.busy;
   pick.addEventListener("click", (e) => wantedPick(w.id, pick.checked, e.shiftKey));
-  const when = w.date ? new Date(w.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const when = w.date ? formatWhen(w.date, "day") : "";
   // Last searched (DASH-759): Starboard's own record of a run's or a row's search, kept 30 days.
-  const searched = WHICH === "missing" ? (w.searched_at ? `Searched ${new Date(w.searched_at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : "Never searched") : "";
+  const searched = WHICH === "missing" ? (w.searched_at ? `Searched ${formatWhen(w.searched_at * 1000, "day")}` : "Never searched") : "";
   const meta = [w.detail, when, WHICH === "cutoff" && w.quality ? `Has ${w.quality}, wants ${w.cutoff || "better"}` : "", searched].filter(Boolean).join(" · ");
   const search = el("button", { type: "button", class: "btn btn--quiet btn--compact", onclick: (e) => wantedSearch([w.id], e.currentTarget) },
     icon("search"), "Search again", el("span", { class: "visually-hidden", text: ` for ${name}` }));
@@ -119,7 +119,7 @@ async function wantedLoad(more = false) {
     if (!more) list.replaceChildren();
     const added = r.items.map(wantedRow);
     list.append(...added);
-    if (!wantedState.items.length) list.replaceChildren(el("li", { class: "empty", id: "wanted-empty", tabindex: "-1", text: WHICH === "missing" ? "Nothing is wanted." : "Everything is at the quality wanted." }));
+    if (!wantedState.items.length) list.replaceChildren(emptyState(WHICH === "missing" ? "Nothing is wanted." : "Everything is at the quality wanted.", "", null, { tag: "li", id: "wanted-empty", tabindex: "-1" }));
     const noun = W_NOUN[wantedState.kind] || ["item", "items"];
     $("#wanted-summary").textContent = `${r.total.toLocaleString("en-GB")} ${r.total === 1 ? noun[0] : noun[1]}${WHICH === "missing" ? " wanted" : " below quality"}`;
     if (!more) announce($("#wanted-summary").textContent);  // Show more says its own (SharedComponents.loadMore)
