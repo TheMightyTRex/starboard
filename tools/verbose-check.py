@@ -722,8 +722,8 @@ def added_lines(root, base, f):
 def cmd_ci(args):
     """Warns about the lines a pull request adds (not the whole file). Prints GitHub annotations. Exits 0 always,
     unless --fail is given: then 1 for a sentence over 25 words or a paragraph over 4 sentences on an added line.
-    --fail is not switched on in any workflow: it waits until a repository has fewer than 100 long sentences
-    (python3 verbose-check.py audit NAME=PATH shows the number)."""
+    --fail runs on every Starboard pull request (.github/workflows/ci.yml, job writing) since 25 December 2026,
+    when the whole repository reached 0 long sentences (DASH-593)."""
     base, root = "origin/main", pathlib.Path(".")
     if "--base" in args:
         base = args[args.index("--base") + 1]

@@ -423,7 +423,7 @@ choose() {
       CHOICE="$ANSWER"
       return 0
     fi
-    say "  Enter a number from 1 to ${#opts[@]}, ? for help or q to stop."
+    say "  There is a problem. Enter a number from 1 to ${#opts[@]}, ? for help or q to stop."
   done
 }
 
