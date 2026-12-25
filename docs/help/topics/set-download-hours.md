@@ -19,7 +19,7 @@ during the day. It pauses qBittorrent, NZBGet, SABnzbd and Soulseek. You can sti
 2. In **Start**, choose the hour downloads start, such as **01:00**.
 3. In **End**, choose the hour downloads pause, such as **07:00**.
 
-   ![Settings, Downloads, Download hours, with Download hours (step 1), Start (step 2) and End (step 3) outlined](../images/set-download-hours-1-page.png)
+   ![Settings, Find and download, Download hours, with Download hours (step 1), Start (step 2) and End (step 3) outlined](../images/set-download-hours-1-page.png)
 
 4. Turn on **Only download between set hours**. Starboard says **Saved at** and the time beside it.
 

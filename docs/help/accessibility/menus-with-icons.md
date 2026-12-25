@@ -20,10 +20,10 @@ Each tab is at least 44 pixels wide, the size of a fingertip. The side menu does
 ## Steps
 
 1. On a computer, check the row under the header. Each tab shows its icon and its name.
-   ![Settings, General, on a computer: every tab shows its icon and its name, and the Hours tab is outlined (step 1)](../images/menus-with-icons-1-computer.png)
+   ![Settings, Set up your server, General, on a computer: every tab shows its icon and its name, and the Hours tab is outlined (step 1)](../images/menus-with-icons-1-computer.png)
 2. On a phone, or with a bigger **Text size**, the same row shows icons only. The tab you are on, **Hours**, keeps its name.
    Scroll the row sideways to reach the tabs at the ends.
-   ![Settings, General, on a phone: icons only, with the Hours tab showing its name (step 2)](../images/menus-with-icons-2-phone.png)
+   ![Settings, Set up your server, General, on a phone: icons only, with the Hours tab showing its name (step 2)](../images/menus-with-icons-2-phone.png)
 3. To use the keyboard, press **Tab** until a tab has focus. Press **Left arrow** and **Right arrow** to move along the
    row, **Home** for the first tab and **End** for the last. The tab with focus shows its name, and **Enter** opens it.
    ![The same phone tabs in the Dark theme: the Alerts tab has focus and shows its name (step 3)](../images/menus-with-icons-3-focus-dark.png)

@@ -3,7 +3,7 @@
 
 # Let an AI assistant answer questions about your server
 
-There is a quicker way: the wizard in Settings, Security, Connect an AI tool makes the key and gives you the steps to paste. Read
+There is a quicker way: the wizard in Settings, People and access, Connect an AI tool makes the key and gives you the steps to paste. Read
 [Connect an AI tool to Starboard](connect-an-ai-tool.md). These are the steps by hand.
 
 An AI assistant that speaks MCP, the Model Context Protocol, can ask Starboard about your media server for you. For
@@ -37,7 +37,7 @@ assistant is not built yet.
 2. Under **AI assistants**, turn on **Let AI assistants connect**. Starboard says **Active** and shows the
    **Address for the assistant**, such as `http://192.0.2.10:8095/api/v1/mcp`.
 
-   ![Settings, Security, API keys, with Let AI assistants connect (step 2) outlined, with example data](../images/connect-an-ai-assistant-with-mcp-1-switch.png)
+   ![Settings, People and access, API keys, with Let AI assistants connect (step 2) outlined, with example data](../images/connect-an-ai-assistant-with-mcp-1-switch.png)
 
 3. Select the copy button beside the address.
 

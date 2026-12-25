@@ -21,7 +21,7 @@ the plug-in may do and builds its container on your server. At the end, the plug
    Starboard checks the zip before it shows anything. It says how many files it holds, and the image the build starts
    from when the plug-in builds its own container.
 
-   ![Settings, Plug-ins, Catalogue, Upload a zip file, with The plug-in's zip file and Check the zip (step 2) outlined](../images/add-a-plugin-from-a-zip-file-1-upload.png)
+   ![Settings, Apps and plug-ins, Catalogue, Upload a zip file, with The plug-in's zip file and Check the zip (step 2) outlined](../images/add-a-plugin-from-a-zip-file-1-upload.png)
 
 3. Read **What it may do** and the **Test results**. When the test finds an error, the plug-in cannot be installed:
    its maker needs to fix it. **Ready to add** means it passed.

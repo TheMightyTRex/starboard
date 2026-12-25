@@ -8,7 +8,7 @@ as `http://192.168.1.20:8095`. At the end, Starboard opens in the device's brows
 
 ## Before you begin
 
-![Settings, Security, with the switch that lets phones and other computers open Starboard outlined, with example data](../images/open-from-another-device-1-who.png)
+![Settings, People and access, with the switch that lets phones and other computers open Starboard outlined, with example data](../images/open-from-another-device-1-who.png)
 
 - Starboard is installed and you have chosen a password. Read
   [Create your password and sign in](create-your-password.md).
@@ -31,7 +31,7 @@ as `http://192.168.1.20:8095`. At the end, Starboard opens in the device's brows
      hostname -I
      ```
 
-   ![Settings, Security, with the button that copies the address for phones and other computers (step 1) outlined, with example data](../images/open-from-another-device-2-address.png)
+   ![Settings, People and access, with the button that copies the address for phones and other computers (step 1) outlined, with example data](../images/open-from-another-device-2-address.png)
 
 2. On the phone or other computer, connect to your home Wi-Fi.
 

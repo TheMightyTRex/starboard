@@ -16,7 +16,7 @@ interface, or Starboard does not do it yet, the page says so. It links to the se
 ## Read and run the server
 
 1. Go to **Settings**, then **Apps**, then the tab named for your media server.
-   ![Settings, Apps, Jellyfin, with the Jellyfin tab (step 1) outlined, with example data](../images/run-your-media-server-from-starboard-1-tab.png)
+   ![Settings, Watch and listen, Media server, with the Jellyfin tab (step 1) outlined, with example data](../images/run-your-media-server-from-starboard-1-tab.png)
 2. Find **Administration**. It starts with the **Version** row: the version the server runs and what the last update check found. Then it has a part for each thing the server lets Starboard do. These parts are the same for every app Starboard runs this way.
    ![The Jellyfin page on its Administration tab, with the Administration heading (step 2) outlined, with example data](../images/run-your-media-server-from-starboard-2-administration.png)
 3. Select the button of the part you want, such as **Read the libraries**. Starboard asks the server and shows the answer.

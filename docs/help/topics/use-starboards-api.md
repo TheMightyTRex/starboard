@@ -54,7 +54,7 @@ Jellyfin, and the server's processor, memory and disks.
 1. Go to **Settings**, then **Security**, then **API keys**.
 2. Select **Edit** beside the key.
 
-   ![Settings, Security, API keys with example keys, with Edit beside the Home Assistant key (step 2) outlined](../images/use-starboards-api-3-list.png)
+   ![Settings, People and access, API keys with example keys, with Edit beside the Home Assistant key (step 2) outlined](../images/use-starboards-api-3-list.png)
 
 3. The slide-out shows what the key **May** do, what it **Reads** and when it ends. Select **Revoke**, then **Revoke**
    again to confirm. Anything using the key stops working at once.

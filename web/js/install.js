@@ -60,7 +60,7 @@ function sitesSummary(sites, list) {
       try { host = new URL(o.url).hostname; } catch { /* shown as typed */ }
       return `${o.name || host} (${o.kind === "newznab" ? "Newznab" : "Torznab"})`;
     })];
-  return words.join(", ") || "None yet: add them later in Settings, Reelix";
+  return words.join(", ") || "None yet: add them later in Settings, Find and download, Indexers";
 }
 
 // One Install apps flow for two places (DASH-269): this page on its own, for adding apps later, and inside the set-up
@@ -129,7 +129,7 @@ async function startInstall() {
     const again = el("a", { class: "btn", href: "/install-apps.html?wizard=1" }, icon("play"), "Run the set-up again");
     $(".page-head .page-head__summary")?.replaceChildren("What is installed, and what you can add.");
     // DASH-127: apps someone already runs that Reelix replaces are moved into Reelix from here too, with the same
-    // steps as Settings, Your install, until Starboard runs them.
+    // steps as Settings, Set up your server, Your install, until Starboard runs them.
     let moving = null;
     try { if ((await api("/api/reelix/move")).sources?.length) moving = takeoverSection(); } catch { /* left out */ }
     root.replaceChildren(
@@ -142,7 +142,7 @@ async function startInstall() {
           el("div", {}, el("div", { class: "row__title", text: a.name }), el("div", { class: "row__meta", text: a.notes || "" })),
           el("div", { class: "row__side" }, el("a", { class: "btn btn--quiet btn--compact", href: `/install-apps.html?wizard=1&add=${encodeURIComponent(a.key)}` },
             "Add", el("span", { class: "visually-hidden", text: ` ${a.name}` }))))))) : null,
-      section("ia-change", "Change your install", "Basics or Full, the Usenet app and the Reelix version are on Settings, Your install. The set-up asks every question again and changes nothing until you write the files.",
+      section("ia-change", "Change your install", "Basics or Full, the Usenet app and the Reelix version are on Settings, Set up your server, Your install. The set-up asks every question again and changes nothing until you write the files.",
         el("div", { class: "actions" }, el("a", { class: "btn btn--primary", href: "/settings-install.html" }, "Open Your install"), again)));
     return;
   }
@@ -202,13 +202,13 @@ function clearError(control) {
 
 // What the Moving over step offers (DASH-249): never an empty step. On the Reelix route, the apps found running from the
 // person's own Compose file are said to move into Reelix (Radarr, Sonarr, Lidarr, Readarr, Prowlarr, Seerr) or to be
-// run by Starboard (the rest), and where that happens: Settings, Your install, Apps you already run, once the new
+// run by Starboard (the rest), and where that happens: Settings, Set up your server, Your install, Apps you already run, once the new
 // apps run. The step is left out when there is nothing to offer.
 function movingOffers(state, data, apps) {
   const offers = [];
   const has = (keys) => data.servers.filter((s) => keys.includes(s.key));
   const names = (list) => list.map((s) => s.name).join(", ").replace(/, ([^,]*)$/, " and $1");
-  const where = "Where: on the last step, once the new apps run, or later in Settings, Your install, Apps you already run.";
+  const where = "Where: on the last step, once the new apps run, or later in Settings, Set up your server, Your install, Apps you already run.";
   const found = data.takeover || [];
   if (state.apps.has("reelix")) {
     const into = found.filter((f) => f.into_reelix);
@@ -225,7 +225,7 @@ function movingOffers(state, data, apps) {
   }
   const history = has(["plex", "emby"]);
   if (history.length && state.apps.has("jellyfin")) {
-    offers.push({ id: "history", title: "Watch history", text: `What everyone has watched in ${history.map((s) => s.name).join(" and ")}, into Jellyfin. Settings, Apps, Jellyfin, Import, once Jellyfin is set up.` });
+    offers.push({ id: "history", title: "Watch history", text: `What everyone has watched in ${history.map((s) => s.name).join(" and ")}, into Jellyfin. Settings, Watch and listen, Media server, Import, once Jellyfin is set up.` });
   }
   const listening = has(["plex", "jellyfin", "emby"]);
   if (listening.length && state.apps.has("audiobookshelf")) {
@@ -380,7 +380,7 @@ async function installStep(id, state, data, apps, go) {
         radio.addEventListener("change", () => { state.reelix_edition = e.key; });
         return el("label", { class: "option-card" }, radio,
           el("strong", { text: e.name + (e.recommended ? " (recommended)" : "") }), el("small", { text: e.about }));
-      })), el("p", { class: "small muted", text: "You can switch either way later in Settings, Reelix. Your library and settings stay." }));
+      })), el("p", { class: "small muted", text: "You can switch either way later in Settings, Set up your server, Your install. Your library and settings stay." }));
     const showWhich = () => { which.hidden = data.reelix_editions.length < 2 || !state.apps.has("reelix"); };
     afterCount = showWhich;
     const installs = [...(data.installs || []), { key: "custom", name: "Choose myself", about: "Tick each group, and with More settings each app." }];
@@ -841,7 +841,7 @@ async function installStep(id, state, data, apps, go) {
         state.moving.has("reelix") || state.moving.has("takeover") ? moveHere() : null);
     };
     // DASH-127: the move chosen on the Moving over step happens here, once Reelix has set itself up: the same steps as
-    // Settings, Your install (takeoverSection in settings-setup.js). Until then one bar says what it is waiting for.
+    // Settings, Set up your server, Your install (takeoverSection in settings-setup.js). Until then one bar says what it is waiting for.
     const moveHere = () => {
       const box = el("div", { class: "stack-4" });
       const words = el("span", { text: "Waiting for Reelix to finish setting up, so it can read your apps…" });
@@ -855,7 +855,7 @@ async function installStep(id, state, data, apps, go) {
         if (m && m.sources?.length && !m.needs_setup) { box.replaceChildren(takeoverSection()); return; }
         if (Date.now() - began > 15 * 60 * 1000) {
           box.replaceChildren(el("h3", { text: "Move your apps into Reelix" }), notice("info", "Reelix is not ready yet",
-            "Reelix has not finished setting up, so it cannot read your apps yet. Move them later: Settings, Your install, Apps you already run."));
+            "Reelix has not finished setting up, so it cannot read your apps yet. Move them later: Settings, Set up your server, Your install, Apps you already run."));
           return;
         }
         setTimeout(() => whenVisible(look), 5000);
@@ -1019,17 +1019,17 @@ function connectGuide(state, apps) {
       el("ul", {}, ...[
         // Until the set-ups ask for it (DASH-178), the TMDB key is the one setting still made in Reelix's own pages.
         el("li", {}, "Films and series information: add a free TMDB key, from themoviedb.org, in ",
-          el("a", { href: "/settings-quality.html#rx-basics-h", text: "Settings, Reelix, Basic settings" }), ", if you did not give it in the Films and series step."),
+          el("a", { href: "/settings-quality.html#rx-basics-h", text: "Settings, Find and download, Language and picture quality" }), ", if you did not give it in the Films and series step."),
         el("li", {}, "Sites to search: the ones you chose are added. Each one's state, and the way to add more, is in ",
-          el("a", { href: "/settings-reelix.html", text: "Settings, Reelix, Indexers (sites to search)" }), "."),
+          el("a", { href: "/settings-indexers.html", text: "Settings, Find and download, Indexers" }), "."),
         has("jellyfin") || has("audiobookshelf") ? el("li", {}, `Reelix is connected to ${[has("jellyfin") ? "Jellyfin" : "", has("audiobookshelf") ? "Audiobookshelf" : ""].filter(Boolean).join(" and ")}, so new things show up there at once. Check it, or connect again, in `,
-          el("a", { href: "/settings-jellyfin.html#rx-mediaservers", text: "Settings, Reelix, Media servers" }), ".") : null,
+          el("a", { href: "/settings-jellyfin.html#rx-mediaservers", text: "Settings, Watch and listen, Media server" }), ".") : null,
       ].filter(Boolean))));
   }
   if (has("qbittorrent") && has("reelix")) {
     steps.push(el("li", {}, el("strong", { text: "qBittorrent. " }), open("qbittorrent"), ". Starboard gave it a password of its own and saved it in Reelix, so nothing to do. ",
       "To sign in to qBittorrent yourself, choose a new password in its Options, Web UI, then change it for Reelix in ",
-      el("a", { href: "/settings-download-apps.html#rx-downloadclients", text: "Settings, Reelix, Download apps" }), "."));
+      el("a", { href: "/settings-download-apps.html#rx-downloadclients", text: "Settings, Find and download, Download apps" }), "."));
   } else if (has("qbittorrent")) {
     steps.push(el("li", {}, el("strong", { text: "qBittorrent. " }), open("qbittorrent"), ". Its first password is in its log (on the server: ", code("docker logs qbittorrent"),
       "). Sign in as ", code("admin"), ", then choose your own password in Options, Web UI. In Options, Downloads, set the default save path to ", code("/data/downloads/torrents"), "."));
@@ -1082,8 +1082,8 @@ function connectGuide(state, apps) {
   }
   steps.push(el("li", {}, el("strong", { text: "Starboard. " }), "In ", el("a", { href: "/settings.html", text: "Manage apps" }), ", give each app its API key, so Search, Downloads and Coming up work."));
   if (state.moving.has("reelix") || state.moving.has("takeover")) steps.push(el("li", {}, state.moving.has("reelix") ? "Move your apps into Reelix, then let Starboard run them: in Apps you already run, once Reelix has set itself up, or later in " : "Let Starboard run the apps you already have: in Apps you already run, or later in ",
-    el("a", { href: "/settings-install.html#in-takeover-h", text: "Settings, Your install, Apps you already run" }), "."));
-  if (state.moving.has("history")) steps.push(el("li", {}, "Import watch history: ", el("a", { href: "/settings-jellyfin.html", text: "Settings, Apps, Jellyfin" }), "."));
+    el("a", { href: "/settings-install.html#in-takeover-h", text: "Settings, Set up your server, Your install, Apps you already run" }), "."));
+  if (state.moving.has("history")) steps.push(el("li", {}, "Import watch history: ", el("a", { href: "/settings-jellyfin.html", text: "Settings, Watch and listen, Media server" }), "."));
   if (state.moving.has("settings")) steps.push(el("li", {}, "Copy settings from your old apps: ", el("a", { href: "/copy-settings.html", text: "Copy app settings" }), "."));
   if (state.moving.has("listening")) steps.push(el("li", {}, "Copy listening progress once Audiobookshelf has scanned in your books: ", el("a", { href: "/settings-audiobookshelf.html", text: "Settings, Apps, Audiobookshelf" }), "."));
   return [el("h3", { text: "Connect your apps, in this order" }),

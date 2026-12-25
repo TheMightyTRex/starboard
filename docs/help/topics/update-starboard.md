@@ -39,7 +39,7 @@ This works if you used the installer and Starboard has Docker access, or if you 
    or updates by itself.
 2. Beside **Starboard**, select **Update now**.
 
-   ![Settings, Updates, Ready to update with example data, with Update now beside Starboard (step 2) outlined](../images/update-starboard-1-ready.png)
+   ![Settings, Keep it healthy, Updates, Ready to update with example data, with Update now beside Starboard (step 2) outlined](../images/update-starboard-1-ready.png)
 
 3. A dialog says what happens. Your settings are backed up first, and Starboard restarts and is away for about a
    minute. It goes back to your version by itself if the new one does not start. Enter **Your Starboard password** and
@@ -137,7 +137,7 @@ Starboard, Reelix, your other apps, Starboard plug-ins and Jellyfin's plug-ins c
    until you turn it on. Beside each one, **Copy first**, **Checked by** and **Way back** say what Starboard copies first and how it checks the new
    version. They also say how it goes back if the update fails.
 
-   ![Settings, Updates, Update by themselves, with When they update (step 2) and Starboard: update by itself (step 3) outlined](../images/update-starboard-3-by-themselves.png)
+   ![Settings, Keep it healthy, Updates, Update by themselves, with When they update (step 2) and Starboard: update by itself (step 3) outlined](../images/update-starboard-3-by-themselves.png)
 
 Each part backs up and checks like **Update now**, and you get an alert either way if alerts are active. A version
 that did not install is not tried again by itself: **Update now** tries it again. Jellyfin's plug-ins cannot go back
@@ -146,7 +146,7 @@ by themselves, as Jellyfin keeps no older version. Read [Updates for Reelix](upd
 **Recent updates**, the next tab, lists the last 20 updates: by you, by themselves or from the API. It shows how each
 ended, such as **Updated**, **Rolled back** or **Went back by itself**.
 
-![Settings, Updates, Recent updates with example data, with the list of updates and how each ended outlined](../images/update-starboard-4-recent.png)
+![Settings, Keep it healthy, Updates, Recent updates with example data, with the list of updates and how each ended outlined](../images/update-starboard-4-recent.png)
 
 ## Steps if you used the installer
 

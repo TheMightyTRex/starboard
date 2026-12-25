@@ -18,7 +18,7 @@ apps, their API keys, your categories and your other settings.
 2. Select the **Settings only** tab.
 3. Select **Download a backup**.
 
-   ![Settings, General, Backup/Logs, Starboard's settings, with Download a backup (step 3) outlined, with example data](../images/back-up-settings-1-download.png)
+   ![Settings, Keep it healthy, Backups, Starboard's settings, with Download a backup (step 3) outlined, with example data](../images/back-up-settings-1-download.png)
 
 4. Starboard asks for **Your password**. Enter it and select **Download**.
 
@@ -43,7 +43,7 @@ Starboard shows **Settings restored** and how many apps it put back.
 1. Go to **Settings**, then **General**, then **Backup/Logs**.
 2. On the **When backups are made** tab, choose one. It saves at once and Starboard shows "Saved".
 
-   ![Settings, General, Backup/Logs, When backups are made, with Weekly (step 2) outlined, with example data](../images/back-up-settings-3-when.png)
+   ![Settings, Keep it healthy, Backups, When backups are made, with Weekly (step 2) outlined, with example data](../images/back-up-settings-3-when.png)
 
 | Choice | What Starboard does |
 |---|---|

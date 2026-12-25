@@ -172,7 +172,7 @@ async function stepContent(id, root, step = {}) {
     const fullBox = el("div", { class: "form-stack" }, where.node, fullList,
       field("The backup's password", backupPassword, { required: true, hint: "The one chosen when the backup was made.", span: true }));
     const fileBox = el("div", { class: "form-stack", hidden: true },
-      field("Backup file", filePicker(file), { required: true, hint: "From Settings, General, Backup/Logs, Settings only, Download a backup.", span: true }));
+      field("Backup file", filePicker(file), { required: true, hint: "From Settings, Keep it healthy, Backups, Settings only, Download a backup.", span: true }));
     kinds.forEach(({ value, input }) => input.addEventListener("change", () => { if (input.checked) { fullBox.hidden = value !== "full"; fileBox.hidden = value !== "settings"; } }));
     const restoreBox = el("div", { class: "form-stack", hidden: chosen !== "restore" },
       el("fieldset", {}, el("legend", { class: "field__label", text: "What kind of backup" }),
@@ -323,7 +323,7 @@ async function stepContent(id, root, step = {}) {
       return { key, input, node: el("label", { class: "check" }, input, el("span", { class: "check__text" }, el("strong", { text: label }), el("span", { class: "check__hint", text: hint }))) };
     };
     const picks = [box("livetv", "Live TV channels and guide", "Adds the Live TV plug-in: free channels for Jellyfin's Live TV, with guides. Needs Jellyfin's Live TV folder (./install.sh asks)."),
-      box("import_keep", "Bring in watch history", "From Plex, Emby or another Jellyfin. You choose where from in Settings, Apps, Jellyfin."),
+      box("import_keep", "Bring in watch history", "From Plex, Emby or another Jellyfin. You choose where from in Settings, Watch and listen, Media server."),
       box("defaults", "Defaults for every user", "Live TV opens on the Guide for everyone who has not chosen otherwise.")];
     // DASH-399: Audio description, unticked, in the same words as the terminal set-up (web/setup-answers.json).
     const ad = (await setupWords()).audio_description;
@@ -401,7 +401,7 @@ async function stepContent(id, root, step = {}) {
         el("input", { type: "radio", name, value: v, checked: on }), el("strong", { text: t }), el("small", { text: about })))))];
     save = async () => { remember({ moveInto: root.querySelector(`input[name="${name}"]:checked`)?.value === "into" }); return true; };
   } else if (id === "move") {
-    // DASH-266: the move itself, the same section as Settings, Your install: move into Reelix, then Starboard runs them.
+    // DASH-266: the move itself, the same section as Settings, Set up your server, Your install: move into Reelix, then Starboard runs them.
     nodes = [takeoverSection()];
   } else if (id === "docker") {
     // DASH-139, DASH-267: the same words as the terminal set-up (web/setup-answers.json). For a move, Yes is
@@ -589,7 +589,7 @@ async function startGuide() {
       if (flow) {
         // The agreed order (DASH-265): what to set up and its questions, How much it does, then Check and Start. No
         // Moving over here (DASH-271): the terminal set-up does not ask it, and the move is its own route.
-        list.push(...flow.before().filter((x) => x.id !== "moving"), { id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, General, Performance." }, shadowsStep(),
+        list.push(...flow.before().filter((x) => x.id !== "moving"), { id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, Keep it healthy, Performance." }, shadowsStep(),
           ...flow.finish());
       }
     } else {
@@ -602,12 +602,12 @@ async function startGuide() {
         // move brings them); How much it does before Check, then the move (DASH-265, DASH-266).
         const beside = flow && !reelixThere;
         if (beside) list.push(...flow.before().filter((x) => !["sites", "moving"].includes(x.id)));
-        list.push({ id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, General, Performance." }, shadowsStep());
+        list.push({ id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, Keep it healthy, Performance." }, shadowsStep());
         if (beside) list.push(...flow.finish());
         list.push({ id: "move", ...stepNamed(T, "move"), skippable: false });
       } else {
         // Keep them as they are: How much it does straight after, as the terminal set-up asks it (DASH-271).
-        list.push({ id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, General, Performance." }, shadowsStep());
+        list.push({ id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, Keep it healthy, Performance." }, shadowsStep());
       }
     }
     if (types(Object.keys(KEY_PLACE)).some((s) => !s.has_api_key)) {
@@ -615,14 +615,14 @@ async function startGuide() {
         intro: "With its key, Starboard can show an app's queue, calendar, updates and warnings. Each key stays on the server." });
     }
     const coming = (keys) => !!flow && keys.some((k) => flow.state.apps.has(k));  // installed by this set-up
-    if (types(["jellyfin"]).length || coming(["jellyfin"])) list.push({ id: "jellyfin", ...stepNamed(T, "extras"), intro: "Each one is inactive until you tick it. All are in Settings, Apps, Jellyfin later." });
-    list.push({ id: "people", ...stepNamed(T, "people"), intro: "You can change this later in Settings, Plug-ins, and add people in Settings, People." });
+    if (types(["jellyfin"]).length || coming(["jellyfin"])) list.push({ id: "jellyfin", ...stepNamed(T, "extras"), intro: "Each one is inactive until you tick it. All are in Settings, Watch and listen, Media server later." });
+    list.push({ id: "people", ...stepNamed(T, "people"), intro: "You can change this later in Settings, Apps and plug-ins, Plug-ins, and add people in Settings, People and access, People." });
     if (types(["qbittorrent", "nzbget", "sabnzbd"]).some((s) => s.has_api_key) || coming(["qbittorrent", "nzbget", "sabnzbd"])) list.push({ id: "hours", ...stepNamed(T, "hours"), intro: "Starboard pauses qBittorrent, NZBGet, SABnzbd and Soulseek (slskd) outside these hours, for example to keep the internet free in the day." });
     // DASH-417: after Download hours, so it can name the quiet hours; Reelix's choice only when Reelix is being installed.
     list.push({ id: "updates", ...stepNamed(T, "updates"), has: { reelix: coming(["reelix"]), jellyfin: coming(["jellyfin"]) } });
     list.push({ id: "alerts", ...stepNamed(T, "alerts"), intro: "Starboard checks your apps every few minutes and tells you when one stops answering or a disk has a problem." });
-    if (hasDisks) list.push({ id: "storage", ...stepNamed(T, "storage-page"), intro: "Sorting the space by type reads every file, so you choose when it happens. Everything here is also in Settings, General, Performance." });
-    if (start === "new" && !flow) list.push({ id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, General, Performance." }, shadowsStep());
+    if (hasDisks) list.push({ id: "storage", ...stepNamed(T, "storage-page"), intro: "Sorting the space by type reads every file, so you choose when it happens. Everything here is also in Settings, Keep it healthy, Performance." });
+    if (start === "new" && !flow) list.push({ id: "preset", ...stepNamed(T, "preset"), intro: "You can change each part in Settings, Keep it healthy, Performance." }, shadowsStep());
     if (!dockerAccess && start === "new") list.push({ id: "docker", ...stepNamed(T, "docker"), skippable: false });  // the last question
     if (leftOver) list.push({ id: "cleanup", ...stepNamed(T, "cleanup"), intro: "What earlier versions, removed plug-ins and old backups left behind." });
     list.push({ id: "finish", ...stepNamed(T, "finish"), skippable: false });
@@ -696,7 +696,7 @@ async function startGuide() {
       const uw = (await setupWords()).updates;  // DASH-417, as the terminal says it
       const facts = [
         ["Apps", `${apps} ${apps === 1 ? "app" : "apps"}${keyless.length ? `; still without a key: ${keyless.join(", ")}` : ""}`, "/settings.html"],
-        ["Jellyfin extras", ["livetv", "import_keep", "defaults", "audio_description", "single_sign_on"].filter((k) => config.extras[k]).map((k) => ({ livetv: "Live TV", import_keep: "history import", defaults: "user defaults", audio_description: "audio description (to install in Settings, Plug-ins)", single_sign_on: "single sign-on (to install in Settings, Plug-ins)" })[k]).join(", ") || "None", "/settings-jellyfin.html"],
+        ["Jellyfin extras", ["livetv", "import_keep", "defaults", "audio_description", "single_sign_on"].filter((k) => config.extras[k]).map((k) => ({ livetv: "Live TV", import_keep: "history import", defaults: "user defaults", audio_description: "audio description (to install in Settings, Apps and plug-ins, Plug-ins)", single_sign_on: "single sign-on (to install in Settings, Apps and plug-ins, Plug-ins)" })[k]).join(", ") || "None", "/settings-jellyfin.html"],
         [uw.summary, updatesSummary(uw, config), "/settings-updates.html"],
         ["Download hours", config.download_hours.enabled ? `${String(config.download_hours.start).padStart(2, "0")}:00 to ${String(config.download_hours.end).padStart(2, "0")}:00` : "Off", "/settings-downloads-hours.html"],
         ["Alerts", config.watch.enabled ? `On, to ${config.watch.channel.kind || "nowhere yet"}` : "Off", "/settings-general-alerts.html"],
@@ -862,7 +862,7 @@ let selfUpdateAsk = null;  // Update now's dialog, for Starboard's row in Ready 
 
 let updatesRefresh = null;  // draws Ready to update and Recent updates again, after Starboard's own update
 
-// Settings, Updates (DASH-420, DASH-422): the one place for updates. Ready to update lists everything Starboard can
+// Settings, Keep it healthy, Updates (DASH-420, DASH-422): the one place for updates. Ready to update lists everything Starboard can
 // update (Starboard, Reelix, the other apps, plug-ins and Jellyfin's plug-ins) from what it already knows, with the
 // same Update words and dialog everywhere; Update by themselves sets each part and the hours; Recent updates says
 // what each update did and what is new. Nothing here asks the internet: GitHub, the registries and the catalogues
@@ -1132,7 +1132,7 @@ async function startUpdatesPlace() {
     panel.setBody([el("p", { text: "Everything new, for each update, from the version you have up to the one ready. Each kind of change lists the newest first." }),
       r.items.length > 1 ? jump : null, ...sections].filter(Boolean));
   };
-  // Install all updates: the plan, the password and the panel are shared with Settings, Plug-ins, Manage (update-run.js).
+  // Install all updates: the plan, the password and the panel are shared with Settings, Apps and plug-ins, Plug-ins, Manage (update-run.js).
   const batch = updateBatchPanel({ mount: allBox, result, ready: () => waitingUpdates().length,
     onSettled: (followed) => (followed ? refresh() : drawAll()),
     onClosed: (id) => {
@@ -1232,7 +1232,7 @@ async function startSelfUpdate() {
   draw();
 }
 
-// Settings, Your install: what Starboard installed (Basics, Full install, Everything or your own choice), and changing
+// Settings, Set up your server, Your install: what Starboard installed (Basics, Full install, Everything or your own choice), and changing
 // it either way, with the Usenet app and which Reelix (stack.plan_change, /api/install/change). 7 November 2026.
 async function startYourInstall() {
   const root = $("#install-sections");
@@ -1381,7 +1381,7 @@ async function startYourInstall() {
   describe();
 }
 
-// Settings, Your install: apps someone already runs from their own Compose file (DASH-151, 127 to 129; 8 November
+// Settings, Set up your server, Your install: apps someone already runs from their own Compose file (DASH-151, 127 to 129; 8 November
 // 2026; clearer at every stage on 13 November 2026: DASH-190 to 192, 251 to 254). Step 1 moves Radarr, Sonarr and the
 // others into Reelix through Reelix's own migrator (reelix_move.py); then the review, the requests route when Seerr
 // runs, and the takeover into Starboard's stack, with copies of their settings and a way back (takeover.py). Once the
@@ -1562,7 +1562,7 @@ function takeoverSection() {
             { hint: `${a.app} hides it and Starboard could not read it from ${a.app}'s own settings. Copy it from the site's own pages, usually under your account or API.` });
         });
         return el("fieldset", { class: "form-stack" }, el("legend", { text: `Keys to type for ${a.app}` }), ...rows,
-          el("p", { class: "small muted", text: "Choose Show what moves again to check them. If you leave one empty, that site moves without its key and stays off until you add it in Settings, Reelix, Indexers (sites to search)." }));
+          el("p", { class: "small muted", text: "Choose Show what moves again to check them. If you leave one empty, that site moves without its key and stays off until you add it in Settings, Find and download, Indexers." }));
       };
       const body = () => ({ password: p2.value, qbittorrent_password: qbit.value, hold: hold.checked, secrets: typed() });
       preview.addEventListener("click", async () => {
@@ -1663,7 +1663,7 @@ function takeoverSection() {
         r.held.length ? el("div", { class: "actions" }, all) : null, said,
         sites.length ? el("h4", { text: `Sites Reelix cannot search yet (${sites.length})` }) : null,
         sites.length ? el("ul", { class: "stack-1" }, sites) : null,
-        sites.length ? el("p", {}, el("a", { href: "/settings-indexers.html#rx-indexers", text: "Add a site in Settings, Reelix, Indexers (sites to search)" })) : null,
+        sites.length ? el("p", {}, el("a", { href: "/settings-indexers.html#rx-indexers", text: "Add a site in Settings, Find and download, Indexers" })) : null,
         r.titles_count ? el("h4", { text: `Titles that did not move (${r.titles_count})` }) : null,
         waitingTitles ? el("p", {}, `${plural(waitingTitles, "title is", "titles are")} waiting for a match: Starboard adds them by itself once they match. They are listed in `,
           el("a", { href: "#tk-waiting-h", text: "Titles waiting for a match" }), ".") : null,

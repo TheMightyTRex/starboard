@@ -13,7 +13,7 @@ backed up first, and you can update again when you are ready.
 
 ## Steps if you used the installer
 
-![Settings, Updates, Restore, with Go back to an earlier version outlined, with example data](../images/go-back-to-an-earlier-version-1-page.png)
+![Settings, Keep it healthy, Backups, Restore, with Go back to an earlier version outlined, with example data](../images/go-back-to-an-earlier-version-1-page.png)
 
 1. Go to the Starboard folder:
 
@@ -40,7 +40,7 @@ backed up first, and you can update again when you are ready.
 
 4. Reload Starboard in your browser.
 
-   ![Settings, Updates, Restore, with the choice of how many versions to keep outlined, with example data](../images/go-back-to-an-earlier-version-3-versions.png)
+   ![Settings, Keep it healthy, Backups, Restore, with the choice of how many versions to keep outlined, with example data](../images/go-back-to-an-earlier-version-3-versions.png)
 
 ## Steps if you used the ready-made image
 

@@ -26,7 +26,7 @@ is ready to use.
 3. A slide-out opens. It says the plug-in is installed at your own risk. It lists what it **can read**, what it **can
    change**, what it **can reach**, what it runs and what it can never reach. Read it all.
 
-   ![Settings, Plug-ins, Catalogue, with the install slide-out for a made-up plug-in open: the warning, and It can read (step 3) outlined](../images/add-a-plugin-1-preview.png)
+   ![Settings, Apps and plug-ins, Catalogue, with the install slide-out for a made-up plug-in open: the warning, and It can read (step 3) outlined](../images/add-a-plugin-1-preview.png)
 
 4. To go ahead, enter your Starboard password and select **Install** and the plug-in's name. To stop, select
    **Cancel**: nothing is installed.
@@ -80,9 +80,9 @@ plug-in's name, so you know before you install it. The tag is in three places: t
 3. A plug-in you already installed whose system has gone says **Waiting** on its **General** tab and in **Manage**. It is not
    stopped, and it keeps its settings. It carries on when that system is back. **Ready to update** shows the same tag.
 
-![Settings, Plug-ins, Catalogue, with a plug-in row that says Jellyfin only (step 1) outlined](../images/add-a-plugin-7-needs.png)
+![Settings, Apps and plug-ins, Catalogue, with a plug-in row that says Jellyfin only (step 1) outlined](../images/add-a-plugin-7-needs.png)
 
-![Settings, Plug-ins, Catalogue, with the Works with choices (Everything, What I use, Jellyfin, Plex and Emby) outlined (step 1), with example data](../images/add-a-plugin-10-works-with.png)
+![Settings, Apps and plug-ins, Catalogue, with the Works with choices (Everything, What I use, Jellyfin, Plex and Emby) outlined (step 1), with example data](../images/add-a-plugin-10-works-with.png)
 
 A plug-in's maker can name the system in its manifest. For older plug-ins Starboard works it out from what they may use,
 such as Jellyfin's key. Read [The `requires` field](../developers/plugin-manifest-reference.md#what-it-needs-requires).
@@ -98,7 +98,7 @@ asks for before you install it.
 2. Under **Catalogue sources**, tick **Stallboard catalogue**. Starboard says "Stallboard catalogue added".
 3. Open the new **Stallboard** tab, which lists its plug-ins by kind. Select **Install** next to one to read its warning.
 
-![Settings, Plug-ins, Catalogue, Catalogue sources, with the Stallboard catalogue tick outlined (step 2)](../images/add-a-plugin-5-stallboard-tick.png)
+![Settings, Apps and plug-ins, Catalogue, Catalogue sources, with the Stallboard catalogue tick outlined (step 2)](../images/add-a-plugin-5-stallboard-tick.png)
 
 ![The Stallboard tab of the Catalogue, with its plug-ins outlined (step 3)](../images/add-a-plugin-6-stallboard-list.png)
 

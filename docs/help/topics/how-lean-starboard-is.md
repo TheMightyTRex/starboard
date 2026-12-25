@@ -16,7 +16,7 @@ idle on 15 December 2026, and what that means for a small server. It also gives 
 
 ## What was measured
 
-![Settings, Updates, About, with How lean Starboard is outlined, with example data](../images/how-lean-starboard-is-1-about.png)
+![Settings, More settings and about, About, with How lean Starboard is outlined, with example data](../images/how-lean-starboard-is-1-about.png)
 
 On 15 December 2026, each app ran alone in Docker on the home server that runs Starboard. Each had a new, empty
 volume and no way out to the internet. The server was busy with its normal work.
@@ -192,7 +192,7 @@ To repeat the whole comparison, with each app alone on a new, empty volume, use 
 
 ## How Starboard stays light
 
-![Settings, Updates, About, with the Accessibility section outlined, with example data](../images/how-lean-starboard-is-3-access.png)
+![Settings, More settings and about, About, with the Accessibility section outlined, with example data](../images/how-lean-starboard-is-3-access.png)
 
 - It uses Python's standard library and plain HTML, CSS and JavaScript. The only package it needs, Pillow, turns Live
   TV logos white, and only while that is active.

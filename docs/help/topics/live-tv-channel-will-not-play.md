@@ -10,7 +10,7 @@ running. Find what happens on the chart, then follow its numbered answer.
 ```flow
 title: Find your answer
 start: A Live TV channel will not play
-q: Is Live TV active? | Settings, Plug-ins, Live TV
+q: Is Live TV active? | Settings, Apps and plug-ins, Plug-ins, Live TV
   No -> 1
   Yes -> q2
 q2: Which channels will not play?

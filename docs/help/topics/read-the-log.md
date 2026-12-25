@@ -107,7 +107,7 @@ limit comes first removes the oldest days.
 2. Choose in **Keep logs for**: 7, 14, 30, 60, 90 or 180 days, or a year.
 3. Choose in **No more than**: 10, 25, 50, 100, 250 or 500 MB.
 
-   ![Settings, General, Backup/Logs, with Keep logs for (step 2) and No more than (step 3) outlined, with example data](../images/read-the-log-3-limits.png)
+   ![Settings, Keep it healthy, Backups, with Keep logs for (step 2) and No more than (step 3) outlined, with example data](../images/read-the-log-3-limits.png)
 
 Starboard shows "Saved" beside each one. Older days go at once, and from then on when a new day starts or the logs
 reach the size. **What the limits cover** says what the logs take now and since when.

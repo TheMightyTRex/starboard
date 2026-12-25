@@ -21,7 +21,7 @@ off until you set it up, and you can turn it off again whenever you like.
 2. Select the **Two-step code** tab. It is the first one.
 3. Select **Set up a two-step code**.
 
-   ![Settings, Security, Sign-in methods, with Two-step code (step 2) and Set up a two-step code (step 3) outlined, with example data](../images/set-up-a-two-step-code-1-section.png)
+   ![Settings, People and access, Sign-in methods, with Two-step code (step 2) and Set up a two-step code (step 3) outlined, with example data](../images/set-up-a-two-step-code-1-section.png)
 
 4. In **Your Starboard password**, enter the password, then select **Continue**.
 5. In your authenticator app, add an account and scan the QR code. If you cannot scan it, enter the key shown beside

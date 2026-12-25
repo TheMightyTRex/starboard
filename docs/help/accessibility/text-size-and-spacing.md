@@ -45,7 +45,7 @@ Wider text spacing sets the space between lines to 1.8 times the text size. It s
 to 0.12 of the text size, and between words to 0.16 of the text size. These are at least the amounts in WCAG 2.2's text spacing check.
 Text takes more room, so pages are a little longer.
 
-![Settings, General, Lists with Wider text spacing turned off](../images/a11y-spacing-before.png)
+![Settings, Watch and listen, Lists with Wider text spacing turned off](../images/a11y-spacing-before.png)
 
 ![The same page with Wider text spacing turned on: more space between lines, letters and words, so the same text takes more room](../images/a11y-spacing-after.png)
 

@@ -47,7 +47,7 @@ The same choices, apart from the design and the style, are also in **Settings**,
 **Appearance**, under **Accessibility**. They are the same settings: a change in one place shows in the other.
 There, each change says **Saved** beside the control, and focus stays where it was.
 
-![Settings, General, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
+![Settings, Display and alerts, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
 
 ## Remove drop shadows
 

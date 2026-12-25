@@ -57,7 +57,7 @@ through the VPN too. The download apps restart for a moment.
 1. Go to **Settings**, then **Downloads**, then **VPN**.
 2. Under **Remove the VPN**, enter **Your Starboard password**, then select **Remove the VPN**.
 
-   ![Settings, Downloads, VPN, with Remove the VPN (step 2) outlined under Remove the VPN](../images/download-without-a-vpn-4-remove.png)
+   ![Settings, Find and download, VPN, with Remove the VPN (step 2) outlined under Remove the VPN](../images/download-without-a-vpn-4-remove.png)
 
 3. Read the warning. Select **I understand, remove the VPN**, or **Cancel** to keep it.
 

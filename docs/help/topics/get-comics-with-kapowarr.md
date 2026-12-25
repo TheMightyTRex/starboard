@@ -35,7 +35,7 @@ Kapowarr cannot use NZBGet or SABnzbd. It downloads from direct links by itself.
 ## If something goes wrong
 
 - **Kapowarr has a password of its own:** Starboard needs Kapowarr's API key. Copy it from Kapowarr's own page, under
-  Settings, General, into **Settings**, then **Apps**, then **Manage apps**, Kapowarr.
+  Settings, Set up your server, General, into **Settings**, then **Apps**, then **Manage apps**, Kapowarr.
 - **Kapowarr cannot reach the shared download folder:** an install made before this change does not give Kapowarr that
   folder yet. Go to **Settings**, then **Apps**, then **Your install**, and apply your install again.
 - **The switch cannot be turned on:** Starboard did not install qBittorrent, or qBittorrent was set up before Starboard

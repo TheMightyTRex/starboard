@@ -17,7 +17,7 @@ Starboard. Others you change by running the installer again, which keeps your se
 1. Go to **Settings**, then **Updates**.
 2. Select the **What Starboard can access** tab.
 
-   ![Settings, Updates, with the What Starboard can access tab (step 2) outlined, with example data](../images/change-what-starboard-can-access-1-tab.png)
+   ![Settings, Keep it healthy, Updates, with the What Starboard can access tab (step 2) outlined, with example data](../images/change-what-starboard-can-access-1-tab.png)
 
 Each row names one kind of access, says what it is for and what it costs your server, and shows whether it is
 active. Each row also shows how to change it: a switch, a button such as **Change it**, or a command to run on the

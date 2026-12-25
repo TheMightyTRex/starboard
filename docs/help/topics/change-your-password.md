@@ -16,7 +16,7 @@ device you use, and every other browser and phone is signed out.
 1. Go to **Settings**, then **Security**.
 2. Find **Password**.
 
-   ![Settings, Security, Password, with Password (step 2) outlined, with example data](../images/change-your-password-1-page.png)
+   ![Settings, People and access, Password, with Password (step 2) outlined, with example data](../images/change-your-password-1-page.png)
 
 3. In **Current password**, enter the password you use now.
 4. In **New password**, enter the new one. It must have at least 10 characters. A short sentence is a good

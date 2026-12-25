@@ -25,7 +25,7 @@ at once, and is kept in the browser you use. By default it follows your device's
 
 The same choice is in **Settings**, then **General**, then **Appearance**, under **Accessibility**.
 
-![Settings, General, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
+![Settings, Display and alerts, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
 
 ## What it changes
 
@@ -49,7 +49,7 @@ always wait for **Show 40 more** instead. You can have the button for everyone o
 setting. Turn off **Load more as you scroll** in **Settings**, then **General**, then **Lists**, under
 **Long lists**.
 
-![Settings, General, Lists, with Long lists outlined: Load more as you scroll, which can be turned off to always have Show 40 more](../images/a11y-long-lists.png)
+![Settings, Watch and listen, Lists, with Long lists outlined: Load more as you scroll, which can be turned off to always have Show 40 more](../images/a11y-long-lists.png)
 
 ## Things to note
 

@@ -46,7 +46,7 @@ to return.
    applies at once.
 3. Optional: in **View**, choose whether the page opens as **List** or **Calendar**.
 
-   ![Settings, General, Lists with More settings active, with How far ahead (step 2) and View (step 3) outlined in the Coming up section](../images/coming-up-4-how-far.png)
+   ![Settings, Watch and listen, Lists with More settings active, with How far ahead (step 2) and View (step 3) outlined in the Coming up section](../images/coming-up-4-how-far.png)
 
 ### Add Coming up to your calendar
 

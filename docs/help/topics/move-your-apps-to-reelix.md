@@ -28,7 +28,7 @@ Starboard can do these steps for you, with the keys filled in: read
 2. Move **Prowlarr** first, so your indexers come from one place. The indexers Prowlarr gave your other apps are
    then left out of those, as they should be.
 3. Then move **Radarr**, **Sonarr**, **Lidarr** and **Readarr**, one at a time. For each one, enter its address and
-   API key (Settings, General in that app), select **Test connection**, then **Preview migration**. Read the list,
+   API key (Settings, Set up your server, General in that app), select **Test connection**, then **Preview migration**. Read the list,
    then select **Start migration**.
 4. Move **Jellyseerr** or **Seerr** last, for your users and requests.
 

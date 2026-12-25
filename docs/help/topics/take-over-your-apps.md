@@ -25,7 +25,7 @@ The steps on the page are numbered. The numbers change with what your server nee
    apps it takes over and the apps Reelix or NZBGet replaces. It also lists the apps it installs new and the apps it
    leaves as they are.
 
-   ![Settings, Apps, Your install, with the Apps you already run tab (step 1) outlined, with example data](../images/take-over-your-apps-1-tab.png)
+   ![Settings, Set up your server, Your install, with the Apps you already run tab (step 1) outlined, with example data](../images/take-over-your-apps-1-tab.png)
 
 2. If the page has an 'install Reelix' step, select **Install apps** and choose **Full install**. Apps that already
    run are left as they are, so it adds only what your server does not have yet, such as Reelix and NZBGet. Then come

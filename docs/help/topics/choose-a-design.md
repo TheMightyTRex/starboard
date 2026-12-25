@@ -23,7 +23,7 @@ their own in the Display panel.
 3. Choose a design, such as **Tiles**. The Apps page changes for you at once.
 4. To make it the design for everyone who has not chosen their own, tick **Make it the default design**. With the tick cleared, the design changes for you only.
 
-   ![Settings, General, Appearance, with Design (step 2) and Tiles (step 3) outlined, with example data](../images/choose-a-design-1-default.png)
+   ![Settings, Display and alerts, Appearance, with Design (step 2) and Tiles (step 3) outlined, with example data](../images/choose-a-design-1-default.png)
 
 ### Choose your own design
 
