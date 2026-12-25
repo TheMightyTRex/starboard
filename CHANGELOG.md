@@ -142,6 +142,8 @@ add features.
 - **The plug-in build proxy listens only on the build network (CodeQL #93).** It no longer listens on every network. Other containers on Docker's default network cannot use it.
 
 ### Fixed
+- **Focus after the browser's Back button in the backup place wizard (DASH-895).** On a page opened at an address with #part, focus goes to the step's question. The fix is now in the shared wizard part, so every wizard has it.
+- **A wrong number at a numbered question in the installers starts "There is a problem." (DASH-895),** as their other refusals do.
 - **Focus after Run now (DASH-890):** a task's Run now button is off while the task runs. Focus now moves to the next button on its row, or to **Read the scheduled tasks**. It used to be lost.
 - **The longest a task may run (DASH-888):** Change when keeps the longest time a task may run, when Jellyfin or Emby sets one.
 - **System, Jobs shows a plug-in task's last result (DASH-859):** a plug-in action that reports its progress now has its own line in System, Jobs. It says whether it worked, what it said and when it finished. To run it again, open the plug-in's page.
