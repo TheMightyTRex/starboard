@@ -12,17 +12,17 @@ Every Monday morning, Starboard can send you a short message that says how the w
 
 ## Steps
 
-1. Go to **Settings**, then **General**, then **Alerts**.
+1. Go to **Settings**, then **Display and alerts**, then **Alerts**.
 
-   ![Settings, General, Alerts, with More settings (step 2) outlined, with example data](../images/weekly-summary-3-more.png)
+   ![Settings, Display and alerts, Alerts, with More settings (step 2) outlined, with example data](../images/weekly-summary-3-more.png)
 
 2. Turn on **More settings**, if it is not active already.
 
-   ![Settings, General, Alerts, with the Weekly summary tab (step 3) outlined, with example data](../images/weekly-summary-1-tab.png)
+   ![Settings, Display and alerts, Alerts, with the Weekly summary tab (step 3) outlined, with example data](../images/weekly-summary-1-tab.png)
 
 3. Under **Weekly summary**, turn on **Weekly summary**. Starboard shows "Weekly summary turned on".
 
-   ![Settings, General, Alerts, Weekly summary, with the switch (step 3) outlined, with example data](../images/weekly-summary-2-switch.png)
+   ![Settings, Display and alerts, Alerts, Weekly summary, with the switch (step 3) outlined, with example data](../images/weekly-summary-2-switch.png)
 
 The first summary comes on the next Monday, after 09:00 by the server's clock.
 

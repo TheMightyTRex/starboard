@@ -34,7 +34,7 @@ These figures are the most it may use.
 2. Under **System**, find **Disk forecast** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Disk forecast**. To stop, select **Cancel**: nothing is installed.
-5. Disk forecast's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Disk forecast's own page opens under **Settings**, then **Keep it healthy**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. Add its card to your dashboard. Read [Dashboard card](../disk-forecast/dashboard-card.md).
 
 There is nothing else to set up: it has no settings of its own. Its card says **Measuring** at first, and the first forecast comes the day after you turn it on.
@@ -53,14 +53,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Disk forecast**.
+1. Go to **Settings**, then **Keep it healthy**, then **Disk forecast**.
 2. Under **Remove**, select **Remove Disk forecast**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

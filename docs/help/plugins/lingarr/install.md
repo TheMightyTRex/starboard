@@ -51,7 +51,7 @@ The images are about 1.5 GB to download together (Lingarr 0.5 GB, LibreTranslate
 2. Under **Apps you can add**, find **Lingarr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Lingarr**. To stop, select **Cancel**: nothing is installed.
-5. Lingarr's own tab opens under **Settings**, then **Plug-ins**. It needs a language first: choose **Translate into**, select **Save**, then select **Turn on**.
+5. Lingarr's own page opens under **Settings**, then **Watch and listen**. It needs a language first: choose **Translate into**, select **Save**, then select **Turn on**.
 
 ### Add it by its address
 
@@ -65,20 +65,20 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-1. Wait up to 5 minutes for its **Subtitle translation** card or tab to say **Ready**. The first start fetches the language, about 200 MB.
+1. Wait up to 5 minutes for its **Subtitle translation** card or page to say **Ready**. The first start fetches the language, about 200 MB.
 2. Select **Translate now** to translate up to 10 films that have an English subtitle and none in your language.
 3. To translate new subtitles each night, turn on **Translate new subtitles by itself** and select **Save**.
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Lingarr**.
+1. Go to **Settings**, then **Watch and listen**, then **Lingarr**.
 2. Under **Remove**, select **Remove Lingarr**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go. Nothing is deleted: the translated subtitles stay beside your films and series, and Jellyfin carries on offering them.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

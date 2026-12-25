@@ -17,7 +17,7 @@ How Soulseek is built, for anyone who wants to change it or make one like it. It
 ## How it works
 
 - Two containers share the VPN's network (`network: vpn`): `main`, the helper Starboard talks to, and `app`, slskd. Starboard reaches `main` through Gluetun at port 5039 and publishes slskd's port 5030 on Gluetun.
-- Starboard can fill `env` only with fixed text and its own `{secret:...}` values, so it cannot pass your Soulseek password to slskd. The helper does: it signs in to slskd's web API as a user Starboard made for it and sends your settings as YAML with `PUT /api/v0/options/yaml`, only when they changed.
+- Starboard can fill `env` only with fixed text and its own `{secret:...}` values, so it cannot pass your Soulseek password to slskd. The helper does. It signs in to slskd's web API as a user Starboard made for it. When your settings change, it sends them as YAML with `PUT /api/v0/options/yaml`.
 - slskd needs a folder where it can run its bundled programs: `tmpfs: ["/run"]` is the one place Starboard allows that, and `DOTNET_BUNDLE_EXTRACT_BASE_DIR` points there.
 - slskd keeps an SQLite database, which fails on a pooled (FUSE) disk, so `data:/app` must be on a normal disk. Starboard's data folder is.
 

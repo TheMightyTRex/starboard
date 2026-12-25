@@ -6,7 +6,7 @@ Find what is wrong with Audio description tracks, then follow the numbered answe
 ```flow
 title: Find your answer
 start: Audio description tracks is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but a file is not added -> q2
@@ -27,7 +27,7 @@ q2: What does the file say?
 
 ## Start it again
 
-1. On Audio description tracks' tab, read the message under its state: it says why it stopped.
+1. On Audio description tracks' page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../audio-description-tracks/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -38,7 +38,7 @@ It rests after 10 minutes with nothing to do, and Starboard wakes it when it is 
 
 Your Starboard's plug-in API is outside what this version of Audio description tracks works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Find a track for your cut
@@ -78,11 +78,13 @@ An upload must be up to 60 MB. For a larger file, put it in the audio-descriptio
 
 ## Add tracks in Jellyfin
 
-**Idle** means Jellyfin's own Audio description plug-in is installed. It adds tracks in the same way, so this one adds nothing and the two never add the same track. In Jellyfin, open **Dashboard**, **Plugins**, **Audio description**, then **Add a track you have**. Put your tracks in the folder it names, or upload them there. To use this one again, uninstall the Jellyfin plug-in; this one notices within 10 minutes.
+**Idle** means Jellyfin's own Audio description plug-in is installed. That plug-in adds tracks the same way, so this one adds nothing and the two never add the same track. In Jellyfin, open **Dashboard**, **Plugins**, **Audio description**, then **Add a track you have**.
+
+Put your tracks in the folder it names, or upload them there. To use this one again, uninstall the Jellyfin plug-in; this one notices within 10 minutes.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the file say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the file say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

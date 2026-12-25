@@ -1,12 +1,12 @@
 # Ad blocking: Problems
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Find what is wrong with Ad blocking from what its tab or its card says, then follow the numbered answer.
+Find what is wrong with Ad blocking from what its page or its card says, then follow the numbered answer.
 
 ```flow
 title: Find your answer
 start: Ad blocking is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but the card is wrong -> q2
@@ -23,7 +23,7 @@ q2: What does the card say?
 
 ## Start it again
 
-1. On Ad blocking's tab, read the message under its state: it says why it stopped.
+1. On Ad blocking's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../dns-blocking/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -32,14 +32,14 @@ q2: What does the card say?
 
 Your Starboard's plug-in API is outside what this version of Ad blocking works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Add the address
 
 The card says "Add the address in the plug-in's settings": **Its address** is empty.
 
-1. Go to **Settings**, then **Plug-ins**, then **Ad blocking**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Ad blocking**.
 2. Enter **Its address** and **Password**, and for AdGuard Home the **User name**.
 3. Select **Save**.
 4. Wait a minute for the card to ask again.
@@ -64,7 +64,7 @@ The card shows 0 blocked with "no lookups yet": Pi-hole or AdGuard Home answered
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

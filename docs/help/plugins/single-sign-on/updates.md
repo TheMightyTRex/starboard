@@ -22,8 +22,8 @@ Changed:
 Added:
 
 - **An on and off switch:** off means nothing runs for single sign-on. If other plug-ins need it, Starboard names them and asks before it turns them off too (plug-in API 1.21).
-- **The provider's address:** the Tailscale name of your server, checked, and kept the first time it is valid, because passkeys are tied to it for ever.
-- **A warning if the name changes:** the card says passkeys made at the old name will not work, and Use the new address asks before it changes.
+- **The provider's address:** the Tailscale name of your server, checked, and kept the first time it is valid. Passkeys are tied to it for ever.
+- **A warning if the name changes:** the card says passkeys made at the old name will not work. Use the new address asks before it changes.
 - **No provider yet:** this version only holds the settings. It makes no network call and starts only when a card asks.
 
 ## How an update is kept safe
@@ -36,7 +36,7 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Single sign-on has an **Update** chip in **Manage**.
-2. Select **Single sign-on** to open its tab.
+2. Select **Single sign-on** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Single sign-on**.
 5. When the dialog says it is updated, select **Done**.

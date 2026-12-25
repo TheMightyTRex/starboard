@@ -44,7 +44,7 @@ PeaNUT only. In UPS and power's settings, enter the user name and password again
 
 ## Enter the address
 
-Open UPS and power's tab, choose how to read the UPS, enter its address and select **Save**, then **Turn on**.
+Open UPS and power's page, choose how to read the UPS, enter its address and select **Save**, then **Turn on**.
 
 ## Check the alerts
 

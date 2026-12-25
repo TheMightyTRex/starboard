@@ -23,23 +23,23 @@ every one of them together. You can also run one command on the server.
   **Updates**. **About and updates** in the footer of any page goes there too.
 - At the top of **Updates**, a notice says "Version 0.20.0 is out", for example, with a **Release notes** button that
   says what changed.
-- To find out now, go to **Settings**, then **Updates**, and select **Check for updates** at the top of **Ready to
+- To find out now, go to **Settings**, then **Keep it healthy**, then **Updates**, and select **Check for updates** at the top of **Ready to
   update**. It asks Starboard, the apps, Reelix, the plug-ins and Jellyfin for new versions, and says what it found.
 
 For this to work, **Check GitHub for new releases** must be turned on. It is on the **Updates** page, under **Update
-Starboard on the server instead**. What changed in every version is on **Settings**, then **Updates**, then
+Starboard on the server instead**. What changed in every version is on **Settings**, then **More settings and about**, then
 **Releases**.
 
 ## Update from Starboard's page
 
 This works if you used the installer and Starboard has Docker access, or if you installed it without Docker.
 
-1. Go to **Settings**, then **Updates**. The page opens on **Ready to update**. It lists Starboard, Reelix, each
+1. Go to **Settings**, then **Keep it healthy**, then **Updates**. The page opens on **Ready to update**. It lists Starboard, Reelix, each
    plug-in and Jellyfin's plug-ins, with the version you have and the new one. It also says whether each waits for you
    or updates by itself.
 2. Beside **Starboard**, select **Update now**.
 
-   ![Settings, Updates, Ready to update with example data, with Update now beside Starboard (step 2) outlined](../images/update-starboard-1-ready.png)
+   ![Settings, Keep it healthy, Updates, Ready to update with example data, with Update now beside Starboard (step 2) outlined](../images/update-starboard-1-ready.png)
 
 3. A dialog says what happens. Your settings are backed up first, and Starboard restarts and is away for about a
    minute. It goes back to your version by itself if the new one does not start. Enter **Your Starboard password** and
@@ -79,7 +79,7 @@ When one or more updates are waiting, for Starboard, Reelix, your other apps or 
 with one action. They still install one at a time, because that is safer on a small server. Each one makes its copy
 first, is checked afterwards and goes back by itself if it does not work, and the rest carry on.
 
-1. Go to **Settings**, then **Updates**. At the top of **Ready to update**, select **Install all updates**. The button
+1. Go to **Settings**, then **Keep it healthy**, then **Updates**. At the top of **Ready to update**, select **Install all updates**. The button
    says how many are waiting, such as **Install 1 update** or **Install all 6 updates**. To read their notes first,
    read [What is new in every update](#what-is-new-in-every-update).
 
@@ -118,7 +118,7 @@ The order is always the same:
 
 Before you install, you can read the notes of every waiting update in one place.
 
-1. Go to **Settings**, then **Updates**. At the top of **Ready to update**, select **What is new**, beside **Install
+1. Go to **Settings**, then **Keep it healthy**, then **Updates**. At the top of **Ready to update**, select **What is new**, beside **Install
    all updates**.
 2. A slide-out opens with the notes of each waiting update, from your version to the new one. It covers Starboard,
    Reelix, each plug-in and each app, each under **Added**, **Changed**, **Fixed** and **Security**. Each has its own
@@ -130,14 +130,14 @@ Before you install, you can read the notes of every waiting update in one place.
 
 Starboard, Reelix, your other apps, Starboard plug-ins and Jellyfin's plug-ins can each update by themselves.
 
-1. Go to **Settings**, then **Updates**, and select the **Update by themselves** tab.
+1. Go to **Settings**, then **Keep it healthy**, then **Updates**, and select the **Update by themselves** tab.
 2. Under **When they update**, choose **In your download hours** or **In the quiet hours** (always 01:00 to 06:00).
    Without download hours, both mean 01:00 to 06:00. The line under the choices says which hours are used now.
 3. Turn on the switch of each part you want, such as **Starboard: update by itself**. Each part is off
    until you turn it on. Beside each one, **Copy first**, **Checked by** and **Way back** say what Starboard copies first and how it checks the new
    version. They also say how it goes back if the update fails.
 
-   ![Settings, Updates, Update by themselves, with When they update (step 2) and Starboard: update by itself (step 3) outlined](../images/update-starboard-3-by-themselves.png)
+   ![Settings, Keep it healthy, Updates, Update by themselves, with When they update (step 2) and Starboard: update by itself (step 3) outlined](../images/update-starboard-3-by-themselves.png)
 
 Each part backs up and checks like **Update now**, and you get an alert either way if alerts are active. A version
 that did not install is not tried again by itself: **Update now** tries it again. Jellyfin's plug-ins cannot go back
@@ -146,7 +146,7 @@ by themselves, as Jellyfin keeps no older version. Read [Updates for Reelix](upd
 **Recent updates**, the next tab, lists the last 20 updates: by you, by themselves or from the API. It shows how each
 ended, such as **Updated**, **Rolled back** or **Went back by itself**.
 
-![Settings, Updates, Recent updates with example data, with the list of updates and how each ended outlined](../images/update-starboard-4-recent.png)
+![Settings, Keep it healthy, Updates, Recent updates with example data, with the list of updates and how each ended outlined](../images/update-starboard-4-recent.png)
 
 ## Steps if you used the installer
 

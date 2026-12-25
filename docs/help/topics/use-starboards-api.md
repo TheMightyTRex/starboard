@@ -16,7 +16,7 @@ key can change Starboard's settings. Make one key for each app that uses it.
 
 ### Make a key
 
-1. Go to **Settings**, then **Security**, then **API keys**.
+1. Go to **Settings**, then **People and access**, then **API keys**.
 2. Select **Make a key**. A slide-out opens.
 3. In **Name it after what will use it**, enter a name, such as `Home Assistant`.
 4. In **What it may do**, choose **Read only**, or **Read and manage** if it must act, such as approving requests.
@@ -51,10 +51,10 @@ Jellyfin, and the server's processor, memory and disks.
 
 ### Revoke a key
 
-1. Go to **Settings**, then **Security**, then **API keys**.
+1. Go to **Settings**, then **People and access**, then **API keys**.
 2. Select **Edit** beside the key.
 
-   ![Settings, Security, API keys with example keys, with Edit beside the Home Assistant key (step 2) outlined](../images/use-starboards-api-3-list.png)
+   ![Settings, People and access, API keys with example keys, with Edit beside the Home Assistant key (step 2) outlined](../images/use-starboards-api-3-list.png)
 
 3. The slide-out shows what the key **May** do, what it **Reads** and when it ends. Select **Revoke**, then **Revoke**
    again to confirm. Anything using the key stops working at once.

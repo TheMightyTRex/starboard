@@ -33,7 +33,7 @@ Security:
 
 Changed:
 
-- **Safe to update:** an update waits for a connection test or a restart that is running, and the card builds its status the same way as the other plug-ins. Reaches Starboard through its socket when Starboard gives one.
+- **Safe to update:** an update waits for a running connection test or restart. The card builds its status like the other plug-ins. Reaches Starboard through its socket when Starboard gives one.
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up.
 
 ## What is new in 1.1.4
@@ -91,14 +91,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Remote access has an **Update** chip in **Manage**.
-2. Select **Remote access** to open its tab.
+2. Select **Remote access** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Remote access**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Remote access's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Remote access's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

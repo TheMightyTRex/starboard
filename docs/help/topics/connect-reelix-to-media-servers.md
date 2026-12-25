@@ -16,7 +16,7 @@ already has. Your media server is Jellyfin, Emby or Plex, whichever is in use on
 
 ## Steps
 
-1. Go to **Settings**, then **Apps**, then **Reelix**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Reelix**.
 2. Turn on **More settings** at the right of the heading.
 3. Select the **Media servers** tab, then **Show media servers**. Enter your Reelix password, then select
    **Continue**.

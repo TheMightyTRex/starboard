@@ -6,7 +6,7 @@ Find what is wrong with Posterizarr, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Posterizarr is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Did not start -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -27,9 +27,9 @@ q2: What is wrong?
 
 ## Start it again
 
-Its tab says **Did not start** when Posterizarr did not start, or stopped answering.
+Its page says **Did not start** when Posterizarr did not start, or stopped answering.
 
-1. On Posterizarr's tab, read the message under its state: it says why it stopped.
+1. On Posterizarr's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../posterizarr/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -38,14 +38,14 @@ Its tab says **Did not start** when Posterizarr did not start, or stopped answer
 
 Your Starboard's plug-in API is outside what this version of Posterizarr works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Turn on Make posters
 
 Posterizarr does nothing until you turn it on.
 
-1. On Posterizarr's tab, under **Posters**, turn on **Make posters**.
+1. On Posterizarr's page, under **Posters**, turn on **Make posters**.
 2. Select **Save**.
 3. Select **Run now**, or wait for the nightly hour.
 
@@ -53,7 +53,7 @@ Posterizarr does nothing until you turn it on.
 
 1. Make a free account at themoviedb.org.
 2. In its **Settings**, then **API**, copy the **API Read Access Token**, the long one.
-3. On Posterizarr's tab, under **Artwork sources**, paste it into **TMDB read access token** and select **Save**.
+3. On Posterizarr's page, under **Artwork sources**, paste it into **TMDB read access token** and select **Save**.
 
 ## Add Jellyfin to Starboard
 
@@ -73,14 +73,14 @@ The card says "Starboard has no Jellyfin to give yet: add Jellyfin in Settings, 
 
 Posterizarr's page is on your home network, at this computer's address and the port Starboard chose for it. The port is not always 8000.
 
-1. Check Posterizarr's tab says **Active**.
-2. Open **Sign in to Posterizarr** on its tab for the user name and password.
+1. Check Posterizarr's page says **Active**.
+2. Open **Sign in to Posterizarr** on its page for the user name and password.
 3. Under **Its web page**, select **Open Posterizarr**, and sign in.
 4. Open it from a device on your home network. It does not open from away from home.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

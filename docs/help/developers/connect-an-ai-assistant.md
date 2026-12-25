@@ -39,7 +39,7 @@ The rest of this page is for assistants that call the API themselves.
 
 ## Make the assistant's key
 
-1. Go to **Settings**, then **Security**, then **API keys**, and select **Make a key**.
+1. Go to **Settings**, then **People and access**, then **API keys**, and select **Make a key**.
 2. In **Name it after what will use it**, name the assistant, such as `AI assistant in the terminal`. The name shows
    in the audit log.
 3. In **What it may do**, keep **Read only**.

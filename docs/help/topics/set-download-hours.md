@@ -14,12 +14,12 @@ during the day. It pauses qBittorrent, NZBGet, SABnzbd and Soulseek. You can sti
 
 ## Steps
 
-1. Go to **Settings**, then **Downloads**, then **Download hours**. If it says **No download apps yet**, add a
+1. Go to **Settings**, then **Find and download**, then **Hours**. If it says **No download apps yet**, add a
    download app with its API key first.
 2. In **Start**, choose the hour downloads start, such as **01:00**.
 3. In **End**, choose the hour downloads pause, such as **07:00**.
 
-   ![Settings, Downloads, Download hours, with Download hours (step 1), Start (step 2) and End (step 3) outlined](../images/set-download-hours-1-page.png)
+   ![Settings, Find and download, Download hours, with Download hours (step 1), Start (step 2) and End (step 3) outlined](../images/set-download-hours-1-page.png)
 
 4. Turn on **Only download between set hours**. Starboard says **Saved at** and the time beside it.
 
@@ -28,8 +28,8 @@ during the day. It pauses qBittorrent, NZBGet, SABnzbd and Soulseek. You can sti
 Each change applies at once. There is no save button. Outside the hours, Starboard pauses qBittorrent, NZBGet,
 SABnzbd and Soulseek (slskd).
 
-**Settings**, then **General**, then **Hours** is the same setting in a second place: a change in one shows
-in the other. **Settings**, then **Downloads** also holds your VPN and your Usenet provider's server. Read
+**Settings**, then **Find and download**, then **Hours** is the same setting in a second place: a change in one shows
+in the other. **Settings**, then **Find and download** also holds your VPN and your Usenet provider's server. Read
 [Choose a Usenet provider and add it](choose-a-usenet-provider.md).
 
 ### Resume or pause by hand

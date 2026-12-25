@@ -14,7 +14,7 @@ Starboard. Nothing you do here changes the app itself.
 
 ### Change an app's details
 
-1. Go to **Settings**, then **Apps**, then **Manage apps**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**.
 2. Select **Edit** for the app, or select its name. A side panel opens, such as **Edit Jellyfin**.
 3. Change what you need, such as **Address Starboard uses** or **API key**. Leave **API key** empty to keep the
    saved key.

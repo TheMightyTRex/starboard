@@ -10,7 +10,7 @@ Shows how many audiobooks the catalogue lists, and how many authors.
 - **How often it updates:** every 30 minutes while the dashboard is open. Nothing is asked while the browser tab is hidden.
 - **Example:** 214 audiobooks. 214 books by 96 authors.
 
-**Scan now**, on its tab, reads the folder again. A message says it started.
+**Scan now**, on its page, reads the folder again. A message says it started.
 
 ## What the status says
 

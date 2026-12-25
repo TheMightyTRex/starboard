@@ -14,12 +14,12 @@ rename, reorder and remove them, and choose each app's category. Changes apply a
 
 ### Add, rename or reorder categories
 
-1. Go to **Settings**, then **General**.
+1. Go to **Settings**, then **Set up your server**, then **General**.
 2. Turn on **More settings** at the right of the heading, then select the **Categories** tab. It lists the
    categories in the order the Apps page shows them, with how many apps are in each.
 3. To add one, enter its name in **New category**, then select **Add category**.
 
-   ![Settings, General with More settings active and the Categories tab (step 2) outlined, and Add category (step 3) under the list](../images/organise-categories-1-categories.png)
+   ![Settings, Set up your server, General with More settings active and the Categories tab (step 2) outlined, and Add category (step 3) under the list](../images/organise-categories-1-categories.png)
 
 4. To rename one, select **Rename** for it. Enter the **New name**, then select **Rename category**. Its apps
    move with it.
@@ -35,7 +35,7 @@ rename, reorder and remove them, and choose each app's category. Changes apply a
 
 ### Put an app in a category
 
-1. Go to **Settings**, then **Apps**, then **Manage apps**, and select **Edit** for the app.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**, and select **Edit** for the app.
 2. In **Category**, choose a category. **Choose for me** puts well-known apps in their usual category, and
    shows which one it picked.
 3. Select **Save app**, or **Save and continue** for Sonarr, Radarr, Lidarr and Readarr.

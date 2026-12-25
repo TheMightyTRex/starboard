@@ -1,7 +1,7 @@
 # Audiobook server: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Audiobook server's tab is in **Settings**, then **Plug-ins**, then **Audiobook server**. It has one page and one button.
+Audiobook server's page is in **Settings**, then **Watch and listen**, then **Audiobook server**. It has one page and one button.
 
 ## Address for your listening app
 

@@ -14,7 +14,7 @@ change into the app, reads it back and says what changed, with a keyboard and a 
 
 ## qBittorrent
 
-1. Go to **Settings**, then **Downloads**, then **qBittorrent**.
+1. Go to **Settings**, then **Find and download**, then **Download apps**.
 2. In **Folders**, choose the **Downloads folder**. To keep downloads in progress apart, turn on
    **Keep downloads in progress in another folder** and choose that folder. Select **Save changes**.
 3. In **Queueing**, choose how many torrents run at once. The rest wait their turn. 0 means no limit.
@@ -27,7 +27,7 @@ folders on your server and gives back the right one.
 
 ## SABnzbd and NZBGet
 
-1. Go to **Settings**, then **Downloads**, then **Usenet**.
+1. Go to **Settings**, then **Find and download**, then **Usenet**.
 2. Under **Folders**, choose the **Finished downloads folder**, the **Downloads in progress folder** and the
    **Watched folder**. Starboard saves each change at once and reads it back. If the app could not use a folder,
    Starboard says so.

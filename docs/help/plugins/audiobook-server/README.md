@@ -3,16 +3,16 @@
 
 Audiobook server shares your audiobooks folder as an OPDS catalogue, so a listening app on your home network can browse, search and play them. It only reads the folder.
 
-An app plug-in for Starboard (plug-in API 1.16 or later). It runs outside the main install, in Starboard's locked-down containers. Starboard chooses its port on your home network (8097 when it is free) and shows the address to give your app on the plug-in's tab, under **Address for your listening app**.
+An app plug-in for Starboard (plug-in API 1.16 or later). It runs outside the main install, in Starboard's locked-down containers. Starboard chooses its port on your home network (8097 when it is free). It shows the address to give your app on the plug-in's page, under **Address for your listening app**.
 
 ## Who it is for
 
-People who keep audiobooks in Starboard's `audiobooks` folder and want to play them in an app that reads OPDS catalogues, without running a whole audiobook app. Audiobookshelf stays the choice for listening progress, accounts and a web player.
+People who keep audiobooks in Starboard's `audiobooks` folder. They want to play them in an app that reads OPDS catalogues, without running a whole audiobook app. Audiobookshelf stays the choice for listening progress, accounts and a web player.
 
 ## Set it up
 
 1. Add it from Starboard's **Catalogue**, under **Books**.
-2. Go to **Settings**, then **Plug-ins**, then **Audiobook server**, and copy the address under **Address for your listening app**.
+2. Go to **Settings**, then **Watch and listen**, then **Audiobook server**, and copy the address under **Address for your listening app**.
 3. In your listening app, add an OPDS catalogue with that address. No user name or password is needed.
 
 It reads the folder when it starts and every hour. Select **Scan now** after adding books to list them straight away.

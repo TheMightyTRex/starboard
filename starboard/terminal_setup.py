@@ -180,26 +180,26 @@ HELP = {
     "apps": "These are the apps for what you chose. Apps already running on this computer are left out.",
     "usenet-app": "Both download from Usenet through your provider's servers. NZBGet is written in C++ and uses far less "
                   "memory and processor; SABnzbd is written in Python and has more extras. Reelix works with either. "
-                  "You can switch later in Starboard, Settings, Your install, and your Usenet servers come across.",
+                  "You can switch later in Starboard, Settings, Set up your server, Your install, and your Usenet servers come across.",
     "installs": "Basics is Starboard with Reelix Lite, Jellyfin, Audiobookshelf, subtitles, and torrent and Usenet "
                 "downloads through a VPN, with NZBGet for Usenet. Full install uses the full Reelix, with YouTube and Spotify downloads, and adds "
                 "disk health, watch statistics, FlareSolverr and Tdarr. Everything installs every "
                 "app Starboard offers. Whatever you choose, an app also brings what it needs, such as Jellyfin for "
-                "Jellystat. You can add or remove apps later in Starboard, Settings, Install apps.",
+                "Jellystat. You can add or remove apps later in Starboard, System, Install apps.",
     "folders": "The media folder holds your films, series, books and downloads, all in one place so files move in an "
                "instant. The settings folder holds each app's own settings. Both are made for you if they are missing.",
     "vpn": "A VPN sends the torrent app's traffic through your VPN provider, so sites get its address, not yours. "
            "Gluetun connects it. WireGuard is faster; OpenVPN works with every provider. Your provider's website shows "
            "the details to enter here. You can continue without a VPN, but other people sharing the same torrents then "
-           "get your home internet address; add one later in Starboard, Settings, Downloads, VPN.",
+           "get your home internet address; add one later in Starboard, Settings, Find and download, VPN.",
     "reelix-edition": "Reelix manages films, series, books, audiobooks, music and radio. The other version adds "
                       "downloads straight from YouTube and Spotify, and takes about 600 MB more disk. Both keep the same "
-                      "settings, so you can switch either way later in Starboard, Settings, Reelix.",
+                      "settings, so you can switch either way later in Starboard, Settings, Set up your server, Your install.",
     "usenet": USENET_HELP,
     "sites": "Reelix searches these sites for what you want, then hands the best copy to the download app. The ones listed "
              "need no account. Torznab and Newznab are the ways such sites answer searches. Use your own address if "
              "you run Jackett or Prowlarr, or have an account with a Usenet search site. You can add, test and remove "
-             "sites later in Starboard, Settings, Reelix, Indexers (sites to search).",
+             "sites later in Starboard, Settings, Find and download, Indexers.",
     "shadows": "Drop shadows give cards, covers and menus some depth, and they cost a little processor on every scroll. "
                "Removing them helps small and older computers; borders stay, so nothing loses its edge. Reelix Lite "
                "starts with them removed, any other install with them kept. Change it later in Starboard, Display.",
@@ -210,7 +210,7 @@ HELP = {
     "films": "TMDB, The Movie Database, is where Reelix finds each film's and series' details, posters and episodes. "
              "The key is free from themoviedb.org. Without one Reelix uses open data and matches fewer titles. The "
              "language decides whether Reelix skips releases dubbed into another language. Change both later in "
-             "Starboard, Settings, Reelix.",
+             "Starboard, Settings, Find and download, Language and picture quality.",
     "hours": "Downloading uses most of your internet connection while it runs, so streaming, video calls and games on "
              "other devices can slow down. With download hours, Starboard pauses the download apps outside them and "
              "starts them again when they begin. Nothing is lost.",
@@ -218,10 +218,10 @@ HELP = {
                     "your download hours when they are set, otherwise 01:00 to 06:00. Before each one it saves the "
                     "settings. If the new version does not start, it goes back to the one before (Jellyfin's "
                     "plug-ins cannot go back by themselves). Each is off unless you choose it; change them "
-                    "and the hours later in Settings, Updates.",
+                    "and the hours later in Settings, Keep it healthy, Updates.",
     "check": "This is everything that will change. Nothing has changed yet: type b to go back and change an answer, or "
              "q to stop. The apps' files are written to Starboard's data folder, then the apps are downloaded and started.",
-    "keep": "Your password is already saved. Change it later in Starboard, Settings, Security.",
+    "keep": "Your password is already saved. Change it later in Starboard, Settings, People and access.",
     "storage": "The media folder holds your films, series, books and downloads together.",
     "people": "Single sign-on gives each person who uses your apps their own sign-in, and you keep the list in Starboard, Settings, "
               "People. Leave it off on a server only you use, so nothing extra runs. It is a plug-in, installed in Settings, "
@@ -229,16 +229,16 @@ HELP = {
     "extras": "Live TV builds free channel playlists and TV guides for Jellyfin once a day. Watch history brings what "
               "everyone has watched from Plex, Emby or another Jellyfin. Defaults set Jellyfin's options for users who "
               "have not chosen their own. Audio description adds a plug-in for blind and partially sighted people, "
-              "installed in Settings, Plug-ins.",
+              "installed in Settings, Apps and plug-ins, Plug-ins.",
     "alerts": "Starboard checks your apps every few minutes. It sends an alert when one stops answering or a disk has a "
               "problem. ntfy has a free phone app. Choose a long private topic name, such as https://ntfy.sh/a-long-private-name.",
     "health": "A small script reads each disk's health report (SMART) as root every 30 minutes, so Starboard can warn "
               "you before a disk fails. Setting it up needs sudo once, so it is done at the end.",
     "name": "The name is shown in the header of every page and in the browser tab, so you can tell this server "
-            "from another one. Change it later in Settings, General.",
+            "from another one. Change it later in Settings, Set up your server, General.",
     "restore": "Full without media brings back Starboard, its plug-ins and every app's settings from a .starboard file "
                "on this computer's disks. Settings only brings back Starboard's settings from the .json file downloaded "
-               "from Settings, General, Backup/Logs, Settings only, such as ~/Downloads/starboard-settings.json. Each is "
+               "from Settings, Keep it healthy, Backups, Settings only, such as ~/Downloads/starboard-settings.json. Each is "
                "checked before anything changes.",
     "restore_full": "A full backup is in the folder chosen when it was made, such as /mnt/pool/backups/starboard. Its "
                     "password is the one chosen then; without it nobody can open the backup, Starboard included.",
@@ -254,9 +254,9 @@ HELP = {
                 "and # ~ beside Enter; the US one has $ above 4 and a long Enter key.",
     "keys": "Starboard reads each app's key from the app's own settings where it can. A key it could not read is "
             "asked for here, typed hidden, and stays on the server. Press Enter to leave one for later: add it in "
-            "Starboard, Settings, Manage apps.",
+            "Starboard, Settings, Apps and plug-ins, Your apps.",
     "storage-page": "Working out what uses the space reads every file on your disks, so you choose when it happens. "
-                    "The Storage page can also update its sizes while it is open. Both are in Settings, General, Performance.",
+                    "The Storage page can also update its sizes while it is open. Both are in Settings, Keep it healthy, Performance.",
     "cleanup": "What earlier versions, removed plug-ins and old backups left behind. Moving them to the holding folder "
                "deletes nothing: each can be put back, or deleted for good by you, in Starboard, System, Clean up. "
                "Starboard never deletes them by itself.",
@@ -1982,7 +1982,7 @@ def step_password(api, term, state):
     if state.get("password"):
         head(term, state, "password")
         term.ok("Your password is saved.")
-        term.note("Change it later in Starboard, Settings, Security.")
+        term.note("Change it later in Starboard, Settings, People and access.")
         term.text("Press Enter to carry on", help_key="keep")
         return True
     token = read_setup_code(os.path.join(state["data_dir"], "setup-token"))
@@ -2201,7 +2201,7 @@ def add_found_apps(api, term, state):
     items = api.call("GET", "/api/discover").get("items", [])
     if not items:
         term.note("No apps were found on this computer that are not in Starboard already. Add them later in "
-                 "Starboard, Settings, Manage apps, Search for new apps.")
+                 "Starboard, Settings, Apps and plug-ins, Your apps, Search for new apps.")
         term.text("Press Enter to carry on")
         return True
     while True:
@@ -2219,7 +2219,7 @@ def add_found_apps(api, term, state):
         term.ok(f"Added {len(picked)} {'app' if len(picked) == 1 else 'apps'}.")
         if added.get("missing_keys"):
             term.note("Still without an API key: " + ", ".join(added["missing_keys"]) + ". Add them in Starboard, "
-                      "Settings, Manage apps.")
+                      "Settings, Apps and plug-ins, Your apps.")
     return True
 
 
@@ -3136,11 +3136,11 @@ def set_up_reelix(api, term, state, wait, job=None):
             if term.job_failed(f"Reelix is not set up yet: {e}", [str(e)], also=["Carry on without it"]) == "again":
                 continue
             term.note("Starboard tries again when you run ./install.sh --start-apps, or open Starboard and choose "
-                      "Settings, Reelix, Finish setting up Reelix.")
+                      "Settings, Apps and plug-ins, Reelix, Finish setting up Reelix.")
             return
     for line in done or []:
         term.ok(line)
-    term.note("Starboard runs Reelix: change its settings in Settings, Reelix. For now, add your free TMDB key for films "
+    term.note("Starboard runs Reelix: each of its settings is in Settings, in the group of its job. For now, add your free TMDB key for films "
               "and series in Reelix itself: sign in as admin with your Starboard password, then Settings, Metadata.")
     # The same words as the browser's guide (DASH-179, DASH-180): Starboard did Jellyfin's and Audiobookshelf's first runs.
     chosen = set((state.get("choice") or {}).get("apps") or [])
@@ -3219,14 +3219,14 @@ def start_with_installer(api, term, state, choice, wait):
             term.ok(f"Added {len(items)} {'app' if len(items) == 1 else 'apps'} to Starboard.")
             if added.get("missing_keys"):
                 term.note("Still without an API key: " + ", ".join(added["missing_keys"]) + ". Add them in Starboard, "
-                          "Settings, Manage apps.")
+                          "Settings, Apps and plug-ins, Your apps.")
         # Apps that have not answered yet: Starboard adds them itself as they do, for up to 30 minutes.
         later = api.call("POST", "/api/stack/adopt", {}).get("keys", [])
         if later:
             term.note(f"{len(later)} more {'app is' if len(later) == 1 else 'apps are'} still starting. Starboard adds "
                       "them to your apps as they answer.")
     except Problem as e:
-        term.warn(f"The apps could not be added to Starboard: {e}. Add them in Settings, Manage apps, Search for new apps.")
+        term.warn(f"The apps could not be added to Starboard: {e}. Add them in Settings, Apps and plug-ins, Your apps, Search for new apps.")
     term.text("Press Enter to carry on")
     return True
 
@@ -3265,7 +3265,7 @@ def step_hours(api, term, state):
         end = term.text("Until, as an hour from 0 to 23", str(last.get("end", 7)), help_key="hours")
         try:
             api.call("PUT", "/api/config/general", {"download_hours": {"enabled": True, "start": int(start), "end": int(end)}})
-            term.ok(f"Download hours: {int(start):02d}:00 to {int(end):02d}:00. Change them later in Settings, General.")
+            term.ok(f"Download hours: {int(start):02d}:00 to {int(end):02d}:00. Change them later in Settings, Find and download, Download hours.")
             state["hours"] = {"when": 1, "start": int(start), "end": int(end)}
             return True
         except ValueError as e:
@@ -3555,7 +3555,7 @@ def step_storage_page(api, term, state):
         except Problem as e:
             refused(term, e)
     state["storage_page"] = {"usage": u + 1, "refresh": r + 1, "daily": daily}
-    term.ok("Saved. Change it later in Settings, General, Performance.")
+    term.ok("Saved. Change it later in Settings, Keep it healthy, Performance.")
     return True
 
 
@@ -3592,7 +3592,7 @@ def step_connect(api, term, state):
         term.note("Live TV needs a folder Jellyfin reads; it is set up at the end, with your other changes to this computer.")
     if 3 in picked:
         term.note(ad["chosen"])
-    term.ok("Saved. Change them later in Settings, Apps, Jellyfin, and Live TV in Settings, Plug-ins.")
+    term.ok("Saved. Change them later in Settings, Watch and listen, Media server, and Live TV in Settings, Apps and plug-ins, Plug-ins.")
     return True
 
 
@@ -3614,7 +3614,7 @@ def step_people(api, term, state):
             refused(term, e)
     if yes:
         term.note(w["chosen"])
-    term.ok("Saved. Change it later in Settings, Plug-ins.")
+    term.ok("Saved. Change it later in Settings, Apps and plug-ins, Plug-ins.")
     return True
 
 
@@ -3709,7 +3709,7 @@ def _wait_job(api, term, path, words, limit=7200):
 
 
 def step_move(api, term, state, wait=3.0, limit=1800):
-    """Move into Reelix, then let Starboard run the apps (DASH-266): the same steps as Settings, Your install. Needs
+    """Move into Reelix, then let Starboard run the apps (DASH-266): the same steps as Settings, Set up your server, Your install. Needs
     Docker access already; without it the step says how to finish the move later."""
     if state.get("start") != "move" or not state.get("move_into"):
         return False
@@ -3729,7 +3729,7 @@ def step_move(api, term, state, wait=3.0, limit=1800):
         time.sleep(wait)
         m = api.call("GET", "/api/reelix/move")
     if not m.get("sources"):
-        term.note("Starboard found nothing to move into Reelix. Finish in Starboard: Settings, Your install.")
+        term.note("Starboard found nothing to move into Reelix. Finish in Starboard: Settings, Set up your server, Your install.")
         term.text("Press Enter to carry on", help_key="start")
         return True
     password = state.get("password", "")
@@ -3743,23 +3743,23 @@ def step_move(api, term, state, wait=3.0, limit=1800):
         term.note(f"{a['app']}: {made} new in Reelix" + (f", {len(a.get('skipped') or [])} not moved" if a.get("skipped") else ""))
     hold = term.yes_no(w["hold"], True, help_key="start")
     if not term.yes_no("Move them into Reelix now?", True, help_key="start"):
-        term.note("Nothing was moved. Finish later in Starboard: Settings, Your install.")
+        term.note("Nothing was moved. Finish later in Starboard: Settings, Set up your server, Your install.")
         return True
     api.call("POST", "/api/reelix/move/run", {"password": password, "hold": hold})
     j = _wait_job(api, term, "/api/reelix/move/job", "Moving your apps into Reelix")
-    (term.ok if j.get("ok") else term.note)("Moved into Reelix." if j.get("ok") else "Not everything moved: Settings, Your install says what.")
+    (term.ok if j.get("ok") else term.note)("Moved into Reelix." if j.get("ok") else "Not everything moved: Settings, Set up your server, Your install says what.")
     # Starboard runs the apps, with the way back saved first.
     t = api.call("GET", "/api/takeover")
     plan = t.get("plan") or {}
     if not plan:
-        term.note(t.get("error") or "Starboard cannot take over these apps here. Finish in Settings, Your install.")
+        term.note(t.get("error") or "Starboard cannot take over these apps here. Finish in Settings, Set up your server, Your install.")
         return True
     term.say("")
     term.note("Starboard runs: " + ", ".join(a["app"] for a in plan.get("take", [])) + ".")
     if plan.get("replace"):
         term.note("Stopped and removed (their settings folders stay): " + ", ".join(f"{a['app']}, replaced by {a['by']}" for a in plan["replace"]) + ".")
     if not term.yes_no("Let Starboard run your apps now? They stop for a few minutes; the way back is saved first", True, help_key="start"):
-        term.note("Your apps run as they were. Let Starboard run them later in Settings, Your install.")
+        term.note("Your apps run as they were. Let Starboard run them later in Settings, Set up your server, Your install.")
         return True
     api.call("POST", "/api/takeover/start", {"password": password, "install": plan.get("install"), "usenet": plan.get("usenet"),
                                              "config_dir": plan.get("settings_folder"), "media_dir": plan.get("media_folder"),
@@ -3815,7 +3815,7 @@ def step_preset(api, term, state):
     keys = [recommended] + [k for k in keys if k != recommended]  # the recommended one at the top
     HELP["preset"] = "\n\n".join(f"{config['presets'][k]}: {config['preset_about'][k]}" for k in keys)
     head(term, state, "preset")
-    term.note("How much Starboard does in the background. You can change each part later in Settings, General, Performance.")
+    term.note("How much Starboard does in the background. You can change each part later in Settings, Keep it healthy, Performance.")
     current = config["performance"].get("preset", recommended)
     current = current if current in keys else recommended
     default = keys.index(state.get("preset", recommended if current == "balanced" else current)) + 1
@@ -3830,7 +3830,7 @@ def step_preset(api, term, state):
             refused(term, e)
             default = picked + 1
     state["preset"] = keys[picked]
-    term.ok(f"{config['presets'][keys[picked]]}. Change it later in Settings, General, Performance.")
+    term.ok(f"{config['presets'][keys[picked]]}. Change it later in Settings, Keep it healthy, Performance.")
     return True
 
 

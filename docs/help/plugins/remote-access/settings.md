@@ -1,14 +1,14 @@
 # Remote access: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Remote access's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Remote access**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Remote access's settings are on its page in Settings: go to **Settings**, then **People and access**, then **Remote access**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 
 | Setting | What it does | Default |
 |---|---|---|
 | **Connect with** | Tailscale joins your phone to home privately. Cloudflare Tunnel gives a web address of your own, behind Cloudflare Access. One of: Nothing yet, Tailscale (recommended), Cloudflare Tunnel. | Nothing yet |
-| **Addresses away from home** | A page of its own on Remote access's tab. It shows how it connects and the state of the connection, the Tailscale sign-in link when one is needed, and each shared app's address away from home with **Test**. It also lists the download apps, which are never shared. **Test all** tests every shared app. | None |
+| **Addresses away from home** | A page of its own on Remote access's page. It shows how it connects and the state of the connection, the Tailscale sign-in link when one is needed, and each shared app's address away from home with **Test**. It also lists the download apps, which are never shared. **Test all** tests every shared app. | None |
 
 ## Tailscale
 
@@ -34,7 +34,7 @@ Remote access's settings are on its own tab: go to **Settings**, then **Plug-ins
 
 ## Buttons
 
-These are on Remote access's tab.
+These are on Remote access's page.
 
 - **Test remote access** checks that each shared app answers Remote access. With Cloudflare Tunnel, it also checks that Starboard answers to the name on its route. Starboard says what it found in **Actions**, and each app's result shows in **Addresses away from home**.
 - **Start remote access again** stops Tailscale or Cloudflare Tunnel and starts it with the saved settings. Use it after fixing something outside Starboard, such as a route in Cloudflare's dashboard.

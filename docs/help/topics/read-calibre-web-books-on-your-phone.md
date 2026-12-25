@@ -19,7 +19,7 @@ these apps, they are made by others, and Starboard has not tested them with your
 
 ### Find the apps in Starboard
 
-1. Go to **Settings**, then **Apps**, then **Manage apps**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**.
 2. Select **Edit** beside Calibre-Web.
 
    ![Manage apps with Calibre-Web in the list, with its Edit button (step 2) outlined, with example data](../images/read-calibre-web-books-on-your-phone-1-manage.png)
@@ -28,7 +28,7 @@ these apps, they are made by others, and Starboard has not tested them with your
 
    ![The Edit Calibre-Web panel, with Read on your phone (step 3) outlined, with example data](../images/read-calibre-web-books-on-your-phone-2-apps.png)
 
-   If you use the plug-in, the same list is on **Settings**, then **Plug-ins**, **Manage**, then **Settings** beside
+   If you use the plug-in, the same list is on **Settings**, then **Apps and plug-ins**, then **Plug-ins**: select
    Calibre-Web, under **Read on your phone**.
 
 ### Use an app on your phone

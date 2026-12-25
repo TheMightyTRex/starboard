@@ -39,7 +39,9 @@ Each image is pinned by digest in the manifest:
 - **No image of ours.** The helper is Python's standard library only, in the manifest's `files` as `app-0.1.0.py`, run by `command` in the official Python image.
 - **First settings.** `config.json` is in the app's `files`, written once before its first start. It turns on Posterizarr's sign-in with the user `starboard` and `{secret:web_password}`, turns telemetry and self-updating off, and leaves no Jellyfin library out (`LibstoExclude` empty). Posterizarr adds the rest of its settings itself on the first start.
 - **The switch.** `switch` is `enabled`, off by default. While it is off, the helper starts nothing and refuses **Run now**.
-- **Settings.** The helper reads `GET /api/config`, sets Jellyfin's address and key (`{jellyfin:url}` and `{jellyfin:key}`), the keys from the plug-in's settings and the style, and sends it back with `POST /api/config`, once each time they change. It calls Posterizarr with basic sign-in.
+- **Settings.** The helper reads `GET /api/config`. It sets Jellyfin's address and key (`{jellyfin:url}` and `{jellyfin:key}`), the keys from the plug-in's settings and the style. It sends this back with `POST /api/config`, once each time they change.
+
+  It calls Posterizarr with basic sign-in.
 - **Runs.** The helper turns Posterizarr's own schedule off (`POST /api/scheduler/disable`) and starts each run with `POST /api/run/normal`: once a night at the chosen hour, and with **Run now**. It checks `GET /api/status` first, so a run is never started twice.
 - **The card** adds `posters`, `backgrounds`, `seasons` and `titlecards` from `GET /api/assets/stats`, and takes the items still without artwork from `GET /api/assets/overview`.
 

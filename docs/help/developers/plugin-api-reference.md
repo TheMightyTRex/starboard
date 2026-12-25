@@ -135,7 +135,7 @@ The path may not answer in 3 seconds, answer more than 64 KB, or answer the wron
 
 ## Actions
 
-A button in the plug-in's section of **Settings**, then **Plug-ins**, sends a POST with an empty body to the
+A button in the plug-in's section of **Settings**, then **Apps and plug-ins**, then **Plug-ins**, sends a POST with an empty body to the
 action's `path`. Answer within 10 seconds with:
 
 ```json
@@ -637,7 +637,7 @@ Starboard keeps up to 100 items or 200 entries, and cuts each text to length. It
 ## Health
 
 Answer GET on the `health` path with status 200 while the plug-in works. Keep it cheap. Starboard asks it when
-someone opens **Settings**, then **Plug-ins**, at most once a minute, and waits 2 seconds. Any other answer shows
+someone opens **Settings**, then **Apps and plug-ins**, then **Plug-ins**, at most once a minute, and waits 2 seconds. Any other answer shows
 the plug-in as **Not answering**, with the reason.
 
 For plug-ins built into Starboard, it is also the container's Docker health check, every 60 seconds. After an update,

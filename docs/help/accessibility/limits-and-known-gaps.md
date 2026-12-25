@@ -76,7 +76,7 @@ These are known and on the list to do:
 - **Subtitles and audio description:** Bazarr and the Audio description plug-ins help today; choosing subtitles and
   described versions by default is only partly done.
 
-![Settings, General, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
+![Settings, Display and alerts, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
 
 The choices on this page, and in **Display**, are kept in this browser only.
 

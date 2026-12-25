@@ -36,7 +36,7 @@ Its image is pinned by digest: `docker.io/library/python@sha256:c5ba3deef00c7758
 ## How it works
 
 - **No image of ours.** Python's standard library only, in the manifest's `files` as `app-0.1.0.py`, run by `command` in the official Python image.
-- **Read only.** The audiobooks folder is mounted `:ro`. Files are served only by the id of a book and the number of a part from the last scan, never by a path from the request, and each is checked to be inside the folder.
+- **Read only.** The audiobooks folder is mounted `:ro`. Files are served only by a book's id and a part's number from the last scan, never by a path from the request. Each file is checked to be inside the folder.
 - **No passwords yet.** TheMightyTRexUK chose OPDS only first (18 December 2026). Per-user passwords and listening progress are for a later version.
 - **Address.** `STARBOARD_HOME_ADDRESS`, given by Starboard to a published container (plug-in API 1.16), plus `/opds`.
 

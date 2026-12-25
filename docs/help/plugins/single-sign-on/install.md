@@ -44,7 +44,7 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install Single sign-on (step 4) outlined](../../images/plugins/single-sign-on/install-3-password.png)
 
-5. Its own tab opens under **Settings**, then **Plug-ins**. Read [Settings](../single-sign-on/settings.md), choose the Tailscale name, then select **Turn on**.
+5. Its own page opens under **Settings**, then **People and access**. Read [Settings](../single-sign-on/settings.md), choose the Tailscale name, then select **Turn on**.
 
 ### Add it by its address
 
@@ -58,7 +58,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Single sign-on**.
+1. Go to **Settings**, then **People and access**, then **Single sign-on**.
 2. Under **Remove**, select **Remove Single sign-on**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.

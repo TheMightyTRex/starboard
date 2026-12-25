@@ -131,7 +131,7 @@ A result you already have says **In library**. Read [Add an app](add-an-app.md).
 - **Reelix cannot find films until it has a TMDB key:** add a TMDB key to Reelix in **Settings**, then
   **Apps**, then **Reelix**. Read [Change Reelix's settings in Starboard](change-reelix-settings.md).
 - **Reelix has no folder for this kind yet:** Reelix needs a folder for films, series, books or music before it
-  can add one. Add one in **Settings**, then **Apps**, then **Reelix**. Read
+  can add one. Add one in **Settings**, then **Apps and plug-ins**, then **Reelix**. Read
   [Change Reelix's settings in Starboard](change-reelix-settings.md).
 - **Some results may be missing** (without Reelix): one of your apps did not answer. Select **View apps** to
   find out which one. Read [An app shows as not responding](app-not-responding.md).

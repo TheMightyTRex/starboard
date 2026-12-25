@@ -15,7 +15,7 @@ The catalogue offers each Starboard the newest version it can run.
 
 Added:
 
-- Lingarr as a plug-in, with a LibreTranslate engine on this server: English subtitles of the films and series Reelix has are translated into the language you choose. No subtitle text leaves your server.
+- Lingarr as a plug-in, with a LibreTranslate engine on this server. It translates English subtitles of the films and series Reelix has into the language you choose. No subtitle text leaves your server.
 
 ## How an update is kept safe
 
@@ -27,14 +27,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Lingarr has an **Update** chip in **Manage**.
-2. Select **Lingarr** to open its tab.
+2. Select **Lingarr** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Lingarr**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Lingarr's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Lingarr's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

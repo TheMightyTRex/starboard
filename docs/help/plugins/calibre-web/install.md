@@ -42,7 +42,7 @@ Measured:
 
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Calibre-Web**. To stop, select **Cancel**: nothing is installed.
-5. Calibre-Web's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Calibre-Web's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -65,7 +65,7 @@ Starboard sets Calibre-Web up before it first starts, so there is nothing to cha
 
 Then:
 
-1. Go to **Settings**, then **Plug-ins**, then **Calibre-Web**, and find **Its first sign-in**.
+1. Go to **Settings**, then **Watch and listen**, then **Calibre-Web**, and find **Its first sign-in**.
 2. Select **Show the password…**, enter your Starboard password and select **Show it once**. Starboard shows the password once, with a button to copy it. Keep it in a password manager.
 
 ![Calibre-Web's Its first sign-in, with Show the password… (step 2) outlined](../../images/plugins/calibre-web/first-sign-in-1.png)
@@ -82,14 +82,14 @@ An install made before version 1.2.0 keeps the password it has. Starboard shows 
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Calibre-Web**.
+1. Go to **Settings**, then **Watch and listen**, then **Calibre-Web**.
 2. Under **Remove**, select **Remove Calibre-Web**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

@@ -1,7 +1,9 @@
 # Philips Hue: Dashboard card
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Philips Hue adds 2 cards you can put on your dashboard: **Rooms** and **Lights on**. Each starts with a band: its logo and name and a status in words. A footer says when it last changed. Starboard asks each card once a minute while the dashboard is open, never while the browser tab is hidden. To answer, the plug-in reads the bridge on your home network.
+Philips Hue adds 2 cards you can put on your dashboard: **Rooms** and **Lights on**. Each starts with a band: its logo and name and a status in words. A footer says when it last changed.
+
+Starboard asks each card once a minute while the dashboard is open, never while the browser tab is hidden. To answer, the plug-in reads the bridge on your home network.
 
 ![The Rooms and Lights on cards side by side on the dashboard, both outlined](../../images/plugins/philips-hue/dashboard-card-1-both.png)
 
@@ -33,7 +35,7 @@ One line: the rooms with lights on, or "Every light is off". It also names up to
 
 ## Every light off or on
 
-Plug-in cards cannot hold buttons, so the quick switch is in **Actions** on the plug-in's tab: **Turn every light off** and **Turn every light on**. Each uses the bridge's own group for every light in the home, as the Hue app does.
+Plug-in cards cannot hold buttons, so the quick switch is in **Actions** on the plug-in's page: **Turn every light off** and **Turn every light on**. Each uses the bridge's own group for every light in the home, as the Hue app does.
 
 ## Add it to your dashboard
 

@@ -57,7 +57,7 @@ password again. Your password, apps and settings stay as they are.
 
 The sign-in page tells you about it, and so does the **If you are locked out** tab in **Settings**, **Security**, **Sign-in methods**.
 
-![Settings, Security, Sign-in methods, with If you are locked out outlined, with example data](../images/get-back-in-when-sign-in-is-locked-1-command.png)
+![Settings, People and access, Sign-in methods, with If you are locked out outlined, with example data](../images/get-back-in-when-sign-in-is-locked-1-command.png)
 
 ![Two-step code turned on, with Turn off the two-step code outlined: the way back in from the browser, while you can still sign in, with example data](../images/get-back-in-when-sign-in-is-locked-2-turn-off.png)
 

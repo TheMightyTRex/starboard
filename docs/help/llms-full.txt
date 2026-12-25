@@ -23,7 +23,7 @@ can change Starboard's settings.
 
 ## 1. Make a key
 
-1. Go to **Settings**, then **Security**.
+1. Go to **Settings**, then **People and access**.
 2. Find **API keys** and select **Make a key**.
 3. In **Name it after what will use it**, enter a name, such as `My script`.
 4. In **What it may do**, keep **Read only** unless the script must act, such as pausing downloads.
@@ -242,7 +242,7 @@ carry on.
 
 ## Revoke a key
 
-Go to **Settings**, then **Security**, then **API keys**, and select **Revoke** beside the key. Anything using it
+Go to **Settings**, then **People and access**, then **API keys**, and select **Revoke** beside the key. Anything using it
 stops working at once. Changing your password or signing out everywhere does not stop a key: revoke it.
 
 The list shows when each key was last used, to the nearest minute, so you can find keys nothing uses any more.
@@ -4253,7 +4253,7 @@ sites to search names `"settings_group": "find"` and `>=1.39` in `starboard_api`
 The tester checks the manifest against Starboard's rules, accessibility always included, and says how to fix each
 issue.
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Test a plug-in**, choose your `starboard-plugin.json`.
 3. Select **Allow images without a digest (while you develop it)**, because the image is not pinned yet.
 4. Select **Test it**.
@@ -4291,11 +4291,11 @@ When you share the plug-in, push the image to a public registry instead and pin 
 
 ## 7. Add it to your Starboard
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Add one from elsewhere**, choose your `starboard-plugin.json` in **Or its manifest file**.
 3. Select **What it does**. Read what it may do: for Hello card, it reaches only Starboard.
 4. Select **Install** and its name, and enter your Starboard password.
-5. In **Settings**, then **Plug-ins**, then **Manage**, select **Turn on** next to Hello card.
+5. In **Settings**, then **Apps and plug-ins**, then **Plug-ins**, select **Turn on** next to Hello card.
 6. On the dashboard, select **Edit dashboard** and add the Hello card card.
 
 It worked when the card shows how long Hello card has been running. Starboard asks `/card` at most once a minute,
@@ -5013,7 +5013,7 @@ words that matter first, and write each title in sentence case.
 
 ## Actions
 
-Each item in `actions` is a button in the plug-in's section of **Settings**, then **Plug-ins**. Read
+Each item in `actions` is a button in the plug-in's section of **Settings**, then **Apps and plug-ins**, then **Plug-ins**. Read
 [Actions] for what Starboard sends.
 
 | Field | What it is |
@@ -5032,7 +5032,7 @@ Each item in `actions` is a button in the plug-in's section of **Settings**, the
 `health` is a path, such as `/health`, that answers 200 while the plug-in works. Keep it cheap: no calls to other
 apps. The tester warns when a plug-in with containers has none.
 
-Starboard asks it when **Settings**, then **Plug-ins**, is opened, and shows **Not answering** when it does not answer
+Starboard asks it when **Settings**, then **Apps and plug-ins**, then **Plug-ins**, is opened, and shows **Not answering** when it does not answer
 200. For plug-ins built into
 Starboard, it is also the container's health check. After an update, Starboard waits for it to answer before it
 keeps the new version (API 1.14): read [Updates].
@@ -5675,7 +5675,7 @@ The path may not answer in 3 seconds, answer more than 64 KB, or answer the wron
 
 ## Actions
 
-A button in the plug-in's section of **Settings**, then **Plug-ins**, sends a POST with an empty body to the
+A button in the plug-in's section of **Settings**, then **Apps and plug-ins**, then **Plug-ins**, sends a POST with an empty body to the
 action's `path`. Answer within 10 seconds with:
 
 ```json
@@ -6177,7 +6177,7 @@ Starboard keeps up to 100 items or 200 entries, and cuts each text to length. It
 ## Health
 
 Answer GET on the `health` path with status 200 while the plug-in works. Keep it cheap. Starboard asks it when
-someone opens **Settings**, then **Plug-ins**, at most once a minute, and waits 2 seconds. Any other answer shows
+someone opens **Settings**, then **Apps and plug-ins**, then **Plug-ins**, at most once a minute, and waits 2 seconds. Any other answer shows
 the plug-in as **Not answering**, with the reason.
 
 For plug-ins built into Starboard, it is also the container's Docker health check, every 60 seconds. After an update,
@@ -6663,7 +6663,7 @@ Accessibility is always tested: every style in light and dark, the labels and hi
 
 ### In Starboard
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Test a plug-in**, choose the plug-in's `starboard-plugin.json`.
 3. While its images are not pinned yet, select **Allow images without a digest (while you develop it)**.
 4. Select **Test it**.
@@ -6801,7 +6801,7 @@ changed since the catalogue listed it. Publish a new version instead.
 
 To try your catalogue, or to add one someone else publishes:
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Catalogue sources**, paste the address into **Catalogue address**.
 3. Select **Add catalogue**. Starboard reads it and says how many plug-ins it lists.
 

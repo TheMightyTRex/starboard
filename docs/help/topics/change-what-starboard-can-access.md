@@ -14,10 +14,10 @@ Starboard. Others you change by running the installer again, which keeps your se
 
 ## Check what Starboard can access now
 
-1. Go to **Settings**, then **Updates**.
+1. Go to **Settings**, then **Keep it healthy**, then **Updates**.
 2. Select the **What Starboard can access** tab.
 
-   ![Settings, Updates, with the What Starboard can access tab (step 2) outlined, with example data](../images/change-what-starboard-can-access-1-tab.png)
+   ![Settings, Keep it healthy, Updates, with the What Starboard can access tab (step 2) outlined, with example data](../images/change-what-starboard-can-access-1-tab.png)
 
 Each row names one kind of access, says what it is for and what it costs your server, and shows whether it is
 active. Each row also shows how to change it: a switch, a button such as **Change it**, or a command to run on the
@@ -31,7 +31,7 @@ These apply at once:
 
 ![A row of the What Starboard can access tab with its switch, outlined, with example data](../images/change-what-starboard-can-access-3-switch.png)
 
-- **Your home network:** go to **Settings**, then **Security**, and turn on or off **Phones and other
+- **Your home network:** go to **Settings**, then **People and access**, and turn on or off **Phones and other
   computers on your home network**. Read [Choose who can open Starboard](choose-who-can-open-starboard.md).
 - **Your apps:** add, change or remove apps and their API keys in **Settings**, **Apps**, **Manage apps**. The row's
   **Manage apps** button goes there. Read [Change or remove an app](change-or-remove-an-app.md).

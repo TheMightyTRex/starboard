@@ -38,7 +38,7 @@ Measured:
 2. Under **Apps you can add**, find **Navidrome** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Navidrome**. To stop, select **Cancel**: nothing is installed.
-5. Navidrome's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Navidrome's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -52,11 +52,11 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ### Open it
 
-Navidrome's tab shows its address on your home network, with **Open**. Anyone on your home network can open that page, so set the app's own password straight away.
+Navidrome's page shows its address on your home network, with **Open**. Anyone on your home network can open that page, so set the app's own password straight away.
 
 ## Set it up
 
-1. On Navidrome's tab, select **Turn on** if it is not active yet.
+1. On Navidrome's page, select **Turn on** if it is not active yet.
 2. In **Its web page**, select **Open Navidrome**.
 3. Make the first account. It is Navidrome's admin, so give it a strong password.
 4. Put your music in `music` in your media folder. Navidrome reads it there, read only.
@@ -64,14 +64,14 @@ Navidrome's tab shows its address on your home network, with **Open**. Anyone on
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Navidrome**.
+1. Go to **Settings**, then **Watch and listen**, then **Navidrome**.
 2. Under **Remove**, select **Remove Navidrome**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

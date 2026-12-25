@@ -6,7 +6,7 @@ Find what is wrong with Download summary, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Download summary is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but the card is wrong -> q2
@@ -23,7 +23,7 @@ q2: What does the card say?
 
 ## Start it again
 
-1. On Download summary's tab, read the message under its state: it says why it stopped.
+1. On Download summary's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../download-summary/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -32,7 +32,7 @@ q2: What does the card say?
 
 Your Starboard's plug-in API is outside what this version of Download summary works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Check something is downloading
@@ -50,7 +50,7 @@ It counts only what moves in Starboard's download queue.
 
 1. Check that **Activity**, then **Downloads** opens and shows the queue.
 2. Wait a minute: the words go when a reading works again.
-3. If they stay, select **Turn off**, then **Turn on**, on its tab.
+3. If they stay, select **Turn off**, then **Turn on**, on its page.
 4. Still there: go to **System**, then **Logs**, and find its name.
 
 ## Know what it counts
@@ -64,7 +64,7 @@ The totals are what it saw move, so they can be lower than what your apps say.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

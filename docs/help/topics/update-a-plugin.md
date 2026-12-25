@@ -24,7 +24,7 @@ work. You can roll back to the version you had at any time.
 1. Select **Check now**. Starboard reads every catalogue again and says when it did, how many plug-ins
    have a new version, and which catalogue did not answer and why. You can select it again after 30 seconds.
 
-   ![Settings, Updates, Plug-ins, with Check now (step 1) outlined, with example data](../images/update-a-plugin-6-check.png)
+   ![Settings, Keep it healthy, Updates, Plug-ins, with Check now (step 1) outlined, with example data](../images/update-a-plugin-6-check.png)
 
 2. Read each row. It shows the version you have beside the new version, and **What is new** shows the maker's notes. A
    plug-in that asks for **New permissions** says what they are, with their risk. It waits for you: select **Update on
@@ -46,9 +46,9 @@ On **Settings**, **Updates**, **Plug-ins**, **Update by themselves** turns on au
 
 ## Update a plug-in
 
-1. Go to **Settings**, then **Plug-ins**. In **Your plug-ins**, a plug-in with a newer version shows an **Update available** chip and the new version in its row.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Plug-ins**. In **Your plug-ins**, a plug-in with a newer version shows an **Update available** chip and the new version in its row.
 
-   ![Settings, Plug-ins, Manage with example data, with the Update available chip in Picture shrinker's row (step 1) outlined](../images/update-a-plugin-1-manage.png)
+   ![Settings, Apps and plug-ins, Plug-ins with example data, with the Update available chip in Picture shrinker's row (step 1) outlined](../images/update-a-plugin-1-manage.png)
 
 2. Select the plug-in's name to open its page.
 3. In the **General** tab, go to **Versions**, then select **Update to** and the new version, such as **Update to 1.1.0…**.

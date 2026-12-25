@@ -43,11 +43,11 @@ back to its default, including the design and the style, and says "Display setti
 
 ### Make the same choices in Settings
 
-The same choices, apart from the design and the style, are also in **Settings**, then **General**, then
+The same choices, apart from the design and the style, are also in **Settings**, then **Display and alerts**, then
 **Appearance**, under **Accessibility**. They are the same settings: a change in one place shows in the other.
 There, each change says **Saved** beside the control, and focus stays where it was.
 
-![Settings, General, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
+![Settings, Display and alerts, Appearance, with its Accessibility part outlined: the same theme, text size, motion, contrast, link and spacing choices as Display](../images/display-and-accessibility-3-appearance.png)
 
 ## Remove drop shadows
 
@@ -100,8 +100,8 @@ spacing, underlined links and reduced motion always win over a style.
 - A private or incognito window may forget them when it closes. Clearing your browser's data for Starboard also
   clears them.
 - **Settings for everyone on the server:** two related settings are kept on the server instead. The accent
-  colour is in **Settings**, then **General**, then **Appearance**. **Load more as you scroll** is in
-  **Settings**, then **General**, then **Lists**, under **Long lists**.
+  colour is in **Settings**, then **Display and alerts**, then **Appearance**. **Load more as you scroll** is in
+  **Settings**, then **Watch and listen**, then **Lists**, under **Long lists**.
 - **Match device** uses the light, dark and motion settings of your phone or computer, so Starboard changes when
   they do.
 - Starboard is built to WCAG 2.2 AA (Web Content Accessibility Guidelines), with large controls. Its typeface,

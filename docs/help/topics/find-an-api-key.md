@@ -22,8 +22,8 @@ Starboard gives the apps it installs their keys for you, so you need this table 
 | Emby | **Dashboard**, then **Advanced**, **API Keys**, then **New API Key**. |
 | Plex | Plex has a token, not a key. In **Manage apps**, select **Sign in with Plex**, enter the code it shows at plex.tv/link and wait. Or paste the token: in the Plex web app open any item, select **Get Info**, then **View XML**, and copy what follows `X-Plex-Token=` in the address. |
 | qBittorrent | **Options**, then **Web UI**, **API key**. This needs qBittorrent 5.2 or later. |
-| NZBGet | NZBGet has no key. Enter its control user name and password as `user:password`, from **Settings**, then **Security**, **ControlUsername** and **ControlPassword**. |
-| Bazarr | **Settings**, then **General**, **API Key** |
+| NZBGet | NZBGet has no key. Enter its control user name and password as `user:password`, from **Settings**, then **People and access**, **ControlUsername** and **ControlPassword**. |
+| Bazarr | **Settings**, then **Set up your server**, then **General**, **API Key** |
 | SABnzbd | **Config**, then **General**, **API Key** |
 
 ### Apps from an existing set-up
@@ -32,8 +32,8 @@ A new install has Reelix in place of these apps. If you run them already:
 
 | App | Where the key is in the app |
 |---|---|
-| Sonarr, Radarr, Lidarr, Readarr and Prowlarr | **Settings**, then **General**, **API Key** |
-| Seerr, Jellyseerr or Overseerr | **Settings**, then **General**, **API Key** |
+| Sonarr, Radarr, Lidarr, Readarr and Prowlarr | **Settings**, then **Set up your server**, then **General**, **API Key** |
+| Seerr, Jellyseerr or Overseerr | **Settings**, then **Set up your server**, then **General**, **API Key** |
 
 The hint under **API key** in Starboard also says where the key is for the kind of app you chose.
 

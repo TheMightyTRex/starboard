@@ -6,7 +6,7 @@ Find what is wrong with Style eras, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: A style is not showing as it should
-q: What does its tab say?
+q: What does its page say?
   Not active -> 1
   Needs an update -> 2
   Active -> q2
@@ -23,13 +23,13 @@ q2: What happens?
 
 ## Turn it on
 
-1. Go to **Settings**, then **Plug-ins**, then **Style eras**.
+1. Go to **Settings**, then **Display and alerts**, then **Style eras**.
 2. Select **Turn on**. Its state changes to **Active**.
 3. Select **Display** in the header and choose a style under **Style**.
 
 ## Update it or update Starboard
 
-Style eras needs plug-in API 1.14 or later. Update Starboard, then select **Update** on its tab.
+Style eras needs plug-in API 1.14 or later. Update Starboard, then select **Update** on its page.
 
 ## Open Display again
 

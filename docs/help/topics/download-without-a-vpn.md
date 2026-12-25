@@ -43,7 +43,7 @@ After the warning, press Enter to cancel, or enter **2** for **I understand, con
 
 ## Add a VPN later
 
-1. Go to **Settings**, then **Downloads**, then **VPN**. It shows **No VPN**.
+1. Go to **Settings**, then **Find and download**, then **VPN**. It shows **No VPN**.
 2. Select **Add a VPN**.
 3. Choose your **VPN provider** and the **Connection**, **WireGuard** or **OpenVPN**. Enter the details from your
    provider's website.
@@ -54,10 +54,10 @@ through the VPN too. The download apps restart for a moment.
 
 ## Remove the VPN
 
-1. Go to **Settings**, then **Downloads**, then **VPN**.
+1. Go to **Settings**, then **Find and download**, then **VPN**.
 2. Under **Remove the VPN**, enter **Your Starboard password**, then select **Remove the VPN**.
 
-   ![Settings, Downloads, VPN, with Remove the VPN (step 2) outlined under Remove the VPN](../images/download-without-a-vpn-4-remove.png)
+   ![Settings, Find and download, VPN, with Remove the VPN (step 2) outlined under Remove the VPN](../images/download-without-a-vpn-4-remove.png)
 
 3. Read the warning. Select **I understand, remove the VPN**, or **Cancel** to keep it.
 
@@ -75,7 +75,7 @@ Starboard removes Gluetun, and qBittorrent and NZBGet run on their own with thei
 - **"Enter the WireGuard private key from your VPN provider"** or a similar message: a detail is missing. Copy it
   from your provider's WireGuard or OpenVPN configuration.
 - **Gluetun shows as unhealthy after adding the VPN:** the details are not right, and the download apps wait for
-  the VPN. Check them in **Settings**, then **Downloads**, then **VPN**.
+  the VPN. Check them in **Settings**, then **Find and download**, then **VPN**.
 - **Reelix does not reach qBittorrent after the change:** go to **Settings**, then **Reelix**, then
   **Download apps**, and select **Repair**.
 

@@ -17,7 +17,7 @@ From **Settings**, **General**, select **Open indexers (sites to search)** to go
 
 ## Steps
 
-1. Go to **Settings**, then **Apps**, then **Reelix**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Reelix**.
 2. Select the **Indexers (sites to search)** tab, then **Show indexers (sites to search)**. Enter your Reelix password, then select
    **Continue**.
 3. Read the list. The chip beside each site says whether it is **Working**, **Failed last time**, **Not

@@ -13,7 +13,7 @@ Starboard draws everything Single sign-on shows in Starboard: its settings, butt
 
 ## What is not covered yet
 
-The sign-in provider is not in this version. Its own pages, such as the page where a passkey is made, will be checked the same way and any gap written here before it is released.
+The sign-in provider is not in this version. Its own pages, such as the page where a passkey is made, will be checked the same way. Any gap will be written here before it is released.
 
 ## Find out more
 

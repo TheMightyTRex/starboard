@@ -20,12 +20,12 @@ The catalogue offers each Starboard the newest version it can run, so an older S
 
 Changed:
 
-- **Clearer settings:** devices are in two groups (streaming boxes and sticks, televisions and browsers), the slow work is in Re-encode large files, and each setting says whether it only repackages a file or re-encodes the picture.
+- **Clearer settings:** devices are in two groups (streaming boxes and sticks, televisions and browsers), and the slow work is in Re-encode large files. Each setting says whether it only repackages a file or re-encodes the picture.
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 
 Fixed:
 
-- **A full disk:** when the disk has no room to write its progress, it no longer stops working until it is restarted. The progress it could not write is kept and written as soon as there is room, a file that ran out of room is not marked as failed, and half-written files are removed. The page says the disk is full.
+- **A full disk:** when the disk has no room to write its progress, it no longer stops working until it is restarted. The progress it could not write is kept, and written as soon as there is room. A file that ran out of room is not marked as failed, and half-written files are removed. The page says the disk is full.
 
 ## What is new in 1.0.3
 
@@ -62,7 +62,7 @@ Added:
 
 ## How an update is kept safe
 
-- **Before the update** Starboard asks Direct play to get ready. It stops the file it is converting, removes its unfinished copy and starts no new file, as **Pause fixing** does. The original stays as it was. If a file is still being converted after 30 seconds, it says "A file is still being converted. Try again in a minute" and nothing changes.
+- **Before the update** Starboard asks Direct play to get ready. Like **Pause fixing**, it stops the file it is converting, removes its unfinished copy and starts no new file; the original stays as it was. If a file is still being converted after 30 seconds, it says "A file is still being converted. Try again in a minute" and nothing changes.
 - **After the update,** or after a Roll back, it carries on. It converts that file again from the start.
 - Starboard waits for the new version to answer. If it does not, Starboard goes back to the version you had by itself, with your settings as they were.
 - Starboard keeps your settings and its folder.
@@ -70,14 +70,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Direct play shows an **Update** chip in **Manage**.
-2. Select **Direct play** to open its tab.
+2. Select **Direct play** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Direct play**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Direct play's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Direct play's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

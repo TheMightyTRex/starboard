@@ -6,10 +6,10 @@
   "how": "Get one free: make an account at themoviedb.org, then Settings, API, and copy the API Read Access Token (the long one) or the API key.",
   "link": "https://www.themoviedb.org/settings/api",
   "question": "TMDB key",
-  "hint": "Paste the API Read Access Token or the API key. Leave it empty to add it later in Settings, Reelix.",
+  "hint": "Paste the API Read Access Token or the API key. Leave it empty to add it later in Settings, Find and download, Language and picture quality.",
   "test": "Test the key",
   "ok": "TMDB accepted the key.",
-  "skipped": "No key for now: Reelix uses open data. Add one later in Settings, Reelix."
+  "skipped": "No key for now: Reelix uses open data. Add one later in Settings, Find and download, Language and picture quality."
  },
  "language": {
   "title": "Language of releases",
@@ -58,13 +58,13 @@
   "use": "Use my VPN account (recommended)",
   "use_about": "Downloads go through your VPN, so your internet provider and other people sharing torrents see only the VPN.",
   "without": "Continue without a VPN",
-  "without_about": "Downloads use your home internet address. You can add a VPN later in Settings, Downloads, VPN.",
+  "without_about": "Downloads use your home internet address. You can add a VPN later in Settings, Find and download, VPN.",
   "warning_title": "Download without a VPN?",
   "warning": [
    "Without a VPN, other people sharing the same torrents can see your home internet address, and your internet provider can see what you download.",
    "Where downloading something is not allowed, this can lead to warning letters from your internet provider or to legal action.",
    "Usenet over SSL hides what you download from your internet provider, but your Usenet provider still sees it.",
-   "You can add a VPN later in Settings, Downloads, VPN."
+   "You can add a VPN later in Settings, Find and download, VPN."
   ],
   "confirm": "I understand, continue without a VPN",
   "cancel": "Cancel",
@@ -88,8 +88,8 @@
   "into": "Move them into Reelix, and let Starboard run them (recommended)",
   "into_about": "Reelix takes over finding and sorting for Sonarr, Radarr and the rest, with their films, series, quality profiles and sites. Starboard then runs your apps, with a way back.",
   "keep": "Keep them as they are",
-  "keep_about": "Starboard only shows them on the dashboard. Move them later in Settings, Your install.",
-  "needs_docker": "Moving needs Docker access, which Starboard gets when this set-up finishes. Then finish the move in Starboard, Settings, Your install, or run this set-up again.",
+  "keep_about": "Starboard only shows them on the dashboard. Move them later in Settings, Set up your server, Your install.",
+  "needs_docker": "Moving needs Docker access, which Starboard gets when this set-up finishes. Then finish the move in Starboard, Settings, Set up your server, Your install, or run this set-up again.",
   "waiting": "Waiting for Reelix to finish setting up",
   "hold": "Hold the sites to search: only your old apps search until Starboard runs your apps"
  },
@@ -97,20 +97,20 @@
   "plugin": "single-sign-on",
   "label": "Set up single sign-on",
   "ask": "Set up single sign-on?",
-  "hint": "Recommended when other people use your apps: each person gets their own sign-in, and you keep the list in Settings, People. Leave it unticked on a server only you use, so nothing extra runs. It adds a plug-in, which you install in Settings, Plug-ins and which stays inactive until you turn it on. Its address is your server's Tailscale name, found in Tailscale's admin page. You choose the name once: passkeys are tied to it for ever, so changing it later makes every passkey stop working.",
-  "chosen": "Install Single sign-on in Settings, Plug-ins, Catalogue: check what it may do, then enter your password. Then choose its Tailscale name once.",
-  "summary": "single sign-on (to install in Settings, Plug-ins)",
+  "hint": "Recommended when other people use your apps: each person gets their own sign-in, and you keep the list in Settings, People and access, People. Leave it unticked on a server only you use, so nothing extra runs. It adds a plug-in, which you install in Settings, Apps and plug-ins, Plug-ins and which stays inactive until you turn it on. Its address is your server's Tailscale name, found in Tailscale's admin page. You choose the name once: passkeys are tied to it for ever, so changing it later makes every passkey stop working.",
+  "chosen": "Install Single sign-on in Settings, Apps and plug-ins, Catalogue: check what it may do, then enter your password. Then choose its Tailscale name once.",
+  "summary": "single sign-on (to install in Settings, Apps and plug-ins, Plug-ins)",
   "notice_title": "Single sign-on, chosen in the set-up",
   "notice_text": "Install it here: check what it may do, then enter your password. It stays inactive until you turn it on. Choose its Tailscale name once: passkeys are tied to it for ever.",
   "coming": "It is not in the plug-ins collection yet. Starboard offers it here once it is.",
-  "later_done": "Not now. Install single sign-on later in Settings, Plug-ins, Catalogue."
+  "later_done": "Not now. Install single sign-on later in Settings, Apps and plug-ins, Catalogue."
  },
  "audio_description": {
   "plugin": "audio-description",
   "label": "Audio description",
-  "hint": "For blind and partially sighted people: a narrator says what happens on screen. Adds a plug-in that finds films and series with a described sound track and prefers them in Reelix. You install it in Settings, Plug-ins, and it stays inactive until you turn it on.",
-  "chosen": "Install Audio description in Settings, Plug-ins, Catalogue: check what it may do, then type your password.",
-  "summary": "audio description (to install in Settings, Plug-ins)",
+  "hint": "For blind and partially sighted people: a narrator says what happens on screen. Adds a plug-in that finds films and series with a described sound track and prefers them in Reelix. You install it in Settings, Apps and plug-ins, Plug-ins, and it stays inactive until you turn it on.",
+  "chosen": "Install Audio description in Settings, Apps and plug-ins, Catalogue: check what it may do, then type your password.",
+  "summary": "audio description (to install in Settings, Apps and plug-ins, Plug-ins)",
   "notice_title": "Audio description, chosen in the set-up",
   "notice_text": "Install it here: check what it may do, then type your password. It stays inactive until you turn it on.",
   "coming": "It is not in the plug-ins collection yet. Starboard offers it here once it is.",
@@ -135,7 +135,7 @@
   }
  },
  "storage_page": {
-  "intro": "Sorting the space by type reads every file, so you choose when it happens. Everything here is also in Settings, General, Performance.",
+  "intro": "Sorting the space by type reads every file, so you choose when it happens. Everything here is also in Settings, Keep it healthy, Performance.",
   "usage_question": "Work out what uses the space",
   "usage": [
    {
@@ -217,8 +217,8 @@
     "when": "jellyfin"
    }
   ],
-  "later": "Each is off unless you choose it. Change them later in Settings, Updates, where you can also choose the hours.",
-  "saved": "Saved. Change them later in Settings, Updates.",
+  "later": "Each is off unless you choose it. Change them later in Settings, Keep it healthy, Updates, where you can also choose the hours.",
+  "saved": "Saved. Change them later in Settings, Keep it healthy, Updates.",
   "summary": "Automatic updates",
   "summary_none": "Off",
   "summary_and": "and"

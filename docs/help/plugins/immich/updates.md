@@ -22,7 +22,7 @@ Changed:
 
 Added:
 
-- **A page for the job queues:** in **Settings**, **Plug-ins**, **Immich**, each queue has a switch to pause or resume it and a choice to clear its failed jobs, so you do not need Immich's own pages, which are hard to use with a keyboard or a screen reader.
+- **A page for the job queues:** in **Settings**, **Apps and plug-ins**, **Immich**. Each queue has a switch to pause or resume it, and a choice to clear its failed jobs. You no longer need Immich's own pages, which are hard to use with a keyboard or a screen reader.
 - **Only when open:** Starboard asks Immich for the queues only while the page is open.
 
 Changed:
@@ -48,7 +48,7 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Immich has an **Update** chip in **Manage**.
-2. Select **Immich** to open its tab.
+2. Select **Immich** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Immich**.
 5. When the dialog says it is updated, select **Done**.

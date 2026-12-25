@@ -27,14 +27,16 @@ plug-in, whose **Search AudioVault** list links to AudioVault's own search for e
 
 A description track is made for one cut of a film. A different length, by more than a few seconds, almost always means
 your copy is another cut. It may be an extended edition, a director's cut, a version with different studio logos at the
-start, or a broadcast with its own credits. The plug-in says how much longer or shorter the track is. It does not add it.
+start, or a broadcast with its own credits. 
+
+The plug-in says how much longer or shorter the track is, and does not add it.
 Find a track for your cut, or line the track up yourself with describealign
 (<https://pypi.org/project/describealign/>), then put the result in the folder.
 
 ## Beside Jellyfin's own Audio description plug-in
 
 The names, the languages and how close the lengths must be follow `rules.json`. Jellyfin's own Audio description
-plug-in shares this file, and adds tracks in the same way with Jellyfin's ffmpeg. When that plug-in is installed, this
+plug-in shares this file, and adds tracks the same way with Jellyfin's ffmpeg. When that plug-in is installed, this
 one stays idle and its card says **Idle**. So the two never add the same track.
 
 ## What it may do

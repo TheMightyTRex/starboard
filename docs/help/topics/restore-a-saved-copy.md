@@ -12,22 +12,22 @@ one of those copies back with no file to find.
 
 ## Steps
 
-1. Go to **Settings**, then **Updates**, then **Restore**, and find **Restore your settings**. The same list is
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**, and find **Restore your settings**. The same list is
    on **Settings**, **General**, **Backup/Logs**, on the **Settings only** tab, under **Copies Starboard saved**.
 
-   ![Settings, Updates, Restore, with Restore your settings (step 1) outlined, with example data](../images/restore-a-saved-copy-1-list.png)
+   ![Settings, Keep it healthy, Backups, Restore, with Restore your settings (step 1) outlined, with example data](../images/restore-a-saved-copy-1-list.png)
 
 2. In the list, the newest copy comes first. Each one shows when it was made and why: **Before a restore** or
    **Before an update changed the settings**.
 
-   ![Settings, General, Backup/Logs, with Copies Starboard saved (step 2) outlined, with example data](../images/restore-a-saved-copy-2-copies.png)
+   ![Settings, Keep it healthy, Backups, with Copies Starboard saved (step 2) outlined, with example data](../images/restore-a-saved-copy-2-copies.png)
 
 3. Select the date of a copy to show what it holds: how many apps, its categories and the apps' names. To put
    it back, select **Restore this copy**. It opens **Restore your settings** with that copy chosen.
 4. In **Restore your settings**, **Where are the settings you want back?** has **A copy Starboard saved** chosen.
    Select **Continue**.
 
-   ![Settings, Updates, Restore, with the two places settings can come from outlined, with example data](../images/restore-a-saved-copy-3-file.png)
+   ![Settings, Keep it healthy, Backups, Restore, with the two places settings can come from outlined, with example data](../images/restore-a-saved-copy-3-file.png)
 
 5. Under **Which copy should come back?**, choose the copy, newest first, and select **Continue**.
 6. **Check your answers** shows each answer with **Change**, what the copy holds and what stays as it is.

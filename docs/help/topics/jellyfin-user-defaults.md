@@ -13,7 +13,7 @@ default: Live TV opens on the Guide.
 
 ## Steps
 
-1. Go to **Settings**, then **Apps**, then **Jellyfin**.
+1. Go to **Settings**, then **Watch and listen**, then **Media server**.
 
    ![Settings, Jellyfin, with the User defaults tab (step 1) outlined, with example data](../images/jellyfin-user-defaults-1-tab.png)
 

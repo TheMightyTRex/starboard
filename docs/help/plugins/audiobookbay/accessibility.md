@@ -6,7 +6,9 @@ Starboard draws everything this plug-in shows: its settings, buttons, card and m
 ## What was checked
 
 - **The plug-in tester:** accessibility passed, checking settings, the card and the actions. Starboard runs it before the plug-in is added, every time.
-- **Its Discover page** is Starboard's own page. Its search box has a label, its views are a group of radio buttons that work with the arrow keys, each result is a list item with a heading, **Add** names the book it adds, and a message after Add or a search is spoken by a screen reader without moving your place. After you open a category, or turn a page, focus goes to the heading of the new list.
+- **Its Discover page** is Starboard's own page.
+
+  Its search box has a label, and its views are radio buttons that work with the arrow keys. Each result is a list item with a heading, and **Add** names the book it adds. A screen reader speaks the message after Add or a search without moving your place. After you open a category, or turn a page, focus goes to the heading of the new list.
 - **Its logo,** a pair of headphones, has the text description "AudioBookBay (cached) logo" where it is shown without its name. Beside its name, screen readers skip it, so the name is read once.
 - **Its card** says its status in words with an icon, never by colour alone. Nothing on the card interrupts a screen reader when it refreshes.
 - **Covers** are pictures with no description, because the title and author beside each one say the same thing.

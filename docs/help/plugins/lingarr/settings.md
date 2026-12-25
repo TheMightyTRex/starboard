@@ -1,7 +1,7 @@
 # Lingarr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Lingarr's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Lingarr**. Starboard draws them and keeps them. Lingarr has no page of its own, so everything is set here.
+Lingarr's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Lingarr**. Starboard draws them and keeps them. Lingarr has no page of its own, so everything is set here.
 
 ## Translating
 

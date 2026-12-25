@@ -13,7 +13,7 @@ People who watch with subtitles in a language other than English. Reelix and Jel
 
 1. Turn it on. Within 5 minutes Starboard gives Lingarr Reelix's address and key, as its Radarr and Sonarr: nothing to enter.
 2. In the plug-in's settings, choose **Translate into**. The engine fetches that language once, about 200 MB.
-3. Select **Translate now** on its card or tab, or turn on **Translate new subtitles by itself**.
+3. Select **Translate now** on its card or page, or turn on **Translate new subtitles by itself**.
 
 ## Your subtitles stay on this server
 

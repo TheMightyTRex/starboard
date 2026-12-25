@@ -43,7 +43,7 @@ Measured:
 2. Under **Apps you can add**, find **Jellystat** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Jellystat**. To stop, select **Cancel**: nothing is installed.
-5. Jellystat's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Jellystat's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -57,21 +57,21 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ### Set it up
 
-1. Wait for its **Jellystat** card or tab to say "Jellystat is connected to Jellyfin." or "Gave Jellystat your Jellyfin's address and key."
-2. On Jellystat's tab, select **Open**. Jellystat's own page opens, at its address on your home network.
+1. Wait for its **Jellystat** card or page to say "Jellystat is connected to Jellyfin." or "Gave Jellystat your Jellyfin's address and key."
+2. On Jellystat's page, select **Open**. Jellystat's own page opens, at its address on your home network.
 3. Make Jellystat's own account. The first account is its admin. Anyone on your home network can open that page, so do this straight away.
 4. Optional: bring in the figures from a Jellystat you had before. Read [Settings](../jellystat/settings.md).
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Jellystat**.
+1. Go to **Settings**, then **Watch and listen**, then **Jellystat**.
 2. Under **Remove**, select **Remove Jellystat**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

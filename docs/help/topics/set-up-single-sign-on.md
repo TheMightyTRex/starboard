@@ -21,7 +21,7 @@ signature of the provider's ID token against the keys the provider publishes.
 
 ## Steps
 
-1. Go to **Settings**, then **Security**, then **Sign-in methods**.
+1. Go to **Settings**, then **People and access**, then **Sign-in methods**.
 2. Select the **Single sign-on** tab.
 3. In **Name on the sign-in button**, enter what the button says, such as Authentik.
 4. In **Issuer address**, enter the provider's issuer. Starboard reads the provider's description from there, and

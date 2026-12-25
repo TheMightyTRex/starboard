@@ -33,8 +33,7 @@ Immich's own API, with your API key in the `x-api-key` header, read only:
 - `GET /api/server/storage`: how full the disk Immich keeps its library on is.
 - `GET /api/queues` (or `GET /api/jobs` on an Immich from before it): each job queue's active, waiting and failed jobs.
 
-The cards never change anything in Immich. The job queues page changes a queue only when you use its switch or its choice,
-with `PUT /api/queues/<name>` (`isPaused`) and `DELETE /api/queues/<name>/jobs` (`failed`), or `PUT /api/jobs/<name>` on an
+The cards never change anything in Immich. The job queues page changes a queue only when you use its switch or its choice. It uses `PUT /api/queues/<name>` (`isPaused`) and `DELETE /api/queues/<name>/jobs` (`failed`), or `PUT /api/jobs/<name>` on an
 older Immich. It was not tried against a real server when this version was written: read the
 help's Problems page before relying on it.
 

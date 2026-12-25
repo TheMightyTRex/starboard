@@ -6,7 +6,7 @@ Find what is wrong with Audio description, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Audio description is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -33,7 +33,7 @@ q2: What is wrong?
 
 ## Start it again
 
-1. On Audio description's tab, read the message under its state: it says why it stopped.
+1. On Audio description's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../audio-description/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -44,7 +44,7 @@ It rests after 10 minutes with nothing to do, and Starboard wakes it when it is 
 
 Your Starboard's plug-in API is outside what this version of Audio description works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Add Jellyfin to Starboard
@@ -52,14 +52,14 @@ Your Starboard's plug-in API is outside what this version of Audio description w
 "Starboard has no Jellyfin key to give yet: add Jellyfin in Settings, Apps" means Starboard has no Jellyfin key for it to use.
 
 1. Go to **Settings**, then **Apps**, and add Jellyfin with its API key. Read [Add an app, in Starboard's help](../../topics/add-an-app.md).
-2. Go to **Settings**, then **Plug-ins**, then **Audio description**.
+2. Go to **Settings**, then **Watch and listen**, then **Audio description**.
 3. Select **Check for described titles now**.
 
 ## Add Reelix or stop preferring
 
 "Starboard has no Reelix key to give yet: add Reelix in Settings, Apps" means it cannot read Reelix. The plug-in never changes Reelix itself; the choice is made in Starboard.
 
-- If you use Reelix, add it in **Settings**, then **Apps**. Then set **Audio description** to **Prefer** in **Settings**, **Reelix**, **Picture quality**, and select **Check the Reelix choice now** on Audio description's tab to check.
+- If you use Reelix, add it in **Settings**, then **Apps**. Then set **Audio description** to **Prefer** in **Settings**, **Reelix**, **Picture quality**, and select **Check the Reelix choice now** on Audio description's page to check.
 - "Reelix has no Audio description format yet" means your Reelix is older than the one with its own Audio description format. It comes with the next Reelix update.
 - If you do not use Reelix, turn off **Prefer releases with audio description**.
 
@@ -67,7 +67,7 @@ Your Starboard's plug-in API is outside what this version of Audio description w
 
 "Not checked yet" and **Checks tonight** mean it has not read the library yet. It checks once a night at 04:20, in quiet hours.
 
-1. Go to **Settings**, then **Plug-ins**, then **Audio description**.
+1. Go to **Settings**, then **Watch and listen**, then **Audio description**.
 2. Select **Check for described titles now**.
 3. Wait a minute or two, then open **Titles with audio description**.
 
@@ -86,7 +86,7 @@ It finds a described track by its name, because Jellyfin does not read the flag 
 
 Jellyfin cannot pick a described track by itself. For each person turned on, Jellyfin remembers the sound track they choose.
 
-1. Open **People who want audio description** on Audio description's tab.
+1. Open **People who want audio description** on Audio description's page.
 2. Turn on the person. Starboard says "Audio description turned on for" and their name.
 3. In Jellyfin, they choose the described track once for each film and series.
 
@@ -96,7 +96,7 @@ If Starboard says "That person is not in Jellyfin any more. Reload the page", re
 
 **Play the described track** asks the person's app to change the sound track, with Jellyfin's own command. Not every Jellyfin app accepts it.
 
-1. Open **Play the described track** on Audio description's tab, and check the person is on.
+1. Open **Play the described track** on Audio description's page, and check the person is on.
 2. Read the last line of the page's introduction. "does not accept the command to change the sound track" names an app that does not. In that app, choose the described track in the player.
 3. The change comes within about half a minute of the start, when Starboard notices the film playing. A title with no described track, or one already playing it, is left as it is.
 
@@ -108,7 +108,7 @@ If Starboard says "That person is not in Jellyfin any more. Reload the page", re
 
 On **Titles with audio description**, each film and episode links to its page in Jellyfin. Starboard gives the plug-in Jellyfin's address as Starboard reaches it, which a browser often cannot open, such as host.docker.internal. Then the titles have no link, and the page says so.
 
-1. Go to **Settings**, then **Plug-ins**, then **Audio description**.
+1. Go to **Settings**, then **Watch and listen**, then **Audio description**.
 2. Under **Your library**, enter the address you open Jellyfin at in **Jellyfin address for links**, such as http://192.0.2.10:8096, and save.
 3. Open **Titles with audio description** again. Each title now has a link such as "Open Harbour Lights (2019) in Jellyfin".
 
@@ -116,7 +116,7 @@ A link that opens Jellyfin's home page instead of the title means the address is
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

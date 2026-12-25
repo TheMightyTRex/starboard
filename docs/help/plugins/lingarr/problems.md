@@ -6,7 +6,7 @@ Find what is wrong with Lingarr, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Lingarr is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Did not start -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -25,9 +25,9 @@ q2: What is wrong?
 
 ## Start it again
 
-Its tab says **Did not start** when Lingarr did not start, or stopped answering.
+Its page says **Did not start** when Lingarr did not start, or stopped answering.
 
-1. On Lingarr's tab, read the message under its state: it says why it stopped.
+1. On Lingarr's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../lingarr/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -36,7 +36,7 @@ Its tab says **Did not start** when Lingarr did not start, or stopped answering.
 
 Your Starboard's plug-in API is outside what this version of Lingarr works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Add Reelix to Starboard
@@ -49,7 +49,7 @@ The card says "Starboard has no Reelix key to give yet: add Reelix in Settings, 
 
 ## Choose a language
 
-1. On Lingarr's tab, under **Translating**, choose **Translate into**.
+1. On Lingarr's page, under **Translating**, choose **Translate into**.
 2. Select **Save**.
 3. Wait up to 5 minutes. The first time, the engine fetches the language, about 200 MB.
 
@@ -68,7 +68,7 @@ The card says "Starboard has no Reelix key to give yet: add Reelix in Settings, 
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

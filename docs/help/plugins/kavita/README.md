@@ -17,10 +17,14 @@ People who read comics, manga and books, in the browser or in an e-reader app th
 
 ## Read on your phone
 
-These apps work well with Kavita. Other people make them. We tested Kover with Kavita; we have not tested the others. Each one needs your Kavita address and your **Auth key**. Kavita shows both under your user settings, on the **3rd Party Clients** tab, with a copy button. Read [Kavita's page on the Auth key and OPDS address](https://wiki.kavitareader.com/guides/user-settings/3rdpartyclients/).
+These apps work well with Kavita. Other people make them. We tested Kover with Kavita; we have not tested the others.
+
+Each one needs your Kavita address and your **Auth key**. Kavita shows both under your user settings, on the **3rd Party Clients** tab, with a copy button. Read [Kavita's page on the Auth key and OPDS address](https://wiki.kavitareader.com/guides/user-settings/3rdpartyclients/).
 
 - **Android: KOReader.** Add an OPDS catalogue and paste the address from the **3rd Party Clients** tab. Get it from [KOReader's site](https://koreader.rocks/) or [F-Droid](https://f-droid.org/packages/org.koreader.launcher.fdroid/). [Kavita's KOReader guide](https://wiki.kavitareader.com/guides/3rdparty/koreader/) has the steps.
-- **Android: Kover.** An unofficial app made for Kavita. We tested it with Kavita on 26 November 2026. Get it from [Google Play](https://play.google.com/store/apps/details?id=com.rodonisi.kover), [its project page](https://github.com/rodonisi/kover) or [its releases](https://github.com/rodonisi/kover/releases). It is also in open beta for iPhone and iPad on [TestFlight](https://testflight.apple.com/join/UsCtQUeY).
+- **Android: Kover.** An unofficial app made for Kavita. We tested it with Kavita on 26 November 2026.
+
+  Get it from [Google Play](https://play.google.com/store/apps/details?id=com.rodonisi.kover), [its project page](https://github.com/rodonisi/kover) or [its releases](https://github.com/rodonisi/kover/releases). It is also in open beta for iPhone and iPad on [TestFlight](https://testflight.apple.com/join/UsCtQUeY).
 - **iPhone and iPad: [Sutra](https://apps.apple.com/app/id6780096864).** A free reader that uses OPDS and keeps your page in step with Kavita. It needs iOS 17.
 - **iPhone and iPad, comics and manga: [Komic](https://apps.apple.com/dk/app/id6744676973).** It needs your Auth key. Away from home it needs an `https` address.
 
@@ -55,6 +59,7 @@ What it uses when nobody is using it, measured with `tools/app_check.py` (median
 **Settings**, **Plug-ins**, Kavita, **Remove**. Its containers stop and go and its key stops working. You choose
 where its folder goes, with everything it kept (settings). It is either
 kept in `data/plugins/.removed` or moved to the holding folder in **System**, **Clean up**.
+
 From there you can put it back or delete it permanently. Starboard never deletes it. Your media folder is not touched.
 
 ## Licence

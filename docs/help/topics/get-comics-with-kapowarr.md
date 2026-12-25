@@ -9,12 +9,12 @@ seldom need its own page.
 
 ## Before you begin
 
-- Kapowarr is installed. Add it in **Settings**, then **Apps**, then **Your install**, under **Extras**.
+- Kapowarr is installed. Add it in **Settings**, then **Set up your server**, then **Your install**, under **Extras**.
 - Make a free Comic Vine account, then make your API key at comicvine.gamespot.com/api.
 
 ## Give Kapowarr your Comic Vine key
 
-1. Go to **Settings**, then **Apps**, then **Kapowarr**.
+1. Go to **Settings**, then **Find and download**, then **Comics**.
 2. Under **Comic Vine**, enter your key in **Comic Vine API key**, then select **Save changes**.
 3. Enter your Starboard password when it asks. A key is a secret, so Starboard asks again before it sends one.
 
@@ -35,9 +35,9 @@ Kapowarr cannot use NZBGet or SABnzbd. It downloads from direct links by itself.
 ## If something goes wrong
 
 - **Kapowarr has a password of its own:** Starboard needs Kapowarr's API key. Copy it from Kapowarr's own page, under
-  Settings, General, into **Settings**, then **Apps**, then **Manage apps**, Kapowarr.
+  Settings, Set up your server, General, into **Settings**, then **Apps and plug-ins**, then **Your apps**, Kapowarr.
 - **Kapowarr cannot reach the shared download folder:** an install made before this change does not give Kapowarr that
-  folder yet. Go to **Settings**, then **Apps**, then **Your install**, and apply your install again.
+  folder yet. Go to **Settings**, then **Set up your server**, then **Your install**, and apply your install again.
 - **The switch cannot be turned on:** Starboard did not install qBittorrent, or qBittorrent was set up before Starboard
   made its password. Add a download app in Kapowarr's own page.
 

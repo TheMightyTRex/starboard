@@ -14,11 +14,13 @@ Starboard checks every style in light and dark before it can be added, and Style
 
 ## Not checked
 
-A screen reader was not used on every style. Some retro styles use a monospace font or heavy frames, which some people find harder to read: choose **Large and clear** in the Styles plug-in, or a larger text size.
+A screen reader was not used on every style. Some retro styles use a monospace font or heavy frames, which some people find harder to read. To make text clearer, choose **Large and clear** in the Styles plug-in, or a larger text size.
 
 ## Bold styles and accessibility
 
-Version 0.2 made the styles bolder on purpose, because they are for fun. The style changes; the rules do not. Where an authentic colour would fail the contrast rule, the style keeps the design and changes the text colour (for example the orange on blue in the Amiga style is a lighter orange). Decoration such as stripes, hatching and checkers sits behind or around words, never under them. Nothing flashes, and the gallery's few movements play once and stop. Reduced motion, high contrast and large text in **Display** always win.
+Version 0.2 made the styles bolder on purpose, because they are for fun. The style changes; the rules do not. Where an authentic colour would fail the contrast rule, the style keeps the design and changes the text colour. For example, the orange on blue in the Amiga style is a lighter orange.
+
+Decoration such as stripes, hatching and checkers sits behind or around words, never under them. Nothing flashes, and the gallery's few movements play once and stop. Reduced motion, high contrast and large text in **Display** always win.
 
 <!-- footer: download rights -->
 

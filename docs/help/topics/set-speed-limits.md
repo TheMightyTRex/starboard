@@ -15,9 +15,9 @@ Starboard, with a keyboard and a screen reader in mind.
 
 ## Steps
 
-1. Go to **Settings**, then **Downloads**, then **Speed limits**. If it says **No download app with a key yet**, add the app
+1. Go to **Settings**, then **Find and download**, then **Speed limits**. If it says **No download app with a key yet**, add the app
    with its API key first.
-   ![Settings, Downloads, Speed limits, with Speed limits (step 1) outlined, with example data](../images/set-speed-limits-1-page.png)
+   ![Settings, Find and download, Speed limits, with Speed limits (step 1) outlined, with example data](../images/set-speed-limits-1-page.png)
 2. Find the app. In **Download limit**, enter how many kilobytes a second it may download. 1,000 is about 1 megabyte a second.
    Enter 0 for no limit.
    ![Speed limits, with the Download limit box (step 2) outlined, with example data](../images/set-speed-limits-2-download.png)

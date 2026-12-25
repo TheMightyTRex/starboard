@@ -68,7 +68,7 @@ If that is new to you, use a VPN (virtual private network) instead. Read
    ```
 
 7. Open `https://starboard.example.com` and sign in.
-8. When every address you use for Starboard starts with `https`, go to **Settings**, then **Security**.
+8. When every address you use for Starboard starts with `https`, go to **Settings**, then **People and access**.
    Turn on **More settings**. Then, under **Sessions**, turn on **Only send the sign-in cookie over HTTPS**.
 
 ## Things to note

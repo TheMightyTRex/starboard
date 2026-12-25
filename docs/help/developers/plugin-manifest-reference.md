@@ -681,7 +681,7 @@ words that matter first, and write each title in sentence case.
 
 ## Actions
 
-Each item in `actions` is a button in the plug-in's section of **Settings**, then **Plug-ins**. Read
+Each item in `actions` is a button in the plug-in's section of **Settings**, then **Apps and plug-ins**, then **Plug-ins**. Read
 [Actions](plugin-api-reference.md#actions) for what Starboard sends.
 
 | Field | What it is |
@@ -700,7 +700,7 @@ Each item in `actions` is a button in the plug-in's section of **Settings**, the
 `health` is a path, such as `/health`, that answers 200 while the plug-in works. Keep it cheap: no calls to other
 apps. The tester warns when a plug-in with containers has none.
 
-Starboard asks it when **Settings**, then **Plug-ins**, is opened, and shows **Not answering** when it does not answer
+Starboard asks it when **Settings**, then **Apps and plug-ins**, then **Plug-ins**, is opened, and shows **Not answering** when it does not answer
 200. For plug-ins built into
 Starboard, it is also the container's health check. After an update, Starboard waits for it to answer before it
 keeps the new version (API 1.14): read [Updates](#updates).

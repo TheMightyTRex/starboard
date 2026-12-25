@@ -17,7 +17,7 @@ Risky changes, such as removing something or changing the network, ask you first
 
 ## Media servers
 
-The media server you chose plays your films, series and music. Its tab is Settings, Apps, followed by its name.
+The media server you chose plays your films, series and music. Its page is Settings, Watch and listen, Media server.
 
 ### Jellyfin
 
@@ -42,8 +42,8 @@ The media server you chose plays your films, series and music. Its tab is Settin
 - Update the server. Ready to update changes its container and waits while anyone is watching.
 - Restart. System, Restart where needed.
 - Backup of the server's own data: list and make one. In Settings, Apps, Jellyfin, under Administration, Backups. Needs Jellyfin 10.11 or later and has not been tried on a real one yet.
-- Settings: User defaults. In Settings, Apps, Jellyfin.
-- Settings: Your Jellyfin user. In Settings, Apps, Jellyfin.
+- Settings: User defaults. In Settings, Watch and listen, Media server.
+- Settings: Your Jellyfin user. In Settings, Watch and listen, Media server.
 
 **In the app:**
 
@@ -127,20 +127,20 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
-- Settings: Books. How Reelix handles books and audiobooks. In Settings, Apps, Reelix.
-- Settings: Files. How Reelix moves finished downloads into your library. In Settings, Apps, Reelix.
-- Settings: Information. Where Reelix finds details about films and series. In Settings, Apps, Reelix.
-- Settings: Music. How Reelix handles albums. In Settings, Apps, Reelix.
-- Settings: Requests. What happens when someone asks for something. In Settings, Apps, Reelix.
-- Settings: Subtitles. Which subtitles Reelix and Bazarr fetch, in which languages, and from where. In Settings, Apps, Reelix.
-- Install, update, start and stop, and the choice of Reelix Lite or the full edition. Settings, Apps, Your install.
-- Sites to search: add, change, test and remove. Settings, Apps, Reelix.
-- Download apps, media servers, notifications, tags, people and their roles. Settings, Apps, Reelix. Starboard connects them for you at install.
-- Picture quality, the largest file, and the extras preferred or never taken. Settings, Apps, Reelix.
-- Folders for each kind of media, and the season folder. Settings, Apps, Reelix.
-- Lists to import, tasks, backups, logs, health and updates. Settings, Apps, Reelix, and System.
+- Settings: Books. How Reelix handles books and audiobooks. In Settings, Apps and plug-ins, Reelix.
+- Settings: Files. How Reelix moves finished downloads into your library. In Settings, Apps and plug-ins, Reelix.
+- Settings: Information. Where Reelix finds details about films and series. In Settings, Apps and plug-ins, Reelix.
+- Settings: Music. How Reelix handles albums. In Settings, Apps and plug-ins, Reelix.
+- Settings: Requests. What happens when someone asks for something. In Settings, Apps and plug-ins, Reelix.
+- Settings: Subtitles. Which subtitles Reelix and Bazarr fetch, in which languages, and from where. In Settings, Apps and plug-ins, Reelix.
+- Install, update, start and stop, and the choice of Reelix Lite or the full edition. Settings, Set up your server, Your install.
+- Sites to search: add, change, test and remove. Settings, Apps and plug-ins, Reelix.
+- Download apps, media servers, notifications, tags, people and their roles. Settings, Apps and plug-ins, Reelix. Starboard connects them for you at install.
+- Picture quality, the largest file, and the extras preferred or never taken. Settings, Apps and plug-ins, Reelix.
+- Folders for each kind of media, and the season folder. Settings, Apps and plug-ins, Reelix.
+- Lists to import, tasks, backups, logs, health and updates. Settings, Apps and plug-ins, Reelix, and System.
 - Library, search, wanted, requests, the download queue and history. The Library, Downloads and Requests pages.
-- Radio: the library, the shows you follow and their review. Settings, Radio.
+- Radio: the library, the shows you follow and their review. Settings, Watch and listen, Radio.
 
 **In the app:**
 
@@ -161,7 +161,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 - Backups: read, make. In Settings, Apps, Audiobookshelf, on the shared pages.
 - People: add, pause, remove, the libraries each can use and the right to download. Settings, People.
 - Match books and tidy their details, and listening progress. Settings, Apps, Audiobookshelf.
-- Update. Settings, Updates.
+- Update. Settings, Keep it healthy, Updates.
 
 **In the app:**
 
@@ -177,7 +177,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 - Libraries: read, scan, add, edit, remove. In Settings, Apps, Kavita, on the shared pages.
 - Scheduled tasks: read, run, schedule. In Settings, Apps, Kavita, on the shared pages.
-- Install, update, start and stop. Settings, Updates, and the Apps page.
+- Install, update, start and stop. Settings, Keep it healthy, Updates, and the Apps page.
 - Scan the libraries now, and clean up covers and the cache. The Kavita plug-in's tab.
 
 **In the app:**
@@ -193,7 +193,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 **In Starboard:**
 
 - Settings: Comics. What Kapowarr needs to find comics and download them. Starboard changes these in Kapowarr and leaves its other settings as they are. In Settings, Apps, Kapowarr.
-- Install, update, restart and stop. Settings, Updates, and the Apps page.
+- Install, update, restart and stop. Settings, Keep it healthy, Updates, and the Apps page.
 
 **In the app:**
 
@@ -210,8 +210,8 @@ The media server you chose plays your films, series and music. Its tab is Settin
 **In Starboard:**
 
 - Categories and their folders: read, add, edit, remove. In Settings, Apps, qBittorrent, on the shared pages.
-- Settings: Folders, queueing and seeding. Starboard writes these into qBittorrent and reads them back. qBittorrent's own page still shows everything. In Settings, Downloads, qBittorrent.
-- Download and upload speed limits, and the slower limits on or off. Settings, Downloads, Speed limits.
+- Settings: Folders, queueing and seeding. Starboard writes these into qBittorrent and reads them back. qBittorrent's own page still shows everything. In Settings, Find and download, qBittorrent.
+- Download and upload speed limits, and the slower limits on or off. Settings, Find and download, Speed limits.
 - Pause, resume, remove and repair a download. The Downloads page.
 - The listening port, set from the VPN. Starboard sets it for you.
 
@@ -229,10 +229,10 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 - Categories and their folders: read, add, edit, remove. In Settings, Apps, SABnzbd, on the shared pages.
 - News servers: read, add, edit, remove, test. In Settings, Apps, SABnzbd, on the shared pages.
-- Settings: Folders. Starboard writes these into SABnzbd and reads them back. SABnzbd's own page still shows everything. In Settings, Downloads, Usenet.
-- Pause and resume, the queue, warnings, logs and restart. The Downloads page, and Settings, Downloads, Download hours.
-- Your Usenet provider. Settings, Downloads, Usenet.
-- Pause when the disk is nearly full. Settings, Downloads, Usenet, the SABnzbd folders: Pause when free space is under, in GB. 0 means it never pauses.
+- Settings: Folders. Starboard writes these into SABnzbd and reads them back. SABnzbd's own page still shows everything. In Settings, Find and download, Usenet.
+- Pause and resume, the queue, warnings, logs and restart. The Downloads page, and Settings, Find and download, Download hours.
+- Your Usenet provider. Settings, Find and download, Usenet.
+- Pause when the disk is nearly full. Settings, Find and download, Usenet, the SABnzbd folders: Pause when free space is under, in GB. 0 means it never pauses.
 
 **In the app:**
 
@@ -248,8 +248,8 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 - Categories and their folders: read, add, edit, remove. In Settings, Apps, NZBGet, on the shared pages.
 - News servers: read, add, edit, remove, test. In Settings, Apps, NZBGet, on the shared pages.
-- Settings: Folders. Starboard writes these into NZBGet and reads them back. NZBGet's own page still shows everything. In Settings, Downloads, Usenet.
-- Speed limit, pause and resume, the queue, logs, health, backup and restart. The Downloads page, and Settings, Downloads.
+- Settings: Folders. Starboard writes these into NZBGet and reads them back. NZBGet's own page still shows everything. In Settings, Find and download, Usenet.
+- Speed limit, pause and resume, the queue, logs, health, backup and restart. The Downloads page, and Settings, Find and download.
 
 **In the app:**
 
@@ -259,7 +259,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
-- Connect, disconnect and logs. Settings, Plug-ins, Soulseek, and System, Logs.
+- Connect, disconnect and logs. Settings, Find and download, Soulseek, and System, Logs.
 - Speed limits, upload slots, up to three shared folders with Scan again, and the downloads folder. The Soulseek plug-in's settings.
 
 **In the app:**
@@ -274,9 +274,9 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
-- Provider, kind of VPN, sign-in details, country, region and city. Settings, Downloads, VPN.
-- Port forwarding, the forwarded port, the proxy, health, the kill switch and which apps go through the VPN. Settings, Downloads, VPN.
-- Start and stop the VPN. Settings, Downloads, VPN. Stop asks first and needs Starboard's password.
+- Provider, kind of VPN, sign-in details, country, region and city. Settings, Find and download, VPN.
+- Port forwarding, the forwarded port, the proxy, health, the kill switch and which apps go through the VPN. Settings, Find and download, VPN.
+- Start and stop the VPN. Settings, Find and download, VPN. Stop asks first and needs Starboard's password.
 
 **In the app:**
 
@@ -290,7 +290,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
-- Health, version, its address in Reelix, its proxy, memory and restart. Settings, Apps, Your install, and System.
+- Health, version, its address in Reelix, its proxy, memory and restart. Settings, Set up your server, Your install, and System.
 
 **In the app:**
 
@@ -306,7 +306,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 - Scheduled tasks: read, run. In Settings, Apps, Bazarr, on the shared pages.
 - Its connection to Reelix, health and logs. Starboard connects it at install.
-- Kinds of subtitle, languages and where they come from. Settings, Apps, Reelix, Subtitles.
+- Kinds of subtitle, languages and where they come from. Settings, Apps and plug-ins, Reelix, Subtitles.
 
 **In the app:**
 
@@ -335,7 +335,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 - People: read, remove, access. In Settings, Apps, Wizarr, on the shared pages.
 - Invitations: read, add, remove. In Settings, Apps, Wizarr, on the shared pages.
-- Update and backup. Settings, Updates.
+- Update and backup. Settings, Keep it healthy, Updates.
 - Make an invitation. The Wizarr plug-in's tab.
 
 **In the app:**
@@ -376,7 +376,7 @@ Jellystat version 1 is archived. Starboard offers a guided move to version 2.
 - Backups: read, make. In Settings, Apps, Dispatcharr, on the shared pages.
 - Settings: Your IPTV source. Your provider's playlist and guide. Starboard adds them to Dispatcharr. In Settings, Apps, Dispatcharr.
 - Admin account and key, playlists, guide sources, channels from streams, and Jellyfin's tuner and guide. Settings, Apps, Dispatcharr.
-- Version and update. Settings, Updates.
+- Version and update. Settings, Keep it healthy, Updates.
 
 **In the app:**
 
@@ -433,7 +433,7 @@ Jellystat version 1 is archived. Starboard offers a guided move to version 2.
 
 **In Starboard:**
 
-- Your No-IP sign-in, the host names to keep up to date, status, start, stop and restart, and port forwarding checks. Settings, Apps, Your install.
+- Your No-IP sign-in, the host names to keep up to date, status, start, stop and restart, and port forwarding checks. Settings, Set up your server, Your install.
 
 **In the app:**
 
@@ -461,7 +461,7 @@ The apps:
 
 ## Plug-ins
 
-You add, set up, turn on and turn off every plug-in in Settings, Plug-ins. Read [Add a plug-in](add-a-plugin.md).
+You add, set up, turn on and turn off every plug-in in Settings, Apps and plug-ins, Plug-ins. Read [Add a plug-in](add-a-plugin.md).
 
 These plug-ins work only through Starboard, so all of what they do is in Starboard:
 
@@ -527,7 +527,7 @@ These plug-ins install an app that has its own heading on this page:
 
 **In Starboard:**
 
-- Install, update, start and stop. Settings, Plug-ins.
+- Install, update, start and stop. Settings, Apps and plug-ins, Plug-ins.
 
 **In the app:**
 
@@ -665,7 +665,7 @@ These plug-ins install an app that has its own heading on this page:
 
 **In Starboard:**
 
-- Install, update, start and stop. Settings, Plug-ins.
+- Install, update, start and stop. Settings, Apps and plug-ins, Plug-ins.
 
 **In the app:**
 

@@ -99,7 +99,7 @@ Changed:
 Added:
 
 - **Seven ways to send:** email, Telegram, Discord, Signal (through signal-cli-rest-api), Pushover, ntfy and Apprise-style webhooks, each with a Test button.
-- **What it sends:** a request ready to watch (to the person who asked too), a failed download, an app down and back up, a disk nearly full, an update ready and New this week.
+- **What it sends:** a request ready to watch, also to the person who asked. A failed download, an app down and back up, a disk nearly full, an update ready and New this week.
 - Plain words with no meaning in symbols, and links with words before them.
 - Rests between messages: Starboard's events and its daily job wake it, so it uses no memory while idle.
 
@@ -114,14 +114,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Notifications has an **Update** chip in **Manage**.
-2. Select **Notifications** to open its tab.
+2. Select **Notifications** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Notifications**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Notifications' tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Notifications' page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

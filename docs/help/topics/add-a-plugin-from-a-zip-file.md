@@ -16,12 +16,12 @@ the plug-in may do and builds its container on your server. At the end, the plug
 
 ## Steps
 
-1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 2. Under **Upload a zip file**, choose the zip in **The plug-in's zip file**, then select **Check the zip**.
    Starboard checks the zip before it shows anything. It says how many files it holds, and the image the build starts
    from when the plug-in builds its own container.
 
-   ![Settings, Plug-ins, Catalogue, Upload a zip file, with The plug-in's zip file and Check the zip (step 2) outlined](../images/add-a-plugin-from-a-zip-file-1-upload.png)
+   ![Settings, Apps and plug-ins, Catalogue, Upload a zip file, with The plug-in's zip file and Check the zip (step 2) outlined](../images/add-a-plugin-from-a-zip-file-1-upload.png)
 
 3. Read **What it may do** and the **Test results**. When the test finds an error, the plug-in cannot be installed:
    its maker needs to fix it. **Ready to add** means it passed.
@@ -42,7 +42,7 @@ the plug-in may do and builds its container on your server. At the end, the plug
 
 ### Update it from a newer zip
 
-1. Go to the plug-in's own page, under **Settings**, then **Plug-ins**.
+1. Go to the plug-in's own page, under **Settings**, then **Apps and plug-ins**, then **Plug-ins**.
 2. Select the **General** tab and go to **Versions**. In **Update from a zip file**, choose the new version's zip in **The new version's zip
    file**, then select **What is new**.
 

@@ -27,7 +27,7 @@ Nothing runs by itself and nothing costs anything. Starboard answers only when a
 
 ### Make the key
 
-1. Go to **Settings**, then **Security**, then **Connect an AI tool**.
+1. Go to **Settings**, then **People and access**, then **Connect an AI tool**.
 2. Under **Which AI tool will you connect?**, choose **Claude Desktop**, **Claude Code** or **Another MCP tool, such as
    Goose or Jan**, then select **Continue**.
 
@@ -99,7 +99,7 @@ offer a connector for claude.ai in a browser, because that would need Starboard 
 
 ## Manage the keys
 
-Settings, Security, Connect an AI tool lists each key made here, with its name, the tool, whether anyone used it and when it
+Settings, People and access, Connect an AI tool lists each key made here, with its name, the tool, whether anyone used it and when it
 ends. Select **Revoke** beside a key to stop it at once, then confirm. **What AI tools did lately** shows the newest lines of
 the audit log about AI tools. **Turn off AI tools** stops every tool at once, whatever key it has.
 

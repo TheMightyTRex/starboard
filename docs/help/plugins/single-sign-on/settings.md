@@ -1,7 +1,7 @@
 # Single sign-on: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Single sign-on**. Starboard draws them and keeps them.
+Its settings are on its page in Settings: go to **Settings**, then **People and access**, then **Single sign-on**. Starboard draws them and keeps them.
 
 ## Single sign-on
 

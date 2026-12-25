@@ -59,7 +59,7 @@ Changed:
 
 Added:
 
-- **Rules:** films watched by everyone, last watched more than 90 days ago; series that ended with every episode watched; films and series nobody has watched for 12 months. Each a setting, for the libraries you choose.
+- **Rules:** films watched by everyone, last watched more than 90 days ago. Series that ended with every episode watched. Films and series nobody has watched for 12 months. Each a setting, for the libraries you choose.
 - **Always kept:** favourites, anything someone is part way through, films in a collection, and anything tagged keep.
 - **Preview** lists what would move and the space it frees. Nothing moves until you turn on **Move items each day**.
 - **Never deletes:** it moves each item to `media/.holding`, keeping its folders, and **Put back** returns it.
@@ -75,14 +75,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Library clean-up has an **Update** chip in **Manage**.
-2. Select **Library clean-up** to open its tab.
+2. Select **Library clean-up** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Library clean-up**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Library clean-up's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Library clean-up's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

@@ -10,7 +10,7 @@ Shows how many subtitles were translated in the last 7 days, and how many films 
 - **How often it updates:** every 10 minutes while the dashboard is open. Nothing is asked while the browser tab is hidden.
 - **Example:** 12 translated this week. 38 films still without French.
 
-**Translate now**, on its tab, asks Lingarr to translate up to 10 of those films. A message says how many it asked for.
+**Translate now**, on its page, asks Lingarr to translate up to 10 of those films. A message says how many it asked for.
 
 ## What the status says
 

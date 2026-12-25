@@ -6,7 +6,7 @@ Find what is wrong with Themearr, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Themearr is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Did not start -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -27,20 +27,20 @@ q2: What is wrong?
 
 ## Start it again
 
-Its tab says **Did not start** when Themearr did not start, or stopped answering.
+Its page says **Did not start** when Themearr did not start, or stopped answering.
 
-1. On Themearr's tab, read the message under its state: it says why it stopped.
+1. On Themearr's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../themearr/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
 
-If the card says **No answer from** and its name, it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
+If the card says **No answer from** and its name, it did not answer in 3 seconds. Check that it is **Active** on its page, then wait a minute.
 
 ## Update it or update Starboard
 
 Your Starboard's plug-in API is outside what this version of Themearr works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Add Reelix to Starboard
@@ -58,7 +58,7 @@ If the card says "Themearr did not take Reelix's address and key", check Reelix 
 Themearr fetches tunes through the youtube-mp36 service on RapidAPI, and needs a key for it.
 
 1. Make a RapidAPI account and subscribe to youtube-mp36. Its free plan has a monthly limit.
-2. On Themearr's tab, under **Fetching theme tunes**, enter the **RapidAPI key** and **RapidAPI user name**, and select **Save**.
+2. On Themearr's page, under **Fetching theme tunes**, enter the **RapidAPI key** and **RapidAPI user name**, and select **Save**.
 3. Wait up to 2 minutes. The card's status changes to **OK**.
 
 When the monthly limit runs out, Themearr waits and tries again later by itself. Its own page, under **System**, then **Health**, says so.
@@ -77,7 +77,7 @@ Film posters may be missing on Themearr's page: Reelix does not give Radarr's po
 
 Themearr's own page asks for an access token once in each web browser.
 
-1. On Themearr's tab, open **Sign in to Themearr**.
+1. On Themearr's page, open **Sign in to Themearr**.
 2. Copy the access token.
 3. Paste it into the **Access token** box on Themearr's page.
 
@@ -87,14 +87,14 @@ The token is made by Starboard for this install. Keep it private: anyone with it
 
 Themearr's page is on your home network, at this computer's address and the port Starboard chose for it. The port is not always 8080: Starboard takes the next free port when that one is in use.
 
-1. Check Themearr's tab says **Active**. Starboard gives it a port only once it is active.
+1. Check Themearr's page says **Active**. Starboard gives it a port only once it is active.
 2. Under **Its web page**, read the address, then select **Open Themearr**.
 3. Open it from a device on your home network. It does not open from away from home.
 4. If it still does not open, turn it off, turn it on again and wait a minute for the app to start.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

@@ -21,7 +21,9 @@ What it runs:
 
 - **main:** reaches your home network. It can use its own folder in Starboard's data (`data/plugins/immich`). It rests after 5 minutes with nothing to do, and Starboard wakes it when a card asks.
 
-Like every plug-in, it runs read only, as a user that is not root, with no extra rights. It never uploads, changes or deletes a photo, album or setting. The cards only read. The **Job queues** page can pause, resume or clear the failed jobs of a queue, but only when you choose to, and only if the API key has the permission queue.update.
+Like every plug-in, it runs read only, as a user that is not root, with no extra rights.
+
+It never uploads, changes or deletes a photo, album or setting. The cards only read. The **Job queues** page can pause, resume or clear the failed jobs of a queue. It does this only when you choose to, and only if the API key has the permission queue.update.
 
 ## Memory and processor
 
@@ -42,7 +44,7 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install Immich (step 4) outlined](../../images/plugins/immich/install-3-password.png)
 
-5. Immich's own tab opens under **Settings**, then **Plug-ins**. Enter Immich's address and the API key, then save and select **Turn on**. Read [Settings](../immich/settings.md).
+5. Immich's own page opens under **Settings**, then **Apps and plug-ins**. Enter Immich's address and the API key, then save and select **Turn on**. Read [Settings](../immich/settings.md).
 
 ### Add it by its address
 
@@ -56,7 +58,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Immich**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Immich**.
 2. Under **Remove**, select **Remove Immich**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.

@@ -47,7 +47,7 @@ We measured it on 17 November 2026. At rest it used 16.4 MiB of memory and no me
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install Create your own TV channel (step 4) outlined](../../images/plugins/tv-station/install-3-password.png)
 
-5. Create your own TV channel's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Create your own TV channel's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. Within a minute, Create your own TV channel adds its channel list and guide to Jellyfin's Live TV. It uses the address Starboard gives it on your home network (Starboard 0.23.0 and later). With an older Starboard, next to its web page's address, select **Open** once, so it learns that address.
 7. In **Station**, enter the **Station name**.
 8. Under **Studio**, select **Open the studio** and add your first channel under **Networks and channels**. Read [The studio for your TV channels](https://themightytrex.github.io/starboard-plugins/help/use/studio-overview.html) and [Settings](../tv-station/settings.md).
@@ -67,14 +67,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Create your own TV channel**.
+1. Go to **Settings**, then **Watch and listen**, then **Create your own TV channel**.
 2. Under **Remove**, select **Remove Create your own TV channel**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its container stops and goes. Nothing is deleted: its channels, short title clips, clips and logos stay in its folder. In Jellyfin, go to **Dashboard**, then **Live TV**, and remove the tuner and the guide with the station's address. If you do not, its channels stay in the list with nothing to play.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

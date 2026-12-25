@@ -301,7 +301,7 @@ sa_seed() {
       sed -i "s/^SABNZBD_API_KEY=.*/SABNZBD_API_KEY=$sab_key/" "$SA_ENV"
     fi
   fi
-  # Settings, Your install moving from SABnzbd to NZBGet when Starboard has no Docker access: it cannot read
+  # Settings, Set up your server, Your install moving from SABnzbd to NZBGet when Starboard has no Docker access: it cannot read
   # SABnzbd's settings itself, so they are copied for it into data/stack (only your user can read the copy), and
   # Starboard moves the Usenet servers into NZBGet, then removes the copy.
   if [ -f data/stack/want-sab-servers ]; then
@@ -333,7 +333,7 @@ sa_up() {
     echo "The download broke off. Trying again in 20 seconds (try $(( try + 1 )) of 3)."
     sleep 20
   done
-  date +%s > data/stack/started-at  # Starboard waits for this to finish a change made in Settings, Your install
+  date +%s > data/stack/started-at  # Starboard waits for this to finish a change made in Settings, Set up your server, Your install
   # Folders Docker made for the apps are owned by root: give them to the apps' user, as Starboard's helper does.
   # Not a database's folder (jellystat-db, storyarr-db): the database owns it, and changing it while the database
   # sets itself up leaves it unfinished ("no pg_hba.conf entry").
@@ -533,7 +533,7 @@ extra_drives() {
 # Saved answers are the defaults; things set up by hand are left alone, and said so on the install step.
 NOTES=()
 [ -f data/config.json ] && [ "$NETWORK" = 0 ] && \
-  NOTES+=("--local-only applies to a new install only. Starboard is already set up, so change who can open it in Settings, Security, Who can open the dashboard. It takes effect at once.")
+  NOTES+=("--local-only applies to a new install only. Starboard is already set up, so change who can open it in Settings, People and access, Who can open the dashboard. It takes effect at once.")
 ASK_DOCKER=0
 if [ "$MODE" = docker ]; then
   if [ -z "$DOCKER" ]; then ASK_DOCKER=$ASK; DOCKER="$(env_value STARBOARD_ALLOW_DOCKER)"; DOCKER="${DOCKER:-0}"; fi
@@ -594,7 +594,7 @@ step_welcome() {
   para "Starboard runs as your user, in a read-only container with no extra privileges, and keeps its settings in ./data. It never sends your settings anywhere."
   MENU_RIGHT="Enter: start"; [ "$FANCY" = 1 ] && menu
   ask "Press Enter to start" "" \
-"Run ./install.sh again at any time to change your answers; your settings and password stay. Settings, Updates, Update settings in Starboard shows what it can access now." || return $?
+"Run ./install.sh again at any time to change your answers; your settings and password stay. Settings, More settings and about, About in Starboard shows what it can access now." || return $?
 }
 
 step_network() {
@@ -602,9 +602,9 @@ step_network() {
   choose "Can phones and other computers on your home network open Starboard?" 1 \
 "Yes: anyone on your home network can open the sign-in page, and needs your Starboard password to go further. Nothing outside your home network can reach it.
 
-No: only this computer can open Starboard. You can change this later in Settings, Security." \
+No: only this computer can open Starboard. You can change this later in Settings, People and access." \
     "Yes, with your password (recommended)|Phones, tablets and other computers at home can open it." \
-    "No, only this computer|You can change this later in Settings, Security." || return $?
+    "No, only this computer|You can change this later in Settings, People and access." || return $?
   if [ "$CHOICE" = 1 ]; then NETWORK=1; else NETWORK=0; fi
 }
 
@@ -645,10 +645,10 @@ step_livetv() {
   local def=2 folder
   [ -n "$LIVETV" ] && def=1
   page "$STEP"
-  para "Starboard can build free channel playlists and TV guides for Jellyfin once a day (Settings, Jellyfin). For that it needs to write in the folder Jellyfin reads its Live TV files from, and nowhere else."
+  para "Starboard can build free channel playlists and TV guides for Jellyfin once a day (Settings, Watch and listen, Media server). For that it needs to write in the folder Jellyfin reads its Live TV files from, and nowhere else."
   [ -z "$LIVETV" ] || para "Now: $LIVETV"
   choose "Give Starboard a Live TV folder?" "$def" \
-"No: the Live TV switch in Settings, Jellyfin says it needs this folder." \
+"No: the Live TV switch in Settings, Watch and listen, Media server says it needs this folder." \
     "Yes$(last "$def" 1)|Starboard writes only in that folder." "No$(last "$def" 2)|No Live TV playlists." || return $?
   if [ "$CHOICE" = 2 ]; then LIVETV=""; return 0; fi
   while :; do
@@ -1067,7 +1067,7 @@ step_done() {
   if [ -n "$code" ] && [ "$TERMINAL" = 0 ]; then
     para "You need the set-up code once, to choose your password. No browser here? Finish in the terminal instead: python3 -m starboard.terminal_setup --port $PORT"
   fi
-  para "What Starboard can access, and how to change it: Settings, Updates, Update settings."
+  para "What Starboard can access, and how to change it: Settings, More settings and about, About."
   if [ "$TERMINAL" = 1 ]; then
     ask "Press Enter to set up the rest here: your password, your apps and download hours" "" \
 "The terminal set-up asks the same questions as the set-up in a browser. Run it again later with: python3 -m starboard.terminal_setup" || true

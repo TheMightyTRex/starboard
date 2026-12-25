@@ -28,7 +28,7 @@ q2: What does it say after the tool's name?
 
 1. Open your backup tool in a browser and sign in with the same user name and password.
 2. In Backups watch's settings, enter them again and select **Save**. The password is never shown again, so enter it afresh.
-3. Select **Check now** on its tab.
+3. Select **Check now** on its page.
 
 ## Check the address
 
@@ -44,7 +44,7 @@ q2: What does it say after the tool's name?
 
 ## Enter the address
 
-Open Backups watch's tab, choose the tool, enter its address and select **Save**, then **Turn on**.
+Open Backups watch's page, choose the tool, enter its address and select **Save**, then **Turn on**.
 
 ## Check the alerts
 

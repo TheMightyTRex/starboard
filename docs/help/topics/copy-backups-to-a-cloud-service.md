@@ -25,7 +25,7 @@ use rclone, you can use your own remote instead.
 
 ## Steps
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**.
 2. Select the **Where backups go** tab. Each place has a switch, **Test**, **Change** and **Remove**. A new Starboard has no
    places yet.
 

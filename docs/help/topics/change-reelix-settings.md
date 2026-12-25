@@ -16,16 +16,17 @@ them behind its admin password, so each section asks for it before it opens.
 
 ### Open a section
 
-1. Go to **Settings**, then **Apps**, then **Reelix**. The page opens on **Version**. Each section has its own
-   tab under the heading, such as **Basic settings** and **Indexers (sites to search)**.
-2. For any other section, turn on **More settings** at the right of the heading. More tabs appear. The
-   sections are in [Which settings are where](#which-settings-are-where).
-3. Select the section's tab, then its **Show** button, such as **Show indexers (sites to search)**.
+1. Go to **Settings**. Each of Reelix's settings is in the group of its job, such as **Find and download**, then
+   **Indexers**. Search on the Settings home finds any of them. The places are in
+   [Which settings are where](#which-settings-are-where).
+2. On **Settings**, **Apps and plug-ins**, **Reelix**, each setting is listed with a link to its page.
+3. On the page, select the section's **Show** button, such as **Show indexers (sites to search)**.
 
    ![Settings, Reelix, with Show indexers (sites to search) (step 3) outlined](../images/change-reelix-settings-1-show.png)
 
 4. Enter your **Reelix password**, then select **Continue**. If your Reelix admin user is not called `admin`,
-   open **Another Reelix user** and enter its name first.
+   open **Another Reelix user** and enter its name first. You enter it once for each visit: the other sections
+   open by themselves.
 
    ![The Enter your Reelix password dialog, with Reelix password (step 4) outlined](../images/change-reelix-settings-2-password.png)
 
@@ -52,20 +53,24 @@ one's state.
 
 ### Which settings are where
 
-Shown at first:
+| Setting | Where it is |
+|---|---|
+| **Indexers (sites to search)** and **Site list updates** | **Find and download**, **Indexers**. Read [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md). |
+| **Download apps**, **Path mappings**, **YouTube and Spotify** (full version) | **Find and download**, **Download apps** |
+| **Basic settings** (TMDB key, language, who can ask), **Picture quality**, **Information** | **Find and download**, **Quality** |
+| **Folders** | **Set up your server**, **Media folders** |
+| **Media servers** | **Watch and listen**, **Media server**. Read [Connect Reelix to your media server](connect-reelix-to-media-servers.md). |
+| **Lists** (import lists) | **Watch and listen**, **Lists** |
+| **Radio** | **Watch and listen**, **Radio** |
+| **Requests** and **People** | **People and access**, **People** |
+| **Notifications** | **Display and alerts**, **Alerts** |
+| **Naming and background work**, **Files**, **Subtitles**, **Tags**, **Books** and **Music** | **More settings and about**, **Reelix extras** |
 
-- **Basic settings**: the TMDB key, **Picture quality**, **Language** and **Who can ask**.
-- **YouTube and Spotify**, in the full version only.
-- **Indexers (sites to search)**. Read [Choose Reelix's indexers (sites to search)](choose-sites-to-search.md).
+### Starboard keeps the sign-in, not the password
 
-Under **More settings**:
-
-- **Media servers**. Read [Connect Reelix to your media server](connect-reelix-to-media-servers.md).
-- **Download apps**, **Naming and background work**, **Folders**, **Notifications** and **Lists**.
-- **Information**: **Language of details** and **Region**, each chosen from a list.
-- **Files**, **Requests**, **People**, **Books** and **Music**.
-- **Subtitles**: which subtitles Reelix fetches, in which languages, and from OpenSubtitles.com or Stremio add-ons.
-  Read [Subtitles for Reelix and Bazarr](#subtitles-for-reelix-and-bazarr).
+After you enter the password, Starboard keeps Reelix's sign-in for this browser. It lasts 15 minutes after you last
+use it, and an hour at most. Signing out ends it, and so does **Lock Reelix's settings** on the Reelix page.
+Starboard never keeps the password.
 
 ### Subtitles for Reelix and Bazarr
 

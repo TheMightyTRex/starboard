@@ -28,7 +28,7 @@ Starboard can do these steps for you, with the keys filled in: read
 2. Move **Prowlarr** first, so your indexers come from one place. The indexers Prowlarr gave your other apps are
    then left out of those, as they should be.
 3. Then move **Radarr**, **Sonarr**, **Lidarr** and **Readarr**, one at a time. For each one, enter its address and
-   API key (Settings, General in that app), select **Test connection**, then **Preview migration**. Read the list,
+   API key (Settings, Set up your server, General in that app), select **Test connection**, then **Preview migration**. Read the list,
    then select **Start migration**.
 4. Move **Jellyseerr** or **Seerr** last, for your users and requests.
 
@@ -79,7 +79,7 @@ Your old apps hide passwords and API keys, so Reelix cannot copy them:
   instead, read [Change your install](change-your-install.md#how-changing-works): your Usenet servers move across.
 - **qBittorrent's password.** If your old apps reached qBittorrent without a password (qBittorrent lets chosen
   addresses in without one), Reelix cannot, as it has its own address. Enter qBittorrent's user name and password in
-  Starboard: go to **Settings**, then **Apps**, then **Reelix**, and select **Change** on qBittorrent under
+  Starboard: go to **Settings**, then **Apps and plug-ins**, then **Reelix**, and select **Change** on qBittorrent under
   'Download apps'.
 - **qBittorrent through a VPN:** your old apps may have reached qBittorrent by a fixed number address for the VPN
   container. If so, change the host to the VPN container's name, such as `gluetun`.

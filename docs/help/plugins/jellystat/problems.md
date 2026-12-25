@@ -6,7 +6,7 @@ Find what is wrong with Jellystat, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Jellystat is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but the card is wrong -> q2
@@ -25,18 +25,18 @@ q2: What does the card say?
 
 ## Start it again
 
-1. On Jellystat's tab, read the message under its state: it says why it stopped.
+1. On Jellystat's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../jellystat/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
 
-If the card says **No answer from** and its name, it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
+If the card says **No answer from** and its name, it did not answer in 3 seconds. Check that it is **Active** on its page, then wait a minute.
 
 ## Update it or update Starboard
 
 Your Starboard's plug-in API is outside what this version of Jellystat works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Add Jellyfin to Starboard
@@ -52,7 +52,7 @@ The card says "Starboard has no Jellyfin key to give yet: add Jellyfin in Settin
 The card says "Jellystat is not answering yet". Jellystat and its database take a while to start.
 
 1. Wait a few minutes. It asks again every 2 minutes.
-2. If it still says so, on Jellystat's tab select **Turn off**, then **Turn on**.
+2. If it still says so, on Jellystat's page select **Turn off**, then **Turn on**.
 3. Still not answering: go to **System**, then **Logs**, and find its name.
 
 ## Check Jellyfin is running
@@ -64,17 +64,17 @@ The card says "Jellystat did not accept Jellyfin's address and key". Jellystat c
 
 ## Read how the restore went
 
-1. On Jellystat's tab, open **Restore a Jellystat backup**. **Last restore** says what happened.
+1. On Jellystat's page, open **Restore a Jellystat backup**. **Last restore** says what happened.
 2. "It is not a PostgreSQL backup made with pg_dump -Fc": use a backup made with `pg_dump -Fc`. Jellystat's own JSON backups are restored in Jellystat itself.
 3. "There is no" and the file's name: put the file in `data/plugins/jellystat/data/main/restore` and enter its name only in **Backup file to restore**.
 4. "The backup did not restore, so nothing was changed": your figures are as they were. The words after it say why.
-5. "Jellystat kept its database busy": select **Turn off** on its tab, then **Turn on**, and select **Restore the backup** again.
+5. "Jellystat kept its database busy": select **Turn off** on its page, then **Turn on**, and select **Restore the backup** again.
 
 When a restore worked but Jellystat's pages still show the old figures, turn off and turn on Jellystat.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

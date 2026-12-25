@@ -16,10 +16,10 @@ takes about 600 MB more disk. You can switch either way at any time, and your li
 
 ## Steps
 
-1. Go to **Settings**, then **Apps**, then **Your install**.
+1. Go to **Settings**, then **Set up your server**, then **Your install**.
 2. Under **Reelix**, choose the version you want. **In use now** marks the one that runs.
 
-   ![Settings, Apps, Your install, with the Reelix tab (step 2) outlined, with example data](../images/switch-reelix-version-1-reelix.png)
+   ![Settings, Set up your server, Your install, with the Reelix tab (step 2) outlined, with example data](../images/switch-reelix-version-1-reelix.png)
 
    ![Your install, Reelix, with the two versions (step 2) outlined, with example data](../images/switch-reelix-version-2-choice.png)
 

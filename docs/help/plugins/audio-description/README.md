@@ -29,22 +29,27 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. Starboard's first set-up of
 Each source is its own part, turned on or turned off under **Sources**, and each only links out. Nothing is fetched
 from any of them.
 
-- **AudioVault search links** (turned off until you turn it on): for each film and series in Jellyfin without audio
-  description, it links to AudioVault's own search. AudioVault is a free community library of description tracks
+- **AudioVault search links** (turned off until you turn it on): it links each film and series in Jellyfin without audio description to AudioVault's own search. AudioVault is a free community library of description tracks
   for blind and partially sighted people. It states no licence and no terms for automated use, has no API, and limits
-  each account to 25 downloads a day. So Starboard never reads its pages or downloads from it. You open the link, sign
+  each account to 25 downloads a day. So Starboard never reads its pages or downloads from it.
+
+  You open the link, sign
   in there and keep to its rules. To add a track you downloaded, use the
   [Audio description tracks](https://github.com/TheMightyTRex/starboard-plugins/blob/main/audio-description-tracks) plug-in, which checks it is the same length as your film.
 - **YouDescribe search links** (turned on): for each film and series, a link to YouDescribe's own search. YouDescribe
-  is a free website where volunteers describe YouTube videos, such as trailers and clips; they play there, in your
-  browser. Its programming interface serves its own website and is not offered to other apps. Its code is
+  is a free website where volunteers describe YouTube videos, such as trailers and clips. They play there, in your browser.
+
+  Its programming interface serves its own website and is not offered to other apps. Its code is
   published without a licence. So Starboard only links to the search and never searches it for you.
 - **MovieReading and Earcatch** (turned on): a short guide to these free phone apps. It has links to them in the App
   Store, on Google Play and on their websites. The apps play a description through headphones in step with a film, by
-  listening to its sound. So they work alongside Jellyfin on your television. Neither publishes a list of
+  listening to its sound. So they work alongside Jellyfin on your television.
+
+  Neither publishes a list of
   titles that other apps may read. MovieReading's website names only the films it has now. Earcatch's terms forbid
-  collecting its content with automated tools for AI. So Starboard cannot say which of your films they have. RNIB
-  says neither is offered in the UK yet; MovieReading is mostly Italian, Earcatch mostly Dutch and Flemish.
+  collecting its content with automated tools for AI. So Starboard cannot say which of your films they have.
+
+  RNIB says neither is offered in the UK yet. MovieReading is mostly Italian, Earcatch mostly Dutch and Flemish.
 
 ## Find and tag, and Play the described track
 

@@ -1,7 +1,7 @@
 # Jellystat: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Jellystat's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Jellystat**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Jellystat's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Jellystat**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Restore a Jellystat backup
 
@@ -17,13 +17,13 @@ Jellystat's settings are on its own tab: go to **Settings**, then **Plug-ins**, 
 
 ## Buttons
 
-These are on Jellystat's tab.
+These are on Jellystat's page.
 
 - **Restore the backup** restores the file named in **Backup file to restore**, after you confirm. Jellystat's figures are replaced by the backup's, and your current figures are kept in a database beside it, never deleted. The **Restore a Jellystat backup** page says when it is done.
 
 ## Things to note
 
-- Everything else is set in Jellystat itself: open it from its tab with **Open**. Its own account and password are kept by Jellystat, not Starboard.
+- Everything else is set in Jellystat itself: open it from its page with **Open**. Its own account and password are kept by Jellystat, not Starboard.
 - Starboard gives Jellystat your Jellyfin's address and key once, the first time it starts with an empty database, so you never enter them.
 - The backup must be a PostgreSQL backup made with `pg_dump -Fc`, in `data/plugins/jellystat/data/main/restore` in Starboard's data folder. Jellystat's own JSON backups are restored in Jellystat itself.
 - A restore goes into a new database first. Only when that worked is it swapped in. If it fails, nothing is changed.

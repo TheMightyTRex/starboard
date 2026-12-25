@@ -15,20 +15,20 @@ In Jellyfin and Audiobookshelf, Starboard can make an account, pause it, resume 
 
 Single sign-on gives each person their own sign-in, so you do not share one password. It is recommended when other people use your apps. On a server only you use, leave it off: nothing extra runs.
 
-- The set-up asks **Will other people use your apps?** in the browser and in the terminal, with the same words. **Yes** only notes that you want it, and you install the plug-in in **Settings**, then **Plug-ins**, then **Catalogue**.
+- The set-up asks **Will other people use your apps?** in the browser and in the terminal, with the same words. **Yes** only notes that you want it, and you install the plug-in in **Settings**, then **Apps and plug-ins**, then **Catalogue**.
 - Its address is your server's Tailscale name, found in Tailscale's admin page. You choose it once. Passkeys are tied to that name for ever, so if it changes later, every passkey stops working and has to be made again.
 - **Settings**, **Security**, **Sign-in methods** and this page both say the same.
 
 ## Before you begin
 
-- Add the apps people use in **Settings**, then **Apps**, then **Manage apps**, such as Jellyfin, Audiobookshelf, Kavita or Navidrome.
+- Add the apps people use in **Settings**, then **Apps and plug-ins**, then **Your apps**, such as Jellyfin, Audiobookshelf, Kavita or Navidrome.
   Download apps and tools are never listed, because only you use them.
 - Have your Starboard password ready. Starboard asks for it each time you show a password.
 - Have a password manager ready, or a pen and paper. Starboard shows each password only when you ask.
 
 ## Steps
 
-1. Go to **Settings**, then **People**. The first row is you, the owner, and you do not need to change it.
+1. Go to **Settings**, then **People and access**, then **People**. The first row is you, the owner, and you do not need to change it.
 
    ![Settings, People, with the table of people (step 1) outlined, with example data](../images/add-the-people-who-use-your-apps-1-list.png)
 

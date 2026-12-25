@@ -39,10 +39,10 @@ Starboard's menu has three levels:
    **Home**, **Library**, **Discover**, **Activity**, **System** and **Settings**. The logo opens the **Apps** page.
    At its foot are the version, **Update** when one is out, and **Feedback**.
 2. **The level 1 menu**, along the header, lists the pages in the section you chose. It starts with your
-   server's name, if you gave it one in **Settings**, then **General**.
+   server's name, if you gave it one in **Settings**, then **Set up your server**, then **General**.
 3. **The level 2 menu**, under the level 1 menu, lists a page's own tabs. Only pages with tabs have one.
 
-In this help, a place is written as its path. **Settings**, then **Apps**, then **Jellyfin** means the Settings
+In this help, a place is written as its path. **Settings**, then **Watch and listen**, then **Media server** means the Settings
 section, its Apps page, then the Jellyfin tab.
 
 On a phone, select the **Menu** button in the header. It lists the sections, each with its pages.
@@ -54,7 +54,7 @@ The **Library** and a few other places say they come with Reelix. They fill in o
 Starboard is built for smaller servers, such as a Raspberry Pi or an old laptop. It uses about 15 MB of memory on its own while it is idle. With typical use that grows to about 30 MB (measured on 0.45.0, 14 December 2026).
 It uses little of the processor, so your server's power goes to your apps.
 
-**Settings**, then **General**, then **Performance**, shows what Starboard uses. You can turn off each piece of background
+**Settings**, then **Keep it healthy**, then **Performance**, shows what Starboard uses. You can turn off each piece of background
 work there. Read [Make Starboard use less of your server](../topics/make-starboard-lighter.md).
 
 ## Safe by default

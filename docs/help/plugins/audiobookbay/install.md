@@ -12,7 +12,9 @@ Add AudioBookBay (cached) from Starboard's **Catalogue**, where it is listed und
 
 ## What it keeps
 
-On your server, in the plug-in's own folder, for each audiobook: its title, author, narrator, series, language, categories, format, size and date, the torrent's info hash and trackers once its page has been read, and the web addresses of its cover and its page. It keeps no password, no description, no picture and no file. At most 25,000 audiobooks are kept, about 40 MB, and the oldest go first. **Empty the cache** on the plug-in's page removes it all.
+On your server, in the plug-in's own folder, for each audiobook: its title, author, narrator, series, language, categories, format, size and date. Once its page has been read, it also keeps the torrent's info hash and trackers, and the web addresses of its cover and its page.
+
+It keeps no password, no description, no picture and no file. At most 25,000 audiobooks are kept, about 40 MB, and the oldest go first. **Empty the cache** on the plug-in's page removes it all.
 
 ## What it may do
 
@@ -44,7 +46,7 @@ The `fetch` permission is used only if you choose **Directly from your home conn
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install AudioBookBay (cached) (step 4) outlined](../../images/plugins/audiobookbay/install-3-password.png)
 
-5. Its tab opens under **Settings**, then **Plug-ins**. The first read starts within 6 hours, or select **Read the site now**.
+5. Its page opens under **Settings**, then **Find and download**. The first read starts within 6 hours, or select **Read the site now**.
 6. When it has read some of the site, **Discover** has a new page named **AudioBookBay**.
 
 ### Add it by its address
@@ -59,7 +61,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **AudioBookBay (cached)**.
+1. Go to **Settings**, then **Find and download**, then **AudioBookBay (cached)**.
 2. Under **Remove**, select **Remove AudioBookBay (cached)**.
 3. Choose where its folder goes: **Keep it with Starboard's data** or **Move it to the holding folder**. The folder holds the cache.
 4. Enter your Starboard password and select **Remove**.

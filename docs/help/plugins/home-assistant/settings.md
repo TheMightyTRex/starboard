@@ -1,7 +1,7 @@
 # Home Assistant: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Home Assistant's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Home Assistant**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Home Assistant's settings are on its page in Settings: go to **Settings**, then **Apps and plug-ins**, then **Home Assistant**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 

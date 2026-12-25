@@ -22,7 +22,9 @@ Starboard lists these before you add it, each with its risk.
 
 What it runs:
 
-- **main:** reaches your home network and the internet, and this computer as `host.docker.internal`. It can read and change its own folder in Starboard's data (`data/plugins/audio-description-tracks`). It can also read and change the `movies`, `tv` and `audio-description` folders in your media folder. It runs as the owner of your media folder, so the files it adds are yours. It never downloads from or reads any website. It rests after 10 minutes with nothing to do, and Starboard wakes it when it is needed.
+- **main:** reaches your home network and the internet, and this computer as `host.docker.internal`. It can read and change its own folder in Starboard's data (`data/plugins/audio-description-tracks`). It can also read and change the `movies`, `tv` and `audio-description` folders in your media folder. It runs as the owner of your media folder, so the files it adds are yours.
+
+  It never downloads from or reads any website. It rests after 10 minutes with nothing to do, and Starboard wakes it when it is needed.
 
 Like every plug-in, it runs read only, as a user that is not root, with no extra rights. Its image is pinned by digest, so what you approved is what runs.
 
@@ -38,8 +40,8 @@ These figures are the most it may use.
 2. Under **Accessibility**, find **Audio description tracks** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Audio description tracks**. To stop, select **Cancel**: nothing is installed.
-5. Audio description tracks' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on and makes the audio-description folder in your media folder. Its **State**, in **General**, says **Active**.
-6. Put a description track in the audio-description folder, named as the film and its year, such as `Dune (2021).mp3`. Or open **Description tracks to add** on its tab and select **Upload a description track**.
+5. Audio description tracks' own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on and makes the audio-description folder in your media folder. Under **General**, its **State** says **Active**.
+6. Put a description track in the audio-description folder, named as the film and its year, such as `Dune (2021).mp3`. Or open **Description tracks to add** on its page and select **Upload a description track**.
 7. Select **Check the folder now**.
 8. When the file shows **Added**, play the film in Jellyfin and choose the **English (Audio Description)** sound track.
 9. On **Description tracks to add**, in **Plays in step?**, choose **Yes: put the original away** or **No: take the track off**.
@@ -58,14 +60,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Audio description tracks**.
+1. Go to **Settings**, then **Watch and listen**, then **Audio description tracks**.
 2. Under **Remove**, select **Remove Audio description tracks**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted. Files it already changed in your media folder stay as they are.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

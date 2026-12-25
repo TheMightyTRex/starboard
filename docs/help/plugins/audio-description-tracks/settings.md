@@ -1,7 +1,7 @@
 # Audio description tracks: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Audio description tracks' settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Audio description tracks**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Audio description tracks' settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Audio description tracks**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Tracks
 
@@ -19,7 +19,7 @@ Audio description tracks' settings are on its own tab: go to **Settings**, then 
 
 ## Buttons
 
-These are on Audio description tracks' tab.
+These are on Audio description tracks' page.
 
 - **Check the folder now** checks the folder for description tracks straight away, in the background, and checks each new file. It says "Checking the folder. The list updates in a minute". It also checks when **Description tracks to add** opens and there are new files, and once a night at 04:40, in quiet hours.
 

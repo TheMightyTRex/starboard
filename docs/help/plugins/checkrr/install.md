@@ -29,7 +29,7 @@ Starboard lists these before you add it, each with its risk.
 What it runs:
 
 - **main:** a small helper. It reaches only Starboard and Checkrr, on its own network: it cannot reach your home network or the internet. It can use its own folder in Starboard's data (`data/plugins/checkrr`).
-- **app:** Checkrr. It reaches your home network and the internet, and this computer as `host.docker.internal`. It can use three folders. One is its own folder in Starboard's data (`data/plugins/checkrr`). It reads the `movies` and `tv` folders in your media folder, and cannot change them. Its web page is on your home network at port 8585 when that port is free, or the next free one.
+- **app:** Checkrr, which reaches your home network and the internet, and this computer as `host.docker.internal`. It can use its own folder in Starboard's data (`data/plugins/checkrr`). It can read, but not change, the `movies` and `tv` folders in your media folder. Its web page is on your home network at port 8585 when that port is free, or the next free one.
 
 Like every plug-in, it runs read only, as a user that is not root, with no extra rights. Its images are pinned by digest, so what you approved is what runs.
 
@@ -50,7 +50,7 @@ A check reads every file and runs FFprobe on each film and episode, so it uses a
 2. Under **Apps you can add**, find **Checkrr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Checkrr**. To stop, select **Cancel**: nothing is installed.
-5. Checkrr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Checkrr's own page opens under **Settings**, then **Keep it healthy**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -66,19 +66,19 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 There is nothing to set up. Checkrr checks your films and series each Sunday at 03:30, in the server's time zone.
 
-1. To check now instead, select **Check now** on Checkrr's tab and confirm.
-2. Add its **Damaged files** card to your dashboard, or open **Files that failed the check** on its tab, to find what it found.
+1. To check now instead, select **Check now** on Checkrr's page and confirm.
+2. Add its **Damaged files** card to your dashboard, or open **Files that failed the check** on its page, to find what it found.
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Checkrr**.
+1. Go to **Settings**, then **Keep it healthy**, then **Checkrr**.
 2. Under **Remove**, select **Remove Checkrr**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted, and your media folder is not touched.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

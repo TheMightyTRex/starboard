@@ -46,7 +46,7 @@ Each image is pinned by digest in the manifest:
 ## How it works
 
 - Its own image adds mkvmerge, from MKVToolNix, chosen over ffmpeg because the image is 146 MB rather than 261 MB. The container rests when idle (`start: when_needed`) and runs as `media`, the owner of the media folder.
-- It mounts the movies, tv and audio-description folders of the media folder. A file Jellyfin knows is found by the part of its path after `movies/` or `tv/`, and must really be inside the folder.
+- It mounts the movies, tv and audio-description folders of the media folder. A file Jellyfin knows is found by the part of its path after `movies/` or `tv/`, and must be inside the folder.
 - A file name is read as a film and year, or a series with `S01E03` or `1x03`. Jellyfin's search finds the title. When more than one film could match, the person chooses.
 - mkvmerge copies the sound, without converting it, into a Matroska file in the folder first, then measures it. Only a copy within **How close the lengths must be** goes next to the film, under a hidden name until it is whole. Then it asks Jellyfin to refresh that title.
 - Uploads come as a `FILE` route (`POST /inbox/file`), streamed a piece at a time, up to 60 MB.

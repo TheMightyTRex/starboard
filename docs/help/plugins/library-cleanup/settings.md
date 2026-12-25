@@ -1,7 +1,7 @@
 # Library clean-up: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Library clean-up's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Library clean-up**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Library clean-up's settings are on its page in Settings: go to **Settings**, then **Apps and plug-ins**, then **Library clean-up**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Rules
 
@@ -53,7 +53,7 @@ Library clean-up's settings are on its own tab: go to **Settings**, then **Plug-
 
 ## Buttons
 
-These are on Library clean-up's tab.
+These are on Library clean-up's page.
 
 - **Preview again** works out **Preview** again straight away, in the background. The page updates by itself.
 - **Put back**, beside an item on **Holding folder**, returns it to the same folder. Reelix follows it again exactly as before (the same episodes), and Jellyfin is told, so it is back in your library within a minute. If something else is in its place now, it stays in the holding folder and the page says so.

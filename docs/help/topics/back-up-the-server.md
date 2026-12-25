@@ -171,7 +171,7 @@ Starboard lists the files in the backup folder that end in `.zip`, `.tar`, `.tar
     docker compose up -d
     ```
 
-11. Go to **Settings**, then **General**, then **Backup/Logs**, select the tab **The whole server**, and select **Back up the server now**.
+11. Go to **Settings**, then **Keep it healthy**, then **Backups**, select the tab **The whole server**, and select **Back up the server now**.
 
 The status shows **Starting**, then **Backing up now**, then **Complete** or **Failed**. The server picks up the
 request within a minute. The new file then appears in the list of server backups.

@@ -21,7 +21,7 @@ It is in **Display**, applies at once, and is kept in the browser you use.
 ![The Display and accessibility slide-out with Underline links (step 2) outlined](../images/a11y-panel-underline.png)
 
 To stop underlining links, turn off **Underline links** the same way, or select **Reset** to put every Display
-choice back to its default. The same switch is in **Settings**, then **General**, then **Appearance**, under
+choice back to its default. The same switch is in **Settings**, then **Display and alerts**, then **Appearance**, under
 **Accessibility**: Space turns it on or off. Focus stays on it, and **Saved** is said.
 
 ## What it changes
@@ -29,7 +29,7 @@ choice back to its default. The same switch is in **Settings**, then **General**
 Links are shown in the accent colour. With **Underline links** active, every link also has a line under it,
 including links styled as buttons, such as **Manage apps**.
 
-![Settings, General, Appearance with Underline links turned off: links are shown by their colour](../images/a11y-underline-before.png)
+![Settings, Display and alerts, Appearance with Underline links turned off: links are shown by their colour](../images/a11y-underline-before.png)
 
 ![The same page with Underline links turned on: every link on the page is underlined](../images/a11y-underline-after.png)
 

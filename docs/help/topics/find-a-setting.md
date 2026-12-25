@@ -26,21 +26,21 @@ where a setting lives.
    - The row under it is the page, such as **Lists** under **General**.
    - Before each page's heading, a trail such as **Settings / Find and download / VPN** shows where you are. The first two parts are links back to the Settings home and to the group.
 
-   ![Settings, General, Lists with example data, with the trail before the heading (step 3) outlined](../images/find-a-setting-6-trail.png)
+   ![Settings, Watch and listen, Lists with example data, with the trail before the heading (step 3) outlined](../images/find-a-setting-6-trail.png)
 
-   ![Settings, General, Lists with example data, with Settings in the side menu (step 1) and Lists in the row of pages (step 3) outlined](../images/find-a-setting-1-menus.png)
+   ![Settings, Watch and listen, Lists with example data, with Settings in the side menu (step 1) and Lists in the row of pages (step 3) outlined](../images/find-a-setting-1-menus.png)
 
 4. A page with more than one topic has a tab for each topic under the heading. Select a tab to show that topic.
    The tab is in the page's address, so a link you copy opens the same tab. Arrow keys move between tabs.
 
-   ![Settings, Updates with example data, with the topic tabs under the heading (step 4) outlined](../images/find-a-setting-2-tabs.png)
+   ![Settings, Keep it healthy, Updates with example data, with the topic tabs under the heading (step 4) outlined](../images/find-a-setting-2-tabs.png)
 
 5. Each page opens on its basic settings. To show the rest, turn on the small **More settings** switch at the
    right of the heading. More sections and tabs appear. Your choice is saved for every Settings page.
 
-   ![Settings, General with only its basic settings, with More settings inactive (step 5) outlined](../images/find-a-setting-3-basic.png)
+   ![Settings, Set up your server, General with only its basic settings, with More settings inactive (step 5) outlined](../images/find-a-setting-3-basic.png)
 
-   ![Settings, General with More settings active (step 5): its tabs now include Categories, App cards and Set-up guide, both outlined](../images/find-a-setting-4-advanced.png)
+   ![Settings, Set up your server, General with More settings active (step 5): its tabs now include Categories, App cards and Set-up guide, both outlined](../images/find-a-setting-4-advanced.png)
 
 ## The eight groups
 

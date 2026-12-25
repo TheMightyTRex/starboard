@@ -19,7 +19,7 @@ same server to go back to an earlier day.
 
 ### Make a full backup
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**.
 2. Find **Full without media**.
 3. Check **Where the copies go**. Starboard says which disk the folder is on, and warns you when it is the system
    disk.
@@ -34,7 +34,7 @@ backup shows **Checked** in **Full backups in the folder**.
 
 ### Restore a full backup on this server
 
-1. Go to **Settings**, then **General**, then **Backup/Logs**.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups**.
 2. Under **Full backups in the folder**, find the backup by its date and select **Restore** beside it.
 
    ![Full backups in the folder with example data, with Restore beside the older full backup (step 2) outlined](../images/make-and-restore-a-full-backup-2-restore.png)
@@ -83,7 +83,7 @@ Select **Check and restore backups** to open the backup page. Each full backup t
 - A schedule makes a full backup only when Starboard keeps the backup password. Without it, Starboard says **No full
   backup was made**, raises an alert and shows **Full backups are not being made**. Select **Keep the backup password**.
 - **Set up full backups by themselves, once.** Follow these steps:
-  1. Go to Settings, General, Backup/Logs, **When backups are made**. A notice says **Full backups by themselves are not set up**.
+  1. Go to Settings, Keep it healthy, Backups, **When backups are made**. A notice says **Full backups by themselves are not set up**.
   2. Select **Set up full backups**.
   3. Enter a backup password, or select **Suggest a password**. Starboard makes a long one in your browser and shows it once, with **Copy it** and **Save it as a file**.
   4. Tick that you have stored it, enter your Starboard password and select **Keep it**.
@@ -91,7 +91,7 @@ Select **Check and restore backups** to open the backup page. Each full backup t
 
   Starboard keeps a key made from the password, never the password. It cannot show the password again, so store it in a password manager.
 
-  ![Settings, General, Backup/Logs with the notice Full backups by themselves are not set up, and Set up full backups outlined](../images/make-and-restore-a-full-backup-5-not-set-up.png)
+  ![Settings, Keep it healthy, Backups with the notice Full backups by themselves are not set up, and Set up full backups outlined](../images/make-and-restore-a-full-backup-5-not-set-up.png)
 
   ![The dialog for the backup password, with a made-up suggested password shown once and Copy it beside it, outlined](../images/make-and-restore-a-full-backup-6-password.png)
 - A backup that does not read back is not kept, and Starboard says **The full backup did not finish**. Older

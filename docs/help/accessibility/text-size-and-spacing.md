@@ -23,7 +23,7 @@ letters and words. Both are in **Display**, apply at once, and are kept in the b
 ![The Display and accessibility slide-out, with Text size (step 2) and Wider text spacing (step 3) outlined](../images/a11y-panel-text.png)
 
 To go back, choose **100%** and turn off **Wider text spacing**, or select **Reset** to put every Display choice
-back to its default. The same choices are in **Settings**, then **General**, then **Appearance**, under
+back to its default. The same choices are in **Settings**, then **Display and alerts**, then **Appearance**, under
 **Accessibility**.
 
 ## What text size changes
@@ -45,7 +45,7 @@ Wider text spacing sets the space between lines to 1.8 times the text size. It s
 to 0.12 of the text size, and between words to 0.16 of the text size. These are at least the amounts in WCAG 2.2's text spacing check.
 Text takes more room, so pages are a little longer.
 
-![Settings, General, Lists with Wider text spacing turned off](../images/a11y-spacing-before.png)
+![Settings, Watch and listen, Lists with Wider text spacing turned off](../images/a11y-spacing-before.png)
 
 ![The same page with Wider text spacing turned on: more space between lines, letters and words, so the same text takes more room](../images/a11y-spacing-after.png)
 

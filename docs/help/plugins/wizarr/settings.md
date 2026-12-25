@@ -1,12 +1,12 @@
 # Wizarr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-From version 1.2.0, Wizarr has two settings in Starboard and one button. Everything else is set in the app itself, on its own page: open it with **Open Wizarr** on its tab.
+From version 1.2.0, Wizarr has two settings in Starboard and one button. Everything else is set in the app itself, on its own page: open it with **Open Wizarr** on its page.
 
 ## Make an invitation
 
 1. In Wizarr, open **Settings**, then **API keys**, and make a key named Starboard.
-2. In Starboard, paste it into **Wizarr API key** on Wizarr's tab and select **Save**. Starboard asks for your password, keeps the key and never shows it again.
+2. In Starboard, paste it into **Wizarr API key** on Wizarr's page and select **Save**. Starboard asks for your password, keeps the key and never shows it again.
 3. Choose **Days an invitation lasts**: 1, 7 or 30 days.
 4. Select **Make an invitation**. Starboard makes one in Wizarr for every media server Wizarr knows, and says its code.
 5. Open Wizarr, **Invitations**, to copy its link and send it.
@@ -16,7 +16,7 @@ To stop Starboard making invitations, delete its key in Wizarr.
 
 ## Buttons
 
-Wizarr's tab, in **Settings**, then **Plug-ins**, then **Wizarr**, has these buttons:
+Wizarr's page, in **Settings**, then **People and access**, then **Wizarr**, has these buttons:
 
 - **Open Wizarr** opens its own page in a new tab. It is there while it is active.
 - **Turn on** starts it, and Starboard chooses a free port for its page. **Turn off** stops it and keeps its folder.

@@ -15,10 +15,10 @@ do not need to enter each address, and with Docker access Starboard can fill in 
 
 ## Steps
 
-1. Go to **Settings**, then **Apps**, then **Manage apps**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**.
 2. Select **Search for new apps**. A side panel opens, and Starboard searches for apps.
 
-   ![Settings, Apps, Manage apps, with Search for new apps (step 2) outlined, with example data](../images/search-for-new-apps-1-button.png)
+   ![Settings, Apps and plug-ins, Your apps, with Search for new apps (step 2) outlined, with example data](../images/search-for-new-apps-1-button.png)
 
 3. Read the list. Each app shows its address and whether it needs an API key. Every app starts ticked.
 4. Untick any app you do not want on your dashboard.

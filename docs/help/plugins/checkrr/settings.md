@@ -1,7 +1,7 @@
 # Checkrr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Checkrr's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Checkrr**. Starboard draws them.
+Checkrr's settings are on its page in Settings: go to **Settings**, then **Keep it healthy**, then **Checkrr**. Starboard draws them.
 
 ## Settings
 
@@ -11,7 +11,7 @@ Checkrr's settings are on its own tab: go to **Settings**, then **Plug-ins**, th
 
 ## Buttons
 
-These are on Checkrr's tab.
+These are on Checkrr's page.
 
 - **Check now** starts a check straight away, after you confirm, rather than waiting for Sunday night. It reads each file and changes nothing.
 

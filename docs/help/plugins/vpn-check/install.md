@@ -35,8 +35,8 @@ These figures are the most it may use.
 2. Under **Downloads**, find **VPN check** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install VPN check**. To stop, select **Cancel**: nothing is installed.
-5. VPN check's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
-6. Optional: on its tab, enter **Your home's public address** and select **Save**, so the card warns you if the VPN ever shows it.
+5. VPN check's own page opens under **Settings**, then **Find and download**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+6. Optional: on its page, enter **Your home's public address** and select **Save**, so the card warns you if the VPN ever shows it.
 7. Add its card to your dashboard. Read [Dashboard card](../vpn-check/dashboard-card.md).
 
 It checks for the first time a few seconds after it starts. Read [Settings](../vpn-check/settings.md).
@@ -53,14 +53,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **VPN check**.
+1. Go to **Settings**, then **Find and download**, then **VPN check**.
 2. Under **Remove**, select **Remove VPN check**.
 3. Choose where its folder goes. **Keep it with Starboard's data** puts it in `data/plugins/.removed`. **Move it to the holding folder** lists it in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

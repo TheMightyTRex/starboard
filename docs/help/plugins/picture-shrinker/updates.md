@@ -67,9 +67,11 @@ Changed:
 
 Added:
 
-- **Choose the backup:** Original pictures asks whether to keep a backup copy of each original or just shrink. It asks once when you add the plug-in and again after this update. It shrinks nothing until you choose, and it keeps any backup you already have.
+- **Choose the backup:** Original pictures asks whether to keep a backup copy of each original, or shrink with no backup. It asks once when you add the plug-in and again after this update. It shrinks nothing until you choose, and it keeps any backup you already have.
 - **Start again** in its actions, for the pictures it shrinks or for every picture. It deletes the backup and the records, and has Jellyfin download the pictures again at full size. If Jellyfin cannot download a picture again, the plug-in puts it back after a day.
-- **Every picture type:** posters, photos of people, backdrops, thumbnails, logos, banners, disc art and clear art. Each has its own size. The plug-in turns them on all when you add it. Shrink all picture types shrinks them all in one setting. Lentzeris asked for backdrops in the Jellyfin version's issue #2.
+- **Every picture type:** posters, photos of people, backdrops, thumbnails, logos, banners, disc art and clear art. Each has its own size. The plug-in turns them on all when you add it.
+
+  Shrink all picture types shrinks them all in one setting. Lentzeris asked for backdrops in the Jellyfin version's issue #2.
 
 Changed:
 
@@ -79,7 +81,7 @@ Removed:
 
 - **Back up each original before it is replaced:** replaced by Original pictures.
 
-After this update, open Picture shrinker's tab and choose in **Original pictures**: until you do, it shrinks nothing and its card says **Choose a backup**.
+After this update, open Picture shrinker's page and choose in **Original pictures**: until you do, it shrinks nothing and its card says **Choose a backup**.
 
 ## What is new in 1.1.1
 
@@ -121,14 +123,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Picture shrinker shows an **Update** chip in **Manage**.
-2. Select **Picture shrinker** to open its tab.
+2. Select **Picture shrinker** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Picture shrinker**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Picture shrinker's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Picture shrinker's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

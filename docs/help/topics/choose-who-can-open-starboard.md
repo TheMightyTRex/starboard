@@ -14,14 +14,14 @@ open it. The change takes effect at once, and Starboard shows the addresses that
 
 ## Steps
 
-1. Go to **Settings**, then **Security**.
+1. Go to **Settings**, then **People and access**.
 2. Find **Who can open the dashboard**.
 3. Turn on or off **Phones and other computers on your home network**:
    - Active: phones and other computers on your home network can open the sign-in page, and need your
      password to go further.
    - Inactive: only the computer Starboard runs on can open it.
 
-   ![Settings, Security, Who can open the dashboard, with the switch for phones and other computers (step 3) outlined, with example data](../images/choose-who-can-open-starboard-1-switch.png)
+   ![Settings, People and access, Who can open the dashboard, with the switch for phones and other computers (step 3) outlined, with example data](../images/choose-who-can-open-starboard-1-switch.png)
 
 4. If you turned it off, Starboard asks **Turn off access from your home network?** Select
    **Turn off network access** to go ahead, or close the dialog to keep things as they are.

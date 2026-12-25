@@ -18,7 +18,7 @@ stay where they are, and your download apps keep working.
 
 1. Add **Plex** or **Emby** beside Jellyfin in **Install apps**. Read
    [Choose your media server](choose-your-media-server.md#install-plex-or-emby-with-starboard) for the first-run steps.
-2. Go to **Settings**, then **Apps**, then the media server tab. Under **Installed side by side**, each server shows its state:
+2. Go to **Settings**, then **Watch and listen**, then the media server tab. Under **Installed side by side**, each server shows its state:
    **In use**, **Installed, not in use**, **Added, not set up** or **Not installed**.
 3. Select **Check it now** beside a server that is not in use. Starboard asks it to answer and changes nothing.
 

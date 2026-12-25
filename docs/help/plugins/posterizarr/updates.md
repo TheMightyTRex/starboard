@@ -15,7 +15,7 @@ The catalogue offers each Starboard the newest version it can run.
 
 Added:
 
-- Posterizarr as a plug-in for every Jellyfin library, off until you turn on Make posters, with three styles to choose from and a Run now button.
+- Posterizarr as a plug-in for every Jellyfin library, with three styles to choose from and a Run now button. It is off until you turn on Make posters.
 
 ## How an update is kept safe
 
@@ -27,14 +27,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Posterizarr has an **Update** chip in **Manage**.
-2. Select **Posterizarr** to open its tab.
+2. Select **Posterizarr** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Posterizarr**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Posterizarr's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Posterizarr's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

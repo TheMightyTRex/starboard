@@ -35,7 +35,7 @@ These figures are the most it may use.
 2. Under **Home**, find **Home Assistant** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Home Assistant**. To stop, select **Cancel**: nothing is installed.
-5. Home Assistant's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Home Assistant's own page opens under **Settings**, then **Apps and plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -52,7 +52,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 1. In Home Assistant, open your profile, then **Security**.
 2. Under **Long-lived access tokens**, select **Create token**.
 3. Copy the token Home Assistant shows.
-4. In Starboard, go to **Settings**, then **Plug-ins**, then **Home Assistant**.
+4. In Starboard, go to **Settings**, then **Apps and plug-ins**, then **Home Assistant**.
 5. In **Home Assistant's address**, enter the address you open it at, such as `http://192.0.2.30:8123`.
 6. In **Long-lived access token**, paste the token.
 7. In **What to show**, enter the entity ids to show, one each, such as `binary_sensor.front_door`.
@@ -62,14 +62,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Home Assistant**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Home Assistant**.
 2. Under **Remove**, select **Remove Home Assistant**.
 3. Choose where its folder goes. **Keep it with Starboard's data** puts it in `data/plugins/.removed`. **Move it to the holding folder** lists it in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

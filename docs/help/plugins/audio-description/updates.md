@@ -25,7 +25,7 @@ The catalogue offers each Starboard the newest version it can run, so an older S
 
 Changed:
 
-- **Clearer about what it changes:** the collection setting says it is the only change made in Jellyfin, that files are never touched, and how long the daily check can take.
+- **Clearer about what it changes:** the collection setting says it is the only change made in Jellyfin, and that files are never touched. It also says how long the daily check can take.
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
 
 ## What is new in 1.5.0
@@ -128,14 +128,14 @@ Changed:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Audio description has an **Update** chip in **Manage**.
-2. Select **Audio description** to open its tab.
+2. Select **Audio description** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Audio description**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Audio description's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Audio description's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

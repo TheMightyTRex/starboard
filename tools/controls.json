@@ -28,9 +28,9 @@
   ],
   "schema_apps": {"subtitles": "reelix"},
   "own_schemas": ["starboard"],
-  "schema_where": {"qbittorrent": "In Settings, Downloads, qBittorrent", "sabnzbd": "In Settings, Downloads, Usenet", "nzbget": "In Settings, Downloads, Usenet", "kapowarr": "In Settings, Apps, Kapowarr", "janitorr": "In Settings, Clean-up rules", "jellyfin": "In Settings, Apps, Jellyfin", "reelix": "In Settings, Apps, Reelix", "tdarr": "In the Tdarr plug-in's settings", "dispatcharr": "In Settings, Apps, Dispatcharr"},
+  "schema_where": {"qbittorrent": "In Settings, Find and download, qBittorrent", "sabnzbd": "In Settings, Find and download, Usenet", "nzbget": "In Settings, Find and download, Usenet", "kapowarr": "In Settings, Apps, Kapowarr", "janitorr": "In Settings, Clean-up rules", "jellyfin": "In Settings, Watch and listen, Media server", "reelix": "In Settings, Apps and plug-ins, Reelix", "tdarr": "In the Tdarr plug-in's settings", "dispatcharr": "In Settings, Apps, Dispatcharr"},
   "groups": [
-    {"title": "Media servers", "about": "The media server you chose plays your films, series and music. Its tab is Settings, Apps, followed by its name.", "apps": ["jellyfin", "plex", "emby"]},
+    {"title": "Media servers", "about": "The media server you chose plays your films, series and music. Its page is Settings, Watch and listen, Media server.", "apps": ["jellyfin", "plex", "emby"]},
     {"title": "Films, series, music and books", "apps": ["reelix", "audiobookshelf", "kavita", "kapowarr"]},
     {"title": "Downloads", "apps": ["qbittorrent", "sabnzbd", "nzbget", "slskd", "gluetun", "flaresolverr", "bazarr"]},
     {"title": "Watching extras", "apps": ["seerr", "wizarr", "jellystat2", "jellystat", "dispatcharr", "tdarr"]},
@@ -42,14 +42,14 @@
     "plex": {},
     "emby": {},
     "reelix": {"rows": [
-      ["starboard", "Install, update, start and stop, and the choice of Reelix Lite or the full edition", "Settings, Apps, Your install."],
-      ["starboard", "Sites to search: add, change, test and remove", "Settings, Apps, Reelix."],
-      ["starboard", "Download apps, media servers, notifications, tags, people and their roles", "Settings, Apps, Reelix. Starboard connects them for you at install."],
-      ["starboard", "Picture quality, the largest file, and the extras preferred or never taken", "Settings, Apps, Reelix."],
-      ["starboard", "Folders for each kind of media, and the season folder", "Settings, Apps, Reelix."],
-      ["starboard", "Lists to import, tasks, backups, logs, health and updates", "Settings, Apps, Reelix, and System."],
+      ["starboard", "Install, update, start and stop, and the choice of Reelix Lite or the full edition", "Settings, Set up your server, Your install."],
+      ["starboard", "Sites to search: add, change, test and remove", "Settings, Apps and plug-ins, Reelix."],
+      ["starboard", "Download apps, media servers, notifications, tags, people and their roles", "Settings, Apps and plug-ins, Reelix. Starboard connects them for you at install."],
+      ["starboard", "Picture quality, the largest file, and the extras preferred or never taken", "Settings, Apps and plug-ins, Reelix."],
+      ["starboard", "Folders for each kind of media, and the season folder", "Settings, Apps and plug-ins, Reelix."],
+      ["starboard", "Lists to import, tasks, backups, logs, health and updates", "Settings, Apps and plug-ins, Reelix, and System."],
       ["starboard", "Library, search, wanted, requests, the download queue and history", "The Library, Downloads and Requests pages."],
-      ["starboard", "Radio: the library, the shows you follow and their review", "Settings, Radio."],
+      ["starboard", "Radio: the library, the shows you follow and their review", "Settings, Watch and listen, Radio."],
       ["later", "Naming for films, series, books and music, and Calibre", "Planned after version 1. Starboard sets safe names at install."],
       ["later", "Import list exclusions, and radio tokens and sources", "Planned after version 1."],
       ["app", "Permissions on files, delay and release profiles, quality size limits, custom formats in full, the site proxy, metadata files and music metadata profiles", "Settings for experts. Starboard sets safe values at install."],
@@ -58,60 +58,60 @@
     "audiobookshelf": {"rows": [
       ["starboard", "People: add, pause, remove, the libraries each can use and the right to download", "Settings, People."],
       ["starboard", "Match books and tidy their details, and listening progress", "Settings, Apps, Audiobookshelf."],
-      ["starboard", "Update", "Settings, Updates."],
+      ["starboard", "Update", "Settings, Keep it healthy, Updates."],
       ["later", "Each person's detailed rights", "Planned after version 1."],
       ["app", "Restore a backup, server settings, notifications, single sign-on, the cache, API keys, podcasts, share links, logs, the port and address", "Rare, risky or set once."]
     ]},
     "kavita": {"rows": [
-      ["starboard", "Install, update, start and stop", "Settings, Updates, and the Apps page."],
+      ["starboard", "Install, update, start and stop", "Settings, Keep it healthy, Updates, and the Apps page."],
       ["starboard", "Scan the libraries now, and clean up covers and the cache", "The Kavita plug-in's tab."],
       ["later", "People, their roles and passwords, folder watching, backups, and the OPDS and Kobo switches", "Planned after version 1."],
       ["app", "The host name, port and address, email, statistics, single sign-on, metadata settings and Kavita+", "Set once, or Kavita's own pages show them best."]
     ]},
     "kapowarr": {"rows": [
-      ["starboard", "Install, update, restart and stop", "Settings, Updates, and the Apps page."],
+      ["starboard", "Install, update, restart and stop", "Settings, Keep it healthy, Updates, and the Apps page."],
       ["later", "Tasks: list and run now", "Planned after version 1, once Kapowarr documents its API."],
       ["app", "Comic folders, naming, sites and their sign-ins, adding a volume, import, the block list, renaming, logs, the port and password", "Kapowarr's API is not documented yet, and adding a volume needs matching by eye."]
     ]},
     "qbittorrent": {"rows": [
-      ["starboard", "Download and upload speed limits, and the slower limits on or off", "Settings, Downloads, Speed limits."],
+      ["starboard", "Download and upload speed limits, and the slower limits on or off", "Settings, Find and download, Speed limits."],
       ["starboard", "Pause, resume, remove and repair a download", "The Downloads page."],
       ["starboard", "The listening port, set from the VPN", "Starboard sets it for you."],
       ["later", "Add a magnet link, check a download again, its priority, and a new web page password", "Planned after version 1."],
       ["app", "The schedule for slower limits, connection limits, tags, the network interface, trackers, RSS, search plug-ins, programs to run and its own backup", "Starboard's download hours already pause and resume downloads."]
     ]},
     "sabnzbd": {"rows": [
-      ["starboard", "Pause and resume, the queue, warnings, logs and restart", "The Downloads page, and Settings, Downloads, Download hours."],
-      ["starboard", "Your Usenet provider", "Settings, Downloads, Usenet."],
-      ["starboard", "Pause when the disk is nearly full", "Settings, Downloads, Usenet, the SABnzbd folders: Pause when free space is under, in GB. 0 means it never pauses."],
+      ["starboard", "Pause and resume, the queue, warnings, logs and restart", "The Downloads page, and Settings, Find and download, Download hours."],
+      ["starboard", "Your Usenet provider", "Settings, Find and download, Usenet."],
+      ["starboard", "Pause when the disk is nearly full", "Settings, Find and download, Usenet, the SABnzbd folders: Pause when free space is under, in GB. 0 means it never pauses."],
       ["later", "Pause for a set time", "Planned after version 1."],
       ["app", "The speed limit, post-processing, notifications, its own schedule, RSS, the web page sign-in and its own backup", "A speed limit as a share of line speed can mislead, Reelix imports the files and Starboard has its own alerts and hours."]
     ]},
     "nzbget": {"rows": [
-      ["starboard", "Speed limit, pause and resume, the queue, logs, health, backup and restart", "The Downloads page, and Settings, Downloads."],
+      ["starboard", "Speed limit, pause and resume, the queue, logs, health, backup and restart", "The Downloads page, and Settings, Find and download."],
       ["app", "Connections, the article cache, post-processing, scripts, its own schedule, RSS and the web page sign-in", "Settings for experts; Reelix imports the files."]
     ]},
     "slskd": {"rows": [
-      ["starboard", "Connect, disconnect and logs", "Settings, Plug-ins, Soulseek, and System, Logs."],
+      ["starboard", "Connect, disconnect and logs", "Settings, Find and download, Soulseek, and System, Logs."],
       ["starboard", "Speed limits, upload slots, up to three shared folders with Scan again, and the downloads folder", "The Soulseek plug-in's settings."],
       ["later", "Transfers: list, cancel and clear finished ones", "Planned after version 1."],
       ["app", "The listen port, user groups, search, rooms and chat, other people, the web page sign-in, filters, integrations and old searches", "Search and chat belong in slskd's own pages."]
     ]},
     "gluetun": {"rows": [
-      ["starboard", "Provider, kind of VPN, sign-in details, country, region and city", "Settings, Downloads, VPN."],
-      ["starboard", "Port forwarding, the forwarded port, the proxy, health, the kill switch and which apps go through the VPN", "Settings, Downloads, VPN."],
-      ["starboard", "Start and stop the VPN", "Settings, Downloads, VPN. Stop asks first and needs Starboard's password."],
+      ["starboard", "Provider, kind of VPN, sign-in details, country, region and city", "Settings, Find and download, VPN."],
+      ["starboard", "Port forwarding, the forwarded port, the proxy, health, the kill switch and which apps go through the VPN", "Settings, Find and download, VPN."],
+      ["starboard", "Start and stop the VPN", "Settings, Find and download, VPN. Stop asks first and needs Starboard's password."],
       ["later", "The firewall lists, to read", "Planned after version 1."],
       ["app", "A port set by hand, the server list update and DNS settings", "Starboard sets ports for you, and Gluetun updates its own list."]
     ]},
     "flaresolverr": {"rows": [
-      ["starboard", "Health, version, its address in Reelix, its proxy, memory and restart", "Settings, Apps, Your install, and System."],
+      ["starboard", "Health, version, its address in Reelix, its proxy, memory and restart", "Settings, Set up your server, Your install, and System."],
       ["later", "Clear stuck sessions", "Planned after version 1. A restart clears them now."],
       ["app", "Log level, time-out and the captcha solver", "Rare."]
     ]},
     "bazarr": {"rows": [
       ["starboard", "Its connection to Reelix, health and logs", "Starboard connects it at install."],
-      ["starboard", "Kinds of subtitle, languages and where they come from", "Settings, Apps, Reelix, Subtitles."],
+      ["starboard", "Kinds of subtitle, languages and where they come from", "Settings, Apps and plug-ins, Reelix, Subtitles."],
       ["app", "Its schedule, sync options, wanted lists, search for one item, sign-in throttling, path mapping, notifications, its sign-in and its own backup", "Bazarr's defaults suit most people."]
     ]},
     "seerr": {"rows": [
@@ -121,7 +121,7 @@
       ["app", "Retry, delete or change a request, issues, its media server connection, the cache, the network and Discover sliders", "Reelix does requests for Starboard installs; the connection is made once."]
     ]},
     "wizarr": {"rows": [
-      ["starboard", "Update and backup", "Settings, Updates."],
+      ["starboard", "Update and backup", "Settings, Keep it healthy, Updates."],
       ["starboard", "Make an invitation", "The Wizarr plug-in's tab."],
       ["app", "Media server connections, activity, the wizard's steps and text, Discord, sign-in methods, its admin account and request apps", "Set once in Wizarr."]
     ]},
@@ -136,7 +136,7 @@
     ]},
     "dispatcharr": {"rows": [
       ["starboard", "Admin account and key, playlists, guide sources, channels from streams, and Jellyfin's tuner and guide", "Settings, Apps, Dispatcharr."],
-      ["starboard", "Version and update", "Settings, Updates."],
+      ["starboard", "Version and update", "Settings, Keep it healthy, Updates."],
       ["app", "Channel names, numbers, groups, logos and order, stream profiles, core settings, restore, people, plug-ins, recordings and notifications", "Dispatcharr's own editors are large; the TV studio does Starboard's own channels."]
     ]},
     "tdarr": {"rows": [
@@ -156,7 +156,7 @@
       ["app", "Live follow, a shell in a container, its sign-in and other hosts", "Starboard never reads at rest, and a shell or sign-in is too risky to put on the dashboard."]
     ]},
     "noip-duc": {"rows": [
-      ["starboard", "Your No-IP sign-in, the host names to keep up to date, status, start, stop and restart, and port forwarding checks", "Settings, Apps, Your install."],
+      ["starboard", "Your No-IP sign-in, the host names to keep up to date, status, start, stop and restart, and port forwarding checks", "Settings, Set up your server, Your install."],
       ["later", "Update now", "Planned after version 1. A restart does it now."],
       ["app", "The check interval, and the host names in your No-IP account", "Five minutes suits everyone; the account is No-IP's own."]
     ]},
@@ -173,7 +173,7 @@
   "plugins_head": [
     "## Plug-ins",
     "",
-    "You add, set up, turn on and turn off every plug-in in Settings, Plug-ins. Read [Add a plug-in](add-a-plugin.md)."
+    "You add, set up, turn on and turn off every plug-in in Settings, Apps and plug-ins, Plug-ins. Read [Add a plug-in](add-a-plugin.md)."
   ],
   "plugins_own_words": "These plug-ins work only through Starboard, so all of what they do is in Starboard:",
   "plugins_same_words": "These plug-ins install an app that has its own heading on this page:",
@@ -209,7 +209,7 @@
     "tdarr": {"name": "Tdarr", "app": "tdarr"},
     "wizarr": {"name": "Wizarr", "app": "wizarr"},
     "calibre-web": {"name": "Calibre-Web", "rows": [
-      ["starboard", "Install, update, start and stop", "Settings, Plug-ins."],
+      ["starboard", "Install, update, start and stop", "Settings, Apps and plug-ins, Plug-ins."],
       ["app", "People, book details, covers and email", "Calibre-Web's admin pages offer no API."]
     ]},
     "checkrr": {"name": "Checkrr", "rows": [
@@ -263,7 +263,7 @@
       ["later", "Retry one film", "Planned after version 1."]
     ]},
     "uptime-kuma": {"name": "Uptime Kuma", "rows": [
-      ["starboard", "Install, update, start and stop", "Settings, Plug-ins."],
+      ["starboard", "Install, update, start and stop", "Settings, Apps and plug-ins, Plug-ins."],
       ["app", "Monitors and status pages", "Uptime Kuma offers them only over its own live connection, with no API. The Uptime and status plug-in does this job in Starboard."]
     ]},
     "backups-watch": {"name": "Backups watch", "rows": [

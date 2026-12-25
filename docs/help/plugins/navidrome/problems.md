@@ -1,12 +1,12 @@
 # Navidrome: Problems
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Find what is wrong with Navidrome from what its tab says or what happens, then follow the numbered answer.
+Find what is wrong with Navidrome from what its page says or what happens, then follow the numbered answer.
 
 ```flow
 title: Find your answer
 start: Navidrome is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active -> q2
@@ -23,7 +23,7 @@ q2: What is wrong?
 
 ## Start it again
 
-1. On Navidrome's tab, read the message under its state: it says why it stopped.
+1. On Navidrome's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../navidrome/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -32,12 +32,12 @@ q2: What is wrong?
 
 Your Starboard's plug-in API is outside what this version of Navidrome works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Open its web page
 
-1. Go to **Settings**, then **Plug-ins**, then **Navidrome**.
+1. Go to **Settings**, then **Watch and listen**, then **Navidrome**.
 2. Check its state is **Active**. If not, select **Turn on**.
 3. In **Its web page**, select **Open Navidrome**. Use the address shown there: Starboard chooses the port, 4533 when it is free, so it may be a different one.
 4. Open it from a device on your home network. The page is not on the internet.
@@ -59,7 +59,7 @@ It reads the folder only, so it cannot fix a file's name or tags for you.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues). For a problem inside Navidrome itself, read [Navidrome's own help](https://www.navidrome.org).
+If none of these helps, tell its maker, with what its page says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues). For a problem inside Navidrome itself, read [Navidrome's own help](https://www.navidrome.org).
 
 ## Find out more
 

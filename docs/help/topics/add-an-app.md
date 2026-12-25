@@ -21,10 +21,10 @@ Tip: for an app on the same computer as Starboard,
 
 ## Steps
 
-1. Go to **Settings**, then **Apps**, then **Manage apps**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**.
 2. Select **Add an app**. A side panel called **Add an app** opens.
 
-   ![Settings, Apps, Manage apps, with Manage apps (step 1) and Add an app (step 2) outlined](../images/add-an-app-1-manage-apps.png)
+   ![Settings, Apps and plug-ins, Your apps, with Manage apps (step 1) and Add an app (step 2) outlined](../images/add-an-app-1-manage-apps.png)
 
 3. In **Kind of app**, choose the app, such as **Jellyfin**, **Plex** or **Emby**. For an app that is not in the list, choose
    **Other app**.

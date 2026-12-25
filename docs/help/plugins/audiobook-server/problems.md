@@ -6,7 +6,7 @@ Find what is wrong with Audiobook server, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Audiobook server is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Did not start -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -23,9 +23,9 @@ q2: What is wrong?
 
 ## Start it again
 
-Its tab says **Did not start** when it did not start, or stopped answering.
+Its page says **Did not start** when it did not start, or stopped answering.
 
-1. On its tab, read the message under its state: it says why it stopped.
+1. On its page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. Still failing: go to **System**, then **Logs**, and find its name.
 
@@ -33,7 +33,7 @@ Its tab says **Did not start** when it did not start, or stopped answering.
 
 Your Starboard's plug-in API is outside what this version works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard.
 
 ## Make the audiobooks folder
@@ -41,7 +41,7 @@ Your Starboard's plug-in API is outside what this version works with, so Starboa
 The card says **No folder** when there is no `audiobooks` folder in your media folder.
 
 1. Make a folder called `audiobooks` in your media folder, with a folder for each author.
-2. Select **Scan now** on its tab.
+2. Select **Scan now** on its page.
 
 ## Put the book in its own folder
 

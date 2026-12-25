@@ -30,7 +30,7 @@ The same figures, with the size before and now, are in **Saved by type** in Pict
 
 Picture shrinker shrinks nothing until you choose what happens to the original pictures. Until then, both cards say **Choose a backup** in the band, and **Space saved by type** says what to do:
 
-1. Go to **Settings**, then **Plug-ins**, then **Picture shrinker**.
+1. Go to **Settings**, then **Keep it healthy**, then **Picture shrinker**.
 2. In **What to shrink**, choose an option in **Original pictures**: **Keep a backup copy of each original** or **Shrink without a backup**.
 3. Select **Save**.
 4. In **Actions**, select **Shrink now**, or wait for the time in **When to shrink**.

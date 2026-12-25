@@ -11,7 +11,9 @@ One line: whether every check is up, or which are down, such as "Down: Router, N
 
 ## Checks
 
-Each check by its name, the ones down first. A check that is up shows "Up" with its response time and uptime this week. A check that is down shows how long it has been down and why. Web addresses link to the address. Up to 10.
+Each check by its name, the ones down first. A check that is up shows "Up" with its response time and uptime this week. A check that is down shows how long it has been down and why.
+
+Web addresses link to the address. Up to 10.
 
 - **Example:** Router: Up, 4 ms, 99.98% this week
 

@@ -6,10 +6,10 @@ Find what is wrong with Watch statistics, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Watch statistics is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
-  Active, but a card or table is wrong -> q2
+  Active, but a card or pagele is wrong -> q2
 q2: What does it say?
   Needs Playback Reporting or Last plays only -> 3
   No Jellyfin key -> 4
@@ -25,7 +25,7 @@ q2: What does it say?
 
 ## Start it again
 
-1. On Watch statistics' tab, read the message under its state: it says why it stopped.
+1. On Watch statistics' page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../watch-stats/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -34,7 +34,7 @@ q2: What does it say?
 
 Your Starboard's plug-in API is outside what this version of Watch statistics works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Add Playback Reporting
@@ -43,7 +43,7 @@ The source card says "Needs Playback Reporting", the other cards say "Last plays
 
 1. Add Playback Reporting in Starboard's **Settings**, then **Jellyfin**, or in Jellyfin's **Dashboard**, then **Plugins**, then **Catalogue**.
 2. Restart Jellyfin.
-3. On Watch statistics' tab, select **Check now**.
+3. On Watch statistics' page, select **Check now**.
 
 Playback Reporting counts from the day it is added, so older plays stay as last plays only.
 
@@ -53,24 +53,24 @@ A card says "Starboard has no Jellyfin key to give yet: add Jellyfin in Settings
 
 1. Go to **Settings**, then **Apps**.
 2. Add Jellyfin, with its address and API key.
-3. On Watch statistics' tab, select **Check now**.
+3. On Watch statistics' page, select **Check now**.
 
 ## Check the figures again
 
-- The figures are kept for 15 minutes, so a play can take that long to appear. Select **Check now** on its tab to read them straight away.
+- The figures are kept for 15 minutes, so a play can take that long to appear. Select **Check now** on its page to read them straight away.
 - Someone missing: check they are not listed in **Leave out these people**.
 - A series counts all its episodes as one title.
 - It reads 5,000 plays at most. On a busy server, make **Over the last** shorter.
 
 ## Read what the card says
 
-- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
+- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its page, then wait a minute.
 - **Jellyfin not answering** on the source card: it says "Jellyfin did not answer" and why. Check Jellyfin is running and its address in **Settings**, then **Apps**, is right.
-- **Problem** on another card: the words under it say what went wrong. Fix that, then select **Check now** on its tab.
+- **Problem** on another card: the words under it say what went wrong. Fix that, then select **Check now** on its page.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

@@ -16,7 +16,7 @@ People who keep their books in a Calibre library (a folder with metadata.db). Th
 Starboard sets it up before it first starts, so there is nothing to change in Calibre-Web itself:
 
 1. Turn it on. It finds the library by itself. It searches for `books-library` in your media folder (made by the Calibre library maker plug-in). It also uses `books`, when that holds a Calibre library (a folder with `metadata.db`).
-2. Its first password is made by Starboard, not the default `admin123`. On its tab, **Its first sign-in** has **Show the password…**: it asks for your Starboard password and shows it once.
+2. Its first password is made by Starboard, not the default `admin123`. On its page, **Its first sign-in** has **Show the password…**: it asks for your Starboard password and shows it once.
 3. Choose **Open Calibre-Web** and sign in as `admin`.
 
 Uploads, public sign-up, anonymous browsing and remote sign-in are off. The admin cannot edit or delete books, so your books are read only. OPDS, for e-reader apps, is at `/opds` on its page, with your sign-in.
@@ -58,6 +58,7 @@ What it uses when nobody is using it, measured with `tools/app_check.py` (median
 **Settings**, **Plug-ins**, Calibre-Web, **Remove**. Its containers stop and go and its key stops working. You choose
 where its folder goes, with everything it kept (settings):
 kept in `data/plugins/.removed`, or moved to the holding folder in **System**, **Clean up**.
+
 From there you can put it back or delete it permanently. Starboard never deletes it. Your media folder is not touched.
 
 ## Licence

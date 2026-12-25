@@ -79,7 +79,7 @@ q3: What does the phone or other computer show?
 
 ## Let other devices in
 
-On the server, go to **Settings**, then **Security**, and check that **Phones and other computers on your home
+On the server, go to **Settings**, then **People and access**, and check that **Phones and other computers on your home
 network** is active. If the server has no monitor, read
 [Choose who can open Starboard](choose-who-can-open-starboard.md) to reach the setting from your own computer.
 

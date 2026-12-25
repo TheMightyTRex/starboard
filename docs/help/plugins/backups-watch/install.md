@@ -43,7 +43,7 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 
 ![The foot of the install slide-out, with Your Starboard password filled in and Install Backups watch (step 4) outlined](../../images/plugins/backups-watch/install-3-password.png)
 
-5. Backups watch's own tab opens under **Settings**, then **Plug-ins**. Choose the tool and enter its address, then save and select **Turn on**. Read [Settings](../backups-watch/settings.md).
+5. Backups watch's own page opens under **Settings**, then **Keep it healthy**. Choose the tool and enter its address, then save and select **Turn on**. Read [Settings](../backups-watch/settings.md).
 
 ### Add it by its address
 
@@ -57,7 +57,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Backups watch**.
+1. Go to **Settings**, then **Keep it healthy**, then **Backups watch**.
 2. Under **Remove**, select **Remove Backups watch**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.

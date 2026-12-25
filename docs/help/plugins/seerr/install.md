@@ -39,7 +39,7 @@ Measured:
 2. Under **Apps you can add**, find **Seerr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Seerr**. To stop, select **Cancel**: nothing is installed.
-5. Seerr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Seerr's own page opens under **Settings**, then **People and access**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -53,9 +53,9 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-Seerr's tab shows its address on your home network, under **Its web page**.
+Seerr's page shows its address on your home network, under **Its web page**.
 
-1. On Seerr's tab, under **Its web page**, select **Open Seerr**. Its page opens in a new tab.
+1. On Seerr's page, under **Its web page**, select **Open Seerr**. Its page opens in a new tab.
 2. Sign in with your Jellyfin account.
 3. When Seerr's set-up asks for Jellyfin's address, enter `http://host.docker.internal:8096`.
 4. Choose your libraries.
@@ -64,14 +64,14 @@ If you also use Reelix's requests, choose one place for people to ask, so reques
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Seerr**.
+1. Go to **Settings**, then **People and access**, then **Seerr**.
 2. Under **Remove**, select **Remove Seerr**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

@@ -6,7 +6,7 @@ Find what is wrong with Styles, then follow the numbered answer. Styles runs not
 ```flow
 title: Find your answer
 start: A style is not showing as it should
-q: What does its tab say?
+q: What does its page say?
   Not active -> 1
   Needs an update -> 2
   Active -> q2
@@ -25,7 +25,7 @@ q2: What happens?
 
 Its styles are offered in **Display** only while Styles is active.
 
-1. Go to **Settings**, then **Plug-ins**, then **Styles**.
+1. Go to **Settings**, then **Display and alerts**, then **Styles**.
 2. Select **Turn on**. Its state changes to **Active**.
 3. Select **Display** in the header, and choose a style under **Style**.
 
@@ -33,14 +33,14 @@ Its styles are offered in **Display** only while Styles is active.
 
 Your Starboard's plug-in API is outside what this version of Styles works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Open Display again
 
 **Style** shows in the Display panel only when an active plug-in has styles.
 
-1. Check that Styles says **Active** on its tab.
+1. Check that Styles says **Active** on its page.
 2. Reload the page in your browser.
 3. Select **Display** in the header and find **Style**.
 
@@ -64,7 +64,7 @@ Your choice of style is kept in the browser you use, not with your sign-in. A pr
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and **Display** say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and **Display** say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

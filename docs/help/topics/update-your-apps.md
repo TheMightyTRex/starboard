@@ -20,7 +20,7 @@ restarts for a moment while it updates, and so does anything that depends on it.
 2. Select **Check now**. Starboard asks where each app's downloads come
    from whether there is a newer version. This can take a minute.
 
-   ![System, Apps, Updates, with Check (step 2) outlined, with example data](../images/update-your-apps-1-check.png)
+   ![Settings, Keep it healthy, Updates, Apps, with Check (step 2) outlined, with example data](../images/update-your-apps-1-check.png)
 
 3. Read each app's **Status**: **Update available**, **Up to date** or **Big change: check first**.
 
@@ -29,7 +29,7 @@ restarts for a moment while it updates, and so does anything that depends on it.
 4. To update one app, select **Update** for it. To update every app marked **Update available**, select
    **Update all**.
 
-   ![System, Apps, Updates, with Update all (step 4) outlined, with example data](../images/update-your-apps-3-all.png)
+   ![Settings, Keep it healthy, Updates, Apps, with Update all (step 4) outlined, with example data](../images/update-your-apps-3-all.png)
 
 5. Starboard asks you to confirm. Select **Update** and the app's name, or **Update** and the number of apps.
 6. Wait while the status shows **Downloading**, then **Installing**. **Updated** means the app is running the
@@ -60,8 +60,8 @@ restarts for a moment while it updates, and so does anything that depends on it.
 Reelix is updated here like any other app. Its updates come from TheMightyTRex's Reelix, the Lite or full version
 that Starboard installed. Reelix never updates itself.
 
-- To have Starboard install new Reelix versions for you, go to **Settings**, then **Updates**, then **Update
-  settings**. Under **Reelix updates**, turn on **Install Reelix updates automatically**. It is inactive until
+- To have Starboard install new Reelix versions for you, go to **Settings**, then **Keep it healthy**, then
+  **Updates**. Under **Reelix updates**, turn on **Install Reelix updates automatically**. It is inactive until
   you turn it on, and needs Docker access.
 - Starboard then updates Reelix once a day at most. It saves Reelix's settings first, and goes back to the
   version before if the new one is not healthy.

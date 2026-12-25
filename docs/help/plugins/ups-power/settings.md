@@ -1,7 +1,7 @@
 # UPS and power: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-The settings for UPS and power are on its own tab: go to **Settings**, then **Plug-ins**, then **UPS and power**. Starboard draws them and keeps them; secrets are never shown again once saved.
+The settings for UPS and power are on its own page: go to **Settings**, then **Keep it healthy**, then **UPS and power**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## The UPS
 

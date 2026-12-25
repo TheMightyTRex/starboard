@@ -11,7 +11,7 @@ person reads. What a plug-in can and cannot do is in [What a plug-in can change]
 
 - **Styles** for **Display**: colours, corners, shadows and a font. No container needed.
 - **Dashboard cards** that show a number, a short list or a status from your plug-in.
-- **Settings and buttons** in its own section of **Settings**, then **Plug-ins**.
+- **Settings and buttons** in its own section of **Settings**, then **Apps and plug-ins**, then **Plug-ins**.
 - **Containers**: small apps Starboard runs for it, each in its own locked-down space.
 
 ## The manifest
@@ -61,7 +61,7 @@ titles the plug-in has, the last few things it did, or whether it is working. Pe
 size and move it.
 
 Use a card for something worth knowing at a glance. Long lists, settings and anything people act
-on belong in the plug-in's own section of **Settings**, then **Plug-ins**. Read
+on belong in the plug-in's own section of **Settings**, then **Apps and plug-ins**, then **Plug-ins**. Read
 [Use and change the dashboard](../topics/use-the-dashboard.md) for how people add cards.
 
 ### A folder setting
@@ -129,7 +129,7 @@ that safe:
 
 ## Test your plug-in
 
-In **Settings**, then **Plug-ins**, under **Test a plug-in**, choose your `starboard-plugin.json` and select **Test it**.
+In **Settings**, then **Apps and plug-ins**, then **Plug-ins**, under **Test a plug-in**, choose your `starboard-plugin.json` and select **Test it**.
 On a computer with Starboard's files, run `python3 -m starboard.plugin_tester path/to/your-plugin`. Each issue says
 where it is, what is wrong and how to fix it:
 

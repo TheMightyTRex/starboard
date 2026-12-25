@@ -21,13 +21,13 @@ The card never shows your public internet address. It can be on a screen other p
 
 ## Choose another place
 
-1. Go to **Settings**, then **Downloads**, then **VPN**.
+1. Go to **Settings**, then **Find and download**, then **VPN**.
 2. Under **Location**, select **Choose a location**. Starboard asks the VPN app for its list of places. This takes a
    second or two, and happens only when you select the button.
 3. Choose a place in the **Location** list. Each country is a group: **All of** the country lets the provider pick
    a server there, and a city picks that city.
 
-   ![Settings, Downloads, VPN, Location, with the Location list (step 3) and Find best connection (step 1) outlined and the quickest places listed](../images/change-where-your-vpn-connects-2-location.png)
+   ![Settings, Find and download, VPN, Location, with the Location list (step 3) and Find best connection (step 1) outlined and the quickest places listed](../images/change-where-your-vpn-connects-2-location.png)
 
 4. Enter **Your Starboard password**, then select **Change location**.
 5. Read the warning, **Restart the VPN to change its location?**, then select **Restart and change location**.
@@ -71,7 +71,7 @@ place. The warning says so for those providers.
 
 ## Stop and start the VPN
 
-To stop every download that goes through the VPN at once, go to **Settings**, then **Downloads**, then **VPN**. Under
+To stop every download that goes through the VPN at once, go to **Settings**, then **Find and download**, then **VPN**. Under
 **Start and stop**, select **Stop the VPN**. Starboard asks first, then asks for your password.
 
 While the VPN is stopped, the apps that go through it, such as qBittorrent, have no internet. They never use your own
