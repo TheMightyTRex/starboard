@@ -5,7 +5,7 @@ Jellystat adds 1 card you can put on your dashboard. Each starts with a band: Je
 
 ## Jellystat
 
-Shows one line saying whether Jellystat is connected to Jellyfin, or that a backup is being restored. The figures themselves are on Jellystat's own page: open it from its tab with **Open**.
+Shows one line saying whether Jellystat is connected to Jellyfin, or that a backup is being restored. The figures themselves are on Jellystat's own page: open it from its page with **Open**.
 
 - **How often it updates:** every 10 minutes while the dashboard is open. Nothing is asked while the browser tab is hidden.
 - **Example:** Jellystat is connected to Jellyfin.

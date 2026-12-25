@@ -39,7 +39,7 @@ Measured:
 2. Under **Apps you can add**, find **Maintainerr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Maintainerr**. To stop, select **Cancel**: nothing is installed.
-5. Maintainerr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Maintainerr's own page opens under **Settings**, then **Apps and plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -53,9 +53,9 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-Maintainerr's tab shows its address on your home network, under **Its web page**.
+Maintainerr's page shows its address on your home network, under **Its web page**.
 
-1. On Maintainerr's tab, under **Its web page**, select **Open Maintainerr**. Its page opens in a new tab.
+1. On Maintainerr's page, under **Its web page**, select **Open Maintainerr**. Its page opens in a new tab.
 2. In Maintainerr, add Jellyfin with the key you made in Jellyfin.
 3. If you have Seerr, add it too, with a key you made in Seerr.
 4. Make a rule, such as films everyone has watched and older than 90 days, and check what it finds.
@@ -65,14 +65,14 @@ Nothing is removed until you give a rule an action and the keys allow it. Starbo
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Maintainerr**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Maintainerr**.
 2. Under **Remove**, select **Remove Maintainerr**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

@@ -31,7 +31,7 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 
 Measured:
 
-- About 14 MB for a few seconds when a card or table asks; it rests the rest of the time.
+- About 14 MB for a few seconds when a card or pagele asks; it rests the rest of the time.
 
 ## Add it
 
@@ -39,7 +39,7 @@ Measured:
 2. Under **Jellyfin**, find **Watch statistics** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Watch statistics**. To stop, select **Cancel**: nothing is installed.
-5. Watch statistics' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Watch statistics' own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. Check its **Watch statistics source** card or its tables. If they say "Playback Reporting is not installed in Jellyfin", go on to the next step. Otherwise, you are done.
 7. Add Playback Reporting in Starboard's **Settings**, then **Jellyfin**, or in Jellyfin's **Dashboard**, then **Plugins**, then **Catalogue**.
 8. Restart Jellyfin. Playback Reporting counts from then on, so the figures grow from that day.
@@ -56,14 +56,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Watch statistics**.
+1. Go to **Settings**, then **Watch and listen**, then **Watch statistics**.
 2. Under **Remove**, select **Remove Watch statistics**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

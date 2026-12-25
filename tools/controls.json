@@ -30,7 +30,7 @@
   "own_schemas": ["starboard"],
   "schema_where": {"qbittorrent": "In Settings, Find and download, qBittorrent", "sabnzbd": "In Settings, Find and download, Usenet", "nzbget": "In Settings, Find and download, Usenet", "kapowarr": "In Settings, Apps, Kapowarr", "janitorr": "In Settings, Clean-up rules", "jellyfin": "In Settings, Watch and listen, Media server", "reelix": "In Settings, Apps and plug-ins, Reelix", "tdarr": "In the Tdarr plug-in's settings", "dispatcharr": "In Settings, Apps, Dispatcharr"},
   "groups": [
-    {"title": "Media servers", "about": "The media server you chose plays your films, series and music. Its tab is Settings, Apps, followed by its name.", "apps": ["jellyfin", "plex", "emby"]},
+    {"title": "Media servers", "about": "The media server you chose plays your films, series and music. Its page is Settings, Watch and listen, Media server.", "apps": ["jellyfin", "plex", "emby"]},
     {"title": "Films, series, music and books", "apps": ["reelix", "audiobookshelf", "kavita", "kapowarr"]},
     {"title": "Downloads", "apps": ["qbittorrent", "sabnzbd", "nzbget", "slskd", "gluetun", "flaresolverr", "bazarr"]},
     {"title": "Watching extras", "apps": ["seerr", "wizarr", "jellystat2", "jellystat", "dispatcharr", "tdarr"]},
@@ -92,7 +92,7 @@
       ["app", "Connections, the article cache, post-processing, scripts, its own schedule, RSS and the web page sign-in", "Settings for experts; Reelix imports the files."]
     ]},
     "slskd": {"rows": [
-      ["starboard", "Connect, disconnect and logs", "Settings, Apps and plug-ins, Plug-ins, Soulseek, and System, Logs."],
+      ["starboard", "Connect, disconnect and logs", "Settings, Find and download, Soulseek, and System, Logs."],
       ["starboard", "Speed limits, upload slots, up to three shared folders with Scan again, and the downloads folder", "The Soulseek plug-in's settings."],
       ["later", "Transfers: list, cancel and clear finished ones", "Planned after version 1."],
       ["app", "The listen port, user groups, search, rooms and chat, other people, the web page sign-in, filters, integrations and old searches", "Search and chat belong in slskd's own pages."]

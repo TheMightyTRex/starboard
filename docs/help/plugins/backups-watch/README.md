@@ -30,7 +30,7 @@ An example Starboard plug-in by TheMightyTRexUK, MIT licence.
 ### Alerts
 
 - **Overdue after**: How many hours without a good run count as overdue. 36 suits a nightly backup.
-- **Send alerts through Starboard**: Sends one alert when a backup is overdue or failed, and one when it is fine again, to where Starboard sends its own alerts.
+- **Send alerts through Starboard**: Sends one alert when a backup is overdue or failed, and one when it is fine again. Alerts go where Starboard sends its own.
 
 ## What it reads
 

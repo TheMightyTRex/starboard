@@ -28,7 +28,9 @@ It runs read only, as a user that is not root, with no extra rights, like every 
 
 ## At rest
 
-Nothing is running when it is not used: Starboard stops it after 5 idle minutes and starts it when you open its page. Measured 26 November 2026, hardened as Starboard runs it. It uses 14 MiB and no processor while it waits, and up to 73 MiB while Calibre adds books. It added 13 books in 26 seconds from a cold start (about 2.5 seconds a book after 6 seconds to start). The image is 703 MB on disk.
+Nothing is running when it is not used: Starboard stops it after 5 idle minutes and starts it when you open its page. 
+
+Measured 26 November 2026, hardened as Starboard runs it. It uses 14 MiB and no processor while it waits, and up to 73 MiB while Calibre adds books. It added 13 books in 26 seconds from a cold start (about 2.5 seconds a book after 6 seconds to start). The image is 703 MB on disk.
 
 ## Removing it
 

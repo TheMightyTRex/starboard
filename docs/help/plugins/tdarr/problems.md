@@ -6,7 +6,7 @@ Find what is wrong with Tdarr, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Tdarr is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Did not start -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -25,9 +25,9 @@ q2: What is wrong?
 
 ## Start it again
 
-Its tab says **Did not start** when Tdarr did not start, or stopped answering.
+Its page says **Did not start** when Tdarr did not start, or stopped answering.
 
-1. On Tdarr's tab, read the message under its state: it says why it stopped.
+1. On Tdarr's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../tdarr/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -38,29 +38,29 @@ If your old Tdarr in the main install is still running, it may hold port 8265. T
 
 Your Starboard's plug-in API is outside what this version of Tdarr works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Open its page
 
 Tdarr's page is on your home network, at this computer's address. Starboard chose the port: 8265 when it is free, otherwise the next free port.
 
-1. Check Tdarr's tab says **Active**. Starboard gives it a port only once it is active.
+1. Check Tdarr's page says **Active**. Starboard gives it a port only once it is active.
 2. Under **Its web page**, read the address, then select **Open Tdarr**.
 3. Open it from a device on your home network. It does not open from away from home.
 4. If it still does not open, turn it off, turn it on again and wait a minute for Tdarr to start.
 
 ## Connect Tdarr
 
-The **Settings** section on its tab says **Tdarr is not connected yet** until Tdarr has a key Starboard keeps.
+The **Settings** section on its page says **Tdarr is not connected yet** until Tdarr has a key Starboard keeps.
 
 1. Select **Connect Tdarr**. Tdarr restarts once, and Starboard waits for it.
-2. If it says **Tdarr did not answer after restarting. Check it is running in Apps, then try again.**, check Tdarr's tab says **Active**.
+2. If it says **Tdarr did not answer after restarting. Check it is running in Apps, then try again.**, check Tdarr's page says **Active**.
 3. Select **Connect Tdarr** again.
 
 ## Check what Tdarr does and when
 
-On its tab, under **Settings**:
+On its page, under **Settings**:
 
 1. Under **What Tdarr does**, check it is **Save space**. **Check files only** changes nothing, and **Off** does nothing.
 2. Under **Libraries**, check **Films**, **Series** or both are ticked.
@@ -82,7 +82,7 @@ If the plug-in had made folders of its own already, Starboard puts them beside t
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

@@ -1,7 +1,7 @@
 # Direct play: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Direct play's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Direct play**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Direct play's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Direct play**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Files
 
@@ -56,7 +56,7 @@ These make a new picture, so each file takes a long time. Each new file is check
 
 ## Buttons
 
-These are on Direct play's tab.
+These are on Direct play's page.
 
 - **Pause fixing** stops the file being converted at once, removes its unfinished copy and leaves the original as it was. That file is done again later. Nothing new starts until you resume.
 - **Resume fixing** carries on, straight away when it is inside the hours set in **When it works**, or when they next start.

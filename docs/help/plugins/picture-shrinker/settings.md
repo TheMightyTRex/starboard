@@ -1,7 +1,7 @@
 # Picture shrinker: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Picture shrinker's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Picture shrinker**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Picture shrinker's settings are on its page in Settings: go to **Settings**, then **Keep it healthy**, then **Picture shrinker**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 
@@ -22,7 +22,7 @@ Picture shrinker's settings are on its own tab: go to **Settings**, then **Plug-
 
 ## Buttons
 
-These are on Picture shrinker's tab.
+These are on Picture shrinker's page.
 
 - **Shrink now** starts a run straight away, at the lowest priority. If a run is already going, it says "Already shrinking". The card and the **Space saved** page say how far it has gone. **Run now** in **System**, then **Jobs**, does the same.
 - **Stop shrinking** stops the run after the picture it is on. The next run carries on where it stopped.

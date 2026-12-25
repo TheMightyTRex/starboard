@@ -1,15 +1,15 @@
 # Calibre-Web: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Calibre-Web has no settings in Starboard to change. Starboard sets it up when it first starts. You set everything else in the app itself, on its own page. Open it with **Open Calibre-Web** on its tab.
+Calibre-Web has no settings in Starboard to change. Starboard sets it up when it first starts. You set everything else in the app itself, on its own page. Open it with **Open Calibre-Web** on its page.
 
 ## Its first sign-in
 
-On its tab, **Its first sign-in** has **Show the password…**. It asks for your Starboard password and shows the password Starboard made for `admin` once. Afterwards the tab says when it was shown. Read [Install](../calibre-web/install.md).
+On its page, **Its first sign-in** has **Show the password…**. It asks for your Starboard password and shows the password Starboard made for `admin` once. Afterwards the page says when it was shown. Read [Install](../calibre-web/install.md).
 
 ## Buttons
 
-Calibre-Web's tab, in **Settings**, then **Plug-ins**, then **Calibre-Web**, has these buttons:
+Calibre-Web's page, in **Settings**, then **Watch and listen**, then **Calibre-Web**, has these buttons:
 
 - **Open Calibre-Web** opens its own page in a new tab. It is there while it is active.
 - **Turn on** starts it, and Starboard chooses a free port for its page. **Turn off** stops it and keeps its folder.

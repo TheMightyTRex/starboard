@@ -1,7 +1,7 @@
 # Watch statistics: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Watch statistics' settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Watch statistics**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Watch statistics' settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Watch statistics**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 
@@ -15,17 +15,17 @@ Watch statistics' settings are on its own tab: go to **Settings**, then **Plug-i
 
 ## Buttons
 
-These are on Watch statistics' tab.
+These are on Watch statistics' page.
 
 - **Check now** reads the plays from Jellyfin straight away, without waiting for the 15 minutes the last answer is kept. It says how many plays it read, such as "Read 23 plays over the last 30 days".
 
 ## Things to note
 
-- A setting you change is used the next time a card or table asks; you do not need to turn it off first. A change to **Over the last** makes it read from Jellyfin again.
+- A setting you change is used the next time a card or pagele asks; you do not need to turn it off first. A change to **Over the last** makes it read from Jellyfin again.
 - The figures come from Playback Reporting, a plug-in for Jellyfin in its official catalogue. Without it, the tables say "Playback Reporting is not installed in Jellyfin". They then show only each person's last play of each title, with no device or time watched.
 - Each answer from Jellyfin is kept for 15 minutes, and it reads 5,000 plays at most.
 - It only reads. The tables cannot change anything, in Starboard or in Jellyfin.
-- It rests after 5 minutes with nothing to do, and Starboard wakes it when a card or table asks.
+- It rests after 5 minutes with nothing to do, and Starboard wakes it when a card or pagele asks.
 - Settings are kept when you update or turn it off, and when you remove it they stay in its folder.
 
 ## Find out more

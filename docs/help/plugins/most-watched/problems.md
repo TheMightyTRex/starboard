@@ -6,7 +6,7 @@ Find what is wrong with Most watched, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Most watched is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but the card is wrong -> q2
@@ -25,7 +25,7 @@ q2: What does the card say?
 
 ## Start it again
 
-1. On Most watched's tab, read the message under its state: it says why it stopped.
+1. On Most watched's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../most-watched/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -34,7 +34,7 @@ q2: What does the card say?
 
 Your Starboard's plug-in API is outside what this version of Most watched works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Add Jellyfin to Starboard
@@ -50,7 +50,7 @@ The card says "Nothing watched yet" with "Starboard has no Jellyfin key to give 
 The card says "Nothing watched yet" and "in the last 7 days", or the days you set, with status **Idle**.
 
 - The first count starts a few seconds after Most watched is active. It asks Jellyfin about every user, so wait for it to finish, then check again.
-- If nobody marked anything as played in that time, there is nothing to show. Make **Over the last** longer on its tab: the next count, within the hour, uses it.
+- If nobody marked anything as played in that time, there is nothing to show. Make **Over the last** longer on its page: the next count, within the hour, uses it.
 
 ## Check how it counts
 
@@ -60,12 +60,12 @@ The card says "Nothing watched yet" and "in the last 7 days", or the days you se
 
 ## Read what the card says
 
-- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
+- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its page, then wait a minute.
 - **Problem** on the card: the words under it say what went wrong. A message about a connection or a time-out means Jellyfin did not answer. Check that Jellyfin is running and that its address in **Settings**, then **Apps**, is right. Fix that, then wait for the next count, within the hour.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

@@ -17,7 +17,7 @@ Risky changes, such as removing something or changing the network, ask you first
 
 ## Media servers
 
-The media server you chose plays your films, series and music. Its tab is Settings, Apps, followed by its name.
+The media server you chose plays your films, series and music. Its page is Settings, Watch and listen, Media server.
 
 ### Jellyfin
 
@@ -259,7 +259,7 @@ The media server you chose plays your films, series and music. Its tab is Settin
 
 **In Starboard:**
 
-- Connect, disconnect and logs. Settings, Apps and plug-ins, Plug-ins, Soulseek, and System, Logs.
+- Connect, disconnect and logs. Settings, Find and download, Soulseek, and System, Logs.
 - Speed limits, upload slots, up to three shared folders with Scan again, and the downloads folder. The Soulseek plug-in's settings.
 
 **In the app:**

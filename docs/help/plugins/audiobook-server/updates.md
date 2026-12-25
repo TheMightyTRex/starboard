@@ -15,7 +15,7 @@ The catalogue offers each Starboard the newest version it can run.
 
 Added:
 
-- An OPDS catalogue of your audiobooks folder for listening apps on your home network: All audiobooks, By author, Newest and a search, with covers and every part of each book.
+- An OPDS catalogue of your audiobooks folder for listening apps on your home network. It has All audiobooks, By author, Newest and a search, with covers and every part of each book.
 - It reads the folder only and asks for no password yet, so it is for your home network only.
 
 ## How an update is kept safe
@@ -27,14 +27,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Audiobook server has an **Update** chip in **Manage**.
-2. Select **Audiobook server** to open its tab.
+2. Select **Audiobook server** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version, enter your Starboard password, and select **Update Audiobook server**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On its tab, in **Versions**, select **Roll back to** and the version you had.
+1. On its page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

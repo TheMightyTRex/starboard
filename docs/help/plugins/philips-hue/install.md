@@ -30,7 +30,7 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 ## Memory and processor
 
 - **main:** 48 MB of memory and a quarter of a processor core at most.
-- It rests when nothing asks it anything, and Starboard starts it again when you open its tab, a card asks or something starts playing. It rests again after 15 minutes with nothing to do.
+- It rests when nothing asks it anything, and Starboard starts it again when you open its page, a card asks or something starts playing. It rests again after 15 minutes with nothing to do.
 - Measured on 20 November 2026 against a made-up bridge with 8 lights in 4 rooms and 2 zones, it used 15.4 MB at start. It used 16.6 MB after 160 page loads, schedules and switches. It uses 0% of a processor at rest, and nothing while it rests.
 
 ## Add it
@@ -48,11 +48,11 @@ Like every plug-in, it runs read only, as a user that is not root, with no extra
 
    ![The foot of the install slide-out, with Your Starboard password filled in and Install Philips Hue (step 4) outlined](../../images/plugins/philips-hue/add-3-password.png)
 
-5. Philips Hue's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**.
+5. Philips Hue's own page opens under **Settings**, then **Apps and plug-ins**, and Starboard turns it on. Under **General**, its **State** says **Active**.
 
 ### Add it by its address
 
-On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**, then select **What it does** and carry on from step 3:
+On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**. Then select **What it does** and carry on from step 3:
 
 ```text
 https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/philips-hue/starboard-plugin.json
@@ -62,7 +62,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Pair it with your bridge
 
-1. Go to **Settings**, then **Plug-ins**, then **Philips Hue**, then **Bridge**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Philips Hue**, then **Bridge**.
 2. In **Pair with a bridge**, enter the bridge's address, such as `192.168.1.20`, and select **Pair with a bridge**. The address is in the Hue app: **Settings**, then **My Hue system**, then your bridge, then **IP address**. A bridge found on your network is listed under **Found on your network**: select **Turn on** beside it instead.
 
    ![The Bridge tab before pairing, with the address box and Pair with a bridge (step 2) outlined](../../images/plugins/philips-hue/install-1-pair.png)
@@ -81,12 +81,14 @@ Then put its cards on your dashboard. Read [Dashboard card](../philips-hue/dashb
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Philips Hue**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Philips Hue**.
 2. Under **Remove**, select **Remove Philips Hue**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**, listed in **System**, **Clean up**.
 4. Enter your Starboard password and select **Remove**.
 
-Its container stops and its API key stops working. Nothing is deleted. Your lights, scenes and the schedules it made stay on the bridge and keep running. If you no longer want those schedules, remove them first on **Schedules**. The Hue app lists it among the bridge's connected apps as `starboard#philips-hue`, where you can remove its key too. To stop it for a while instead, select **Turn off** on its tab.
+Its container stops and its API key stops working. Nothing is deleted. Your lights, scenes and the schedules it made stay on the bridge and keep running.
+
+If you no longer want those schedules, remove them first on **Schedules**. The Hue app lists it among the bridge's connected apps as `starboard#philips-hue`, where you can remove its key too. To stop it for a while instead, select **Turn off** on its page.
 
 ## Find out more
 

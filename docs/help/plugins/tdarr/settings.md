@@ -1,13 +1,13 @@
 # Tdarr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Tdarr's tab has a **Settings** section that Starboard draws: the same choices as Starboard's own Tdarr page, in **Settings**, then **Tdarr**. Starboard writes them into Tdarr, so you never sign in to it. Tdarr's own page, opened with **Open Tdarr**, still shows everything.
+Tdarr's page has a **Settings** section that Starboard draws: the same choices as Starboard's own Tdarr page, in **Settings**, then **Tdarr**. Starboard writes them into Tdarr, so you never sign in to it. Tdarr's own page, opened with **Open Tdarr**, still shows everything.
 
 The section is there while Tdarr is active. When it is not, it says to turn on Tdarr first. Each choice is used straight away and says so beside itself: there is nothing to save.
 
 ## Pause and Resume
 
-From version 1.2.0, Tdarr's tab has two buttons under **Actions**:
+From version 1.2.0, Tdarr's page has two buttons under **Actions**:
 
 - **Pause Tdarr** stops it starting new work. What it is working on now finishes.
 - **Resume Tdarr** lets it start work again.

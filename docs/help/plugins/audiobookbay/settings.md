@@ -1,7 +1,7 @@
 # AudioBookBay (cached): Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **AudioBookBay (cached)**. Starboard draws them and keeps them. There is no account or password setting, because the site needs no sign-in for what is kept.
+Its settings are on its page in Settings: go to **Settings**, then **Find and download**, then **AudioBookBay (cached)**. Starboard draws them and keeps them. There is no account or password setting, because the site needs no sign-in for what is kept.
 
 ## The site
 
@@ -39,7 +39,7 @@ Its settings are on its own tab: go to **Settings**, then **Plug-ins**, then **A
 ## How it keeps to the site's rules
 
 - It reads `robots.txt` first and keeps to it.
-- It stops for the run on a refusal (403), a rate limit (429), a busy site (503), a bot check, or three errors in a row, and leaves the site alone for the time the site asked, or a day.
+- It stops the run on a refusal (403), a rate limit (429), a busy site (503), a bot check, or three errors in a row. It then leaves the site alone for the time the site asked, or a day.
 - It never solves a CAPTCHA, never signs in and never works round a block.
 
 ## Find out more

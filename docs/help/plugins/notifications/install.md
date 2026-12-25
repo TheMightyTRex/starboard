@@ -48,11 +48,11 @@ Measured:
 2. Under **System**, find **Notifications** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Notifications**. To stop, select **Cancel**: nothing is installed.
-5. Notifications' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
-6. On its tab, fill in the details for one way to send, such as **Email**, and select **Save**.
+5. Notifications' own page opens under **Settings**, then **Display and alerts**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+6. On its page, fill in the details for one way to send, such as **Email**, and select **Save**.
 7. Select that channel's test button, such as **Send a test email**, and check the test arrives.
 8. Turn on **Send by** that channel, such as **Send by email**.
-9. Optional: under **What to send**, choose **Only what needs you now**, **Everything** or **Custom** (then turn off what you do not want), and give **Starboard's address, for links**.
+9. Optional: under **What to send**, choose **Only what needs you now**, **Everything** or **Custom** (then turn off what you do not want). Then give **Starboard's address, for links**.
 10. Optional: under **People**, give one line for each person who should hear when their request is ready.
 11. Add its cards to your dashboard. Read [Dashboard card](../notifications/dashboard-card.md).
 
@@ -72,14 +72,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Notifications**.
+1. Go to **Settings**, then **Display and alerts**, then **Notifications**.
 2. Under **Remove**, select **Remove Notifications**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

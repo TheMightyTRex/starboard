@@ -1,7 +1,7 @@
 # Philips Hue: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Philips Hue's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Philips Hue**. It has seven sections: **Bridge**, **Rooms**, **Zones**, **Device types**, **Scenes**, **Schedules** and **When something plays**. Every change goes straight to the bridge on your home network, and each says what it did, such as "Ceiling is at 40%".
+Philips Hue's settings are on its page in Settings: go to **Settings**, then **Apps and plug-ins**, then **Philips Hue**. It has seven sections: **Bridge**, **Rooms**, **Zones**, **Device types**, **Scenes**, **Schedules** and **When something plays**. Every change goes straight to the bridge on your home network, and each says what it did, such as "Ceiling is at 40%".
 
 ## Bridge
 
@@ -18,7 +18,7 @@ The same lights grouped three ways:
 - **Zones:** the zones you made in the Hue app, such as Downstairs. A light can be in several zones.
 - **Device types:** what each light is: **Bulbs**, **Candle bulbs**, **Spot lights**, **Light strips**, **Lamps**, **Ceiling lights**, **Outdoor lights**, **Smart plugs** and **Other lights**.
 
-Each tab starts with **Turn on or turn off in bulk**. It has a switch for **Every light in the home**. It also has one for every light in each room, zone or type, with how many are on. Turn off a switch and every light in it goes off; turn it on and they all come on. Then open a room, zone or type by its name: it lists its lights.
+Each tab starts with **Turn on or turn off in bulk**. It has a switch for **Every light in the home**, and one for each room, zone or type, with how many lights are on. Turn off a switch and every light in it goes off; turn it on and they all come on. Then open a room, zone or type by its name: it lists its lights.
 
 ![Rooms, with the switch for Every light in the home and the Kitchen row, At 80%, 2 of 3 active, outlined](../../images/plugins/philips-hue/settings-1-rooms.png)
 
@@ -58,7 +58,9 @@ Timed actions written in words, kept on the bridge, so they run while Starboard 
 
 ![Schedules, with Change on a schedule's row and the Add a schedule box outlined](../../images/plugins/philips-hue/settings-3-schedules.png)
 
-Each row says when it next runs. **Change** opens the schedule in words, so you can change it. **Turn off** stops it until you turn it on again. **Remove**, in the row's **More** menu, removes it from the bridge. A schedule that runs once is removed by the bridge after it runs. If the words cannot be read, the box says what to change, such as "Give the time as hours and minutes".
+Each row says when it next runs. **Change** opens the schedule in words, so you can change it. **Turn off** stops it until you turn it on again. **Remove**, in the row's **More** menu, removes it from the bridge.
+
+A schedule that runs once is removed by the bridge after it runs. If the words cannot be read, the box says what to change, such as "Give the time as hours and minutes".
 
 Schedules made in the Hue app or another app are listed under **Made in another app**, to read only: change them there.
 

@@ -36,7 +36,7 @@ Measured on 20 November 2026 with 7 checks: about 17 MB of memory and under 0.1%
 2. Under **Network**, find **Uptime and status** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Uptime and status**. To stop, select **Cancel**: nothing is installed.
-5. Its own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on.
+5. Its own page opens under **Settings**, then **Keep it healthy**, and Starboard turns it on.
 
 ### Add it by its address
 
@@ -50,19 +50,19 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-1. Go to **Settings**, then **Plug-ins**, then **Uptime and status**, then **Checks**.
+1. Go to **Settings**, then **Keep it healthy**, then **Uptime and status**, then **Checks**.
 2. In **Add a check**, enter one line, such as `Router: ping 192.168.1.21 in Home`, and select **Add**. Read [Settings](../outside-services/settings.md) for every kind.
 3. Add more, then put its cards on your dashboard. Read [Dashboard card](../outside-services/dashboard-card.md).
-4. Open the status page from the plug-in's tab with **Open**.
+4. Open the status page from the plug-in's page with **Open**.
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Uptime and status**.
+1. Go to **Settings**, then **Keep it healthy**, then **Uptime and status**.
 2. Under **Remove**, select **Remove Uptime and status**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**, listed in **System**, **Clean up**.
 4. Enter your Starboard password and select **Remove**.
 
-Its container stops, its API key stops working and its alerts are cleared. Nothing is deleted. To stop it for a while instead, select **Turn off** on its tab.
+Its container stops, its API key stops working and its alerts are cleared. Nothing is deleted. To stop it for a while instead, select **Turn off** on its page.
 
 ## Find out more
 

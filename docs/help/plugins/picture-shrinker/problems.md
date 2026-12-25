@@ -6,7 +6,7 @@ Find what is wrong with Picture shrinker, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Picture shrinker is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but the card is wrong -> q2
@@ -23,7 +23,7 @@ q2: What does the card say?
 
 ## Start it again
 
-1. On Picture shrinker's tab, read the message under its state: it says why it stopped.
+1. On Picture shrinker's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../picture-shrinker/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -34,7 +34,7 @@ It stops answering when it cannot read and change Jellyfin's metadata folder. If
 
 Your Starboard's plug-in API is outside what this version of Picture shrinker works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Check when it runs
@@ -46,18 +46,18 @@ Your Starboard's plug-in API is outside what this version of Picture shrinker wo
 
 ## Read what the card says
 
-- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its tab, then wait a minute.
+- **No answer from** and its name: it did not answer in 3 seconds. Check that it is **Active** on its page, then wait a minute.
 - **Last run failed** in the band: the card and the **Space saved** page say "The last run did not finish" and why. Fix that, then select **Shrink now** or wait for the next run.
 
 ## Check the pictures it could not read
 
-1. On Picture shrinker's tab, open **Space saved**.
+1. On Picture shrinker's page, open **Space saved**.
 2. Open **Could not read**. Each picture has a reason, such as a format it leaves as it is or a new picture that did not pass its check.
 3. Those pictures are left as they were, so nothing is lost. Jellyfin can download them again if you choose **Refresh metadata** for that film or series in Jellyfin.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the card say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

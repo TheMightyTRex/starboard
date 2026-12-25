@@ -3,7 +3,7 @@
 
 Convert re-encodes films and series to HEVC or AV1 at night. It keeps a new file only when it saves at least 20% and passes a VMAF check; originals go to the holding folder. Off until turned on.
 
-A plug-in for Starboard (plug-in API 1.24 or later), in its own container with FFmpeg and Netflix's VMAF tool. It has no page of its own: everything is on its tab in **Settings**, then **Plug-ins**, then **Convert**.
+A plug-in for Starboard (plug-in API 1.24 or later), in its own container with FFmpeg and Netflix's VMAF tool. It has no page of its own: everything is on its page in **Settings**, then **Watch and listen**, then **Convert**.
 
 ## Who it is for
 
@@ -20,7 +20,7 @@ For each file, one at a time, largest first:
 
 Originals are never deleted. **Put back**, on **Holding folder**, returns one. To free the space for good, delete them from the holding folder yourself.
 
-It skips files that are already HEVC or AV1, smaller than 200 MB, larger than 1080p, changed in the last hour, or not `.mkv`, `.mp4` or `.m4v`. Each file is tried once.
+It skips files that are already HEVC or AV1, smaller than 200 MB or larger than 1080p. It also skips files changed in the last hour, or not `.mkv`, `.mp4` or `.m4v`. Each file is tried once.
 
 ## Set it up
 
@@ -30,7 +30,7 @@ It skips files that are already HEVC or AV1, smaller than 200 MB, larger than 10
 
 ## What it may do
 
-- It can change: your media folder, read and write, to move originals into its holding folder (`media/.holding/convert`) and put the new file in their place (`library:holding`, high risk).
+- It can change: your media folder, read and write (`library:holding`, high risk). It moves originals into its holding folder (`media/.holding/convert`) and puts the new file in their place.
 - It can change: its own folder in Starboard's data (`data/plugins/convert`), with the list of files it tried.
 - It can reach: Starboard only. It has no internet and no home network.
 
@@ -40,7 +40,9 @@ It runs read only, as the media folder's owner (not root), with no extra rights,
 
 - **main:** 512 MB of memory and 1 processor core at most, at the lowest priority.
 
-Measured, as Starboard runs it (22 December 2026): about 14 MiB at rest. While converting it uses its whole core: a 20-second 720p test film took 76 seconds to convert to HEVC and check with VMAF, using up to 266 MiB. At that pace a two-hour 1080p film takes about 17 hours, at the lowest priority, so it can run on well past its hours. This is why it is off by default.
+Measured, as Starboard runs it (22 December 2026): about 14 MiB at rest. While converting it uses its whole core.
+
+A 20-second 720p test film took 76 seconds to convert to HEVC and check with VMAF, using up to 266 MiB. At that pace a two-hour 1080p film takes about 17 hours, at the lowest priority, so it can run on well past its hours. This is why it is off by default.
 
 ## Help
 

@@ -18,7 +18,7 @@ How Convert is built, for anyone who wants to change it or make one like it. It 
 |---|---|---|---|---|---|
 | `main` | `default` | `data`, `media:holding` | `media` | `always` | 2048 MB, 4 cores, 256 processes (with `resources:more`, plug-in API 1.35) |
 
-Its image is `ghcr.io/themightytrex/starboard-plugin-convert`, built by `.github/workflows/convert-image.yml` only when started by hand, at release, and then pinned by digest.
+Its image is `ghcr.io/themightytrex/starboard-plugin-convert`, built by `.github/workflows/convert-image.yml` only when started by hand, at release. It is then pinned by digest.
 
 ## What Starboard calls
 
@@ -33,7 +33,7 @@ Its image is `ghcr.io/themightytrex/starboard-plugin-convert`, built by `.github
 
 ## How it works
 
-- **The image.** Alpine's FFmpeg, and Netflix's `vmaf` tool built from its 3.0.0 source, checked by SHA-256. Neither Alpine's nor Debian's FFmpeg has the `libvmaf` filter, so FFmpeg decodes both files into two pipes in `/tmp` and the tool scores them, every 5th frame.
+- **The image.** Alpine's FFmpeg, and Netflix's `vmaf` tool built from its 3.0.0 source, checked by SHA-256. Neither Alpine's nor Debian's FFmpeg has the `libvmaf` filter. So FFmpeg decodes both files into two pipes in `/tmp`, and the tool scores every 5th frame.
 - **One at a time.** Once a minute, when on and in its hours, it starts the largest file not tried yet, under `nice -n 19`. HEVC is `libx265` CRF 24, preset medium; AV1 is `libsvtav1` CRF 32, preset 8. The first video stream is converted; sound, subtitles and attachments are copied.
 - **The swap.** The new file is made in `media/.holding/convert/.work`. When kept, two renames on one mount: the original into `media/.holding/convert/<same place>`, then the new file into its name. If the second fails, the first is undone.
 - **Removing.** The only removal in its code is `_remove_own`, for a file in its own work folder.

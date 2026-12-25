@@ -17,13 +17,13 @@ It keeps no account, no password, no descriptions, no pictures and no files. At 
 
 ## No sign-in
 
-On 16 December 2026 the listings, the info hash and the trackers were all shown without signing in, so the plug-in has no account setting and never signs in. If the site ever asks for a sign-in, the plug-in stops and waits; it never signs in, solves a CAPTCHA or works round a block.
+On 16 December 2026 the listings, the info hash and the trackers were all shown without signing in. So the plug-in has no account setting and never signs in. If the site ever asks for a sign-in, the plug-in stops and waits. It never signs in, solves a CAPTCHA or works round a block.
 
 ## How it reads the site
 
 - One request at a time, 20 to 40 seconds apart, with a clear User-Agent that names Starboard.
 - It reads robots.txt first and keeps to it.
-- It stops for the run on a 403, a 429, a 503, a bot check, or three errors in a row, and leaves the site alone for the time the site asked (a day when it did not say).
+- It stops for the run on a 403, a 429, a 503, a bot check, or three errors in a row. Then it leaves the site alone for the time the site asked (a day when it did not say).
 - Every 3 days (you choose) it reads the newest listings until it meets audiobooks it already has, then goes a little further back. At most 150 requests a run (you choose), about 20 minutes.
 - It goes out through your VPN, the way Reelix reaches its sites. **Directly from your home connection** is a setting that is off by default and shows your home address to the site.
 
@@ -45,7 +45,7 @@ On 16 December 2026 the listings, the info hash and the trackers were all shown 
 
 ## Settings
 
-- **Site address**, **How it reaches the site**, **How often it reads the site**, **Most requests in one read**, **Download links**, **Most audiobooks kept**, **What is in the cache**.
+- **Site address**, **How it reaches the site**, **How often it reads the site** and **Most requests in one read**. Also **Download links**, **Most audiobooks kept**, **What is in the cache**.
 
 ## Add it
 

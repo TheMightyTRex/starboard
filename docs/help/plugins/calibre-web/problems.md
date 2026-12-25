@@ -6,7 +6,7 @@ Find what is wrong with Calibre-Web, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Calibre-Web is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Did not start -> 1
   Needs an update -> 2
   Active, but something is wrong -> q2
@@ -25,9 +25,9 @@ q2: What is wrong?
 
 ## Start it again
 
-Its tab says **Did not start** when Calibre-Web did not start, or stopped answering.
+Its page says **Did not start** when Calibre-Web did not start, or stopped answering.
 
-1. On Calibre-Web's tab, read the message under its state: it says why it stopped.
+1. On Calibre-Web's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../calibre-web/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -36,14 +36,14 @@ Its tab says **Did not start** when Calibre-Web did not start, or stopped answer
 
 Your Starboard's plug-in API is outside what this version of Calibre-Web works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Open its page
 
 Calibre-Web's page is on your home network, at this computer's address and the port Starboard chose for it. The port is not always the usual one: Starboard takes the next free port when that one is in use.
 
-1. Check Calibre-Web's tab says **Active**. Starboard gives it a port only once it is active.
+1. Check Calibre-Web's page says **Active**. Starboard gives it a port only once it is active.
 2. Under **Its web page**, read the address, then select **Open Calibre-Web**.
 3. Open it from a device on your home network. It does not open from away from home.
 4. If it still does not open, turn it off, turn it on again and wait a minute for the app to start.
@@ -68,13 +68,13 @@ Starboard gives Calibre-Web the books folders read only, so it can never change 
 
 Starboard shows Calibre-Web's first password once. If it is lost:
 
-1. Go to **Settings**, then **Plug-ins**, then **Calibre-Web**, and select **Remove Calibre-Web**.
+1. Go to **Settings**, then **Watch and listen**, then **Calibre-Web**, and select **Remove Calibre-Web**.
 2. Choose **Move it to the holding folder**, enter your Starboard password and select **Remove**.
 3. Add Calibre-Web again from the **Catalogue**. It makes a new password, which **Its first sign-in** shows once. Your books and your library are not touched.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

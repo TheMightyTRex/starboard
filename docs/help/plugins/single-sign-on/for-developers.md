@@ -35,9 +35,11 @@ The image is the shared examples image. Until it is built and pinned by digest, 
 
 ## How it works
 
-- It has no timer and no job: Starboard asks the card, the container wakes, works out its state from the two settings and one small file, and rests after 5 minutes with nothing to do.
-- **The name** must be a MagicDNS name: a machine, the tailnet and `.ts.net`, in letters, numbers and hyphens. `https://`, a trailing slash and a trailing dot are removed. An IP address, a port, a path or a space is refused with the reason in words.
-- **The kept name:** the first valid name found while the switch is on is written to the file `address.json` in its data folder. A later, different name is shown on the card as **Name changed** and never replaces the kept one until **Use the new address** is chosen, because passkeys are tied to the address.
+- It has no timer and no job. Starboard asks the card, and the container wakes. It works out its state from the two settings and one small file, and rests after 5 minutes with nothing to do.
+- **The name** must be a MagicDNS name: a machine, the tailnet and `.ts.net`, in letters, numbers and hyphens. Starboard removes `https://`, a trailing slash and a trailing dot.
+
+  An IP address, a port, a path or a space is refused with the reason in words.
+- **The kept name:** the first valid name found while the switch is on is written to the file `address.json` in its data folder. A later, different name shows on the card as **Name changed**. Passkeys are tied to the address, so it replaces the kept one only when you choose **Use the new address**.
 - It makes no network call. The tests fail it if it tries to connect.
 - Nothing is written to `/data` while it is off, or while the name is missing or wrong.
 

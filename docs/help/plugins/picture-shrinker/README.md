@@ -1,8 +1,9 @@
 # Picture shrinker
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Shrinks the posters and photos of people Jellyfin keeps, so they take less space. Posters become 900 pixels tall and
-photos of cast and crew 400 pixels wide on the Balanced choice; Gentle, Maximum saving and Custom change the sizes. It checks each picture before it replaces the one Jellyfin
+Shrinks the posters and photos of people Jellyfin keeps, so they take less space. On the Balanced choice, posters become 900 pixels tall and photos of cast and crew 400 pixels wide. Gentle, Maximum saving and Custom change the sizes.
+
+It checks each picture before it replaces the one Jellyfin
 saved. It runs on the schedule you choose, at the lowest priority.
 
 A Starboard plug-in by TheMightyTRexUK, MIT licence. Its rules are those of a one-off shrink of a Jellyfin server's
@@ -75,8 +76,9 @@ and changes nothing if Jellyfin does not answer.
 
 - **Start again: the pictures it shrinks** moves each poster, backdrop and photo of a person aside, to a hidden
   `.<name>.picture-shrinker-old` beside it. It then asks Jellyfin to refresh that film, series or person with every
-  picture checked again and nothing replaced, so Jellyfin downloads the missing one. While pictures are waiting, the
-  plug-in checks every 10 minutes. It deletes the old picture once Jellyfin has a new one. It puts the old one back after
+  picture checked again and nothing replaced, so Jellyfin downloads the missing one. 
+
+  While pictures are waiting, the plug-in checks every 10 minutes. It deletes the old picture once Jellyfin has a new one. It puts the old one back after
   24 hours without a new one, so you never lose a poster you added yourself.
 - **Start again: every picture** asks Jellyfin to refresh each library and each person with every picture replaced,
   backdrops and logos included.
@@ -109,7 +111,9 @@ A run stops itself after 115 minutes, and the next one carries on: pictures alre
 ## How much it uses
 
 We measured on 15 November 2026, testing each version in turn. The sample was 540 made-up pictures (776.3 MB).
-It had 300 posters at 2,000 by 3,000 pixels and 240 photos at 1,365 by 2,048. Both used backup. This plug-in ran as
+It had 300 posters at 2,000 by 3,000 pixels and 240 photos at 1,365 by 2,048. Both used backup.
+
+This plug-in ran as
 Starboard runs it (128 MB, half a processor). The Jellyfin version ran in a throwaway Jellyfin 10.11.11.
 
 | What | Jellyfin version | Starboard version (this plug-in) |
@@ -135,7 +139,7 @@ changed in each version is in [CHANGELOG.md](https://github.com/TheMightyTRex/st
 
 ## Add it
 
-Needs Starboard with plug-in API 1.14 or later, and Jellyfin. In Starboard, open **Settings**, **Plug-ins**, **Catalogue**: it
+Needs Starboard with plug-in API 1.14 or later, and Jellyfin. In Starboard, open **Settings**, **Keep it healthy**, **Catalogue**: it
 is under **Jellyfin**. Starboard never adds it by itself. Or give this address under **Add one from elsewhere**:
 
 `https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/picture-shrinker/starboard-plugin.json`

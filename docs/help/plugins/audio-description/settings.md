@@ -1,7 +1,7 @@
 # Audio description: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Audio description's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Audio description**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Audio description's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Audio description**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Reelix searches
 
@@ -30,11 +30,11 @@ Audio description's settings are on its own tab: go to **Settings**, then **Plug
 
 The same page, with the same columns and words, as **Titles with audio description** in Jellyfin's own Audio description plug-in. It lists what the last check found, so it opens straight away and asks Jellyfin nothing.
 
-1. Go to **Settings**, then **Plug-ins**, then **Audio description**, then **Titles with audio description**.
+1. Go to **Settings**, then **Watch and listen**, then **Audio description**, then **Titles with audio description**.
 2. The first line says how many films, and how many episodes in how many series, have a described sound track, and when it last checked. Then how many it shows, such as "Showing the last 20 of 143 films and all 6 series, newest first". To change how many, choose **Films to list** and **Series to list** under **Your library**.
 3. Choose **Films** or **Series**. Each says its count, such as "3 titles with audio description", and **Series** how many series. **Back to Titles with audio description** returns to the choice.
 4. Under **Films**, each film is a row with its name and year, **Described track:** and the track's name, and its status, **Described**.
-5. Under **Series**, each series is a row. The row shows its name and year. It also shows how many of its episodes are described, such as "3 of 6 episodes described" or "All 6 episodes described". It also shows its described track. Choose a series to list its described episodes, in order, such as "S1 E3: Part three", each with its described track and **Described**.
+5. Under **Series**, each series is a row. The row shows its name, its year and its described track. It also shows how many of its episodes are described, such as "3 of 6 episodes described" or "All 6 episodes described". Choose a series to list its described episodes, in order, such as "S1 E3: Part three", each with its described track and **Described**.
 6. Each film and episode has a link, such as "Open Harbour Lights (2019) in Jellyfin", that opens its page in Jellyfin in a new tab.
 
 | Part | What it shows |
@@ -80,10 +80,12 @@ Films and series are listed newest first, by when they were added to Jellyfin; a
 
 ## Buttons
 
-These are on Audio description's tab.
+These are on Audio description's page.
 
 - **Check for described titles now** reads the sound tracks of every film and episode in Jellyfin straight away, in the background. It does not wait for tonight's check. It says "Checking for described titles. The list updates in a minute or two".
-- **Check the Reelix choice now** reads how Reelix treats releases with audio description. It tells you, for example, "Reelix prefers releases with audio description in 4 quality levels". If no level prefers them and **Prefer releases with audio description** is on, it says "To prefer releases with audio description, set Audio description to Prefer in Settings, Reelix, Picture quality". It never changes Reelix: only an admin key may, and Starboard never gives plug-ins one.
+- **Check the Reelix choice now** reads how Reelix treats releases with audio description. It says, for example, "Reelix prefers releases with audio description in 4 quality levels". Sometimes **Prefer releases with audio description** is on but no level prefers them. Then it says "To prefer releases with audio description, set Audio description to Prefer in Settings, Reelix, Picture quality".
+
+  It never changes Reelix: only an admin key may, and Starboard never gives plug-ins one.
 
 ## Things to note
 

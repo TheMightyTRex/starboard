@@ -1,7 +1,7 @@
 # Ad blocking: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Ad blocking's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Ad blocking**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Ad blocking's settings are on its page in Settings: go to **Settings**, then **Apps and plug-ins**, then **Ad blocking**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 

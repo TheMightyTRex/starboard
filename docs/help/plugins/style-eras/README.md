@@ -1,9 +1,13 @@
 # Style eras, a Starboard plug-in
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-32 styles for Starboard, inspired by desktop, phone and games console systems from Apple, Google, Microsoft, Commodore (Amiga), Atari, Nokia, Nintendo and Sega, from the first black and white desktops to recent glass, tonal and rounded designs. Version 0.2.0 made every style bolder, so each is recognisable at a glance: heavy frames and bevels, title bar styles, strong palettes and, in the gallery, a movement of its own. Each has a light and a dark set, checked for accessibility.
+32 styles for Starboard, inspired by desktop, phone and games console systems from Apple, Google, Microsoft, Commodore (Amiga), Atari, Nokia, Nintendo and Sega. They run from the first black and white desktops to recent glass, tonal and rounded designs. Version 0.2.0 made every style bolder, so each is recognisable at a glance.
 
-These are original designs **inspired by** the systems named in each description, and they are not those systems. They use no logos, icons, artwork or fonts from any company: fonts come from your own device (a style names the five font stacks Starboard offers). They are not made, approved or endorsed by Apple, Google, Microsoft, Commodore, Atari, Nokia, Nintendo, Sega or any other maker. Names of products appear only to say what inspired a style.
+Each has heavy frames and bevels, title bar styles, strong palettes and, in the gallery, a movement of its own. Each has a light and a dark set, checked for accessibility.
+
+These are original designs **inspired by** the systems named in each description, and they are not those systems. They use no logos, icons, artwork or fonts from any company.
+
+Fonts come from your own device (a style names the five font stacks Starboard offers). They are not made, approved or endorsed by Apple, Google, Microsoft, Commodore, Atari, Nokia, Nintendo, Sega or any other maker. Names of products appear only to say what inspired a style.
 
 | Style | Era | Inspired by |
 |---|---|---|
@@ -40,7 +44,7 @@ These are original designs **inspired by** the systems named in each description
 | Black and blue (1988 style) | Mega Drive, 1988 to 1998 | the Sega Mega Drive: black backdrops, bright blue frames, gold highlights. |
 | White and swirl (1998 style) | Dreamcast, 1998 to 2001 | the Sega Dreamcast: a clean white console design, an orange and blue swirl, round shapes. |
 
-Liquid glass (2025) and Mica (Windows 11) are in the Styles plug-in. Many of these systems had one set of colours only, so for each style one set is the original palette and the other is an extra in the same spirit. For a few (MS-DOS text mode, Commodore 64, SNES, Mega Drive) the dark set is the one the system is remembered for.
+Liquid glass (2025) and Mica (Windows 11) are in the Styles plug-in. Many of these systems had one set of colours only. So for each style one set is the original palette and the other is an extra in the same spirit. For a few (MS-DOS text mode, Commodore 64, SNES, Mega Drive) the dark set is the one the system is remembered for.
 
 ## Install
 
@@ -52,19 +56,27 @@ Needs Starboard with plug-in API 1.14 or later.
 
 ## What it cannot do yet
 
-Starboard's styles change colours, corners, fonts, shadows, gradients, texture and glass. They cannot yet change **motion** (how things move), button sizes, bevels or per-style animation, so each era's movement is not applied. The gallery's motion table lists what each era would use. Reduced motion in Display always wins. Details: the design note STYLES-DESIGN-LANGUAGES-2026-12-09.
+Starboard's styles change colours, corners, fonts, shadows, gradients, texture and glass. They cannot yet change **motion** (how things move), button sizes, bevels or per-style animation, so each era's movement is not applied.
+
+The gallery's motion table lists what each era would use. Reduced motion in Display always wins. Details: the design note STYLES-DESIGN-LANGUAGES-2026-12-09.
 
 ## Gallery
 
-Two tiers. The **full fidelity** pages (`python3 tools/make_style_eras_fidelity.py <folder>`) show each of 34 eras as closely as CSS allows, with its own motion, a controls sheet, a dialog and a Make it accessible switch; they are not limited by Starboard's styles API and show what it would need to carry. Sources are in `tools/style_eras_fidelity/` in the repository (a tool, not part of the plug-in, so it is not in the zip). The **API tier** shows the 32 manifest styles as Starboard draws them today.
+There are two tiers.
 
-`python3 tools/make_style_eras_gallery.py <starboard checkout> <folder>` builds a page with a live sample page for every style in light and dark, the era notes and the motion table. In Starboard, **Settings**, **Plug-ins**, **Style eras** shows the same styles with pictures.
+The **full fidelity** pages (`python3 tools/make_style_eras_fidelity.py <folder>`) show each of 34 eras as closely as CSS allows. Each has its own motion, a controls sheet, a dialog and a Make it accessible switch. They are not limited by Starboard's styles API and show what it would need to carry.
+
+Sources are in `tools/style_eras_fidelity/` in the repository (a tool, not part of the plug-in, so it is not in the zip). The **API tier** shows the 32 manifest styles as Starboard draws them today.
+
+`python3 tools/make_style_eras_gallery.py <starboard checkout> <folder>` builds a page with a live sample page for every style in light and dark, the era notes and the motion table. In Starboard, **Settings**, **Display and alerts**, **Style eras** shows the same styles with pictures.
 
 ## Licences and credits
 
 - The plug-in and the gallery sources: MIT, TheMightyTRexUK.
 - **No fonts, icons, images or logos are shipped.** Every shape, bevel, stripe, swirl and checker is drawn with CSS.
-- The gallery pages name some optional pixel fonts first in a stack and fall back to your system fonts when they are not installed. None is bundled or downloaded: Press Start 2P (SIL Open Font Licence 1.1, CodeMan38), VT323 (SIL Open Font Licence 1.1, Peter Hull), Silkscreen (SIL Open Font Licence 1.1, Jason Kottke), Nunito and Varela Round (SIL Open Font Licence 1.1). Other names in a stack (for example Topaz, Chicago-style, Geneva, Segoe UI, Trebuchet MS, Nokia Sans) are system fonts that a device may already have; they are listed only as a first choice and are not copied or shipped.
+- The gallery pages name some optional pixel fonts first in a stack and fall back to your system fonts when they are not installed. None is bundled or downloaded.
+
+  All are under the SIL Open Font Licence 1.1: Press Start 2P (CodeMan38), VT323 (Peter Hull), Silkscreen (Jason Kottke), Nunito and Varela Round. Other names in a stack (for example Topaz, Chicago-style, Geneva, Segoe UI, Trebuchet MS, Nokia Sans) are system fonts that a device may already have. They are listed only as a first choice and are not copied or shipped.
 - Colour values are ordinary published palette values (for example the 16 colour text display and the four Game Boy greens), not artwork.
 - All names of systems and products belong to their owners and are used only to say what inspired a style.
 

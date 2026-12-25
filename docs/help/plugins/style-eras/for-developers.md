@@ -12,7 +12,7 @@ How Style eras is built. It is MIT, by TheMightyTRexUK, and works with plug-in A
 
 ## How it works
 
-Each style is one entry in `styles` with a light and a dark set of colours and the shape fields of API 1.2: radius, font, shadow, card, button, tab, header, side menu and chip styles, texture, gradient and glass. Starboard writes the CSS itself and checks contrast. A manifest may carry at most 32 styles, which is why these are not in the Styles plug-in.
+Each style is one entry in `styles`, with a light and a dark set of colours and the shape fields of API 1.2. These are radius, font, shadow, card, button, tab, header, side menu and chip styles, texture, gradient and glass. Starboard writes the CSS itself and checks contrast. A manifest may carry at most 32 styles, which is why these are not in the Styles plug-in.
 
 ## Motion
 

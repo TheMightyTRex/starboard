@@ -14,13 +14,15 @@ People who want to know before a film night that a file will not play. Causes in
 ## What it does with a bad file
 
 It adds it to its list, with its reason, and the plug-in's card and page show it. Nothing else: it never deletes, moves,
-renames or replaces a file. It reads the folders read only. Starboard gives it no Reelix, Radarr or Sonarr, so its own way
+renames or replaces a file. It reads the folders read only.
+
+Starboard gives it no Reelix, Radarr or Sonarr, so its own way
 of replacing a file (which deletes it first) never runs. Replacing a file is up to you.
 
 ## Set it up
 
-1. Turn it on. It checks each Sunday at 03:30. To check now, select **Check now** on its tab.
-2. Add its **Damaged files** card to your dashboard, or open **Files that failed the check** on its tab.
+1. Turn it on. It checks each Sunday at 03:30. To check now, select **Check now** on its page.
+2. Add its **Damaged files** card to your dashboard, or open **Files that failed the check** on its page.
 
 ## What it may do
 
@@ -49,6 +51,7 @@ What it uses when nobody is using it, measured with `tools/app_check.py` (median
 **Settings**, **Plug-ins**, Checkrr, **Remove**. Its containers stop and go and its key stops working. You choose
 where its folder goes, with everything it kept (its settings file and its list of bad files).
 Either it stays in `data/plugins/.removed`, or it moves to the holding folder in **System**, **Clean up**.
+
 From there you can put it back or delete it permanently. Starboard never deletes it. Your media folder is not touched.
 
 ## Licence

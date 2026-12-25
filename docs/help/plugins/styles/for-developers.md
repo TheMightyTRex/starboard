@@ -22,7 +22,7 @@ How Styles is built, for anyone who wants to change it or make one like it. It i
 ## Change it
 
 1. Edit `starboard-plugin.json`.
-2. Test it: run `python3 -m starboard.plugin_tester path/to/styles` from Starboard's folder, or go to **Settings**, then **Plug-ins**, then **Test a plug-in**.
+2. Test it: run `python3 -m starboard.plugin_tester path/to/styles` from Starboard's folder, or go to **Settings**, then **Display and alerts**, then **Test a plug-in**.
 
 ## Find out more
 

@@ -21,7 +21,7 @@ q: What does its card say?
 
 ## Check the name and password
 
-1. In **Settings**, **Plug-ins**, **Soulseek**, check that **Soulseek name** is the name you want. If the name already belongs to someone else, Soulseek refuses the password. Choose another name.
+1. In **Settings**, **Find and download**, **Soulseek**, check that **Soulseek name** is the name you want. If the name already belongs to someone else, Soulseek refuses the password. Choose another name.
 2. Enter the password again and save. It is never shown again, so enter it afresh.
 3. Select **Apply settings now**. Wait a minute, then check the card.
 
@@ -31,7 +31,7 @@ slskd takes about a minute to start, and longer after Starboard adds Soulseek's 
 
 ## Finish setting up
 
-Open the plug-in's tab, turn on **I understand how Soulseek works**, enter your Soulseek name and password, save, then **Turn on**.
+Open the plug-in's page, turn on **I understand how Soulseek works**, enter your Soulseek name and password, save, then **Turn on**.
 
 ## Check slskd and the VPN
 

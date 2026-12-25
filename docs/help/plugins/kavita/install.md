@@ -37,7 +37,7 @@ Measured:
 2. Under **Apps you can add**, find **Kavita** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Kavita**. To stop, select **Cancel**: nothing is installed.
-5. Kavita's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Kavita's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -51,11 +51,11 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ### Open it
 
-Kavita's tab shows its address on your home network, with **Open**. Anyone on your home network can open that page, so set the app's own password straight away.
+Kavita's page shows its address on your home network, with **Open**. Anyone on your home network can open that page, so set the app's own password straight away.
 
 ## Set it up
 
-1. On Kavita's tab, select **Turn on** if it is not active yet.
+1. On Kavita's page, select **Turn on** if it is not active yet.
 2. In **Its web page**, select **Open Kavita**.
 3. Make the first account. Whoever makes the first account becomes Kavita's admin. Kavita does not make a password for you, so choose a strong one of your own and keep it in a password manager.
 4. In Kavita, add a library for `/media/books`.
@@ -65,14 +65,14 @@ Kavita reads both folders only, so it cannot change or delete a file. Its sign-i
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Kavita**.
+1. Go to **Settings**, then **Watch and listen**, then **Kavita**.
 2. Under **Remove**, select **Remove Kavita**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

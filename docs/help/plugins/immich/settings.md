@@ -1,7 +1,7 @@
 # Immich: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Immich's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Immich**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Immich's settings are on its page in Settings: go to **Settings**, then **Apps and plug-ins**, then **Immich**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Immich
 
@@ -18,7 +18,9 @@ Immich's settings are on its own tab: go to **Settings**, then **Plug-ins**, the
 
 On the same page, **Job queues** lists each Immich queue with how many jobs are working, waiting and failed. Each row has a switch:
 select it to pause the queue, or to resume a paused one. A queue with failed jobs also has a choice, **Failed jobs**: choose
-**Clear failed jobs** to remove them. Starboard says what it did, such as "Paused Thumbnails". This saves you opening Immich's own pages.
+**Clear failed jobs** to remove them. Starboard says what it did, such as "Paused Thumbnails".
+
+This saves you opening Immich's own pages.
 
 Starboard asks Immich for the queues only while this page is open. Changing a queue needs the permission queue.update on the API key
 (job.create on an older Immich). Without it, Starboard says Immich refused and nothing changes.

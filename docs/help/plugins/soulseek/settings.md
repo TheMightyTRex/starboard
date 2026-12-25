@@ -1,7 +1,7 @@
 # Soulseek: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Soulseek's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Soulseek**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Soulseek's settings are on its page in Settings: go to **Settings**, then **Find and download**, then **Soulseek**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Before you start
 
@@ -29,7 +29,9 @@ Soulseek's settings are on its own tab: go to **Settings**, then **Plug-ins**, t
 
 ## Use it in Reelix
 
-On the same page, **Use it in Reelix** lists what to give Reelix: the address (this server's), port 5030, the API key and the downloads folder. In Reelix, go to **Settings**, then **Download clients**, then **Add**, and choose **slskd (Soulseek)**. Give it those values and leave **Also add the slskd indexer** on. Soulseek never changes Reelix for you. Keep the API key private.
+On the same page, **Use it in Reelix** lists what to give Reelix. That is this server's address, port 5030, the API key and the downloads folder.
+
+In Reelix, go to **Settings**, then **Download clients**, then **Add**, and choose **slskd (Soulseek)**. Give it those values and leave **Also add the slskd indexer** on. Soulseek never changes Reelix for you. Keep the API key private.
 
 ## Apply settings now
 

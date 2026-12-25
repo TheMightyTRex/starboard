@@ -14,7 +14,7 @@ People who like a film's music to play while they browse it in Jellyfin. Themear
 
 1. Turn it on. Within 2 minutes Starboard gives Themearr Reelix's address and key, as its Radarr, and your films folder: nothing to enter.
 2. Make a RapidAPI account and subscribe to the youtube-mp36 service (its free plan has a monthly limit). Enter its key and your RapidAPI user name in the plug-in's settings in Starboard. Themearr fetches tunes through it.
-3. To open Themearr's own page, copy the access token from **Sign in to Themearr** on the plug-in's tab, choose **Open Themearr** and paste it there.
+3. To open Themearr's own page, copy the access token from **Sign in to Themearr** on the plug-in's page, choose **Open Themearr** and paste it there.
 
 ## What it may do
 
@@ -46,6 +46,7 @@ Themearr's image is about 1 GB to download. The tunes are full length unless you
 **Settings**, **Plug-ins**, Themearr, **Remove**. Its containers stop and go and its key stops working. You choose
 where its folder goes, with everything it kept (settings and its list of films). It is either
 kept in `data/plugins/.removed` or moved to the holding folder in **System**, **Clean up**.
+
 From there you can put it back or delete it permanently. Starboard never deletes it. The `theme.mp3` files stay in your film folders.
 
 ## Licence

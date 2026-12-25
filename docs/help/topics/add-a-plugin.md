@@ -47,7 +47,7 @@ is ready to use.
 
 ### Manage your plug-ins
 
-**Settings**, then **Plug-ins**, then **Manage** lists every plug-in you added, with its state, **Settings**,
+**Settings**, then **Apps and plug-ins**, then **Plug-ins** lists every plug-in you added, with its state, **Settings**,
 **Turn on** or **Turn off**, and **Remove**. Each plug-in has its own page. Its first
 tab, **General**, has a card each for **State**, **Versions**, **Jobs** (when it has any), **What it may do** and
 **Remove**. Its other tabs hold its settings, its own screens and its styles.
@@ -58,7 +58,7 @@ A plug-in has no tab of its own in the menu. Its settings sit in the Settings gr
 that finds sites to search is in **Find and download**, and Live TV is in **Watch and listen**. A plug-in that names
 no group is in **Apps and plug-ins**.
 
-1. Go to **Settings**, then **Plug-ins**, then **Manage**.
+1. Go to **Settings**, then **Apps and plug-ins**, then **Plug-ins**.
 2. Under **Settings by plug-in**, each plug-in you added is listed with its icon, its group and a **Plug-in** tag.
    A bell is **Notifications**, for example. A plug-in with no icon of its own shows a puzzle piece.
 3. Select a plug-in to open its page.

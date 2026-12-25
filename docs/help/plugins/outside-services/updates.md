@@ -46,7 +46,7 @@ Changed:
 Changed:
 
 - **Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version.
-- **Design system copy updated:** it uses the latest shared styles (the copy button, 24 pixel tick boxes, a clearer focus ring on tables, controls that stay in proportion at large text, Soft dark and a print rule).
+- **Design system copy updated:** it uses the latest shared styles. These add the copy button, 24 pixel tick boxes, a clearer focus ring on tables, Soft dark and a print rule. Controls also stay in proportion at large text.
 
 ## What is new in 2.1.0
 
@@ -125,14 +125,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, it shows an **Update** chip in **Manage**.
-2. Select it to open its tab.
+2. Select it to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version, the new permissions and **How the update is kept safe**, enter your Starboard password, and select **Update**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On its tab, in **Versions**, select **Roll back to** and the version you had.
+1. On its page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

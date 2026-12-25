@@ -9,7 +9,7 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. slskd is AGPL-3.0 and runs 
 
 - It runs inside your VPN connection and opens slskd's page on port 5030 of your server.
 - It uses `media/music` (it saves to `media/music/slskd`, or a folder you choose inside `media/music`) and its own folder in Starboard's data.
-- It runs two small containers: a helper (48 MB at most) and slskd (256 MB at most; about 93 MB measured at rest, not signed in).
+- It runs two small containers: a helper (48 MB at most) and slskd (256 MB at most). Measured at rest and not signed in, slskd uses about 93 MB.
 - Starboard warns that it shares files with other people over the internet.
 
 ## You need

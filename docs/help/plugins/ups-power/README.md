@@ -31,13 +31,13 @@ An example Starboard plug-in by TheMightyTRexUK, MIT licence.
 
 ### Alerts
 
-- **Send alerts through Starboard**: Sends one alert when the mains power is lost, the battery is low, it needs replacing or the UPS cannot be reached. Sends one more when each is over, to where Starboard sends its own alerts.
+- **Send alerts through Starboard**: Sends one alert when mains power is lost, the battery is low or needs replacing, or the UPS cannot be reached. Sends one more when each is over, to where Starboard sends its own alerts.
 - **Low battery at**: On battery, a charge at or under this counts as low. 0 leaves it to the UPS's own low battery flag.
 - **Low battery under**: On battery, a time left at or under this counts as low. 0 leaves it to the UPS's own flag.
 
 ### Heavy jobs
 
-- **Hold Starboard's heavy jobs on battery**: While the UPS is on battery, Starboard holds its background jobs, scheduled backups and downloads, and starts them again when the mains power is back. A job you start yourself still runs.
+- **Hold Starboard's heavy jobs on battery**: While the UPS is on battery, Starboard holds its background jobs, scheduled backups and downloads. It starts them again when the mains power is back. A job you start yourself still runs.
 
 ## What it reads
 
@@ -51,10 +51,10 @@ before relying on it.
 
 ## Heavy jobs on battery
 
-While the UPS is on battery, this plug-in asks Starboard once a minute to hold its heavy work for 5 minutes: its background
-jobs, scheduled backups, other plug-ins' scheduled jobs and downloads. When the mains power is back it lets them go at
-once, and what was held starts again. If this plug-in stops, Starboard ends the hold by itself within 5 minutes. A job you
-start yourself still runs. It uses the permission `power:hold` (plug-in API 1.24, Starboard 0.40.0). The setting **Hold
+While the UPS is on battery, this plug-in asks Starboard once a minute to hold its heavy work for 5 minutes. That is its background jobs, scheduled backups, other plug-ins' scheduled jobs and downloads. When the mains power is back it lets them go at
+once, and what was held starts again. If this plug-in stops, Starboard ends the hold by itself within 5 minutes.
+
+A job you start yourself still runs. It uses the permission `power:hold` (plug-in API 1.24, Starboard 0.40.0). The setting **Hold
 Starboard's heavy jobs on battery** is where you turn it off.
 
 ## Updating

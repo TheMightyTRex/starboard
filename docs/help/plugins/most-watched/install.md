@@ -36,8 +36,8 @@ These figures are the most it may use.
 2. Under **Jellyfin**, find **Most watched** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Most watched**. To stop, select **Cancel**: nothing is installed.
-5. Most watched's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
-6. If you want to count over more or fewer than 7 days, change **Over the last** on its tab. Read [Settings](../most-watched/settings.md).
+5. Most watched's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+6. To count over more or fewer than 7 days, change **Over the last** on its page. Read [Settings](../most-watched/settings.md).
 7. Add its card to your dashboard. Read [Dashboard card](../most-watched/dashboard-card.md).
 
 The first count starts a few seconds after it is active, then runs once an hour.
@@ -54,14 +54,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Most watched**.
+1. Go to **Settings**, then **Watch and listen**, then **Most watched**.
 2. Under **Remove**, select **Remove Most watched**.
 3. Choose where its folder goes. **Keep it with Starboard's data** puts it in `data/plugins/.removed`. **Move it to the holding folder** lists it in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

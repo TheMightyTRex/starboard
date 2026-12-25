@@ -15,7 +15,7 @@ Shows how many files failed Checkrr's last check, and how many files it checked.
 | Status | Means |
 |---|---|
 | **OK** | Every file passed the last check. |
-| **Warning** | The band says how many bad files, such as "2 bad files". Open **Files that failed the check** on its tab for which ones and why. Nothing was changed. |
+| **Warning** | The band says how many bad files, such as "2 bad files". Open **Files that failed the check** on its page for which ones and why. Nothing was changed. |
 | **Scanning** | The band says "Checking". A check is running. |
 | **Idle** | The band says "Not checked yet". The first check is on Sunday at 03:30, or select **Check now**. |
 | **Waiting** | It started moments ago and Checkrr is not answering yet. The band says "Starting". |

@@ -39,7 +39,7 @@ Measured:
 2. Under **Apps you can add**, find **Wizarr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Wizarr**. To stop, select **Cancel**: nothing is installed.
-5. Wizarr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Wizarr's own page opens under **Settings**, then **People and access**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -53,9 +53,9 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-Wizarr's tab shows its address on your home network, under **Its web page**.
+Wizarr's page shows its address on your home network, under **Its web page**.
 
-1. On Wizarr's tab, under **Its web page**, select **Open Wizarr**. Its page opens in a new tab.
+1. On Wizarr's page, under **Its web page**, select **Open Wizarr**. Its page opens in a new tab.
 2. Make Wizarr's admin account. Anyone on your home network can open the page, so do this straight away.
 3. Add your Jellyfin in Wizarr: the address `http://host.docker.internal:8096` and the API key you made in Jellyfin.
 4. Choose the libraries each invitation gives, and an expiry if you want one, then make your first invitation link.
@@ -64,14 +64,14 @@ Invitation links work on your home network. For people away from home, use the [
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Wizarr**.
+1. Go to **Settings**, then **People and access**, then **Wizarr**.
 2. Under **Remove**, select **Remove Wizarr**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

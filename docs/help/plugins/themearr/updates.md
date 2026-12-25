@@ -26,7 +26,7 @@ Added:
 
 - Themearr as a plug-in, outside the main install, on its own page on your home network.
 - **Reads your films from Reelix** with nothing to enter: Starboard gives Themearr Reelix's address and key, and its films folder.
-- **Your RapidAPI key** in its settings in Starboard, and the access token for Themearr's own page on its tab.
+- **Your RapidAPI key** in its settings in Starboard, and the access token for Themearr's own page.
 - **A card** with how many films have a theme tune.
 
 ## How an update is kept safe
@@ -40,14 +40,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Themearr has an **Update** chip in **Manage**.
-2. Select **Themearr** to open its tab.
+2. Select **Themearr** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Themearr**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Themearr's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Themearr's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

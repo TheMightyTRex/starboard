@@ -38,7 +38,7 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, UPS and power has an **Update** chip in **Manage**.
-2. Select **UPS and power** to open its tab.
+2. Select **UPS and power** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update UPS and power**.
 5. When the dialog says it is updated, select **Done**.

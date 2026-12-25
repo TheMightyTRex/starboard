@@ -32,14 +32,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, it has an **Update** chip in **Manage**.
-2. Select **Calibre library maker** to open its tab.
+2. Select **Calibre library maker** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version, enter your Starboard password, and select **Update Calibre library maker**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On its tab, in **Versions**, select **Roll back to** and the version you had.
+1. On its page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 
 ## Find out more

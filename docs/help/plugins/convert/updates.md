@@ -28,7 +28,7 @@ Added:
 
 ## How an update is kept safe
 
-- Before an update, Starboard asks Convert to finish. If a file is being converted, the update waits up to 50 seconds and then says it is busy, so a long conversion is never cut short by surprise. Select **Stop converting** first to update straight away.
+- Before an update, Starboard asks Convert to finish. If a file is being converted, the update waits up to 50 seconds, then says it is busy. A long conversion is never cut short by surprise. Select **Stop converting** first to update straight away.
 - A half-made copy left when it stopped is removed when it starts again. Originals are never touched by an update.
 - Starboard waits for it to answer its health check. If it does not, Starboard goes back to the version you had by itself.
 - **Roll back** brings back the older version and your settings. The list of files tried and the holding folder are kept.
@@ -36,14 +36,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Convert has an **Update** chip in **Manage**.
-2. Select **Convert** to open its tab.
+2. Select **Convert** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version, enter your Starboard password, and select **Update Convert**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On its tab, in **Versions**, select **Roll back to** and the version you had.
+1. On its page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

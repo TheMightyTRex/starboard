@@ -34,7 +34,7 @@ Shows how much space Direct play has saved, with how many files are fixed and ho
 | **Done** | Every file is checked and nothing is left to do. New films and series are checked when it next runs. |
 | **Needs setting up** | On the **Direct play** card only: no device is chosen in **Devices**. The card says "No devices chosen". |
 
-The band's time on the **Space saved by Direct play** card is when the last file was fixed. If a pass goes wrong, the cards do not say so. The **Files** page on its tab says "The last pass did not finish" and why.
+The band's time on the **Space saved by Direct play** card is when the last file was fixed. If a pass goes wrong, the cards do not say so. The **Files** section of its page says "The last pass did not finish" and why.
 
 ## Add it to your dashboard
 

@@ -12,11 +12,11 @@ Starboard gives these to Navidrome when it starts, so a change takes effect afte
 
 ## Scan now
 
-From version 1.3.0, **Scan now** on Navidrome's tab asks Navidrome to scan the music folder straight away. Navidrome has
+From version 1.3.0, **Scan now** on Navidrome's page asks Navidrome to scan the music folder straight away. Navidrome has
 no API key, so Starboard signs in as one of its admins:
 
 1. In Navidrome, make a note of an admin's user name and password. The first account you made is an admin.
-2. On Navidrome's tab in Starboard, under **Scan now**, enter the **Admin user name** and **Admin password**.
+2. On Navidrome's page in Starboard, under **Scan now**, enter the **Admin user name** and **Admin password**.
 3. Select **Save**, then enter your Starboard password.
 4. Select **Scan now**. Starboard says when Navidrome has started the scan.
 

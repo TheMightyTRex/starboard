@@ -1,11 +1,11 @@
 # Seerr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Seerr has no settings in Starboard. Everything else is set in the app itself, on its own page: open it with **Open Seerr** on its tab.
+Seerr has no settings in Starboard. Everything else is set in the app itself, on its own page: open it with **Open Seerr** on its page.
 
 ## Buttons that run in Seerr
 
-From version 1.2.0, Seerr's tab has these buttons under **Actions**. Each runs one of Seerr's own jobs:
+From version 1.2.0, Seerr's page has these buttons under **Actions**. Each runs one of Seerr's own jobs:
 
 - **Scan the Jellyfin libraries now** reads every Jellyfin library again.
 - **Check what was added recently** reads only what Jellyfin added lately, which is quicker.
@@ -17,7 +17,7 @@ listed under **What it asked other apps to do**.
 
 ## Buttons
 
-Seerr's tab, in **Settings**, then **Plug-ins**, then **Seerr**, has these buttons:
+Seerr's page, in **Settings**, then **People and access**, then **Seerr**, has these buttons:
 
 - **Open Seerr** opens its own page in a new tab. It is there while it is active.
 - **Turn on** starts it, and Starboard chooses a free port for its page. **Turn off** stops it and keeps its folder.

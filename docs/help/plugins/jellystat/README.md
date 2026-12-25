@@ -15,7 +15,11 @@ People who want every figure Jellystat gives (libraries, people, devices and a l
 
 1. Turn it on. Starboard gives Jellystat your Jellyfin's address and key, so you do not enter them.
 2. Choose **Open Jellystat** and make Jellystat's own account (the first one is its admin).
-3. Optional: **Restore a Jellystat backup**. Put a PostgreSQL backup of Jellystat's database (made with `pg_dump -Fc`) in `data/plugins/jellystat/data/main/restore` in Starboard's data folder. Enter its name in **Backup file to restore**, then choose **Restore the backup**. Starboard restores it into a new database first. Only when that works does it swap the new database in. It keeps the old database beside it and never deletes it. Jellystat's own JSON backups are restored in Jellystat itself.
+3. Optional: **Restore a Jellystat backup**. Put a PostgreSQL backup of Jellystat's database (made with `pg_dump -Fc`) in `data/plugins/jellystat/data/main/restore` in Starboard's data folder. Enter its name in **Backup file to restore**, then choose **Restore the backup**. 
+
+   Starboard restores it into a new database first. Only when that works does it swap the new database in. It keeps the old database beside it and never deletes it.
+
+   Jellystat's own JSON backups are restored in Jellystat itself.
 
 ## What it may do
 
@@ -46,6 +50,7 @@ What it uses when nobody is using it, measured with `tools/app_check.py` (median
 **Settings**, **Plug-ins**, Jellystat, **Remove**. Its containers stop and go and its key stops working. You choose
 where its folder goes, with everything it kept (settings, its database).
 Either it stays in `data/plugins/.removed`, or it moves to the holding folder in **System**, **Clean up**.
+
 From there you can put it back or delete it permanently. Starboard never deletes it. Your media folder is not touched.
 
 ## Licence

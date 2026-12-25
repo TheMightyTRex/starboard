@@ -6,7 +6,7 @@ Find what is wrong with Notifications, then follow the numbered answer.
 ```flow
 title: Find your answer
 start: Notifications is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active, but messages do not arrive -> q2
@@ -27,7 +27,7 @@ q2: What does the card or test say?
 
 ## Start it again
 
-1. On Notifications' tab, read the message under its state: it says why it stopped.
+1. On Notifications' page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../notifications/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -38,14 +38,14 @@ It rests 5 minutes after the last message, and Starboard wakes it for the next e
 
 Your Starboard's plug-in API is outside what this version of Notifications works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Turn on a channel
 
 "No channel is active. Turn one on in Settings, Plug-ins, Notifications." means it has nowhere to send.
 
-1. Go to **Settings**, then **Plug-ins**, then **Notifications**.
+1. Go to **Settings**, then **Display and alerts**, then **Notifications**.
 2. Fill in the details for one way to send, such as **Email**, and select **Save**.
 3. Select its test button, such as **Send a test email**.
 4. When the test arrives, turn on **Send by** that channel.
@@ -93,7 +93,7 @@ When the card says a message was sent but nobody saw it:
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

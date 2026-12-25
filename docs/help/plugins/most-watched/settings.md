@@ -1,7 +1,7 @@
 # Most watched: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Most watched's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Most watched**. Starboard draws them and keeps them; secrets are never shown again once saved.
+Most watched's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Most watched**. Starboard draws them and keeps them; secrets are never shown again once saved.
 
 ## Settings
 

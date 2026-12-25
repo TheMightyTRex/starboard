@@ -34,7 +34,7 @@ These figures are the most it may use.
 2. Under **Network**, find **Line speed** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Line speed**. To stop, select **Cancel**: nothing is installed.
-5. Line speed's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Line speed's own page opens under **Settings**, then **Keep it healthy**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
@@ -48,7 +48,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-1. Go to **Settings**, then **Plug-ins**, then **Line speed**.
+1. Go to **Settings**, then **Keep it healthy**, then **Line speed**.
 2. In **Test at**, enter an hour when nothing is downloading, from 0 to 23. The default is 4, for 04:00.
 3. In **Test size**, enter how many MB each test downloads. The default is 25 MB.
 4. Add its cards to your dashboard. Read [Dashboard card](../line-speed/dashboard-card.md).
@@ -56,14 +56,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Line speed**.
+1. Go to **Settings**, then **Keep it healthy**, then **Line speed**.
 2. Under **Remove**, select **Remove Line speed**.
 3. Choose where its folder goes. **Keep it with Starboard's data** puts it in `data/plugins/.removed`. **Move it to the holding folder** lists it in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

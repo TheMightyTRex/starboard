@@ -1,7 +1,7 @@
 # Posterizarr: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Posterizarr's settings are on its own tab: go to **Settings**, then **Plug-ins**, then **Posterizarr**. Starboard draws them and keeps them; secrets are never shown again once saved. Posterizarr's own page has many more choices.
+Posterizarr's settings are on its page in Settings: go to **Settings**, then **Watch and listen**, then **Posterizarr**. Starboard draws them and keeps them; secrets are never shown again once saved. Posterizarr's own page has many more choices.
 
 ## Posters
 

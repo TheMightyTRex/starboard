@@ -5,7 +5,7 @@ Calibre library maker has no dashboard card. A card would ask it for its state, 
 
 ## Where to check on it
 
-- Go to **Settings**, then **Plug-ins**, then **Calibre library maker**. The page shows how far a run has got.
+- Go to **Settings**, then **Watch and listen**, then **Calibre library maker**. The page shows how far a run has got.
 
 ## Find out more
 

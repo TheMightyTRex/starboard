@@ -1612,7 +1612,7 @@ function takeoverSection() {
           // DASH-129: the old apps may have needed no password, because qBittorrent lets their addresses in.
           q.allow_list?.length ? notice("info", "Your old apps did not need qBittorrent's password",
             `qBittorrent lets in addresses from ${q.allow_list.join(", ")} without one (its allow list in Options, Web UI). Reelix reaches qBittorrent by its name, from an address that may not be on that list, so give the password in this section.`) : null,
-          field("qBittorrent's password (optional)", qbit, { hint: `What it is for: Reelix needs it to send downloads to qBittorrent. ${userLine} Starboard checks it with qBittorrent first and keeps it only in Reelix. Leave it empty to connect qBittorrent later in Settings, Reelix, Download apps. A fixed address Reelix has for it, such as Gluetun's IP address, still becomes its name.` }),
+          field("qBittorrent's password (optional)", qbit, { hint: `What it is for: Reelix needs it to send downloads to qBittorrent. ${userLine} Starboard checks it with qBittorrent first and keeps it only in Reelix. Leave it empty to connect qBittorrent later in Settings, Find and download, Download apps. A fixed address Reelix has for it, such as Gluetun's IP address, still becomes its name.` }),
           el("label", { class: "check" }, hold, el("span", { class: "check__text" }, el("strong", { text: "Hold the sites to search" }),
             el("span", { class: "check__hint", text: "Turned off in Reelix after the move, so only your old apps search until Starboard runs your apps. Turn them on in the review step." })))),
         el("div", { class: "actions" }, preview), shown,

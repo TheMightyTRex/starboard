@@ -23,7 +23,7 @@ q: What does its card say?
 
 ## Start the first read
 
-The first read starts within 6 hours of turning it on. To start it now, go to **Settings**, **Plug-ins**, **AudioBookBay (cached)** and select **Read the site now**. A read takes about 20 minutes.
+The first read starts within 6 hours of turning it on. To start it now, go to **Settings**, **Find and download**, **AudioBookBay (cached)** and select **Read the site now**. A read takes about 20 minutes.
 
 ## The site asked it to wait
 
@@ -47,7 +47,9 @@ Under **What is in the cache** the number of audiobooks should be more than 0. I
 
 ## Check Search the sites
 
-Under **Discover**, **Search**, **Search the sites**, choose **Audiobooks** and leave the site choice on all sites. Starboard asks the cache first. If the page says "Not in the cache; searched the sites through Reelix", the cache had no match for the words, the plug-in is turned off, or it did not answer, and the page gives the reason when there is one. Use at least 2 letters, and words from the title or the author. A book the plug-in has not read yet is not in the cache, so **Read the site now** in **Settings**, **Plug-ins**, **AudioBookBay (cached)** may help. This needs the Starboard release after 0.46.3.
+Under **Discover**, **Search**, **Search the sites**, choose **Audiobooks** and leave the site choice on all sites. Starboard asks the cache first. The page may say "Not in the cache; searched the sites through Reelix". Then the cache had no match, the plug-in is turned off, or it did not answer, and the page gives any reason.
+
+Use at least 2 letters, and words from the title or the author. A book the plug-in has not read yet is not in the cache, so **Read the site now** in **Settings**, **Find and download**, **AudioBookBay (cached)** may help. This needs the Starboard release after 0.46.3.
 
 ## Find out more
 

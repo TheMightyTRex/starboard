@@ -22,7 +22,7 @@ The catalogue offers each Starboard the newest version it can run, so an older S
 Changed:
 
 - **Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed.
-- **Correct steps:** adding it from elsewhere names **Catalogue** and **The plug-in's manifest address**, and removing Tdarr from the main install goes through **Settings**, **Apps**, **Install apps**.
+- **Correct steps:** adding it from elsewhere names **Catalogue** and **The plug-in's manifest address**. Removing Tdarr from the main install goes through **Settings**, **Apps**, **Install apps**.
 
 ## What is new in 1.1.1
 
@@ -69,14 +69,14 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Tdarr has an **Update** chip in **Manage**.
-2. Select **Tdarr** to open its tab.
+2. Select **Tdarr** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Tdarr**.
 5. When the dialog says it is updated, select **Done**.
 
 ## Roll it back
 
-1. On Tdarr's tab, in **Versions**, select **Roll back to** and the version you had.
+1. On Tdarr's page, in **Versions**, select **Roll back to** and the version you had.
 2. Enter your Starboard password and select **Roll back**.
 3. When the dialog says it is back on that version, select **Done**.
 

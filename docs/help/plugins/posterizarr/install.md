@@ -48,7 +48,7 @@ Its image is about 0.9 GB to download, as it brings PowerShell and ImageMagick.
 2. Under **Apps you can add**, find **Posterizarr** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Posterizarr**. To stop, select **Cancel**: nothing is installed.
-5. Posterizarr's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. **Make posters** is off, so it makes nothing yet.
+5. Posterizarr's own page opens under **Settings**, then **Watch and listen**, and Starboard turns it on. Under **General**, its **State** says **Active**. **Make posters** is off, so it makes nothing yet.
 
 ### Add it by its address
 
@@ -62,22 +62,22 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Set it up
 
-1. On Posterizarr's tab, under **Artwork sources**, enter the **TMDB read access token**.
+1. On Posterizarr's page, under **Artwork sources**, enter the **TMDB read access token**.
 2. Under **Posters**, choose the **Style** and the hour it runs each night.
 3. Turn on **Make posters** and select **Save**.
 4. To start now, select **Run now**. The first run reads every library and can take an hour or more.
-5. To open Posterizarr's own page, open **Sign in to Posterizarr** on its tab for the user name and password, then select **Open Posterizarr** under **Its web page**.
+5. To open Posterizarr's own page, open **Sign in to Posterizarr** on its page for the user name and password. Then select **Open Posterizarr** under **Its web page**.
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Posterizarr**.
+1. Go to **Settings**, then **Watch and listen**, then **Posterizarr**.
 2. Under **Remove**, select **Remove Posterizarr**.
 3. Choose where its folder goes. **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go. Nothing is deleted: the artwork stays in Jellyfin.
 
-To stop it making posters for a while, turn off **Make posters** and select **Save**. To stop it altogether, select **Turn off** on its tab: its settings and folder are kept.
+To stop it making posters for a while, turn off **Make posters** and select **Save**. To stop it altogether, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

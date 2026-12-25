@@ -28,14 +28,14 @@ None: it runs no container.
 2. Under **Appearance**, find **Styles** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Styles**. To stop, select **Cancel**: nothing is installed.
-5. Styles' own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Styles' own page opens under **Settings**, then **Display and alerts**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 6. Select **Display** in the header.
 7. Under **Style**, choose a style.
 8. Select **Done**.
 
 ### Add it by its address
 
-On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**, then select **What it does** and carry on from step 3:
+On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**. Then select **What it does** and carry on from step 3:
 
 ```text
 https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/styles/starboard-plugin.json
@@ -45,14 +45,14 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Styles**.
+1. Go to **Settings**, then **Display and alerts**, then **Styles**.
 2. Under **Remove**, select **Remove Styles**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its styles are no longer offered in **Display**. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab. While it is off, its styles are not offered in **Display**.
+To stop it for a while instead, select **Turn off** on its page. While it is off, its styles are not offered in **Display**.
 
 ## Find out more
 

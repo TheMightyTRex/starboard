@@ -50,7 +50,7 @@ Its own image, `ghcr.io/themightytrex/starboard-plugin-philips-hue`, built for a
 ## Tests and pictures
 
 - `python3 -m unittest tests.test_philips_hue`: 31 tests against [`tests/hue_mock_bridge.py`](https://github.com/TheMightyTRex/starboard-plugins/blob/main/tests/hue_mock_bridge.py), a made-up bridge over HTTPS (needs `openssl` to make its certificate). It has not been tried on a real bridge yet.
-- `tools/hue_screens/run.sh`: runs the plug-in locked down as Starboard does against the made-up bridge. It checks its tabs with axe, a Tab walk and the reading order. It also takes the pictures. `tools/hue_screens/markup.py` then marks up the help pictures in `help/images/philips-hue`.
+- `tools/hue_screens/run.sh`: runs the plug-in locked down as Starboard does against the made-up bridge. It checks its pages with axe, a Tab walk and the reading order. It also takes the pictures. `tools/hue_screens/markup.py` then marks up the help pictures in `help/images/philips-hue`.
 
 ## Find out more
 

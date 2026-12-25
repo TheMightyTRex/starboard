@@ -40,12 +40,12 @@ Measured, as Starboard runs it (22 December 2026), with 446 books by 109 authors
 1. Go to **Settings**, then **Plug-ins**, then **Catalogue**.
 2. Under **Books**, select **Audiobook server**, then **Add**.
 3. Read what it may do, enter your Starboard password and select **Add**.
-4. When it says it is added, go to its tab and copy the address under **Address for your listening app**.
+4. When it says it is added, go to its page and copy the address under **Address for your listening app**.
 5. In your listening app, add an OPDS catalogue with that address.
 
 ## Remove it
 
-1. On its tab, select **Remove**.
+1. On its page, select **Remove**.
 2. Enter your Starboard password and select **Remove**.
 
 Your audiobooks are not touched. Its own folder is kept until you delete it.

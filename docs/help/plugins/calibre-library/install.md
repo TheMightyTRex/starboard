@@ -51,7 +51,7 @@ https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/calibre-l
 
 ## Make your library
 
-1. Go to **Settings**, then **Plug-ins**, then **Calibre library maker**.
+1. Go to **Settings**, then **Watch and listen**, then **Calibre library maker**.
 2. Read **What Make the library will do**: the number of books, the room and the time.
 
 ![Calibre library maker's page, with What Make the library will do, the number of books, the room needed and the time (step 1), outlined](../../images/plugins/calibre-library/make-1-plan.png)
@@ -69,7 +69,7 @@ Run it again when new books arrive. Select **Stop** to end a run after the books
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Calibre library maker**.
+1. Go to **Settings**, then **Watch and listen**, then **Calibre library maker**.
 2. Under **Remove**, select **Remove Calibre library maker**.
 3. Choose where its folder goes, enter your Starboard password and select **Remove**.
 

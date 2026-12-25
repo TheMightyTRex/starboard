@@ -10,7 +10,7 @@ Shows how many pictures Posterizarr has made, and how many items are still witho
 - **How often it updates:** every 10 minutes while the dashboard is open. Nothing is asked while the browser tab is hidden.
 - **Example:** 1,240 pictures made. 12 items still without artwork.
 
-**Run now**, on its tab, starts a run straight away. A message says whether it started.
+**Run now**, on its page, starts a run straight away. A message says whether it started.
 
 ## What the status says
 

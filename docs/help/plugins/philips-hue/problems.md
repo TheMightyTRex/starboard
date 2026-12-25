@@ -1,12 +1,12 @@
 # Philips Hue: Problems
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Find what is wrong with Philips Hue from what its tab or its cards say, then follow the numbered answer.
+Find what is wrong with Philips Hue from what its page or its cards say, then follow the numbered answer.
 
 ```flow
 title: Find your answer
 start: Philips Hue is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Needs an update -> 1
   Active, but something is wrong -> q2
 q2: What is wrong?
@@ -31,7 +31,7 @@ q2: What is wrong?
 
 ## Start it again
 
-1. On its tab, read the message under its state: it says why it stopped.
+1. On its page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it says **Needs an update**, your Starboard's plug-in API is older than 1.16: update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -53,7 +53,7 @@ The page waits 90 seconds for the link button. If it was not pressed in time:
 
 ## Check the bridge is on the network
 
-Its tab and cards say "The bridge at" its address "did not answer".
+Its page and cards say "The bridge at" its address "did not answer".
 
 1. Check the bridge's light shows it is on and connected, and that the Hue app reaches it.
 2. Check the address in the Hue app: a router can give the bridge a new address. If it changed, remove the bridge on **Bridge** and pair again with the new one. To stop it changing, reserve the address for the bridge in your router.
@@ -102,7 +102,7 @@ A light says **Not reachable** when the bridge cannot reach it.
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
+If none of these helps, tell its maker, with what its page and the cards say: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues).
 
 ## Find out more
 

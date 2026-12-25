@@ -39,11 +39,11 @@ Measured:
 2. Under **Network**, find **Remote access** and select **Install…**.
 3. A slide-out opens with what it can read, change and reach. Read it all.
 4. Enter your Starboard password and select **Install Remote access**. To stop, select **Cancel**: nothing is installed.
-5. Remote access's own tab opens under **Settings**, then **Plug-ins**, and Starboard turns it on: its **State**, in **General**, says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
+5. Remote access's own page opens under **Settings**, then **People and access**, and Starboard turns it on. Under **General**, its **State** says **Active**. If it needs settings first, it says what to enter: save them, then select **Turn on**.
 
 ### Add it by its address
 
-On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**, then select **What it does** and carry on from step 3:
+On the **Catalogue** page, under **Add one from elsewhere**, paste this into **The plug-in's manifest address**. Then select **What it does** and carry on from step 3:
 
 ```text
 https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/remote-access/starboard-plugin.json
@@ -56,7 +56,7 @@ Or run its installer, `install.py` in its folder, on any computer with Python, a
 Your phone joins your own private network, a tailnet, and the shared apps answer there. Nothing is open to the internet.
 
 1. In your own Tailscale admin page, go to **Settings**, then **Keys**, and make an auth key. It starts with `tskey-auth-`.
-2. In Starboard, go to **Settings**, then **Plug-ins**, then **Remote access**.
+2. In Starboard, go to **Settings**, then **People and access**, then **Remote access**.
 3. In **Connect with**, choose **Tailscale (recommended)**.
 4. In **Tailscale auth key**, paste the key.
 5. Select **Save**.
@@ -73,7 +73,7 @@ You get a web address of your own, such as `https://tv.example.org`, through Clo
 1. In Cloudflare's dashboard, go to **Networks**, then **Tunnels**, and copy your tunnel's token. The whole command Cloudflare shows is fine too.
 2. In Cloudflare, add a public hostname for each app, pointing at `http://localhost:8095` for Starboard, `http://localhost:8096` for Jellyfin or `http://localhost:13378` for Audiobookshelf, and nothing else.
 3. Protect Starboard's hostname with Cloudflare Access. Without it, Remote access stops the tunnel.
-4. In Starboard, go to **Settings**, then **Plug-ins**, then **Remote access**.
+4. In Starboard, go to **Settings**, then **People and access**, then **Remote access**.
 5. In **Connect with**, choose **Cloudflare Tunnel**.
 6. In **Cloudflare Tunnel token**, paste the token.
 7. Select **Save**.
@@ -84,14 +84,14 @@ Cloudflare's terms limit how much video its free service carries, so use Tailsca
 
 ## Remove it
 
-1. Go to **Settings**, then **Plug-ins**, then **Remote access**.
+1. Go to **Settings**, then **People and access**, then **Remote access**.
 2. Under **Remove**, select **Remove Remote access**.
 3. Choose where its folder goes: **Keep it with Starboard's data** (in `data/plugins/.removed`) or **Move it to the holding folder**. The holding folder is listed in **System**, **Clean up**, where you can put it back or delete it for good.
 4. Enter your Starboard password and select **Remove**.
 
 Its containers stop and go, and its API key stops working. Nothing is deleted.
 
-To stop it for a while instead, select **Turn off** on its tab: its settings and folder are kept.
+To stop it for a while instead, select **Turn off** on its page: its settings and folder are kept.
 
 ## Find out more
 

@@ -36,7 +36,7 @@ Added:
 ## Update it
 
 1. Go to **Settings**, then **Plug-ins**. When a newer version is known, Backups watch has an **Update** chip in **Manage**.
-2. Select **Backups watch** to open its tab.
+2. Select **Backups watch** to open its page.
 3. In **Versions**, select **Update to** and the new version.
 4. Read **What is new since** your version and **How the update is kept safe**, enter your Starboard password, and select **Update Backups watch**.
 5. When the dialog says it is updated, select **Done**.

@@ -1,12 +1,12 @@
 # Kavita: Problems
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Find what is wrong with Kavita from what its tab says or what happens, then follow the numbered answer.
+Find what is wrong with Kavita from what its page says or what happens, then follow the numbered answer.
 
 ```flow
 title: Find your answer
 start: Kavita is not working as it should
-q: What does its tab say?
+q: What does its page say?
   Failed or Not answering -> 1
   Needs an update -> 2
   Active -> q2
@@ -27,7 +27,7 @@ q2: What is wrong?
 
 ## Start it again
 
-1. On Kavita's tab, read the message under its state: it says why it stopped.
+1. On Kavita's page, read the message under its state: it says why it stopped.
 2. Select **Try again**.
 3. If it stopped soon after an update, select **Roll back to** and the version you had. Read [Updates](../kavita/updates.md).
 4. Still failing: go to **System**, then **Logs**, and find its name.
@@ -36,12 +36,12 @@ q2: What is wrong?
 
 Your Starboard's plug-in API is outside what this version of Kavita works with, so Starboard stopped it.
 
-1. Select **Check for an update** on its tab.
+1. Select **Check for an update** on its page.
 2. If there is none, update Starboard. Read [Update Starboard](../../topics/update-starboard.md).
 
 ## Open its web page
 
-1. Go to **Settings**, then **Plug-ins**, then **Kavita**.
+1. Go to **Settings**, then **Watch and listen**, then **Kavita**.
 2. Check its state is **Active**. If not, select **Turn on**.
 3. In **Its web page**, select **Open Kavita**. Use the address shown there: Starboard chooses the port, 5000 when it is free, so it may be a different one.
 4. Open it from a device on your home network. The page is not on the internet.
@@ -72,10 +72,12 @@ The main install can also add Kavita, in **Install apps**, **Ebooks**. With both
 
 ## Repair the first account
 
-Kavita 1.1.1 and earlier made a sign-in key that was too short for Kavita. Making the first account then ended with "400 Error, Something went wrong when registering user". Version 1.1.2 makes a long enough key for a new install. An install made before it keeps the short key, because Starboard never writes over a file Kavita keeps in its own folder. That install needs one repair.
+Kavita 1.1.1 and earlier made a sign-in key that was too short for Kavita. Making the first account then ended with "400 Error, Something went wrong when registering user". Version 1.1.2 makes a long enough key for a new install.
+
+An install made before it keeps the short key, because Starboard never writes over a file Kavita keeps in its own folder. That install needs one repair.
 
 1. Update Kavita to 1.1.2. Read [Updates](../kavita/updates.md).
-2. On Kavita's tab, select **Turn off**.
+2. On Kavita's page, select **Turn off**.
 3. In Starboard's data folder, open `plugins/kavita/app` and move `appsettings.json` out of it, to a folder of your own. Starboard writes a new one with a long key the next time it starts.
 4. Select **Turn on** and make the first account again.
 
@@ -83,7 +85,7 @@ No account or library was made by the failed attempt, so nothing else needs to b
 
 ## Report a problem
 
-If none of these helps, tell its maker, with what its tab says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues). For a problem inside Kavita itself, read [Kavita's own help](https://www.kavitareader.com).
+If none of these helps, tell its maker, with what its page says: [the plug-ins' issues on GitHub](https://github.com/TheMightyTRex/starboard-plugins/issues). For a problem inside Kavita itself, read [Kavita's own help](https://www.kavitareader.com).
 
 ## Find out more
 

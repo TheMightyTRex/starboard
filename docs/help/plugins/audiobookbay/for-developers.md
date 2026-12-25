@@ -18,7 +18,9 @@ How it is built, for anyone who wants to change it or make one like it. It is MI
 - One container on the VPN network, Python's standard library only. It reads the site through the VPN, or, if you choose, through Starboard's fetch (`fetch` permission and the site names in `fetch`).
 - A Starboard job runs every 6 hours and only starts a read when one is due (every 3 days by default). The read runs in the background.
 - Search is SQLite FTS5: every word that is not a stop word must match, best match first, with the title and author counting most.
-- The Discover page is Starboard's `discover` field (API 1.29): Starboard POSTs `/discover` for each view and search, and `/item` for Add, which answers a magnet link that Starboard sends to Reelix. The plug-in never has Reelix's key.
+- The Discover page is Starboard's `discover` field (API 1.29): Starboard POSTs `/discover` for each view and search, and `/item` for Add.
+
+  The answer to `/item` is a magnet link, which Starboard sends to Reelix. The plug-in never has Reelix's key.
 - `POST /search` is for Search the sites. Starboard sends `{"q": "words", "limit": 20}` under **Audiobooks** before it asks Reelix, and the plug-in answers `{"source", "total", "results"}`. Each result has a text `id` (the one `/item` takes), `title` (with the author), `size` in bytes, `published`, `info_url` (the audiobook's page) and `categories` (`[3030]`). Fewer than 2 letters gives no results, and `limit` is at most 100.
 - When the cache answers with no results, is turned off or does not answer, Starboard searches the sites through Reelix as before. **Get** on a cached row goes through `/item`, the same as **Add** on Discover.
 
