@@ -9,7 +9,8 @@
  "licence": "MIT",
  "homepage": "https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/set-up-live-tv.md",
  "support_url": "https://github.com/TheMightyTRex/starboard/issues",
- "starboard_api": ">=1.38 <2.0",
+ "starboard_api": ">=1.39 <2.0",
+ "settings_group": "watch",
  "capabilities": {"needs": ["jellyfin-operations-more"]},
  "permissions": ["network:lan", "jellyfin:refresh", "jellyfin:read"],
  "containers": [

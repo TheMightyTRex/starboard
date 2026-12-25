@@ -1,5 +1,6 @@
-"""Settings, Plug-ins: each plug-in's tab has its own icon (owner, 26 November 2026: "It is hard to know which one is which
-on the phone"). The icons come from the shared line icon set by plug-in id, with a neutral one for the rest."""
+"""Each plug-in has its own icon (owner, 26 November 2026: "It is hard to know which one is which on the phone"). The icons
+come from the shared line icon set by plug-in id, with a neutral one for the rest. Since DASH-781 (plug-in API 1.39) the
+icon shows beside the plug-in's name on the Settings home and in Settings by plug-in, not on a tab of its own."""
 import json
 import os
 import re
@@ -14,7 +15,7 @@ def read(*p):
 
 
 def tab_icons():
-    body = re.search(r"const PLUGIN_TAB_ICONS = \{(.*?)\};", read("web", "js", "common.js"), re.S).group(1)
+    body = re.search(r"const PLUGIN_ICONS = \{(.*?)\};", read("web", "js", "common.js"), re.S).group(1)
     return dict(re.findall(r'"([a-z0-9-]+)": "([a-z0-9-]+)"', body))
 
 
@@ -37,12 +38,12 @@ class PluginTabIcons(unittest.TestCase):
         self.assertEqual(sorted(ids - set(tab_icons())), [])
 
     def test_a_plug_in_without_one_gets_the_neutral_puzzle_piece(self):
-        self.assertIn('icon(p.icon || PLUGIN_TAB_ICONS[p.id] || "puzzle")', read("web", "js", "common.js"))
+        self.assertIn('p.icon || PLUGIN_ICONS[p.id] || "puzzle"', read("web", "js", "common.js"))
 
     def test_the_icon_is_hidden_from_screen_readers_and_the_name_stays_as_text(self):
         js = read("web", "js", "common.js")
-        self.assertIn('a.querySelector(".menu-tabs__label").textContent = p.name', js)
         self.assertIn('svg.setAttribute("aria-hidden", "true")', js)  # icon() is decorative beside the name
+        self.assertIn('el("span", { text: i.title })', read("web", "js", "settings-home.js"))
 
     def test_every_second_level_row_condenses_the_same_way(self):
         """Design system menu rows (owner, 26 November 2026): the rule the Plug-ins row had is the rule of every 2nd level row."""
@@ -57,8 +58,11 @@ class PluginTabIcons(unittest.TestCase):
         self.assertIn("a.dataset.tooltip = a.textContent.trim()", js)
         self.assertIn("ArrowRight", js)
 
-    def test_plug_in_tabs_added_after_the_header_was_measured_are_measured_again(self):
-        self.assertIn("SharedComponents?.fitHeader(nav.closest", read("web", "js", "common.js"))
+    def test_plug_ins_have_no_tabs_of_their_own_in_the_menu(self):
+        """DASH-781: a plug-in's settings sit in a Settings group and in Settings by plug-in, not in a tab."""
+        js = read("web", "js", "common.js")
+        self.assertNotIn("function pluginTabs", js)
+        self.assertNotIn('nav[aria-label="Plug-ins"]', js)
 
     def test_a_notice_with_buttons_puts_them_on_their_own_row_on_a_phone(self):
         # the fix is in the design system's library (components.css), not in a copy of it for this app

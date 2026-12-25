@@ -130,6 +130,23 @@ What each part does:
 - `cards` adds one `stat` card. `format` is `duration`, so Starboard shows the seconds as a time. `example` is
   what `/card` answers. The tester checks it has the right shape.
 
+### When you add settings
+
+Hello card has no settings. When yours has some, decide where they go before you write them. Starboard groups
+settings by the job they do, not by the plug-in that keeps them. **The rule for a new plug-in setting:**
+
+1. Put it in the group of the job it does for the person, named in `settings_group`. With no `settings_group`, it
+   goes in Apps and plug-ins.
+2. If Starboard already has that setting, such as download hours, alerts, people or sign-in, use Starboard's. Do not
+   add a second one.
+3. It shows once, with a **Plug-in** tag, and the Settings search finds it.
+4. It is never a new tab or menu item.
+5. A setting people rarely change has `"advanced": true`.
+
+For example, a plug-in that sets when downloads run uses Starboard's download hours. A plug-in whose settings choose
+sites to search names `"settings_group": "find"` and `>=1.39` in `starboard_api`. Read
+[Where its settings go](plugin-manifest-reference.md#where-its-settings-go-settings_group).
+
 ## 5. Test it
 
 The tester checks the manifest against Starboard's rules, accessibility always included, and says how to fix each
@@ -187,10 +204,10 @@ and only while a dashboard with the card is open.
 
 1. Change `server.py`, then build, push and pin again, as in step 6.
 2. Raise `version` in the manifest, such as `0.1.1`.
-3. While you develop, select **Remove** on the plug-in's tab, then add the new manifest as in step 7. Its old
+3. While you develop, select **Remove** on the plug-in's page, then add the new manifest as in step 7. Its old
    folder is kept in `data/plugins/.removed`.
 
-Once the plug-in is in a catalogue, Starboard offers **Update to** and the new version on its tab. It keeps the
+Once the plug-in is in a catalogue, Starboard offers **Update to** and the new version on its page. It keeps the
 version before for **Roll back**. Read [Updates and Roll back](plugin-api-reference.md#updates-and-roll-back).
 
 ## If it does not work

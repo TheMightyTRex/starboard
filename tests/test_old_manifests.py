@@ -4,6 +4,7 @@
   `starboard_tested`, no `capabilities`) still passes the manifest check and the tester, and Starboard still runs it.
 - Every frozen manifest (tests/compat/frozen: one per shape from the plug-in collection's history, API 1.0 to 1.36)
   is still runnable, not only valid.
+- A manifest without `settings_group` (API 1.39) shows its settings in Apps and plug-ins, as before.
 - A part of the manifest that is going is listed with its dates and is never removed inside version 1, unless it is
   a security fix.
 """
@@ -11,9 +12,10 @@ import datetime as dt
 import glob
 import json
 import os
+import tempfile
 import unittest
 
-from starboard import deprecations, plugin_life, plugin_tester, plugins
+from starboard import deprecations, plugin_life, plugin_tester, plugins, plugins_admin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXAMPLE = os.path.join(HERE, "compat", "examples", "hello-card@api-1.0.json")
@@ -52,6 +54,17 @@ class OldExampleManifest(unittest.TestCase):
     def test_nothing_it_uses_is_going(self):
         self.assertEqual(deprecations.for_manifest(self.m), [])
 
+    def test_without_settings_group_its_settings_stay_in_apps_and_plug_ins(self):
+        """API 1.39 (DASH-781): a manifest from before settings_group still passes, and its settings show in Apps and
+        plug-ins, where every plug-in's settings were before."""
+        self.assertNotIn("settings_group", self.m)
+        self.assertEqual(plugins_admin.settings_group(self.m), "apps")
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(plugins_admin.folder(d, self.m["id"]))
+            with open(os.path.join(plugins_admin.folder(d, self.m["id"]), "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump(self.m, f)
+            self.assertEqual([p["group"] for p in plugins_admin.added(d)], ["apps"])
+
 
 class FrozenManifestsRun(unittest.TestCase):
     def test_there_are_frozen_manifests_up_to_recent_api_levels(self):
@@ -62,6 +75,13 @@ class FrozenManifestsRun(unittest.TestCase):
     def test_every_frozen_manifest_is_runnable(self):
         stopped = {os.path.basename(f): plugin_life.does_not_fit(load(f)) for f in FROZEN}
         self.assertEqual({k: v for k, v in stopped.items() if v}, {})
+
+    def test_no_frozen_manifest_needs_a_settings_group(self):
+        """None of them names settings_group (API 1.39), and each one's settings show in Apps and plug-ins."""
+        for f in FROZEN:
+            m = load(f)
+            self.assertNotIn("settings_group", m, f)
+            self.assertEqual(plugins_admin.settings_group(m), "apps", f)
 
 
 class GoingParts(unittest.TestCase):

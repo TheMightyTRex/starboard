@@ -2063,12 +2063,10 @@ function mediaServerTab(name, added) {
   });
 }
 
-// Settings, Plug-ins (DASH-318): the level 2 menu is Manage, Catalogue, then one tab for each plug-in added. Each tab has its own
-// icon, drawn in the menu's line style from the shared icon set (owner, 26 November 2026: "It is hard to know which one is which
-// on the phone"). The icon is chosen by plug-in id, from this list, so nothing is fetched and no plug-in logo is read for the menu
-// (a logo is a coloured tile, and reading one per tab would add a request each). A plug-in not in the list, such as one from
-// another catalogue, gets the neutral puzzle piece; its name still shows on the tab you are on and the tab with focus.
-const PLUGIN_TAB_ICONS = {
+// A plug-in's icon (DASH-604), drawn in the menu's line style from the shared icon set: its own (API 1.23), then this list by
+// plug-in id, then the neutral puzzle piece. Nothing is fetched and no logo is read. Settings by plug-in and the Settings home
+// show it beside the name. Plug-ins have no tabs of their own in the menu since DASH-781 (plug-in API 1.39).
+const PLUGIN_ICONS = {
   "audio-description": "mic", "audio-description-tracks": "headphones", "calibre-web": "book-copy", "checkrr": "file-search",
   "direct-play": "play", "disk-forecast": "hard-drive", "dns-blocking": "ban", "download-summary": "download",
   "home-assistant": "house", "jellystat": "chart-line", "kavita": "book-open-text", "library-cleanup": "sparkles",
@@ -2095,23 +2093,20 @@ function pluginDiscover(list) {
   }
 }
 
-function pluginTabs(list) {
-  const nav = $('.site-header__tabs nav[aria-label="Plug-ins"]');
-  if (!nav || !list.length) return;
-  const here = location.pathname.endsWith("/settings-plugin.html") ? new URLSearchParams(location.search).get("id") : null;
-  if (here) $$("a[aria-current]", nav).forEach((a) => a.removeAttribute("aria-current"));
-  const tpl = $("a", nav);
-  for (const p of list) {
-    const a = tpl.cloneNode(true);
-    a.href = `/settings-plugin.html?id=${encodeURIComponent(p.id)}`;
-    a.removeAttribute("aria-current");
-    if (p.id === here) a.setAttribute("aria-current", "page");
-    a.querySelector("svg")?.replaceWith(icon(p.icon || PLUGIN_TAB_ICONS[p.id] || "puzzle"));  // its own icon (API 1.23, DASH-604), then the list here, then the puzzle piece
-    a.querySelector(".menu-tabs__label").textContent = p.name;
-    nav.append(a);
-  }
-  // The tabs came after the header was measured: measure again, so the row condenses, scrolls or fits (design system, fitHeader).
-  window.SharedComponents?.fitHeader(nav.closest(".site-header"));
+function pluginIcon(p) { return p.icon || PLUGIN_ICONS[p.id] || "puzzle"; }
+
+// A plug-in's page (DASH-781): its breadcrumbs name the Settings group its settings are in, read from the Settings registry.
+async function pluginCrumbs(list) {
+  if (!location.pathname.endsWith("/settings-plugin.html")) return;
+  const p = list.find((x) => x.id === new URLSearchParams(location.search).get("id"));
+  const a = $$(".crumbs li a")[1];
+  if (!p || !a) return;
+  try {
+    const g = (await (await fetch("/settings-registry.json")).json()).groups.find((x) => x.id === p.group);
+    if (!g) return;
+    a.href = `/settings-group.html?group=${encodeURIComponent(g.id)}`;
+    a.textContent = g.title;
+  } catch { /* the crumbs still lead to Apps and plug-ins */ }
 }
 
 // Logos legible in light and dark (owner, 12 November 2026): a network's logo is measured once, in the first browser
@@ -2224,7 +2219,7 @@ async function startPage() {
     const added = new Set((session.plugins || []).map((p) => p.id));
     $$("[data-plugin]").forEach((n) => { n.hidden = !added.has(n.dataset.plugin); });
     pluginDiscover((session.plugins || []).filter((p) => p.discover));
-    pluginTabs(session.plugins || []);
+    pluginCrumbs(session.plugins || []);
     mediaServerTab(session.media_server, session.media_server_added);
     showVersion(session.version, session.repo, session.latest);
     upgradeNotice(session.upgrade);

@@ -86,7 +86,7 @@ class Registry(unittest.TestCase):
             self.assertEqual(all_ops[op_id]["permission"], perm, op_id)
             self.assertEqual(all_ops[op_id]["gate"], "none", op_id)
         self.assertIn("jellyfin-operations-more", plugin_capabilities.CAPABILITIES)
-        self.assertEqual(plugins.API_VERSION, "1.38.0")
+        self.assertGreaterEqual(tuple(int(x) for x in plugins.API_VERSION.split(".")), (1, 38, 0))
 
     def test_from_a_saved_apps_list_needs_where(self):
         raw = _load(ops.REGISTRY)

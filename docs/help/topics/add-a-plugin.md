@@ -30,17 +30,17 @@ is ready to use.
 
 4. To go ahead, enter your Starboard password and select **Install** and the plug-in's name. To stop, select
    **Cancel**: nothing is installed.
-5. The plug-in's own tab opens, under **Settings**, then **Plug-ins**, and Starboard turns it on: its state is
+5. The plug-in's own page opens, and Starboard turns it on: its state is
    **Active**. A plug-in that needs settings first says what to enter: save them, then select **Turn on**. To stop it
    later, select **Turn off** on the **General** tab, under **State**.
 
    When you turn a plug-in on again, Starboard first shows what it can read, change and reach, and what it runs.
    Select **Turn on** there to give it that access again.
 
-   ![The Styles plug-in's own tab, with its state and Turn off (step 5) outlined](../images/add-a-plugin-2-active.png)
+   ![The Styles plug-in's own page, with its state and Turn off (step 5) outlined](../images/add-a-plugin-2-active.png)
 
 6. For a plug-in with styles: select **Display** in the header of any page, then choose a style under **Style**.
-   The page changes straight away. You can also select **Use this style** on the plug-in's own tab. Read
+   The page changes straight away. You can also select **Use this style** on the plug-in's own page. Read
    [Change text size, theme and other display settings](display-and-accessibility.md#choose-a-style-from-a-plug-in).
 
    ![The Display panel, with the Style list (step 6) outlined](../images/add-a-plugin-3-style.png)
@@ -48,28 +48,23 @@ is ready to use.
 ### Manage your plug-ins
 
 **Settings**, then **Plug-ins**, then **Manage** lists every plug-in you added, with its state, **Settings**,
-**Turn on** or **Turn off**, and **Remove**. Each plug-in also has its own tab after **Catalogue**. Its first
+**Turn on** or **Turn off**, and **Remove**. Each plug-in has its own page. Its first
 tab, **General**, has a card each for **State**, **Versions**, **Jobs** (when it has any), **What it may do** and
 **Remove**. Its other tabs hold its settings, its own screens and its styles.
 
-### Find a plug-in's tab by its icon
+### Find a plug-in's settings
 
-Each plug-in you add has its own tab in **Settings**, then **Plug-ins**, after **Catalogue**. Every tab has its own
-icon in the menu's line style, such as a bell for **Notifications** and a palette for **Styles**. A plug-in with no
-icon of its own in Starboard shows a puzzle piece. On a phone, and whenever the names do not fit, the tabs show icons
-only; the names are still there:
+A plug-in has no tab of its own in the menu. Its settings sit in the Settings group of the job they do. A plug-in
+that finds sites to search is in **Find and download**, and Live TV is in **Watch and listen**. A plug-in that names
+no group is in **Apps and plug-ins**.
 
-1. Select the icon. The tab you are on shows its name beside the icon, and the bar under it marks it as the current tab.
-2. Move to a tab with the keyboard (press **Tab**). The tab with focus shows its name too.
-3. On a computer, point at an icon to read its name as a tooltip. A screen reader reads the name of every tab.
+1. Go to **Settings**, then **Plug-ins**, then **Manage**.
+2. Under **Settings by plug-in**, each plug-in you added is listed with its icon, its group and a **Plug-in** tag.
+   A bell is **Notifications**, for example. A plug-in with no icon of its own shows a puzzle piece.
+3. Select a plug-in to open its page.
 
-Each tab is at least 44 pixels wide, the size of a fingertip. Scroll the row sideways to reach the rest. Every row of tabs under the header works this way: read [Use menus that show icons only](../accessibility/menus-with-icons.md).
-
-![Settings, Plug-ins, on a computer: the tab for each plug-in has its own icon, and the Styles tab is outlined (step 1)](../images/add-a-plugin-8-tabs-computer.png)
-
-![Settings, Plug-ins, on a phone: icons only, with the Styles tab showing its name beside its icon (step 1)](../images/add-a-plugin-9-tabs-phone.png)
-
-![The same phone tabs in the Dark theme: the Notifications tab, which is open, and the Tdarr tab, which has focus, both show their name, and Tdarr is outlined (step 2)](../images/add-a-plugin-10-tabs-phone-dark.png)
+You can also search for the plug-in's name on the Settings home, or open its group. Read
+[What is in each Settings page](find-a-setting.md).
 
 ### Check which system a plug-in needs
 

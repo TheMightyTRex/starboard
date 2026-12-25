@@ -15,6 +15,16 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.39.0, 25 December 2026
+
+- **Added:** `settings_group`, the Settings group a plug-in's settings show in: `setup`, `find`, `watch`, `apps`,
+  `people`, `look`, `health` or `adv`. Starboard lists the plug-in in that group, on the Settings home and in its
+  search. Read [Where its settings go](plugin-manifest-reference.md#where-its-settings-go-settings_group).
+- **Added:** the capability `settings-group`, and `group` on each plug-in in `GET /api/session`.
+- **Added:** **Settings by plug-in** on the **Plug-ins** page, a list of every plug-in and the group of its settings.
+- **Changed:** a plug-in has no tab of its own in the **Plug-ins** menu. Its page and its address are the same.
+- Nothing was taken away. A manifest without `settings_group` still works, and its settings show in Apps and plug-ins.
+
 ## Plug-in API 1.38.0, 24 December 2026
 
 - **Added:** the capability `jellyfin-operations-more` and seven Jellyfin operations. Read [App operations](plugin-api-reference.md#app-operations-api-133).
