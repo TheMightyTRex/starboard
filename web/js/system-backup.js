@@ -787,8 +787,9 @@ async function showGoBack() {
 
 startPage().then((session) => {
   if (!session) return;
-  // The same script runs Settings, General, Backup/Logs and Settings, Updates, Restore (no download or server there).
-  if ($("#back-command")) { showGoBack(); showKeepVersions(); drawRestoreWizard($("#restore-wizard")); return; }
+  // Restore is on the Backups page since DASH-780: its parts first, then the backups.
+  if ($("#back-command")) { showGoBack(); showKeepVersions(); drawRestoreWizard($("#restore-wizard")); }
+  if (!$("#download")) return;
   $("#download").addEventListener("click", download);
   // Each tab asks for its own figures when it is first opened, not before (a hidden tab makes no request).
   whenOpen($("#full-body"), () => { loadFull(); loadServer(); });

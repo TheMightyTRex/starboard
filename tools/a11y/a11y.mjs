@@ -469,11 +469,9 @@ if (!pages.length || pages.some((p) => p.includes("settings-updates"))) {
     await scan("settings-updates.html, What is new");
     await page.keyboard.press("Escape");
     // About (DASH-408): the accessibility and lean sections, in a tab that is hidden until it is chosen.
-    await page.goto(`${base}/settings-updates.html`);
+    await page.goto(`${base}/settings-about.html`);  // About is its own page since DASH-780
     await settle();
-    await page.locator('[role="tab"]', { hasText: "About" }).click();
-    await page.waitForTimeout(300);
-    await scan("settings-updates.html, About");
+    await scan("settings-about.html, About");
     console.log("checked Check for updates, What is new and About");
   } catch (e) { add("settings-updates.html, What is new", "page", "error", why(e)); }
 }
