@@ -3,9 +3,9 @@
 
 # Prepare a Raspberry Pi
 
-Raspberry Pi Imager writes Raspberry Pi OS onto a microSD card and sets it up so that you can reach the Pi
-from your own computer, with no screen or keyboard on the Pi. At the end, the Pi starts on your home network,
-ready for [Connect to your server from another computer](connect-with-ssh.md).
+Raspberry Pi Imager writes Raspberry Pi OS onto a microSD card. It sets it up so you can reach the Pi from your own
+computer, with no screen or keyboard on the Pi. At the end, the Pi starts on your home network, ready for [Connect to
+your server from another computer](connect-with-ssh.md).
 
 ## Before you begin
 
@@ -20,9 +20,8 @@ ready for [Connect to your server from another computer](connect-with-ssh.md).
    [Raspberry Pi's software page](https://www.raspberrypi.com/software/).
 2. Put the microSD card in your computer and open Raspberry Pi Imager.
 3. For the device, choose your Raspberry Pi model.
-4. For the operating system, choose **Raspberry Pi OS (64-bit)**. On a Pi 3 or Zero 2 W you can choose
-   **Raspberry Pi OS Lite (64-bit)** from **Raspberry Pi OS (other)**: it has no desktop, which leaves more
-   memory for your apps.
+4. For the operating system, choose **Raspberry Pi OS (64-bit)**. On a Pi 3 or Zero 2 W you can choose **Raspberry Pi
+   OS Lite (64-bit)** from **Raspberry Pi OS (other)**. It has no desktop, which leaves more memory for your apps.
 5. For the storage, choose your microSD card. Check it is the card, not another disk.
 6. When Imager asks whether to apply OS customisation settings, choose **Edit settings**.
 7. Fill in the settings:

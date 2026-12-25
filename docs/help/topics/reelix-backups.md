@@ -4,7 +4,7 @@
 # Reelix's own backups
 
 Reelix backs up its own library and settings. In Starboard you choose how often it makes one, how many it keeps and
-which disk they are on, make one now, or go back to one.
+which disk they are on. You can also make one now, or go back to one.
 
 ## Before you begin
 
@@ -32,8 +32,8 @@ button.
 
 ### Keep the backups on another disk
 
-Reelix keeps its backups next to its settings, which is usually the system disk. When your media folder is on
-another disk, Reelix can keep them there instead, so a failed system disk does not take the backups with it.
+Reelix keeps its backups next to its settings, which is usually the system disk. When your media folder is on another
+disk, Reelix can keep them there instead. Then a failed system disk does not take the backups with it.
 
 1. In **Where Reelix keeps them**, choose **In the media folder**. The choice names the disk it is on.
 

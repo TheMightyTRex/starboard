@@ -3,8 +3,7 @@
 
 # What you need to run Starboard
 
-Starboard runs on four Linux systems, each in the version named here or any later one. Starboard itself is very
-small, so what your computer needs depends on the media apps you run beside it. The figures here are for a whole
+Starboard runs on four Linux systems, each in the version named here or any later one. Starboard itself is small, so what your computer needs depends on the media apps you run beside it. The figures here are for a whole
 media server with the default install: Starboard, Reelix Lite, Jellyfin, Audiobookshelf and the download apps.
 
 ## The four systems
@@ -38,9 +37,7 @@ These are measured, with 20 apps added and every page opened in a browser.
 | Download | 30 MB | 29 MB for 64-bit computers and 64-bit Raspberry Pi systems, 21 MB for 32-bit Raspberry Pi systems. |
 | System | One of **The four systems** | Tested on clean copies of each, and on 64-bit ARM with 1 GB and with 512 MB of memory. |
 
-Docker itself adds about 60 to 100 MB of memory, and the system needs its own share. So Starboard on its own runs
-on a computer with **512 MB of memory**, such as a Raspberry Pi Zero 2 W, but a whole media server needs the
-minimum in **The four systems**.
+Docker itself adds about 60 to 100 MB of memory, and the system needs its own share. So Starboard on its own runs on a computer with **512 MB of memory**, such as a Raspberry Pi Zero 2 W. A whole media server needs the minimum in **The four systems**.
 
 ## Which computer for which set-up
 
@@ -72,11 +69,8 @@ apps, so Everything now uses less:
 
 ## Raspberry Pi and other small devices
 
-- **A whole media server** needs a Raspberry Pi 4 with 4 GB of memory or more, and a Raspberry Pi 5 with 8 GB is
-  recommended. Read [Start Starboard on Raspberry Pi OS](start-on-raspberry-pi-os.md).
-- **A Raspberry Pi 3 or Zero 2 W** runs Starboard on its own, watching apps on other computers. Starboard's
-  install was tested on an emulated 64-bit ARM system with 1 GB of memory, like a Pi 3, and with 512 MB, like a
-  Zero 2 W.
+- **A whole media server** needs a Raspberry Pi 4 with 4 GB of memory or more. A Raspberry Pi 5 with 8 GB is recommended. Read [Start Starboard on Raspberry Pi OS](start-on-raspberry-pi-os.md).
+- **A Raspberry Pi 3 or Zero 2 W** runs Starboard on its own, watching apps on other computers. Starboard's install was tested on an emulated 64-bit ARM system. The tests used 1 GB of memory, like a Pi 3, and 512 MB, like a Zero 2 W.
 - **Only 64-bit Raspberry Pi OS is supported.** Docker no longer updates the 32-bit system, and many apps no
   longer publish 32-bit versions.
 - The Raspberry Pi 1, 2 and the original Zero and Zero W are not supported.

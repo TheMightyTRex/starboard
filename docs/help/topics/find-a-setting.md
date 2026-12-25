@@ -69,10 +69,10 @@ bookmark keeps working.
   [Turn on alerts](activate-alerts.md) and [Get a weekly summary](weekly-summary.md).
 - **Performance:** how much Starboard does, and the pictures it keeps, with a button to clear them. With **More settings**:
   each part of the background work, and how often pages update. Read [Make Starboard use less of your server](make-starboard-lighter.md).
-- **Backup/Logs:** full backups of Starboard and every app's settings, the backup schedule, copies off this
-  computer and restoring a backup, then the logs and **Send feedback**. Read [Back up Starboard's settings](back-up-settings.md),
-  [Read the log](read-the-log.md) and [Send feedback about a page](send-feedback.md). **Updates**, **Restore** also
-  restores a backup.
+- **Backup/Logs:** full backups of Starboard and every app's settings, the backup schedule, copies off this computer
+  and restoring a backup. Then the logs and **Send feedback**. Read [Back up Starboard's
+  settings](back-up-settings.md), [Read the log](read-the-log.md) and [Send feedback about a page](send-feedback.md);
+  **Updates**, **Restore** also restores a backup.
 
 ## Apps
 

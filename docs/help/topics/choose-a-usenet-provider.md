@@ -4,7 +4,7 @@
 # Choose a Usenet provider and add it
 
 NZBGet, or SABnzbd if you chose it, downloads from Usenet. Usenet is a worldwide network of discussion groups that
-also carries files. To use it, you need an account with a Usenet provider, and then you add the provider's server.
+also carries files. To use it, get an account with a Usenet provider, then add the provider's server.
 
 ## Before you begin
 

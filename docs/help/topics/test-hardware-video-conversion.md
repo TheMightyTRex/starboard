@@ -3,9 +3,9 @@
 
 # Test hardware video conversion
 
-Jellyfin converts video when a device cannot play a file as it is. A graphics chip does this much faster, and
-with less power, than the processor. The Hardware video conversion test on System tells you which way Jellyfin
-can convert video on your server, which device it used, and, when one does not work, why and how to fix it.
+Jellyfin converts video when a device cannot play a file as it is. A graphics chip does this much faster, and with
+less power, than the processor. The Hardware video conversion test on System tells you which way Jellyfin can convert
+video on your server, and which device it used. When one does not work, it says why and how to fix it.
 
 ## Before you begin
 
@@ -37,8 +37,7 @@ can convert video on your server, which device it used, and, when one does not w
 
 - It runs only when you select **Test now**. Nothing runs when you do not ask, and Starboard keeps the last result
   in memory only, until it restarts.
-- It uses Jellyfin's own ffmpeg, as the same user Jellyfin runs as, so a missing device or permission shows here
-  in the same way as when someone plays a film.
+- It uses Jellyfin's own ffmpeg, as the same user Jellyfin runs as. So a missing device or permission shows here as it does when someone plays a film.
 - It encodes a 2 second test picture that ffmpeg makes up, and writes the result to nowhere. It opens none of your
   media, writes no file and changes no setting, in Starboard or in Jellyfin.
 - Each check is written to the audit log as `transcode_check`.

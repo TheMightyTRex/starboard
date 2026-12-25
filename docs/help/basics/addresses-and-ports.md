@@ -20,7 +20,7 @@ Home addresses usually start with `192.168.`, `10.` or `172.`. They only work in
 use them to reach you.
 
 Your router can give a device a new address from time to time, for example after a power cut. If Starboard's
-address stops working one day, check the server's address again. Many routers let you keep the same address for
+address stops working one day, check the server's address again. On many routers you can keep the same address for
 one device, called a "reserved address" or "static lease" in your router's settings.
 
 ## A port finds the app
@@ -72,7 +72,7 @@ You use addresses and ports twice with Starboard:
 
 - **To open Starboard:** on the server, `http://localhost:8095`; on other devices, the server's address with
   `:8095`.
-- **To add your apps:** Starboard runs on the same computer as your apps, so it reaches them at `127.0.0.1` and each
+- **To add your apps:** Starboard runs on the same computer as your apps. So it reaches them at `127.0.0.1` and each
   app's port, for example `http://127.0.0.1:8096` for Jellyfin.
 
 ## If Starboard says Page not found

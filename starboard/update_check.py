@@ -289,7 +289,7 @@ def whats_new(app):
             try:
                 got = f.result(timeout=30)
             except Exception as e:  # noqa: BLE001  one that cannot be read says so; the rest are shown
-                got = {"link": "", "versions": [], "words": "", "problem": f"Starboard could not read its notes just now ({str(e)[:120]})"}
+                got = {"link": "", "versions": [], "words": "", "problem": f"Starboard could not read its notes this time ({str(e)[:120]})"}
             out.append(_item(t["id"], t["kind"], t["name"], t.get("current") or "", (t.get("latest") or "").lstrip("v"), got,
                              image=_image(t)))
     for j in jellyfin_waiting():

@@ -53,8 +53,8 @@ Starboard shows **Settings restored** and how many apps it put back.
 | **Weekly** | Every Sunday at 03:00. The newest 4 are kept. |
 | **Nightly** | Every night at 03:00. The newest 7 are kept. |
 
-If the server was off at the time, Starboard makes the backup once when it starts again: a nightly or weekly one
-up to a day late, and a monthly one at any time before the next 1st.
+If the server was off at the time, Starboard makes the backup once when it starts again. A nightly or weekly one can
+be up to a day late, and a monthly one comes at any time before the next 1st.
 
 ## Things to note
 
@@ -65,13 +65,13 @@ up to a day late, and a monthly one at any time before the next 1st.
 - A restore replaces all your apps, categories and settings with the ones in the file.
 - Before every restore, Starboard saves a copy of the settings you had. To go back, read
   [Restore a saved copy of your settings](restore-a-saved-copy.md).
-- You can restore a backup made by an older version of Starboard. Starboard brings it up to date as it
-  restores: a choice that no longer exists goes back to its default, and an app of a kind Starboard no
-  longer knows becomes a plain link.
+- You can restore a backup made by an older version of Starboard, and Starboard brings it up to date as it restores. A
+  choice that no longer exists goes back to its default. An app of a kind Starboard no longer knows becomes a plain
+  link.
 - This backup covers Starboard only, not your other apps or your media. For the whole server, read
   [Back up the whole server](back-up-the-server.md).
-- To keep a copy of each full backup somewhere else, such as Google Drive, OneDrive or your own Nextcloud, read
-  [Copy backups to a cloud service](copy-backups-to-a-cloud-service.md).
+- To keep a copy of each full backup somewhere else, such as Google Drive, OneDrive or Nextcloud, read [Copy backups
+  to a cloud service](copy-backups-to-a-cloud-service.md).
 - If Starboard installed Reelix, **Reelix's backups** on the same page makes and restores Reelix's own
   backups. Starboard asks for Reelix's password first. Read [Reelix's own backups](reelix-backups.md).
 - To go back to an earlier day on this server, apps and all, read

@@ -1,0 +1,131 @@
+{
+ "manifest_version": 1,
+ "id": "kavita",
+ "name": "Kavita",
+ "version": "1.2.0",
+ "description": "Kavita, a reader for comics, manga and books in the browser and in e-reader apps that use OPDS (Open Publication Distribution System). It reads your books and comics folders and never changes them.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/kavita",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.34 <2.0",
+ "permissions": [
+  "network:lan",
+  "network:port",
+  "app:own"
+ ],
+ "containers": [
+  {
+   "name": "app",
+   "image": "docker.io/jvmilazz0/kavita@sha256:31181a32f0dda73cae68721867028a7253d57881b58bea5754cd9e578e75421a",
+   "port": 5000,
+   "network": "lan",
+   "publish": true,
+   "host_port": 5000,
+   "entrypoint": [
+    "/kavita/Kavita"
+   ],
+   "volumes": [
+    "data:/kavita/config",
+    "media/books:ro",
+    "media/comics:ro"
+   ],
+   "files": {
+    "appsettings.json": "{\n  \"TokenKey\": \"{secret:token_key}{secret:token_key_2}{secret:token_key_3}\",\n  \"Port\": 5000,\n  \"IpAddresses\": \"\",\n  \"BaseUrl\": \"/\",\n  \"Cache\": 75\n}"
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "scan",
+   "label": "Scan the libraries now",
+   "operation": "kavita.libraries.scan"
+  },
+  {
+   "id": "clean-up",
+   "label": "Clean up covers and the cache",
+   "operation": "kavita.cleanup.run"
+  }
+ ],
+ "capabilities": {
+  "needs": [
+   "own-app-operations"
+  ]
+ },
+ "resources": {
+  "app": {
+   "memory": 768,
+   "cpus": 1.0,
+   "pids": 256
+  }
+ },
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Kavita logo"
+ },
+ "changes": [
+  {
+   "version": "1.2.0",
+   "date": "2026-12-22",
+   "added": [
+    "**Scan the libraries now** and **Clean up covers and the cache** on its tab in Starboard. Starboard runs them in Kavita with Kavita's own key, which it reads from Kavita's folder and never hands to anyone. They work once you have made the first account in Kavita."
+   ],
+   "changed": [
+    "Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.5."
+   ]
+  },
+  {
+   "version": "1.1.5",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer words:** its install steps and help now say **Turn on** and **Turn off**, the words Starboard uses. How it works has not changed."
+   ]
+  },
+  {
+   "version": "1.1.4",
+   "date": "2026-11-26",
+   "changed": [
+    "The help names four phone apps that work with Kavita: KOReader, Kover, Sutra and Komic."
+   ]
+  },
+  {
+   "version": "1.1.3",
+   "date": "2026-11-26",
+   "changed": [
+    "Plainer wording in the text and help pages. How it works has not changed."
+   ]
+  },
+  {
+   "version": "1.1.2",
+   "date": "2026-11-26",
+   "fixed": [
+    "**Making the first account:** a fresh install now gets a sign-in key long enough for Kavita, so making the first account no longer ends with \"400 Error, Something went wrong when registering user\". If that happened to you, its Problems help topic has the short repair."
+   ]
+  },
+  {
+   "version": "1.1.1",
+   "date": "2026-11-17",
+   "changed": [
+    "**Clearer words:** its description spells out OPDS, the Open Publication Distribution System.",
+    "**Logo description:** where its logo stands on its own, a screen reader says \"Kavita logo\", the plug-in's name, instead of a description of the symbol."
+   ]
+  },
+  {
+   "version": "1.1.0",
+   "date": "2026-11-15",
+   "added": [
+    "**A logo** in Settings, Plug-ins and in the Catalogue."
+   ],
+   "changed": [
+    "Needs Starboard with plug-in API 1.14 or later. A Starboard with an older plug-in API keeps version 1.0.0."
+   ]
+  },
+  {
+   "version": "1.0.0",
+   "date": "2026-11-13",
+   "added": [
+    "Kavita as a plug-in, outside the main install, on its own page on your home network."
+   ]
+  }
+ ]
+}

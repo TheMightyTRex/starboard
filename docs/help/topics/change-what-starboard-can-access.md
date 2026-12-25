@@ -38,12 +38,12 @@ These apply at once:
 - **The dashboard-icons collection, for app icons** and **Posters on Coming up:** use the switch in the row.
 - **GitHub, for new Starboard versions:** use **Check GitHub for new releases**, under **Updates** on the same page.
 - **Pausing and resuming downloads, Watching in the background and alerts, and the Jellyfin and Audiobookshelf
-  extras:** select **Change it** in the row to go to the page with the switch.
+  extras:** select **Change it** in the row. It opens the page with the switch.
 
 ## Change access with the installer
 
-These need a change on the server: Docker for app updates, per-app processor and memory use, Jellyfin's Live TV folder,
-your folders for free space, and Disk health reports.
+These need a change on the server: Docker for app updates, and per-app processor and memory use. So do Jellyfin's Live
+TV folder, your folders for free space, and Disk health reports.
 
 1. On the server, go to the Starboard folder:
 
@@ -93,8 +93,8 @@ The ready-made image has no installer. Instead, you change the Compose file.
 ## The set-up helper
 
 The installer also starts a small background service, the set-up helper, so nothing needs setting up outside
-Starboard. When the set-up in the browser starts your apps, or you select **Make the change now** at its end, the
-helper runs the installer on the server for you, and the browser shows how it goes.
+Starboard. The set-up in the browser may start your apps, or you may select **Make the change now** at its end. Then
+the helper runs the installer on the server for you, and the browser shows how it goes.
 
 - It runs as your user, never as root, and runs only the installer with the set-up's own answers.
 - It cannot use sudo. When a change needs the server's password, such as disk health, the browser shows the one

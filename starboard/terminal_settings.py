@@ -34,7 +34,7 @@ HELP.update({
                "in the quiet hours, once a day at most, Starboard installs a new Reelix. It saves the settings first and goes back to the "
                "version before if the new one is not healthy. Update Starboard with ./update.sh in the Starboard "
                "folder; ./update.sh --to and a version goes back to that version. Going back to a version before 0.40.0 is "
-               "safest with --restore and the name of the backup the update to 0.40.0 saved; without it, Starboard warns you and goes on.",
+               "safest with --restore and the name of the backup that the update to 0.40.0 saved. Without it, Starboard warns you and goes on.",
     "settings-password": "The password you chose for Starboard, the one you sign in with from a browser. Forgotten "
                          "it? Stop with q and run ./reset-password.sh in the Starboard folder.",
 })
@@ -121,7 +121,7 @@ def automatic_updates(api, term, version, folder="."):
             term.card("In the Starboard folder", rows)
             term.note("Each one saves Starboard's settings first and restarts Starboard, so this window signs out. "
                       "If the new version does not start, it goes back to the one you had. Going back to a "
-                      "version before 0.40.0 is safest with the backup that the update to 0.40.0 saved: add --restore and its "
+                      "version before 0.40.0 is safest with the backup that the update to 0.40.0 saved. Add --restore and its "
                       "name in the backups folder.")
         term.text("Press Enter to carry on", help_key="updates")
 

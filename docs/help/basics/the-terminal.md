@@ -4,7 +4,7 @@
 # The terminal: entering commands
 
 The terminal is a window where you type instructions to your computer instead of choosing them from menus. It
-is like sending a written note to the computer rather than pointing at things: you write exactly what you want,
+is like sending a written note to the computer rather than pointing at things. You write exactly what you want,
 press Enter, and it does it.
 
 Installing Starboard needs a few commands. You can copy them from this help and paste them in, rather than type
@@ -54,7 +54,7 @@ Linux treats capital and small letters as different: `Run-first.sh` and `run-fir
 the same capitals, hyphens `-` and underscores `_`.
 
 Web addresses are partly the same. The website's name, such as `github.com`, can be in any case, but the rest of the
-address often cannot: in `https://raw.githubusercontent.com/TheMightyTRex/starboard/main/run-first.sh`, `main` and
+address often cannot. In `https://raw.githubusercontent.com/TheMightyTRex/starboard/main/run-first.sh`, `main` and
 `run-first.sh` must be in small letters. A wrong capital usually gives "404", which means "not found".
 
 ## Symbols that are in different places on different keyboards
@@ -97,8 +97,9 @@ On Ubuntu 26.04, it is this instead:
 ```
 
 Enter the password you use to sign in to the computer, then press Enter. On most systems **nothing appears as
-you enter it**, not even dots or stars. That is normal: the terminal hides it so nobody can count the letters. On
-Ubuntu 26.04, a star appears for each letter instead. If you make a mistake, it says so ("Sorry, try again", or on
+you enter it**, not even dots or stars. That is normal: the terminal hides it so nobody can count the letters.
+
+On Ubuntu 26.04, a star appears for each letter instead. If you make a mistake, it says so ("Sorry, try again", or on
 Ubuntu 26.04 "Authentication failed, try again") and asks once more.
 
 For a few minutes after that, other `sudo` commands do not ask again.
@@ -139,8 +140,10 @@ printed: they usually say what went wrong.
 
 ## Messages that seem alarming
 
-Commands often print a lot of text. Most of it is progress, and you can ignore it. What matters is the last few
-lines. Words such as "Stopped", "error" or "permission denied" mean something went wrong. An error number such as
+Commands often print many lines. Most of it is progress, and you can ignore it. What matters is the last few
+lines.
+
+Words such as "Stopped", "error" or "permission denied" mean something went wrong. An error number such as
 RF-11 is explained in [Run first and installer error numbers](../topics/run-first-errors.md).
 
 ## What this means for Starboard

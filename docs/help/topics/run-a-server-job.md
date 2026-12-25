@@ -3,8 +3,8 @@
 
 # Run a server job
 
-Server jobs are tasks that run on the server itself, such as a check of every app and service. Starboard lists
-them on System, Overview, shows how each one went, and lets you start one with **Run now**.
+Server jobs are tasks that run on the server itself, such as a check of every app and service. Starboard lists them on
+System, Overview and shows how each one went. Start one with **Run now**.
 
 ## Before you begin
 

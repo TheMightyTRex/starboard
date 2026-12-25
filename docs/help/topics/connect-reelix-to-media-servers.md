@@ -55,8 +55,8 @@ keeps them in its own way.
   **Connect** adds it when you ask. This stops Reelix telling a server you no longer use.
 - Plex and Emby have no Live TV in Starboard. Live TV stays with Jellyfin.
 
-- [Install apps with Starboard](install-apps.md) connects them for you when Starboard already has their keys:
-  when it sets Reelix up, and when you run it again later.
+- [Install apps with Starboard](install-apps.md) connects them for you when Starboard already has their keys. It does
+  so when it sets Reelix up, and when you run it again later.
 - When Starboard installed them, Reelix reaches them by name: `http://jellyfin:8096`, `http://emby:8096`,
   `http://plex:32400` and `http://audiobookshelf:80`. For one on another computer, Reelix uses its address in
   **Manage apps**.

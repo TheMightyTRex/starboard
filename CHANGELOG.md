@@ -7,6 +7,10 @@ add features.
 
 ## [Unreleased]
 
+### Changed
+- **Plainer words everywhere (DASH-593):** help, guides, pages and messages now use sentences of 25 words or fewer. Paragraphs have 4 sentences or fewer, with no filler. Every fact and warning stays.
+- **Whole keys stay for older plug-ins (DASH-603):** `jellyfin:key` and `reelix:key` are now listed as going. The plug-in's page and the tester warn about them. They stop no sooner than 22 December 2027, and only in plug-in API 2.0, as the developer promise says.
+
 ### Added
 - **Plug-ins can pause downloads and change Jellyfin settings, through Starboard (DASH-883, plug-in API 1.37):**
   - With the new permission `downloads:control`, a plug-in can pause, resume and recheck downloads in qBittorrent, SABnzbd and NZBGet. Starboard keeps their keys. An older qBittorrent with no API key signs in with the password Install apps made up.

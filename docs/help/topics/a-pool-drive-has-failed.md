@@ -47,8 +47,8 @@ Copy the missing folders back from the copy disk, which is a plain readable copy
 
 ## With neither
 
-Only the files on the failed disk are lost; the rest of the pool is fine. A data recovery service may be able to
-read the disk.
+Only the files on the failed disk are lost; the rest of the pool is fine. A data recovery service may still read the
+disk.
 
 ## Afterwards
 

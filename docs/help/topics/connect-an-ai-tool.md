@@ -45,8 +45,8 @@ Nothing runs by itself and nothing costs anything. Starboard answers only when a
    or **Skip this step** to keep 90 days.
 6. Under **What do you want to call the key? (optional)**, give it the tool's name and the computer's, such as `Claude Desktop on
    the laptop`. Select **Continue**, or **Skip this step** to keep the suggested name.
-7. On **Check your answers**, read each answer. Select **Change** beside one to go back to it, and you come straight back
-   to the answers. Starboard also lists what the key will and will never be able to do.
+7. On **Check your answers**, read each answer. Select **Change** beside one to go back to it, and you come straight
+   back to the answers. Starboard also lists what the key can and can never do.
 8. Enter your Starboard password, then select **Turn on AI tools and make the key**. If AI tools are already on, the
    button says **Make the key**.
 
@@ -55,8 +55,8 @@ Nothing runs by itself and nothing costs anything. Starboard answers only when a
 ### Copy the address and the key
 
 1. The result page shows the **Address** and the **Key**. Select the copy button beside the address.
-2. Select **Show** if you want to read the key, then **Copy** to copy it. Starboard shows the key only now and keeps
-   only a scrambled copy, so it cannot show it again. If you lose it, revoke the key and make another.
+2. To read the key, select **Show**, then **Copy** to copy it. Starboard shows the key only now and keeps only a
+   scrambled copy, so it cannot show it again. If you lose it, revoke the key and make another.
 3. Select **Check that it answers**. Starboard asks itself, with the new key, which tools it can use, and says how many.
    This checks the key from this page, not the path from your other computer.
 

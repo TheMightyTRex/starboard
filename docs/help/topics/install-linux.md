@@ -90,9 +90,9 @@ for the minimum and recommended computer for each.
 
 ## If it does not work
 
-- **The computer never shows the USB stick:** write the stick again, or try another USB port. On some computers,
-  the start-up menu only lists the stick after you turn on **USB boot** in the computer's own settings, opened
-  with F2 or Delete at start-up.
+- **The computer never shows the USB stick:** write the stick again, or try another USB port. On some computers, the
+  start-up menu only lists the stick after you turn on **USB boot** in the computer's own settings. Open them with F2
+  or Delete at start-up.
 - **"Secure Boot violation" or a similar message:** Linux Mint, Debian and Ubuntu all work with Secure Boot. Write the
   stick again from a freshly downloaded file. If it still happens, turn off Secure Boot in the computer's own
   settings.
@@ -100,10 +100,9 @@ for the minimum and recommended computer for each.
   [Connect to the internet, by cable or Wi-Fi](connect-to-the-internet.md).
 - **Debian finds no network:** check the cable. Debian does not set up Wi-Fi without extra files, and a cable is
   more reliable for a server anyway.
-- **"sudo: command not found" or "is not in the sudoers file" on Debian:** you set a root password in step 4.
-  Give your user the right to use `sudo` with
-  [If it does not work](start-on-debian.md#if-it-does-not-work) in Start Starboard on Debian, or install Linux
-  again and leave the root password empty.
+- **"sudo: command not found" or "is not in the sudoers file" on Debian:** you set a root password in step 4. To give
+  your user the right to use `sudo`, follow [If it does not work](start-on-debian.md#if-it-does-not-work) in Start
+  Starboard on Debian. Or install Linux again and leave the root password empty.
 
 ## Find out more
 

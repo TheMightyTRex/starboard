@@ -9,9 +9,9 @@ on a phone or another computer. It takes about 20 minutes.
 
 ## Before you begin
 
-- Ubuntu Server 26.04 LTS or later on the computer that will be your server, installed with **Install OpenSSH
-  server** selected and nothing under **Featured server snaps**. To install it, follow
-  [Install Linux on a computer](install-linux.md#steps).
+- Ubuntu Server 26.04 LTS or later on the computer that will be your server. Install it with **Install OpenSSH
+  server** selected and nothing under **Featured server snaps**. To install it, follow [Install Linux on a
+  computer](install-linux.md#steps).
 - A computer with at least 2 cores, 3 GB of memory and 20 GB for the system. Read
   [The four systems](what-you-need.md#the-four-systems) for the recommended computer.
 - The user name and password you made while installing Ubuntu.
@@ -30,9 +30,9 @@ on a phone or another computer. It takes about 20 minutes.
 
 4. Press Enter at each question to take the recommended answer. When it asks for your password, enter it and press
    Enter. Nothing appears as you enter it.
-5. At **How do you want to finish setting up?**, press Enter for **Here in the terminal (recommended)**. Read
-   [Set up Starboard in the terminal, with no browser](set-up-in-the-terminal.md). To use a browser instead, choose
-   **In a browser**, then open the address it shows on a phone or another computer and enter the set-up code.
+5. At **How do you want to finish setting up?**, press Enter for **Here in the terminal (recommended)**. Read [Set up
+   Starboard in the terminal, with no browser](set-up-in-the-terminal.md). To use a browser instead, choose **In a
+   browser**. Then open the address it shows on a phone or another computer and enter the set-up code.
 
 Ubuntu installs security updates by itself in the first minutes after it starts. The script waits for them with a
 progress bar, then carries on. Read [Set up everything with the Run first script](run-first.md#steps) for what each

@@ -252,7 +252,7 @@ APPS = {
               "volumes": [f"{CFG}/tdarr/server:/app/server", f"{CFG}/tdarr/configs:/app/configs", f"{CFG}/tdarr/logs:/app/logs",
                           f"{DATA}/media:/media", f"{CFG}/tdarr/cache:/temp"],
               "env": {**LSIO, "serverIP": "0.0.0.0", "serverPort": "8266", "webUIPort": "8265", "internalNode": "true", "nodeName": "starboard"},  # Tdarr's own setting inside its container  # nosec B104
-              "memory": 500, "notes": "Uses a lot of processor time while it converts."},
+              "memory": 500, "notes": "Uses the processor heavily while it converts."},
 }
 
 # Folders made inside the data folder, so downloads and the library share one disk and moves are instant.
@@ -402,7 +402,7 @@ def install_choice(key, installed_keys=(), check=None, usenet="nzbget"):
         try:
             reelix_image("full", check)
         except ValueError:
-            edition, note = "lite", "Reelix with YouTube and Spotify downloads cannot be downloaded at the moment, so this installs Reelix Lite. Switch later in Settings, Reelix."
+            edition, note = "lite", "Reelix with YouTube and Spotify downloads cannot be downloaded now, so this installs Reelix Lite. Switch later in Settings, Reelix."
     keys = [k for k in apps if k not in installed_keys]
     missing = no_image_here(keys, check)  # DASH-114: an app with no version for a Raspberry Pi is left out, and said
     keys = [k for k in keys if k not in missing]
@@ -589,7 +589,7 @@ def reelix_image(edition, check=None):
     for ref in [own] if own else REELIX_FULL_IMAGES:
         if can_download(ref, check):
             return ref
-    raise ValueError("Reelix with YouTube and Spotify downloads cannot be downloaded at the moment. Choose Reelix for "
+    raise ValueError("Reelix with YouTube and Spotify downloads cannot be downloaded now. Choose Reelix for "
                      "now: you can switch later in Settings, Reelix")
 
 

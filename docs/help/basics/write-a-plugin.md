@@ -47,7 +47,9 @@ colours, written as `#rrggbb`:
 
 It can also set `radius` (0 to 24), `font` (`hyperlegible`, `system`, `rounded`, `serif` or `mono`) and `shadow`
 (`none`, `soft` or `strong`). Starboard checks every style in light and dark before anyone can add it. Text needs a
-contrast of at least 4.5 to 1 with what is behind it, and borders and the focus ring need 3 to 1 (WCAG 2.2). The Styles
+contrast of at least 4.5 to 1 with what is behind it. Borders and the focus ring need 3 to 1 (WCAG 2.2).
+
+The Styles
 plug-in in [The plug-in collection](plugin-collection.md) is a full example to copy.
 
 ## Dashboard cards
@@ -56,7 +58,9 @@ plug-in in [The plug-in collection](plugin-collection.md) is a full example to c
 
 A card puts one small piece of your plug-in on the dashboard, next to Starboard's own cards. It might show how many
 titles the plug-in has, the last few things it did, or whether it is working. People add your card with **Edit dashboard**, choose its
-size and move it. Use a card for something worth knowing at a glance. Long lists, settings and anything people act
+size and move it.
+
+Use a card for something worth knowing at a glance. Long lists, settings and anything people act
 on belong in the plug-in's own section of **Settings**, then **Plug-ins**. Read
 [Use and change the dashboard](../topics/use-the-dashboard.md) for how people add cards.
 
@@ -77,8 +81,8 @@ it by its path inside the plug-in, such as `/media/music`. People cannot choose 
 
 ### How to write one
 
-1. Add the card to the manifest. `path` is a page on your plug-in's first container that answers with JSON.
-   `example` is what that page answers; the tester checks it.
+1. Add the card to the manifest. The `path` is a page on your plug-in's first container that answers with JSON.
+   The `example` is what that page answers; the tester checks it.
 
    ```json
    "cards": [
@@ -106,7 +110,9 @@ it by its path inside the plug-in, such as `/media/music`. People cannot choose 
 - If your page does not answer, or answers the wrong shape, the card says "No answer from" your plug-in.
 - From plug-in API 1.14, it draws every plug-in card with a grey band across the top. The band holds your logo (or
   your plug-in's initials), your plug-in's name as the heading, and at the right a status chip. A lighter footer
-  shows when the card last updated. Add `status` and `updated` to your answer to fill them, and a small `logo` to the
+  shows when the card last updated.
+
+  Add `status` and `updated` to your answer to fill them, and a small `logo` to the
   manifest. Read
   [The card band](../developers/plugin-api-reference.md#the-card-band-api-114) and
   [Logo](../developers/plugin-manifest-reference.md#logo).

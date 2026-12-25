@@ -3,8 +3,8 @@
 
 # Test and publish a plug-in
 
-This page shows how to check a plug-in before anyone else adds it, pin its images, and publish it in a catalogue so
-that people can add it and get its updates. To build your first one, read [Make your first plug-in](make-a-plugin.md).
+Check a plug-in before anyone else adds it, pin its images, and publish it in a catalogue. People can then add it
+and get its updates. To build your first one, read [Make your first plug-in](make-a-plugin.md).
 
 ## Test it
 
@@ -35,11 +35,13 @@ python3 -m starboard.plugin_tester --dev path/to/your-plugin
 
 Give it the plug-in's folder or its `starboard-plugin.json`. `--dev` allows images without a digest, as the box does.
 From API 1.14 it also checks the [logo](plugin-manifest-reference.md#logo) file next to the manifest, as Starboard
-will when it is added, and each card's `example` for a `status` Starboard knows. In **Test a plug-in**, the logo is
-checked when you give the manifest's address; a pasted manifest has no address to read it from.
-It also checks the `update` object, warns when `changes` has nothing for the manifest's own `version`, and gives a tip
-when a plug-in with jobs has no `before` step (API 1.14).
-It ends with how many errors, warnings and tips it found, and exits with 1 when there are errors, so you can run it
+will when it is added. It checks each card's `example` for a `status` Starboard knows.
+
+In **Test a plug-in**, the logo is checked when you give the manifest's address; a pasted manifest has no address to
+read it from. It also checks the `update` object and warns when `changes` has nothing for the manifest's own
+`version`. It gives a tip when a plug-in with jobs has no `before` step (API 1.14).
+
+It ends with how many errors, warnings and tips it found, and exits with 1 when there are errors. So you can run it
 in your own checks before each release.
 
 ## Test an update
@@ -57,7 +59,7 @@ test on an example plug-in, `tools/update_smoke.py`, on every change to Starboar
 
 ## Development mode
 
-Development mode is the tester's **Allow images without a digest** box, and `--dev` in the terminal. It lets you
+Development mode is the tester's **Allow images without a digest** box, and `--dev` in the terminal. With it you can
 test a manifest whose image has a tag, such as `127.0.0.1:5000/hello-card:0.1.0`, and it warns that the image is
 not pinned. Adding a plug-in to Starboard always needs every image pinned by digest, even your own. A small registry
 on your own server gives you a digest in a few seconds: read
@@ -143,7 +145,7 @@ Starboard, and offer updates. The full shape is in
 
 3. Publish it at an `https` address that gives the file itself, such as a repository's raw `catalogue.json`.
 4. Optional, from API 1.14: add `logo`, the plug-in's logo as a data address
-   (`data:image/svg+xml;base64,...`, up to 24 KB), and `logo_alt`, what it shows, so the Catalogue shows the logo
+   (`data:image/svg+xml;base64,...`, up to 24 KB), and `logo_alt`, what it shows. The Catalogue then shows the logo
    before anyone adds the plug-in. Read [Catalogues](plugin-api-reference.md#catalogues).
 5. To release a new version, add it to `versions` with its own address and SHA-256. Leave the older ones, so
    people on an older Starboard still get the newest version that works for them.
@@ -172,8 +174,8 @@ reads it again at most once a day. The steps for everyone are in
 - `permissions` lists only what the plug-in uses. People read each one before they add it.
 - `homepage` and `support_url` work, and the readme says what the plug-in does and what it sends anywhere.
 - `version` follows semantic versioning: raise the first number when something stops working the old way.
-- `changes` lists this version, and says when settings move; `update.migrations` moves any setting you renamed or
-  removed; and an update from the version before works (API 1.14).
+- `changes` lists this version, and says when settings move. `update.migrations` moves any setting you renamed or
+  removed. An update from the version before works (API 1.14).
 - `starboard_api` names the lowest API version with everything you use. Read
   [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 

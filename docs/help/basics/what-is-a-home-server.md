@@ -3,8 +3,8 @@
 
 # What a home server is
 
-A home server is a computer in your home that stays powered on and does jobs for everyone in the house, such
-as storing and playing films, series, music and books. It is like a pantry: everything is kept in one place,
+A home server is a computer in your home that stays powered on and does jobs for everyone in the house. It
+can store and play films, series, music and books. It is like a pantry: everything is kept in one place,
 and anyone in the house can fetch what they want from it.
 
 ## A computer that serves others
@@ -47,7 +47,7 @@ Most people run these apps with Docker, which keeps each one in its own sealed b
 
 ## With or without a monitor
 
-A server does not need its own monitor or keyboard. Many people set it up once and then control it from another
+A server does not need its own monitor or keyboard. Many people set it up once, then control it from another
 computer, by opening its web pages or by connecting with SSH (secure shell). Read
 [Connect to your server from another computer](../topics/connect-with-ssh.md).
 

@@ -9,8 +9,8 @@ open it. The change takes effect at once, and Starboard shows the addresses that
 ## Before you begin
 
 - You can sign in to Starboard. If not, read [Create your password and sign in](create-your-password.md).
-- If you want to turn off access, sign in on the server itself if you can, at `http://127.0.0.1:8095`.
-  A phone or another computer loses access as soon as the switch is inactive.
+- To turn off access, sign in on the server itself if you can, at `http://127.0.0.1:8095`. A phone or another computer
+  loses access as soon as the switch is inactive.
 
 ## Steps
 
@@ -52,8 +52,8 @@ is active, **Phones and other computers**. Each address has a button to copy it.
 - An API key can never change this setting. Only someone signed in to Starboard can.
 - If the page says 'Set by STARBOARD_HOST on the server, so it cannot be changed here', the address is fixed by
   `STARBOARD_HOST` on the server. Remove that setting and restart Starboard to use the switch again.
-- Live TV needs this switch active, because Jellyfin must be able to reach Starboard. Read
-  [Set up free Live TV in Jellyfin](set-up-live-tv.md).
+- Live TV needs this switch active, because Jellyfin must reach Starboard. Read [Set up free Live TV in
+  Jellyfin](set-up-live-tv.md).
 - This switch is about your home network only. To open Starboard away from home, read
   [Use Starboard away from home safely](../guides/use-starboard-away-from-home.md).
 

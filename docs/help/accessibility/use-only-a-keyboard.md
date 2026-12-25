@@ -53,13 +53,13 @@ box that asks before doing something, such as **Delete the history?**. Both work
 ![How focus moves through a slide-out or a dialog, in five steps, from the opener, inside, round with Tab, closed with Escape, and back to the opener](../images/a11y-focus-flow.svg)
 
 1. You select a button, such as **Display**, **Edit** or **Remove**. Starboard remembers it.
-2. Focus moves inside: to the first field when it asks for something, to **Close** when it shows something, or to
-   **Cancel** when the choice would delete or remove something, so pressing Enter by mistake does no harm.
+2. Focus moves inside: to the first field when it asks for something, or to **Close** when it shows something.
+   When the choice would delete or remove something, focus goes to **Cancel**, so pressing Enter by mistake does no harm.
 3. Tab and Shift and Tab move only between its controls. After the last one, focus goes back to the first. You
    cannot reach the page behind while it is open.
 4. Escape, **Close**, **Done** or **Cancel** closes it, as does finishing what it asks.
-5. Focus goes back to the button that opened it. If that button has gone, for example after removing the thing it
-   belonged to, focus goes to the same control drawn again, then its row, then the heading of its section, and
+5. Focus goes back to the button that opened it. That button may have gone, for example after removing the thing it
+   belonged to. Then focus goes to the same control drawn again, then its row, then the heading of its section, and
    last the page's heading.
 
 ![The Display and accessibility slide-out after opening: focus is on its Close button, and the page behind is dimmed](../images/a11y-slide-out-focus.png)
@@ -83,7 +83,7 @@ page. It stays on the same control drawn again, or moves to the nearest thing th
 
 - Reach rows of covers that scroll sideways with Tab, one cover at a time. The arrows beside a row are for a
   mouse, and Tab skips them.
-- Lists you can put in order have **Move up** and **Move down** as well as dragging.
+- Lists you can put in order have **Move up** and **Move down**, and you can drag them too.
 - Every main task is walked with the keyboard alone before each change is merged. Read
   [How Starboard is tested](how-starboard-is-tested.md).
 

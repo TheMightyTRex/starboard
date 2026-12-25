@@ -3,7 +3,7 @@
 
 # What Reelix is
 
-Reelix is the app that finds, downloads and sorts your films, series, music, books and audiobooks, and takes
+Reelix is the app that finds, downloads and sorts your films, series, music, books and audiobooks. It also takes
 requests from the people you share your server with. It does in one app the work that used to need six: Radarr,
 Sonarr, Lidarr, Readarr, Prowlarr and Seerr.
 
@@ -17,8 +17,8 @@ Sonarr, Lidarr, Readarr, Prowlarr and Seerr.
 
   Reelix uses more while it works on a large library: the full Reelix read 350 to 380 MB on 13 November 2026. Read
   [How lean Starboard is](../topics/how-lean-starboard-is.md).
-- **Set up for you.** Install apps installs Reelix and sets it up: the admin account, a key for Starboard, your
-  library folders, your download apps, the indexers (sites to search) and your TMDB key. Read
+- **Set up for you.** Install apps installs Reelix and sets it up: the admin account, a key for Starboard and your
+  library folders. It also sets your download apps, the indexers (sites to search) and your TMDB key. Read
   [Install apps with Starboard](../topics/install-apps.md).
 
 ## The two versions

@@ -59,11 +59,10 @@ For your own Jackett or Prowlarr, or a Usenet search site you have an account wi
   out without it. Starboard turns it on when it installs Reelix with the VPN.
 - **Addresses on your network** lets Reelix reach a site at home, such as your own Jackett. Searching through
   the VPN needs it too. Otherwise, leave it inactive.
-- The line on the **Reelix** card is read from Reelix's own health checks each time the card refreshes, and nothing
-  more often. They name each site that is resting after failures, so Starboard can count them. They do not say how
-  many sites there are, so the total in "1 of 3" is the number you had the last time you opened **Indexers (sites to search)**
-  and signed in, and it is left out after a week. Without it, the card says "1 site failing". When Reelix does not
-  answer, the card says nothing about its sites rather than guess.
+- The line on the **Reelix** card comes from Reelix's own health checks, read only when the card refreshes. They name
+  each site resting after failures, so Starboard can count them, but not how many sites there are. The total in "1 of
+  3" is the number you had when you last opened **Indexers (sites to search)** and signed in. After a week the card
+  leaves the total out and says "1 site failing"; with no answer from Reelix, it says nothing about its sites.
 - **Resting until** means the indexer failed several times, so Reelix waits before it tries again.
 - **Not working** means the indexer has failed five or more searches in a row. The line under its name says how many times
   and why, such as a site that is down or has moved. Select **Turn off** to stop Reelix trying it, or **Edit** to change

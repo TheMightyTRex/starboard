@@ -3,14 +3,14 @@
 
 # What the API covers
 
-Every page action in Starboard, and how another app, a script or an AI assistant reaches it: an address in the API
-with the right a key needs, an action kept for a person signed in to Starboard, or one not in the API yet. Use it
-to find out whether what you want to build is possible with a key, and which right and scope to give that key.
+Every page action in Starboard, and how another app, a script or an AI assistant reaches it. Each is an API address
+with the right a key needs, an action for signed-in people only, or one not in the API yet.
+Use it to find out whether a key can do what you want to build. It also shows which right and scope to give that key.
 
 - **read:** any key with the scope. **manage:** a key made with **Read and manage**. Read
   [Authentication and keys](api-authentication.md).
-- **Signed in only:** a person must do it in Starboard. These actions change settings, keys, plug-ins or the install,
-  call an address someone types, use a password, or could lock the owner out, so no key can do them.
+- **Signed in only:** a person must do it in Starboard. These actions change settings, keys, plug-ins or the install.
+  Some call an address someone types, use a password, or could lock the owner out. No key can do them.
 - **Not yet:** possible later, as its own decision.
 
 Every address starts with `/api/v1`. The [API reference](api-reference.md) gives each one in full.

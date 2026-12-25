@@ -3,14 +3,14 @@
 
 # Set up single sign-on
 
-Single sign-on lets you sign in to Starboard with an identity provider that you already run or use, such as
-Authentik, Authelia, Keycloak or Google. It uses OpenID Connect. It is off until you set it up and test it. The password keeps
-working unless you turn it off on purpose.
+With single sign-on, you sign in to Starboard with an identity provider that you already run or use, such as
+Authentik, Authelia, Keycloak or Google. It uses OpenID Connect. It is off until you set it up and test it. The
+password keeps working unless you turn it off on purpose.
 
 ## Before you begin
 
 - Your provider supports OpenID Connect and has an application (a client) for Starboard. In it, the redirect address
-  (also called the callback address) is the address this page shows in **Redirect address**.
+  (also called the callback address) is the one in **Redirect address** on this page.
 - You have the provider's issuer address, the client ID and the client secret.
 - You know Starboard's password. Every change here asks for it.
 - Starboard has one account, so you choose how it recognises you. It can use a verified email address, or another
@@ -45,7 +45,7 @@ signature of the provider's ID token against the keys the provider publishes.
 
 ## Turn the password off
 
-The **Password sign-in** tab lets you turn off the password, but only when single sign-on is active and its test
+On the **Password sign-in** tab you can turn off the password, but only when single sign-on is active and its test
 worked.
 
 ![Password sign-in, with the switch (step 11) outlined, with example data](../images/set-up-single-sign-on-3-password.png)
@@ -57,16 +57,16 @@ the server. Read [Get back in when sign-in is locked](get-back-in-when-sign-in-i
 
 ## Things to note
 
-- If you change the issuer, client, secret, redirect address or who may sign in, single sign-on goes off and the
-  password comes back on until you test it again.
+- If you change the issuer, client, secret, redirect address or who may sign in, single sign-on goes off. The password
+  comes back on until you test it again.
 - Single sign-on does not ask for Starboard's two-step code. Your provider decides whether you need a second step, so
   turn on its own checks there. Starboard asks for its code with the password only.
 - Matching by a verified email address or by the subject (`sub`) is the strongest choice. A username
   (`preferred_username`), a name or another claim is weaker, because some providers let people choose or change it
   themselves. Use the email, which Starboard accepts only when the provider says it has checked it.
-- Starboard calls only the provider you entered. The issuer must start with `https://`. Starboard refuses an `http://` address, except `localhost` or `127.0.0.1` for testing. Anyone on your home
-  network could answer for a provider on `http://`, hand out their own keys and sign in as you. The client secret
-  would also cross the network in the open.
+- Starboard calls only the provider you entered. The issuer must start with `https://`; Starboard refuses an `http://`
+  address, except `localhost` or `127.0.0.1` for testing. Anyone on your home network could answer for a provider on
+  `http://`, hand out their own keys and sign in as you. The client secret would also cross the network in the open.
 - If you change the issuer address, Starboard clears the saved client secret, so it is never given to a different
   provider. Enter it again.
 - A backup of Starboard's settings never holds these details.
@@ -75,8 +75,8 @@ the server. Read [Get back in when sign-in is locked](get-back-in-when-sign-in-i
 
 - **"The provider says its issuer is ...":** enter the issuer exactly as the provider says, including a slash at the
   end if it has one.
-- **"That account is not the one allowed":** the email or value in the provider's token is not the one you entered, or the provider has not verified the
-  email.
+- **"That account is not the one allowed":** the email or value in the provider's token is not the one you entered. Or
+  the provider has not verified the email.
 - **The test does not come back:** the redirect address at the provider must be the one Starboard shows, exactly.
 - **The log:** System, Logs says why on Starboard's side, without any secret.
 

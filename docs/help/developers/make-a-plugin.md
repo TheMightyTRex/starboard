@@ -5,7 +5,7 @@
 
 This tutorial builds a tiny plug-in, Hello card, from nothing. It is a small Python program with no extra
 libraries. It answers Starboard's health check and one dashboard card that says how long it has been running. You
-test it with the plug-in tester, then add it to your own Starboard. It takes about 20 minutes.
+test it with the plug-in tester, then add it to your own Starboard in about 20 minutes.
 
 For what a plug-in is and what it can add, read [Write a plug-in](../basics/write-a-plugin.md) first. Every field
 used here is in the [Plug-in manifest reference](plugin-manifest-reference.md).
@@ -84,7 +84,7 @@ Press Ctrl+C in the first terminal to stop it.
 ## 3. Describe its container
 
 Put this in `Dockerfile`. Starboard runs every plug-in container read only, as a user that is not root, with no
-extra rights, so the program must not need to write anywhere but `/tmp` or a `data` folder.
+extra rights. So the program must not need to write anywhere but `/tmp` or a `data` folder.
 
 ```dockerfile
 FROM python:3.13-alpine
@@ -128,7 +128,7 @@ What each part does:
 - `permissions` is empty: Hello card reads nothing from Starboard and reaches nothing outside its own network.
 - `containers` has one container. Starboard always calls the first container, on its `port`.
 - `cards` adds one `stat` card. `format` is `duration`, so Starboard shows the seconds as a time. `example` is
-  what `/card` answers; the tester checks it has the right shape.
+  what `/card` answers. The tester checks it has the right shape.
 
 ## 5. Test it
 
@@ -190,14 +190,14 @@ and only while a dashboard with the card is open.
 3. While you develop, select **Remove** on the plug-in's tab, then add the new manifest as in step 7. Its old
    folder is kept in `data/plugins/.removed`.
 
-Once the plug-in is in a catalogue, Starboard offers **Update to** and the new version on its tab, and keeps the
+Once the plug-in is in a catalogue, Starboard offers **Update to** and the new version on its tab. It keeps the
 version before for **Roll back**. Read [Updates and Roll back](plugin-api-reference.md#updates-and-roll-back).
 
 ## If it does not work
 
 - **"Address already in use" in step 2:** another program uses port 8080. Change `8080` in `server.py` and `port`
   in the manifest to another number, such as `8081`.
-- **The card says "No answer from Hello card":** the container is not running, or `/card` answered something that
+- **The card says "No answer from Hello card":** the container is not running. Or `/card` answered something that
   is not the shape of a `stat` card. Check `docker logs plugin-hello-card-main`.
 - **"image must be pinned by digest":** use the `name@sha256:...` from step 6, not the tag.
 - **"It did not start":** read the message under the plug-in in **Manage**. A program that writes outside `/tmp`

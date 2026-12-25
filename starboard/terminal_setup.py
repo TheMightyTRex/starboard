@@ -159,8 +159,8 @@ HELP_PAGES = {
 }
 
 HELP = {
-    "bring": "Bring in media you already have copies films, series, music, books and audiobooks from folders on this "
-             "computer, another disk or a network share into your media folder. It names them so Reelix and Jellyfin match them. "
+    "bring": "Bring in media you already have copies films, series, music, books and audiobooks into your media folder. "
+             "They can come from folders on this computer, another disk or a network share. It names them so Reelix and Jellyfin match them. "
              "Nothing where your media is now is renamed, moved or deleted. When a title is in two places, the one higher "
              "in the list is brought in. Read Bring in media you already have in the help centre.",
     "pool": "A pool joins several disks into one folder, /mnt/pool, so your media has one place however many "

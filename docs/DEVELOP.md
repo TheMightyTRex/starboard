@@ -6,7 +6,7 @@ Running Starboard from a checkout, its tests and tools, and keeping your own det
 
 Settings, API keys, sessions and backups live in `./data`, `./backups` and `.env`, which git ignores. Before
 contributing, run `tools/install-hooks.sh`. After that, a check on every commit looks for home network addresses,
-dynamic DNS names, email addresses, keys and the words you list in `.private-words` (git ignores that file too).
+dynamic DNS names, email addresses and keys. It also looks for the words you list in `.private-words` (git ignores that file too).
 
 ## Run and test it
 
@@ -27,13 +27,15 @@ tools/vm/vm.sh test ubuntu                     # a fresh install on a clean syst
 
 What each test covers, and the latest results, are in [docs/TESTING.md](TESTING.md).
 
-These checks run once a week on GitHub (Actions, Code and writing checks), with the unit tests under coverage.py, and
-can be run there by hand at any time; they do not run on every push or release. Claude Code also checks each file it
+These checks run once a week on GitHub (Actions, Code and writing checks), with the unit tests under coverage.py.
+You can also run them there by hand at any time. They do not run on every push or release.
+
+Claude Code also checks each file it
 edits in this repository with `tools/checks.sh --file` (`.claude/settings.json`), which takes about 2 seconds.
 The rules are in `ruff.toml`, `biome.jsonc`, `_typos.toml` and `tools/checks/vale`. Each rule that is switched off says why.
 
-The header, menus and Display panel are in `starboard/shell.py`; the server fills them into each page when it first
-serves it, so the page files hold only the shell markers (`tools/apply_shell.py` adds those). Design tokens are in
+The header, menus and Display panel are in `starboard/shell.py`. The server fills them into each page when it first
+serves it. So the page files hold only the shell markers (`tools/apply_shell.py` adds those). Design tokens are in
 `web/css/tokens.css`; the five designs in `web/css/designs.css`.
 
 
@@ -69,9 +71,9 @@ read until a person asks: the adapter is imported on the first request.
 
 ## The help centre
 
-We write the help in Markdown in `docs/help`, to the rules in `docs/help/HOW-THIS-HELP-IS-WRITTEN.md`. Its web pages are
-built by the design system's help centre builder, with the settings in `help-centre.json`, and published on GitHub
-Pages by `.github/workflows/help.yml` when a change reaches main. To build them here:
+We write the help in Markdown in `docs/help`, to the rules in `docs/help/HOW-THIS-HELP-IS-WRITTEN.md`. The design system's help centre builder
+makes its web pages, with the settings in `help-centre.json`. When a change reaches main, `.github/workflows/help.yml`
+publishes them on GitHub Pages. To build them here:
 
 ```bash
 python3 tools/check-help.py

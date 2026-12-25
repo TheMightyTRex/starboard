@@ -3,9 +3,9 @@
 
 # Run your media server from Starboard
 
-Starboard can do the everyday jobs of Jellyfin, Plex and Emby, so you seldom need to open the server's own dashboard. What it
-can do comes from what each server's own interface allows. Where a server cannot do a job through that interface, or where
-Starboard does not do it yet, the page says so and links to the server's own page.
+Starboard can do the everyday jobs of Jellyfin, Plex and Emby, so you seldom need to open the server's own dashboard.
+What it can do comes from what each server's own interface allows. Where a server cannot do a job through that
+interface, or Starboard does not do it yet, the page says so. It links to the server's own page.
 
 ## Before you begin
 
@@ -26,8 +26,8 @@ Starboard does not do it yet, the page says so and links to the server's own pag
    - **Refresh everything** asks you first, because the server reads every file and picture again and this can take a long time.
    - **Add a library** opens a slide-out. Enter its name, choose what it holds and choose its folder, then choose **Save changes**. Starboard asks
      first, then the server adds the library and scans the folder.
-   - **Change** beside a library sets its name and folders in the same way. Items in a folder you take away leave the library, and the files stay
-     on the disk.
+   - **Change** beside a library sets its name and folders the same way. Items in a folder you take away leave the
+     library, and the files stay on the disk.
    - **Remove** beside a library asks first, then asks for your Starboard password. The server forgets the library and what people watched in
      it. The files in its folders stay on the disk.
    - **Empty the trash** (Plex) beside a library, or for every library, makes Plex forget the items whose files have gone. It asks first.
@@ -47,7 +47,7 @@ Starboard does not do it yet, the page says so and links to the server's own pag
      ![Two people ticked in the People list, with the bar of Pause, Resume, Make administrator, End administrator and Remove (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-5-choose.png)
      ![The question asked before Remove, with the dialog (step 4) outlined, with example data](../images/run-your-media-server-from-starboard-6-remove.png)
    - **Video conversion**, **Network and remote access** and **Server name and sign-in message** are a few settings. Each choice applies at once, with a note beside it. Remote access and UPnP ask first, because turning them off can cut people off.
-   - **Devices** and **API keys** are lists you tick. **Sign out** and **Revoke** ask first, and **Revoke** also asks for your Starboard password. Starboard never shows a key, only the app it was made for, and it will not let you choose the key it uses itself.
+   - **Devices** and **API keys** are lists you tick. **Sign out** and **Revoke** ask first, and **Revoke** also asks for your Starboard password. Starboard never shows a key, only the app it was made for, and you cannot choose the key it uses itself.
    - **Back up now** under **Backups** asks the server to back up its own data. Restoring one stays in the server's own page, because a restore restarts the server.
 5. Starboard says what it asked in a message under the heading. After a change, it reads the list again. It says the old and new state of each one, such as "Sam: active before, paused now". Each change is written to the audit log in **Settings**, **Security**.
 
@@ -143,7 +143,7 @@ Some jobs need a paid licence: hardware video conversion and Live TV need Emby P
 
 ## If something goes wrong
 
-- **The server did not answer:** check that it is running and that its address and key are right in **Manage apps**, then select the button again.
+- **The server did not answer:** check that it is running, and that its address and key are right in **Manage apps**. Then select the button again.
 - **A part is missing:** the server does not give Starboard that part. **What each can do** on the same tab says why.
 - **Plex or Emby behaves differently from this page:** Starboard has tried Emby's libraries, people, devices and
   when tasks run on a real Emby 4.10. It tried the other calls only against recorded answers from each server's documented interface. Say so on the Starboard

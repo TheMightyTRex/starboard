@@ -73,7 +73,7 @@ async function findAllWanted(tab, button) {
     el("tfoot", {}, el("tr", {}, el("th", { scope: "row", text: "Total" }), n(plan.wanted), n(plan.left_out), n(plan.to_search))))) : null;
   if (tab === "all") lines[0] = "Skipped means searched in the last day.";
   const ok = await confirmDialog(tab === "all" ? { title: `Search again for ${plan.to_search.toLocaleString("en-GB")} wanted?`, confirm: `Search again for ${plan.to_search.toLocaleString("en-GB")}`,
-    message: el("div", { class: "stack-2" }, el("p", { text: `Reelix searches its sites for each one and sends the best match to your download app. One run covers ${plan.max_run} at most, shared fairly between the types, so one long list cannot fill it.` }),
+    message: el("div", { class: "stack-2" }, el("p", { text: `Reelix searches its sites for each one and sends the best match to your download app. One run covers ${plan.max_run} at most, shared evenly between the types, so one long list cannot fill it.` }),
       table, el("ul", {}, lines.filter(Boolean).map((x) => el("li", { text: x })))) } : { title: `Find ${what}?`, confirm: tab === "radio" ? `Find ${findPlural(plan.to_search, ["show", "shows"])}` : `Find ${findPlural(plan.to_search, findWanted(noun))}`,
     message: el("div", { class: "stack-2" },
       el("p", { text: tab === "radio" ? "Reelix searches for the wanted episodes of each show, a few shows at a time." : `Reelix searches its sites for each wanted ${noun[0]}, a few at a time, and sends the best match it finds to your download app.` }),

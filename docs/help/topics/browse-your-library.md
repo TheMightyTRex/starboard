@@ -4,8 +4,8 @@
 # Browse your library
 
 The Library shows everything Reelix holds: TV, films, music, radio, books and audiobooks. Each kind has a wall of
-covers with an A to Z list, and each film, series, artist, show or book has its own page with its episodes,
-albums or reading order.
+covers with an A to Z list. Each film, series, artist, show or book has its own page with its episodes, albums or
+reading order.
 
 ## Before you begin
 
@@ -45,9 +45,9 @@ albums or reading order.
 
 A title's page has buttons for what Reelix can do with it. Each one shows only when it applies.
 
-- **Find it**, or **Find wanted episodes** with a number for a series, **Find wanted albums** for an artist and
-  **Find wanted episodes** for a radio show: Reelix searches for it now. A season you do not have all of has
-  **Find** a number **wanted episodes**. An artist's button searches for up to 100 albums at a time.
+- **Find it**, **Find wanted episodes** (series, with a number, and radio shows) or **Find wanted albums** (artists):
+  Reelix searches for it now. A season you do not have all of has **Find** a number **wanted episodes**. An artist's
+  button searches for up to 100 albums at a time.
 - **Choose a download**, for a film you do not have or a season: Reelix lists what its sites have, best first.
   Select **Use this one**. A copy Reelix turned down says why, and has **Use it anyway**.
 - **Follow** or **Stop following**: whether Reelix keeps searching for new episodes, releases or books.
@@ -57,10 +57,11 @@ A title's page has buttons for what Reelix can do with it. Each one shows only w
   to remove the files as well.
 
 
-To change several titles at once, select **Select several** at the top of any tab. A tick appears on each cover.
-Tick some, then select **Follow** or **Stop following**. Films, series, artists, books and audiobooks also have
-**Delete**. A radio show cannot be deleted here. Starboard changes up to 100 at a time. Select **Done** when you have
-finished.
+To change several titles at once, select **Select several** at the top of any tab. A tick appears on each cover. Tick
+some, then select **Follow** or **Stop following**.
+
+Films, series, artists, books and audiobooks also have **Delete**; a radio show cannot be deleted here. Starboard
+changes up to 100 at a time. Select **Done** when you have finished.
 
 ### Add the books a series is missing
 

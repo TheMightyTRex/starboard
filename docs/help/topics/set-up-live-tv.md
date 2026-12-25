@@ -54,9 +54,9 @@ page. It moves into the plug-in by itself once Starboard has Docker access.
 Live TV can also take your own channel lists and guides, by address or as a file.
 
 1. On Live TV's page, select the **Your lists and guides** tab.
-2. Under **Add a list or guide**, enter the address of an M3U playlist, a JSON channel list or an XMLTV guide
-   (`.xml` or `.xml.gz`), then select **Add a list or guide**. To use a file from your computer instead, choose it
-   under **Or choose a file** and select **Upload**.
+2. Under **Add a list or guide**, enter the address of an M3U playlist, a JSON channel list or an XMLTV guide (`.xml`
+   or `.xml.gz`). Then select **Add a list or guide**. To use a file from your computer instead, choose it under **Or
+   choose a file** and select **Upload**.
 3. Starboard tests the channels and says what it added, such as "Harbour community: 1 of 3 channels added, 1
    inactive". A channel already in Live TV comes in inactive: turn it on in **Channels** when you want it.
 4. Each list has its own **Turn off**, so an inactive list is not fetched. **Change guide** gives it a guide, and
@@ -69,8 +69,8 @@ Live TV can also take your own channel lists and guides, by address or as a file
 1. On Live TV's page, select the **Channels** tab. Under **Turn on or off in bulk**, each list, **Every
    channel** and each region has its own switch. Each switch applies at once.
 2. Under the search and the **List** and **Region** chips, the channels are in folding sections, such as
-   **Entertainment**, each with how many are active and its own switch. Select a section to open it and switch
-   single channels.
+   **Entertainment**. Each has how many are active and its own switch. Select a section to open it and switch single
+   channels.
 
    ![Live TV's Channels, with the folding sections, each with how many channels are active and its own switch (step 2), outlined](../images/set-up-live-tv-4-channels.png)
 
@@ -92,9 +92,8 @@ first playlist is `/config/iptv/channels.m3u`.
 
 ## Things to note
 
-- Live TV checks once an hour. It refreshes the guides once a day, and rebuilds a channel list only when its
-  source changes, or once a week to drop channels that stopped playing. **Run Live TV now** rebuilds every
-  list.
+- Live TV checks once an hour and refreshes the guides once a day. It rebuilds a channel list only when its source
+  changes, or once a week to drop channels that stopped playing. **Run Live TV now** rebuilds every list.
 - Only free channels are included. Live TV skips channels that need DRM (digital rights management), adult
   channels and anything that does not play from your connection.
 - Channels are numbered in blocks: 101 Entertainment, 401 Lifestyle, 451 Movies, 501 Music, 601 Sport,

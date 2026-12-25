@@ -3,8 +3,7 @@
 
 # Get a weekly summary
 
-Starboard can send you a short message every Monday morning that says how the week went: how each app did, the
-health of your disks and how full your folders are. It goes to the same place as your alerts.
+Every Monday morning, Starboard can send you a short message that says how the week went. It covers how each app did, the health of your disks and how full your folders are. It goes to the same place as your alerts.
 
 ## Before you begin
 
@@ -48,8 +47,7 @@ The first summary comes on the next Monday, after 09:00 by the server's clock.
 
 ## If it does not work
 
-- **No summary on Monday:** check that **Watch in the background** is active in **Settings**, **General**, **Alerts**, under
-  **More settings**, and that **Send a test alert** reaches you. If both are fine, Starboard's log says why
+- **No summary on Monday:** check that **Watch in the background** is active in **Settings**, **General**, **Alerts**, under **More settings**. Check also that **Send a test alert** reaches you. If both are fine, Starboard's log says why
   the summary was not sent. Read [Read the log and report a problem](read-the-log.md).
 - **The summary says no history yet:** watching has not been on long enough. Wait a week.
 

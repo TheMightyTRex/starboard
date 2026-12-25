@@ -3,7 +3,9 @@
 
 # The plug-in collection
 
-The plug-ins you can add to Starboard, what each one does, and what it may do on your server. To browse them with a page for each, use the [Stallboard plug-in store](https://themightytrex.github.io/stallboard/). They live in the [Starboard plug-ins repository](https://github.com/TheMightyTRex/starboard-plugins). Each one has passed
+The plug-ins you can add to Starboard, what each one does, and what it may do on your server.
+
+To browse them with a page for each, use the [Stallboard plug-in store](https://themightytrex.github.io/stallboard/). They live in the [Starboard plug-ins repository](https://github.com/TheMightyTRex/starboard-plugins). Each one has passed
 Starboard's plug-in tester, accessibility included. To add one, read [Add a plug-in](../topics/add-a-plugin.md).
 
 ## Styles
@@ -45,9 +47,9 @@ Free TV channels and guides for Jellyfin's Live TV, from Samsung TV Plus, Pluto 
 It comes with Starboard: add it in **Settings**, then **Plug-ins**, under **Built into Starboard**.
 
 - **Install address and download:** none needed. It is part of Starboard, so there is nothing to download.
-- **What it may do:** reach the internet and your home network (to fetch guides and test channels), and use
+- **What it may do:** reach the internet and your home network (to fetch guides and test channels). It may also use
   Jellyfin's API key, kept by Starboard (to add the channels to Jellyfin). Risk: medium and high.
-- **What it runs:** one container on Starboard's own image, read only, limited to 192 MB of memory, writing only to
+- **What it runs:** one container on Starboard's own image, read only and limited to 192 MB of memory. It writes only to
   the Live TV folder you gave the installer.
 - **Its card:** a dashboard card with when it last ran and what it did. **Run Live TV now** in its section builds
   everything straight away. Read [Use and change the dashboard](../topics/use-the-dashboard.md).

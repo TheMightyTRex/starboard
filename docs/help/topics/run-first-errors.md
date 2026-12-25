@@ -3,10 +3,10 @@
 
 # Run first and installer error numbers
 
-When the Run first script or Starboard's installer (`./install.sh`) stops, it shows an error number, such as
-`Error RF-11` or `Error IN-21`, with a link to this page. RF numbers come from the
-[Run first script](run-first.md), IN numbers from the installer and the terminal set-up. When the installer stops
-inside the Run first script, the script ends on the installer's number, so there is only one number.
+When the Run first script or Starboard's installer (`./install.sh`) stops, it shows an error number with a link to
+this page. Examples are `Error RF-11` and `Error IN-21`. RF numbers come from the [Run first script](run-first.md), IN
+numbers from the installer and the terminal set-up. When the installer stops inside the Run first script, the script
+ends on the installer's number, so there is only one number.
 
 Find the number on this page for what it means and how to put it right. Then run the script again: it carries on
 from what is missing. If you ask for help or report a problem, give the error number. The message also says where
@@ -30,7 +30,7 @@ q: Which number did it give?
 
 ## What an error says
 
-1. When the script or the installer stops, its last lines say why, then give the error number and the address of
+1. When the script or the installer stops, its last lines say why. Then they give the error number and the address of
    its help on this page.
 
    ![The installer stopped, with the error number IN-16 and the address of its help (step 1) outlined](../images/run-first-errors-1-stop.png)
@@ -39,10 +39,9 @@ q: Which number did it give?
 
    ![Accessible mode, with Error IN-33 and the address of its help (step 2) outlined](../images/run-first-errors-2-plain.png)
 
-3. When one job does not finish, such as starting the apps, the next line says what went wrong, with the error
-   number and the address of its help. Then it asks what to do. **Try again** is recommended. **Show the details**
-   shows the last lines of the job's log. **Report this problem** helps you send a report. Read
-   [Send feedback from the terminal](set-up-in-the-terminal.md#send-feedback-from-the-terminal).
+3. When one job does not finish, such as starting the apps, the next line says what went wrong. It gives the error
+   number and the address of its help, then asks what to do: **Try again** is recommended. **Show the details** shows the last lines of the job's log. **Report this problem** helps you send a report: read [Send feedback from the
+   terminal](set-up-in-the-terminal.md#send-feedback-from-the-terminal).
 
    ![A job that did not finish, with its error number IN-33, the address of its help and What do you want to do? (step 3) outlined](../images/run-first-errors-3-choices.png)
 
@@ -106,11 +105,12 @@ Wi-Fi, then choose **Try again**.
 
 ### RF-12
 
-**Another program is still installing updates.** This often happens soon after Linux is installed, when it
-updates itself. The script waits for the updates by itself, with a progress bar called **Waiting for Linux to
-finish installing its updates**. The bar shows what is installing, how many are done and how much is downloaded.
-When the updates finish, the script carries on. If updates start part-way through an install, it waits and tries
-again by itself.
+**Another program is still installing updates.** This often happens soon after Linux is installed, when it updates
+itself. The script waits for the updates by itself, with a progress bar called **Waiting for Linux to finish
+installing its updates**.
+
+The bar shows what is installing, how many are done and how much is downloaded. When the updates finish, the script
+carries on. If updates start part-way through an install, it waits and tries again by itself.
 
 You get this error only when the updates take more than 45 minutes. Wait until they finish, or restart the
 computer, then choose **Try again**.
@@ -132,9 +132,9 @@ install Docker by hand with [Install Docker](install-docker.md).
 
 ### RF-16
 
-**Your user is not allowed to install software.** Run the script as the user you made when installing Linux, or
-ask the person who manages this computer to add you to the `sudo` group. On Debian, this happens when a root
-password was set while installing: read [RF-18](#rf-18).
+**Your user is not allowed to install software.** Run the script as the user you made when installing Linux. Or ask
+the person who manages this computer to add you to the `sudo` group. On Debian, this happens when a root password was
+set while installing: read [RF-18](#rf-18).
 
 ### RF-17
 
@@ -143,9 +143,9 @@ nothing shows as you enter it. Then choose **Try again**.
 
 ### RF-18
 
-**Your user cannot use sudo yet.** On Debian this happens when a root password was set while installing. Type
-`su -` and the root password, then `apt install sudo` (if it is missing) and `usermod -aG sudo` followed by your
-user name, then `exit`. Sign out and back in, and run the script again. Nothing was installed.
+**Your user cannot use sudo yet.** On Debian this happens when a root password was set while installing. Type `su -`
+and the root password, then `apt install sudo` (if it is missing) and `usermod -aG sudo` followed by your user name,
+then `exit`. Sign out and back in, and run the script again; nothing was installed.
 
 ### RF-19
 
@@ -175,6 +175,7 @@ permissions were changed. Move it aside, then run the script again to download a
 
 **Starboard's installer stopped without giving an error number.** It stopped suddenly, for example because the
 computer ran out of memory or the connection to it closed. The lines before the error number are the last it wrote.
+
 Run the script again: it carries on from what is missing. If RF-40 comes back, choose **Report this problem**, or
 [read the log and report a problem](read-the-log.md), with those lines.
 
@@ -185,9 +186,9 @@ If you stop the installer yourself, with `q` or Ctrl+C, that is not an error and
 
 ### RF-50
 
-**The apps did not start.** The set-up in the browser asked this window to download and start your apps, and
-that did not finish. The line before the error number says why. Most often this computer could not reach the
-internet, or the disk is full. Put that right, then select **Try again** in the browser.
+**The apps did not start.** The set-up in the browser asked this window to download and start your apps, and that did
+not finish. The line before the error number says why: most often this computer could not reach the internet, or the
+disk is full. Put that right, then select **Try again** in the browser.
 
 ## Starboard's installer
 
@@ -223,10 +224,10 @@ for you.
 
 ### IN-07
 
-**Docker could not be installed.** The installer adds Docker by itself when it is missing, and this error means
-that did not work: there was no terminal to ask for your password, the password was not given, or the download or
-install failed. Run the installer again in a terminal, or install Docker by hand with
-[Install Docker](install-docker.md).
+**Docker could not be installed.** The installer adds Docker by itself when it is missing, and this error means that
+did not work. Maybe there was no terminal to ask for your password, the password was not given, or the download or
+install failed. Run the installer again in a terminal, or install Docker by hand with [Install
+Docker](install-docker.md).
 
 ### IN-08
 
@@ -364,9 +365,9 @@ with `python3 -m starboard.terminal_setup` in the Starboard folder, or finish in
 
 ### IN-38
 
-**The terminal set-up stopped on a fault of its own.** Python wrote what went wrong before the number. Run the
-set-up again with `python3 -m starboard.terminal_setup` in the Starboard folder, or finish in a browser, and
-choose **Report this problem** with those lines so it can be fixed.
+**The terminal set-up stopped on a fault of its own.** Python wrote what went wrong before the number. Run the set-up
+again with `python3 -m starboard.terminal_setup` in the Starboard folder, or finish in a browser. Choose **Report this
+problem** with those lines so it can be fixed.
 
 ### IN-39
 

@@ -3,9 +3,9 @@
 
 # Connect an AI assistant
 
-An AI assistant, such as one in your terminal or a chat app that can run commands, can answer questions about your
-server from Starboard's API. For example, it can say which apps are down, what is downloading and what the logs say.
-It uses a key of its own that only reads, so it can read but not change anything. This page explains how to set one up safely.
+An AI assistant, in your terminal or a chat app that runs commands, can answer questions about your server from
+Starboard's API. For example, it can say which apps are down, what is downloading and what the logs say.
+It uses a key of its own that only reads, so it can read but not change anything. Here is how to set one up safely.
 
 ## What an assistant can and cannot do
 
@@ -28,8 +28,9 @@ An assistant that speaks MCP, the Model Context Protocol, needs no instructions 
 `/api/v1/mcp` and is given tools for the Library, downloads, requests, app health and disk space. It is off until
 you turn on **Let AI assistants connect** in **Settings**, **Security**, **API keys**, and takes only a **Read only**
 key. Read [Let an AI assistant answer questions about your server](../topics/connect-an-ai-assistant-with-mcp.md), and
-[MCP tools](mcp-tools.md) for what each tool gives back. The rest of this page is for assistants that call the API
-themselves.
+[MCP tools](mcp-tools.md) for what each tool gives back.
+
+The rest of this page is for assistants that call the API themselves.
 
 ## Before you begin
 
@@ -43,9 +44,9 @@ themselves.
    in the audit log.
 3. In **What it may do**, keep **Read only**.
 4. In **What it may read**, tick only what it needs, such as **Apps**, **Downloads** and **System**. Tick **Logs** only
-   if it should read them. Starboard never includes logs when nothing is ticked. Leave **Updates** unticked unless the
-   assistant should update Starboard, apps and plug-ins for you. Starboard never includes updates by default either,
-   and they also need **Read and manage**.
+   if it should read them, since Starboard never includes logs when nothing is ticked. Leave **Updates** unticked unless the
+   assistant should update Starboard, apps and plug-ins for you. Updates are never included by default and also need
+   **Read and manage**.
 5. In **Ends**, choose **In 90 days**.
 6. Enter your Starboard password, select **Make a key**, then select **Copy**.
 

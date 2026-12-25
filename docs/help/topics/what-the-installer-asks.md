@@ -44,8 +44,7 @@ timer: `sudo deploy/install-smart.sh --remove`.
 
 Some access needs nothing from the installer, so it is a setting in Starboard:
 
-- **Your apps** (**Settings**, **Apps**, **Manage apps**): Starboard reads status, queues and calendars with the
-  API keys you give it, and adds films, series and books only when you choose **Add**.
+- **Your apps** (**Settings**, **Apps**, **Manage apps**): Starboard reads status, queues and calendars with the API keys you give it. It adds films, series and books only when you choose **Add**.
 - **Download hours** (**Settings**, **Downloads**, **Download hours**): pauses the download apps outside the hours you choose.
 - **Updates** (**Settings**, **Updates**, **What Starboard can access**): checks for new Starboard releases, at most every 6
   hours, and downloads app icons and posters.

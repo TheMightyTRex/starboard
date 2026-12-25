@@ -3,9 +3,9 @@
 
 # Our promise to plug-in developers
 
-A plug-in you write for Starboard 1 keeps working while Starboard stays on version 1. This page says exactly what we
-promise, how a feature is retired, how your plug-in says what it needs, and what people are shown if it stops. It applies to the
-plug-in API and to the public API at `/api/v1`.
+A plug-in you write for Starboard 1 keeps working while Starboard stays on version 1. Here is what we promise and how a
+feature is retired. It also covers how your plug-in says what it needs, and what people are shown if it stops. It applies
+to the plug-in API and to the public API at `/api/v1`.
 
 ## What never breaks inside version 1
 
@@ -26,8 +26,8 @@ error codes. Your plug-in must ignore anything it does not know. A list of choic
 
 ## What we do not promise
 
-The appearance of Starboard's pages, the words on them, the order of fields in an answer, the exact text of an error, timing, and
-anything the reference pages do not describe. A feature marked as a preview may change in a minor release.
+The appearance of Starboard's pages and the words on them. The order of fields in an answer, the exact text of an error,
+timing, and anything the reference pages do not describe. A feature marked as a preview may change in a minor release.
 
 ## How a feature goes
 
@@ -35,12 +35,20 @@ anything the reference pages do not describe. A feature marked as a preview may 
    The plug-in tester warns when your manifest uses it, with the day it stops.
 2. **It keeps working, and warns.** The public API adds a `Deprecation` header and a `Sunset` date to each answer, and
    `GET /api/v1/` lists the feature under `deprecations`. A plug-in that uses a retiring feature shows a warning on its page, with the day it stops. Starboard also counts, on this computer only, which key still calls a retiring route, so the owner removes a feature only when nobody uses it.
-3. **We wait.** At least 12 months and two Starboard releases for the plug-in API. At least 6 months for the public API. We
-   may wait longer. We never wait less.
+3. **We wait.** At least 12 months and two Starboard releases for the plug-in API. At least 6 months for the public API.
+   We may wait longer, but never less.
 4. **We remove it only in version 2.0.** A removed address answers `410 gone` and names what replaces it. We do not plan a
    version 2.0 until it is needed.
 
 A security fix is the one exception, and it has its own rules in Security fixes.
+
+## What is going now
+
+- **`jellyfin:key` and `reelix:key`** (announced in plug-in API 1.33, 22 December 2026). A plug-in that has one keeps
+  it, with a warning. It stops no sooner than 22 December 2027, and only in plug-in API 2.0. Move to the app operations
+  permissions, such as `jellyfin:read`, `jellyfin:refresh` and `reelix:search`.
+
+Nothing else is going. From plug-in API 1.0 to 1.38, every change added something and nothing was taken away.
 
 ## How your plug-in says what it needs
 
@@ -54,7 +62,7 @@ A security fix is the one exception, and it has its own rules in Security fixes.
 ## What people are shown if your plug-in stops
 
 If this Starboard cannot run a plug-in, Starboard stops it when it starts. People are shown **Needs an update**, with a
-warning shape and a reason in words, such as "It uses the permission jellyfin:key, which this Starboard does not have."
+warning shape and a reason in words. For example: "It uses the permission jellyfin:key, which this Starboard does not have."
 
 ![The Versions panel of a plug-in, where a newer version is offered with Update to, with example data](../images/update-a-plugin-2-versions.png)
 
@@ -70,15 +78,17 @@ an update** finds the newest version that works with this Starboard, and **Turn 
 ## Security fixes
 
 A fix for a flaw may break an older plug-in at once, in a patch release, when keeping the old behaviour leaves a hole open.
-We then say so the same day in the changelog under Security, in Starboard, and in the plug-in tester, name the fixed
-version, and give the reason. A plug-in the fix stops is shown as **Needs an update** like any other.
+We then say so the same day in the changelog under Security, in Starboard, and in the plug-in tester. We name the
+fixed version and give the reason. A plug-in the fix stops is shown as **Needs an update** like any other.
 
 ## Check your plug-in
 
 Run the plug-in tester on your manifest ([Test and publish a plug-in](test-and-publish-a-plugin.md)). Starboard's own tests
-also run 74 older manifests from the plug-in collection against each new Starboard, and fail a change that removes
-anything from the API without these steps. A check with oasdiff fails a change that would break an outside tool, using the last
-release as the baseline, and a weekly run tries the collection's plug-ins against the newest Starboard.
+also run 74 older manifests from the plug-in collection against each new Starboard. They fail a change that removes
+anything from the API without these steps.
+
+A check with oasdiff fails a change that would break an outside tool, using the
+last release as the baseline. A weekly run tries the collection's plug-ins against the newest Starboard.
 
 ## Find out more
 

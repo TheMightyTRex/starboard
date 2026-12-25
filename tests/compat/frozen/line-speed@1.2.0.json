@@ -1,0 +1,202 @@
+{
+ "manifest_version": 1,
+ "id": "line-speed",
+ "name": "Line speed",
+ "version": "1.2.0",
+ "description": "Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/line-speed",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.32 <2.0",
+ "capabilities": {
+  "uses": [
+   "settings-schema",
+   "task-progress"
+  ]
+ },
+ "permissions": [
+  "network:lan"
+ ],
+ "containers": [
+  {
+   "name": "main",
+   "image": "ghcr.io/themightytrex/starboard-plugin-examples@sha256:0cc2ba5d7d637525f5a51f7c0e09bc2e2eba807bca8c12ffe3ef87deda89b4dc",
+   "port": 8080,
+   "network": "lan",
+   "volumes": [
+    "data"
+   ],
+   "env": {
+    "EXAMPLE": "line-speed"
+   }
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 64,
+   "cpus": 0.25
+  }
+ },
+ "health": "/health",
+ "settings": [
+  {
+   "key": "hour",
+   "label": "Test at",
+   "type": "number",
+   "unit": "o'clock",
+   "default": 4,
+   "min": 0,
+   "max": 23,
+   "hint": "Choose an hour when nothing is downloading. It does not check for downloads itself."
+  },
+  {
+   "key": "megabytes",
+   "label": "Test size",
+   "type": "number",
+   "unit": "MB",
+   "default": 25,
+   "min": 5,
+   "max": 200,
+   "hint": "Larger is more accurate on fast lines.",
+   "advanced": true,
+   "cost": "Each test downloads this much, which counts towards any data allowance."
+  }
+ ],
+ "actions": [
+  {
+   "id": "test",
+   "label": "Test now",
+   "path": "/test",
+   "confirm": "Download a test file now? It uses some of any data allowance.",
+   "task": true,
+   "time_limit_minutes": 5
+  }
+ ],
+ "cards": [
+  {
+   "id": "speed",
+   "title": "Line speed",
+   "type": "stat",
+   "path": "/card",
+   "format": "number",
+   "example": {
+    "value": 72,
+    "label": "Mbps",
+    "note": "04:00 today",
+    "status": "ok",
+    "updated": 1794694110
+   }
+  },
+  {
+   "id": "week",
+   "title": "Line speed this week",
+   "type": "list",
+   "path": "/week",
+   "example": {
+    "items": [
+     {
+      "title": "72 Mbps",
+      "detail": "Wednesday 04:00"
+     }
+    ],
+    "status": "ok",
+    "updated": 1794694110
+   }
+  }
+ ],
+ "update": {
+  "before": {
+   "path": "/update/before",
+   "time_limit_seconds": 60
+  },
+  "after": {
+   "path": "/update/after",
+   "time_limit_seconds": 10
+  }
+ },
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Line speed logo"
+ },
+ "changes": [
+  {
+   "version": "1.2.0",
+   "date": "2026-12-21",
+   "added": [
+    "**Test now shows its progress:** a slide-out shows how much of the test file has come, and the result when it ends. It needs Starboard with plug-in API 1.32.",
+    "**Settings on Starboard's shared form:** Test size is under **Show more settings**, and says what each test costs."
+   ]
+  },
+  {
+   "version": "1.1.7",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer words:** it tests at 04:00 unless you choose another hour, and the **Test at** hint says it does not check for downloads itself."
+   ]
+  },
+  {
+   "version": "1.1.6",
+   "date": "2026-12-09",
+   "changed": [
+    "**Safer requests:** it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version. How it works has not changed."
+   ]
+  },
+  {
+   "version": "1.1.5",
+   "date": "2026-11-26",
+   "changed": [
+    "Plainer wording in the text and help pages. How it works has not changed."
+   ]
+  },
+  {
+   "version": "1.1.4",
+   "date": "2026-11-19",
+   "changed": [
+    "**Reaches Starboard on any network:** with Starboard 0.23.0 or later it calls Starboard through a socket in its own folder. So it works on its own closed network too. An older Starboard works as before."
+   ]
+  },
+  {
+   "version": "1.1.3",
+   "date": "2026-11-17",
+   "changed": [
+    "**Clearer words:** **Test now** asks \"Download a test file now? It uses some of any data allowance.\" Before the first test, the band says **Scheduled** and the card says when the next test is.",
+    "**Logo description:** a screen reader says \"Line speed logo\", the plug-in's name, instead of a description of the symbol."
+   ]
+  },
+  {
+   "version": "1.1.2",
+   "date": "2026-11-17",
+   "changed": [
+    "**Shared helper:** the helper every example shares sends Jellyfin's key the way Jellyfin 12 asks for it. This plug-in does not ask Jellyfin anything, so it works as before."
+   ]
+  },
+  {
+   "version": "1.1.1",
+   "date": "2026-11-16",
+   "changed": [
+    "**Lighter at rest:** it wakes about once a minute while nothing asks it anything, not twice a second. It writes nothing to its folder when a run goes well.",
+    "**Starts faster:** its image comes with Python's modules already compiled, so a start takes about a quarter of the processor time."
+   ]
+  },
+  {
+   "version": "1.1.0",
+   "date": "2026-11-15",
+   "added": [
+    "**A logo** in Settings, Plug-ins, in the Catalogue and on its dashboard cards.",
+    "**Its cards say how things are:** a status and when they last changed, in the grey band at the top of each card.",
+    "**Updates safely:** before an update it finishes what it is doing and starts nothing new."
+   ],
+   "changed": [
+    "Needs Starboard with plug-in API 1.14 or later. A Starboard with an older plug-in API keeps version 1.0.0."
+   ]
+  },
+  {
+   "version": "1.0.0",
+   "date": "2026-11-12",
+   "added": [
+    "Tests your internet download speed once a night, at 04:00 unless you choose another hour, and keeps a week of results."
+   ]
+  }
+ ]
+}

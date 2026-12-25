@@ -35,10 +35,10 @@ start** or **Inactive**, select **Turn on**. The **Live TV** card on the dashboa
 
 ## Let Jellyfin reach Starboard
 
-If Pluto TV channels do not play, or channels have no logos, Jellyfin cannot reach Starboard. Starboard serves both to
+If Pluto TV channels do not play, or channels have no logos, Jellyfin cannot reach Starboard, which serves both to
 Jellyfin. Open **Address Jellyfin uses to reach Starboard** in a browser on the computer Jellyfin runs on. If it does
-not open, change the address, or make Starboard open to your home network. Read
-[Choose who can open Starboard](choose-who-can-open-starboard.md).
+not open, change the address, or make Starboard open to your home network. Read [Choose who can open
+Starboard](choose-who-can-open-starboard.md).
 
 ## Put the FFmpeg fix back
 

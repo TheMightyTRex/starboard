@@ -3,8 +3,8 @@
 
 # Update a plug-in and roll it back
 
-When a plug-in has a newer version, update it from its own page. Starboard shows what is new and how the update is
-kept safe before anything changes, keeps the version you had, and goes back to it by itself if the new one does not
+When a plug-in has a newer version, update it from its own page. Before anything changes, Starboard shows what is new
+and how the update is kept safe. It keeps the version you had, and goes back to it by itself if the new one does not
 work. You can roll back to the version you had at any time.
 
 ## Before you begin
@@ -26,9 +26,9 @@ work. You can roll back to the version you had at any time.
 
    ![Settings, Updates, Plug-ins, with Check now (step 1) outlined, with example data](../images/update-a-plugin-6-check.png)
 
-2. Read each row. It shows the version you have beside the new version. **What is new** shows the maker's notes.
-   A plug-in that asks for **New permissions** says what they are, with their risk. It waits for you: select **Update
-   on its page** to read the warning and update it there.
+2. Read each row. It shows the version you have beside the new version, and **What is new** shows the maker's notes. A
+   plug-in that asks for **New permissions** says what they are, with their risk. It waits for you: select **Update on
+   its page** to read the warning and update it there.
 
 3. Select **Update all** to update every plug-in that does not wait for you. Or tick some plug-ins and select **Update
    chosen**.
@@ -41,7 +41,7 @@ work. You can roll back to the version you had at any time.
    not answer goes back by itself, and the rest carry on. The panel says what each plug-in is doing, and the page reads
    out each change.
 
-On **Settings**, **Updates**, **Plug-ins**, **Update by themselves** turns on automatic updates for plug-ins, and
+On **Settings**, **Updates**, **Plug-ins**, **Update by themselves** turns on automatic updates for plug-ins.
 **History** lists the last updates, each with **Roll back to** when an earlier version is kept.
 
 ## Update a plug-in
@@ -59,19 +59,16 @@ On **Settings**, **Updates**, **Plug-ins**, **Update by themselves** turns on au
    have may not is marked **New**. Read the rest:
    - **What is new since** your version: each version's changes, under **Added**, **Changed**, **Fixed** and other
      headings.
-   - **How the update is kept safe**: which of your settings move to the new version, whether Starboard asks the
-     plug-in to finish its work first, and how long Starboard waits for the new version to answer.
+   - **How the update is kept safe**: which of your settings move to the new version. It says whether Starboard asks the plug-in to finish its work first, and how long Starboard waits for the new version to answer.
 
    ![The Update Picture shrinker to 1.1.0 slide-out, with What is new since 1.0.0 (step 4) outlined, and How the update is kept safe under it, with example data](../images/update-a-plugin-3-warning.png)
 
 5. To go ahead, enter your Starboard password and select **Update** and the plug-in's name. To stop, select
    **Cancel**: nothing changes.
-6. A dialog shows each step with its state: **Asking it to get ready**, **Moving its settings**, **Installing the
-   new version**, **Waiting for it to answer** and **Asking it to tidy up**. A step the plug-in does not need is left
-   out. It takes a few seconds, or up to a few minutes for a large plug-in.
+6. A dialog shows each step with its state. The steps are **Asking it to get ready**, **Moving its settings** and **Installing the new version**. Then come **Waiting for it to answer** and **Asking it to tidy up**; a step the plug-in does not need is left out. It takes a few seconds, or up to a few minutes for a large plug-in.
 7. When it ends, the dialog says **is updated** and the plug-in's name. Select **Done**.
-8. The plug-in's **State**, in **General**, shows **What is new** and the new version. Select **Got it** when you have read it: it is
-   then hidden on every device.
+8. The plug-in's **State**, on the **General** tab, shows **What is new** and the new version. Select **Got it** when
+   you have read it: it is then hidden on every device.
 
    ![The Styles plug-in's State after an update, with What is new in 1.1.0 and Got it (step 8) outlined, with example data](../images/update-a-plugin-4-state.png)
 
@@ -80,7 +77,8 @@ Closing the dialog does not stop the update. The page says it is still running, 
 ## Roll back to the version you had
 
 1. On the plug-in's page, select **Roll back to** and the version you had, such as **Roll back to 1.0.0**. It is in
-   **Versions** and, when the plug-in stopped working soon after an update, on **State**, both in **General**.
+   **Versions** on the **General** tab. When the plug-in stopped working soon after an update, it is also on
+   **State**.
 
    ![The Styles plug-in's Versions, with Roll back to 1.0.0 (step 1) outlined, with example data](../images/update-a-plugin-5-roll-back.png)
 
@@ -94,23 +92,24 @@ so **Update** brings it back when you are ready.
 
 For a plug-in that is not in a catalogue, such as one from its maker's own page:
 
-1. On the plug-in's page, in **General**, **Versions**, go to **Update from an address**.
+1. On the plug-in's page, on the **General** tab, under **Versions**, go to **Update from an address**.
 2. Paste the address of the new version's `starboard-plugin.json` into **Address of the new version**.
 3. Select **What is new**. The same slide-out opens: go on from step 4 of
    [Update a plug-in](#update-a-plug-in).
 
-A plug-in you added from a zip file has **Update from a zip file** there instead: choose the new version's zip, then
-select **What is new**. Read [Add a plug-in from a zip file](add-a-plugin-from-a-zip-file.md#update-it-from-a-newer-zip).
+A plug-in you added from a zip file has **Update from a zip file** there instead. Choose the new version's zip, then
+select **What is new**. Read [Add a plug-in from a zip
+file](add-a-plugin-from-a-zip-file.md#update-it-from-a-newer-zip).
 
 ## Things to note
 
-- **If the new version does not work:** when it does not start, or does not answer within the time its maker set,
-  Starboard goes back to the version you had by itself, with your settings as they were. The dialog says
-  **went back to** and why, the plug-in's **State** says so, and you get an alert if alerts are active. Nothing is
-  lost: the plug-in carries on as before.
+- **If the new version does not work:** it may not start, or not answer within the time its maker set. Then Starboard
+  goes back to the version you had by itself, with your settings as they were. The dialog says **went back to** and
+  why, the plug-in's **State** says so, and you get an alert if alerts are active. Nothing is lost: the plug-in
+  carries on as before.
 - **If the plug-in is not ready:** a plug-in can ask Starboard to wait, for example while it is half way through a
   job. Nothing changes, and the dialog says why. Try again later.
-- **Your settings:** when a setting is renamed or removed in the new version, its maker says how it moves, and the
+- **Your settings:** when a setting is renamed or removed in the new version, its maker says how it moves. The
   slide-out lists it before you update. A setting you never changed may take the new version's default.
 - **Only one earlier version is kept.** Updating again replaces it with the version you are on now.
 - **Inactive plug-ins** are updated straight away, with no steps: the new version starts when you turn it on.
@@ -130,7 +129,9 @@ select **What is new**. Read [Add a plug-in from a zip file](add-a-plugin-from-a
 
 ## If a plug-in says Needs an update
 
-This Starboard cannot run that plug-in as it is, so Starboard has stopped it. The plug-in's page says why. Its settings and data are kept. Select **Check for an update**. If a newer version fits, update it and select **Turn on**. If none fits yet, the plug-in stays stopped until its maker updates it. [Our promise to plug-in developers](../developers/compatibility-promise.md) explains when this can happen.
+This Starboard cannot run that plug-in as it is, so Starboard has stopped it. The plug-in's page says why. Its settings and data are kept.
+
+Select **Check for an update**. If a newer version fits, update it and select **Turn on**. If none fits yet, the plug-in stays stopped until its maker updates it. [Our promise to plug-in developers](../developers/compatibility-promise.md) explains when this can happen.
 
 ## Find out more
 

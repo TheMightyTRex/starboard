@@ -3,9 +3,8 @@
 
 # Start Starboard on Raspberry Pi OS
 
-A Raspberry Pi 4 or 5 makes a small, quiet media server that uses little power. This page takes you from Raspberry
-Pi OS (64-bit) on a Pi to Starboard's set-up. With the desktop version, the set-up opens in the Pi's browser. With
-Lite, you finish it in the terminal or from a phone or another computer. It takes about 30 minutes.
+A Raspberry Pi 4 or 5 makes a small, quiet media server that uses little power. This page takes you from Raspberry Pi
+OS (64-bit) on a Pi to Starboard's set-up. With the desktop version, the set-up opens in the Pi's browser. With Lite, you finish it in the terminal or from a phone or another computer; it takes about 30 minutes.
 
 ## Before you begin
 
@@ -54,16 +53,16 @@ does.
   [RF-12](run-first-errors.md#rf-12).
 - **Apps will not start, and `uname -m` shows `armv7l` rather than `aarch64`:** the 32-bit system is installed.
   Write **Raspberry Pi OS (64-bit)** with Raspberry Pi Imager and start again.
-- **Error RF-13, and the details say "is not signed" or "SHA1 is not considered secure":** the signing key of
-  Raspberry Pi's own software source is older than Debian 13 allows. Enter
-  `sudo apt install raspberrypi-archive-keyring`, then select **Try again**. If that fails too, write a newer
-  Raspberry Pi OS with Raspberry Pi Imager.
+- **Error RF-13, and the details say "is not signed" or "SHA1 is not considered secure":** the signing key is too old.
+  Debian 13 does not accept the key of Raspberry Pi's own software source. Enter
+  `sudo apt install raspberrypi-archive-keyring`, then select **Try again**. If that fails too, write a newer Raspberry Pi OS with
+  Raspberry Pi Imager.
 - **The Pi restarts or slows down while Docker downloads, or a lightning bolt shows on the monitor:** the power
   supply is too weak. Use the official Raspberry Pi power supply, and give a USB disk its own power.
-- **Downloads are very slow, or files go missing:** the microSD card is too slow or wearing out. Start the Pi from an
-  SSD instead.
-- **You cannot find the Pi on the network:** on the Pi, enter `hostname -I` for its address, or use the name you
-  gave it in Imager, such as `starboard-pi.local`.
+- **Downloads are slow, or files go missing:** the microSD card is too slow or wearing out. Start the Pi from an SSD
+  instead.
+- **You cannot find the Pi on the network:** on the Pi, enter `hostname -I` for its address. Or use the name you gave
+  it in Imager, such as `starboard-pi.local`.
 
 ## Find out more
 

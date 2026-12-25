@@ -3,9 +3,8 @@
 
 # Copy download issues for an AI helper
 
-When downloads are stuck or failed, Starboard can copy every one of them, with all their details, ready to paste
-into a chat with an AI helper such as Claude. The copy starts with a short prompt that asks the helper to diagnose
-each issue, say the likely cause, the fix to try in Starboard or Reelix, and what to check if that does not work.
+When downloads are stuck or failed, Starboard can copy every one of them with all their details. You can paste them into a chat with an AI helper such as Claude. The copy starts with a short prompt that asks the helper to diagnose each
+issue. It asks for the likely cause, the fix to try in Starboard or Reelix, and what to check if that does not work.
 
 ## Before you begin
 

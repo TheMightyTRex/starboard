@@ -3,8 +3,8 @@
 
 # Check free space and what is using it
 
-The Storage page shows how full each of your folders or disks is, and can sort the space by type, such as TV,
-films and books. Use it to find out how much room is left before a disk fills up.
+The Storage page shows how full each of your folders or disks is. It can sort the space by type, such as TV, films and
+books. Use it to find out how much room is left before a disk fills up.
 
 ## Before you begin
 

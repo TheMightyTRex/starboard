@@ -3,9 +3,9 @@
 
 # Connect to your server from another computer
 
-SSH (secure shell) lets you run commands on your server from your own computer, as if you were sitting at
-it. You need it for a server with no screen, such as a Raspberry Pi. At the end, your terminal is connected to
-the server and every command you enter runs there.
+SSH (secure shell) runs commands on your server from your own computer, as if you were sitting at it. You need it for
+a server with no screen, such as a Raspberry Pi. At the end, your terminal is connected to the server and every
+command you enter runs there.
 
 ## Before you begin
 

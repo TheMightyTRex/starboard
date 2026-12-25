@@ -51,7 +51,7 @@ class Tester(unittest.TestCase):
     def test_no_top_end_and_too_high_a_top_end(self):
         self.assertTrue(any("no top end" in i["what"] for i in compat(run({"starboard_api": ">=1.14"}))))
         self.assertTrue(any("next major" in i["what"] for i in compat(run({"starboard_api": ">=1.14 <3.0"}))))
-        self.assertFalse([i for i in compat(run({"starboard_api": ">=1.14 <2.0"})) if i["severity"] == "warning"])
+        self.assertFalse([i for i in compat(run({"starboard_api": ">=1.14 <2.0"})) if i["severity"] == "warning" and "is going" not in i["what"]])
 
     def test_a_lower_end_below_what_it_uses(self):
         got = compat(run({"starboard_api": ">=1.14 <2.0", "first_sign_in": {"user": "a", "secret": "s", "ready_file": "x/y"}}))

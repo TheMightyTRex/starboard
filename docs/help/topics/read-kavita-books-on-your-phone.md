@@ -3,7 +3,7 @@
 
 # Read your Kavita books and comics on your phone
 
-Starboard names four phone apps that work well with Kavita. KOReader and Kover are for Android. Sutra and Komic are for iPhone and iPad. Starboard shows the names and links where Kavita is set up. Other people make these apps. Starboard does not run them. We tested Kover with Kavita; we have not tested the others.
+Starboard names four phone apps that work well with Kavita: KOReader and Kover for Android, and Sutra and Komic for iPhone and iPad. Starboard shows the names and links where Kavita is set up. Other people make these apps, and Starboard does not run them. We tested Kover with Kavita; we have not tested the others.
 
 ## Before you begin
 

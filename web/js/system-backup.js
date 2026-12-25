@@ -537,7 +537,7 @@ async function restoreFull(b, opener, showRestore) {
       title: `Restore the full backup from ${made}?`,
       message: [
         el("p", { text: `Starboard, its plug-ins and the settings and database of ${apps} ${apps === 1 ? "app" : "apps"}${apps ? ` (${b.apps.join(", ")})` : ""} go back to how they were then. What changed since is replaced. Your media is not touched.` }),
-        el("p", { text: "Starboard first makes a full backup of how things are now, in the same folder and with the same backup password. You can then go back. Your apps stop while this happens and start again afterwards. Your Starboard password and sign-ins stay as they are." })],
+        el("p", { text: "Starboard first makes a full backup of how things are now, in the same folder and with the same backup password. With it, you can go back. Your apps stop while this happens and start again afterwards. Your Starboard password and sign-ins stay as they are." })],
       confirm: "Restore this backup", danger: true, fields: [backup.node, mine.node] });
     (errors.mine && !errors.backup ? mine : backup).input.focus();
     if (!(await asked)) return;

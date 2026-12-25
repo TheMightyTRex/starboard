@@ -60,10 +60,12 @@ Starboard downloads that one item and keeps everything else paused. Read
 
 ## When a plug-in holds downloads
 
-A plug-in you allowed to hold heavy jobs, such as UPS and power, may pause downloads while your computer runs on battery.
-**Downloads** then says "Downloads are paused" and gives the reason. This happens even when download hours are
-turned off, and even after you chose **Resume downloads now**. When the mains power is back, or the plug-in stops asking
-for 30 minutes at most, Starboard starts again only what it paused. Anything you stopped yourself stays stopped.
+A plug-in you allowed to hold heavy jobs, such as UPS and power, may pause downloads while your computer runs on
+battery. **Downloads** then says "Downloads are paused" and gives the reason. This happens even when download hours
+are turned off, and even after you chose **Resume downloads now**.
+
+When the mains power is back, or the plug-in stops asking for 30 minutes at most, Starboard starts again only what it
+paused. Anything you stopped yourself stays stopped.
 
 ## If it does not work
 

@@ -5,3 +5,25 @@ starboard/plugins_admin.py	Jellyfin was added as the media server plug-in	An exi
 starboard/plugins_admin.py	This plug-in cannot be added	An existing message, not changed here
 plugins/catalogue.json	Makes your films and series play directly on the devices you choose	Old catalogue wording; a JSON file is read whole, so any change to the file shows it (DASH-581)
 starboard/shell.py	^Theme Match device Light Dark	The Display template's labels in a row (Theme, Text size, Reduce motion and the switches), not a sentence; moved into DISPLAY_PANEL by DASH-601
+README.md	[Ww]hat you need to run Starboard	The title of the help topic What you need to run Starboard, used as link text
+docs/TESTING.md	[Ww]hat you need to run Starboard	The title of the help topic What you need to run Starboard, used as link text
+docs/help/README.md	[Ww]hat you need to run Starboard	The title of the help topic What you need to run Starboard, used as link text
+docs/help/basics/what-is-a-home-server.md	[Ww]hat you need to run Starboard	The title of the help topic What you need to run Starboard, used as link text
+docs/help/basics/what-is-starboard.md	[Ww]hat you need to run Starboard	The title of the help topic What you need to run Starboard, used as link text
+docs/help/comparisons/memory-and-processor.md	[Ww]hat you need to run Starboard	The title of the help topic What you need to run Starboard, used as link text
+docs/help/guides/move-starboard-to-a-new-computer.md	[Ww]hat you need to run Starboard	The title of the help topic What you need to run Starboard, used as link text
+docs/help/topics/install-from-the-ready-made-image.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/install-linux.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/install-with-the-installer.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/make-starboard-lighter.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/get-what-is-missing.md	Various Artists	The name of an artist as Reelix and MusicBrainz write it
+docs/help/topics/start-on-debian.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/start-on-ubuntu-server.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/start-on-linux-mint.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/start-on-raspberry-pi-os.md	What you need to run Starboard	The title of the help topic it links to
+docs/help/topics/windows-and-mac.md	What you need to run Starboard	The title of the help topic it links to
+starboard/backup_copies.py	Paste the following	A regular expression that matches text a sign-in tool prints, not words shown to people
+starboard/settings_zip.py	rclone config create settingscrypt	Exact rclone commands the owner copies, which cannot be split
+starboard/shell.py	^Sign out Theme Match device	The on-screen labels of the Display panel, read as one run of text
+starboard/terminal_setup.py	What would you like to be able to do	A Snaglist form label, kept the same as the browser form and the Snaglist project
+web/js/snaglist.js	What would you like to be able to do	A Snaglist form label, kept the same as the Snaglist project

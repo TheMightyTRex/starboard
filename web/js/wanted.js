@@ -93,7 +93,7 @@ async function wantedDetail(w, name, opener) {
           el("div", { class: "row__meta", text: [x.quality, x.size ? formatBytes(x.size) : "", x.seeders != null ? `${x.seeders} seeders` : "", x.site, x.languages.join(", ")].filter(Boolean).join(" · ") }),
           x.why_not.length ? el("div", { class: "row__meta", text: `Reelix would not take it: ${x.why_not.join("; ")}` }) : null),
           el("div", { class: "row__side" }, x.accepted ? null : chip("Not accepted", "warning"), take));
-      })) : el("p", { text: "No site has it at the moment. Reelix keeps searching while it is wanted." }));
+      })) : el("p", { text: "No site has it now. Reelix keeps searching while it is wanted." }));
     } catch (e) { results.replaceChildren(el("p", { text: e.message })); }
     finally { find.disabled = false; }
   });

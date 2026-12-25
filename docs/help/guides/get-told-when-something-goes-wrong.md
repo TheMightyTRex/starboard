@@ -3,8 +3,8 @@
 
 # Get told when something goes wrong
 
-This guide sets Starboard up to message your phone when an app stops answering, a disk has a problem or is
-nearly full, a download is stuck or a backup fails. It is for anyone who wants to stop checking the dashboard
+This guide sets Starboard up to message your phone when something goes wrong. That is when an app stops answering,
+a disk has a problem or is nearly full, a download is stuck or a backup fails. It is for anyone who wants to stop checking the dashboard
 by hand. It takes about 20 minutes.
 
 ## Before you begin

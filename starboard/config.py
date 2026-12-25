@@ -684,7 +684,7 @@ def clean_series_groups(incoming, current):
         except (TypeError, ValueError):
             least = 0
         if not 2 <= least <= 100:
-            raise ConfigError("Choose a number of series from 2 to 100")
+            raise ConfigError("Choose from 2 to 100 series")
         out["min"] = least
     for key, size in (("names", 60), ("also", 60)):
         if key in incoming:

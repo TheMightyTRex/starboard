@@ -1,13 +1,13 @@
 # Releasing Starboard
 
 The pattern is the same as for Storyarr. One list of releases in the code feeds the release notes in the app, the
-upgrade guide and the notes on GitHub, so they always say the same thing.
+upgrade guide and the notes on GitHub. So they always say the same thing.
 
 ## Each release
 
 1. **Version.** Put the new number in `VERSION` (for example `0.5.0`).
 2. **Release entry.** Add the release to the end of `RELEASES` in `starboard/releases.py`:
-   - `added`, `changed`, `deprecated`, `removed` and `fixed`: one short title and one sentence each, in the
+   - `added`, `changed`, `deprecated`, `removed` and `fixed`: one short title and one sentence each. Follow the
      content rules (British English, sentence case, no em dashes, no contractions). They are the same types as
      the changelog, and the notes show them in that order. Leave out a type with nothing in it.
    - `security`: every security fix, one title and one sentence each, written so a person can judge it.
@@ -15,19 +15,25 @@ upgrade guide and the notes on GitHub, so they always say the same thing.
      `hours`, `alerts`, `preset` and `names`. Leave it empty when nothing needs choosing: the upgrade then
      finishes on its own and the notes wait under the version in the footer.
    - `settings`: what changes in people's settings, and the way back (`./update.sh --to v<previous>`).
-     From 0.40.0, say in plain words that nobody can go back to an older Starboard by running it on the new settings:
-     going back before 0.40.0 is safest with the backup the update saved (`./update.sh --to v<previous> --restore backups/<name>`;
-     without it `update.sh` warns, saves a fresh backup and goes on), and settings changed since are lost (DASH-596). The end-to-end update test (`tools/update_e2e.sh`) must start from
+     From 0.40.0, say in plain words that nobody can go back to an older Starboard by running it on the new settings.
+
+     Going back before 0.40.0 is safest with the backup the update saved (`./update.sh --to v<previous> --restore backups/<name>`).
+     Without it, `update.sh` warns, saves a fresh backup and goes on. Settings changed since are lost (DASH-596).
+
+     The end-to-end update test (`tools/update_e2e.sh`) must start from
      `FROM=v0.31.0` or later, because `update.sh` refuses an update to 0.40.0 or later from an older version.
 3. **Notes.** Run `python3 tools/release_notes.py`. It writes `docs/releases/vX.Y.Z.md`. Keep the notes of the last three
-   releases and delete the older files (`git rm`): `CHANGELOG.md` and `starboard/releases.py` keep every release, and
+   releases and delete the older files (`git rm`). `CHANGELOG.md` and `starboard/releases.py` keep every release.
    `python3 tools/release_notes.py X.Y.Z` writes any file again.
 4. **Changelog.** `CHANGELOG.md` follows the design system's changelog rules (`docs/CHANGELOGS.md` in the
-   design system). Each change goes under `## [Unreleased]` as it is made, under Added, Changed, Deprecated,
-   Removed, Fixed or Security, in that order, with every security fix under Security. **Each entry is one plain
-   sentence** of about 15 to 20 words, never over 25, after a short bold title: `- **Title.** What changed for the
-   reader.` Add a second short sentence only for a real warning or a number people need, and "Find out more in
-   [help topic](link)" when a topic exists. Keep the long detail, owner quotes and ticket numbers in `TASKS.md` and
+   design system). Each change goes under `## [Unreleased]` as it is made. The types are Added, Changed, Deprecated,
+   Removed, Fixed and Security, in that order; every security fix goes under Security.
+
+   **Each entry is one plain sentence** of about 15 to 20 words, never over 25. It follows a short bold title:
+   `- **Title.** What changed for the reader.` Add a second short sentence only for a real warning or a number people
+   need. Add "Find out more in [help topic](link)" when a topic exists.
+
+   Keep the long detail, owner quotes and ticket numbers in `TASKS.md` and
    the help, not in the changelog. The release entry in `starboard/releases.py` uses the same words. At release time:
    - rename `## [Unreleased]` to `## [X.Y.Z] (4 November 2026)`, with the release date written that way, and
      add a new, empty `## [Unreleased]` above it;
@@ -44,8 +50,10 @@ upgrade guide and the notes on GitHub, so they always say the same thing.
    `tools/check-private.sh`.
    Also run the tests as GitHub does, with `tools/test-as-another-user.sh` (a fresh copy, as uid 1001, in a
    container). This finds a test that passes only as your own user before the image fails to build.
+
    `tests/test_design_system_copies.py` checks the design system's copies. Change the library and sync, never the
    copies.
+
    The API and the plug-ins must not break. Run `bash tools/check-api.sh` (DASH-281). In one command, it:
    - checks that `starboard/openapi.json` and `docs/help/developers/api-reference.md` are what their tools write;
    - runs the contract tests (each `/api/v1` route against its description, with its scope, right and errors) and the
@@ -59,8 +67,9 @@ upgrade guide and the notes on GitHub, so they always say the same thing.
 
    CI runs the same command on every push, and there the smoke test says it was not run. Fix a change that breaks the
    API or a plug-in, or make it a new API version with a deprecation note, before you merge it.
+
    When the installer, `update.sh` or the image changed, also run `tools/vm/vm.sh test` on at least one PC system
-   and `arm64`, but only when the owner asks for virtual machine tests. Record the results and any change in system use
+   and `arm64`. Do this only when the owner asks for virtual machine tests. Record the results and any change in system use
    in `docs/TESTING.md` ([Testing and system use](TESTING.md)).
 6. **The update step (DASH-418, DASH-423).** Every release is tested as people will get it: as an update, and
    with the way back.
@@ -83,9 +92,11 @@ upgrade guide and the notes on GitHub, so they always say the same thing.
    - **Automatic updates:** nothing extra to run: they use the same update runs. Check the release does not change
      a part's default (each is off until the owner chooses it), and that `starboard/auto_updates.py`'s
      words match the help.
-7. **Screenshots, at every push.** Run `tools/screenshots.sh` and look at every picture in `docs/screenshots`:
-   the screens must match what changed, and only example data may appear (no real names, addresses, titles or
-   folders). A screen that is new or changed a lot gets its own shot: add it to the list in
+7. **Screenshots, at every push.** Run `tools/screenshots.sh` and check every picture in `docs/screenshots`.
+   The screens must match what changed. Only example data may appear (no real names, addresses, titles or
+   folders).
+
+   A screen that is new or changed a lot gets its own shot. Add it to the list in
    `tools/screenshots/shoot.mjs` and to the Screenshots table in the README.
 8. **Security record.** List every security fix in the release's `security` entry (the notes show it under
    Security). Check CodeQL on GitHub has no open alerts that are not explained. Add a row for the release to
@@ -116,6 +127,6 @@ upgrade guide and the notes on GitHub, so they always say the same thing.
 
 ## Big changes
 
-When a release changes how something works in a way people should agree to (a new kind of access, a setting
-whose default changes, data that moves), give it a `review` step. If no existing step fits, add one to
+Some changes need people to agree to them: a new kind of access, a setting
+whose default changes, or data that moves. Give a release with such a change a `review` step. If no existing step fits, add one to
 `stepContent()` in `web/js/settings-setup.js`, so the same step also works in the set-up guide.

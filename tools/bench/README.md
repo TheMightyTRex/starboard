@@ -7,13 +7,13 @@ The scripts behind the help centre's comparison tests
 ([How the tests were run](../../docs/help/comparisons/how-the-tests-were-run.md)). They measure how much memory and
 processor each app uses when it is idle, then add the apps up into whole stacks.
 
-- `bench.sh` starts each app on a fresh, empty config in its own Docker volume, on a Docker network with no way out
-  to the internet, three apps at a time. After 120 seconds to settle it reads `docker stats` every 5 seconds for
-  180 seconds (36 readings), keeps each container's log, then removes the containers and volumes.
+- The script `bench.sh` starts each app on a fresh, empty config in its own Docker volume, three apps at a time.
+  The Docker network has no way out to the internet. After 120 seconds to settle, it reads `docker stats` every 5
+  seconds for 180 seconds (36 readings). It keeps each container's log, then removes the containers and volumes.
 - `summarise.py` turns the readings into one row per container: the median and highest memory and processor, and the
   number of threads.
-- `stacks.py` adds the rows up into whole stacks: Starboard with Reelix, a classic stack of Radarr, Sonarr, Lidarr,
-  Readarr, Prowlarr and Jellyseerr, and the same with a dashboard and common add-ons.
+- The script `stacks.py` adds the rows up into whole stacks. These are Starboard with Reelix, and a classic stack of
+  Radarr, Sonarr, Lidarr, Readarr, Prowlarr and Jellyseerr. A third is the classic stack with a dashboard and common add-ons.
 
 ## Before you begin
 
@@ -65,4 +65,4 @@ To test a newer version of another app, change its digest in the `APPS` list at 
 - Readarr. It has no image that can be pulled, so `stacks.py` uses the estimate from 4 November 2026 (about 120 MB
   and 0.07% of a core).
 - Figures from another day. Docker's memory figure includes some file cache, and a busy computer gives some of it
-  back, so compare apps measured in the same run, not figures from different days.
+  back. So compare apps measured in the same run, not figures from different days.

@@ -142,7 +142,7 @@ function renderUsage(u) {
   $("#usage-when").textContent = off ? "Off in Settings, General, Performance" : u.running ? "Reading the folders now" : u.finished ? `Worked out ${formatDate(u.finished * 1000, true)}` : "Not worked out yet";
   $("#usage-about").textContent = off
     ? "Working out what uses the space is inactive in Settings, General, Performance, so the charts show used and free space only."
-    : `Starboard reads every folder to sort the space by type: ${USAGE_WORDS[u.every] || USAGE_WORDS.ask} A file shared by a download and the library counts once, for the library.`;
+    : `A file shared by a download and the library counts once, for the library. Starboard reads every folder to sort the space by type: ${USAGE_WORDS[u.every] || USAGE_WORDS.ask}`;
   clearTimeout(usageTimer);
   if (u.running) usageTimer = setTimeout(loadUsage, 5000);
   const plain = (u.folders || []).filter((f) => !["tv", "movies", "audiobooks", "music", "books"].some((k) => (f.types || {})[k] > 0));

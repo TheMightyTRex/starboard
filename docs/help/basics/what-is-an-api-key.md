@@ -5,7 +5,7 @@
 
 An API key is a long secret code that one app gives another, so the second app can talk to it. It is like a
 copy of your house key for someone you trust. They can let themselves in without your password, and you can
-change the lock if you need to.
+change the lock whenever you want.
 
 ## What API means
 
@@ -24,7 +24,7 @@ and so on. Never share your real keys in a message or online.
 ## Where to find a key
 
 Starboard gives the apps it installs their keys for you. For an app you run yourself, each app keeps its API key in
-its own settings. In Jellyfin, it is in **Dashboard**, then **API keys**. Other apps keep it elsewhere. Read
+its own settings. In Jellyfin, it is in **Dashboard**, then **API keys**; other apps keep it elsewhere. Read
 [Find an app's API key](../topics/find-an-api-key.md#where-each-app-keeps-its-key) for every app Starboard works
 with.
 

@@ -67,7 +67,7 @@ There are 2,848 tests in 277 files. The files with the most tests:
 ### Hidden tabs (DASH-694)
 
 A hidden tab asks for nothing. A timer that polls checks `document.hidden`, or goes through `whenVisible()` or
-`await visible()` in `web/js/common.js`, which wait for the tab and then run once. Two checks keep it so:
+`await visible()` in `web/js/common.js`, which wait for the tab, then run once. Two checks keep it so:
 
 - `python3 tools/check_polls.py` (also in `tests/test_check_polls.py`) fails any `setInterval`, and any `setTimeout` of one
   second or more, in `web/js` that has no guard. Two kinds of timer go in `tools/polls-allowed.txt` with a reason.
@@ -82,8 +82,8 @@ runs `tools/journeys/journeys.mjs` in the Playwright image. It needs Docker. It 
 
 - every page script parses;
 - adding, changing, testing and removing an app through the page;
-- an error shows beside what it belongs to (renaming a category to a name in use), and the next try clears it;
-  an error with nothing on the page to belong to becomes an error toast;
+- an error shows beside what it belongs to (renaming a category to a name in use). The next try clears it;
+- an error with nothing on the page to belong to becomes an error toast;
 - the Updates button says Check until the first check;
 - Send feedback (Snaglist) appears when turned on, and the content policy lets its styles in. A report saved
   in Starboard is listed in Settings, General. Send feedback is gone when turned off;
@@ -97,7 +97,7 @@ runs `tools/journeys/journeys.mjs` in the Playwright image. It needs Docker. It 
 ### Install tests in VMs
 
 `tools/vm/vm.sh` makes throwaway virtual machines with plain QEMU: no root, nothing on the home network. Run
-`prepare` once for each system, then `test` as often as needed; each test starts from a clean copy.
+`prepare` once for each system, then `test` as often as you like; each test starts from a clean copy.
 
 ```bash
 tools/vm/vm.sh prepare ubuntu
@@ -111,8 +111,8 @@ about ten times slower. arm64 is always emulated.
 
 The 17 checks cover five things:
 
-- The installer with every question answered No. It starts, the first visit goes to set-up, there is a set-up code,
-  `.env` and `data` stay private, there is no Docker socket, the API refuses without signing in, and it refuses
+- The installer with every question answered No: it starts, the first visit goes to set-up, and there is a set-up code.
+  The `.env` file and `data` folder stay private, and there is no Docker socket. The API refuses without signing in, and it refuses
   another host name.
 - The installer run again with Docker access. It keeps the set-up code and mounts the socket.
 - This computer only. It answers inside the VM and refuses from outside.
@@ -135,22 +135,25 @@ every release.
 
 ## Test plans for each system
 
-From 6 November 2026, we build and test Starboard for Linux Mint 22.3 (recommended), Debian 13, Ubuntu Server
-26.04 and Raspberry Pi OS (64-bit), or later versions of each. [Systems Starboard supports](test-plans/systems.md)
-gives the minimum and recommended hardware for each. Every step of the start is tested on each, in
+From 6 November 2026, we build and test Starboard for four systems. They are Linux Mint 22.3 (recommended),
+Debian 13, Ubuntu Server 26.04 and Raspberry Pi OS (64-bit), or later versions of each.
+[Systems Starboard supports](test-plans/systems.md) gives the minimum and recommended hardware for each.
+
+Every step of the start is tested on each, in
 [Test plan: the Run first script](test-plans/setup.md) and
 [Test plan: the installer and the set-up wizards](test-plans/install.md).
 
 ## Not tested by machine
 
-Left for people: real apps and a real Plex, Windows and Mac, a physical Raspberry Pi, keyboard-only and screen
+Left for people: real apps and a real Plex, Windows and Mac, and a physical Raspberry Pi. Also keyboard-only and screen
 reader passes, and how pages look and read. Send feedback (Settings, General, Backup/Logs) records
 problems found while testing by hand, as GitHub issues or saved in Starboard.
 
 ## Starboard 0.16.0: the first-time set-up on fresh virtual machines (10 November 2026)
 
-Four runs of `tools/vm/vm.sh new mint` (KVM, a bare system with no Docker). `tools/vm/drive.py` and a browser drove
-them from Run first or `./install.sh` to the end of the browser set-up with the Run first window closed.
+Four runs of `tools/vm/vm.sh new mint` (KVM, a bare system with no Docker). The script `tools/vm/drive.py` and a browser drove
+them from Run first or `./install.sh` to the end of the browser set-up. The Run first window was closed.
+
 Faults found and fixed before release:
 
 - `./install.sh` crashed when it installed Docker (a job before the first page; MENU_RIGHT unset): fixed, with a test
@@ -164,6 +167,6 @@ Faults found and fixed before release:
 - Jellyfin and Audiobookshelf were set up too soon after starting and never again: their first runs now wait.
 - Smaller: lines past 80 columns, Picture quality not on HD by default, a stray /dev/tty line, the bar's style.
 
-- After the fixes, a single straight run on a fresh VM set up everything, Jellyfin and Audiobookshelf included, with
-  every app's key and Jellyfin's start-up wizard closed. The tester typed only the Starboard password, and the
+- After the fixes, a single straight run on a fresh VM set up everything, Jellyfin and Audiobookshelf included.
+  It set every app's key and closed Jellyfin's start-up wizard. The tester typed only the Starboard password, and the
   VPN details from the provider when choosing the VPN. Disk health asks for one sudo command, by design.

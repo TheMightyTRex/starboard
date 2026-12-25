@@ -3,7 +3,7 @@
 
 # Choose light, dark or high contrast
 
-**Theme** sets Starboard's colours to light or dark, or to match your device, and **High contrast** makes text,
+**Theme** sets Starboard's colours to light or dark, or to match your device. **High contrast** makes text,
 borders and the focus outline stronger in either. Both are in **Display**, apply at once, and are kept in the
 browser you use.
 
@@ -30,8 +30,8 @@ Display puts every choice back to its default.
 
 ## Light and dark
 
-Both themes meet the WCAG 2.2 AA contrast levels: at least 4.5 to 1 for text, and 3 to 1 for the edges of controls
-and the focus outline. They are checked for every colour pair in the design system.
+Both themes meet the WCAG 2.2 AA contrast levels. Text has at least 4.5 to 1, and the edges of controls
+and the focus outline at least 3 to 1. They are checked for every colour pair in the design system.
 
 ![The Apps page with example data in the Light theme: dark text on a pale page](../images/a11y-theme-light.png)
 

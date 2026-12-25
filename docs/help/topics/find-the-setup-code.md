@@ -55,8 +55,8 @@ it. The installer shows it at the end. You can show it again on the server until
 
 ## If it does not work
 
-- **"No such file or directory":** either you are not in the Starboard folder, or a password has already been
-  chosen, so there is no code any more. Run `cd ~/starboard` and try again.
+- **"No such file or directory":** either you are not in the Starboard folder, or a password has already been chosen.
+  In that case there is no code any more. Run `cd ~/starboard` and try again.
 - **A password has already been chosen and you do not know it:** read
   [Reset a forgotten password](reset-a-forgotten-password.md). Resetting makes a new set-up code.
 - **Starboard says "The set-up code is not right":** check you copied the whole code and nothing else, with no space

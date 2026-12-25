@@ -19,7 +19,7 @@ async function startReelix() {
       el("div", { class: "option-cards" }, d.editions.map((e) => {
         const radio = el("input", { type: "radio", name: "reelix-edition", value: e.key, checked: e.key === d.current, disabled: !e.available && e.key !== d.current });
         radio.addEventListener("change", () => { want = e.key; button.textContent = `Switch to ${names[e.key]}`; button.disabled = e.key === d.current; });
-        const note = e.key === d.current ? "In use now" : !e.available ? "Cannot be downloaded at the moment" : e.recommended ? "Recommended" : "";
+        const note = e.key === d.current ? "In use now" : !e.available ? "Cannot be downloaded now" : e.recommended ? "Recommended" : "";
         return el("label", { class: "option-card" }, radio, el("strong", { text: e.name }), el("small", { text: e.about }), el("small", { class: "muted", text: note }));
       })));
     const password = el("input", { class: "input", type: "password", autocomplete: "current-password", required: true });

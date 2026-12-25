@@ -1,0 +1,274 @@
+{
+ "manifest_version": 1,
+ "id": "audiobookbay",
+ "name": "AudioBookBay (cached)",
+ "version": "0.1.4",
+ "description": "An optional, searchable copy of AudioBookBay's listings, read gently every few days through your VPN.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/audiobookbay",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.29 <2.0",
+ "replaces_or_adds": "Adds to Discover: a page for AudioBookBay's audiobooks, kept on your server. Optional.",
+ "icon": "headphones",
+ "permissions": [
+  "network:vpn",
+  "fetch"
+ ],
+ "fetch": [
+  "audiobookbay.lu",
+  "audiobookbay.is",
+  "audiobookbay.se",
+  "audiobookbay.fi",
+  "audiobookbay.ws"
+ ],
+ "containers": [
+  {
+   "name": "main",
+   "image": "ghcr.io/themightytrex/starboard-plugin-audiobookbay@sha256:c501501b820168cf344495ca45f0e29264ffd13c1293014d5e6d9afa1850c0f4",
+   "port": 5050,
+   "network": "vpn",
+   "volumes": [
+    "data"
+   ],
+   "env": {
+    "PORT": "5050"
+   }
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 64,
+   "cpus": 0.3
+  }
+ },
+ "health": "/health",
+ "discover": {
+  "label": "AudioBookBay",
+  "icon": "headphones",
+  "media_type": "audiobooks",
+  "summary": "Audiobooks from AudioBookBay's listings, kept on your server. Add one to send it to Reelix.",
+  "path": "/discover",
+  "add": "/item",
+  "search": true,
+  "views": [
+   {
+    "id": "newest",
+    "label": "Newest",
+    "kind": "items"
+   },
+   {
+    "id": "categories",
+    "label": "Categories",
+    "kind": "groups"
+   },
+   {
+    "id": "authors",
+    "label": "Authors",
+    "kind": "groups"
+   },
+   {
+    "id": "series",
+    "label": "Series",
+    "kind": "groups"
+   }
+  ],
+  "image_hosts": [
+   "m.media-amazon.com",
+   "audiobookbay.lu",
+   "is1-ssl.mzstatic.com",
+   "i.imgur.com",
+   "i.ibb.co",
+   "images.squarespace-cdn.com",
+   "pictures.abebooks.com",
+   "ichef.bbci.co.uk"
+  ]
+ },
+ "settings": [
+  {
+   "key": "site",
+   "label": "Site address",
+   "type": "text",
+   "group": "The site",
+   "default": "https://audiobookbay.lu",
+   "hint": "AudioBookBay changes its address from time to time. Only these names are used: audiobookbay.lu, audiobookbay.is, audiobookbay.se, audiobookbay.fi and audiobookbay.ws. Only audiobookbay.lu answered on 16 December 2026."
+  },
+  {
+   "key": "route",
+   "label": "How it reaches the site",
+   "type": "choice",
+   "group": "The site",
+   "default": "vpn",
+   "choices": [
+    {
+     "value": "vpn",
+     "label": "Through your VPN (recommended)"
+    },
+    {
+     "value": "direct",
+     "label": "Directly from your home connection"
+    }
+   ],
+   "hint": "Through your VPN is the same way Reelix reaches its sites. Directly shows your home address to the site, so use it only to get round a VPN that cannot reach the site."
+  },
+  {
+   "key": "every_days",
+   "label": "How often it reads the site",
+   "type": "choice",
+   "group": "Reading the site",
+   "default": "3",
+   "choices": [
+    {
+     "value": "1",
+     "label": "Every day"
+    },
+    {
+     "value": "3",
+     "label": "Every 3 days"
+    },
+    {
+     "value": "7",
+     "label": "Every week"
+    },
+    {
+     "value": "14",
+     "label": "Every 2 weeks"
+    }
+   ],
+   "hint": "Each read newest first, and stops as soon as it reaches audiobooks it already has. It also goes a little further back each time."
+  },
+  {
+   "key": "max_requests",
+   "label": "Most requests in one read",
+   "type": "number",
+   "group": "Reading the site",
+   "default": 150,
+   "min": 20,
+   "max": 500,
+   "hint": "One page at a time, 20 to 40 seconds apart. 150 takes about 75 minutes."
+  },
+  {
+   "key": "links",
+   "label": "Download links",
+   "type": "choice",
+   "group": "Reading the site",
+   "default": "newest",
+   "choices": [
+    {
+     "value": "newest",
+     "label": "For the newest ones each read"
+    },
+    {
+     "value": "all",
+     "label": "For as many as it can each read"
+    },
+    {
+     "value": "added",
+     "label": "Only when I add one"
+    }
+   ],
+   "hint": "A download link is on each audiobook's own page, so it takes one request each. Only when I add one makes the fewest requests."
+  },
+  {
+   "key": "max_items",
+   "label": "Most audiobooks kept",
+   "type": "number",
+   "group": "What it keeps",
+   "default": 25000,
+   "min": 1000,
+   "max": 100000,
+   "hint": "The oldest by date go first. 25,000 audiobooks take about 40 MB. It keeps no accounts, passwords, descriptions or pictures."
+  },
+  {
+   "key": "cache",
+   "label": "What is in the cache",
+   "type": "custom",
+   "choices": "/screen/cache",
+   "group": "What it keeps",
+   "hint": "How many audiobooks, how much space, and when it last read the site."
+  }
+ ],
+ "actions": [
+  {
+   "id": "scrape",
+   "label": "Read the site now",
+   "path": "/scrape"
+  },
+  {
+   "id": "empty",
+   "label": "Empty the cache",
+   "path": "/empty"
+  }
+ ],
+ "jobs": [
+  {
+   "id": "scrape",
+   "label": "Read AudioBookBay when it is due",
+   "path": "/jobs/scrape",
+   "every_hours": 6,
+   "time_limit_minutes": 5,
+   "quiet_hours": true
+  }
+ ],
+ "cards": [
+  {
+   "id": "status",
+   "title": "AudioBookBay (cached)",
+   "type": "status",
+   "path": "/status",
+   "refresh_minutes": 5,
+   "example": {
+    "state": "ok",
+    "text": "12,431 audiobooks in the cache. Last read 14 December, next about 17 December.",
+    "status": "ok",
+    "status_label": "Ready",
+    "updated": 1794694110
+   }
+  }
+ ],
+ "logo": {
+  "file": "logo.svg",
+  "alt": "AudioBookBay (cached) logo"
+ },
+ "changes": [
+  {
+   "version": "0.1.4",
+   "date": "2026-12-20",
+   "changed": [
+    "**Clearer help:** under **Audiobooks** in **Search the sites**, Starboard asks the cache first and names its matches \"AudioBookBay (cached)\". How it works has not changed."
+   ]
+  },
+  {
+   "version": "0.1.3",
+   "date": "2026-12-17",
+   "changed": [
+    "The gap between two requests to the site is now 20 to 40 seconds, not 5 to 10. A read of 150 requests takes about 75 minutes."
+   ]
+  },
+  {
+   "version": "0.1.2",
+   "date": "2026-12-17",
+   "added": [
+    "The cache screen lists how many audiobooks the cache holds in each category."
+   ]
+  },
+  {
+   "version": "0.1.1",
+   "date": "2026-12-17",
+   "added": [
+    "A log of what it is doing, with the latest line at the end of the card's text."
+   ],
+   "fixed": [
+    "When the site does not answer at all, it waits 30 minutes before trying again, not 6 hours."
+   ]
+  },
+  {
+   "version": "0.1.0",
+   "date": "2026-12-16",
+   "added": [
+    "A searchable copy of AudioBookBay's listings, read gently every 3 days through your VPN. No sign-in is needed, and it keeps no account.",
+    "A Discover page and a search source for audiobooks, with Add sending a book to Reelix."
+   ]
+  }
+ ]
+}

@@ -4,9 +4,11 @@
 # Choose your media server
 
 Starboard shows one media server at a time. It shows that server's panel on the dashboard, what is playing in
-Activity, Play and Watched in Library, and its status in System. Jellyfin is that media server. It is a plug-in built
-into Starboard, and Starboard adds it for you with the address and key you already saved. You can check that it
-answers, choose another server or none, and go back in one step for 24 hours. Starboard never switches by itself.
+Activity, Play and Watched in Library, and its status in System. Jellyfin is that media server.
+
+It is a plug-in built into Starboard, and Starboard adds it for you with the address and key you already saved. You
+can check that it answers, choose another server or none, and go back in one step for 24 hours. Starboard never
+switches by itself.
 
 ## Before you begin
 
@@ -37,27 +39,32 @@ answers, choose another server or none, and go back in one step for 24 hours. St
 
 ### Compare Jellyfin, Plex and Emby
 
-Under **Settings**, then **Plug-ins**, then **Catalogue**, then the **Media servers** tab, **How much each uses** shows four charts:
-memory at rest, processor at rest, time to start and size of the image. Each chart has a table of the same figures behind
-**Show as a table**. The figures were measured once, on 27 November 2026, with the three servers started together, each with an empty settings
-folder, by the same method as Starboard's other comparison tests. Starboard measures nothing when you open the page: it reads
-the figures from a small file. They are idle figures. With a large library or people watching, each server uses more.
+**How much each uses** is under **Settings**, then **Plug-ins**, then **Catalogue**, on the **Media servers** tab. It
+shows four charts: memory at rest, processor at rest, time to start and size of the image. Each chart has a table of
+the same figures behind **Show as a table**.
+
+The figures were measured once, on 27 November 2026, with the three servers started together. Each had an empty
+settings folder, and the method was the same as Starboard's other comparison tests. Starboard measures nothing when
+you open the page: it reads the figures from a small file. They are idle figures; with a large library or people
+watching, each server uses more.
 
 ### Use Emby or Plex
 
 Emby and Plex are built into Starboard like Jellyfin. Each is a kind of app in Manage apps with its own form, check
-and icon. On the dashboard, in Activity and in System, Starboard shows their status, libraries, what is playing and what
-was added. In Library, **Play** opens a film or episode in the server's own web app, and **Watched** shows and sets what
-you have watched. Live TV and the other Jellyfin tools stay with Jellyfin. Under **What each can do** on the media server
-tab, a table lists every job for Jellyfin, Plex and Emby, and says why a job is not offered.
+and icon. On the dashboard, in Activity and in System, Starboard shows their status, libraries, what is playing and
+what was added.
+
+In Library, **Play** opens a film or episode in the server's own web app, and **Watched** shows and sets what you have
+watched. Live TV and the other Jellyfin tools stay with Jellyfin. **What each can do**, on the media server tab, is a
+table of every job for Jellyfin, Plex and Emby. It says why a job is not offered.
 
 - **Play** needs the address you open the server with in your browser, in Manage apps under **Address to open in your
   browser**. Plex and Emby links need the server to answer, so Starboard asks it once an hour for its own name.
 - **Watched** is the owner's in Plex, because Starboard holds the owner's token. In Emby it is the first administrator's.
 - **Reelix** is linked to the one in use. **Connect Emby** or **Connect Plex** on Reelix's **Media servers** page adds it with the key or token Starboard holds. **Add the Plex watchlist** on **Import lists** turns your Plex watchlist into requests. Read [Connect Reelix to your media server](connect-reelix-to-media-servers.md).
-- **Updates** to the container of the media server in use wait while anyone is watching. An update that Starboard makes by
-  itself is tried again at the next update hours; in Install all updates, Starboard checks every minute for up to 3 hours.
-  An update you start yourself with its own button goes ahead.
+- **Updates** to the container of the media server in use wait while anyone is watching. An update that Starboard
+  makes by itself is tried again at the next update hours. In Install all updates, Starboard checks every minute for
+  up to 3 hours. An update you start yourself with its own button goes ahead.
 - After you change media server, Library builds its list of films again, from the new server, the next time you open it.
   Play links come back when that finishes.
 - Starboard has only tried these calls against recorded answers from each server's documented interface, not against a
@@ -70,8 +77,9 @@ tab, a table lists every job for Jellyfin, Plex and Emby, and says why a job is 
    **Plex**. Starboard names it for you and shows the usual address. Enter the address Starboard uses to reach it and its
    key.
    - For Emby, make a key in its dashboard under **API keys**.
-   - For Plex, select **Sign in with Plex**. Starboard shows a code. Go to plex.tv/link, enter the code and approve it.
-     Starboard waits for five minutes, and **Cancel** stops it. When it says **Signed in with Plex**, select **Save**.
+   - For Plex, select **Sign in with Plex**. Starboard shows a code: go to plex.tv/link, enter the code and approve
+     it. Starboard waits for five minutes, and **Cancel** stops it. When it says **Signed in with Plex**, select
+     **Save**.
    - Or paste Plex's token instead. In Plex's web app, open an item, then **Get info**, then **View XML**. Copy the value
      after `X-Plex-Token=` from the address.
    - Starboard keeps the token on the server and never shows it again.
@@ -97,10 +105,9 @@ installed but not in use. Plex and Emby are not part of Basics or Full install; 
 **Installed side by side** on the media server tab, where **Check it now** asks it to answer.
 
 1. Go to **System**, then **Apps**, then **Install apps**.
-2. Under **You can add**, select **Add** beside **Plex** or **Emby**, then follow the set-up's steps to the end. Add the
-   other one afterwards if you want both. Starboard gives each its own folders in your settings folder. It mounts your
-   media folder in each as **read only**, so neither can change your files. Each can use at most 2 GB of memory and 4
-   processors, or fewer if this computer has fewer. Plex uses port 32400 and Emby uses port 8097, because Jellyfin has 8096.
+2. Under **You can add**, select **Add** beside **Plex** or **Emby** and follow its set-up to the end, then add the
+   other if you want both. Each gets its own folders in your settings folder, and your media folder mounted **read only**, so neither can change your files. Each can use at most 2 GB of memory and 4 processors
+   (fewer if this computer has fewer). Plex uses port 32400 and Emby uses port 8097, because Jellyfin has 8096.
 
    ![Install apps, under You can add, with Add beside Plex and Emby (step 2) outlined, with example data](../images/choose-your-media-server-9-install.png)
 
@@ -186,8 +193,8 @@ For 24 hours after a change, **The way back** says which media server you had.
 - With no media server plug-in added at all, the media server tab leaves the **Apps** menu. The dashboard panel,
   **Play** and **Watched** are not drawn either. Your media server and its data are never touched, and its address and key stay
   saved. Add the plug-in again from the catalogue's **Media servers** tab and everything comes back as it was.
-- If you added Plex or Emby earlier as an **Other app** with its icon, Starboard turns it into a Plex or Emby app
-  when it starts. The name, address and key stay the same. A Starboard that never had one does not change.
+- If you added Plex or Emby as an **Other app** with its icon, Starboard turns it into a Plex or Emby app when it
+  starts. The name, address and key stay the same. A Starboard that never had one does not change.
 - If you never had Jellyfin, it is added but not active, and says it is not set up. If you removed it on purpose,
   Starboard does not add it again.
 - Nothing runs for a media server plug-in, so it uses no extra container and no memory of its own. Your Jellyfin settings and backups restore

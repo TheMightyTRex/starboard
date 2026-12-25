@@ -80,19 +80,21 @@ Starboard reads Reelix's own changelog, so you can read what an update brings.
 
 ### Update from a script or an AI assistant
 
-A script or an AI assistant can update one app at a time through Starboard's API. It needs a key made with
-**Read and manage** and **Updates** ticked. Read [Use Starboard's API](use-starboards-api.md). Starboard keeps the
-old version until the new one runs. If the new one does not start, or is not healthy within two minutes, Starboard
-goes back to the old one. Reelix gets five minutes, after a copy of its settings, as for its automatic updates.
-For an app pinned to a version, Starboard writes the old tag in the Compose file again and starts the app on the old
+A script or an AI assistant can update one app at a time through Starboard's API. It needs a key made with **Read and
+manage** and **Updates** ticked. Read [Use Starboard's API](use-starboards-api.md).
+
+Starboard keeps the old version until the new one runs. If the new one does not start, or is not healthy within two
+minutes, Starboard goes back to the old one. Reelix gets five minutes, after a copy of its settings, as for its
+automatic updates.
+
+For an app pinned to a version, Starboard writes the old tag in the Compose file again. It starts the app on the old
 image it kept. The earlier copy of the Compose file sits beside it, with `.bak-` in its name.
 
 ### Run a backup before an update
 
-Starboard can run a script before it updates an app, such as a database backup. Put a script called
-`<service>.sh` in a folder called `starboard-before-update`, inside the folder that holds the app's Compose file.
-Replace `<service>` with the app's name in the Compose file. If the script fails, nothing changes.
-[Install apps with Starboard](install-apps.md) adds these scripts for you where an app needs one.
+Starboard can run a script before it updates an app, such as a database backup. Put a script called `<service>.sh` in
+a folder called `starboard-before-update`, inside the folder that holds the app's Compose file. Replace `<service>` with the app's name in the Compose file; if the script fails, nothing changes. [Install apps with
+Starboard](install-apps.md) adds these scripts for you where an app needs one.
 
 ## If it does not work
 

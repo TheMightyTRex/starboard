@@ -28,10 +28,12 @@ class Headers(unittest.TestCase):
             self.assertEqual(deprecations.items(), [])
         deprecations._items = None
 
-    def test_the_list_that_ships_is_empty(self):
+    def test_the_list_that_ships_has_only_the_whole_keys(self):
+        # Plug-in API 1.33 (22 December 2026): jellyfin:key and reelix:key are going, never removed inside version 1.
         deprecations._items = None
-        self.assertEqual(deprecations.items(), [])
-        self.assertEqual(deprecations.public(), [])
+        self.assertEqual([e["manifest"] for e in deprecations.items()], ["permission:jellyfin:key", "permission:reelix:key"])
+        self.assertFalse(any(e["removed"] for e in deprecations.public()))
+        self.assertFalse([e for e in deprecations.items() if "path" in e])
 
 
 class OnTheServer(unittest.TestCase):
@@ -63,7 +65,7 @@ class OnTheServer(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["deprecations"][0]["path"], "/api/v1/status")
         status, headers, body = self.get("/api/v1/")
-        self.assertEqual(json.loads(body)["deprecations"], [])
+        self.assertFalse([e for e in json.loads(body)["deprecations"] if "path" in e])
 
     def test_a_route_that_is_going_still_answers_with_the_headers(self):
         with mock.patch.object(deprecations, "_items", [GOING]):

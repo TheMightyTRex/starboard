@@ -87,13 +87,12 @@ If that is new to you, use a VPN (virtual private network) instead. Read
 
 - **"Starboard does not answer to the name":** the address is missing from `STARBOARD_ALLOWED_HOSTS`. Add it
   exactly as it appears in the browser, without `https://`, then repeat step 5.
-- **You sign in but are sent back to the sign-in page:** **Only send the sign-in cookie over HTTPS** is active
-  and the address starts with `http`. Sign in at your `https` address instead. If you still need the plain
-  address, turn off the switch in **Settings**, **Security**, under **More settings**.
-- **A few wrong passwords lock everyone out, not only one device:** Starboard treats every visit as coming
-  from the proxy, because it does not trust it yet. Add the proxy's address to `STARBOARD_PROXY_ADDRESSES`,
-  then repeat step 5. Starboard also writes one warning in its log, with the address, the first time it
-  gets a forwarded request from a proxy it does not trust.
+- **You sign in but are sent back to the sign-in page:** the address starts with `http`. But **Only send the sign-in cookie over HTTPS** is active. Sign in at your `https` address instead. If you still need the plain address, turn
+  off the switch in **Settings**, **Security**, under **More settings**.
+- **A few wrong passwords lock everyone out, not only one device:** Starboard does not trust the proxy yet. So it
+  treats every visit as coming from the proxy. Add the proxy's address to `STARBOARD_PROXY_ADDRESSES`, then repeat
+  step 5. The first time an untrusted proxy forwards a request, Starboard also writes one warning with its address in
+  the log.
 
 ## Find out more
 

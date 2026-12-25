@@ -3,8 +3,8 @@
 
 # Use Starboard on a phone or tablet
 
-Starboard works in the browser on a phone or tablet, with touch, with the device's screen reader (VoiceOver or
-TalkBack), and with its own text size, zoom and motion settings. On a narrow display it changes to a phone layout:
+Starboard works in the browser on a phone or tablet, with touch and with the device's screen reader (VoiceOver or
+TalkBack). It also works with its own text size, zoom and motion settings. On a narrow display it changes to a phone layout:
 one column, with the menu under **Menu**.
 
 ## When would you use it
@@ -40,7 +40,7 @@ one column, with the menu under **Menu**.
 
 ## Things to note
 
-- **Display** settings are kept in each browser, so set them on the phone or tablet as well as on the computer.
+- **Display** settings are kept in each browser, so set them on the phone or tablet and on the computer.
 - Wide tables become a list of cards on a phone, with each value named.
 - Every page is checked at 320 pixels wide, narrower than most phones, for anything that needs sideways scrolling.
 - You can add Starboard to the home screen of a phone; it then opens in its own window. Read

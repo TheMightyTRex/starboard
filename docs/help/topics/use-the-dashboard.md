@@ -87,12 +87,12 @@ A dashboard you saved before that had the text **System load** now has the graph
 - **Alerts:** the last few problems in the logs.
 - **Quick links:** a button for each of your apps.
 
-Each card has a grey band across the top with a logo and the card's name. A card about one app shows that app's
-logo, such as Jellyfin's on **Now playing**. A plug-in's card shows the plug-in's logo, or its initials, such as
-**WS** for Watch statistics. Starboard's own cards, and cards that combine several apps, show a Starboard icon. At
-the right of the band, a status and when the card was updated show when the card has something to say, such as
-**Nearly full** on **Disk space**. A small card shows only the status's icon, so the band stays on one line.
-**Still to set up** has **Go through them** at the right of its band.
+Each card has a grey band across the top with a logo and the card's name. A card about one app shows that app's logo,
+such as Jellyfin's on **Now playing**. A plug-in's card shows the plug-in's logo, or its initials, such as **WS** for
+Watch statistics. Starboard's own cards, and cards that combine several apps, show a Starboard icon.
+
+When the card has something to say, the right of the band shows a status, such as **Nearly full** on **Disk space**. It also shows when the card was updated. A small card shows only the status's icon, so the band stays on one line. **Still
+to set up** has **Go through them** at the right of its band.
 
 ![The small cards at the foot of the dashboard with example data, each with its grey band, the VPN card's band outlined](../images/use-the-dashboard-4-band.png)
 

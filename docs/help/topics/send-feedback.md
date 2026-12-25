@@ -3,9 +3,12 @@
 
 # Send feedback about a page
 
-Send feedback adds **Feedback** to the side menu on every page, and **Send feedback** to the menu on a phone. Pages with no side menu, such as the set-up, have a **Send feedback** button instead. Use it to report something that is broken or hard to
-use, suggest something, or check a page for accessibility problems. Each report says which page and which part of
-it, and keeps nothing personal. It uses [Snaglist](https://github.com/TheMightyTRex/snaglist).
+Send feedback adds **Feedback** to the side menu on every page, and **Send feedback** to the menu on a phone. Pages
+with no side menu, such as the set-up, have a **Send feedback** button instead. Use it to report something that is
+broken or hard to use, suggest something, or check a page for accessibility problems.
+
+Each report says which page and which part of it, and keeps nothing personal. It uses
+[Snaglist](https://github.com/TheMightyTRex/snaglist).
 
 ```flow
 title: Find your answer

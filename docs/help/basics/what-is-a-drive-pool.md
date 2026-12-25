@@ -27,8 +27,8 @@ A pool keeps one copy of each file. A **backup disk** protects the pool:
   protects all the others.
 - **A copy** (rsync) is a second, readable copy of the folders you choose.
 
-Both are in the same computer, so keep a third copy of what matters somewhere else: three copies, on two kinds of
-storage, one away from home (the 3-2-1 rule). To choose between parity and a copy, read
+Both are in the same computer, so keep a third copy of what matters somewhere else. Keep three copies, on two kinds
+of storage, one away from home (the 3-2-1 rule). To choose between parity and a copy, read
 [Use a disk as a backup disk](../topics/use-a-drive-as-a-backup-drive.md#which-kind).
 
 ## Other ways to make a pool

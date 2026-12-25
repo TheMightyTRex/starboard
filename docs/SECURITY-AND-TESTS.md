@@ -21,18 +21,30 @@ Latest results: 9 December 2026 (Starboard 0.43.0). The table at the end has eve
 - Changing the password, or **Sign out everywhere**, signs out every other browser.
 - A forgotten password is reset only on the server itself (`./reset-password.sh`), which also signs everyone out.
 - **Two-step code (TOTP) and single sign-on (OpenID Connect), both off until set up** in Settings, Security, Sign-in methods
-  (DASH-512). The code is 6 digits, checked in constant time over a 90 second window, and a used code is never accepted
+  (DASH-512).
+
+  The code is 6 digits, checked in constant time over a 90 second window, and a used code is never accepted
   again. Starboard limits wrong codes to 5 in 15 minutes from one address and 10 from anywhere. A half-finished sign-in
   (the password was right) allows 5 tries, for 5 minutes, from the address that made it. The 8 recovery codes are shown once
-  and kept only as PBKDF2 hashes. Single sign-on uses the authorisation code flow with PKCE (S256). The state is
+  and kept only as PBKDF2 hashes.
+
+  Single sign-on uses the authorisation code flow with PKCE (S256). The state is
   single-use, and a cookie ties it to the browser that started it. Starboard checks the nonce and the ID token's
-  issuer, audience, expiry and RS256 signature. It checks the signature against the provider's published keys (2048
-  bits or more), using standard library code that builds the expected padding and compares in constant time. Only the
-  one owner's verified email, or a claim the owner chose, gets in. Starboard checks the provider's address like any address it calls. It allows no link-local or
+  issuer, audience, expiry and RS256 signature.
+
+  It checks the signature against the provider's published keys (2048
+  bits or more). Standard library code builds the expected padding and compares in constant time. Only the
+  one owner's verified email, or a claim the owner chose, gets in.
+
+  Starboard checks the provider's address like any address it calls. It allows no link-local or
   metadata addresses, and it needs https (http only for this computer itself, for testing). It looks the address up
-  once and connects to it, with a 15 second limit. It never follows a redirect with the client secret. Secrets
+  once and connects to it, with a 15 second limit. It never follows a redirect with the client secret.
+
+  Secrets
   live in the settings file under `auth`, never in a settings backup. Starboard never sends them to the browser and
-  never writes them to a log or the audit log. Each change asks for the password again. The password works unless you turn it off on
+  never writes them to a log or the audit log. Each change asks for the password again.
+
+  The password works unless you turn it off on
   purpose, which needs single sign-on on and tested. `./reset-sign-in.sh` on the server turns both off.
 - Send feedback (Snaglist) sends its reports without cookies, so **Save in Starboard** carries a key instead. Starboard
   gives the key only to a signed-in browser. It works only while that sign-in does and while Send feedback is active,
@@ -100,6 +112,7 @@ What changed with the audit:
 
 Starboard updates and runs your apps through Docker. The installer therefore gives it Docker's control socket, and
 your own account is usually in the `docker` group too. Docker access is the same as full control of the computer.
+
 Anything that runs as Starboard's user, or as your account, could start a container that mounts any disk and erases
 it. So a check only on the pool helper (the root helper that erases and adds disks) would not make the server safer.
 Anything that could forge a pool request could already do the same another way. To close that gap, we would have to
@@ -109,10 +122,12 @@ What Starboard does instead:
 - **Protect the user.** Treat Starboard's user, the Docker group and your account as you would root. Never run
   programs you do not trust as them, and keep Starboard's password and API keys private.
 - **Never silent.** The helper reports every pool job it finishes, however someone asked for it. Starboard writes
-  it to its log (a warning when a disk was erased) and sends it as the `disk.changed` event, which the Notifications
-  plug-in turns into an alert. An erase you did not start reaches you at once.
-- **The page's own checks stay.** They are your Starboard password, the last 4 characters of the disk's serial
-  number for every erase, a plan that runs out after 15 minutes, and a second check of the disk's fingerprint before
+  it to its log (a warning when a disk was erased). It also sends it as the `disk.changed` event, which the Notifications
+  plug-in turns into an alert.
+
+  An erase you did not start reaches you at once.
+- **The page's own checks stay.** They are your Starboard password and the last 4 characters of the disk's serial
+  number for every erase. A plan runs out after 15 minutes, and a second check of the disk's fingerprint comes before
   any change.
 
 ### Plug-ins and the Docker host (issues #558, #559, #560 and #570)
@@ -162,7 +177,7 @@ threat, its control and its result, needs no secrets and touches only what it ma
 **Known gaps.**
 - A build has no process cap of its own: Docker's builder takes none. Its memory, processor share and time limit
   bound it.
-- Starboard checks the disk limit every second, so a very fast step may write a little past it before Starboard
+- Starboard checks the disk limit every second, so a fast step may write a little past it before Starboard
   stops it. Docker downloads the base images that `FROM` names, and they count only towards the 3 GB image limit.
 - A plug-in container on its own network can reach the services this computer offers on its address, as any app
   in a container can. Apps such as Jellystat need some of them. Turn off a plug-in you do not trust.
@@ -306,7 +321,9 @@ progress of a task. Both are input from the plug-in, so Starboard checks all of 
 ## The security review, November 2026
 
 We made two passes on Starboard 0.3.4. One was an independent code review by a reviewer who had not seen the other
-pass. The other was attacks from outside against a throwaway copy. We found no critical issues. We found one high,
+pass. The other was attacks from outside against a throwaway copy.
+
+We found no critical issues. We found one high,
 four medium and several low issues. All are fixed, and each fix has a test so it stays fixed.
 
 | Severity | What was found | How it was fixed |
@@ -432,8 +449,8 @@ fixed it, and each fix has a test where code can test it:
   container can write to. The Run first script now passes on only `--disk Media=`, `--livetv-folder` and
   `--disk-health`. It checks each folder again by the same rule as the server, and reads from a regular file only.
 - **The set-up code (medium to low):** a link planted at `data/setup-token` could have sent a host file, such as an
-  SSH key, to the container. The terminal set-up, `install.sh` and the Run first script now read the code only from a regular file, never
-  through a link, and only as code characters.
+  SSH key, to the container. The terminal set-up, `install.sh` and the Run first script now read the code only from a regular file. They never
+  read it through a link, and read it only as code characters.
 - **Files the scripts write (low):** the scripts write the hand-over to a new file and move it into place. Docker's
   installer and the logs use private temporary files instead of fixed names in `/tmp`.
 - **Host names (low):** any name starting with the machine's name was allowed, which let DNS rebinding reach a native
@@ -448,8 +465,8 @@ The scans then found nothing new. Trivy, Gitleaks, ShellCheck and Hadolint passe
 lists (they name `/tmp` to refuse it), now marked. ZAP signed out passed 58 checks; ZAP signed in passed 109 with two
 false alarms:
 
-- **SQL injection on `/api/logs?level=`:** Starboard picks the level from a fixed list (all, problems, detail), and
-  anything else counts as all, so a changed value gives the same answer. There is no database.
+- **SQL injection on `/api/logs?level=`:** Starboard picks the level from a fixed list (all, problems, detail).
+  Anything else counts as all, so a changed value gives the same answer. There is no database.
 - **Path traversal on `server_name`:** as for 0.7.6 and 0.7.7, the name is never used as a path.
 
 The full report, with the Reelix wizard's review, is kept with the project's notes.
@@ -470,7 +487,9 @@ of them a weakness:
 
 ## Security scans, 4 November 2026 (0.7.7)
 
-Trivy, Gitleaks, Bandit, ShellCheck and Hadolint found nothing. ZAP signed out found one new warning. Python's own
+Trivy, Gitleaks, Bandit, ShellCheck and Hadolint found nothing. ZAP signed out found one new warning.
+
+Python's own
 error answer (501, for a request method Starboard does not handle) had no content policy or other security headers.
 Fixed: those answers now carry the same headers, with a test; ZAP signed out then passed 58 checks with no warnings.
 ZAP's active scan signed in passed 109 checks, with two warnings, both false alarms:
@@ -567,7 +586,7 @@ fixes under Security.
 These suit Starboard and cost nothing:
 - **On GitHub, free for public repositories:** secret scanning with push protection and CodeQL code scanning are
   on for Starboard. Dependabot alerts add little, because Starboard has only one outside package.
-- **Nmap** from another computer on your network, to confirm which ports your server really has open.
+- **Nmap** from another computer on your network, to confirm which ports your server has open.
 - **Lynis** and **Docker Bench for Security**, to audit the server itself and its Docker set-up rather than
   Starboard.
   We ran Docker Bench on 3 November 2026. Its one finding for Starboard was that the container had no memory

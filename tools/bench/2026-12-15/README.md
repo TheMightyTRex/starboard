@@ -46,4 +46,4 @@ python3 bench.py clean      # remove every bench- container, volume and network
 ```
 
 It takes about an hour for the apps and the plug-ins. It touches only containers, volumes and the network named
-`bench-`. Do not run it on a server you need to stay quick.
+`bench-`. Do not run it on a server that must stay quick.

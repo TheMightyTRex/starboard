@@ -52,7 +52,7 @@ def change(reelix, tab, item_id, key):
     item_id = int(item_id)
     key = str(key or "").strip()
     if not key:
-        raise ValueError("Choose what it really is")
+        raise ValueError("Choose what it is")
     if tab in ("films", "tv"):
         kind = "movies" if tab == "films" else "series"
         old = _api(reelix, f"/{kind}/{item_id}") or {}

@@ -39,8 +39,8 @@ q2: What do you want to do?
 4. In **Lines shown**, choose 50, 100, 200, 500 or 1,000 lines. Starboard shows the newest ones and says how many
    there are beside **Log**, such as "Showing the newest 200 of 3,412 entries". It shows "Saved at" and the time
    beside your choice, and keeps it for your account. It starts at 200.
-5. To leave out information and detail, turn on **Alerts only**. Starboard shows only errors and warnings, and
-   keeps your choice in the same way.
+5. To leave out information and detail, turn on **Alerts only**. Starboard shows only errors and warnings, and keeps
+   this choice for your account too.
 
    ![System, Logs, with Lines shown (step 4) and Alerts only (step 5) outlined, with example data](../images/read-the-log-4-lines.png)
 
@@ -48,11 +48,12 @@ Each entry shows its **Time**, its **Level** (Error, Warning, Info or Detail), t
 came from and **What happened**. Select an entry's message to show more, when it has more. To go further back,
 choose more in **Lines shown**.
 
-**Lines shown** and **Alerts only** work with **Everything**, **Problems**, **Detailed** and the search. With a
-search or **Alerts only**, the count is of the entries that match, out of all the log holds, such as "Showing the
-newest 50 matching entries, of 3,412 in the log". Alerts only with **Detailed** shows nothing, as detail entries
-are not alerts. They change only what is shown: the stored log (how long it is kept and how much it may take) is
-not changed.
+**Lines shown** and **Alerts only** work with **Everything**, **Problems**, **Detailed** and the search. With a search
+or **Alerts only**, the count is of the entries that match, out of all the log holds. For example: "Showing the newest
+50 matching entries, of 3,412 in the log".
+
+Alerts only with **Detailed** shows nothing, as detail entries are not alerts. They change only what is shown: the
+stored log (how long it is kept and how much it may take) is not changed.
 
 ## Read an app's log
 
@@ -67,8 +68,8 @@ passwords and addresses hidden.
 5. To show only some levels, select **Errors**, **Warnings**, **Info** or **Debug** to turn each one off or on. Each
    one shows how many lines it has.
 
-Select **Wrap lines** to read long lines without scrolling sideways, **Download the lines (TXT)** to keep them in a
-file, or **Copy** to paste them somewhere else.
+Select **Wrap lines** to read long lines without scrolling sideways. Select **Download the lines (TXT)** to keep them
+in a file, or **Copy** to paste them somewhere else.
 
 ## Report a problem
 
@@ -127,17 +128,19 @@ each in their own set-up, so they stay small even without that setting.
 4. Select **Delete all logs** to go ahead, or **Cancel** to keep them.
 
 Starboard says "All logs deleted" and how much was freed. Today's file and the API's audit log are emptied, not
-removed, so Starboard keeps logging. Their first new line says the logs were deleted, from which browser or API
-key, and when. This cannot be undone. The apps' own logs, which Docker keeps, are not deleted.
+removed, so Starboard keeps logging. Their first new line says the logs were deleted, from which browser or API key,
+and when.
+
+This cannot be undone. The apps' own logs, which Docker keeps, are not deleted.
 
 ## Things to note
 
-- Starboard removes personal details before anything is written to its log: passwords, API keys and tokens,
-  IP addresses, host and computer names, email addresses, the user name in folder paths and the dashboard's
-  name. Read the text before you post it all the same.
-- **Download** saves the newest lines as a text file, for example to attach it to an issue: as many as **Lines
-  shown** says, and only errors and warnings when **Alerts only** is active. Its first line says how many it holds.
-  **Copy the details** gives the same number of lines.
+- Starboard removes personal details before anything is written to its log. These are passwords, API keys and tokens,
+  IP addresses, host and computer names, email addresses, the user name in folder paths and the dashboard's name. Read
+  the text before you post it all the same.
+- **Download** saves the newest lines as a text file, for example to attach it to an issue. It saves as many as
+  **Lines shown** says, and only errors and warnings when **Alerts only** is active. Its first line says how many it
+  holds. **Copy the details** gives the same number of lines.
 - To suggest something or report a problem with one page, use **Feedback** in the side menu instead. Read
   [Send feedback about a page](send-feedback.md).
 - **Detailed logging** is also in **Settings**, **General**, **Backup/Logs**, on the **Logs** tab.
@@ -160,8 +163,8 @@ key, and when. This cannot be undone. The apps' own logs, which Docker keeps, ar
   attach the file or copy the text from it.
 - **"That password is not right":** enter the password you sign in to Starboard with, then select **Delete all
   logs** again.
-- **The logs take more than No more than says:** today's file is never removed, so a busy day with detailed
-  logging can go over the limit until the next day starts. Set **Detailed logging** back to **Off**.
+- **The logs take more than No more than says:** today's file is never removed. So a busy day with detailed logging
+  can go over the limit until the next day starts. Set **Detailed logging** back to **Off**.
 - **"Set STARBOARD_REPO on the server to link straight to the issue page":** Starboard does not know where
   to report problems. Go to the Starboard project on GitHub and open a new issue there.
 

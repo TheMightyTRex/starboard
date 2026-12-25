@@ -11,5 +11,5 @@ place is. The logos are a single colour in `web/icons/services.svg`, drawn by [S
 | Dropbox, Backblaze B2, Amazon S3, Nextcloud | One-colour mark | To identify the service. Not checked against each company's own brand page: check before a release. |
 | SFTP, SMB, NFS, folders | Starboard's own icons | No brand. |
 
-Rules for every logo: the full name always sits beside it, it is never the app's own icon, it is not changed in colour
+Rules for every logo: the full name always sits beside it, and it is never the app's own icon. It is not changed in colour
 or shape beyond the single colour, and the page loads it only on Backup/Logs.

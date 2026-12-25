@@ -47,7 +47,7 @@ class SparklineCard(unittest.TestCase):
         for bad in (-1, "15", True, float("nan"), float("inf"), {"v": 1}):
             with self.assertRaises(ValueError) as e:
                 plugin_cards.clean("sparkline", {"series": [{"title": "Router", "points": [1, bad]}]})
-            self.assertEqual(str(e.exception), "Each point in a sparkline card must be a number of 0 or more, or null for a gap")
+            self.assertEqual(str(e.exception), "Each point in a sparkline card must be 0 or more, or null for a gap")
         for bad in ({}, {"series": "Router"}, {"series": [{"points": [1]}]}, {"series": ["Router"]}):
             with self.assertRaises(ValueError):
                 plugin_cards.clean("sparkline", bad)

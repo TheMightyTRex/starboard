@@ -35,7 +35,7 @@ is what protects you, what Starboard can and cannot do on your computer, and the
 - Each kind of access is optional, and the installer asks for it. The kinds are your home network, Docker (for app
   updates and starting apps), each app's memory use, folders for the Storage page, and Disk health. Say no and only
   that part is missing. [What the installer asks](../topics/what-the-installer-asks.md) explains each one.
-- Docker access is as powerful as the root account, so it is inactive unless you say yes.
+- Docker access gives as much control as the root account, so it is inactive unless you say yes.
 - **Install apps** starts only the apps on its own list, with folders it has checked (never a system folder or a
   whole home folder). Before the apps start, the Run first window and the installer check the set-up file again
   with the same rules. A changed file cannot start anything else.

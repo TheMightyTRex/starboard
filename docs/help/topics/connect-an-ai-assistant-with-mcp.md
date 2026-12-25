@@ -6,9 +6,9 @@
 There is a quicker way: the wizard in Settings, Security, Connect an AI tool makes the key and gives you the steps to paste. Read
 [Connect an AI tool to Starboard](connect-an-ai-tool.md). These are the steps by hand.
 
-An AI assistant that speaks MCP, the Model Context Protocol, can ask Starboard about your media server for you: "Is
-the new series downloading?", "Which apps have a problem?", "How much space is left?". It reads only, with a key you
-make for it, and only once you turn on **Let AI assistants connect**. It cannot change anything.
+An AI assistant that speaks MCP, the Model Context Protocol, can ask Starboard about your media server for you. For
+example: "Is the new series downloading?", "Which apps have a problem?", "How much space is left?". It reads only,
+with a key you make for it, and only once you turn on **Let AI assistants connect**. It cannot change anything.
 
 ## What an assistant can read
 
@@ -26,9 +26,8 @@ assistant is not built yet.
 ## Before you begin
 
 - Your Starboard password.
-- An AI assistant that speaks MCP over HTTP and runs on a computer that can open Starboard, such as one on the
-  server or on a computer at home. Starboard does not need to be on the internet for this, and it is safer when it
-  is not.
+- An AI assistant that speaks MCP over HTTP. It runs on a computer that can open Starboard, such as the server itself
+  or a computer at home. Starboard does not need to be on the internet for this, and it is safer when it is not.
 
 ## Steps
 

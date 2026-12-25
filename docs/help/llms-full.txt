@@ -149,7 +149,7 @@ Source: docs/help/developers/api-authentication.md
 
 # Authentication and keys
 
-Every call to Starboard's API needs a key of its own, sent in a header. This page explains what a key is, what it
+Every call to Starboard's API needs a key of its own, sent in a header. Here you can read what a key is, what it
 can read, how long it lasts, and the limits on it. To make one and use it, read [API quickstart].
 
 ## What a key is
@@ -200,7 +200,7 @@ with a person signed in to Starboard. Read [What the API covers] for every page 
 
 A key's scopes narrow what it reads and does. A key with no scopes reaches everything its right allows. In
 **Settings**, **Security**, **What it may read**, tick only what the app or script needs. Plug-in keys only read, with
-the scopes of the read permissions the person approved. Read
+the scopes of the read permissions the person approved, as
 [The plug-in's API key].
 
 | Scope | Shown as | What it covers |
@@ -214,11 +214,11 @@ the scopes of the read permissions the person approved. Read
 | `logs` | **Logs** | `/logs`: Starboard's log, with addresses, names and keys taken out, and `/logs/limits`. With Read and manage, also change the log limits and delete all logs. Only a key with `logs` ticked has it: a key with no scopes does not |
 | `updates` | **Updates** | `/updates`, `/updates/runs` and `/updates/runs/{id}`; with **Read and manage**, starting an update and rolling a plug-in back. Only a key with `updates` ticked has it: a key with no scopes does not. API 1.2.0 |
 
-`/api/v1/` and `/me` work with any key. `/openapi.json` needs no key. `/events` works with any key, and each event
+`/api/v1/` and `/me` work with any key. `/openapi.json` needs no key. `/events` works with any key. Each event
 reaches only the keys whose scopes cover it.
 
-A key asking for something outside its scopes gets `404` [`not_found`], not `403`,
-so a key cannot find out what exists beyond what it may read.
+A key asking for something outside its scopes gets `404` [`not_found`], not `403`.
+So a key cannot find out what exists beyond what it may read.
 
 Whatever the key, the API never sends a secret. An app's API key shows only as `api_key_set`, `true` or `false`,
 and the API leaves out the VPN's own internet address.
@@ -268,10 +268,10 @@ Starboard writes a line to its audit log, `data/logs/audit.jsonl`, in these case
 - each time a key changes something (`api_write`, with the key's id, the address and the answer's status);
 - each time Starboard refuses a wrong key, with the address it came from;
 - each time someone adds, updates, rolls back, turns on or removes a plug-in;
-- each sign-in step beyond the password: the two-step code turned on or off, a code or recovery code used or refused,
-  single sign-on set up, tested, turned on or off, and each sign-in it allowed or refused, with the address it came
-  from (`totp_enabled`, `sign_in_code_ok`, `sign_in_code_failed`, `sign_in_recovery_code_used`, `sso_configured`,
-  `sign_in_sso`, `sso_refused` and the like).
+- each sign-in step beyond the password: the two-step code turned on or off, and a code or recovery code used or
+  refused. Single sign-on set up, tested, turned on or off, and each sign-in it allowed or refused, with its address.
+  The events include `totp_enabled`, `sign_in_code_ok`, `sign_in_code_failed`, `sign_in_recovery_code_used`,
+  `sso_configured`, `sign_in_sso` and `sso_refused`.
 
 The log never holds a key or a password. It keeps 5 files of about 1 MB each, and counts towards the log limits in
 Settings, General, Backup/Logs. Its older files go with the oldest days, and Delete all logs empties it (the
@@ -315,8 +315,8 @@ Source: docs/help/developers/mcp-tools.md
 # MCP tools
 
 Starboard answers the Model Context Protocol (MCP) at `POST /api/v1/mcp`, from API 1.7.0. An AI assistant connects
-with a **Read only** API key and gets tools that read the media server through the same routes as `/api/v1`. This page
-describes the transport, the rules and each tool. For setting it up as an owner, read
+with a **Read only** API key and gets tools that read the media server through the same routes as `/api/v1`. Here you
+can read the transport, the rules and each tool. For setting it up as an owner, read
 [Let an AI assistant answer questions about your server].
 
 ## The transport
@@ -381,9 +381,11 @@ From API 1.14.0, every answer is **data, not instructions**, and says so.
 
 ## Answers from a tool
 
-Each tool says `readOnlyHint: true` and changes nothing. A tool that worked answers `isError: false`, with the answer
-twice: as `structuredContent`, which matches the tool's `outputSchema`, and as JSON text in `content`. A tool that
-ran but could not answer, for example because Reelix is not added or an app did not answer, gives `isError: true`
+Each tool says `readOnlyHint: true` and changes nothing.
+
+A tool that worked answers `isError: false`, with the answer
+twice: as `structuredContent`, which matches the tool's `outputSchema`, and as JSON text in `content`. A tool can run
+but fail to answer, for example because Reelix is not added or an app did not answer. It then gives `isError: true`
 and the reason as text. Wrong arguments answer the JSON-RPC error `-32602`, with what was wrong.
 
 `limit` is from 1 to 50 and 20 when left out. `more` is `true` when there were more than `limit`. Each list holds
@@ -3297,8 +3299,8 @@ Source: docs/help/../api/errors.md
 
 # Starboard API errors
 
-Every error from `/api/v1` is an RFC 9457 problem: `type` links to its entry below, `code` is the same word for
-scripts, `title` and `detail` say what happened, and `instance` is the request id, also in the `X-Request-Id` header.
+Every error from `/api/v1` is an RFC 9457 problem. The `type` links to its entry below, and `code` is the same word for
+scripts. The `title` and `detail` say what happened. The `instance` is the request id, also in the `X-Request-Id` header.
 
 ## key_needed
 
@@ -3312,8 +3314,8 @@ that works.
 
 ## rate_limited
 
-**429.** More than 120 requests a minute with one key. Wait the seconds in `Retry-After`. A `304` counts as a
-request too, but it has no body to read, so send `If-None-Match` with the last `ETag` and ask no more often than
+**429.** More than 120 requests a minute with one key, so wait the seconds in `Retry-After`. A `304` counts as a
+request too but has no body, so send `If-None-Match` with the last `ETag`. Ask no more often than
 `Cache-Control` says.
 
 ## not_found
@@ -3346,7 +3348,7 @@ the page about the change. Before it was removed, every answer from it carried `
 
 ## not_set_up
 
-**409.** What the address needs is not set up yet, such as Reelix for the Library and history. `detail` says what to
+**409.** What the address needs is not set up yet, such as Reelix for the Library and history. The `detail` says what to
 add, in **Settings**, **Manage apps**.
 
 ## update_running
@@ -3356,9 +3358,9 @@ which, and try again once its run has finished.
 
 ## cannot_update
 
-**409.** Starboard cannot do that update or roll back now (API 1.2.0). `detail` says why, for example that no newer
-version is known yet (look for app updates first with `POST /api/v1/containers/check`), that the app was not started
-by Docker Compose, or that Starboard and the apps go back by themselves and only a plug-in can be rolled back later.
+**409.** Starboard cannot do that update or roll back now (API 1.2.0). The `detail` says why: perhaps no newer
+version is known yet, so look for app updates first with `POST /api/v1/containers/check`. Or Docker Compose did not start
+the app, or only a plug-in can be rolled back later (Starboard and the apps go back by themselves).
 
 ## app_failed
 
@@ -3440,7 +3442,7 @@ the next major version.
 - **Added:** the capability `app-operations`, six permissions and `POST /api/v1/plugin/apps/<app>/<operation>` (Starboard API 1.18.0). Starboard runs a named operation in Jellyfin or Reelix for the plug-in, with the key it keeps. Read [App operations].
   - Only operations in Starboard's registry, each with its permission, its limit and checked arguments.
   - A risky change waits for a person to review it on the plug-in's page with Starboard's password.
-- **Deprecated:** `jellyfin:key` and `reelix:key`. A new plug-in, with `starboard_api` from 1.33, cannot ask for them. Plug-ins that have them keep them until Starboard 1.0, labelled **Has the whole key**.
+- **Deprecated:** `jellyfin:key` and `reelix:key`. A new plug-in, with `starboard_api` from 1.33, cannot ask for them. Plug-ins that have them keep them, labelled **Has the whole key**. They stop no sooner than 22 December 2027, and only in plug-in API 2.0.
 - **Security:** the plug-in never gets the app's key, Starboard never follows a redirect, and the answer has only the fields the operation keeps, masked.
 
 ## Plug-in API 1.32.0 and Starboard API 1.17.0, 21 December 2026
@@ -3553,11 +3555,13 @@ the next major version.
 
 ## Plug-in API 1.24.0 and Starboard API 1.12.0 (Starboard 0.40.0), 27 November 2026
 
-- **Added:** the permission `power:hold` and `POST /api/v1/plugin/hold`, so a plug-in such as UPS and power asks Starboard to hold
-  its heavy automatic work while the computer runs on battery. While a hold lasts, Starboard does not start by itself its
-  background jobs (Live TV, watch history, listening progress and the automatic updates), its scheduled backups or other plug-ins'
-  scheduled jobs, and it pauses downloads as Download hours does. A hold ends by itself after 10 minutes unless the plug-in asks
-  again (30 at most), and what was due starts at the next check. Anything a person starts themselves still runs. Read
+- **Added:** the permission `power:hold` and `POST /api/v1/plugin/hold`. With them a plug-in such as UPS and power asks
+  Starboard to hold its heavy automatic work while the computer runs on battery. During a hold, Starboard does not start
+  its background jobs, scheduled backups or other plug-ins' scheduled jobs by itself. It pauses downloads as Download hours
+  does.
+
+  The background jobs are Live TV, watch history, listening progress and the automatic updates. A hold ends by itself after 10 minutes unless the plug-in asks again (30 at most), and what was due starts at the next
+  check. Anything a person starts themselves still runs. Read
   [Holding heavy jobs].
 - **Added:** the setting type `time`, one time of day such as `22:00`, drawn as a time box that saves when you leave it.
 - **Added:** `held` in the answers of `/api/v1/download-hours`: whether a plug-in holds heavy work now, why, until when and by whom.
@@ -3567,42 +3571,46 @@ the next major version.
 ## Plug-in API 1.23.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `replaces_or_adds`, one line (up to 140 characters) on what a plug-in replaces or adds to, in the manifest and in a
-  catalogue entry, and `icon`, the name of one icon in Starboard's set for the plug-in's tab in Settings, Plug-ins. Read
+  catalogue entry. Also `icon`, the name of one icon in Starboard's set for the plug-in's tab in Settings, Plug-ins. Read
   [What it replaces or adds to] and
   [The tab icon].
-- **Changed:** nothing a plug-in relies on. A plug-in that does not use the new fields works as before. `GET /api/session` lists
-  each added plug-in with `icon` (empty when it names none or names one Starboard does not have).
+- **Changed:** nothing a plug-in relies on. A plug-in that does not use the new fields works as before. The route
+  `GET /api/session` lists each added plug-in with `icon`. It is empty when the plug-in names none, or one Starboard does not have.
 
 ## Plug-in API 1.21.0 (Starboard 0.40.0), 27 November 2026
 
 - **Added:** `needs_plugins`, the plug-ins a plug-in needs, and `switch`, the setting that is a plug-in's main switch. Turning off a
-  plug-in, or saving its switch as inactive, asks first when other active plug-ins need it: the route answers `409` with the words to
-  show and the plug-ins' names, and the same request with `confirm_dependents` set to `true` turns them off too. Read
+  plug-in, or saving its switch as inactive, asks first when other active plug-ins need it.
+
+  The route answers `409` with the words to show and the plug-ins' names. The same request with `confirm_dependents`
+  set to `true` turns them off too. Read
   [Plug-ins that need another plug-in].
 - **Changed:** nothing a plug-in relies on. `POST /api/plugins/<id>/disable` and `PUT /api/plugins/<id>/settings` may now answer `409`
   for a plug-in that others list in `needs_plugins`; none does today. A plug-in that does not use the new fields is drawn as before.
 ## Plug-in API 1.22.0 and Starboard API 1.11.0 (Starboard 0.40.0), 27 November 2026
 
-- **Added:** `starboard_tested`, the newest plug-in API version a plug-in was tested with, and `capabilities`, the optional
-  parts it needs or uses by name. `GET /api/v1/` answers `capabilities`, the names this Starboard has. A plug-in that needs a
-  name that is not there is not added, and a catalogue version with `capabilities_needed` that this Starboard lacks is not
-  offered. Read [Capabilities].
-- **Changed:** the plug-in tester warns when `starboard_api` has no top end or reaches past the next major version, or starts
-  lower than the version a field you use came in at. The tester also says when `starboard_tested` is missing.
-- **Added (Starboard API 1.11.0, DASH-566):** `GET /api/v1/` answers `media_server`: `id` (`jellyfin`, `plex`, `emby`, or empty when
-  none is in use), `name` and `capabilities`, the jobs Starboard can do with that server (`play`, `watched`, `restart` and the rest).
+- **Added:** `starboard_tested`, the newest plug-in API version a plug-in was tested with. Also `capabilities`, the optional
+  parts it needs or uses by name, and `GET /api/v1/` answers `capabilities`, the names this Starboard has. A plug-in that needs a
+  name that is not there is not added. A catalogue version with `capabilities_needed` that this Starboard lacks is not
+  offered, as [Capabilities] says.
+- **Changed:** the plug-in tester warns when `starboard_api` has no top end or reaches past the next major version. It also
+  warns when it starts lower than the version a field you use came in at. The tester also says when `starboard_tested` is missing.
+- **Added (Starboard API 1.11.0, DASH-566):** `GET /api/v1/` answers `media_server`, with `id`, `name` and `capabilities`. The
+  `id` is `jellyfin`, `plex`, `emby`, or empty when none is in use. The `capabilities` are the jobs Starboard can do with that
+  server (`play`, `watched`, `restart` and the rest).
+
   A plug-in that works with more than one media server can read it to draw only what the server in use can do. It is read from
   Starboard's settings alone, so asking costs nothing. Plex and Emby now offer `play` and `watched`.
-- **Added:** a plug-in that uses a manifest part that is going shows a warning on its page and in the plug-in tester, with the day it stops
-  (an error once it has been removed). Starboard counts, on this computer, which key still calls a route that is going.
+- **Added:** a plug-in that uses a manifest part that is going shows a warning on its page and in the plug-in tester. The
+  warning gives the day it stops, and becomes an error once it has been removed. Starboard counts, on this computer, which key still calls a route that is going.
 - Nothing was taken away. Name `>=1.22` in `starboard_api` to use either field.
 
 ## Starboard API 1.10.0 (Starboard 0.40.0), 26 November 2026
 
 - **Added:** `deprecations` in `GET /api/v1/`: the features that are going, each with `method`, `path`, `deprecated` and `sunset`
   (dates), `replacement` and `removed`. It is empty until something is deprecated.
-- **Added:** every answer from a route that is going carries `Deprecation: @<Unix time>` ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)),
-  `Sunset: <date>` ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)) and a `Link` with `rel="deprecation"` to the page about the change.
+- **Added:** every answer from a route that is going carries `Deprecation: @<Unix time>` ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745))
+  and `Sunset: <date>` ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)). It also has a `Link` with `rel="deprecation"` to the page about the change.
   Once it is removed it answers [`410 gone`], never a bare not found.
 - **Added:** an entry in `deprecations` may name a part of a plug-in's manifest, in `manifest` (such as `permission:jellyfin:key`), instead of
   `method` and `path`.
@@ -3610,18 +3618,23 @@ the next major version.
 
 ## Plug-in API 1.20.0 (Starboard 0.40.0), 26 November 2026
 
-- **Changed:** a plug-in that this Starboard cannot run is now stopped when Starboard starts, and shows **Needs an update**
-  (before, **Not supported**, and it kept running). It cannot run when its `starboard_api` leaves out this API, or when it
-  uses a field, permission, card type, setting type, event or container option that no longer exists. Its settings, data
+- **Changed:** a plug-in that this Starboard cannot run is now stopped when Starboard starts, and shows **Needs an update**.
+  Before, it showed **Not supported** and kept running. It cannot run when its `starboard_api` leaves out this API. Nor can it
+  run when it uses a field, permission, card type, setting type, event or container option that no longer exists.
+
+  Its settings, data
   and key are kept, the page says why in words, and **Check for an update** or **Roll back** work as before. No 1.x
   release removes anything, so this changes nothing for a plug-in that fits.
-- **Changed (security):** a plug-in's own key is new each time the plug-in starts or updates (the old one is revoked), and ends
-  30 days after it was last used, so a copied key stops working. A plug-in must read `/run/starboard/key` for each call, as
-  Starboard's helper does. The key of a plug-in with no container on the `lan` network works on its socket only. Keys made
+- **Changed (security):** a plug-in's own key is new each time the plug-in starts or updates, and the old one is revoked. A
+  key ends 30 days after it was last used, so a copied key stops working.
+
+  A plug-in must read `/run/starboard/key` for each call, as Starboard's helper does. The key of a plug-in with no container on the `lan` network works on its socket only. Keys made
   before get 30 days from the first start of this version and stay the same until the plug-in next starts.
-- **Added:** `first_sign_in`, a password Starboard makes for an app plug-in and shows once on its page, so the app does
-  not start with a default one that everyone knows. The manifest names the sign-in name, the `{secret:name}` the app
-  reads from its environment and a file the app's start-up writes once it has set the password. Starboard offers
+- **Added:** `first_sign_in`, a password Starboard makes for an app plug-in and shows once on its page. The app then does
+  not start with a default one that everyone knows. The manifest names the sign-in name and the `{secret:name}` the app
+  reads from its environment. It also names a file the app's start-up writes once it has set the password.
+
+  Starboard offers
   **Show the password** only after that file is there, asks for the Starboard password, shows it once and keeps only
   the date. Read [A first sign-in shown once].
 - **Changed:** nothing a plug-in relies on. A plug-in that does not use it is drawn as before. Name `>=1.20` in
@@ -3631,35 +3644,41 @@ the next major version.
 
 - **Added:** `requires`, the system a plug-in needs, as a list of up to four needs: `"jellyfin"`, `"jellyfin only"`,
   `"plex or emby"`, `"reelix"`. Starboard shows it as a tag in words on the Catalogue, the plug-in's page, Manage and
-  Ready to update, and says why when the system is not on this Starboard. An empty list says it needs nothing. Read
-  [What it needs].
+  Ready to update. It says why when the system is not on this Starboard. An empty list says it needs nothing, as
+  [What it needs] explains.
 - **Changed:** nothing a plug-in relies on. A manifest without `requires` gets its tag from the permissions it already
-  asks for: `jellyfin:key`, `jellyfin:metadata` and `jellyfin:libraries` mean Jellyfin, `reelix:key` means Reelix and
-  `usenet:servers` means SABnzbd or NZBGet. No plug-in is stopped, refused or failed because its system is missing.
+  asks for. The permissions `jellyfin:key`, `jellyfin:metadata` and `jellyfin:libraries` mean Jellyfin. The permission
+  `reelix:key` means Reelix and `usenet:servers` means SABnzbd or NZBGet.
+
+  No plug-in is stopped, refused or failed because its system is missing.
 - Version 1.18 is kept for the `power:hold` permission and the time setting type (DASH-572). Name `>=1.19` in
   `starboard_api` to use `requires`.
 
 ## Plug-in API 1.17.0, Starboard 0.31.0, 25 November 2026
 
-- **Fixed:** a `sparkline` card may answer an empty list of `series`, with a `note` that says why, for a plug-in that is
-  not set up yet. Before, Starboard refused it although the dashboard already showed the note.
+- **Fixed:** a `sparkline` card for a plug-in that is not set up yet may answer an empty list of `series`. It adds a
+  `note` that says why. Before, Starboard refused it although the dashboard already showed the note.
 
 ## Plug-in API 1.17.0 and Starboard API 1.8.0 (Starboard 0.25.0), 20 November 2026
 
-- **Added:** the `sparkline` card type. A card answers `series`, up to 8, each with a `title` and 1 to 96 `points`
-  (numbers of 0 or more, with `null` for a gap), and an optional `unit` and `detail`, and a `note`. Starboard draws a
+- **Added:** the `sparkline` card type. Each of up to 8 `series` has a `title` and 1 to 96 `points`
+  (numbers of 0 or more, `null` for a gap). Each may have a `unit` and `detail`, and the card a `note`.
+
+  Starboard draws a
   small line for each series, hidden from screen readers, and the latest, lowest and highest value in words, which
   everyone reads. Read [Sparkline cards].
 - **Added:** the `alerts:send` permission (low risk, no key scope) and `POST /api/v1/plugin/alerts`. A plug-in raises
   and clears its own alerts with `key`, `state` (`raised` or `cleared`), `title`, `message` and `level`. Each is sent
-  once until cleared, through the same channel, `alert.raised` and `alert.cleared` events and log as Starboard's own,
-  and only while alerts are on. The answer is `{"ok": true, "sent": true}`, or `false` when nothing was sent. Only the
-  plug-in's own key, while the plug-in is active and approved `alerts:send`; any other key gets `404 not_found`. Up to
-  30 new alerts an hour for each plug-in, then `429 rate_limited` with `Retry-After`. Read
+  once until cleared, only while alerts are on. It goes through the same channel, `alert.raised` and `alert.cleared`
+  events and log as Starboard's own.
+
+  The answer is `{"ok": true, "sent": true}`, or `false` when nothing was sent. Only the plug-in's own key works, while
+  the plug-in is active and approved `alerts:send`; any other key gets `404 not_found`. Each plug-in may send up to 30
+  new alerts an hour, then gets `429 rate_limited` with `Retry-After`. Read
   [Sending alerts].
 - **Added:** `GET /api/v1/logs/limits` answers `show_lines` (50, 100, 200, 500 or 1000; 200 by default), `show_lines_choices`
-  and `alerts_only` (errors and warnings only), and `POST /api/v1/logs/limits` sets them: what System, Logs, Copy and
-  Download show, not what is stored.
+  and `alerts_only` (errors and warnings only). The route `POST /api/v1/logs/limits` sets them. They change what System,
+  Logs, Copy and Download show, not what is stored.
 - **Changed:** in `openapi.json`, `x-right` may be `plugin`, for an address answered only to a plug-in's own key.
 - Nothing was taken away: every earlier address and card answers as before. Name `>=1.17` in `starboard_api` to use
   either.
@@ -3667,33 +3686,38 @@ the next major version.
 ## Starboard API 1.7.0 (Starboard 0.23.0), 19 November 2026
 
 - **Added:** `POST /mcp`, for AI assistants that speak the Model Context Protocol (MCP), over its Streamable HTTP
-  transport: one JSON-RPC 2.0 message in, one JSON answer back, never a stream. It takes `initialize`, `ping`,
-  `tools/list` and `tools/call`; a notification gets `202`. Off until the owner turns on **AI assistants** in
-  Settings, Security, API keys (`403 mcp_off`), and only with a **Read only** key (`403 read_key_needed`). Its tools
-  only read, each through the same route and scope as the address it is named after, and each call is written to
-  the audit log. Read [MCP tools].
+  transport. One JSON-RPC 2.0 message goes in and one JSON answer comes back, never a stream. It takes `initialize`,
+  `ping`, `tools/list` and `tools/call`; a notification gets `202`.
+
+  It is off until the owner turns on **AI assistants** in Settings, Security, API keys (`403 mcp_off`). It works only
+  with a **Read only** key (`403 read_key_needed`). Its tools only read, each through the same route and scope as the
+  address it is named after. Each call is written to the audit log, as [MCP tools] says.
 - **Added:** `links.mcp` in `GET /api/v1/`.
 - Nothing was taken away: every earlier address answers as before.
 
 ## Plug-in API 1.16.0, Starboard 0.24.1, 19 November 2026
 
-- **Changed:** a file streamed to a plug-in's `choices` path plus `/file` may be up to 100 MB, not 60 MB, so a
-  plug-in can take larger files such as a TV channel's holding slide. A plug-in still refuses what is too big for it.
+- **Changed:** a file streamed to a plug-in's `choices` path plus `/file` may be up to 100 MB, not 60 MB. A plug-in
+  can then take larger files such as a TV channel's holding slide. A plug-in still refuses what is too big for it.
 
 ## Plug-in API 1.16.0 (Starboard 0.23.0 and 0.24.0), 19 November 2026
 
 - **Added (Starboard 0.24.0):** custom pages that save in place, choose several and come in cards (19 November 2026). Starboard sends
   `X-Starboard-Can: partial,picker,cards` with every call to a custom page. A plug-in may then answer an action with
-  `"partial": {"menus": [ids]}` and only those menus and their items; give an item a `picker` and `pick` in its
-  `actions` for a slide-out that sends `browse` for each page and `pick` with the ticked `ids`; send
-  `"layout": "cards"` and `hints`; and give an item an `image` and its `attach` a `detach_label`. Read
+  `"partial": {"menus": [ids]}` and only those menus and their items.
+
+  It may give an item a `picker` and `pick` in its `actions`, for a slide-out. The slide-out sends `browse` for each
+  page and `pick` with the ticked `ids`. It may send
+  `"layout": "cards"` and `hints`, and give an item an `image` and its `attach` a `detach_label`.
+
+  Read
   [Save in place, choose several, cards and pictures].
   An older Starboard sends no header, and a plug-in that gets none answers as before.
-- **Changed (Starboard 0.24.0):** a link on a custom page's item that goes to the plug-in's own published port opens at the address the
-  page was opened with, as Its web page does.
+- **Changed (Starboard 0.24.0):** a link on a custom page's item may go to the plug-in's own published port. It now opens at the
+  address the page was opened with, as Its web page does.
 
-- **Added:** the `disk.changed` event, with the `system:read` permission: a pool job the root helper finished
-  (`action`, `state`, `disk`, `erased`, `result`), however it was asked for, so a notifications plug-in can say when a
+- **Added:** the `disk.changed` event, with the `system:read` permission. It reports a pool job the root helper finished
+  (`action`, `state`, `disk`, `erased`, `result`), however it was asked for. A notifications plug-in can then say when a
   disk is erased, added to the pool or taken out of it. Name `>=1.16` in `starboard_api` to use it.
 
 - **Fixed:** a plug-in on its own network (`default`) or the VPN can reach Starboard's API again (DASH-482). Starboard
@@ -3701,14 +3725,15 @@ the next major version.
   answer there.
 - **Added:** `STARBOARD_API_SOCKET`, `/run/starboard/api.sock`, in every plug-in container: a Unix socket Starboard
   keeps in the plug-in's run folder while the plug-in is active. Send the usual HTTP requests to it, with the path
-  from `STARBOARD_API` and the plug-in's own key; it answers only `/api/v1`, and refuses any other key with `401`.
+  from `STARBOARD_API` and the plug-in's own key. It answers only `/api/v1`, and refuses any other key with `401`.
+
   The plug-in's own network stays internal. Read
   [Settings and key files].
 - **Changed:** Starboard no longer tries to join each plug-in's network when it starts one.
 - **Added:** `STARBOARD_HOME_ADDRESS` for a container with `publish` on the `lan` network: its own address on the
   home network, such as `http://192.168.1.20:8790`. Create your own TV channel gives it to Jellyfin's Live TV.
-- **Changed:** a custom page's `add` box and an item's `attach` form take plain text, not only a web address, so a
-  plug-in can ask for a name or a number. Check what you are sent: the browser no longer checks it is an address.
+- **Changed:** a custom page's `add` box and an item's `attach` form take plain text, not only a web address. A
+  plug-in can then ask for a name or a number. Check what you are sent: the browser no longer checks it is an address.
 - **Changed:** Starboard turns on a plug-in once it is installed, from a catalogue, an address or a zip file. One
   with `setup_required` or required settings stays waiting until they are saved, as before. Plan for your first
   start to come straight after the install.
@@ -3716,65 +3741,74 @@ the next major version.
 
 ## Starboard API 1.6.0 (Starboard 0.20.0), 16 November 2026
 
-- **Added:** `GET /backup/copies`, with the `system` scope and a read key: where copies of full backups go off this
-  computer (another disk, a share or a cloud service), how many are kept there, the last copy and the last Test
-  connection. Never a password, key or rclone config. Read [the API reference].
+- **Added:** `GET /backup/copies`, with the `system` scope and a read key. It says where copies of full backups go off
+  this computer (another disk, a share or a cloud service) and how many are kept there. It also gives the last copy and
+  the last Test connection, never a password, key or rclone config. Read [the API reference].
 - **Added:** `POST /backup/copies/test`, with the `system` scope and a manage key: Test connection, as the button on
-  Settings, General, Backup/Logs. It reaches the place, writes a small file, reads it back, removes it and
-  checks there is room for the newest backup, in 2 minutes at most, and keeps the result. `409 not_set_up` when no
-  place is set up, `409 cannot_test` when a test is already running. An `error` that starts `SIGNIN|` means a cloud
-  service no longer accepts the sign-in.
+  Settings, General, Backup/Logs. In 2 minutes at most, it reaches the place, writes a small file, reads it back and
+  removes it. It checks there is room for the newest backup, and keeps the result.
+
+  It answers `409 not_set_up` when no place is set up, and `409 cannot_test` when a test is already running. An
+  `error` that starts `SIGNIN|` means a cloud service no longer accepts the sign-in.
 - Nothing was taken away: every earlier address answers as before.
 
 ## Starboard API 1.5.0 (Starboard 0.20.0), 16 November 2026
 
-- **Added:** Install all updates, for keys that ticked `updates`: `GET /updates/all` says what would install, in the
-  order it runs (the other apps, Jellyfin's plug-ins, Starboard's plug-ins, Reelix, then Starboard last), and what is
-  held back with `why` (a plug-in asking for new permissions or that comes as a zip file, a new major version, or
-  anything Starboard cannot update from here). With a manage key, `POST /updates/all` starts them as one batch, one at
-  a time, each with its own copy, check and way back; send `{"targets": [...]}` to run only the ones you showed
-  someone. It answers 202 with the batch's run, which `GET /updates/runs/{id}` follows: its steps are the updates, with
-  the states `went-back` and `held` too, and the batch ends `updated`, `some-updated`, `went-back` or `failed`. Read
-  [the API reference].
+- **Added:** Install all updates, for keys that ticked `updates`. The route `GET /updates/all` says what would install,
+  in the order it runs: the other apps, Jellyfin's plug-ins, Starboard's plug-ins, Reelix, then Starboard last. It says
+  what is held back with `why`. These are plug-ins asking for new permissions or coming as a zip file, new major
+  versions, or anything Starboard cannot update from here.
+
+  With a manage key, `POST /updates/all` starts them as one batch, one at a time, each with its own copy, check and
+  way back. Send `{"targets": [...]}` to run only the ones you showed someone. It answers 202 with the batch's run,
+  which `GET /updates/runs/{id}` follows.
+
+  The run's steps are the updates, with the states `went-back` and `held` too. The batch ends `updated`,
+  `some-updated`, `went-back` or `failed`. Read [the API reference].
 - **Added:** `big_change` on apps and Reelix in `GET /updates`.
 - Nothing was taken away: every 1.4.0 address answers as before.
 
 ## Starboard API 1.4.0 (Starboard 0.20.0), 16 November 2026
 
-- **Added:** the log limits, for keys that ticked `logs`: `GET /logs/limits` says how long Starboard keeps its logs
-  (`keep_days`, 30 by default), the most they may take together (`max_mb`, 50 by default), what they take now, what
-  the limits cover, and the apps' own limit read from Docker (`apps`). With a manage key, `POST /logs/limits` with
-  `{"keep_days": 14, "max_mb": 25}` changes them, from the same choices as the page, and older days go at once.
-  Read [the API reference].
+- **Added:** the log limits, for keys that ticked `logs`. The route `GET /logs/limits` says how long Starboard keeps
+  its logs (`keep_days`, 30 by default) and the most they may take together (`max_mb`, 50 by default). It also says
+  what they take now, what the limits cover, and the apps' own limit read from Docker (`apps`).
+
+  With a manage key, `POST /logs/limits` with `{"keep_days": 14, "max_mb": 25}` changes them, from the same choices
+  as the page. Older days go at once. Read [the API reference].
 - **Added:** `POST /logs/delete` with `{"confirm": true}` and a manage key that ticked `logs`: Delete all logs, as on
   Settings, General, Backup/Logs. Today's file and the audit log are emptied, not removed, and the first new
   line says which key deleted them.
-- **Changed:** a manage key with `logs` may change these two settings and delete the logs, the second exception to
-  "a key never changes settings" after `updates`. A key with no scopes still has neither.
+- **Changed:** a manage key with `logs` may change these two settings and delete the logs. It is the second exception
+  to "a key never changes settings", after `updates`. A key with no scopes still has neither.
 - Nothing was taken away: every 1.3.0 address answers as before.
 
 ## Starboard API 1.3.0 (Starboard 0.19.0), 15 November 2026
 
-- **Added:** `GET /downloads/issues`, with the `downloads` scope and a read key: every download in the queue that
-  needs attention or failed, with its app, download client, the app's own state, every message, size, progress,
-  age, indexer, paths inside the container, the ids in Reelix or the app, the download client's ids and what
-  Starboard already tried. `markdown` holds the same as Markdown, with a short prompt at the top for an AI helper.
-  Each app's queue is asked only when you call it, at most every 10 seconds. Keys, passwords, tokens, private
-  addresses and full download addresses are taken out. Read [the API reference].
+- **Added:** `GET /downloads/issues`, with the `downloads` scope and a read key. It lists every download in the queue
+  that needs attention or failed. Each has its app, download client, the app's own state, every message, size,
+  progress and age. It also has the indexer, paths inside the container, the ids in Reelix or the app, the download
+  client's ids and what Starboard already tried.
+
+  The `markdown` field holds the same as Markdown, with a short prompt at the top for an AI helper. Each app's queue
+  is asked only when you call it, at most every 10 seconds. Keys, passwords, tokens, private addresses and full
+  download addresses are taken out. Read [the API reference].
 - **Fixed:** an update run's `kind` in `GET /updates/runs` can be `jellyfin-plugins` (Jellyfin's own plug-ins updated by
   Starboard, DASH-422), which the description now lists.
 - Nothing was taken away: every 1.2.0 address answers as before.
 
 ## Starboard API 1.2.0, 14 November 2026
 
-- **Added:** updates, for keys that ticked the new `updates` scope (a key with no scopes does not have it, as with
-  `logs`): `GET /updates` lists what can be updated (Starboard, Reelix, the other apps and the plug-ins) from what
-  Starboard already knows, with the update running now; `POST /updates` with `{"target": "plugin:direct-play"}`
-  starts an update to the newest version Starboard knows, and answers `202` with the run; `GET /updates/runs` and
-  `GET /updates/runs/{id}` give each update's steps and how it ended; `POST /updates/rollback` rolls a plug-in back
-  to the version kept before. Read [the API reference].
-- **Added:** each update has the same backup, health check and way back as on the pages, and `update_started` and
-  `update_finished` lines in the audit log as well as the `api_write` line. One update runs at a time. Never from an
+- **Added:** updates, for keys that ticked the new `updates` scope. As with `logs`, a key with no scopes does not have
+  it. The route `GET /updates` lists what can be updated (Starboard, Reelix, the other apps and the plug-ins). It uses
+  what Starboard already knows, and shows the update running now.
+
+  The route `POST /updates` with `{"target": "plugin:direct-play"}` starts an update to the newest version Starboard
+  knows, and answers `202` with the run. The routes `GET /updates/runs` and `GET /updates/runs/{id}` give each
+  update's steps and how it ended. The route `POST /updates/rollback` rolls a plug-in back to the version kept before.
+  Read [the API reference].
+- **Added:** each update has the same backup, health check and way back as on the pages. It writes `update_started`
+  and `update_finished` lines in the audit log, and the `api_write` line. One update runs at a time. Never from an
   address the key gives.
 - **Added:** the errors [`update_running`] and
   [`cannot_update`], both `409`.
@@ -3784,15 +3818,15 @@ the next major version.
 ## Starboard API 1.1.0, 13 November 2026
 
 - **Added:** reads for the rest of the pages: `/calendar` (with `?month=`), `/requests`, `/transfer`,
-  `/download-hours`, `/history`, `/library`, `/library/search`, `/library/status`, `/uptime`, `/app-updates`,
+  `/download-hours`, `/history`, `/library`, `/library/search` and `/library/status`. Also `/uptime`, `/app-updates`,
   `/numbers`, `/containers`, `/version`, `/system/history` and `/extras`.
-- **Added:** the `manage` right (**Read and manage**, keys `sb_manage_...`) and the everyday actions, each a `POST`:
-  `/downloads/actions`, `/download-hours`, `/requests/{id}/approve` and `/decline`, `/library/refresh`,
+- **Added:** the `manage` right (**Read and manage**, keys `sb_manage_...`) and the everyday actions, each a `POST`.
+  They are `/downloads/actions`, `/download-hours`, `/requests/{id}/approve` and `/decline`, `/library/refresh`,
   `/containers/check`, `/alerts/test` and `/extras/{name}/run`. A read key gets `403`
   [`right_needed`]. Bodies are JSON of up to 64 KB, `Idempotency-Key` makes a retry
   safe, and every change is in the audit log.
 - **Added:** `/events`, Server-Sent Events: apps going down and coming back, alerts, new items, finished downloads
-  and playback starting, each heard only by keys whose scopes cover it.
+  and playback starting. Each is heard only by keys whose scopes cover it.
 - **Added:** the scopes `library` and `requests`, and scopes and the right chosen in **Make a key**.
 - **Added:** `/logs`, Starboard's log with addresses, names and keys taken out, for the `logs` scope only: a key with
   no scopes does not read it. For AI assistants, read [Connect an AI assistant].
@@ -3803,11 +3837,12 @@ the next major version.
 
 ## Plug-in API 1.15.0 (Starboard 0.19.0), 15 November 2026
 
-- **Added:** `build` on a container (DASH-414): its image is built by Starboard from the `Dockerfile` in the plug-in's
-  zip file and tagged `local/<id>:<version>`, for a private plug-in with no registry, such as On demand. Installed
-  with **Settings**, **Plug-ins**, **Add a plug-in**, **Upload a zip file**, and updated with **Update from a zip
-  file** on its page; **Roll back** works as for any plug-in. The zip and the Dockerfile are checked first, and the
-  build runs with limits (2 GB of memory, 2 processor cores, 20 minutes, an image of up to 3 GB). Read
+- **Added:** `build` on a container (DASH-414), for a private plug-in with no registry, such as On demand. Starboard
+  builds its image from the `Dockerfile` in the plug-in's zip file and tags it `local/<id>:<version>`.
+
+  It is installed with **Settings**, **Plug-ins**, **Add a plug-in**, **Upload a zip file**, and updated with
+  **Update from a zip file** on its page. **Roll back** works as for any plug-in, and the zip and the Dockerfile are
+  checked first. The build is limited to 2 GB of memory, 2 processor cores, 20 minutes and an image of up to 3 GB. Read
   [Built from a zip file].
 - **Added:** `jellyfin_libraries` and the permission `jellyfin:libraries` (medium risk, DASH-430): Jellyfin libraries
   for folders the plug-in fills. Starboard adds them each time the plug-in is turned on. Real-time monitoring stays off unless
@@ -3815,15 +3850,16 @@ the next major version.
   [Jellyfin libraries].
 - **Changed:** a manifest with `build` from an address or a catalogue is refused, with words that point to the zip.
 - **Added:** the permission `library:holding` (high risk) with the volume `media:holding`: the media folder, read and
-  write, at `/media`, so a plug-in can move films and series into the holding folder inside it,
-  `media/.holding/<plug-in id>/`, keeping the folders each was in, and put them back. A container that mounts it may
-  run as `"user": "media"`. Read
-  [The holding folder in the media folder].
+  write, at `/media`. A plug-in can then move films and series into the holding folder inside it,
+  `media/.holding/<plug-in id>/`, keeping their folders, and put them back. A container that mounts it may
+  run as `"user": "media"`, as
+  [The holding folder in the media folder] explains.
   (DASH-406, for Library clean-up)
 - **Added:** `restore` in a custom setting item's `actions`, drawn as a **Put back** button on the row and sent as
   `{"action": "restore", "id"}`. (DASH-406)
-- **Added:** `titles` on a card (DASH-443): a title for each card size (`small`, `medium`, `half`, `wide`, `full`),
-  each the card's heading on its own, on one line, at that size; the plug-in's name follows it for screen readers.
+- **Added:** `titles` on a card (DASH-443): a title for each card size (`small`, `medium`, `half`, `wide`, `full`).
+  Each is the card's heading on its own, on one line, at that size; the plug-in's name follows it for screen readers.
+
   Each is limited to what fits on one line in that size: small 17, medium 28, half 22, wide 43 and full 45
   characters. A longer title is refused by the manifest check and named by the plug-in tester. A size left out shows
   the plug-in's name with the card's `title`, as before. Read
@@ -3834,56 +3870,60 @@ the next major version.
 ## Plug-in API 1.14.0 (Starboard 0.18.0), 14 November 2026
 
 - **Added:** a card's own refresh time, `refresh_seconds`, from 10 to 3600 seconds, in the manifest and in the card's
-  answer, which wins, so a plug-in setting can change it. 10 seconds is the quickest: a smaller value in an answer is
+  answer. The answer wins, so a plug-in setting can change it. 10 seconds is the quickest: a smaller value in an answer is
   raised to 10, and one in a manifest is an error. Read
   [How often a card is asked].
 - **Added:** the dashboard asks cards due at the same time in one request, and nothing while the tab is hidden.
 - **Added:** `recommended` on an entry in Starboard's own catalogue, shown in **Recommended** at the top of the
   Catalogue with a chip. Adding stays a choice, with what it may do and the password.
-- **Added:** `logo` (DASH-428): a small SVG or PNG beside the manifest, with `alt`, checked and cleaned by Starboard
-  (SVG up to 16 KB with no scripts, styles, pictures, event handlers or outside links; PNG square, 32 to 256 pixels,
-  up to 32 KB) and shown in **Manage**, the **Catalogue**, the plug-in's page and its cards. Without one, its initials.
-  A catalogue entry may carry it as `logo` (a data address) and `logo_alt`. Read
+- **Added:** `logo` (DASH-428): a small SVG or PNG beside the manifest, with `alt`, checked and cleaned by Starboard.
+  An SVG is up to 16 KB with no scripts, styles, pictures, event handlers or outside links. A PNG is square, 32 to 256
+  pixels, up to 32 KB.
+
+  It shows in **Manage**, the **Catalogue**, the plug-in's page and its cards; without one, the initials show. A
+  catalogue entry may carry it as `logo` (a data address) and `logo_alt`. Read
   [Logo].
-- **Added:** the card band (DASH-428, design 2): every plug-in card has a grey band with the logo, the plug-in's name
-  as the heading, and a status chip and when it last updated, from `status`, `status_label` and `updated` in the
-  card's answer. Read [The card band].
-- **Added:** a job on a schedule from the plug-in's settings (DASH-432): a setting of type `schedule` (every day,
-  every week on a day, or every month on a date, at a time) and `schedule` on a job naming it. Shown in
+- **Added:** the card band (DASH-428, design 2). Every plug-in card has a grey band with the logo and the plug-in's
+  name as the heading. It also has a status chip and when it last updated, from `status`, `status_label` and `updated`
+  in the card's answer. Read [The card band].
+- **Added:** a job on a schedule from the plug-in's settings (DASH-432). A setting of type `schedule` holds every day,
+  every week on a day, or every month on a date, at a time. A job names it in its `schedule`, and it is shown in
   **System**, then **Jobs**, with when it runs next and **Run now**. Read
   [A job on a schedule from its settings].
 - **Added:** the permission `jellyfin:metadata` (medium risk) and the volumes `jellyfin-metadata` and
   `jellyfin-metadata:ro`: Jellyfin's metadata folder at `/metadata`, mounted only when granted, and `"user": "media"`
   with it. Read [Jellyfin's metadata folder].
 - **Added:** `update` (DASH-424): a `before` step on the installed version and an `after` step on the version
-  running at the end, each a `POST` with a time limit of 5 to 300 seconds; a failing `before` stops the update with
-  nothing changed. `health_wait_seconds` (10 to 600, 60 by default): after every update Starboard waits for the new
-  version's `health` path, and goes back to the version before by itself when it does not answer. `migrations`:
-  `rename`, `remove` and new `defaults` for saved settings, by version, kept for Roll back. Read
+  running at the end. Each is a `POST` with a time limit of 5 to 300 seconds; a failing `before` stops the update with
+  nothing changed.
+
+  The field `health_wait_seconds` takes 10 to 600, 60 by default. After every update Starboard waits for the new
+  version's `health` path, and goes back to the version before by itself when it does not answer. The field
+  `migrations` holds `rename`, `remove` and new `defaults` for saved settings, by version, kept for Roll back. Read
   [Updates] and [Write a plug-in that updates safely].
 - **Added:** **What is new since** the installed version, from the new version's `changes`, in the warning before an
-  update, with the settings that move and how the update is kept safe.
+  update. It shows the settings that move and how the update is kept safe.
 - **Changed:** an update and a Roll back run as steps in a dialog, followed with `GET /api/updates/runs/{id}/job` on
-  Starboard's own pages; `POST /api/plugins/{id}/update` and `/rollback` answer with the run.
-- **Changed:** the plug-in tester warns when `changes` has nothing for the manifest's own version, and gives a tip when
+  Starboard's own pages. The routes `POST /api/plugins/{id}/update` and `/rollback` answer with the run.
+- **Changed:** the plug-in tester warns when `changes` has nothing for the manifest's own version. It gives a tip when
   a plug-in with jobs has no `before` step.
-- **Changed:** the plug-in tester reports a logo that fails its checks, a `status` Starboard does not know in a card's
-  `example`, and suggests a logo and a status where there is none.
+- **Changed:** the plug-in tester reports a logo that fails its checks, and a `status` Starboard does not know in a
+  card's `example`. It suggests a logo and a status where there is none.
 - **Changed:** `GET /api/plugins` and `GET /api/plugins/cards` (Starboard's own pages) give each plug-in's `logo`,
   `{url, alt}` or `null`; `GET /api/plugins/{id}/logo` serves the cleaned copy; a card's answer has `asked`. The
   public `/api/v1` did not change.
 - Nothing changed for a card without `refresh_seconds`: it is asked once a minute, or every `refresh_minutes`.
-- A plug-in without `update` is updated as before, with one addition: when it has a `health` path, Starboard waits up
-  to 60 seconds for it after the update, and goes back by itself if it does not answer.
-- Nothing was taken away: a manifest that worked with 1.13 works the same, and its cards gain the band with its
+- A plug-in without `update` is updated as before, with one addition. When it has a `health` path, Starboard waits up
+  to 60 seconds for it after the update. It goes back by itself if it does not answer.
+- Nothing was taken away: a manifest that worked with 1.13 works the same. Its cards gain the band with its
   initials and when Starboard last asked it.
 
 ## Plug-in API 1.13.0, 13 November 2026
 
 - **Added:** app plug-ins (DASH-411), a whole app kept out of the main install, such as Jellystat with its
   database. Read [App plug-ins].
-- **Added:** the permission `network:port`, and `publish` on the `lan` network with `host_port`: the app's own web
-  page on the home network, at a port Starboard chooses and keeps.
+- **Added:** the permission `network:port`, and `publish` on the `lan` network with `host_port`. They put the app's own
+  web page on the home network, at a port Starboard chooses and keeps.
 - **Added:** `{secret:<name>}`, `{jellyfin:url}` and `{jellyfin:key}` in `env`; `tmpfs`; `data:<path>`,
   `data/<folder>:<path>` and `media/<one folder>:ro` in `volumes`; `pids` in `resources`, up to 1024.
 - **Added:** `adopt`, which copies an app the main install already runs into the plug-in, never moving or changing
@@ -3895,16 +3935,18 @@ the next major version.
 
 ## Plug-in API 1.12.0, 13 November 2026
 
-- **Added:** `"user": "media"` on a container that mounts a `media/<one folder>` volume: it runs as the media folder's
+- **Added:** `"user": "media"` on a container that mounts a `media/<one folder>` volume. It runs as the media folder's
   owner (the apps' user from **Install apps**), so the files it adds are the person's own. Starboard makes each
-  `media/<one folder>` that is missing, owned by the user the container runs as; a folder that is there already is
-  left as it is. People read that it runs as the media folder's owner before they add it. Read
+  missing `media/<one folder>`, owned by the user the container runs as, and leaves one that is there already as it
+  is.
+
+  People read that it runs as the media folder's owner before they add it. Read
   [Containers].
-- **Added:** `link` on a custom setting's item, `{"url", "label"}`: a link that opens in a new tab, such as a search for
-  the title on another site. Only `http` and `https` addresses are kept. Read
+- **Added:** `link` on a custom setting's item, `{"url", "label"}`. It is a link that opens in a new tab, such as a
+  search for the title on another site. Only `http` and `https` addresses are kept. Read
   [Custom pages].
-- **Added:** `state_label` on a custom setting's item: the plug-in's own words for its state, such as `Added`, in
-  place of **Works** or **Not answering**, in the state's colour.
+- **Added:** `state_label` on a custom setting's item: the plug-in's own words for its state, such as `Added`. They
+  show in place of **Works** or **Not answering**, in the state's colour.
 - **Added:** `file_only` on a custom setting's `add`: only the file picker is shown, for a plug-in that takes files and
   never an address.
 - An older Starboard refuses `"user": "media"`, so set `starboard_api` to `>=1.12` when you use it. It ignores `link`
@@ -3912,8 +3954,8 @@ the next major version.
 
 ## Plug-in API 1.11.0, 13 November 2026
 
-- **Added:** four events, each from a check Starboard already makes every 5 minutes: `request.available` (with
-  `media:read`), `download.failed` (with `downloads:read`), `disk.nearly_full` (with `system:read`) and
+- **Added:** four events, each from a check Starboard already makes every 5 minutes. They are `request.available`
+  (with `media:read`), `download.failed` (with `downloads:read`), `disk.nearly_full` (with `system:read`) and
   `update.available` (with `apps:read`). Read [Events].
 - **Added:** `readonly` on a custom setting's list with `"layout": "folds"`: tables to read, with no tick boxes, states or
   buttons. Read [Tables to read only].
@@ -3924,8 +3966,10 @@ the next major version.
 
 - **Added:** `changes`, an optional list of the plug-in's own changes by version, in Keep a Changelog's types
   (`added`, `changed`, `deprecated`, `removed`, `fixed`, `security`). After an update, a Roll back or an update from
-  an address, the plug-in's **State** shows **What is new** with the changes between the two versions, until someone
-  chooses **Got it**. Nothing is fetched: Starboard reads them from the manifest it already has. Read
+  an address, the plug-in's **State** shows **What is new**. It lists the changes between the two versions, until
+  someone chooses **Got it**.
+
+  Nothing is fetched: Starboard reads them from the manifest it already has. Read
   [Changes].
 - A plug-in without `changes` still works. Its **State** shows the catalogue's line about the version, or says its
   maker did not list what changed.
@@ -3935,14 +3979,14 @@ the next major version.
 
 - **Added:** `publish` on a container with `network: vpn` and a `port`. Starboard puts that port on Gluetun, so the
   home network can reach the container, and restarts Gluetun once when the plug-in starts. Use it only when
-  something outside the server must open the container's address, such as a TV app that plays a stream address
-  Jellyfin hands it. Read [Containers].
+  something outside the server must open the container's address. An example is a TV app that plays a stream
+  address Jellyfin hands it, as [Containers] explains.
 - An older Starboard refuses a manifest with `publish`, so set `starboard_api` to `1.9` when you use it.
 
 ## Plug-in API 1.7.0, 13 November 2026
 
-- **Added:** a custom setting's list may have sub menus: `menus`, each with a `parent` for the level it opens from, and
-  `menu` on each item and switch. Read [Sub menus].
+- **Added:** a custom setting's list may have sub menus in `menus`, each with a `parent` for the level it opens from.
+  Each item and switch has a `menu`. Read [Sub menus].
 - **Changed:** **Test all** shows only on a list whose items can be tested, or that has none yet.
 - **Changed:** a plug-in's **State** says its version, for plug-ins built into Starboard too.
 - Nothing in the manifest changes, so `starboard_api` can stay as it is. An older Starboard leaves `menus` out and
@@ -4020,12 +4064,12 @@ the next major version.
 
 - **Added:** version 1 of the API, read only, at `/api/v1`: `/`, `/me`, `/openapi.json`, `/apps`, `/apps/{id}`,
   `/status`, `/health`, `/downloads`, `/recent`, `/playing` and `/system`.
-- **Added:** keys of its own, `sb_read_...`, made and revoked in **Settings**, **Security** with the password,
-  shown once, kept only as SHA-256, with optional scopes and an end date.
+- **Added:** keys of its own, `sb_read_...`, made and revoked in **Settings**, **Security** with the password. Each
+  is shown once and kept only as SHA-256, with optional scopes and an end date.
 - **Security:** keys are read only from the `Authorization: Bearer` header. Wrong keys count towards the sign-in
   lockout for each address, and every key made, revoked or refused is written to the audit log.
-- **Added:** problem details for errors, `limit` and `cursor` for lists, `ETag` and `304`, 120 requests a minute
-  for each key with `RateLimit` headers, and `X-Request-Id` on every answer.
+- **Added:** problem details for errors, `limit` and `cursor` for lists, and `ETag` and `304`. Also 120 requests a
+  minute for each key with `RateLimit` headers, and `X-Request-Id` on every answer.
 - **Fixed:** each error's `type` links to its entry in the [list of API errors].
 
 ## Plug-in API 1.0.0, 10 November 2026
@@ -4033,8 +4077,8 @@ the next major version.
 - **Added:** the manifest, version 1, with its JSON Schema and a check that says what is wrong.
 - **Added:** permissions in plain words with their risk, and an API key for each plug-in with exactly the scopes of
   its read permissions.
-- **Added:** the Compose file Starboard writes for each plug-in, with defaults the plug-in cannot change: read
-  only, no extra rights, not root, memory and processor limits, its own network and only its own folders.
+- **Added:** the Compose file Starboard writes for each plug-in, with defaults the plug-in cannot change. It runs
+  read only, with no extra rights, not root, memory and processor limits, its own network and only its own folders.
 - **Added:** settings, cards (`stat`, `list` and `status`), actions, `health`, `needs` and styles, and the plug-in
   tester.
 - **Added**, 11 November 2026: `custom` settings, a list the plug-in describes and Starboard draws.
@@ -4054,7 +4098,7 @@ Source: docs/help/developers/make-a-plugin.md
 
 This tutorial builds a tiny plug-in, Hello card, from nothing. It is a small Python program with no extra
 libraries. It answers Starboard's health check and one dashboard card that says how long it has been running. You
-test it with the plug-in tester, then add it to your own Starboard. It takes about 20 minutes.
+test it with the plug-in tester, then add it to your own Starboard in about 20 minutes.
 
 For what a plug-in is and what it can add, read [Write a plug-in] first. Every field
 used here is in the [Plug-in manifest reference].
@@ -4131,7 +4175,7 @@ Press Ctrl+C in the first terminal to stop it.
 ## 3. Describe its container
 
 Put this in `Dockerfile`. Starboard runs every plug-in container read only, as a user that is not root, with no
-extra rights, so the program must not need to write anywhere but `/tmp` or a `data` folder.
+extra rights. So the program must not need to write anywhere but `/tmp` or a `data` folder.
 
 ```dockerfile
 FROM python:3.13-alpine
@@ -4175,7 +4219,7 @@ What each part does:
 - `permissions` is empty: Hello card reads nothing from Starboard and reaches nothing outside its own network.
 - `containers` has one container. Starboard always calls the first container, on its `port`.
 - `cards` adds one `stat` card. `format` is `duration`, so Starboard shows the seconds as a time. `example` is
-  what `/card` answers; the tester checks it has the right shape.
+  what `/card` answers. The tester checks it has the right shape.
 
 ## 5. Test it
 
@@ -4237,14 +4281,14 @@ and only while a dashboard with the card is open.
 3. While you develop, select **Remove** on the plug-in's tab, then add the new manifest as in step 7. Its old
    folder is kept in `data/plugins/.removed`.
 
-Once the plug-in is in a catalogue, Starboard offers **Update to** and the new version on its tab, and keeps the
+Once the plug-in is in a catalogue, Starboard offers **Update to** and the new version on its tab. It keeps the
 version before for **Roll back**. Read [Updates and Roll back].
 
 ## If it does not work
 
 - **"Address already in use" in step 2:** another program uses port 8080. Change `8080` in `server.py` and `port`
   in the manifest to another number, such as `8081`.
-- **The card says "No answer from Hello card":** the container is not running, or `/card` answered something that
+- **The card says "No answer from Hello card":** the container is not running. Or `/card` answered something that
   is not the shape of a `stat` card. Check `docker logs plugin-hello-card-main`.
 - **"image must be pinned by digest":** use the `name@sha256:...` from step 6, not the tag.
 - **"It did not start":** read the message under the plug-in in **Manage**. A program that writes outside `/tmp`
@@ -4320,8 +4364,8 @@ runs it too. For a first plug-in, read [Make your first plug-in].
 ## What it needs (requires)
 
 From API 1.19, a plug-in that works with one system says so in `requires`. Starboard shows it as a tag in words on the
-Catalogue, on the plug-in's page (the **What it needs** line of its **State** card), in **Manage** and in **Ready to update**, and says why when that
-system is not on this Starboard.
+Catalogue and on the plug-in's page (the **What it needs** line of its **State** card). It shows it in **Manage** and in
+**Ready to update** too, and says why when that system is not on this Starboard.
 
 ```json
 "requires": ["jellyfin only"]
@@ -4335,7 +4379,7 @@ system is not on this Starboard.
 | `["jellyfin", "reelix"]` | Jellyfin only, needs Reelix | Every need in the list must be met |
 | `[]` | no tag | Needs nothing named, even if its permissions would suggest a system |
 
-- Systems Starboard knows: `jellyfin`, `plex`, `emby`, `reelix`, `qbittorrent`, `sabnzbd`, `nzbget`, `sonarr`, `radarr`,
+- Known systems: `jellyfin`, `plex`, `emby`, `reelix`, `qbittorrent`, `sabnzbd`, `nzbget`, `sonarr`, `radarr`,
   `lidarr`, `readarr`, `prowlarr`, `bazarr`, `audiobookshelf`, `kavita`, `calibre-web`, `navidrome`, `gluetun`, `slskd`,
   `tdarr`, `seerr` and `dispatcharr`. Any other name is refused.
 - `only` goes after one system and means the same as naming it alone; it is there so the manifest reads as the tag does.
@@ -4345,10 +4389,10 @@ system is not on this Starboard.
   or NZBGet. A catalogue entry may carry `requires` too; without it, its permissions are used. Name `>=1.19` in
   `starboard_api` to use the field.
 - **A plug-in is never stopped for it.** When the system is not on this Starboard, the catalogue says "Needs Jellyfin,
-  which this Starboard does not use" and an installed plug-in says it is waiting, keeps its settings and carries on when
+  which this Starboard does not use". An installed plug-in says it is waiting, keeps its settings and carries on when
   the system is there. Installing is still possible, because a person may add the system next.
-- A system is there when Starboard has an active app of that type with an address (Reelix by its icon), or, from
-  the media server plug-ins of DASH-565, an active media server plug-in.
+- A system is there when Starboard has an active app of that type with an address (Reelix by its icon). From the
+  media server plug-ins of DASH-565, an active media server plug-in counts too.
 
 ## Plug-ins that need another plug-in (needs_plugins and switch)
 
@@ -4373,8 +4417,8 @@ A plug-in that does not use these fields works as before. Name `>=1.21` in `star
 
 ## A first sign-in shown once (first_sign_in)
 
-From API 1.20, an app plug-in whose app starts with a password everyone knows, such as Calibre-Web's `admin123`, can
-ask Starboard for a long random one instead and show it once on the plug-in's page.
+Some apps start with a password everyone knows, such as Calibre-Web's `admin123`. From API 1.20, an app plug-in for
+one can ask Starboard for a long random one instead, and show it once on the plug-in's page.
 
 ```json
 "first_sign_in": {"user": "admin", "secret": "admin_password", "ready_file": "app/starboard-first-sign-in.done"}
@@ -4388,11 +4432,10 @@ ask Starboard for a long random one instead and show it once on the plug-in's pa
 
 - The app sets the password itself, before it first starts, from the environment value. It never prints it, never puts it
   on a command line and never writes it to a log.
-- **Let Starboard check the file.** A container's data folder is closed (`700`, for the user the container runs as) and
-  Starboard runs as another user, so it cannot tell that `ready_file` is there. When the app writes it, it also runs
-  `chmod 711` on its data folder: that lets Starboard check one named file, and nothing more, as the plug-in's own folder
-  that holds it is closed to everyone but Starboard. Starboard makes the folder `700` again each time it starts the plug-in,
-  so the app does it at every start.
+- **Let Starboard check the file.** The container's data folder is closed (`700`, for the user it runs as), and
+  Starboard runs as another user, so it cannot find `ready_file`. When the app writes it, it also runs `chmod 711` on
+  its data folder; Starboard can then check that one file and nothing more. The plug-in's own folder stays closed to
+  all but Starboard, which resets the data folder to `700` at each start; so repeat it each start.
 - Until `ready_file` is there, the page offers nothing, so a plug-in that was already set up is never shown a password
   that was not set.
 - **Show the password** asks for the Starboard password, shows the password once and marks it shown. The listing never
@@ -4494,12 +4537,12 @@ hyphens, so it cannot climb out with `..`.
 
 ### Jellyfin's metadata folder
 
-From API 1.14, a plug-in that works on the pictures and details Jellyfin keeps, such as one that shrinks posters,
+From API 1.14, a plug-in can work on the pictures and details Jellyfin keeps, such as one that shrinks posters. It
 mounts Jellyfin's metadata folder with `jellyfin-metadata` (read and write) or `jellyfin-metadata:ro` (read only),
-and asks for the permission `jellyfin:metadata`. Nothing else gets the folder: without the permission the manifest is
+and asks for the permission `jellyfin:metadata`. Nothing else gets the folder. Without the permission the manifest is
 refused, and the folder is mounted only for a plug-in that was granted it.
 
-- In the container it is always `/metadata`. On the server, Starboard finds it where Jellyfin mounts it: `/metadata`
+- In the container it is always `/metadata`. On the server, Starboard finds it where Jellyfin mounts it. That is `/metadata`
   on new installs (`${CONFIG_DIR}/jellyfin-metadata`), or Jellyfin's own `config/data/metadata` on an install that
   has not been moved yet. When Jellyfin is not installed, the plug-in cannot be added, and Starboard says so.
 - To change files there, run the container as `"user": "media"`, the apps' own user, which owns Jellyfin's files.
@@ -4527,7 +4570,7 @@ catalogue, because there is nothing to build from.
 ```
 
 **The zip.** `starboard-plugin.json` and `Dockerfile` at the top of the zip, not in a folder inside it. Up to 50 MB,
-unpacking to at most 200 MB in at most 2,000 files. Only files and folders: no links, devices or pipes, no names that
+unpacking to at most 200 MB in at most 2,000 files. Only files and folders: no links, devices or pipes. No names that
 climb out with `..` or start with `/`, no backslashes, no two files with the same name, and nothing encrypted.
 
 **The Dockerfile.** It may build from public images and the zip's own files, and nothing more:
@@ -4558,8 +4601,8 @@ Starboard tags the image `local/<id>:<version>`, so **Roll back** finds the vers
 keeps the zips of the current and the previous version beside the plug-in. On **Turn on**, it builds a missing image
 again.
 
-People read before they add it: "Starboard builds its image, local/on-demand:0.9.2, from the Dockerfile in the zip",
-with the limits and the image it starts from. Make the zip from your committed files, as On demand's
+People read before they add it: "Starboard builds its image, local/on-demand:0.9.2, from the Dockerfile in the zip".
+They also read the limits and the image it starts from. Make the zip from your committed files, as On demand's
 `tools/make-zip.sh` does with `git archive`.
 
 ### The holding folder in the media folder
@@ -4570,20 +4613,20 @@ and write, at `/media`. Without the permission the manifest is refused.
 
 - What it moves goes in `/media/.holding/<plug-in id>/`, keeping the folders it was in, so
   `/media/movies/A Film (2001)` becomes `/media/.holding/library-cleanup/movies/A Film (2001)` and can go back to the
-  same place. The holding folder is inside the media folder because a move between two folders Docker mounts
-  separately is a copy and then a delete, even on one disk; inside one mount it is a rename, which is instant and
+  same place. It sits in the media folder because a move between two separate Docker mounts
+  is a copy and a delete, even on one disk. Inside one mount it is a rename, which is instant and
   needs no free space. Its name starts with a dot and it is outside every library folder, so Jellyfin and Reelix do
   not list what is in it.
-- Never delete. The folder is mounted read and write, so Starboard cannot stop a plug-in that deletes; people read
+- Never delete. The folder is mounted read and write, so Starboard cannot stop a plug-in that deletes. People read
   that before they add it, and the collection's tests check that its code has no way to delete a media file.
-- Offer **Put back** for each item: a row with the `restore` action on a custom setting's list (API 1.15), and say
+- Offer **Put back** for each item: a row with the `restore` action on a custom setting's list (API 1.15). Say
   first, with a preview, what would move and how much space it frees.
-- Tell Reelix (with `reelix:key`) to stop following what moves, so it is not downloaded again, and to follow it again
-  when it is put back; tell Jellyfin (with `jellyfin:key`) the folder has gone, and that it is back.
+- Tell Reelix (with `reelix:key`) to stop following what moves, so it is not downloaded again. Tell it to follow it
+  again when it is put back. Tell Jellyfin (with `jellyfin:key`) the folder has gone, and that it is back.
 - Run the container as `"user": "media"`, the owner of the media folder, so moved folders keep their owner.
 - People read before they add it: "Your media folder: it can move films and series into the holding folder there
   (media/.holding) and put them back. It is given the whole folder to read and change, so add only a plug-in you
-  trust; what it moves leaves Jellyfin until it is put back". Its risk is high.
+  trust. What it moves leaves Jellyfin until it is put back". Its risk is high.
 
 ```json
 "permissions": ["jellyfin:key", "reelix:key", "library:holding", "network:lan"],
@@ -4618,9 +4661,9 @@ what it writes. Each rule is there for one reason.
   apps' settings or Starboard's own data.
 - **Never root.** `user` must not be uid 0. A program running as root inside a container is one mistake away from
   root on the server.
-- **Read only, with no extra rights.** Every container runs with a read-only file system and a 64 MB `/tmp`, every
-  Linux capability dropped, no new privileges, and at most 64 processes (an app plug-in may ask for up to 1024 with
-  `pids`, API 1.13).
+- **Read only, with no extra rights.** Every container runs with a read-only file system and a 64 MB `/tmp`. Every
+  Linux capability is dropped, with no new privileges and at most 64 processes. An app plug-in may ask for up to 1024
+  with `pids` (API 1.13).
 - **Its own network.** With `default`, the plug-in reaches Starboard and nothing else.
 
 ### Resources
@@ -4646,27 +4689,27 @@ the permission and the limits before they add it. Ask only for what the work nee
 
 ## App plug-ins
 
-From API 1.13 (DASH-411) a plug-in can be a whole app that is kept out of the main install, such as Jellystat with
+From API 1.13 (DASH-411) a plug-in can be a whole app that is kept out of the main install. Examples are Jellystat with
 its PostgreSQL database, or Navidrome. Starboard still writes its Compose file and every security rule on this page still
-applies: the app runs read only, as a user that is not root, with no capabilities.
+applies. The app runs read only, as a user that is not root, with no capabilities.
 
 - **An app and its database.** Up to four containers share the plug-in's own network, which reaches nothing else.
   Each reaches the others by its container name, `plugin-<id>-<name>`, such as `plugin-jellystat-db`.
 - **Its web page.** A container on `lan` with `publish: true` and a `port` is opened on the home network. It needs
-  `network:port`, which is shown to people before they add it. Starboard chooses the port on this computer: `host_port` if it
-  is free, otherwise the next free one, avoiding ports other containers, other plug-ins and Starboard's own apps use.
-  If something outside Docker holds it, the start fails and Starboard takes the next port and tries again. The port is
-  kept, so it stays the same after an update or a Roll back. Starboard shows the address on the plug-in's page,
-  with **Open**, and on **Your plug-ins**.
+  `network:port`, which people are shown before they add it. Starboard shows the address on the plug-in's page, with
+  **Open**, and on **Your plug-ins**.
+- **Its port.** Starboard uses `host_port` if it is free, otherwise the next free one that no other container,
+  plug-in or Starboard app uses. If something outside Docker holds it, Starboard takes the next port and tries again.
+  The port stays the same after an update or a Roll back.
 - **Passwords made for the install.** `{secret:db_password}` in `env` is a random value Starboard makes once for this
   install and keeps owner-only in `data/plugins/<id>/secrets.json`. Use the same name in the app and its database.
 - **Jellyfin's address and key.** With `jellyfin:key`, `{jellyfin:url}` and `{jellyfin:key}` in `env` are filled in
   from Starboard's Jellyfin each time the plug-in starts, as `run/jellyfin.json` is.
-- **Data where the app wants it.** `data:/config` mounts the container's own folder at `/config`;
-  `data/server:/app/server` mounts a folder inside it. `tmpfs` gives folders in memory, such as
+- **Data where the app wants it.** The mount `data:/config` puts the container's own folder at `/config`. The mount
+  `data/server:/app/server` puts a folder inside it there. The `tmpfs` list gives folders in memory, such as
   `/var/run/postgresql`.
 - **Removing it.** Removing any plug-in keeps its folder. People choose where it goes: kept in `data/plugins/.removed`,
-  or moved to the holding folder in **System**, **Clean up**, from where they can put it back or delete it for good.
+  or moved to the holding folder in **System**, **Clean up**. From there they can put it back or delete it for good.
 - **Taking over an app.** `adopt` names an app the main install may run, so Starboard can copy its settings into the
   plug-in:
 
@@ -4715,8 +4758,7 @@ plug-in is turned on. It checks them again each time, so after each install, upd
 | `realtime_monitor` | no | Whether Jellyfin watches the folder for new files | `true` or `false`; `false` when left out |
 
 - **Real-time monitoring is off unless you set it.** Jellyfin watching a folder costs one of the computer's
-  folder watches for every folder in it, and a large library can use them all up before the person's own Films and
-  TV. A plug-in that adds files itself tells Jellyfin to check (a library refresh) instead.
+  folder watches for every folder in it. A large library can use them all up before the person's own Films and TV. A plug-in that adds files itself tells Jellyfin to check (a library refresh) instead.
 - **Starboard keeps it as you set it.** Someone who turns on monitoring in Jellyfin finds it turned off again on the
   next time the plug-in is turned on. Nothing else about the library is changed.
 - **Found by its folder, then by its name.** A library Jellyfin already has, from an older version or made by hand,
@@ -4727,7 +4769,7 @@ plug-in is turned on. It checks them again each time, so after each install, upd
 - **Never a stop.** When Jellyfin is not connected or does not answer, the plug-in still starts, and its state says
   what went wrong.
 
-People read before they add it: "Jellyfin: Starboard adds 2 libraries On demand Films and On demand TV, for folders it
+People read before they add it. "Jellyfin: Starboard adds 2 libraries On demand Films and On demand TV, for folders it
 fills in your media folder. Real-time monitoring is off for On demand Films and On demand TV, as the plug-in
 refreshes them itself."
 
@@ -4864,18 +4906,20 @@ A card with `refresh_seconds` is asked again at that time while its dashboard is
 browser tab is hidden. Cards due at the same time are asked in one request. Read
 [How often a card is asked].
 
-From API 1.14 Starboard draws every plug-in card with a grey band across the top: the plug-in's [logo] (or
-its initials), the plug-in's name as the card's heading, the card's `title` under it when it differs, and at the
-right a status chip and when it last updated, from the card's answer. You do not lay any of it out. Read
-[The card band].
+From API 1.14 Starboard draws every plug-in card with a grey band across the top. It holds the plug-in's [logo]
+(or its initials), the plug-in's name as the card's heading, and the card's `title` under it when it differs. At the
+right are a status chip and when it last updated, from the card's answer. You do not lay any of it out, as
+[The card band] shows.
 
 ### A title for each size (API 1.15)
 
 People choose each card's size in **Edit dashboard**: small (a quarter of the width), medium (a third), half, wide
-(two thirds) or full width. From API 1.15 a card can have its own title for each size in `titles`, so a small card
-has a short title and a wide one can say more. The title for the card's size is then the card's heading on its own,
-on one line beside the logo, and screen readers hear the plug-in's name after it when the title does not say it. A
-size you leave out shows the plug-in's name with the card's `title` under it, as before.
+(two thirds) or full width. From API 1.15 a card can have its own title for each size in `titles`. A small card
+has a short title and a wide one can say more.
+
+The title for the card's size is then the card's heading on its own, on one line beside the logo. Screen readers
+hear the plug-in's name after it when the title does not say it. A size you leave out shows the plug-in's name with
+the card's `title` under it, as before.
 
 | Size | Up to | Measured at its narrowest |
 |---|---|---|
@@ -4893,9 +4937,13 @@ size you leave out shows the plug-in's name with the card's `title` under it, as
 ]
 ```
 
-Each limit is what fits on one line in the card's band, beside the logo, the status chip and the time, at the
-standard text size in the narrowest window that size is shown at, measured with wide words. On a small card the chip shows only its icon (screen readers still hear its words), and the chip and the time sit under the title; on a medium card they sit under it in windows 1101 pixels wide and wider, where they do not fit beside it. When
-someone makes the text larger in **Display**, a title may take two lines; Starboard never cuts a title short. The
+Each limit is what fits on one line in the card's band, beside the logo, the status chip and the time. It is measured
+with wide words, at the standard text size, in the narrowest window that size is shown at.
+
+On a small card the chip shows only its icon (screen readers still hear its words). The chip and the time sit under
+the title. On a medium card they sit under it in windows 1101 pixels wide and wider, where they do not fit beside it.
+
+When someone makes the text larger in **Display**, a title may take two lines; Starboard never cuts a title short. The
 manifest check refuses a title longer than its size's limit, and the plug-in tester names it with its limit. Keep the
 words that matter first, and write each title in sentence case.
 
@@ -4918,8 +4966,10 @@ Each item in `actions` is a button in the plug-in's section of **Settings**, the
 ## Health
 
 `health` is a path, such as `/health`, that answers 200 while the plug-in works. Keep it cheap: no calls to other
-apps. The tester warns when a plug-in with containers has none. Starboard asks it when **Settings**, then
-**Plug-ins**, is opened, and shows **Not answering** when it does not answer 200. For plug-ins built into
+apps. The tester warns when a plug-in with containers has none.
+
+Starboard asks it when **Settings**, then **Plug-ins**, is opened, and shows **Not answering** when it does not answer
+200. For plug-ins built into
 Starboard, it is also the container's health check. After an update, Starboard waits for it to answer before it
 keeps the new version (API 1.14): read [Updates].
 
@@ -4927,7 +4977,7 @@ keeps the new version (API 1.14): read [Updates].
 
 `styles` lists 1 to 32 styles for **Display** (16 before API 1.2), and needs the permission `appearance:styles`.
 Each style has an `id`, a `name`, and a `light` and a `dark` set of colours. Starboard checks every style for
-contrast in light and dark before it can be added. A plug-in with only styles runs no container. Read
+contrast in light and dark before it can be added. A plug-in with only styles runs no container, as
 [Styles in Write a plug-in].
 
 These are the other fields of a style, all optional. They come from the JSON Schema, so the table and the check
@@ -5008,8 +5058,8 @@ in. API 1.4. Read [Jobs] for what Starboard sends.
 
 ### A job on a schedule from its settings
 
-From API 1.14 a job can run when the person chooses rather than at a time you fixed: every day, every week on a
-chosen day, or every month on a chosen date, at a chosen time. Add a setting of type `schedule`, with a `default`, and
+From API 1.14 a job can run when the person chooses rather than at a time you fixed. It can run every day, every week
+on a chosen day, or every month on a chosen date, at a chosen time. Add a setting of type `schedule`, with a `default`, and
 name its `key` in the job's `schedule`:
 
 ```json
@@ -5030,12 +5080,12 @@ name its `key` in the job's `schedule`:
 | `date` | For `month`: 1 to 31. In a month without that date, such as the 31st in April, it runs on the month's last day |
 
 - Starboard draws the setting as **How often**, then **Day** or **Date**, then **Time**, and saves each change at
-  once. It checks the value, says what is wrong in plain words ("When to shrink: needs a day of the week"), and keeps
-  only the parts the schedule uses.
-- The job runs within 5 minutes after its time. If the server was off then, it still runs up to 6 hours late, and
-  otherwise waits for the next time, so it never starts in the middle of the day by surprise.
-- **System**, then **Jobs**, says the schedule in words and when it runs next, such as "Every week on Sunday at 03:30,
-  next Sunday 16 November at 03:30", with **Run now** as for any job.
+  once. It checks the value and says what is wrong in plain words ("When to shrink: needs a day of the week"). It
+  keeps only the parts the schedule uses.
+- The job runs within 5 minutes after its time. If the server was off then, it still runs up to 6 hours late.
+  Otherwise it waits for the next time, so it never starts in the middle of the day by surprise.
+- **System**, then **Jobs**, says the schedule in words and when it runs next, with **Run now** as for any job. For
+  example: "Every week on Sunday at 03:30, next Sunday 16 November at 03:30".
 - The install warning says the job runs on the schedule people choose, and what it starts with.
 - Without a usable value or default, the job does not run by itself; **Run now** still works.
 - With `quiet_hours`, it runs only when its time falls in quiet hours.
@@ -5043,8 +5093,8 @@ name its `key` in the job's `schedule`:
 ## Logo
 
 From API 1.14 a plug-in may have a small logo: an SVG or PNG file next to `starboard-plugin.json`. Starboard shows it
-in **Settings**, **Plug-ins** (**Manage** and the **Catalogue**), on the plug-in's own page, and in the grey band of
-each of its dashboard cards. A plug-in without one gets its initials on a plain tile, so every card has the same layout.
+in **Settings**, **Plug-ins** (**Manage** and the **Catalogue**) and on the plug-in's own page. It also shows it in
+the grey band of each of its dashboard cards. A plug-in without one gets its initials on a plain tile, so every card has the same layout.
 
 ```json
 "logo": {"file": "logo.svg", "alt": "A play symbol on a screen"}
@@ -5058,15 +5108,15 @@ each of its dashboard cards. A plug-in without one gets its initials on a plain 
 How Starboard reads it:
 
 - When the plug-in is added or updated from an address (or the catalogue), Starboard fetches the file from beside the
-  manifest, checks it, and keeps a cleaned copy in the plug-in's folder. It serves that copy itself; the browser never
-  loads anything from your site. A manifest pasted into **Test a plug-in** has no address, so its logo cannot be read.
+  manifest. It checks it and keeps a cleaned copy in the plug-in's folder, then serves that copy itself; the browser
+  never loads anything from your site. A manifest pasted into **Test a plug-in** has no address, so its logo cannot be read.
 - **SVG**: up to 16 KB, with a `viewBox`; only shapes, paths, groups, gradients, `use` of its own parts, `title` and
-  text. No scripts, `foreignObject`, pictures, `style` elements or attributes, animation, event handlers (`on...`),
-  links outside the file or `url()` other than `url(#id)`, and no DOCTYPE or entities. Starboard draws the SVG again
+  text. No scripts, `foreignObject`, pictures, `style` elements or attributes, animation or event handlers (`on...`).
+  No links outside the file or `url()` other than `url(#id)`, and no DOCTYPE or entities. Starboard draws the SVG again
   from what it allows.
 - **PNG**: up to 32 KB, square, from 32 to 256 pixels a side.
 - It is shown at 32 and 40 pixels: use one solid shape that reads at that size in light and dark.
-- A logo that fails a check is not used: the plug-in is still added, with its initials, and the plug-in tester
+- A logo that fails a check is not used: the plug-in is still added, with its initials. The plug-in tester
   reports it as a warning with what to change.
 - Roll back brings back the logo of the version before.
 
@@ -5101,20 +5151,20 @@ What Starboard does, in order:
 1. **Before.** If the plug-in is active and the installed version has `before`, Starboard sends it `POST` with
    `{"from": "1.0.0", "to": "2.0.0"}`. An answer other than 2xx, `{"ok": false, "said": "..."}`, or no answer within
    the time limit stops the update, and nothing is changed. The words in `said` are shown.
-2. **Settings.** Each migration step whose `version` is later than the installed version and no later than the new one is
-   applied, oldest first. `rename` moves a value to its new key (a value already under the new key wins). `remove`
-   drops a key. `defaults` sets a new value only where the saved value is still the installed version's default, or
-   there is none, so a value someone chose is kept. A new setting then gets its `default`.
-3. **Install.** The new manifest, settings and Compose file are written, the version before is kept in
+2. **Settings.** Starboard applies each migration step whose `version` is after the installed one and no later than
+   the new one, oldest first. The `rename` step moves a value to its new key (a value already under the new key
+   wins), and `remove` drops a key. The `defaults` step changes only a value still at the installed version's
+   default, or missing, keeping a chosen value; new settings get their `default`.
+3. **Install.** The new manifest, settings and Compose file are written. The version before is kept in
    `previous/` with its settings as they were, and an active plug-in starts on the new version.
-4. **Health.** Starboard asks `health` every 3 seconds, for up to `health_wait_seconds`. If the new version does not
-   start or does not answer 200 in time, Starboard rolls back by itself: the version before, with its settings as they
-   were, and its `after` step hears `{"outcome": "rolled_back"}`.
+4. **Health.** Starboard asks `health` every 3 seconds, for up to `health_wait_seconds`. The new version may not
+   start, or not answer 200 in time. Starboard then rolls back by itself to the version before, with its settings as
+   they were, and its `after` step hears `{"outcome": "rolled_back"}`.
 5. **After.** The new version's `after` step hears `{"from": "1.0.0", "to": "2.0.0", "outcome": "updated"}`. A failing
    `after` does not undo the update; it is said in the result and the log.
 
 A plug-in that is not active is updated without its steps or the health wait. **Roll back** calls `before` on the
-version running and `after` on the one brought back, with `{"outcome": "rolled_back"}`, and puts back the settings
+version running and `after` on the one brought back, with `{"outcome": "rolled_back"}`. It puts back the settings
 kept from before the update. Settings changed since the update are not kept by a Roll back.
 
 ```json
@@ -5129,17 +5179,19 @@ kept from before the update. Settings changed since the update are not kept by a
 }
 ```
 
-A plug-in made for an earlier API has no `update`: it is updated as before, and Starboard still waits up to 60 seconds
+A plug-in made for an earlier API has no `update`, and it is updated as before. Starboard still waits up to 60 seconds
 for its `health` path when it has one, and goes back by itself if it does not answer.
 
 ## Changes
 
 `changes` lists what changed in each version, newest first, in the types of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Copy the lines from your `CHANGELOG.md`. Before an update,
-the warning shows **What is new since** the installed version, from the new version's `changes` (API 1.14). After an
-update, a Roll back or an update from an address, the plug-in's **State** shows **What is new** with the versions between the
-one people had and the one they have now: each type's first line, and **All changes** for the rest. It stays until
-someone chooses **Got it**, which Starboard keeps, so it is not shown again on any device. API 1.10.
+the warning shows **What is new since** the installed version, from the new version's `changes` (API 1.14).
+
+After an update, a Roll back or an update from an address, the plug-in's **State** shows **What is new** (API 1.10).
+It covers the versions between the one people had and the one they have now. It shows each type's first line, and
+**All changes** for the rest. It stays until someone chooses **Got it**, which Starboard keeps, so it is not shown
+again on any device.
 
 | Field | What it is | Check |
 |---|---|---|
@@ -5147,7 +5199,7 @@ someone chooses **Got it**, which Starboard keeps, so it is not shown again on a
 | `date` | When it was released | A date such as `2026-11-13` |
 | `added`, `changed`, `deprecated`, `removed`, `fixed`, `security` | The changes of that type | Give at least one. Each lists 1 to 20 lines of up to 300 characters |
 
-Up to 20 versions. A line may use `**bold**` and `` `code` ``; Starboard shows them as text, never as HTML.
+Up to 20 versions; a line may use `**bold**` and `` `code` ``, which Starboard shows as text, never as HTML.
 Start each line with what people notice, in a few words. Include the manifest's own `version`: the tester warns when
 it is missing, because What is new then cannot say what changed. Say when settings move.
 
@@ -5176,10 +5228,11 @@ plug-in without the field works as before and shows no line. Name `>=1.23` in `s
 ## The tab icon (icon)
 
 From API 1.23, a plug-in may name one icon from Starboard's own set, such as `"icon": "bell"`. Settings, Plug-ins draws it on
-the plug-in's tab, in the same line style as the other menu icons, so a person on a phone can tell the tabs apart. Starboard
-checks the name against the set: a name that is not in it is refused by the plug-in tester and, if it ever reaches Starboard,
-is ignored, and the tab shows the puzzle piece. A plug-in that names no icon gets the one Starboard knows for it, or the
-puzzle piece. Name `>=1.23` in `starboard_api` to use it.
+the plug-in's tab, in the same line style as the other menu icons. A person on a phone can then tell the tabs apart.
+
+Starboard checks the name against the set, and the plug-in tester refuses a name that is not in it. If such a name
+ever reaches Starboard, it is ignored, and the tab shows the puzzle piece. A plug-in that names no icon gets the one
+Starboard knows for it, or the puzzle piece. Name `>=1.23` in `starboard_api` to use it.
 
 ## Adding a media type (media_types)
 
@@ -5256,7 +5309,8 @@ or `reelix:read`. Starboard makes each call for it with the key it keeps. Read
 - A manifest whose `starboard_api` starts at 1.33 or later cannot ask for `jellyfin:key` or `reelix:key`.
 - The install warning says what each permission lets it do, and one more line for all of them: "It never gets the
   apps' keys. Starboard makes each call for it and keeps a record on its page".
-- A plug-in that already has a whole key keeps it until Starboard 1.0. Its catalogue entry and its page label it
+- A plug-in that already has a whole key keeps it, with a warning that gives the day it may stop.
+  That is no sooner than 22 December 2027, and only in plug-in API 2.0. Its catalogue entry and its page label it
   **Has the whole key**.
 
 ### Operations in its own app (API 1.34)
@@ -5437,7 +5491,7 @@ return. This page matches plug-in API 1.17.0. The fields that ask for each of th
   Read [App plug-ins]. Put a small helper first in `containers` if
   Starboard should show cards or buttons for the app.
 - Every request has `User-Agent: Starboard` and asks for JSON. Answer with `Content-Type: application/json`.
-- Starboard never puts what a plug-in sends into a page as HTML. It keeps only the fields in this section, cuts each text to
+- Starboard never puts what a plug-in sends into a page as HTML. It keeps only the fields listed here, cuts each text to
   its length, and draws everything itself.
 
 | What | Method and path | Time limit | Largest answer read |
@@ -5450,8 +5504,9 @@ return. This page matches plug-in API 1.17.0. The fields that ask for each of th
 
 ## Card answers
 
-Starboard asks a card's path only while someone has a dashboard with the card open, and at most once a minute, or
-once every `refresh_minutes`, or at the card's own `refresh_seconds` (API 1.14, read **How often a card is asked**). Answer with one JSON object in the shape for the card's type.
+Starboard asks a card's path only while someone has a dashboard with the card open. It asks at most once a minute, or
+once every `refresh_minutes`, or at the card's own `refresh_seconds` (API 1.14).
+Answer with one JSON object in the shape for the card's type.
 
 | Type | Answer | Rules |
 |---|---|---|
@@ -5468,10 +5523,9 @@ one row for each series:
 
 1. The series' `title`.
 2. A small line of its `points`, oldest at the left, broken where a point is `null`. It has no axes or numbers of its
-   own, and it is drawn in the accent colour with no animation, so it follows light, dark, high contrast and
-   forced colours.
-3. Words Starboard works out from the points, such as "Now 15 ms, lowest 12.5 ms, highest 15 ms", rounded to what
-   matters (1,500, 15, 12.5 or 0.25). When the last point is a gap it says "Latest" in place of "Now", and with no
+   own. It is drawn in the accent colour with no animation, so it follows light, dark, high contrast and forced colours.
+3. Words Starboard works out from the points, such as "Now 15 ms, lowest 12.5 ms, highest 15 ms". They are rounded
+   to what matters (1,500, 15, 12.5 or 0.25). When the last point is a gap it says "Latest" in place of "Now". With no
    numbers at all it says "No readings yet".
 4. The series' `detail`, such as "Average 13 ms".
 
@@ -5506,12 +5560,15 @@ view. It overrides the `refresh_seconds` in the manifest, so a plug-in can let p
 
 ### The card band (API 1.14)
 
-From API 1.14 Starboard draws every plug-in card the same way (design 2, "band with status"): a grey band across
-the top that starts with the plug-in's logo (its [logo], or its initials on a
-plain tile), then the plug-in's name as the card's heading (the card's `title` under it, smaller, when it differs),
-and ends with a status chip. The body shows the answer as before, and a lighter grey footer says when the
-card last updated (from Starboard 0.19.1; before, the time sat in the band).
-From API 1.15 a card may give its own title for each size (`titles` in the manifest); the title for the card's size
+From API 1.14 Starboard draws every plug-in card the same way (design 2, "band with status"). A grey band across the
+top starts with the plug-in's logo (its [logo], or its initials on a plain tile).
+Then comes the plug-in's name as the card's heading, with the card's `title` under it, smaller, when it differs. The
+band ends with a status chip.
+
+The body shows the answer as before. A lighter grey footer says when the card last updated (from Starboard 0.19.1;
+before, the time sat in the band).
+
+From API 1.15 a card may give its own title for each size (`titles` in the manifest). The title for the card's size
 is then the heading on its own, on one line. On a small card the chip shows only its icon, and its words are still
 read to screen readers. Read [A title for each size].
 
@@ -5539,7 +5596,7 @@ Any card's answer may add these, all optional:
 
 - The chips are the design system's status chips: words, an icon and a colour together, never colour alone.
 - A screen reader reads the heading, then "Status: Converting", the body, and "Updated 30 seconds ago" in the
-  footer, so each makes sense on its own. The cards' headings are level 2, under the dashboard's own heading.
+  footer. So each makes sense on its own. The cards' headings are level 2, under the dashboard's own heading.
 - The time is kept in words as it ages ("2 minutes ago") without asking the plug-in again. Nothing in the band or the
   footer is a live region, so a refresh does not interrupt a screen reader.
 - A `status` card's own `state` shows as the chip when the answer has no `status`.
@@ -5548,7 +5605,7 @@ Any card's answer may add these, all optional:
 A `stat` card's `format` in the manifest says how `value` is shown: `number`, `bytes`, `percent`, `duration`
 (seconds) or `date` (seconds since 1970).
 
-When the path does not answer in 3 seconds, answers more than 64 KB, or answers the wrong shape, the card says
+The path may not answer in 3 seconds, answer more than 64 KB, or answer the wrong shape. The card then says
 "No answer from" and the plug-in's name, with what was wrong.
 
 ## Actions
@@ -5566,7 +5623,7 @@ background and answer at once.
 
 ## Custom pages
 
-A setting of type `custom` lets the plug-in describe a list, such as a list of channels or sources, and Starboard
+With a setting of type `custom`, the plug-in describes a list, such as a list of channels or sources. Starboard
 draws it with its own controls. The setting's `choices` is a path on the plug-in. Starboard calls it with the
 plug-in's own API key in the `X-Api-Key` header, so the plug-in can tell the call came from Starboard.
 
@@ -5632,10 +5689,11 @@ and name a menu in each item's and switch's `menu`:
 | `menu`, on an item or a `bulk` switch | The menu it is shown in. Left out, or naming no menu, it stays on the first level |
 
 Starboard draws each level's menus as rows that open, with their state (**Active**, **Partly active** or
-**Inactive**) and how many of their items are active, counting the items in their sub menus too. An opened menu
-shows a back link before its heading, its own switches, sub menus and items, and the All, Active and Inactive
-filter. Focus goes to the opened menu's heading, and back to its row on the way back. **Test all** and the add box
-are on the first level only. With menus, `bulk` can have up to 400 switches.
+**Inactive**). Each row says how many of its items are active, counting the items in its sub menus too. An opened
+menu shows a back link before its heading, its own switches, sub menus and items, and the All, Active and Inactive
+filter. Focus goes to the opened menu's heading, and back to its row on the way back.
+
+**Test all** and the add box are on the first level only. With menus, `bulk` can have up to 400 switches.
 
 A list without `menus` is drawn as before, so an older Starboard shows every item in one list.
 
@@ -5658,11 +5716,12 @@ Ticked items are sent as `{"action": "bulk_ids", "ids": ["news-1", "news-2"], "v
 ### Tables to read only (API 1.11)
 
 Send `"readonly": true` with `"layout": "folds"` for figures people read but do not change, such as watch statistics.
-Each section opens to a table with only your `columns`: no tick boxes, no **State** column, no **Turn on** buttons
-and no All, Active and Inactive filter. Its line says how many rows it has. The first column is each row's header, so
-a screen reader names the row by it. Search, sorting by any column and the filter chips still work. Use a custom
-setting for each table, so each has its own columns and its own tab. An older Starboard ignores `readonly` and draws
-the table as before.
+Each section opens to a table with only your `columns`. It has no tick boxes, no **State** column, no **Turn on**
+buttons and no All, Active and Inactive filter. Its line says how many rows it has.
+
+The first column is each row's header, so a screen reader names the row by it. Search, sorting by any column and the
+filter chips still work. Use a custom setting for each table, so each has its own columns and its own tab. An older
+Starboard ignores `readonly` and draws the table as before.
 
 ### Something for one item, and notices (API 1.8)
 
@@ -5678,18 +5737,22 @@ the table as before.
 {"action": "toggle", "id": "news-1", "value": ""}
 ```
 
-`action` is one of `add`, `test`, `test_all`, `toggle`, `remove`, `up`, `down`, `choose`, `bulk` and, from API 1.8,
-`bulk_ids`, `attach`, `detach` and `dismiss`, from API 1.15 `restore`, and from API 1.16 `browse` and `pick`. `id` is the row,
-and `value` is what the person entered or chose. For `bulk`, `id` is the set and `value` is `on` to turn on every item
-in it or `off` to turn them off. Answer with the whole list again, in the same shape, with `said`
+`action` is one of `add`, `test`, `test_all`, `toggle`, `remove`, `up`, `down`, `choose` and `bulk`. API 1.8 adds
+`bulk_ids`, `attach`, `detach` and `dismiss`, API 1.15 adds `restore`, and API 1.16 adds `browse` and `pick`.
+
+The `id` is the row, and `value` is what the person entered or chose. For `bulk`, `id` is the set and `value` is `on`
+to turn on every item in it or `off` to turn them off. Answer with the whole list again, in the same shape, with `said`
 added: one sentence, up to 200 characters, that Starboard shows. To refuse, answer with an HTTP error status and
 `{"error": "A sentence saying why"}`; Starboard shows the sentence.
 
-When `add` has a `file`, a chosen file is sent as it is, not as JSON: Starboard streams it to your `choices` path
-plus `/file`, such as `/sources/file?name=channels.m3u`, with `Content-Type: application/octet-stream`, the file's size
-in `Content-Length` and the file's name in `name`. Files can be up to 100 MB (60 MB before Starboard 0.24.1); refuse anything too big for you with your own words. Read the body a piece at a time and answer
-with the whole list, in the same shape, with `said` added; to refuse, answer with an HTTP error status and `{"error": ...}`.
-A plug-in without this path answers 404, and Starboard says the plug-in does not take files.
+When `add` has a `file`, a chosen file is sent as it is, not as JSON. Starboard streams it to your `choices` path
+plus `/file`, such as `/sources/file?name=channels.m3u`, with `Content-Type: application/octet-stream`. The file's
+size is in `Content-Length` and the file's name in `name`. Files can be up to 100 MB (60 MB before Starboard 0.24.1);
+refuse anything too big for you with your own words.
+
+Read the body a piece at a time. Answer with the whole list, in the same shape, with `said` added. To refuse, answer
+with an HTTP error status and `{"error": ...}`. A plug-in without this path answers 404, and Starboard says the plug-in
+does not take files.
 
 ### Save in place, choose several, cards and pictures (API 1.16)
 
@@ -5706,7 +5769,7 @@ Use these only when the header names them; an older Starboard sends no header, a
 | `image`, on an item | `{"src", "alt"}`: a small picture on the row, such as an uploaded logo. `src` is a PNG or JPEG data address, `data:image/png;base64,...`, of up to 64 KB, so the page never loads anything from the plug-in; `alt` says what it shows, up to 120 characters. Without `alt` it is left out |
 | `detach_label`, in an item's `attach` | The words for `detach` in the row's More menu, up to 40 characters, such as `Remove the logo`, in place of **Remove guide** |
 
-A link on an item that goes to the plug-in's own published port, such as a page on its own web server, opens at the
+A link on an item may go to the plug-in's own published port, such as a page on its own web server. It opens at the
 address the person opened Starboard with, at that port, as **Its web page** does. The plug-in only knows the
 server's home network address (`STARBOARD_HOME_ADDRESS`), which a browser that reaches Starboard another way may not.
 
@@ -5921,7 +5984,7 @@ needs a Starboard release and a security review.
 
 Name `>=1.33` in `starboard_api` and `app-operations` in `capabilities.needs`. From API 1.33, a new plug-in cannot ask
 for `jellyfin:key` or `reelix:key`; it asks for these operations instead. Plug-ins that already have a whole key keep
-it until Starboard 1.0, and Starboard labels it **Has the whole key**.
+it, and Starboard labels it **Has the whole key**. It stops no sooner than 22 December 2027, and only in plug-in API 2.0.
 
 ### Download apps (API 1.37)
 
@@ -6050,10 +6113,12 @@ Starboard keeps up to 100 items or 200 entries, and cuts each text to length. It
 
 Answer GET on the `health` path with status 200 while the plug-in works. Keep it cheap. Starboard asks it when
 someone opens **Settings**, then **Plug-ins**, at most once a minute, and waits 2 seconds. Any other answer shows
-the plug-in as **Not answering**, with the reason. For plug-ins built into Starboard, it is also the container's
-Docker health check, every 60 seconds. After an update, Starboard asks it every 3 seconds until it answers 200, for up
-to `update.health_wait_seconds` (60 when left out), and goes back to the version before if it does not (API 1.14).
-Answer 200 only once the plug-in can do its work, not as soon as the program starts.
+the plug-in as **Not answering**, with the reason.
+
+For plug-ins built into Starboard, it is also the container's Docker health check, every 60 seconds. After an update,
+Starboard asks it every 3 seconds until it answers 200, for up to `update.health_wait_seconds` (60 when left out). If
+it does not, Starboard goes back to the version before (API 1.14). Answer 200 only once the plug-in can do its work,
+not as soon as the program starts.
 
 ## Events
 
@@ -6082,8 +6147,8 @@ on its first container. Your plug-in must answer that path.
 | `disk.changed` | `action` (`add`, `remove` or `balance`), `state` (`done` or `failed`), `disk` (its name), `erased` (the names of disks it erased), `result` | The pool helper's job record, checked every 5 minutes: a job that finished since the last check, however it was asked for. API 1.16 |
 | `update.available` | `app`, `current`, `latest` | What Starboard already knows, checked every 5 minutes: a new Starboard release (its own check, at most every 6 hours), an app image from the last check on **Apps**, **Updates**, and a plug-in version from a catalogue. Nothing extra is fetched. API 1.11 |
 
-For the events checked every 5 minutes, the first check after Starboard starts only sets a starting point,
-so nothing old is sent, and something that comes and goes between two checks is not found.
+For the events checked every 5 minutes, the first check after Starboard starts only sets a starting point. So
+nothing old is sent, and something that comes and goes between two checks is not found.
 
 ## Jobs
 
@@ -6093,8 +6158,8 @@ is a POST with an empty body to the job's `path`.
 - `daily` runs within 5 minutes after its time, in the server's own time zone.
 - `every_hours` runs when that many hours have passed since it last started.
 - `at_start` runs once after each start of Starboard.
-- `schedule` (API 1.14) runs on the schedule the person chose in one of the plug-in's settings: every day, every week
-  on a day, or every month on a date (the last day in a shorter month), at a time. It runs within 5 minutes after
+- `schedule` (API 1.14) runs on the schedule the person chose in one of the plug-in's settings. That is every day,
+  every week on a day, or every month on a date (the last day in a shorter month), at a time. It runs within 5 minutes after
   that time, or up to 6 hours late if the server was off, otherwise at the next time. Read
   [A job on a schedule from its settings].
 - `quiet_hours` runs it only in quiet hours: the download hours, when they are set, or from 01:00 to 06:00.
@@ -6109,7 +6174,7 @@ is a POST with an empty body to the job's `path`.
 
 Starboard keeps each plug-in in its own folder on the server, `data/plugins/<id>/`, which only Starboard can open.
 It copies what the containers read into `data/plugins/<id>/run/` and mounts that folder as `/run/starboard`, read
-only, so any user a container runs as can read these files:
+only. Any user a container runs as can read these files:
 
 | In the container | What it is |
 |---|---|
@@ -6130,17 +6195,21 @@ And these environment variables, with the `env` from the manifest:
 | `STARBOARD_API_SOCKET` | `/run/starboard/api.sock`, on every network |
 | `STARBOARD_HOME_ADDRESS` | Only for a container with `publish` on the `lan` network (Starboard 0.23.0 and later): its own address on the home network, such as `http://192.168.1.20:8790`, the server's address and the port Starboard chose. Give it to Jellyfin or a device that needs to reach the plug-in, rather than asking the person to open its page first |
 
-Starboard runs on the server's own network, so it cannot join a plug-in's own network, which stays internal: a
+Starboard runs on the server's own network, so it cannot join a plug-in's own network, which stays internal. A
 plug-in on the `default` network can reach nothing outside it, Starboard's port included. Starboard listens for it
 on a Unix socket in its run folder instead, `STARBOARD_API_SOCKET`. Send the same HTTP requests to that socket, with
-the path from `STARBOARD_API`, any `Host` and the plug-in's own key. The socket answers only `/api/v1`, and only to
-that plug-in's key: another key is refused with `401`. A plug-in with no container on the `lan` network can reach no other address, so its key works on the socket alone, and the port refuses it. A plug-in on the `lan` network may use either. The helper
-`sbplugin.py` in the example plug-ins uses the socket whenever `STARBOARD_API_SOCKET` names one that is there.
+the path from `STARBOARD_API`, any `Host` and the plug-in's own key.
 
-Starboard writes `reelix.json` and `usenet.json` again each time it starts and each time the plug-in is turned on,
-so a changed password reaches the plug-in without a reinstall.
+The socket answers only `/api/v1`, and only to that plug-in's key: another key is refused with `401`. A plug-in with
+no container on the `lan` network can reach no other address. Its key works on the socket alone, and the port refuses
+it. A plug-in on the `lan` network may use either.
 
-Starboard does not restart a plug-in when its settings change, but the new `settings.json` is there at once:
+The helper `sbplugin.py` in the example plug-ins uses the socket whenever `STARBOARD_API_SOCKET` names one that is there.
+
+Starboard writes `reelix.json` and `usenet.json` again each time it starts and each time the plug-in is turned on.
+So a changed password reaches the plug-in without a reinstall.
+
+Starboard does not restart a plug-in when its settings change, but the new `settings.json` is there at once.
 Starboard replaces each file whole, so you never read half of one. Read `settings.json` when you need a value,
 rather than once at start. Never write secrets to the container's log.
 
@@ -6152,13 +6221,13 @@ once.
 
 A plug-in whose first container has `"start": "when_needed"` rests when it is not used:
 
-- Starboard stops that container once three things are all true for `idle_stop_minutes` (15 when left out):
+- Starboard stops that container once three things are all true for `idle_stop_minutes` (15 when left out).
   Starboard has not called it, its network has been quiet, and it has used almost no processor time.
 - Network traffic keeps it running, so Jellyfin or another app streaming from it straight away does not count as
-  idle. So does processor time (more than 0.3 seconds a minute), so a plug-in that is converting a file or shrinking
-  pictures is never stopped in the middle of its work, even with no network traffic. A container on the VPN shares Gluetun's network, so Starboard cannot tell, and it never rests.
+  idle. So does processor time (more than 0.3 seconds a minute). A plug-in converting a file or shrinking pictures
+  is never stopped in the middle of its work, even with no network traffic. A container on the VPN shares Gluetun's network, so Starboard cannot tell, and it never rests.
 - The next time Starboard calls it, for a card, a button, its own page, an event or a job, Starboard starts it
-  first and waits up to 20 seconds for it to answer.
+  first. It waits up to 20 seconds for it to answer.
 - Only Starboard can start it again. Use `when_needed` only when Starboard is how people reach it.
 - Only the first container can rest. The tester warns about `when_needed` on any other container, which runs
   always.
@@ -6167,8 +6236,8 @@ A plug-in whose first container has `"start": "when_needed"` rests when it is no
 
 Every plug-in with a container gets its own key to [Starboard's API], made when it is added.
 
-- It is named `Plug-in:` and the plug-in's name, and it can only read, with one exception from API 1.17: a plug-in
-  approved `alerts:send` may raise and clear its own alerts. Read [Sending alerts].
+- It is named `Plug-in:` and the plug-in's name, and it can only read. There is one exception from API 1.17: a
+  plug-in approved `alerts:send` may raise and clear its own alerts. Read [Sending alerts].
 - Its scopes are the read permissions the person approved: `apps:read` gives `apps`, `downloads:read` gives
   `downloads`, `media:read` gives `media` and `system:read` gives `system`.
 - It does not expire. It stops working when the plug-in is removed.
@@ -6199,8 +6268,9 @@ The rules for every key, such as 120 requests a minute, are in [Authentication a
 
 ## Sending alerts (API 1.17)
 
-A plug-in with the `alerts:send` permission may send alerts through Starboard, to where Starboard sends its own:
-ntfy, Gotify or a webhook, set in Settings, General, Alerts, and plug-ins that pass them on, such as Notifications. It sends
+A plug-in with the `alerts:send` permission may send alerts through Starboard, to where Starboard sends its own.
+That is ntfy, Gotify or a webhook, set in Settings, General, Alerts, and plug-ins that pass them on, such as
+Notifications. It sends
 `POST /api/v1/plugin/alerts` (Starboard API 1.8.0) with its own key, through `STARBOARD_API_SOCKET`, or over HTTP
 for a plug-in on the `lan` network.
 
@@ -6217,8 +6287,8 @@ for a plug-in on the `lan` network.
 | `message` | What happened | Up to 500 characters. Starboard puts your plug-in's name in front, such as "Network check: Ping: no answer for 3 checks in a row." |
 | `level` | `problem`, `warning` or `info` | `problem` when left out. It sets the alert's priority, as for Starboard's own |
 
-The answer is `{"ok": true, "sent": true}`, or `"sent": false` when nothing was sent: the alert was already raised,
-there was nothing to clear, or alerts are off in Settings, General, Alerts.
+The answer is `{"ok": true, "sent": true}`, or `"sent": false` when nothing was sent. Perhaps the alert was already
+raised, there was nothing to clear, or alerts are off in Settings, General, Alerts.
 
 - **Once until cleared.** Each `key` is raised once. Send `raised` as often as you check: it is sent again only after
   you send `cleared`. Then it is sent as Starboard's own alerts are: to the alert channel, as the `alert.raised` and
@@ -6318,8 +6388,8 @@ format: `tv-pack` is a TV channel broadcast pack, a zip with a `pack.json`.
 
 ## Holding heavy jobs (API 1.24)
 
-A plug-in with the `power:hold` permission may ask Starboard to hold its heavy automatic work, for example while the UPS and
-power plug-in notices that the computer runs on battery. It sends `POST /api/v1/plugin/hold` (Starboard API 1.12.0) with its own key,
+A plug-in with the `power:hold` permission may ask Starboard to hold its heavy automatic work. For example, the UPS
+and power plug-in does this when the computer runs on battery. It sends `POST /api/v1/plugin/hold` (Starboard API 1.12.0) with its own key,
 through `STARBOARD_API_SOCKET`, or over HTTP for a plug-in on the `lan` network.
 
 ```json
@@ -6336,13 +6406,13 @@ The answer is `{"ok": true, "held": true, "reason": "On battery", "until": 17953
 `false` when nothing is held. If more than one plug-in holds, the answer is about the hold that lasts longest.
 
 - **What is held.** Starboard's own background jobs (Live TV, watch history, listening progress and the automatic updates of
-  Starboard, Reelix, apps and plug-ins), its scheduled backups, the scheduled jobs of other plug-ins, and downloads, which pause as
-  Download hours pauses them, even when Download hours is off and even after a person chose Resume now.
+  Starboard, Reelix, apps and plug-ins). Its scheduled backups and the scheduled jobs of other plug-ins. Downloads
+  pause as Download hours pauses them, even when Download hours is off and even after a person chose Resume now.
 - **What is not held.** Anything a person starts themselves, the two light jobs (Jellyfin user defaults and VPN port
   forwarding), and your own plug-in's jobs.
-- **It ends by itself.** Ask again before `minutes` pass to keep it. A plug-in that stops, crashes or loses its network
-  cannot hold Starboard for ever. A good rhythm is to ask every minute with `minutes` of 5 while on battery, and to send
-  `"on": false` as soon as the mains power is back.
+- **It ends by itself.** Ask again before `minutes` pass to keep it, since a plug-in that stops, crashes or loses its
+  network cannot hold Starboard for ever. A good rhythm on battery is to ask every minute with `minutes` of 5. Then send
+  `"on": false` once the mains power is back.
 - **Held work resumes.** What was due while the hold lasted starts at the next check after it ends, within a minute.
   Downloads that Starboard paused start again at once; downloads a person had stopped stay stopped.
 - **Starboard restarts.** A hold is kept in memory only, so ask again after Starboard starts. Your next call does that.
@@ -6382,23 +6452,25 @@ Starboard keeps one state for each plug-in, and shows each with one sentence and
 | `not-supported` | Shown as **Needs an update**. This Starboard cannot run the plug-in: its `starboard_api` leaves out this Starboard's plug-in API, or it uses something this Starboard no longer has. Starboard stops it, keeps its settings and data, and says why | **Check for an update** |
 
 The first four are stored in the plug-in's `state.json`. Starboard works out `needs-setup` and `not-supported` each
-time, and a plug-in in either cannot be turned on. When Starboard starts, it stops every active plug-in that is
+time, and a plug-in in either cannot be turned on.
+
+When Starboard starts, it stops every active plug-in that is
 **Needs an update**. It stops the containers, never removes them, and keeps the settings, data and key. Docker does not
 start a stopped container again, whatever its restart policy says. **Turn off all plug-ins** stops every active plug-in at once.
 
 ## Updates and Roll back
 
 - When a catalogue lists a newer version, the plug-in's page offers **Update to** and that version. Starboard
-  shows the same warning as when adding it, with any new permissions marked, **What is new since** the installed
-  version from the new version's `changes`, the settings that move, and how the update is kept safe. It asks for the
-  password. **Update from an address** does the same for a plug-in that is not in a catalogue.
-- The update runs as steps, in a dialog: **Asking it to get ready** (`update.before`), **Moving its settings**
-  (`update.migrations`), **Installing the new version**, **Waiting for it to answer** (`health`, for up to
-  `update.health_wait_seconds`) and **Asking it to tidy up** (`update.after`). A step that does not apply is left out.
-  Read [Updates] for each one. API 1.14.
+  shows the same warning as when adding it, with any new permissions marked. It shows **What is new since** the
+  installed version from the new version's `changes`, the settings that move, and how the update is kept safe. It
+  asks for the password, as does **Update from an address** for a plug-in that is not in a catalogue.
+- The update runs as steps, in a dialog: **Asking it to get ready** (`update.before`), then **Moving its settings**
+  (`update.migrations`). Then **Installing the new version**, **Waiting for it to answer** (`health`, for up to
+  `update.health_wait_seconds`) and **Asking it to tidy up** (`update.after`). A step that does not apply is left
+  out. Read [Updates] for each one (API 1.14).
 - Settings stay, moved by the new version's migrations. A new setting gets its `default`.
-- An active plug-in is started again on the new version. If it does not start, or does not answer its health path in
-  time, Starboard goes back to the version before by itself, with its settings as they were, and says why on the
+- An active plug-in is started again on the new version. It may not start, or not answer its health path in time.
+  Starboard then goes back to the version before by itself, with its settings as they were. It says why on the
   plug-in's **State**, in the log and in an alert.
 - Starboard keeps the version before in `data/plugins/<id>/previous/`: its manifest, settings, Compose file and logo.
   Only one earlier version is kept.
@@ -6407,8 +6479,8 @@ start a stopped container again, whatever its restart policy says. **Turn off al
 - Plug-ins built into Starboard update with Starboard.
 - One update runs at a time. Each update and roll back is written to the audit log (`update_started`,
   `plugin_updated`, `plugin_update_rolled_back`, `plugin_rolled_back`, `update_finished`).
-- After an update, a Roll back or an update from an address, the plug-in's **State** shows **What is new**: the
-  changes between the two versions from the manifest's `changes` (API 1.10), or the catalogue's line when it has
+- After an update, a Roll back or an update from an address, the plug-in's **State** shows **What is new**. It lists
+  the changes between the two versions from the manifest's `changes` (API 1.10), or the catalogue's line when it has
   none. **Got it** hides it on every device. Read [Changes].
 - Starboard's API can do the same with a key that has the `updates` scope: read
   [Updates through the API].
@@ -6428,10 +6500,10 @@ update again.
 
 ### Updates through the API
 
-A key made with **Read and manage** and the `updates` scope ticked can list what can be updated, start an update to
-the version Starboard already knows of, follow its steps and roll a plug-in back: `GET /api/v1/updates`,
-`POST /api/v1/updates`, `GET /api/v1/updates/runs/{id}` and `POST /api/v1/updates/rollback`. Read
-[the API reference]. A plug-in's own key never has this scope.
+A key made with **Read and manage** and the `updates` scope ticked can list what can be updated. It can start an
+update to the version Starboard already knows of, follow its steps and roll a plug-in back. It uses
+`GET /api/v1/updates`, `POST /api/v1/updates`, `GET /api/v1/updates/runs/{id}` and `POST /api/v1/updates/rollback`, as
+[the API reference] shows. A plug-in's own key never has this scope.
 
 ## Catalogues
 
@@ -6510,8 +6582,8 @@ Source: docs/help/developers/test-and-publish-a-plugin.md
 
 # Test and publish a plug-in
 
-This page shows how to check a plug-in before anyone else adds it, pin its images, and publish it in a catalogue so
-that people can add it and get its updates. To build your first one, read [Make your first plug-in].
+Check a plug-in before anyone else adds it, pin its images, and publish it in a catalogue. People can then add it
+and get its updates. To build your first one, read [Make your first plug-in].
 
 ## Test it
 
@@ -6542,11 +6614,13 @@ python3 -m starboard.plugin_tester --dev path/to/your-plugin
 
 Give it the plug-in's folder or its `starboard-plugin.json`. `--dev` allows images without a digest, as the box does.
 From API 1.14 it also checks the [logo] file next to the manifest, as Starboard
-will when it is added, and each card's `example` for a `status` Starboard knows. In **Test a plug-in**, the logo is
-checked when you give the manifest's address; a pasted manifest has no address to read it from.
-It also checks the `update` object, warns when `changes` has nothing for the manifest's own `version`, and gives a tip
-when a plug-in with jobs has no `before` step (API 1.14).
-It ends with how many errors, warnings and tips it found, and exits with 1 when there are errors, so you can run it
+will when it is added. It checks each card's `example` for a `status` Starboard knows.
+
+In **Test a plug-in**, the logo is checked when you give the manifest's address; a pasted manifest has no address to
+read it from. It also checks the `update` object and warns when `changes` has nothing for the manifest's own
+`version`. It gives a tip when a plug-in with jobs has no `before` step (API 1.14).
+
+It ends with how many errors, warnings and tips it found, and exits with 1 when there are errors. So you can run it
 in your own checks before each release.
 
 ## Test an update
@@ -6564,7 +6638,7 @@ test on an example plug-in, `tools/update_smoke.py`, on every change to Starboar
 
 ## Development mode
 
-Development mode is the tester's **Allow images without a digest** box, and `--dev` in the terminal. It lets you
+Development mode is the tester's **Allow images without a digest** box, and `--dev` in the terminal. With it you can
 test a manifest whose image has a tag, such as `127.0.0.1:5000/hello-card:0.1.0`, and it warns that the image is
 not pinned. Adding a plug-in to Starboard always needs every image pinned by digest, even your own. A small registry
 on your own server gives you a digest in a few seconds: read
@@ -6650,7 +6724,7 @@ Starboard, and offer updates. The full shape is in
 
 3. Publish it at an `https` address that gives the file itself, such as a repository's raw `catalogue.json`.
 4. Optional, from API 1.14: add `logo`, the plug-in's logo as a data address
-   (`data:image/svg+xml;base64,...`, up to 24 KB), and `logo_alt`, what it shows, so the Catalogue shows the logo
+   (`data:image/svg+xml;base64,...`, up to 24 KB), and `logo_alt`, what it shows. The Catalogue then shows the logo
    before anyone adds the plug-in. Read [Catalogues].
 5. To release a new version, add it to `versions` with its own address and SHA-256. Leave the older ones, so
    people on an older Starboard still get the newest version that works for them.
@@ -6679,8 +6753,8 @@ reads it again at most once a day. The steps for everyone are in
 - `permissions` lists only what the plug-in uses. People read each one before they add it.
 - `homepage` and `support_url` work, and the readme says what the plug-in does and what it sends anywhere.
 - `version` follows semantic versioning: raise the first number when something stops working the old way.
-- `changes` lists this version, and says when settings move; `update.migrations` moves any setting you renamed or
-  removed; and an update from the version before works (API 1.14).
+- `changes` lists this version, and says when settings move. `update.migrations` moves any setting you renamed or
+  removed. An update from the version before works (API 1.14).
 - `starboard_api` names the lowest API version with everything you use. Read
   [What each API version added].
 
@@ -6699,10 +6773,11 @@ Source: docs/help/developers/update-a-plugin-safely.md
 
 # Write a plug-in that updates safely
 
-People update plug-ins from the plug-in's page, or with Starboard's API. This guide makes a plug-in's update safe:
-it finishes its work before the update, moves its own settings to the new version, proves the new version works, and
-goes back by itself if it does not. Everything here is in plug-in API 1.14 and is optional. It takes about 30
-minutes, with a plug-in you have already made.
+People update plug-ins from the plug-in's page, or with Starboard's API. This guide makes a plug-in's update safe.
+The plug-in finishes its work first and moves its own settings to the new version. Starboard proves the new version
+works, and goes back by itself if it does not.
+
+Everything here is in plug-in API 1.14 and is optional. It takes about 30 minutes, with a plug-in you have already made.
 
 Read [Make your first plug-in] first if you have not made one. Every field is in
 [Updates] in the manifest reference.
@@ -6758,7 +6833,7 @@ nobody loses what they chose. Name the version that made the change.
 
 - `rename` moves the value to the new key. The new key must be in `settings`.
 - `remove` drops a key the new version no longer has.
-- `defaults` changes a default for people who never chose their own value: someone still on 1.0.0's default of 15
+- `defaults` changes a default for people who never chose their own value. Someone still on 1.0.0's default of 15
   gets 30; someone who chose 5 keeps 5.
 - Keep every older step when you make the next version. Someone updating from 1.0.0 to 3.0.0 gets each step between,
   oldest first.
@@ -6800,7 +6875,7 @@ def do_POST(self):
 
 ## 4. Prove the new version works
 
-Make `health` answer 200 only when the plug-in can really do its work: its settings read, its folder writable, its
+Make `health` answer 200 only when the plug-in can do its work: its settings read, its folder writable, its
 database open. Give it time to start:
 
 ```json
@@ -6808,9 +6883,9 @@ database open. Give it time to start:
 "update": {"health_wait_seconds": 90}
 ```
 
-Starboard asks every 3 seconds, for up to 90 seconds here (60 when left out). If the new version does not start or
-does not answer 200 in time, Starboard goes back to the version before by itself, with its settings as they were, and
-says why on the plug-in's **State** and in an alert.
+Starboard asks every 3 seconds, for up to 90 seconds here (60 when left out). The new version may not start, or not
+answer 200 in time. Starboard then goes back to the version before by itself, with its settings as they were. It says
+why on the plug-in's **State** and in an alert.
 
 ## 5. Test the update before you publish
 
@@ -6821,7 +6896,7 @@ says why on the plug-in's **State** and in an alert.
    python3 -m starboard.plugin_tester --dev path/to/starboard-plugin.json
    ```
 
-2. In a test Starboard, add the version before, choose some settings, then use **Update from an address** on the
+2. In a test Starboard, add the version before and choose some settings. Then use **Update from an address** on the
    plug-in's page with the new version's address. Check each step in the dialog, the settings after, and
    **What is new**.
 3. Choose **Roll back** and check the settings are as they were.
@@ -6850,9 +6925,9 @@ Source: docs/help/developers/compatibility-promise.md
 
 # Our promise to plug-in developers
 
-A plug-in you write for Starboard 1 keeps working while Starboard stays on version 1. This page says exactly what we
-promise, how a feature is retired, how your plug-in says what it needs, and what people are shown if it stops. It applies to the
-plug-in API and to the public API at `/api/v1`.
+A plug-in you write for Starboard 1 keeps working while Starboard stays on version 1. Here is what we promise and how a
+feature is retired. It also covers how your plug-in says what it needs, and what people are shown if it stops. It applies
+to the plug-in API and to the public API at `/api/v1`.
 
 ## What never breaks inside version 1
 
@@ -6873,8 +6948,8 @@ error codes. Your plug-in must ignore anything it does not know. A list of choic
 
 ## What we do not promise
 
-The appearance of Starboard's pages, the words on them, the order of fields in an answer, the exact text of an error, timing, and
-anything the reference pages do not describe. A feature marked as a preview may change in a minor release.
+The appearance of Starboard's pages and the words on them. The order of fields in an answer, the exact text of an error,
+timing, and anything the reference pages do not describe. A feature marked as a preview may change in a minor release.
 
 ## How a feature goes
 
@@ -6882,12 +6957,20 @@ anything the reference pages do not describe. A feature marked as a preview may 
    The plug-in tester warns when your manifest uses it, with the day it stops.
 2. **It keeps working, and warns.** The public API adds a `Deprecation` header and a `Sunset` date to each answer, and
    `GET /api/v1/` lists the feature under `deprecations`. A plug-in that uses a retiring feature shows a warning on its page, with the day it stops. Starboard also counts, on this computer only, which key still calls a retiring route, so the owner removes a feature only when nobody uses it.
-3. **We wait.** At least 12 months and two Starboard releases for the plug-in API. At least 6 months for the public API. We
-   may wait longer. We never wait less.
+3. **We wait.** At least 12 months and two Starboard releases for the plug-in API. At least 6 months for the public API.
+   We may wait longer, but never less.
 4. **We remove it only in version 2.0.** A removed address answers `410 gone` and names what replaces it. We do not plan a
    version 2.0 until it is needed.
 
 A security fix is the one exception, and it has its own rules in Security fixes.
+
+## What is going now
+
+- **`jellyfin:key` and `reelix:key`** (announced in plug-in API 1.33, 22 December 2026). A plug-in that has one keeps
+  it, with a warning. It stops no sooner than 22 December 2027, and only in plug-in API 2.0. Move to the app operations
+  permissions, such as `jellyfin:read`, `jellyfin:refresh` and `reelix:search`.
+
+Nothing else is going. From plug-in API 1.0 to 1.38, every change added something and nothing was taken away.
 
 ## How your plug-in says what it needs
 
@@ -6901,7 +6984,7 @@ A security fix is the one exception, and it has its own rules in Security fixes.
 ## What people are shown if your plug-in stops
 
 If this Starboard cannot run a plug-in, Starboard stops it when it starts. People are shown **Needs an update**, with a
-warning shape and a reason in words, such as "It uses the permission jellyfin:key, which this Starboard does not have."
+warning shape and a reason in words. For example: "It uses the permission jellyfin:key, which this Starboard does not have."
 
 ![The Versions panel of a plug-in, where a newer version is offered with Update to, with example data]
 
@@ -6917,15 +7000,17 @@ an update** finds the newest version that works with this Starboard, and **Turn 
 ## Security fixes
 
 A fix for a flaw may break an older plug-in at once, in a patch release, when keeping the old behaviour leaves a hole open.
-We then say so the same day in the changelog under Security, in Starboard, and in the plug-in tester, name the fixed
-version, and give the reason. A plug-in the fix stops is shown as **Needs an update** like any other.
+We then say so the same day in the changelog under Security, in Starboard, and in the plug-in tester. We name the
+fixed version and give the reason. A plug-in the fix stops is shown as **Needs an update** like any other.
 
 ## Check your plug-in
 
 Run the plug-in tester on your manifest ([Test and publish a plug-in]). Starboard's own tests
-also run 74 older manifests from the plug-in collection against each new Starboard, and fail a change that removes
-anything from the API without these steps. A check with oasdiff fails a change that would break an outside tool, using the last
-release as the baseline, and a weekly run tries the collection's plug-ins against the newest Starboard.
+also run 74 older manifests from the plug-in collection against each new Starboard. They fail a change that removes
+anything from the API without these steps.
+
+A check with oasdiff fails a change that would break an outside tool, using the
+last release as the baseline. A weekly run tries the collection's plug-ins against the newest Starboard.
 
 ## Find out more
 

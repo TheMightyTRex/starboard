@@ -52,8 +52,8 @@ Starboard then does these things in order, and says which one it is doing:
 3. It puts the backup back: Starboard's files, then each app's settings and database.
 4. It starts the apps again.
 
-When it ends, the page shows **Restored the full backup**, how many apps came back and the name of the backup of
-how things were before.
+When it ends, the page shows **Restored the full backup** and how many apps came back. It also names the backup of how
+things were before.
 
 ![Full backups in the folder with example data, with the Restored the full backup message (after step 5) outlined](../images/make-and-restore-a-full-backup-4-done.png)
 

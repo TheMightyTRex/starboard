@@ -41,8 +41,8 @@ boxes keep room for their hints, and a long hint is shortened at a word. A table
 
 ## What wider text spacing changes
 
-Wider text spacing sets the space between lines to 1.8 times the text size, between letters to 0.12 of the text
-size, and between words to 0.16 of the text size. These are at least the amounts in WCAG 2.2's text spacing check.
+Wider text spacing sets the space between lines to 1.8 times the text size. It sets the space between letters
+to 0.12 of the text size, and between words to 0.16 of the text size. These are at least the amounts in WCAG 2.2's text spacing check.
 Text takes more room, so pages are a little longer.
 
 ![Settings, General, Lists with Wider text spacing turned off](../images/a11y-spacing-before.png)
@@ -52,12 +52,14 @@ Text takes more room, so pages are a little longer.
 ![The same line of text at 100%, 125%, 150% and 175%, and a sentence with and without wider text spacing](../images/a11y-text-and-spacing.svg)
 
 The graphic shows the line "Harbour Lights, film, 2023, in your library" at each of the four sizes, each larger
-than the last, then a sentence with normal spacing beside the same sentence with wider spacing, which takes three
-lines instead of two.
+than the last. Then it shows a sentence with normal spacing beside the same sentence with wider spacing. The wider
+one takes three lines instead of two.
 
 The side menu grows wider with the text, so its names stay whole. When the header has too little room, it gives way
-in steps: its menu shows icons only, the search box becomes the **Search** button, **Help** and **Display** show
-their icons, and last, the menu moves under **Menu**. Nothing is cut off, and every name is still read out by a
+in steps. Its menu shows icons only, and the search box becomes the **Search** button. Then **Help** and **Display**
+show their icons, and last, the menu moves under **Menu**.
+
+Nothing is cut off, and every name is still read out by a
 screen reader and shown as a tooltip.
 
 ## Things to note

@@ -40,8 +40,8 @@ Everything also has the No-IP updater. Apps that need another app bring it with 
 
    ![Your install, with Change your install (step 2) outlined, with example data](../images/change-your-install-2-change.png)
 
-3. Under **Usenet app**, choose **NZBGet** or **SABnzbd**, if you want to change it.
-4. Under **Reelix**, choose the version, if you want to change it.
+3. To change the Usenet app, choose **NZBGet** or **SABnzbd** under **Usenet app**.
+4. To change the Reelix version, choose it under **Reelix**.
 5. Under **Make the change**, read the summary, enter **Your password**, then select **Change my install**.
 
    ![Your install, Make the change, with Change my install (step 5) outlined, with example data](../images/change-your-install-3-make.png)
@@ -79,8 +79,8 @@ was done. If the Run first window is still open, Starboard asks it to start the 
 
 ## Things to note
 
-- **NZBGet or SABnzbd:** both download from Usenet. NZBGet uses far less memory and processor. SABnzbd has more
-  extras. Reelix works with either. Basics always uses NZBGet.
+- **NZBGet or SABnzbd:** both download from Usenet, and Reelix works with either. NZBGet uses far less memory and
+  processor. SABnzbd has more extras. Basics always uses NZBGet.
 - **SABnzbd's port** is 8085, not its usual 8080, because through the VPN it shares an address with qBittorrent. If
   you already had SABnzbd settings, Starboard leaves them as they are: check the port in SABnzbd, **Config**,
   **General**.

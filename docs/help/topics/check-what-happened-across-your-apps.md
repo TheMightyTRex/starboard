@@ -3,8 +3,8 @@
 
 # Check what was added, failed and upgraded across your apps
 
-**Activity**, then **History**, then **Across apps** is one short list of what happened on your server: what was
-added, what failed and what was upgraded, in every app, newest first. Starboard keeps the newest 500 entries.
+**Activity**, then **History**, then **Across apps** is one short list of what happened on your server, in every app,
+newest first. It shows what was added, what failed and what was upgraded. Starboard keeps the newest 500 entries.
 
 ## Before you begin
 

@@ -33,6 +33,22 @@ jobs:
           docker run -d --name perm --read-only --tmpfs /tmp --tmpfs /data:uid=10001,gid=10001,mode=0700 -p 127.0.0.1:18095:8095 starboard:perm
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:18095/healthz && exit 0; sleep 2; done
           docker logs perm; exit 1
+  writing:
+    # Plain English on every pull request (DASH-593): no new sentence over 25 words or paragraph over 4 sentences on
+    # the lines a change adds, and no banned word. Whole-repository counts were brought to 0 on 25 December 2026.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Long sentences and paragraphs on added lines
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 tools/verbose-check.py ci --base "origin/$BASE_REF" --fail
+      - name: Banned words
+        run: python3 tools/check_words.py
   adversarial:
     # The plug-in threat model against real Docker (issue #570): hostile builds and a running plug-in container on a
     # throwaway runner, with no secrets. The table of threats, controls and results goes in the job's summary.

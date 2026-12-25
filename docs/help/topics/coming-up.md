@@ -3,14 +3,14 @@
 
 # Find out what is coming up
 
-The Coming up page lists the new episodes, films, albums, books and radio episodes your apps expect, from
+The Coming up page lists the new episodes, films, albums, books and radio episodes your apps expect. It covers
 yesterday to as far ahead as you choose. You can show them as a list by day or on a month calendar.
 
 ## Before you begin
 
-- Reelix is in Starboard; the default install has it. On an existing set-up, at least one of Sonarr, Radarr,
-  Lidarr or Readarr will do. Read [Add an app](add-an-app.md).
-  Radio comes from the shows you follow in Reelix. Read [Follow radio shows and podcasts](follow-radio-shows.md).
+- Reelix is in Starboard; the default install has it. On an existing set-up, at least one of Sonarr, Radarr, Lidarr or
+  Readarr will do: read [Add an app](add-an-app.md). Radio comes from the shows you follow in Reelix. Read [Follow
+  radio shows and podcasts](follow-radio-shows.md).
 
 ## Steps
 
@@ -77,8 +77,8 @@ To stop every calendar that uses the address, select **Add to your calendar**, t
 - Choosing **List** or **Calendar** on the page also saves it as the view the page opens with.
 - Starboard fetches posters from your own apps and keeps copies for a week. Your browser loads them from
   Starboard, so no image site receives them.
-- When an app keeps no small posters of its own, such as Reelix, Starboard uses the picture address the app gives
-  for the item, then TMDB's poster through the app's own search, at a small size. With no picture anywhere, the
+- When an app keeps no small posters of its own, such as Reelix, Starboard uses the picture address the app gives for
+  the item. Next it tries TMDB's poster through the app's own search, at a small size. With no picture anywhere, the
   item shows the app's icon, and Starboard asks again after an hour.
 - The **Small server** preset turns off posters. Read
   [Make Starboard use less of your server](make-starboard-lighter.md).

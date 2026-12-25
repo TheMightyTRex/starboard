@@ -73,7 +73,9 @@ this step and open its terminal.
 
 One command checks the computer, installs Docker and anything else that is missing, downloads Starboard and starts
 its installer. It asks before it changes anything, and offers an accessible mode for software that reads text
-aloud. If Linux is still installing its own updates, it waits for them with a progress bar. Follow the page for your
+aloud. If Linux is still installing its own updates, it waits for them with a progress bar.
+
+Follow the page for your
 system: [Linux Mint](../topics/start-on-linux-mint.md), [Debian](../topics/start-on-debian.md),
 [Ubuntu Server](../topics/start-on-ubuntu-server.md) or [Raspberry Pi OS](../topics/start-on-raspberry-pi-os.md).
 [Set up everything with the Run first script](../topics/run-first.md) explains each step.

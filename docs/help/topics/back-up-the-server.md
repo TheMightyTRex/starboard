@@ -184,11 +184,10 @@ request within a minute. The new file then appears in the list of server backups
   steps that an AI assistant with a shell can follow to rebuild the server. The example script does not write one.
 - Select a backup in the list to open its details, then **Download** to save it. Starboard asks for your
   password first, because a server backup can hold API keys and private files.
-- The backups are on the same server. If its disk fails, they go with it. Starboard can send each new settings zip
-  to your other places (a folder, a share, Google Drive, OneDrive and more), encrypted first. Read **Server settings
-  backup, encrypted** in [Copy backups to a cloud service](copy-backups-to-a-cloud-service.md). Your job asks Starboard
-  to do it with `POST /api/v1/backup/settings-copy` and a key with the Manage right and the System scope. The zip is
-  never sent without Starboard's key for it.
+- If the server's disk fails, the backups on it go with it. Starboard can send each new settings zip,
+  encrypted first, to your other places (a folder, a share, Google Drive, OneDrive and more). Read **Server settings
+  backup, encrypted** in [Copy backups to a cloud service](copy-backups-to-a-cloud-service.md). Your job asks for it
+  with `POST /api/v1/backup/settings-copy` and a key with the Manage right and System scope; the zip never leaves without its key.
 - With only `STARBOARD_BACKUP_DIR` set, the page lists the backups but cannot start one.
 - Your job can also write these files, and Starboard shows them when they are there:
   - `included` and `unreadable`: lists of what went in and what could not be read
