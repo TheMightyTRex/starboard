@@ -596,7 +596,7 @@ MOVED_PAGES = {"/settings-media-server.html": "/settings-jellyfin.html",  # Sett
                # Owner, 26 November 2026: General has seven tabs. Discover rows are part of Lists, and Pictures is part of Performance.
                "/settings-general-discover.html": "/settings-general-lists.html#dr-films-h", "/settings-general-pictures.html": "/settings-general-performance.html#pf-pictures-h",
                # DASH-595: Backup and restore, and Logs and feedback, are one tab, Settings, General, Backup/Logs
-               "/system-backup.html": "/settings-general-backup.html", "/settings-general-logs.html": "/settings-general-backup.html",
+               "/system-backup.html": "/settings-general-backup.html", "/settings-general-logs.html": "/settings-logs.html",  # DASH-780: Logs and feedback has its own page
                # Pages that moved on 12 November 2026 (they were a page with a script that sent the browser on): now a 301 too
                # DASH-779: Download hours is one page, in Find and download
                "/settings-general-hours.html": "/settings-downloads-hours.html",

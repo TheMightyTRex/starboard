@@ -1,6 +1,9 @@
-// Settings, General, Backup/Logs, the backup half: the whole server (the server's own backup job), then Starboard's settings (download,
+// Settings, Keep it healthy, Backups (Restore joined it in DASH-780): the whole server (the server's own backup job), then Starboard's settings (download,
 // and the copies Starboard saved). Restoring them is the wizard on Settings, Updates, Restore (drawRestoreWizard), which
 // Restore from a file and Restore this copy link to.
+
+// Logs and feedback left this page for its own (DASH-780): an older link to one of its parts opens it there.
+if (["#logs", "#delete-logs", "#testing", "#logs-now", "#feedback-list"].includes(location.hash) && location.pathname === "/settings-general-backup.html") location.replace(`/settings-logs.html${location.hash}`);
 
 let serverTimer = null;
 let server = null;

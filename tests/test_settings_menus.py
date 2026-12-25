@@ -170,9 +170,9 @@ class BackupLogsTabTest(unittest.TestCase):
 
     def test_the_old_pages_are_gone_and_their_addresses_move(self):
         server = load_server()
-        for old in ("system-backup.html", "settings-general-logs.html"):
+        for old, new in (("system-backup.html", self.PAGE), ("settings-general-logs.html", "settings-logs.html")):  # Logs: DASH-780
             self.assertFalse(os.path.exists(os.path.join(WEB, old)), old)
-            self.assertEqual(server.MOVED_PAGES.get("/" + old), "/" + self.PAGE)
+            self.assertEqual(server.MOVED_PAGES.get("/" + old), "/" + new)
         # Every address that moved ends on a page that exists (no chain of moves, none to a missing page).
         for old, new in server.MOVED_PAGES.items():
             self.assertTrue(os.path.isfile(os.path.join(WEB, new.lstrip("/").split("?")[0].split("#")[0])), f"{old} moves to a missing page {new}")

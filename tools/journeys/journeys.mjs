@@ -22,7 +22,7 @@ const PAGES = ["index.html", "apps-services.html", "search.html", "downloads.htm
   "search-sites.html", "settings-radio.html",  // Search the sites (DASH-213), Settings, Radio (DASH-212)
   "settings-dispatcharr.html",  // Settings, Apps, Dispatcharr (DASH-228)
   // General's level 2 pages (DASH-389)
-  "settings-general-appearance.html", "settings-general-lists.html", "settings-general-hours.html", "settings-general-backup.html",
+  "settings-general-appearance.html", "settings-general-lists.html", "settings-general-hours.html", "settings-general-backup.html", "settings-logs.html",
   "discover-tv.html", "discover-books.html",  // Discover rows are sections of Lists, one per area (DASH-396)
   // Downloads' level 2 pages (DASH-390)
   "settings-downloads.html", "settings-downloads-usenet.html", "settings-downloads-hours.html", "settings-downloads-speed.html",
@@ -162,7 +162,7 @@ await page.locator("snag-list button", { hasText: /^Save in Starboard$/ }).click
 await page.locator("snag-list", { hasText: "Saved in Starboard" }).first().waitFor({ timeout: 5000 }).catch(() => {});
 const saved = ((await api("/api/ux-notes")).notes || []).filter((n) => n.source === "snaglist" && n.markdown.includes("A made-up journey report"));
 check("FB-01", "the report is saved in Starboard", saved.length === 1);
-await open("settings-general-backup.html#testing");
+await open("settings-logs.html#testing");
 check("FB-01", "Settings, General, Backup/Logs lists it", await page.locator("#feedback-list .row").count() >= 1);
 for (const n of saved) await api("/api/ux-notes/remove", { method: "POST", body: { id: n.id } });
 await api("/api/config/general", { method: "PUT", body: { ux_notes: false } });
@@ -196,9 +196,9 @@ await api("/api/config/general", { method: "PUT", body: { groups: [...before.gro
 const added = await api("/api/services", { method: "POST", body: { type: "link", name: XSS, url: "http://journey-xss:8080",
   description: `<script>window.__xss='description'</script>`, group: `"><svg onload="window.__xss='group'">` } });
 await api("/api/ux-notes", { method: "POST", body: { what: `<img src=x onerror="window.__xss='note'">`, page: "/index.html", part: XSS } });
-for (const p of ["index.html", "apps-services.html", "settings.html", "settings-general-backup.html#testing"]) {
+for (const p of ["index.html", "apps-services.html", "settings.html", "settings-logs.html#testing"]) {
   await open(p);
-  if (p === "settings-general-backup.html#testing") {
+  if (p === "settings-logs.html#testing") {
     await page.locator("#feedback-list .row").first().waitFor({ timeout: 5000 }).catch(() => {});
     check("SEC-07", "a saved report is shown as text", await page.locator("#feedback-list").getByText(`<img src=x onerror="window.__xss='note'">`).count() > 0);
   }
@@ -1318,32 +1318,36 @@ await page.evaluate(() => localStorage.removeItem("starboard.topic-tabs"));  // 
 await open("settings-general-backup.html");
 await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});
 const genHeads = await page.locator("main h2, main h3").evaluateAll((hs) => hs.map((h) => h.textContent.trim()));
-for (const want of ["When backups are made", "Where backups go", "Settings only", "The whole server", "Full without media", "By its own job", "Logs", "Send feedback", "Delete all logs"])
+for (const want of ["When backups are made", "Where backups go", "Settings only", "The whole server", "Full without media", "By its own job", "Restore your settings", "Go back to an earlier version"])  // Restore joined, Logs left (DASH-780)
   check("BKL-01", `Backup/Logs has the section ${want}`, genHeads.includes(want), genHeads.join("|"));
 const tabsNow = (await page.locator("#topic-tabs [role=tab]").allTextContents()).filter((n) => !/^Reelix/.test(n));
-check("BKL-01", "the topics are tabs in the order people do things, and Delete all logs is not one",
-  tabsNow.join("|") === "When backups are made|Where backups go|Settings only|The whole server|Logs|Send feedback", tabsNow.join("|"));
+check("BKL-01", "the topics are tabs in the order people do things, Restore after the backups",
+  tabsNow.join("|") === "When backups are made|Where backups go|Settings only|The whole server|Restore your settings|Go back to an earlier version", tabsNow.join("|"));
 check("BKL-01", "there is no On this page list", await page.locator("nav[aria-label='On this page'], .page-links").count() === 0);
-check("BKL-01", "the page has one heading, Backup/Logs", (await page.locator("main h1").allTextContents()).join("|") === "Backup/Logs");
-check("BKL-01", "the Backup/Logs tab is the current one", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Backup/Logs");
+check("BKL-01", "the page has one heading, Backups", (await page.locator("main h1").allTextContents()).join("|") === "Backups");
+check("BKL-01", "the Backups tab is the current one", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Backups");
 check("BKL-02", "the tab names are shown, not icons only, at 1280 pixels",
   !(await page.locator(".site-header__tabs .menu-tabs").evaluate((n) => n.classList.contains("is-compact"))));
 check("BKL-02", "and every tab name is visible", await page.locator(".site-header__tabs .menu-tabs__label").evaluateAll((ls) => ls.every((l) => l.getBoundingClientRect().width > 8)));
-check("BKL-03", "the first tab opens by default and the others are hidden", await page.locator("#backup-when").isVisible() && await page.locator("#backup-where").isHidden() && await page.locator("#logs section").first().isHidden());
+check("BKL-03", "the first tab opens by default and the others are hidden", await page.locator("#backup-when").isVisible() && await page.locator("#backup-where").isHidden() && await page.locator("#rs-copies-h").isHidden());
 await page.getByRole("tab", { name: "Where backups go" }).click();
 await page.waitForTimeout(300);
 check("BKL-03", "a tab opens its section and puts its address in the page's", await page.evaluate(() => location.hash) === "#backup-where" && await page.locator("#backup-where").isVisible() && await page.locator("#backup-when").isHidden());
-await page.getByRole("tab", { name: "Logs" }).click();
-await page.waitForTimeout(300);
-check("BKL-03", "Delete all logs is a button inside the Logs tab", await page.locator("#logs-delete").isVisible());
-for (const [old, want] of [["logs", "Logs"], ["delete-logs", "Logs"], ["testing", "Send feedback"], ["bk-full-h", "The whole server"], ["bk-copies-h", "Where backups go"], ["backup-when", "When backups are made"]]) {
+await open("settings-logs.html");  // Logs and feedback is its own page (DASH-780)
+check("BKL-03", "Delete all logs is a button on the Logs page", await page.locator("#logs-delete").isVisible());
+for (const [old] of [["logs"], ["delete-logs"], ["testing"]]) {
+  await open(`settings-general-backup.html#${old}`);
+  await page.waitForURL(/settings-logs\.html/, { timeout: 8000 }).catch(() => {});
+  check("BKL-03", `the old anchor #${old} opens the Logs page`, await page.evaluate(() => location.pathname) === "/settings-logs.html");
+}
+for (const [old, want] of [["rs-copies-h", "Restore your settings"], ["bk-full-h", "The whole server"], ["bk-copies-h", "Where backups go"], ["backup-when", "When backups are made"]]) {
   await open(`settings-general-backup.html#${old}`);
   await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});
   check("BKL-03", `the old anchor #${old} opens the ${want} tab`, (await page.locator("#topic-tabs [role=tab][aria-selected=true]").textContent()).trim() === want);
 }
 await page.evaluate(() => localStorage.setItem("starboard.topic-tabs", "off"));
-for (const [from, to] of [["system-backup.html", "/settings-general-backup.html"], ["settings-general-logs.html#logs", "/settings-general-backup.html"],
-  ["settings-general-logs.html?x=1", "/settings-general-backup.html"], ["wanted.html", "/wanted-films.html"], ["wanted-quality.html", "/wanted-films.html?list=cutoff"],
+for (const [from, to] of [["system-backup.html", "/settings-general-backup.html"], ["settings-general-logs.html#logs", "/settings-logs.html"],
+  ["settings-general-logs.html?x=1", "/settings-logs.html"], ["wanted.html", "/wanted-films.html"], ["wanted-quality.html", "/wanted-films.html?list=cutoff"],
   ["discover-trending.html", "/discover-films.html"], ["settings-alerts.html", "/settings-general-alerts.html"], ["settings-performance.html", "/settings-general-performance.html"],
   ["settings-media-server.html", "/settings-jellyfin.html"]]) {
   const r = await page.request.get(`${base}/${from.split("#")[0]}`, { maxRedirects: 0 });
@@ -2751,7 +2755,7 @@ await page.getByText("VPN added").waitFor({ timeout: 10000 });
 check("VPN-04", "the VPN is added back, with Gluetun", (await api("/api/downloads/vpn-state")).on === true);
 
 console.log("\n== LOG-01 Log limits and Delete all logs, by keyboard (DASH-451)");
-await open("settings-general-backup.html#logs");
+await open("settings-logs.html#logs");
 await page.locator("#logs-now").filter({ hasText: /^Now: |no logs/ }).waitFor({ timeout: 10000 });
 const sizeSelect = page.locator("#f-gn-logs-limits-max_mb");  // the shared settings form (DASH-868)
 await sizeSelect.waitFor({ timeout: 10000 });
