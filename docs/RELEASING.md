@@ -51,6 +51,7 @@ upgrade guide and the notes on GitHub. So they always say the same thing.
      ```
 5. **Checks.** Run the full done-check on the release commit: `FULL=1 /mnt/pool/build-cache/heavy-run-wt2 tools/done-check.sh`.
    A pull request's done-check runs only the steps its files need (DASH-899); the release is where every step runs.
+
    Also run the tests (`python3 -m unittest discover -s tests`), the browser journeys
    (`tools/journeys.sh`), the help centre check (`python3 tools/check-help.py`), the security scans (`tools/security-scan.sh`) and
    `tools/check-private.sh`.
