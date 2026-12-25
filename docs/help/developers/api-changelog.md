@@ -53,7 +53,7 @@ the next major version.
 - **Added:** the capability `app-operations`, six permissions and `POST /api/v1/plugin/apps/<app>/<operation>` (Starboard API 1.18.0). Starboard runs a named operation in Jellyfin or Reelix for the plug-in, with the key it keeps. Read [App operations](plugin-api-reference.md#app-operations-api-133).
   - Only operations in Starboard's registry, each with its permission, its limit and checked arguments.
   - A risky change waits for a person to review it on the plug-in's page with Starboard's password.
-- **Deprecated:** `jellyfin:key` and `reelix:key`. A new plug-in, with `starboard_api` from 1.33, cannot ask for them. Plug-ins that have them keep them until Starboard 1.0, labelled **Has the whole key**.
+- **Deprecated:** `jellyfin:key` and `reelix:key`. A new plug-in, with `starboard_api` from 1.33, cannot ask for them. Plug-ins that have them keep them, labelled **Has the whole key**. They stop no sooner than 22 December 2027, and only in plug-in API 2.0.
 - **Security:** the plug-in never gets the app's key, Starboard never follows a redirect, and the answer has only the fields the operation keeps, masked.
 
 ## Plug-in API 1.32.0 and Starboard API 1.17.0, 21 December 2026

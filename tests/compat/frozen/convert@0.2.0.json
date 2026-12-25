@@ -1,0 +1,209 @@
+{
+ "manifest_version": 1,
+ "id": "convert",
+ "name": "Convert",
+ "version": "0.2.0",
+ "description": "Convert re-encodes films and series to HEVC or AV1 at night. It keeps a new file only when it saves at least 20% and passes a VMAF check; originals go to the holding folder. Off until turned on.",
+ "author": "TheMightyTRexUK",
+ "licence": "MIT",
+ "homepage": "https://github.com/TheMightyTRex/starboard-plugins/tree/main/convert",
+ "support_url": "https://github.com/TheMightyTRex/starboard-plugins/issues",
+ "starboard_api": ">=1.35 <2.0",
+ "permissions": [
+  "library:holding",
+  "resources:more"
+ ],
+ "switch": "enabled",
+ "containers": [
+  {
+   "name": "main",
+   "image": "ghcr.io/themightytrex/starboard-plugin-convert:0.2.0",
+   "port": 8080,
+   "user": "media",
+   "volumes": [
+    "data",
+    "media:holding"
+   ]
+  }
+ ],
+ "resources": {
+  "main": {
+   "memory": 2048,
+   "cpus": 4.0,
+   "pids": 256
+  }
+ },
+ "health": "/health",
+ "settings": [
+  {
+   "key": "enabled",
+   "label": "Convert files",
+   "type": "switch",
+   "default": false,
+   "group": "Converting",
+   "hint": "Off, nothing is converted. On, it converts one file at a time in the hours you choose."
+  },
+  {
+   "key": "codec",
+   "label": "Convert to",
+   "type": "choice",
+   "default": "hevc",
+   "group": "Converting",
+   "choices": [
+    {
+     "value": "hevc",
+     "label": "HEVC (H.265): plays on most devices"
+    },
+    {
+     "value": "av1",
+     "label": "AV1: smaller files, plays on newer devices"
+    }
+   ],
+   "hint": "Files that are already HEVC or AV1 are left as they are."
+  },
+  {
+   "key": "cores",
+   "label": "Processor cores",
+   "type": "choice",
+   "default": "2",
+   "group": "Converting",
+   "choices": [
+    {
+     "value": "2",
+     "label": "2 cores"
+    },
+    {
+     "value": "3",
+     "label": "3 cores"
+    },
+    {
+     "value": "4",
+     "label": "4 cores"
+    }
+   ],
+   "hint": "More cores convert faster but leave less for your other apps. It always runs at the lowest priority."
+  },
+  {
+   "key": "films",
+   "label": "Films",
+   "type": "switch",
+   "default": true,
+   "group": "What it converts",
+   "hint": "Files in media/movies."
+  },
+  {
+   "key": "series",
+   "label": "Series",
+   "type": "switch",
+   "default": true,
+   "group": "What it converts",
+   "hint": "Files in media/tv."
+  },
+  {
+   "key": "four_k",
+   "label": "4K files",
+   "type": "switch",
+   "default": false,
+   "group": "What it converts",
+   "hint": "Off, files larger than 1080p are skipped. On, 4K files are converted too: each takes about four times as long and uses up to 2 GB of memory."
+  },
+  {
+   "key": "start",
+   "label": "Start from",
+   "type": "time",
+   "default": "01:00",
+   "group": "When",
+   "hint": "It starts a new file only between these two times. A file it started is finished, so it can run on past the end."
+  },
+  {
+   "key": "stop",
+   "label": "Start nothing after",
+   "type": "time",
+   "default": "06:00",
+   "group": "When"
+  },
+  {
+   "key": "saving",
+   "label": "Keep only when it saves at least",
+   "type": "number",
+   "unit": "%",
+   "default": 20,
+   "min": 20,
+   "max": 80,
+   "group": "Checks",
+   "hint": "A new file that is not at least this much smaller is not kept, and the original stays."
+  },
+  {
+   "key": "vmaf",
+   "label": "Keep only with a VMAF score of at least",
+   "type": "number",
+   "default": 93,
+   "min": 80,
+   "max": 99,
+   "group": "Checks",
+   "hint": "VMAF compares the picture of the new file with the original, out of 100. 93 seems the same as the original to most people."
+  },
+  {
+   "key": "held",
+   "label": "Holding folder",
+   "type": "custom",
+   "choices": "/held",
+   "group": "Holding folder",
+   "hint": "The originals of converted files, each with Put back."
+  },
+  {
+   "key": "results",
+   "label": "Last files tried",
+   "type": "custom",
+   "choices": "/results",
+   "group": "Holding folder",
+   "hint": "What happened to each file, and why."
+  }
+ ],
+ "actions": [
+  {
+   "id": "stop",
+   "label": "Stop converting",
+   "path": "/stop"
+  }
+ ],
+ "cards": [
+  {
+   "id": "saved",
+   "title": "Convert",
+   "type": "stat",
+   "path": "/card",
+   "format": "bytes",
+   "refresh_minutes": 10,
+   "example": {
+    "value": 48200000000,
+    "label": "saved",
+    "note": "36 files converted, 5 files kept as they were",
+    "status": "ok",
+    "updated": 1797897753
+   }
+  }
+ ],
+ "logo": {
+  "file": "logo.svg",
+  "alt": "Convert logo"
+ },
+ "changes": [
+  {
+   "version": "0.2.0",
+   "date": "2026-12-22",
+   "added": [
+    "Processor cores: it may use 2, 3 or 4 cores, so a film converts in a few hours instead of most of a day. Needs Starboard with plug-in API 1.35.",
+    "4K files: off by default. On, files larger than 1080p are converted too."
+   ]
+  },
+  {
+   "version": "0.1.0",
+   "date": "2026-12-22",
+   "added": [
+    "Converts films and series to HEVC or AV1 in the hours you choose, one file at a time, at the lowest priority. Off until you turn on Convert files.",
+    "Keeps a new file only when it saves at least 20% and passes a VMAF check against the original. Originals move to the holding folder, never deleted, with Put back."
+   ]
+  }
+ ]
+}

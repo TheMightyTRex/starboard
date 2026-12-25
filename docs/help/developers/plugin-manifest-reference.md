@@ -1004,7 +1004,8 @@ or `reelix:read`. Starboard makes each call for it with the key it keeps. Read
 - A manifest whose `starboard_api` starts at 1.33 or later cannot ask for `jellyfin:key` or `reelix:key`.
 - The install warning says what each permission lets it do, and one more line for all of them: "It never gets the
   apps' keys. Starboard makes each call for it and keeps a record on its page".
-- A plug-in that already has a whole key keeps it until Starboard 1.0. Its catalogue entry and its page label it
+- A plug-in that already has a whole key keeps it, with a warning that gives the day it may stop.
+  That is no sooner than 22 December 2027, and only in plug-in API 2.0. Its catalogue entry and its page label it
   **Has the whole key**.
 
 ### Operations in its own app (API 1.34)

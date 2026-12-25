@@ -1,1 +1,21 @@
-{"note": "Public API features that are going. See docs/help/developers/api-changelog.md and starboard/deprecations.py.", "items": []}
+{
+ "note": "Public API features that are going. See docs/help/developers/api-changelog.md and starboard/deprecations.py.",
+ "items": [
+  {
+   "manifest": "permission:jellyfin:key",
+   "deprecated": "2026-12-22",
+   "sunset": "2027-12-22",
+   "replacement": "Its maker can move it to the app operations permissions from plug-in API 1.33.",
+   "link": "https://github.com/TheMightyTRex/starboard/blob/main/docs/help/developers/api-changelog.md#plug-in-api-1330-and-starboard-api-1180-22-december-2026",
+   "removed": false
+  },
+  {
+   "manifest": "permission:reelix:key",
+   "deprecated": "2026-12-22",
+   "sunset": "2027-12-22",
+   "replacement": "Its maker can move it to the app operations permissions from plug-in API 1.33.",
+   "link": "https://github.com/TheMightyTRex/starboard/blob/main/docs/help/developers/api-changelog.md#plug-in-api-1330-and-starboard-api-1180-22-december-2026",
+   "removed": false
+  }
+ ]
+}

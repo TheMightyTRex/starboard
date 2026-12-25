@@ -42,6 +42,14 @@ timing, and anything the reference pages do not describe. A feature marked as a 
 
 A security fix is the one exception, and it has its own rules in Security fixes.
 
+## What is going now
+
+- **`jellyfin:key` and `reelix:key`** (announced in plug-in API 1.33, 22 December 2026). A plug-in that has one keeps
+  it, with a warning. It stops no sooner than 22 December 2027, and only in plug-in API 2.0. Move to the app operations
+  permissions, such as `jellyfin:read`, `jellyfin:refresh` and `reelix:search`.
+
+Nothing else is going. From plug-in API 1.0 to 1.38, every change added something and nothing was taken away.
+
 ## How your plug-in says what it needs
 
 - **`starboard_api` is required.** It is a range such as `>=1.14 <2.0`. Name the lowest version that has what you use. The

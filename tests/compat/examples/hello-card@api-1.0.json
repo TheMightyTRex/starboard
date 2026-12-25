@@ -1,0 +1,21 @@
+{
+  "manifest_version": 1,
+  "id": "hello-card",
+  "name": "Hello card",
+  "version": "0.1.0",
+  "description": "Shows on your dashboard how long it has been running.",
+  "author": "Sam",
+  "licence": "MIT",
+  "homepage": "https://example.invalid/hello-card",
+  "support_url": "https://example.invalid/hello-card/issues",
+  "starboard_api": ">=1.0 <2.0",
+  "permissions": [],
+  "containers": [
+    {"name": "main", "image": "127.0.0.1:5000/hello-card:0.1.0", "port": 8080}
+  ],
+  "health": "/health",
+  "cards": [
+    {"id": "uptime", "title": "Hello card", "type": "stat", "path": "/card", "format": "duration",
+     "example": {"value": 3600, "label": "running", "note": "Since the plug-in last started"}}
+  ]
+}

@@ -72,7 +72,7 @@ class Detects(unittest.TestCase):
 class Rehearsal(unittest.TestCase):
     def test_names_the_plugins_that_would_stop(self):
         hit, total = api_compat.rehearse("permission:library:holding")
-        self.assertEqual([h[0] for h in hit], ["library-cleanup"])
+        self.assertEqual(sorted(h[0] for h in hit), ["convert", "library-cleanup"])
         self.assertGreater(total, 30)
 
     def test_a_field_nobody_uses_stops_nothing(self):

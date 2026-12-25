@@ -509,7 +509,7 @@ needs a Starboard release and a security review.
 
 Name `>=1.33` in `starboard_api` and `app-operations` in `capabilities.needs`. From API 1.33, a new plug-in cannot ask
 for `jellyfin:key` or `reelix:key`; it asks for these operations instead. Plug-ins that already have a whole key keep
-it until Starboard 1.0, and Starboard labels it **Has the whole key**.
+it, and Starboard labels it **Has the whole key**. It stops no sooner than 22 December 2027, and only in plug-in API 2.0.
 
 ### Download apps (API 1.37)
 
