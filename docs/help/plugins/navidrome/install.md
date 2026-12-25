@@ -16,6 +16,7 @@ Starboard lists these before you add it, each with its risk.
 |---|---|
 | Reach other computers on your home network, and the internet (`network:lan`) | Medium |
 | Open its own web page on your home network, at a port Starboard chooses (`network:port`) | Medium |
+| Ask Starboard to run named tasks in the app it installs, such as a library scan. Starboard keeps the app's key (`app:own`, from 1.3.0) | Low |
 
 What it runs:
 

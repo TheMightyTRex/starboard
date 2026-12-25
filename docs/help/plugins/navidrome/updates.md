@@ -1,12 +1,14 @@
 # Navidrome: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Navidrome 1.1.3 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Navidrome 1.3.0 is the latest version. It needs Starboard with plug-in API 1.36 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.3.0 | 1.36 or later | Coming soon |
+| 1.2.0 | 1.34 or later | Not released |
 | 1.1.3 | 1.14 or later | 20 December 2026 |
 | 1.1.2 | 1.14 or later | 26 November 2026 |
 | 1.1.1 | 1.14 or later | 17 November 2026 |

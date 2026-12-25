@@ -1,9 +1,28 @@
 # Navidrome: Settings
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Navidrome has no settings of its own. Everything is set in the app itself, on its own page.
+From version 1.2.0, Navidrome has three settings in Starboard, and from 1.3.0 two more for **Scan now**. Everything else is set in the app itself, on its own page.
 
-Navidrome has no buttons on its tab. Its tab shows its state, its versions, **Its web page** with **Open Navidrome**, and what it may do.
+- **Scan the music folder**: only when files change (the default), every hour, every 6 hours or once a day. Navidrome
+  notices new files as they arrive either way; a timed scan also finds what it missed.
+- **Let people download music**: on by default.
+- **Let people share links to music**: off by default. A shared link plays for anyone who has it.
+
+Starboard gives these to Navidrome when it starts, so a change takes effect after you turn Navidrome off and on again.
+
+## Scan now
+
+From version 1.3.0, **Scan now** on Navidrome's tab asks Navidrome to scan the music folder straight away. Navidrome has
+no API key, so Starboard signs in as one of its admins:
+
+1. In Navidrome, make a note of an admin's user name and password. The first account you made is an admin.
+2. On Navidrome's tab in Starboard, under **Scan now**, enter the **Admin user name** and **Admin password**.
+3. Select **Save**, then enter your Starboard password.
+4. Select **Scan now**. Starboard says when Navidrome has started the scan.
+
+Starboard keeps the password encrypted and never shows it again. It sends Navidrome a token made from it for each
+scan, never the password itself. If you change the password in Navidrome, enter the new one here too. Scan now runs
+at most 6 times an hour.
 
 ## Things to note
 

@@ -1,12 +1,13 @@
 # Audio description tracks: Updates
 <!-- Mirrored from the starboard-plugins repository by tools/sync-plugin-help.py: change it there. -->
 
-Audio description tracks 1.2.3 is the latest version. It needs Starboard with plug-in API 1.14 or later.
+Audio description tracks 1.3.0 is the latest version. It needs Starboard with plug-in API 1.14 or later.
 
 ## Versions
 
 | Version | Needs plug-in API | Released |
 |---|---|---|
+| 1.3.0 | 1.14 or later | Coming soon |
 | 1.2.3 | 1.14 or later | 9 December 2026 |
 | 1.2.2 | 1.14 or later | 26 November 2026 |
 | 1.2.1 | 1.14 or later | 19 November 2026 |
@@ -19,6 +20,12 @@ Audio description tracks 1.2.3 is the latest version. It needs Starboard with pl
 | 1.0.0 | 1.12 or later | 13 November 2026 |
 
 The catalogue offers each Starboard the newest version it can run, so an older Starboard keeps an earlier version.
+
+## What is new in 1.3.0
+
+Added:
+
+- **Choose the folder:** the folder for description tracks is chosen with a folder picker in its settings: the audio-description folder, or a folder inside it.
 
 ## What is new in 1.2.3
 

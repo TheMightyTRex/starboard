@@ -8,7 +8,7 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. slskd is AGPL-3.0 and runs 
 ## What it may do
 
 - It runs inside your VPN connection and opens slskd's page on port 5030 of your server.
-- It uses `media/music` (it saves to `media/music/slskd`) and its own folder in Starboard's data.
+- It uses `media/music` (it saves to `media/music/slskd`, or a folder you choose inside `media/music`) and its own folder in Starboard's data.
 - It runs two small containers: a helper (48 MB at most) and slskd (256 MB at most; about 93 MB measured at rest, not signed in).
 - Starboard warns that it shares files with other people over the internet.
 
@@ -20,7 +20,7 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. slskd is AGPL-3.0 and runs 
 ## What it does not do
 
 - It does not change Reelix. **Use it in Reelix** shows the address, port, key and folders to enter in Reelix.
-- It does not share anything unless you choose one folder inside `media/music`. The downloads folder is never shared.
+- It does not share anything unless you choose up to three folders inside `media/music`. The downloads folder is never shared.
 - It does not forward a port, so some people cannot connect to you. Searching and downloading still work.
 
 ## On the dashboard
@@ -29,7 +29,9 @@ A Starboard plug-in by TheMightyTRexUK, MIT licence. slskd is AGPL-3.0 and runs 
 
 ## Settings
 
-- **I understand how Soulseek works**, **Soulseek name**, **Soulseek password**, **What you share**, **Folder to share**, **Use it in Reelix**.
+- **I understand how Soulseek works**, **Soulseek name**, **Soulseek password**, **What you share**, up to three folders to share, **Downloads folder**, **Use it in Reelix**.
+- **Speed limits:** **Upload limit** and **Download limit** in KiB a second (0 means no limit), and **People who can download from you at once**.
+- **Scan shared folders again** asks slskd to read the shared folders anew, so files you added show to other people.
 
 ## Add it
 

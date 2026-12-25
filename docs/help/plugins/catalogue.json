@@ -48,21 +48,21 @@
     "jellyfin:key",
     "network:lan"
    ],
-   "version": "1.2.3",
+   "version": "1.3.0",
    "starboard_api": ">=1.14 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description-tracks/starboard-plugin.json",
-   "published": true,
+   "published": false,
    "recommended": false,
    "replaces_or_adds": "Adds to Jellyfin: attaches a description track you already have to its film or episode.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5BdWRpbyBkZXNjcmlwdGlvbiB0cmFja3MgbG9nbzwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTEiIGZpbGw9IiMyZDVhODciLz48cGF0aCBkPSJNOCAyMGg2bDgtN3YyMmwtOC03SDh6IiBmaWxsPSIjZmZmZmZmIi8+PHBhdGggZD0iTTMzIDE4djEyTTI3IDI0aDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
    "logo_alt": "Audio description tracks logo",
    "versions": [
     {
-     "version": "1.2.3",
+     "version": "1.3.0",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-09",
+     "released": "2026-12-24",
      "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audio-description-tracks/starboard-plugin.json",
-     "changelog": "Safer requests: it refuses a request that is too large or has a bad length, and a sender that stalls cannot hold it up. Its base image is pinned to an exact version."
+     "changelog": "Choose the folder: the folder for description tracks is chosen with a folder picker in its settings: the audio-description folder, or a folder inside it."
     },
     {
      "version": "1.0.0",
@@ -71,6 +71,29 @@
      "manifest_sha256": "fcfce26e63b4e7a1e6dff6fcb7c58280511be9037a28c40baa1578c85e2dbcc3"
     }
    ]
+  },
+  {
+   "id": "audiobook-server",
+   "name": "Audiobook server",
+   "description": "Audiobook server shares your audiobooks folder as an OPDS catalogue, so a listening app on your home network can browse, search and play them. It only reads the folder.",
+   "kind": "Books",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "network:lan",
+    "network:port"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.16 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/audiobook-server/starboard-plugin.json",
+   "published": true,
+   "recommended": false,
+   "replaces_or_adds": "Stands alone: an OPDS catalogue of your audiobooks folder for listening apps at home. It never changes your folders.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5BdWRpb2Jvb2sgc2VydmVyIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjNWE0YThhIi8+PHBhdGggZD0iTTEzIDI0di0zYTExIDExIDAgMCAxIDIyIDB2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHJlY3QgeD0iMTAiIHk9IjIzIiB3aWR0aD0iNiIgaGVpZ2h0PSI5IiByeD0iMiIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjMyIiB5PSIyMyIgd2lkdGg9IjYiIGhlaWdodD0iOSIgcng9IjIiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNMTIgMzdjNC0yIDgtMiAxMiAwYzQtMiA4LTIgMTIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==",
+   "logo_alt": "Audiobook server logo",
+   "rest": {
+    "memory_mb": 16,
+    "cpu_percent": 0.0
+   }
   },
   {
    "id": "audiobookbay",
@@ -196,6 +219,25 @@
     "memory_mb": 19,
     "cpu_percent": 0.01
    }
+  },
+  {
+   "id": "convert",
+   "name": "Convert",
+   "description": "Convert re-encodes films and series to HEVC or AV1 at night. It keeps a new file only when it saves at least 20% and passes a VMAF check; originals go to the holding folder. Off until turned on.",
+   "kind": "Jellyfin",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "library:holding",
+    "resources:more"
+   ],
+   "version": "0.2.0",
+   "starboard_api": ">=1.35 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/convert/starboard-plugin.json",
+   "published": false,
+   "recommended": false,
+   "replaces_or_adds": "Adds to Jellyfin: smaller films and series in HEVC or AV1, kept only when they pass a picture check. Originals go to the holding folder.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5Db252ZXJ0IGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjMmY2YjNhIi8+PHJlY3QgeD0iNyIgeT0iMTIiIHdpZHRoPSIxNiIgaGVpZ2h0PSIyMiIgcng9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9IjMxIiB5PSIxNyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEzIiByeD0iMS41IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjQuNSAyMy41aDVNMjcgMjAuNWwzIDMtMyAzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
+   "logo_alt": "Convert logo"
   },
   {
    "id": "direct-play",
@@ -414,10 +456,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.5",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/kavita/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -426,11 +469,17 @@
    "logo_alt": "Kavita logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/kavita/starboard-plugin.json",
+     "changelog": "Scan the libraries now and Clean up covers and the cache on its tab in Starboard. Starboard runs them in Kavita with Kavita's own key, which it reads from Kavita's folder and never hands to anyone. They work once you have made the first account in Kavita. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.5."
+    },
+    {
      "version": "1.1.5",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/kavita/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/kavita/starboard-plugin.json",
+     "manifest_sha256": "1162c36592269406049b2f65a54860b062a3b7016eb8b09c6a11161b6b410f5a"
     },
     {
      "version": "1.0.0",
@@ -542,6 +591,29 @@
    ]
   },
   {
+   "id": "lingarr",
+   "name": "Lingarr",
+   "description": "Lingarr translates the English subtitles of your films and series into the language you choose, with a translation engine on this server. No subtitle text leaves your server.",
+   "kind": "Apps you can add",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "reelix:key",
+    "network:lan"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.21 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/lingarr/starboard-plugin.json",
+   "published": true,
+   "recommended": false,
+   "replaces_or_adds": "Adds to Jellyfin: a translated subtitle beside each English one, made on this server. No subtitle text leaves it.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5MaW5nYXJyIGxvZ288L3RpdGxlPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjExIiBmaWxsPSIjMWY2NDY2Ii8+PHBhdGggZD0iTTggMTBoMjFhMiAyIDAgMCAxIDIgMnYxMWEyIDIgMCAwIDEtMiAySDE3bC01IDQuNVYyNUgxMGEyIDIgMCAwIDEtMi0yVjEyYTIgMiAwIDAgMSAyLTJ6IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzUgMTkuNWgzYTIgMiAwIDAgMSAyIDJWMzJhMiAyIDAgMCAxLTIgMmgtMnY0LjVMMzEgMzRIMjEuNWEyIDIgMCAwIDEtMi0ydi0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTQgMTYuNWgxMU0xNCAyMC41aDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K",
+   "logo_alt": "Lingarr logo",
+   "rest": {
+    "memory_mb": 267,
+    "cpu_percent": 0.1
+   }
+  },
+  {
    "id": "maintainerr",
    "name": "Maintainerr",
    "description": "Maintainerr, clean-up rules for Jellyfin, such as films everyone has watched. It changes nothing until you give it keys and a rule that removes.",
@@ -549,10 +621,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.3",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/maintainerr/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -561,11 +634,17 @@
    "logo_alt": "Maintainerr logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/maintainerr/starboard-plugin.json",
+     "changelog": "Run the rules now on its tab in Starboard fills Maintainerr's collections from its rules. Act on the collections now does what the rules say, which can remove films and series, so it waits for you to review it on the same tab with your Starboard password. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3."
+    },
+    {
      "version": "1.1.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/maintainerr/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/maintainerr/starboard-plugin.json",
+     "manifest_sha256": "ea61f27180d33a28d9953d3aed402925fd2aa29f8d04fce7785dfbf3ffced182"
     },
     {
      "version": "1.0.0",
@@ -621,10 +700,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.3",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.3.0",
+   "starboard_api": ">=1.36 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/navidrome/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -633,11 +713,17 @@
    "logo_alt": "Navidrome logo",
    "versions": [
     {
+     "version": "1.3.0",
+     "starboard_api": ">=1.36 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/navidrome/starboard-plugin.json",
+     "changelog": "Scan now: Starboard asks Navidrome to scan the music folder. Give a Navidrome admin's user name and password in its settings first; Starboard keeps the password encrypted."
+    },
+    {
      "version": "1.1.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/navidrome/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/navidrome/starboard-plugin.json",
+     "manifest_sha256": "3f0e4d78cc64e1796567e31505a6ed5d59af1e8f53fc5cb10a051222d749467e"
     },
     {
      "version": "1.0.0",
@@ -775,6 +861,30 @@
    "logo_alt": "Picture shrinker logo"
   },
   {
+   "id": "posterizarr",
+   "name": "Posterizarr",
+   "description": "Posterizarr makes posters, backgrounds and title cards for every Jellyfin library, with the style you choose. It is off until you turn on Make posters.",
+   "kind": "Apps you can add",
+   "author": "TheMightyTRexUK",
+   "permissions": [
+    "jellyfin:key",
+    "network:lan",
+    "network:port"
+   ],
+   "version": "0.1.0",
+   "starboard_api": ">=1.21 <2.0",
+   "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/posterizarr/starboard-plugin.json",
+   "published": true,
+   "recommended": false,
+   "replaces_or_adds": "Adds to Jellyfin: posters, backgrounds and title cards for every library. Off until you turn it on.",
+   "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5Qb3N0ZXJpemFyciBsb2dvPC90aXRsZT48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzdhM2E2MCIvPjxyZWN0IHg9IjEyIiB5PSI3IiB3aWR0aD0iMjQiIGhlaWdodD0iMzQiIHJ4PSIyLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNiAzNGw2LTkgNCA1IDMtMy41IDMuNSA3LjV6IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIxNiIgcj0iMyIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPgo=",
+   "logo_alt": "Posterizarr logo",
+   "rest": {
+    "memory_mb": 186,
+    "cpu_percent": 0.4
+   }
+  },
+  {
    "id": "remote-access",
    "name": "Remote access",
    "description": "Starboard, Jellyfin and Audiobookshelf away from home through Tailscale or Cloudflare Tunnel, with no port opened on your router.",
@@ -816,10 +926,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.3",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/seerr/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -828,11 +939,17 @@
    "logo_alt": "Seerr logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/seerr/starboard-plugin.json",
+     "changelog": "Scan the Jellyfin libraries now, Check what was added recently and Check what is available now on its tab in Starboard. Starboard runs these Seerr jobs with Seerr's own key, which it reads from Seerr's folder and never hands to anyone. They work once Seerr is set up. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3."
+    },
+    {
      "version": "1.1.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/seerr/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/seerr/starboard-plugin.json",
+     "manifest_sha256": "0d4ad1f83032b0907bb793ecff1dc369f300962e53baf38c5bd3b1b78f09af8b"
     },
     {
      "version": "1.0.0",
@@ -872,10 +989,10 @@
     "network:vpn",
     "network:port"
    ],
-   "version": "0.1.0",
+   "version": "0.2.0",
    "starboard_api": ">=1.15 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/soulseek/starboard-plugin.json",
-   "published": true,
+   "published": false,
    "recommended": false,
    "replaces_or_adds": "Adds to Reelix: music, books and audiobooks from Soulseek, through your VPN. Needs your own free Soulseek account.",
    "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciPjx0aXRsZT5Tb3Vsc2VlayBsb2dvPC90aXRsZT48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzJiNWM4ZiIvPjxwYXRoIGQ9Ik0xMiAxOGgyMk0yOCAxMWw3IDctNyA3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzYgMzFIMTRNMjAgMjRsLTcgNyA3IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=",
@@ -944,10 +1061,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.3",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tdarr/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -956,11 +1074,17 @@
    "logo_alt": "Tdarr logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tdarr/starboard-plugin.json",
+     "changelog": "Pause Tdarr and Resume Tdarr on its tab in Starboard. Pause stops it starting new work; what is running finishes. Starboard makes a key for Tdarr when it starts and keeps it, so the plug-in never holds it. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3."
+    },
+    {
      "version": "1.1.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/tdarr/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed. Correct steps: adding it from elsewhere names Catalogue and The plug-in's manifest address, and removing Tdarr from the main install goes through Settings, Apps, Install apps."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/tdarr/starboard-plugin.json",
+     "manifest_sha256": "f179613e0b003827e7d00eaf39c12d0dd6f38593ff27f016698a80e6fbe4f302"
     },
     {
      "version": "1.0.2",
@@ -1186,10 +1310,11 @@
    "author": "TheMightyTRexUK",
    "permissions": [
     "network:lan",
-    "network:port"
+    "network:port",
+    "app:own"
    ],
-   "version": "1.1.3",
-   "starboard_api": ">=1.14 <2.0",
+   "version": "1.2.0",
+   "starboard_api": ">=1.34 <2.0",
    "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/wizarr/starboard-plugin.json",
    "published": true,
    "recommended": false,
@@ -1198,11 +1323,17 @@
    "logo_alt": "Wizarr logo",
    "versions": [
     {
+     "version": "1.2.0",
+     "starboard_api": ">=1.34 <2.0",
+     "released": "2026-12-22",
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/wizarr/starboard-plugin.json",
+     "changelog": "Make an invitation on its tab in Starboard makes an invitation for one person to every media server Wizarr knows, and says its code. Give Starboard a Wizarr API key in its settings first. Days an invitation lasts: 1, 7 or 30 days. Needs Starboard with plug-in API 1.34 or later. A Starboard with an older plug-in API keeps version 1.1.3."
+    },
+    {
      "version": "1.1.3",
      "starboard_api": ">=1.14 <2.0",
-     "released": "2026-12-20",
-     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/main/wizarr/starboard-plugin.json",
-     "changelog": "Clearer words: its install steps and help now say Turn on and Turn off, the words Starboard uses. How it works has not changed."
+     "manifest": "https://raw.githubusercontent.com/TheMightyTRex/starboard-plugins/b5a1a1cc8ee667e37a5f7debbb9740c74362b63e/wizarr/starboard-plugin.json",
+     "manifest_sha256": "f19644f7777a2be185e252c9381388e289b9089b8e6b331917b56c4746e4654c"
     },
     {
      "version": "1.0.0",
