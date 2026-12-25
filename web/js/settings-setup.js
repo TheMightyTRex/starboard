@@ -794,6 +794,24 @@ async function startUpgrade() {
 
 // Update settings (the footer's About and updates) ---------------------------------
 
+// Settings, About (DASH-780): the version facts, from /api/version.
+function aboutFacts(v, repo) {
+  const facts = $("#about-facts");
+  if (!facts) return;
+    facts.replaceChildren(el("dt", { text: "Version" }), el("dd", { class: "numeric", text: v.current }));
+    if (v.since) facts.append(el("dt", { text: "Running since" }), el("dd", { text: formatWhen(v.since * 1000, "dayTime") }));
+    if (repo) facts.append(el("dt", { text: "Source code" }), el("dd", {}, el("a", { href: `https://github.com/${repo}`, target: "_blank", rel: "noopener noreferrer" }, "Starboard on GitHub", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))));
+    facts.append(el("dt", { text: "Support" }), el("dd", {}, el("a", { href: DISCORD_INVITE, target: "_blank", rel: "noopener noreferrer" }, "Discord support server", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))));
+}
+
+// Settings, More settings and about, About (DASH-780): it was the foot of Updates.
+async function startAboutPage() {
+  let v = null;
+  try { v = await api("/api/version"); } catch { /* the facts wait */ }
+  if (v) aboutFacts(v, /^[\w.-]+\/[\w.-]+$/.test(v.repo || "") ? v.repo : "");
+  renderAccess();
+}
+
 async function startAbout() {
   const top = $("#version-notice");
   const check = el("input", { type: "checkbox", role: "switch", "aria-labelledby": "check-l", "aria-describedby": "check-h", checked: config.update_check });
@@ -814,11 +832,7 @@ async function startAbout() {
     const chipSlot = $("#version-chip");
     if (box) { box.classList.add("notice--page"); top.replaceChildren(box); chipSlot.replaceChildren(); }
     else { top.replaceChildren(); chipSlot.replaceChildren(chip("You have the newest version", "success")); }
-    const facts = $("#about-facts");
-    facts.replaceChildren(el("dt", { text: "Version" }), el("dd", { class: "numeric", text: v.current }));
-    if (v.since) facts.append(el("dt", { text: "Running since" }), el("dd", { text: formatWhen(v.since * 1000, "dayTime") }));
-    if (repo) facts.append(el("dt", { text: "Source code" }), el("dd", {}, el("a", { href: `https://github.com/${repo}`, target: "_blank", rel: "noopener noreferrer" }, "Starboard on GitHub", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))));
-    facts.append(el("dt", { text: "Support" }), el("dd", {}, el("a", { href: DISCORD_INVITE, target: "_blank", rel: "noopener noreferrer" }, "Discord support server", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))));
+    aboutFacts(v, repo);
   };
   check.addEventListener("change", async () => {
     try {
@@ -831,7 +845,6 @@ async function startAbout() {
   $("#update-command").append(copyButton("./update.sh", "the update command"));
   await startSelfUpdate();
   startUpdatesPlace();
-  renderAccess();
   try { v = await api("/api/version"); } catch { /* no notice */ }
   showVersion();
 }
@@ -977,8 +990,8 @@ async function startUpdatesPlace() {
     for (const id of [...chosen]) if (!items.some((t) => t.id === id && canChoose(t))) chosen.delete(id);  // an update that is no longer waiting
     list.replaceChildren(updateTable({ caption: "Everything Starboard can update", nameLabel: "Name", wide: true, rows: [...items.map(row), jellyRow()].filter(Boolean) }), bar.node,
       // The place is said in the words as well as the link (DASH-474: read as text it said "Each app's image is on .").
-      el("p", { class: "small muted", "data-key": "look" }, "Check for updates, in Ready to update, checks every part again. Each app's image and its versions are in Apps, Updates. ",
-        el("a", { href: "/apps-updates.html", text: "Open Apps, Updates" }), "."));
+      el("p", { class: "small muted", "data-key": "look" }, "Check for updates, in Ready to update, checks every part again. Each app's image and its versions are on the Apps tab. ",
+        el("a", { href: "/settings-updates.html#up-apps", text: "Open the Apps tab" }), "."));
     ticks();
     if (had && document.getElementById(had)) document.getElementById(had).focus();
   };

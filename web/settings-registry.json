@@ -613,7 +613,7 @@
 },
 {
 "id": "updates",
-"title": "Updates",
+"title": "Updates (Starboard, apps and plug-ins)",
 "group": "health",
 "page": "settings-updates.html",
 "important": true,
@@ -623,10 +623,21 @@
 "keywords": "update starboard apps automatic version"
 },
 {
+"id": "app-updates",
+"title": "App updates",
+"group": "health",
+"page": "settings-updates.html#up-apps",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "apps images versions update docker"
+},
+{
 "id": "plugin-updates",
 "title": "Plug-in updates",
 "group": "health",
-"page": "settings-updates-plugins.html",
+"page": "settings-updates.html#up-plugins",
 "important": false,
 "advanced": false,
 "owner": "starboard",
@@ -635,7 +646,7 @@
 },
 {
 "id": "backups",
-"title": "Backups, logs and feedback",
+"title": "Backups",
 "group": "health",
 "page": "settings-general-backup.html",
 "important": true,
@@ -648,12 +659,23 @@
 "id": "restore",
 "title": "Restore a saved copy",
 "group": "health",
-"page": "settings-restore.html",
+"page": "settings-general-backup.html#rs-copies",
 "important": false,
 "advanced": false,
 "owner": "starboard",
 "step": "",
 "keywords": "restore recover go back earlier version"
+},
+{
+"id": "logs",
+"title": "Logs and feedback",
+"group": "health",
+"page": "settings-logs.html",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "logs log size feedback reports delete"
 },
 {
 "id": "performance",
@@ -679,9 +701,9 @@
 },
 {
 "id": "about",
-"title": "About Starboard",
+"title": "About, what Starboard can access and how lean it is",
 "group": "adv",
-"page": "settings-updates.html",
+"page": "settings-about.html",
 "important": false,
 "advanced": false,
 "owner": "starboard",
@@ -871,21 +893,13 @@
 "health",
 "Updates"
 ],
-"settings-updates-plugins.html": [
-"health",
-"Plug-in updates"
-],
-"settings-restore.html": [
-"health",
-"Restore"
-],
 "settings-general-performance.html": [
 "health",
 "Performance"
 ],
 "settings-general-backup.html": [
 "health",
-"Backups, logs and feedback"
+"Backups"
 ],
 "settings-releases.html": [
 "adv",
@@ -910,6 +924,14 @@
 "settings-reelix-extras.html": [
 "adv",
 "Reelix extras"
+],
+"settings-logs.html": [
+"health",
+"Logs and feedback"
+],
+"settings-about.html": [
+"adv",
+"About"
 ]
 }
 }

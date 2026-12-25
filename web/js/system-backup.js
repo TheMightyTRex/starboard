@@ -1,6 +1,11 @@
-// Settings, General, Backup/Logs, the backup half: the whole server (the server's own backup job), then Starboard's settings (download,
+// Settings, Keep it healthy, Backups (Restore joined it in DASH-780): the whole server (the server's own backup job), then Starboard's settings (download,
 // and the copies Starboard saved). Restoring them is the wizard on Settings, Updates, Restore (drawRestoreWizard), which
 // Restore from a file and Restore this copy link to.
+
+// Logs and feedback left this page for its own (DASH-780): an older link to one of its parts opens it there.
+const toLogs = () => { if (["#logs", "#delete-logs", "#testing", "#logs-now", "#feedback-list"].includes(location.hash) && location.pathname === "/settings-general-backup.html") location.replace(`/settings-logs.html${location.hash}`); };
+toLogs();
+addEventListener("hashchange", toLogs);
 
 let serverTimer = null;
 let server = null;
@@ -353,7 +358,7 @@ async function drawRestoreWizard(holder) {
 }
 
 function openSaved(item, opener) {
-  const restore = el("a", { class: "btn btn--danger", href: `/settings-restore.html?copy=${encodeURIComponent(item.name)}` }, icon("archive-restore"), "Restore this copy");
+  const restore = el("a", { class: "btn btn--danger", href: `/settings-general-backup.html?copy=${encodeURIComponent(item.name)}#rs-copies-h` }, icon("archive-restore"), "Restore this copy");
   const save = el("button", { type: "button", class: "btn" }, icon("download"), "Download");
   const holds = el("div", { "aria-live": "polite" }, el("p", { class: "small muted", text: "Reading what it holds…" }));
   sidePanel({
@@ -784,8 +789,9 @@ async function showGoBack() {
 
 startPage().then((session) => {
   if (!session) return;
-  // The same script runs Settings, General, Backup/Logs and Settings, Updates, Restore (no download or server there).
-  if ($("#back-command")) { showGoBack(); showKeepVersions(); drawRestoreWizard($("#restore-wizard")); return; }
+  // Restore is on the Backups page since DASH-780: its parts first, then the backups.
+  if ($("#back-command")) { showGoBack(); showKeepVersions(); drawRestoreWizard($("#restore-wizard")); }
+  if (!$("#download")) return;
   $("#download").addEventListener("click", download);
   // Each tab asks for its own figures when it is first opened, not before (a hidden tab makes no request).
   whenOpen($("#full-body"), () => { loadFull(); loadServer(); });

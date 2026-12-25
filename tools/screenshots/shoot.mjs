@@ -41,7 +41,7 @@ const SHOTS = [
   { file: "apps.png", page: "index.html", ...desk },
   // What is new in Reelix: the notice once Starboard sees its version went up, then the waiting update's changes.
   { file: "reelix-notice.png", page: "index.html", ...desk, before: 'api("/api/containers")' },
-  { file: "reelix-whats-new.png", page: "apps-updates.html", ...desk, before: 'api("/api/app-changes/seen", { method: "POST", body: { app: "reelix" } })',
+  { file: "reelix-whats-new.png", page: "settings-updates.html#up-apps", ...desk, before: 'api("/api/app-changes/seen", { method: "POST", body: { app: "reelix" } })',
     run: "check()", click: '#updates button:has-text("What is new")' },
   { file: "storage.png", page: "system-storage.html", ...desk },
   { file: "storage-dark.png", page: "system-storage.html", ...desk, scheme: "dark" },
@@ -86,7 +86,7 @@ const SHOTS = [
   { file: "upgrade-notice.png", page: "index.html", ...desk, before: 'api("/api/config/general", { method: "PUT", body: { last_version: "0.4.0" } })' },
   { file: "upgrade-guide.png", page: "upgrade.html", ...desk },
   { file: "releases.png", page: "settings-releases.html", ...desk, upToDate: true },
-  { file: "restore.png", page: "settings-restore.html", ...desk },
+  { file: "restore.png", page: "settings-general-backup.html#rs-copies-h", ...desk },
 ];
 
 fs.mkdirSync(out, { recursive: true });

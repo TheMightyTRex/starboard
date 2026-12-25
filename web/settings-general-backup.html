@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Backup/Logs · General · Settings · Starboard</title>
+<title>Backups · Settings · Starboard</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#323a77">
@@ -49,7 +49,7 @@
 <main id="main" tabindex="-1">
 <div class="page page--settings">
   <div class="page-head">
-    <div class="page-head__text"><h1>Backup/Logs</h1><p class="page-head__summary" id="backup-summary">Backups come first: Settings only, a small file, and Full without media, which rebuilds the server on a new install. Logs and feedback follow.</p></div>
+    <div class="page-head__text"><h1>Backups</h1><p class="page-head__summary" id="backup-summary">Settings only, a small file, and Full without media, which rebuilds the server on a new install. Restore puts a saved copy back.</p></div>
   </div>
 
   <div class="settings-sections" id="backup-sections">
@@ -76,7 +76,7 @@
       </div>
       <div class="actions">
         <button type="button" class="btn" id="download"><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-download"/></svg>Download a backup</button>
-        <a class="btn" id="restore-file" href="/settings-restore.html?from=file"><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-upload"/></svg>Restore from a file</a>
+        <a class="btn" id="restore-file" href="/settings-general-backup.html?from=file#rs-copies-h"><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-upload"/></svg>Restore from a file</a>
       </div>
       <div id="settings-message" role="alert"></div>
       <h3>Copies Starboard saved</h3>
@@ -104,9 +104,25 @@
         <div class="stack-4" id="server-body" aria-busy="true"></div>
       </section>
     </section>
+
+    <section class="settings-section" aria-labelledby="rs-copies-h">
+      <div class="settings-section__head">
+        <h2 id="rs-copies-h">Restore your settings</h2>
+        <p class="small muted">Starboard saves a copy before every update and every restore, and you can download one as a file. Restoring puts back your apps, categories, design and alerts; your library, downloads, password and sign-ins stay as they are.</p>
+      </div>
+      <ul class="settings-rows" id="keep-versions"></ul>
+      <div id="restore-wizard" class="stack-4"></div>
+    </section>
+    <section class="settings-section" aria-labelledby="rs-back-h">
+      <div class="settings-section__head">
+        <h2 id="rs-back-h">Go back to an earlier version</h2>
+        <p class="small muted">If a new version does not work for you, run this on the server, in Starboard's folder. It backs up your settings first.</p>
+        <p class="small muted" id="back-warning">Going back to a version before 0.40.0 is safest with the backup the update to 0.40.0 saved. Older versions may not understand the settings that 0.40.0 and later write. Put the name of that backup, from the backups folder, in place of NAME. Settings you changed since that update are lost. Without it, Starboard warns you and goes on.</p>
+      </div>
+      <div class="command" id="back-command"><code class="code-block">./update.sh --to v0.9.0</code></div>
+    </section>
   </div>
 
-  <div class="settings-sections" id="general-sections" data-parts="gn-logs gn-test gn-logdel" aria-busy="true"></div>
 </div>
 </main>
 </body>

@@ -41,8 +41,12 @@ class Registry(unittest.TestCase):
         # every earlier Settings page is still a page of the Settings section, or its address opens the new place
         from starboard import server
         self.assertEqual(server.MOVED_PAGES["/settings-general-hours.html"], "/settings-downloads-hours.html")
+        # DASH-780: one Updates page with tabs, and Restore on Backups
+        self.assertEqual(server.MOVED_PAGES["/apps-updates.html"], "/settings-updates.html#up-apps")
+        self.assertEqual(server.MOVED_PAGES["/settings-updates-plugins.html"], "/settings-updates.html#up-plugins")
+        self.assertEqual(server.MOVED_PAGES["/settings-restore.html"], "/settings-general-backup.html#rs-copies-h")
         for page in ("settings-general.html", "settings.html", "settings-reelix.html", "settings-jellyfin.html",
-                     "settings-downloads-hours.html", "settings-security.html", "settings-updates.html", "settings-restore.html",
+                     "settings-downloads-hours.html", "settings-security.html", "settings-updates.html",
                      "settings-plugins.html", "settings-radio.html", "settings-people.html", "setup-guide.html", "copy-settings.html"):
             self.assertEqual(shell.PAGES[page][0], "settings", page)
 

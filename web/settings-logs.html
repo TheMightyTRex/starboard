@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Plug-in updates · Settings · Starboard</title>
+<title>Logs and feedback · Settings · Starboard</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#323a77">
@@ -13,21 +13,31 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/parts/page-topics.css">
-<link rel="stylesheet" href="/css/parts/data-list.css">
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/designs.css">
 <link rel="stylesheet" href="/css/parts/folds.css">
 <link rel="stylesheet" href="/css/parts/places.css">
+<link rel="stylesheet" href="/css/parts/error-summary.css">
+<link rel="stylesheet" href="/css/parts/secret-field.css">
+<link rel="stylesheet" href="/css/parts/schedule.css">
+<link rel="stylesheet" href="/css/parts/settings-fields.css">
+<link rel="stylesheet" href="/css/parts/people-grid.css">
+<link rel="stylesheet" href="/css/parts/settings-form.css">
+<link rel="stylesheet" href="/css/parts/tag-input.css">
 <link rel="stylesheet" href="/css/settings.css">
-<link rel="stylesheet" href="/css/apps.css">
 <script src="/js/components.js" data-manual></script>
-<script src="/js/parts/data-list.js"></script>
+<script src="/js/parts/error-summary.js"></script>
+<script src="/js/parts/secret-field.js"></script>
+<script src="/js/parts/schedule.js"></script>
+<script src="/js/parts/settings-fields.js"></script>
+<script src="/js/parts/people-grid.js"></script>
+<script src="/js/parts/settings-form.js"></script>
+<script src="/js/parts/tag-input.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/settings-core.js" defer></script>
-<script src="/js/list-table.js" defer></script>
-<script src="/js/update-table.js" defer></script>
-<script src="/js/update-run.js" defer></script>
-<script src="/js/plugin-updates.js" defer></script>
+<script src="/js/settings-schema.js" defer></script>
+<script src="/js/settings-general.js" defer></script>
+<script src="/js/reelix-settings.js" defer></script>
 </head>
 <body class="page-settings with-rail">
 <!-- shell:start (filled in by starboard/shell.py; edit the menus there) -->
@@ -36,11 +46,11 @@
 <div class="page page--settings">
   <div class="page-head">
     <div class="page-head__text">
-      <h1>Plug-in updates</h1>
-      <p class="page-head__summary">The plug-ins with a new version, what is new in each, and what updates by itself. Every other update is in Updates.</p>
+      <h1>Logs and feedback</h1>
+      <p class="page-head__summary">How much Starboard keeps in its logs, and the feedback you sent.</p>
     </div>
   </div>
-  <div class="settings-sections" id="plugin-updates" aria-busy="true"></div>
+  <div class="settings-sections" id="general-sections" data-parts="gn-logs gn-test gn-logdel" aria-busy="true"></div>
 </div>
 </main>
 </body>

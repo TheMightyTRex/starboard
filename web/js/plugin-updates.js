@@ -246,7 +246,7 @@ function pluginUpdatesArea({ mount, full = false, manage = false }) {
       manage ? el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-plugins-catalogue.html" }, icon("plus"), "Add a plug-in")) : null,
       live)];
     if (full) sections.push(autoSection(), historySection());
-    else sections.push(el("p", { class: "small muted" }, "The setting for updating by themselves, and the history of updates, are in ", el("a", { href: "/settings-updates-plugins.html", text: "Updates, Plug-ins" }), "."));
+    else sections.push(el("p", { class: "small muted" }, "The setting for updating by themselves, and the history of updates, are in ", el("a", { href: "/settings-updates.html#up-plugins", text: "Updates, Plug-ins" }), "."));
     mount.replaceChildren(...sections);
     const b = batch.node();
     if (b) batchBox.replaceChildren(b);
@@ -273,7 +273,7 @@ function pluginUpdatesArea({ mount, full = false, manage = false }) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  if ($("#plugin-updates") && $("#plugin-updates").closest("main").querySelector("h1")?.textContent === "Plug-in updates") {
+  if ($("#plugin-updates[data-full]")) {  // Settings, Updates, the Plug-ins tab (DASH-780)
     pluginUpdatesArea({ mount: $("#plugin-updates"), full: true }).then(() => $("#plugin-updates").removeAttribute("aria-busy"));
   }
 });

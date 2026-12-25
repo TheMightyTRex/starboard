@@ -6,10 +6,10 @@ import fs from "fs";
 
 const base = process.env.BASE || "http://127.0.0.1:18792";
 const password = fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim();
-const PAGES = ["index.html", "apps-services.html", "apps-updates.html", "search.html", "downloads.html", "downloads-requests.html",
+const PAGES = ["index.html", "apps-services.html", "search.html", "downloads.html", "downloads-requests.html",
   "upcoming.html", "system.html", "system-storage.html", "system-disks.html", "system-monitor.html", "system-busy.html", "system-network.html",
   "system-logs.html", "settings-general-backup.html", "settings.html", "settings-general.html", "settings-security.html",
-  "settings-general-alerts.html", "settings-updates.html", "settings-updates-plugins.html", "settings-releases.html", "settings-restore.html", "settings-general-performance.html", "settings-jellyfin.html",
+  "settings-general-alerts.html", "settings-updates.html", "settings-releases.html", "settings-about.html", "settings-logs.html", "settings-indexers.html", "settings-download-apps.html", "settings-quality.html", "settings-folders.html", "settings-reelix-extras.html", "settings-general-performance.html", "settings-jellyfin.html",
   "settings-audiobookshelf.html", "copy-settings.html", "install-apps.html", "setup-guide.html", "bring-in.html", "upgrade.html", "settings-install.html",
   // The Library, from the made-up Reelix (DASH-163)
   "library-tv.html", "library-tv-networks.html", "library-films.html", "library-films-collections.html", "library-music.html",
@@ -22,7 +22,7 @@ const PAGES = ["index.html", "apps-services.html", "apps-updates.html", "search.
   "search-sites.html", "settings-radio.html",  // Search the sites (DASH-213), Settings, Radio (DASH-212)
   "settings-dispatcharr.html",  // Settings, Apps, Dispatcharr (DASH-228)
   // General's level 2 pages (DASH-389)
-  "settings-general-appearance.html", "settings-general-lists.html", "settings-general-hours.html", "settings-general-backup.html",
+  "settings-general-appearance.html", "settings-general-lists.html", "settings-general-hours.html", "settings-general-backup.html", "settings-logs.html",
   "discover-tv.html", "discover-books.html",  // Discover rows are sections of Lists, one per area (DASH-396)
   // Downloads' level 2 pages (DASH-390)
   "settings-downloads.html", "settings-downloads-usenet.html", "settings-downloads-hours.html", "settings-downloads-speed.html",
@@ -105,7 +105,7 @@ check("CON-01", "the next try clears it", await beside.count() === 0);
 await open("index.html");
 await page.evaluate(() => problem("A made-up journey error"));
 check("CON-01", "with nothing in use, an error toast", await page.locator('#toast-stack .toast[data-tone="danger"]').count() === 1);
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 const summary = await page.locator("#updates-summary").textContent();
 const label = (await page.locator("#check-updates").textContent()).trim();
 check("DASH-50", "the Updates button says Check now, before and after the first check", label === "Check now", `${label} / ${summary}`);
@@ -113,7 +113,7 @@ check("DASH-50", "the Updates button says Check now, before and after the first 
 // APP-01: What is new in Reelix, from its changelog (the example server's made-up Reelix: seen at 0.7.0, now 0.7.1,
 // with 0.7.2 waiting)
 console.log("\n== APP-01 What is new in Reelix");
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 const rxNotice = page.locator(".app-change", { hasText: "Reelix is updated to 0.7.1" });
 check("APP-01", "Apps, Updates shows Reelix's notice after its version went up", await rxNotice.count() === 1);
 await open("index.html");
@@ -125,7 +125,7 @@ const afterHeads = await rxPanel.locator("h3").allTextContents();
 check("APP-01", "the notice opens the changes from 0.7.0 to 0.7.1 only", afterHeads.join() === "Version 0.7.1", afterHeads.join());
 check("APP-01", "entries are text, with bold and code kept", await rxPanel.locator("li strong", { hasText: "Large libraries:" }).count() === 1);
 await page.keyboard.press("Escape");
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 await page.click("#check-updates");
 await page.locator("#updates").getByRole("button", { name: "What is new in Reelix" }).waitFor({ timeout: 5000 }).catch(() => {});
 await page.locator("#updates").getByRole("button", { name: "What is new in Reelix" }).click();
@@ -136,7 +136,7 @@ check("APP-01", "before updating, What is new lists the waiting 0.7.2", beforeHe
 check("APP-01", "under the change types, in order", types.join() === "Added,Fixed", types.join());
 await page.keyboard.press("Escape");
 await page.locator(".app-change").getByRole("button", { name: "Close the notice about Reelix" }).click();
-await open("apps-updates.html");
+await open("settings-updates.html#up-apps");
 check("APP-01", "a closed notice stays closed", await page.locator(".app-change").count() === 0);
 
 // FB-01: Snaglist's Send feedback, saved in Starboard
@@ -162,7 +162,7 @@ await page.locator("snag-list button", { hasText: /^Save in Starboard$/ }).click
 await page.locator("snag-list", { hasText: "Saved in Starboard" }).first().waitFor({ timeout: 5000 }).catch(() => {});
 const saved = ((await api("/api/ux-notes")).notes || []).filter((n) => n.source === "snaglist" && n.markdown.includes("A made-up journey report"));
 check("FB-01", "the report is saved in Starboard", saved.length === 1);
-await open("settings-general-backup.html#testing");
+await open("settings-logs.html#testing");
 check("FB-01", "Settings, General, Backup/Logs lists it", await page.locator("#feedback-list .row").count() >= 1);
 for (const n of saved) await api("/api/ux-notes/remove", { method: "POST", body: { id: n.id } });
 await api("/api/config/general", { method: "PUT", body: { ux_notes: false } });
@@ -196,9 +196,9 @@ await api("/api/config/general", { method: "PUT", body: { groups: [...before.gro
 const added = await api("/api/services", { method: "POST", body: { type: "link", name: XSS, url: "http://journey-xss:8080",
   description: `<script>window.__xss='description'</script>`, group: `"><svg onload="window.__xss='group'">` } });
 await api("/api/ux-notes", { method: "POST", body: { what: `<img src=x onerror="window.__xss='note'">`, page: "/index.html", part: XSS } });
-for (const p of ["index.html", "apps-services.html", "settings.html", "settings-general-backup.html#testing"]) {
+for (const p of ["index.html", "apps-services.html", "settings.html", "settings-logs.html#testing"]) {
   await open(p);
-  if (p === "settings-general-backup.html#testing") {
+  if (p === "settings-logs.html#testing") {
     await page.locator("#feedback-list .row").first().waitFor({ timeout: 5000 }).catch(() => {});
     check("SEC-07", "a saved report is shown as text", await page.locator("#feedback-list").getByText(`<img src=x onerror="window.__xss='note'">`).count() > 0);
   }
@@ -1318,32 +1318,36 @@ await page.evaluate(() => localStorage.removeItem("starboard.topic-tabs"));  // 
 await open("settings-general-backup.html");
 await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});
 const genHeads = await page.locator("main h2, main h3").evaluateAll((hs) => hs.map((h) => h.textContent.trim()));
-for (const want of ["When backups are made", "Where backups go", "Settings only", "The whole server", "Full without media", "By its own job", "Logs", "Send feedback", "Delete all logs"])
+for (const want of ["When backups are made", "Where backups go", "Settings only", "The whole server", "Full without media", "By its own job", "Restore your settings", "Go back to an earlier version"])  // Restore joined, Logs left (DASH-780)
   check("BKL-01", `Backup/Logs has the section ${want}`, genHeads.includes(want), genHeads.join("|"));
 const tabsNow = (await page.locator("#topic-tabs [role=tab]").allTextContents()).filter((n) => !/^Reelix/.test(n));
-check("BKL-01", "the topics are tabs in the order people do things, and Delete all logs is not one",
-  tabsNow.join("|") === "When backups are made|Where backups go|Settings only|The whole server|Logs|Send feedback", tabsNow.join("|"));
+check("BKL-01", "the topics are tabs in the order people do things, Restore after the backups",
+  tabsNow.join("|") === "When backups are made|Where backups go|Settings only|The whole server|Restore your settings|Go back to an earlier version", tabsNow.join("|"));
 check("BKL-01", "there is no On this page list", await page.locator("nav[aria-label='On this page'], .page-links").count() === 0);
-check("BKL-01", "the page has one heading, Backup/Logs", (await page.locator("main h1").allTextContents()).join("|") === "Backup/Logs");
-check("BKL-01", "the Backup/Logs tab is the current one", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Backup/Logs");
+check("BKL-01", "the page has one heading, Backups", (await page.locator("main h1").allTextContents()).join("|") === "Backups");
+check("BKL-01", "the Backups tab is the current one", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Backups");
 check("BKL-02", "the tab names are shown, not icons only, at 1280 pixels",
   !(await page.locator(".site-header__tabs .menu-tabs").evaluate((n) => n.classList.contains("is-compact"))));
 check("BKL-02", "and every tab name is visible", await page.locator(".site-header__tabs .menu-tabs__label").evaluateAll((ls) => ls.every((l) => l.getBoundingClientRect().width > 8)));
-check("BKL-03", "the first tab opens by default and the others are hidden", await page.locator("#backup-when").isVisible() && await page.locator("#backup-where").isHidden() && await page.locator("#logs section").first().isHidden());
+check("BKL-03", "the first tab opens by default and the others are hidden", await page.locator("#backup-when").isVisible() && await page.locator("#backup-where").isHidden() && await page.locator("#rs-copies-h").isHidden());
 await page.getByRole("tab", { name: "Where backups go" }).click();
 await page.waitForTimeout(300);
 check("BKL-03", "a tab opens its section and puts its address in the page's", await page.evaluate(() => location.hash) === "#backup-where" && await page.locator("#backup-where").isVisible() && await page.locator("#backup-when").isHidden());
-await page.getByRole("tab", { name: "Logs" }).click();
-await page.waitForTimeout(300);
-check("BKL-03", "Delete all logs is a button inside the Logs tab", await page.locator("#logs-delete").isVisible());
-for (const [old, want] of [["logs", "Logs"], ["delete-logs", "Logs"], ["testing", "Send feedback"], ["bk-full-h", "The whole server"], ["bk-copies-h", "Where backups go"], ["backup-when", "When backups are made"]]) {
+await open("settings-logs.html");  // Logs and feedback is its own page (DASH-780)
+check("BKL-03", "Delete all logs is a button on the Logs page", await page.locator("#logs-delete").isVisible());
+for (const [old] of [["logs"], ["delete-logs"], ["testing"]]) {
+  await open(`settings-general-backup.html#${old}`);
+  await page.waitForURL(/settings-logs\.html/, { timeout: 8000 }).catch(() => {});
+  check("BKL-03", `the old anchor #${old} opens the Logs page`, await page.evaluate(() => location.pathname) === "/settings-logs.html");
+}
+for (const [old, want] of [["rs-copies-h", "Restore your settings"], ["bk-full-h", "The whole server"], ["bk-copies-h", "Where backups go"], ["backup-when", "When backups are made"]]) {
   await open(`settings-general-backup.html#${old}`);
   await page.locator("#topic-tabs [role=tab]").nth(5).waitFor({ timeout: 10000 }).catch(() => {});
   check("BKL-03", `the old anchor #${old} opens the ${want} tab`, (await page.locator("#topic-tabs [role=tab][aria-selected=true]").textContent()).trim() === want);
 }
 await page.evaluate(() => localStorage.setItem("starboard.topic-tabs", "off"));
-for (const [from, to] of [["system-backup.html", "/settings-general-backup.html"], ["settings-general-logs.html#logs", "/settings-general-backup.html"],
-  ["settings-general-logs.html?x=1", "/settings-general-backup.html"], ["wanted.html", "/wanted-films.html"], ["wanted-quality.html", "/wanted-films.html?list=cutoff"],
+for (const [from, to] of [["system-backup.html", "/settings-general-backup.html"], ["settings-general-logs.html#logs", "/settings-logs.html"],
+  ["settings-general-logs.html?x=1", "/settings-logs.html"], ["wanted.html", "/wanted-films.html"], ["wanted-quality.html", "/wanted-films.html?list=cutoff"],
   ["discover-trending.html", "/discover-films.html"], ["settings-alerts.html", "/settings-general-alerts.html"], ["settings-performance.html", "/settings-general-performance.html"],
   ["settings-media-server.html", "/settings-jellyfin.html"]]) {
   const r = await page.request.get(`${base}/${from.split("#")[0]}`, { maxRedirects: 0 });
@@ -1508,7 +1512,7 @@ check("AP-08", "the catalogue groups the apps together, each with what it uses a
 await open("settings-plugin.html?id=tdarr");
 check("AP-07", "an app plug-in that is not active says a port is chosen when it is", /chooses a free port/.test(await page.locator('section[aria-labelledby="pl-tdarr-web-h"]').innerText()));
 // Check for updates now and the plug-in update list (owner, 26 November 2026).
-await open("settings-updates-plugins.html");
+await open("settings-updates.html#up-plugins");
 const pu = page.locator("#plugin-updates");
 check("PU-01", "Updates, Plug-ins lists each plug-in in a data list with the version you have and the new one under it, and a check button, Update all and When they update",
   (await pu.locator("table.table--list th", { hasText: "Version" }).count()) === 1 && (await pu.locator("table.table--list th", { hasText: "Status" }).count()) === 1 && (await pu.locator("table.table--list th", { hasText: /^(Installed|Latest)$/ }).count()) === 0
@@ -1527,9 +1531,9 @@ check("PU-04", "the first row has a tick and What is new, and Update chosen show
   (await puRow.locator("input.updates-choose").count()) === 1 && (await puRow.getByRole("button", { name: /What is new/ }).count()) === 1 && (await page.locator("#plu-chosen").isHidden()));
 await puRow.locator("input.updates-choose").check();
 check("PU-05", "ticking a plug-in shows Update chosen with the count", (await page.locator("#plu-chosen").isVisible()) && /1 chosen/.test(await page.locator("#plu-chosen-text").innerText()));
-check("PU-06", "Update by themselves and History are on the page, and the menu has a Plug-ins entry under Updates",
+check("PU-06", "Update by themselves and History are on the page, and Updates has a Plug-ins tab (DASH-780)",
   (await page.locator("#plu-auto").count()) === 1 && (await page.locator("#plu-history-h").count()) === 1
-  && (await page.locator('nav a[href="/settings-updates-plugins.html"]').count()) >= 1);
+  && (await page.locator('#tab-plugins[aria-selected="true"]').count()) === 1);
 await open("settings-plugins.html");
 check("PU-07", "Manage is one list: a row for each plug-in with its update in the row, no second group, and the check button above it",
   (await page.locator("#plugin-updates table.table--list").count()) === 1 && (await page.locator("#pl-yours-h").count()) === 1 && (await page.locator("#plu-h").count()) === 0
@@ -2375,8 +2379,8 @@ await page.locator("#updates-list:not([aria-busy])").waitFor({ timeout: 5000 }).
 const ready = await page.locator("#up-list-summary").textContent();
 check("UPD-05", "Ready to update says in a live region what is ready", /^Last checked at \d\d:\d\d · \d+ updates available: .*Starboard|^Not checked yet · \d+ updates available: .*Starboard/.test(ready)
   && (await page.locator("#up-list-summary[role=status]").count()) === 1, ready);
-check("UPD-05", "Starboard waits for you; the plug-in updates by itself", (await page.locator('[data-key="starboard"]').textContent()).includes("Waits for you")
-  && (await page.locator('[data-key="plugin:picture-shrinker"]').textContent()).includes("Updates by itself"));
+check("UPD-05", "Starboard waits for you; the plug-in updates by itself", (await page.locator('#up-starboard [data-key="starboard"]').textContent()).includes("Waits for you")
+  && (await page.locator('#up-starboard [data-key="plugin:picture-shrinker"]').textContent()).includes("Updates by itself"));
 const autoSwitches = page.locator("#updates-auto").getByRole("switch");
 check("UPD-01", "Update by themselves has a switch for each of the five parts", (await autoSwitches.count()) === 5);
 const auto = page.getByRole("switch", { name: "Starboard: update by itself" });
@@ -2396,7 +2400,7 @@ await page.locator("#up-list-summary", { hasText: "Last checked at" }).waitFor({
 const checkedSays = await page.locator("#up-list-summary").textContent();
 check("UPD-09", "it says in the live region when it checked and what is ready, Jellyfin's plug-ins too", /^Last checked at \d\d:\d\d · \d+ updates available: .*Playback Reporting 20\.0\.0\.0 for Jellyfin/.test(checkedSays), checkedSays);
 check("UPD-09", "focus stays on Check for updates", await page.evaluate(() => document.activeElement?.id === "check-updates-now"));
-check("UPD-09", "Jellyfin's row names the new version", (await page.locator('[data-key="jellyfin-plugins"]').textContent()).includes("Playback Reporting 20.0.0.0"));
+check("UPD-09", "Jellyfin's row names the new version", (await page.locator('#up-starboard [data-key="jellyfin-plugins"]').textContent()).includes("Playback Reporting 20.0.0.0"));
 const readyNow = (checkedSays.match(/(\d+) updates available/) || [])[1];
 check("UPD-09", "Install all updates counts what the check found", (await page.locator("#install-all").textContent()).trim() === `Install all ${readyNow} updates`, readyNow);
 
@@ -2450,7 +2454,7 @@ await page.waitForTimeout(500);
 check("UPD-07", "a part's switch saves at once", (await api("/api/config")).apps_auto_update === true);
 await appsAuto.uncheck();
 await page.waitForTimeout(500);
-const goNow = page.locator('[data-key="starboard"]').getByRole("button", { name: "Update now" });
+const goNow = page.locator('#up-starboard [data-key="starboard"]').getByRole("button", { name: "Update now" });
 check("UPD-02", "a newer release offers Update now on Starboard's row", (await goNow.count()) === 1);
 await goNow.click();
 const ask = page.getByRole("dialog");
@@ -2479,7 +2483,7 @@ check("UPD-03", "the page says how it ended", (await page.locator("#self-update-
 const back = await api("/api/self-update");
 check("UPD-04", "the record says who started it and how it ended", back.update?.by === "you" && back.update?.outcome === "updated", JSON.stringify(back.update));
 // Jellyfin's plug-ins from the same place, with the same password dialog and progress (DASH-422).
-const jfGo = page.locator('[data-key="jellyfin-plugins"]').getByRole("button", { name: "Check for updates and install them" });
+const jfGo = page.locator('#up-starboard [data-key="jellyfin-plugins"]').getByRole("button", { name: "Check for updates and install them" });
 await jfGo.waitFor({ timeout: 5000 }).catch(() => {});
 await jfGo.click();
 await page.getByRole("dialog").locator("input[type=password]").fill(password);
@@ -2751,7 +2755,7 @@ await page.getByText("VPN added").waitFor({ timeout: 10000 });
 check("VPN-04", "the VPN is added back, with Gluetun", (await api("/api/downloads/vpn-state")).on === true);
 
 console.log("\n== LOG-01 Log limits and Delete all logs, by keyboard (DASH-451)");
-await open("settings-general-backup.html#logs");
+await open("settings-logs.html#logs");
 await page.locator("#logs-now").filter({ hasText: /^Now: |no logs/ }).waitFor({ timeout: 10000 });
 const sizeSelect = page.locator("#f-gn-logs-limits-max_mb");  // the shared settings form (DASH-868)
 await sizeSelect.waitFor({ timeout: 10000 });
@@ -2807,7 +2811,7 @@ await addDrive.focus();
 await page.keyboard.press("Enter");
 await page.locator("#cloud-q-signin:visible").waitFor();
 check("CLD-02", "the slide-out opens at the sign-in with focus on its heading, as step 2 of 6", await activeId() === "cloud-q-signin"
-  && /Step 2 of 6/.test(await page.locator(".wizard-progress").innerText()));
+  && /Step 2 of 6/.test(await page.locator("#side-panel .wizard-progress").innerText()));
 await page.locator("#cloud-way").waitFor();
 check("CLD-03", "Google Drive offers both ways to sign in, the same weight", await page.locator("#cloud-way .option-card").count() === 2
   && /Complete on the phone/.test(await page.locator("#cloud-way").innerText()) && /Complete in this browser/.test(await page.locator("#cloud-way").innerText()));

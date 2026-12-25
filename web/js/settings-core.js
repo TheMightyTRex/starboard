@@ -690,7 +690,7 @@ const SETTINGS_STARTS = [["#app-sections", "startManageApps"], ["#general-sectio
   ["#copy-sections", "startCopy"], ["#dispatcharr-sections", "startDispatcharr"], // DASH-228
   ["#kapowarr-sections", "startKapowarr"], // DASH-863
   ["[data-shared-app]", "startSharedPages"], // DASH-857: the Version row and the shared parts on an app's page
-  ["#version-notice", "startAbout"], ["#general-sections", "generalScrollSection"]];
+  ["#version-notice", "startAbout"], ["#about-facts", "startAboutPage"], ["#general-sections", "generalScrollSection"]];  // About: DASH-780
 Promise.all([startPage(), settingsLoaded]).then(async ([session]) => {
   if (!session) { topicsDone(); return; }
   if ($("#releases-list")) { topicsDone(); globalThis.startReleases?.(session.repo); return; }
@@ -698,6 +698,9 @@ Promise.all([startPage(), settingsLoaded]).then(async ([session]) => {
   advancedSwitch();
   watchTopics();
   topicsDone();
+  SharedComponents.setupTabs?.();  // a page with tabs (Settings, Updates: DASH-780)
+  const linkedTab = location.hash && document.querySelector(`[role="tab"][aria-controls="${CSS.escape(location.hash.slice(1))}"]`);
+  if (linkedTab && linkedTab.getAttribute("aria-selected") !== "true") linkedTab.click();  // an old Apps or Plug-ins address opens its tab
   for (const [selector, start] of SETTINGS_STARTS) if ($(selector)) globalThis[start]?.();
   $("#download-rights")?.append(downloadRights());
 });
