@@ -852,11 +852,11 @@ for (const trick of ["//evil.example/", "/%09/evil.example", "https://evil.examp
 
 // RX-01: Reelix's settings (DASH-154): the password is asked, used in a request body only, never kept by the page's
 // storage or put in an address; a site is added, tested and removed again; the unlocked page fits a phone.
-console.log("\n== RX-01 Settings, Reelix");
+console.log("\n== RX-01 Reelix's settings by job (DASH-779)");
 const RXPASS = "made-up-reelix-password-41c2";
 const addresses = [];
 page.on("request", (r) => addresses.push(r.url()));
-await open("settings-reelix.html");
+await open("settings-indexers.html");
 // DASH-775: the first site is made dead in the answer, to check Not working, its reason and Turn off.
 await page.route("**/api/reelix/admin/indexers/open", async (route) => {
   const res = await route.fetch(); const j = await res.json();
@@ -894,6 +894,18 @@ check("RX-01", "the unlocked page does not scroll sideways at 375 wide",
   await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
 await page.setViewportSize({ width: 1280, height: 860 });
 check("RX-01", "the password is never in an address", !addresses.some((a) => a.includes(RXPASS)));
+// DASH-779: the password once for each visit. Another page's Reelix settings open by themselves, with no question.
+await open("settings-download-apps.html");
+await page.locator("section[aria-labelledby=rx-downloadclients-h] .rows").waitFor({ timeout: 15000 }).catch(() => {});
+check("RX-01", "another page's Reelix settings open without asking again", await page.locator("#rx-password").count() === 0
+  && await page.locator("section[aria-labelledby=rx-downloadclients-h] [data-rx-locked]").count() === 0);
+await open("settings-reelix.html");
+await page.locator("#rx-places-h").waitFor({ timeout: 10000 }).catch(() => {});
+check("RX-01", "Settings, Reelix lists where each setting is, with Lock Reelix's settings",
+  await page.locator("section[aria-labelledby=rx-places-h] a", { hasText: "Indexers (sites to search)" }).count() === 1
+  && await page.getByRole("button", { name: /^Lock Reelix/ }).count() === 1);
+await page.getByRole("button", { name: /^Lock Reelix/ }).click().catch(() => {});
+await page.waitForTimeout(500);
 check("RX-01", "the page keeps no copy in browser storage",
   !(await page.evaluate((p) => JSON.stringify({ ...localStorage, ...sessionStorage }).includes(p) || document.cookie.includes(p), RXPASS)));
 

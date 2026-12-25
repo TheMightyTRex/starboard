@@ -7,7 +7,7 @@ person has just typed (the `x-reelix-request` header Reelix wants for cookie sig
 out again. The password is never kept. Since 25 December 2026 (DASH-779, owner's decision 4) the Reelix sign-in itself
 is kept for the visit, in Starboard's memory only: tied to the Starboard session that typed the password, and to its
 address, for 15 minutes unused and an hour at most. Signing out of Starboard, Sign out everywhere, a new password,
-Lock Reelix settings and Reelix refusing the sign-in all drop it. The browser keeps nothing. The security look is in
+Lock Reelix's settings and Reelix refusing the sign-in all drop it. The browser keeps nothing. The security look is in
 the owner's notes (design/REELIX-PASSWORD-ONCE-SECURITY-2026-12-25.md).
 
 The forms come from Reelix itself: `/{kind}/schema` describes each kind of setting, so a field Reelix adds shows in
@@ -391,7 +391,7 @@ def route(handler, method, path):
     m = _ROUTE.match(path)
     if method == "GET" and path == "/api/reelix/admin/about":
         return handler.json(200, {**about(app), "held": held(handler)})
-    if method == "POST" and path == "/api/reelix/admin/visit/forget":  # Lock Reelix settings (DASH-779)
+    if method == "POST" and path == "/api/reelix/admin/visit/forget":  # Lock Reelix's settings (DASH-779)
         hold = hold_for(handler)
         forget(hold[0] if hold else "")
         return handler.json(200, {"held": False})

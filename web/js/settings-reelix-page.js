@@ -26,7 +26,7 @@ function reelixPlaces() {
   api("/api/reelix/admin/about").then((a) => {
     if (!a.held) return;
     const said = el("p", { class: "small muted", "aria-live": "polite" });
-    const b = el("button", { type: "button", class: "btn" }, icon("lock"), "Lock Reelix settings");
+    const b = el("button", { type: "button", class: "btn" }, icon("lock"), "Lock Reelix's settings");
     b.addEventListener("click", async () => {
       try { await api("/api/reelix/admin/visit/forget", { method: "POST", body: {} }); b.remove(); said.textContent = "Locked. Reelix asks for its password again next time."; }
       catch (err) { said.textContent = err.message; }

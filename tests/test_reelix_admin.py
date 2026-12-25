@@ -409,7 +409,7 @@ class RouteTest(StandInTest):
         self.assertEqual((resp.status, out["items"]), (200, []))
         self.assertEqual(self.state.logins, 1)  # asked once
         self.assertFalse(any(PASSWORD in repr(v) for v in reelix_admin._held.values()))
-        # Lock Reelix settings ends it, and so does signing out of Starboard
+        # Lock Reelix's settings ends it, and so does signing out of Starboard
         self.assertEqual(self.request("POST", "/api/reelix/admin/visit/forget", {})[0].status, 200)
         self.until(lambda: self.state.logouts == 1)
         self.assertEqual(self.request("POST", "/api/reelix/admin/indexers/open", {})[0].status, 401)
