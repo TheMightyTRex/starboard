@@ -1018,18 +1018,18 @@ function connectGuide(state, apps) {
       has("qbittorrent") || has("nzbget") || has("sabnzbd") ? ", and your download apps are connected" : "", ". Then:",
       el("ul", {}, ...[
         // Until the set-ups ask for it (DASH-178), the TMDB key is the one setting still made in Reelix's own pages.
-        el("li", {}, "Films and series information: add a free TMDB key, from themoviedb.org, in ",
-          el("a", { href: "/settings-quality.html#rx-basics-h", text: "Settings, Find and download, Language and picture quality" }), ", if you did not give it in the Films and series step."),
-        el("li", {}, "Sites to search: the ones you chose are added. Each one's state, and the way to add more, is in ",
-          el("a", { href: "/settings-indexers.html", text: "Settings, Find and download, Indexers" }), "."),
+        el("li", {}, "Films and series information: add a free TMDB key, from themoviedb.org, in Settings, Find and download, ",
+          el("a", { href: "/settings-quality.html#rx-basics-h", text: "Language and picture quality" }), ", if you did not give it in the Films and series step."),
+        el("li", {}, "Sites to search: the ones you chose are added. Each one's state, and the way to add more, is in Settings, Find and download, ",
+          el("a", { href: "/settings-indexers.html", text: "Indexers" }), "."),
         has("jellyfin") || has("audiobookshelf") ? el("li", {}, `Reelix is connected to ${[has("jellyfin") ? "Jellyfin" : "", has("audiobookshelf") ? "Audiobookshelf" : ""].filter(Boolean).join(" and ")}, so new things show up there at once. Check it, or connect again, in `,
-          el("a", { href: "/settings-jellyfin.html#rx-mediaservers", text: "Settings, Watch and listen, Media server" }), ".") : null,
+          "Settings, Watch and listen, ", el("a", { href: "/settings-jellyfin.html#rx-mediaservers", text: "Media server" }), ".") : null,
       ].filter(Boolean))));
   }
   if (has("qbittorrent") && has("reelix")) {
     steps.push(el("li", {}, el("strong", { text: "qBittorrent. " }), open("qbittorrent"), ". Starboard gave it a password of its own and saved it in Reelix, so nothing to do. ",
-      "To sign in to qBittorrent yourself, choose a new password in its Options, Web UI, then change it for Reelix in ",
-      el("a", { href: "/settings-download-apps.html#rx-downloadclients", text: "Settings, Find and download, Download apps" }), "."));
+      "To sign in to qBittorrent yourself, choose a new password in its Options, Web UI, then change it for Reelix in Settings, Find and download, ",
+      el("a", { href: "/settings-download-apps.html#rx-downloadclients", text: "Download apps" }), "."));
   } else if (has("qbittorrent")) {
     steps.push(el("li", {}, el("strong", { text: "qBittorrent. " }), open("qbittorrent"), ". Its first password is in its log (on the server: ", code("docker logs qbittorrent"),
       "). Sign in as ", code("admin"), ", then choose your own password in Options, Web UI. In Options, Downloads, set the default save path to ", code("/data/downloads/torrents"), "."));
@@ -1082,8 +1082,8 @@ function connectGuide(state, apps) {
   }
   steps.push(el("li", {}, el("strong", { text: "Starboard. " }), "In ", el("a", { href: "/settings.html", text: "Manage apps" }), ", give each app its API key, so Search, Downloads and Coming up work."));
   if (state.moving.has("reelix") || state.moving.has("takeover")) steps.push(el("li", {}, state.moving.has("reelix") ? "Move your apps into Reelix, then let Starboard run them: in Apps you already run, once Reelix has set itself up, or later in " : "Let Starboard run the apps you already have: in Apps you already run, or later in ",
-    el("a", { href: "/settings-install.html#in-takeover-h", text: "Settings, Set up your server, Your install, Apps you already run" }), "."));
-  if (state.moving.has("history")) steps.push(el("li", {}, "Import watch history: ", el("a", { href: "/settings-jellyfin.html", text: "Settings, Watch and listen, Media server" }), "."));
+    "Settings, Set up your server, ", el("a", { href: "/settings-install.html#in-takeover-h", text: "Your install, Apps you already run" }), "."));
+  if (state.moving.has("history")) steps.push(el("li", {}, "Import watch history: ", "Settings, Watch and listen, ", el("a", { href: "/settings-jellyfin.html", text: "Media server" }), "."));
   if (state.moving.has("settings")) steps.push(el("li", {}, "Copy settings from your old apps: ", el("a", { href: "/copy-settings.html", text: "Copy app settings" }), "."));
   if (state.moving.has("listening")) steps.push(el("li", {}, "Copy listening progress once Audiobookshelf has scanned in your books: ", el("a", { href: "/settings-audiobookshelf.html", text: "Settings, Apps, Audiobookshelf" }), "."));
   return [el("h3", { text: "Connect your apps, in this order" }),
