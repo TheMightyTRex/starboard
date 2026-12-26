@@ -108,11 +108,11 @@ In the help centre: [Everything Starboard does](https://themightytrex.github.io/
 
 ## How light is it
 
-Measured on one server on 15 and 16 December 2026, each app alone in Docker, **idle, with an empty library**. Starboard and both Reelix apps were read again on 16 December:
+Measured on one server on 15 and 16 December 2026, each app alone in Docker, **idle, with an empty library**. Starboard and both Reelix apps were read again on 16 December, and Starboard 1.0.0 on 26 December:
 
 | App | Memory (MiB) | Processor (% of one core) | What it does |
 |---|---|---|---|
-| **Starboard 0.46.1** | **14.4** | 0.05 | Set-up, dashboard, alerts, backups, plug-ins |
+| **Starboard 1.0.0** | **14.6** | 0.05 | Set-up, dashboard, alerts, backups, plug-ins |
 | **Reelix Lite 0.8.7** | **15.2** (15.0 to 15.4) | 0.08 | Finds, downloads and sorts films, series, music and books; takes requests |
 | **Reelix 0.8.7, full** | **26.6** | 0.09 | The same, with YouTube and Spotify downloads |
 | Sonarr, Radarr, Lidarr, Prowlarr, Seerr | 605.0 together (73.1, 89.0, 103.2, 80.7, 259.0) | 1.42 together | The same jobs, as 5 separate apps |
@@ -120,7 +120,7 @@ Measured on one server on 15 and 16 December 2026, each app alone in Docker, **i
 | Bazarr 1.6.3 | 216.3 | 0.10 | Subtitles. Reelix does not get them, so every install keeps Bazarr |
 | qBittorrent / NZBGet | 7.8 / 7.0 | 0.03 / 0.01 | Downloads. Starboard sets them up and shows them |
 
-Starboard and Reelix Lite together idled in about 30 MiB. The five apps they replace used 340 to 890 MiB, depending on
+Starboard 1.0.0 starts in 0.431 seconds. Starboard and Reelix Lite together idled in about 30 MiB. The five apps they replace used 340 to 890 MiB, depending on
 how you measure, in 5 containers instead of 2. Of the 36 plug-ins that run a container,
 22 idled in 12 to 20 MiB.
 
