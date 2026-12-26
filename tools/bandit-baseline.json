@@ -1,0 +1,28 @@
+{
+ "accepted": "Bandit B324 in starboard/plugin_app_ops.py (the Navidrome sign-in token) is accepted on purpose. The Subsonic API requires the token as MD5 of the password and a fresh salt, so no other hash can work. A nosec mark or usedforsecurity=False on that line would raise a high CodeQL alert, so the line stays as it is. Accepted for the 1.0.0 release gate (DASH-833). Any other Bandit finding still fails the scan.",
+ "results": [
+  {
+   "code": "621     salt = secrets.token_hex(8)\n622     token = hashlib.md5((password + salt).encode(\"utf-8\")).hexdigest()  # noqa: S324 - the Subsonic API's own scheme\n623     return urllib.parse.urlencode({\"u\": user, \"t\": token, \"s\": salt, \"v\": SUBSONIC_VERSION, \"c\": \"Starboard\", \"f\": \"json\"})\n",
+   "col_offset": 12,
+   "end_col_offset": 58,
+   "filename": "/src/starboard/plugin_app_ops.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 327,
+    "link": "https://cwe.mitre.org/data/definitions/327.html"
+   },
+   "issue_severity": "HIGH",
+   "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+   "line_number": 622,
+   "line_range": [
+    622
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html",
+   "test_id": "B324",
+   "test_name": "hashlib"
+  }
+ ],
+ "metrics": {},
+ "errors": [],
+ "generated_at": "2026-12-26T12:49:10Z"
+}

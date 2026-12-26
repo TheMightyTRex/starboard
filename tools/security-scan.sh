@@ -89,9 +89,9 @@ GIT_COMMON=$(git rev-parse --path-format=absolute --git-common-dir)
 docker run --rm -v "$PWD:/repo:ro" -v "$GIT_COMMON:$GIT_COMMON:ro" zricethezav/gitleaks:v8.28.0 git /repo --no-banner --redact
 result $? "Gitleaks"
 
-say "Bandit: medium and high"
+say "Bandit: medium and high (tools/bandit-baseline.json lists the one accepted finding and its reason)"
 docker run --rm -v "$PWD:/src:ro" python:3.12.16-alpine3.24 sh -c \
-  "pip install -q bandit==1.9.4 >/dev/null 2>&1 && bandit -q -r /src/starboard -ll 2>/dev/null"
+  "pip install -q bandit==1.9.4 >/dev/null 2>&1 && bandit -q -r /src/starboard -ll -b /src/tools/bandit-baseline.json 2>/dev/null"
 result $? "Bandit"
 
 say "ShellCheck"
