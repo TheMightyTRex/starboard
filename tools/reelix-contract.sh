@@ -39,6 +39,17 @@ if [ "$(docker inspect -f '{{.State.Running}}' bench-rxcat-reelix 2>/dev/null)" 
 else
   python3 "$bench" down >/dev/null 2>&1 || true  # a half-made bench from a stopped run
   started=1
+  # The bench needs two networks. run_bench.py makes them without checking, so when Docker's predefined address pools
+  # are full ("all predefined address pools have been fully subnetted") the front network is missing and Reelix fails
+  # with "network bench-rxcat-net-front not found". Make them here first, falling back to small fixed subnets outside
+  # the predefined pools; run_bench.py then finds them already made, and its "down" removes them by name.
+  for spec in "bench-rxcat-net --internal 10.231.231.0/28" "bench-rxcat-net-front - 10.231.231.16/28"; do
+    read -r name flag subnet <<<"$spec"; [ "$flag" = - ] && flag=""
+    if ! err="$(docker network create $flag "$name" 2>&1 >/dev/null)"; then
+      err2="$(docker network create $flag --subnet "$subnet" "$name" 2>&1 >/dev/null)" ||
+        { echo "Could not make the bench network $name: $err; with $subnet: $err2" >&2; python3 "$bench" down >/dev/null 2>&1; exit 1; }
+    fi
+  done
   python3 "$bench" up || { python3 "$bench" down >/dev/null 2>&1; echo "The Reelix bench did not start" >&2; exit 1; }
 fi
 python3 "$bench" contract; status=$?
