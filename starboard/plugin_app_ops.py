@@ -619,7 +619,7 @@ def _headers(app_entry, key):
 def subsonic_query(user, password):
     """The Subsonic sign-in for one call (API 1.36): the user, a fresh salt and MD5(password + salt), never the password."""
     salt = secrets.token_hex(8)
-    token = hashlib.md5((password + salt).encode("utf-8"), usedforsecurity=False).hexdigest()  # the Subsonic API's own scheme, not our security
+    token = hashlib.md5((password + salt).encode("utf-8")).hexdigest()  # noqa: S324 - the Subsonic API's own scheme
     return urllib.parse.urlencode({"u": user, "t": token, "s": salt, "v": SUBSONIC_VERSION, "c": "Starboard", "f": "json"})
 
 
