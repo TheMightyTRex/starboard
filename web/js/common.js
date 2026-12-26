@@ -1174,8 +1174,10 @@ function showVersion(version, repo, latest) {
             el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))),
           notes,
           repo ? link(`https://github.com/${repo}`, "GitHub repository", true) : null,
-          // A newer release adds "Upgrade available" to About and updates, in words and with the update dot.
-          el("li", {}, el("a", { href: "/settings-updates.html", "data-footer-updates": true }, "About and updates",
+          // About opens the About page and Updates the Updates page (DASH-783: one link opened Updates for both). A newer
+          // release adds "Upgrade available" to Updates, in words and with the update dot.
+          el("li", {}, el("a", { href: "/settings-about.html" }, "About")),
+          el("li", {}, el("a", { href: "/settings-updates.html", "data-footer-updates": true }, "Updates",
             newer ? el("span", { class: "site-footer__upgrade" }, el("span", { class: "update-dot", "aria-hidden": "true" }),
               el("span", { class: "visually-hidden", text: ", " }), STATUS.updateAvailable[0]) : null))))),
       maker));

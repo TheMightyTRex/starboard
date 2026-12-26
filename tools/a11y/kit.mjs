@@ -5,6 +5,22 @@ import { chromium } from "playwright";
 import fs from "fs";
 import { labelInName } from "./voice.mjs";
 
+// The one axe-core WCAG 2.2 AA scan, shared by the keyboard tasks and tools/a11y/a11y.mjs (DASH-783). A page is read
+// from the top, then put back: after a Tab walk the breadcrumbs can sit half under the sticky header, and axe
+// target-size then measures a covered link (DASH-782). The rule stays on. An open slide-out or dialog is scanned on its
+// own: the page behind it belongs to the page's own scan.
+export async function axeRun(page, AXE) {
+  await page.addScriptTag({ content: AXE });
+  return page.evaluate(async () => {
+    const y = window.scrollY;
+    if (!document.querySelector("#side-panel, dialog[open]")) { window.scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => r())); }
+    const res = await window.axe.run(document.querySelector("#side-panel, dialog[open]") || document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] });
+    window.scrollTo(0, y);
+    return res.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length,
+      where: v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ") }));
+  });
+}
+
 export async function start() {
   const base = process.env.BASE;
   const password = fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim();
@@ -120,17 +136,7 @@ export async function start() {
 
   // axe-core WCAG 2.2 AA and the voice-control name check on what is on screen now (a wizard step, a dialog, a slide-out).
   const scan = async (id, what) => {
-    await page.addScriptTag({ content: AXE });
-    const v = await page.evaluate(async () => {
-      // A page is read from the top, then put back: after a Tab walk the breadcrumbs can sit half under the sticky
-      // header, and axe target-size then measures a covered link (DASH-782). The rule stays on.
-      const y = window.scrollY;
-      if (!document.querySelector("#side-panel, dialog[open]")) { window.scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => r())); }
-      // An open slide-out or dialog is scanned on its own: the page behind it belongs to the page's own scan.
-      const res = await window.axe.run(document.querySelector("#side-panel, dialog[open]") || document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] });
-      window.scrollTo(0, y);
-      return res.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`);
-    });
+    const v = (await axeRun(page, AXE)).map((x) => `${x.id} (${x.nodes}): ${x.where.split(" | ").slice(0, 2).join(" | ")}`);
     check(id, `${what}: axe finds nothing`, v.length === 0, v.join("; "));
     const names = await page.evaluate(labelInName);
     for (const m of names) console.log(`VOICE ${what} | ${m.selector} | shows "${m.visible}" | named "${m.name}"`);

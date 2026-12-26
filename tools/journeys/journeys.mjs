@@ -9,7 +9,7 @@ const password = fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim();
 const PAGES = ["index.html", "apps-services.html", "search.html", "downloads.html", "downloads-requests.html",
   "upcoming.html", "system.html", "system-storage.html", "system-disks.html", "system-monitor.html", "system-busy.html", "system-network.html",
   "system-logs.html", "settings-general-backup.html", "settings.html", "settings-general.html", "settings-security.html",
-  "settings-general-alerts.html", "settings-updates.html", "settings-releases.html", "settings-about.html", "settings-logs.html", "settings-indexers.html", "settings-download-apps.html", "settings-quality.html", "settings-folders.html", "settings-reelix-extras.html", "settings-general-performance.html", "settings-jellyfin.html",
+  "settings-general-alerts.html", "settings-updates.html", "settings-releases.html", "settings-about.html", "settings-logs.html", "settings-indexers.html", "settings-download-apps.html", "settings-quality.html", "settings-folders.html", "settings-reelix-extras.html", "settings-media-extras.html", "settings-general-performance.html", "settings-jellyfin.html",
   "settings-audiobookshelf.html", "copy-settings.html", "install-apps.html", "setup-guide.html", "bring-in.html", "upgrade.html", "settings-install.html",
   // The Library, from the made-up Reelix (DASH-163)
   "library-tv.html", "library-tv-networks.html", "library-films.html", "library-films-collections.html", "library-music.html",
@@ -1061,8 +1061,8 @@ check("FOOT-01", "the version at the bottom of the side menu links to Settings, 
   /^(Starboard version )?v\d+\.\d+\.\d+(, update available: version \d+\.\d+\.\d+)?$/.test((await page.locator(".rail__end a.rail__version [data-version-short]").textContent()).trim())
   && (await page.locator(".rail__end a.rail__version").getAttribute("href")) === "/settings-updates.html");
 const footLinks = await page.locator(".site-footer .site-footer__links a").evaluateAll((as) => as.map((a) => a.childNodes[0].textContent.trim()));
-check("FOOT-01", "the footer links are Help, Discord support server, Plug-in store, Release notes, GitHub repository, About and updates",
-  footLinks.join("|") === "Help|Discord support server|Plug-in store|Release notes|GitHub repository|About and updates", footLinks.join(", "));
+check("FOOT-01", "the footer links are Help, Discord support server, Plug-in store, Release notes, GitHub repository, About, Updates",
+  footLinks.join("|") === "Help|Discord support server|Plug-in store|Release notes|GitHub repository|About|Updates", footLinks.join(", "));
 const maker = page.locator(".site-footer > a.site-footer__maker");
 check("FOOT-01", "TheMightyTRexUK is on the right, one link to the GitHub profile, with the dinosaur mark",
   (await maker.count()) === 1 && (await maker.getAttribute("href")) === "https://github.com/TheMightyTRex"
@@ -1074,8 +1074,8 @@ const upgradeText = (latest) => page.evaluate((l) => {
   showVersion("0.16.5", "TheMightyTRex/starboard", l);
   return document.querySelector("[data-footer-updates]").textContent;
 }, latest);
-check("FOOT-02", "About and updates says Update available when a newer release is out", /About and updates, ?Update available/.test(await upgradeText("99.0.0")));
-check("FOOT-02", "and says nothing more when Starboard is up to date", (await upgradeText("0.16.5")).trim() === "About and updates");
+check("FOOT-02", "Updates says Update available when a newer release is out", /Updates, ?Update available/.test(await upgradeText("99.0.0")));
+check("FOOT-02", "and says nothing more when Starboard is up to date", (await upgradeText("0.16.5")).trim() === "Updates");
 const signedOut = await (await browser.newContext()).newPage();
 await signedOut.goto(`${base}/login.html`, { waitUntil: "networkidle" });
 await signedOut.waitForTimeout(500);
