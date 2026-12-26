@@ -23,6 +23,12 @@ hidden Linux computer of its own, and Starboard cannot work properly through it.
   any computer or phone at home can open it. Read
   [Open Starboard from a phone or another computer](open-from-another-device.md).
 
+![Windows PowerShell connecting to the Linux server starboard-pi with ssh, with the command outlined](../images/windows-and-mac-1-windows.png)
+
+![The Terminal on a Mac connecting to the Linux server starboard-pi with ssh, with the command outlined](../images/windows-and-mac-2-mac.png)
+
+![The Starboard dashboard in a browser, with its heading outlined: any computer at home can open it, with example data](../images/windows-and-mac-3-browser.png)
+
 ## Windows with WSL: untested
 
 WSL (Windows Subsystem for Linux) runs Linux inside Windows. Some people may get Starboard working there, but it has

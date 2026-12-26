@@ -57,6 +57,8 @@ Starboard lists the files in the backup folder that end in `.zip`, `.tar`, `.tar
    sudo chown "$USER" /srv/starboard-jobs/requests
    ```
 
+   ![The commands that make the folders and give the requests folder to sam (steps 1 and 2) outlined](../images/back-up-the-server-1-folders.png)
+
 3. Write the job's script. This command opens a new file in a text editor:
 
    ```bash
@@ -140,6 +142,8 @@ Starboard lists the files in the backup folder that end in `.zip`, `.tar`, `.tar
    sudo systemctl enable --now starboard-backup.path
    ```
 
+   ![The command that turns on the path unit (step 7) outlined, and the path unit waiting for a request](../images/back-up-the-server-2-path.png)
+
 8. Show the folders to Starboard. In the Starboard folder, open `compose.override.yaml` (create it if it is
    not there):
 
@@ -172,6 +176,8 @@ Starboard lists the files in the backup folder that end in `.zip`, `.tar`, `.tar
     ```
 
 11. Go to **Settings**, then **Keep it healthy**, then **Backups**, select the tab **The whole server**, and select **Back up the server now**.
+
+   ![Settings, Backups, with The whole server tab (step 11) outlined, with example data](../images/back-up-the-server-3-button.png)
 
 The status shows **Starting**, then **Backing up now**, then **Complete** or **Failed**. The server picks up the
 request within a minute. The new file then appears in the list of server backups.

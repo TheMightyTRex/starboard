@@ -28,6 +28,8 @@ q2: Which backup do you have?
 - On **System**, **Storage**, **Disk health**, the disk shows **Failing** or **Needs attention**, or is not listed.
 - Apps report films or episodes as missing.
 
+![System, Storage, Pool, with Disks in the pool outlined, where each disk shows its state, with example data](../images/a-pool-drive-has-failed-1-disks.png)
+
 ## What to do first
 
 1. Stop the apps from searching for the missing files again: pause your download apps, or stop Reelix, until the
@@ -40,6 +42,8 @@ q2: Which backup do you have?
 Fit a new disk at least as big as the failed one, and follow the SnapRAID manual's steps to recover a failed disk
 (`snapraid fix`). Starboard does not do this step for you yet. Files added since the last nightly check cannot be
 rebuilt.
+
+![System, Storage, Pool, with Backup disks and the parity disk outlined, with example data](../images/a-pool-drive-has-failed-2-parity.png)
 
 ## With a copy disk
 
@@ -55,6 +59,8 @@ disk.
 - Take the failed disk out of the pool once its files are back. Read
   [Take a disk out of the pool](take-a-drive-out-of-the-pool.md).
 - If you have no backup disk, add one. Read [Use a disk as a backup disk](use-a-drive-as-a-backup-drive.md).
+
+![System, Overview, with Needs attention outlined, with example data](../images/a-pool-drive-has-failed-3-attention.png)
 
 ## Find out more
 

@@ -25,9 +25,16 @@ command you enter runs there.
    ssh sam@starboard-pi.local
    ```
 
+   ![The ssh command for sam at starboard-pi.local in a terminal on another computer (step 2) outlined](../images/connect-with-ssh-1-command.png)
+
 3. The first time, SSH asks whether you trust this computer and shows a long code. Enter `yes` and press
    Enter.
+
+   ![SSH asking whether to trust the computer, with the answer yes (step 3) outlined](../images/connect-with-ssh-2-trust.png)
+
 4. Enter the server's password and press Enter. Nothing appears while you type: that is normal.
+
+   ![SSH asking for the server's password (step 4) outlined, then the server's own prompt](../images/connect-with-ssh-3-password.png)
 
 You are connected when the terminal shows the server's name before the cursor, such as
 `sam@starboard-pi:~ $`.

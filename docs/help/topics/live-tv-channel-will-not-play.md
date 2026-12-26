@@ -33,12 +33,16 @@ q2: Which channels will not play?
 Go to **Settings**, then **Apps and plug-ins**, then **Plug-ins**, and find **Live TV**. Check that it is **Active**. If it says **Did not
 start** or **Inactive**, select **Turn on**. The **Live TV** card on the dashboard says whether the last run worked.
 
+![Live TV's General tab, with State, Active, outlined, with example data](../images/live-tv-channel-will-not-play-1-state.png)
+
 ## Let Jellyfin reach Starboard
 
 If Pluto TV channels do not play, or channels have no logos, Jellyfin cannot reach Starboard, which serves both to
 Jellyfin. Open **Address Jellyfin uses to reach Starboard** in a browser on the computer Jellyfin runs on. If it does
 not open, change the address, or make Starboard open to your home network. Read [Choose who can open
 Starboard](choose-who-can-open-starboard.md).
+
+![Live TV's Settings, with Address Jellyfin uses to reach Starboard outlined, with example data](../images/live-tv-channel-will-not-play-2-address.png)
 
 ## Put the FFmpeg fix back
 
@@ -50,6 +54,8 @@ back. Read [Install apps with Starboard](install-apps.md).
 
 If one channel stopped while others play, it may have stopped at its source. Select **Run Live TV now** in the
 **Live TV** section. Live TV tests every channel and drops the ones that do not play from your connection.
+
+![Live TV's Actions, with Run Live TV now outlined, with example data](../images/live-tv-channel-will-not-play-3-run.png)
 
 ## Refresh the guide in Jellyfin
 

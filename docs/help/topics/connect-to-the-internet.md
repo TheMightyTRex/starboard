@@ -31,6 +31,8 @@ ready to run the Run first script.
    - **"Temporary failure in name resolution" or "Network is unreachable":** the server is not online. Follow the
      section for your connection on this page.
 
+   ![The ping command, with 3 packets transmitted, 3 received, 0% packet loss (step 2) outlined](../images/connect-to-the-internet-1-ping.png)
+
 ## Connect with Wi-Fi on a desktop
 
 On Linux Mint and on Raspberry Pi OS with the desktop, the network icon shows the Wi-Fi networks nearby.
@@ -83,6 +85,8 @@ These use a program called NetworkManager, which you control with the `nmcli` co
    nmcli device wifi list
    ```
 
+   ![nmcli device wifi list, with the Wi-Fi networks the server can find (step 1) outlined](../images/connect-to-the-internet-2-list.png)
+
 2. Connect to yours, with its name in place of `My network`. Keep the quotes:
 
    ```bash
@@ -90,6 +94,9 @@ These use a program called NetworkManager, which you control with the `nmcli` co
    ```
 
 3. When it asks for the password, enter it and press Enter. Nothing appears as you enter it.
+
+   ![nmcli connecting to My network, with the line that says it is connected (step 3) outlined](../images/connect-to-the-internet-3-connect.png)
+
 4. Check now with the `ping` command. The server connects by itself every time it starts.
 
 ## Connect with Wi-Fi in the terminal on Ubuntu Server

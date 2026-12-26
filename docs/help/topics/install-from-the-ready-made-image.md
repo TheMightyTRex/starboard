@@ -33,6 +33,8 @@ to answer. At the end, Starboard is running and you have the set-up code for cho
    curl -fsSLO https://raw.githubusercontent.com/TheMightyTRex/starboard/main/compose.image.yaml
    ```
 
+   ![The commands that make the starboard folder, download the Compose file and make the data folder (steps 1 to 4) outlined](../images/install-from-the-ready-made-image-1-download.png)
+
 4. Make the `data` folder, where Starboard keeps its settings. Making it yourself, before Starboard starts, means
    the folder belongs to you:
 
@@ -51,6 +53,8 @@ to answer. At the end, Starboard is running and you have the set-up code for cho
    ```bash
    id -g
    ```
+
+   ![id -u and id -g, each printing 1000 (steps 5 and 6) outlined](../images/install-from-the-ready-made-image-2-ids.png)
 
 7. If both are `1000`, go to Step 8. If not, or to set your time zone, change the Compose file. Open it in the text
    editor nano:
@@ -80,6 +84,8 @@ to answer. At the end, Starboard is running and you have the set-up code for cho
 
    Find the line "No password yet. Open the dashboard and enter this set-up code:". The code is at the end of it.
 
+   ![Starboard started and its log, with the line that gives the set-up code (step 9) outlined](../images/install-from-the-ready-made-image-3-code.png)
+
 10. In a browser on this computer, open `http://localhost:8095`. Enter the set-up code and choose your password. Read
     [Create your password and sign in](create-your-password.md).
 
@@ -99,7 +105,6 @@ that explains it. To turn one on, follow
   ```bash
   stat -c %g /var/run/docker.sock
   ```
-
 
 ## Things to note
 

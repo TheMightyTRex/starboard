@@ -1,0 +1,58 @@
+{
+ "shots": [
+  {
+   "topic": "start-on-linux-mint",
+   "file": "start-on-linux-mint-1-command.png",
+   "page": "terminal/start-mint.html",
+   "width": 1280,
+   "height": 300,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 3,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The Run first command with curl in the terminal (step 3) outlined"
+  },
+  {
+   "topic": "start-on-linux-mint",
+   "file": "start-on-linux-mint-2-answers.png",
+   "page": "terminal/terminal-what-to-set-up.html",
+   "width": 1000,
+   "height": 600,
+   "marks": [
+    {
+     "t": "$#installs",
+     "step": 4,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "A Run first question with its recommended answer marked (step 4) outlined"
+  },
+  {
+   "topic": "start-on-linux-mint",
+   "file": "start-on-linux-mint-3-done.png",
+   "page": "terminal/run-first-done.html",
+   "width": 1000,
+   "height": 600,
+   "marks": [
+    {
+     "t": "$#open",
+     "side": "right",
+     "tail": 90
+    }
+   ],
+   "steps": [],
+   "alt": "The Done step, with the Open Starboard box of addresses outlined"
+  }
+ ]
+}

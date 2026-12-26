@@ -28,6 +28,8 @@ folder, or move it somewhere safe, so you can bring your settings back if you ch
 
    Starboard stops and no longer starts when the computer starts.
 
+   ![docker compose down, with the container and network removed (step 2) outlined](../images/remove-starboard-1-down.png)
+
 ## Steps if you installed with --native
 
 1. Stop Starboard and stop it starting with the computer:
@@ -35,6 +37,8 @@ folder, or move it somewhere safe, so you can bring your settings back if you ch
    ```bash
    systemctl --user disable --now starboard
    ```
+
+   ![The command that stops Starboard and stops it starting with the computer, with what it removed (step 1) outlined](../images/remove-starboard-2-native.png)
 
 ## Steps if you used the ready-made image
 
@@ -68,6 +72,8 @@ so remove it too.
    ```
 
    It says "Removed the Disk health timer". The reports it already saved stay in the `smart` folder.
+
+   ![deploy/install-smart.sh --remove, with Removed the Disk health timer (step 2) outlined](../images/remove-starboard-3-smart.png)
 
 If you set up Disk pools, remove the pool helper too, with `sudo deploy/install-pool.sh --remove`. Your pool and the
 files on its disks stay as they are.

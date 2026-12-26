@@ -33,6 +33,12 @@ your server from another computer](connect-with-ssh.md).
 8. Save the settings, choose **Yes** to apply them, and confirm that the card may be erased.
 9. When Imager says it has finished, take the card out, put it in the Pi and connect the power.
 
+   ![The Pi's first start, with starboard-pi login: and the user sam from the settings in Imager (step 9) outlined](../images/prepare-a-raspberry-pi-1-first-start.png)
+
+   ![ping on the Pi, with 0% packet loss outlined: the Wi-Fi or cable works](../images/prepare-a-raspberry-pi-2-online.png)
+
+   ![The Pi's model and aarch64, which shows the 64-bit system, outlined](../images/prepare-a-raspberry-pi-3-model.png)
+
 The Pi takes a few minutes to start the first time. It is ready when its green light stops flashing.
 Next, follow [Start Starboard on Raspberry Pi OS](start-on-raspberry-pi-os.md#steps).
 

@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "install-docker",
+   "file": "install-docker-1-script.png",
+   "page": "terminal/docker-script.html",
+   "width": 1280,
+   "height": 620,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 1,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    1
+   ],
+   "alt": "Docker's install script running in the terminal, with the command (step 1) outlined"
+  },
+  {
+   "topic": "install-docker",
+   "file": "install-docker-2-group.png",
+   "page": "terminal/docker-group.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The usermod command that lets the user sam run Docker (step 2) outlined, and docker in the list of groups after signing in again"
+  },
+  {
+   "topic": "install-docker",
+   "file": "install-docker-3-check.png",
+   "page": "terminal/docker-check.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#ok",
+     "step": 4,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "docker compose version, with the version Docker Compose printed (step 4) outlined"
+  }
+ ]
+}

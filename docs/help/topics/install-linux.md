@@ -61,6 +61,9 @@ for the minimum and recommended computer for each.
 6. When the installer says it has finished, remove the USB stick and let the computer restart.
 7. Sign in with your user name and password. On Debian and Ubuntu Server, a line ending in `$` appears: that is
    the terminal, ready for commands. On Linux Mint, open a terminal from **Menu**, **Terminal**.
+
+   ![A new Debian computer after signing in, with the line ending in $ (step 7) outlined](../images/install-linux-1-sign-in.png)
+
 8. Install the updates that came out after your installer file. It asks for your password:
 
    ```bash
@@ -69,6 +72,8 @@ for the minimum and recommended computer for each.
 
    When it asks "Do you want to continue?", enter `y` and press Enter.
 
+   ![The update command in the terminal, with Do you want to continue? (step 8) outlined](../images/install-linux-2-updates.png)
+
 9. Write down the computer's address on your network, to connect from another computer later:
 
    ```bash
@@ -76,6 +81,8 @@ for the minimum and recommended computer for each.
    ```
 
    The first group of four numbers, such as `192.168.1.20`, is its address.
+
+   ![The hostname -I command, with the computer's address 192.168.1.20 (step 9) outlined](../images/install-linux-3-address.png)
 
 ## Things to note
 

@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "remove-starboard",
+   "file": "remove-starboard-1-down.png",
+   "page": "terminal/remove-installer.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#down",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "docker compose down, with the container and network removed (step 2) outlined"
+  },
+  {
+   "topic": "remove-starboard",
+   "file": "remove-starboard-2-native.png",
+   "page": "terminal/remove-native.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 1,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    1
+   ],
+   "alt": "The command that stops Starboard and stops it starting with the computer, with what it removed (step 1) outlined"
+  },
+  {
+   "topic": "remove-starboard",
+   "file": "remove-starboard-3-smart.png",
+   "page": "terminal/remove-smart.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "deploy/install-smart.sh --remove, with Removed the Disk health timer (step 2) outlined"
+  }
+ ]
+}

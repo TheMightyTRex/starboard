@@ -1,0 +1,57 @@
+{
+ "shots": [
+  {
+   "topic": "starboard-does-not-open",
+   "file": "starboard-does-not-open-1-running.png",
+   "page": "terminal/open-ps.html",
+   "width": 1280,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#row",
+     "step": 1,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    1
+   ],
+   "alt": "docker compose ps, with Starboard Up 2 hours (step 1) outlined"
+  },
+  {
+   "topic": "starboard-does-not-open",
+   "file": "starboard-does-not-open-2-firewall.png",
+   "page": "terminal/open-firewall.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#allow",
+     "step": null,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [],
+   "alt": "ufw status, then ufw allow 8095/tcp with Rule added outlined"
+  },
+  {
+   "topic": "starboard-does-not-open",
+   "file": "starboard-does-not-open-3-log.png",
+   "page": "terminal/open-logs.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#log",
+     "step": null,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [],
+   "alt": "Starboard's messages, with the last lines that say what went wrong outlined"
+  }
+ ]
+}

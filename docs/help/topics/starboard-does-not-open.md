@@ -55,6 +55,8 @@ q3: What does the phone or other computer show?
    docker compose -f compose.image.yaml ps
    ```
 
+   ![docker compose ps, with Starboard Up 2 hours (step 1) outlined](../images/starboard-does-not-open-1-running.png)
+
 2. If it is not running, start it:
 
    ```bash
@@ -88,6 +90,8 @@ network** is active. If the server has no monitor, read
 A firewall is a program that blocks connections the server has not allowed. On Ubuntu, Debian and Linux Mint, this
 command shows whether ufw, a common firewall, is active:
 
+![ufw status, then ufw allow 8095/tcp with Rule added outlined](../images/starboard-does-not-open-2-firewall.png)
+
 ```bash
 sudo ufw status
 ```
@@ -113,6 +117,8 @@ docker logs starboard
 ```
 
 The last lines usually say what went wrong.
+
+![Starboard's messages, with the last lines that say what went wrong outlined](../images/starboard-does-not-open-3-log.png)
 
 ## Things to note
 

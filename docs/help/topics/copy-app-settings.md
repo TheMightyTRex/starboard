@@ -19,11 +19,20 @@ them into Reelix, read [Move from Radarr, Sonarr and the others to Reelix](move-
 ## Steps
 
 1. Go to **Settings**, then **Apps and plug-ins**, then **Your apps**, and select **Copy app settings**.
+
+   ![Settings, Your apps, with Copy app settings (step 1) outlined, with example data](../images/copy-app-settings-1-open.png)
+
 2. In **Copy from**, choose the old app. In **Copy to**, choose the new one.
+
+   ![Copy app settings, with Copy from Sonarr and Copy to Sonarr 4K (step 2) outlined, with example data](../images/copy-app-settings-2-apps.png)
+
 3. Under **What to copy**, tick the parts you want. **Naming** and **Media management** are unticked to start
    with, because they replace the new app's settings.
 4. Select **Check what will be copied**. For each part, Starboard lists every item as **Will be added**,
    **Already there** or **Will be replaced**.
+
+   ![Copy app settings, with the parts ticked under What to copy and Check what will be copied (step 4) outlined, with example data](../images/copy-app-settings-3-parts.png)
+
 5. Under **Passwords the old app keeps hidden**, enter each download client's password. Leave one empty to
    add that client inactive.
 6. Select **Copy**. Starboard shows **Copied**, with what it did, or **Copied, with problems**, with what went

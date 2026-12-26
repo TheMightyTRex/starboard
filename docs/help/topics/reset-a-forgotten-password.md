@@ -32,10 +32,16 @@ out, and your apps and settings stay as they are.
    ```
 
    It ends with "The password is removed and everyone is signed out", then shows a new set-up code.
+
+   ![reset-password.sh, with the new set-up code it prints (step 2) outlined](../images/reset-a-forgotten-password-1-script.png)
+
 3. Open Starboard in your browser. It shows **Create your password**.
 4. In **Set-up code**, enter the code the script showed.
 5. In **Choose a password** and **Enter it again**, enter your new password. It must have at least 10
    characters.
+
+   ![Create your password, with Set-up code (step 4) and the new password (step 5) outlined, with example data](../images/reset-a-forgotten-password-2-form.png)
+
 6. Select **Save password and continue**.
 
 ### If you used the ready-made image
@@ -66,6 +72,9 @@ out, and your apps and settings stay as they are.
 
    Find the last line that says "Open the dashboard and enter this set-up code", and copy the code at its
    end.
+
+   ![The ready-made image's reset: the reset file, the restart and the log line with the new set-up code (step 4) outlined](../images/reset-a-forgotten-password-3-image.png)
+
 5. Open Starboard in your browser and follow steps 3 to 6 of [If you used the installer](#if-you-used-the-installer).
 
 ## Things to note

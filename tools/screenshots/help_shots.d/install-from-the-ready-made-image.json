@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "install-from-the-ready-made-image",
+   "file": "install-from-the-ready-made-image-1-download.png",
+   "page": "terminal/image-download.html",
+   "width": 1280,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#cmds",
+     "step": 3,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "The commands that make the starboard folder, download the Compose file and make the data folder (steps 1 to 4) outlined"
+  },
+  {
+   "topic": "install-from-the-ready-made-image",
+   "file": "install-from-the-ready-made-image-2-ids.png",
+   "page": "terminal/image-ids.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#ids",
+     "step": 6,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    6
+   ],
+   "alt": "id -u and id -g, each printing 1000 (steps 5 and 6) outlined"
+  },
+  {
+   "topic": "install-from-the-ready-made-image",
+   "file": "install-from-the-ready-made-image-3-code.png",
+   "page": "terminal/image-start.html",
+   "width": 1280,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#code",
+     "step": 9,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    9
+   ],
+   "alt": "Starboard started and its log, with the line that gives the set-up code (step 9) outlined"
+  }
+ ]
+}

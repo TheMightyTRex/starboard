@@ -22,6 +22,8 @@ brackets. It then follows Starboard's own help with you, one step at a time.
 2. Copy the whole prompt, fill in the parts in square brackets, and send it.
 3. Do one step at a time. When the assistant asks, copy what the terminal printed back to it.
 
+   ![A message in the terminal (step 3) outlined, ready to copy back to the assistant](../images/ask-an-ai-for-help-1-error.png)
+
 ### For an assistant in a chat
 
 ```text
@@ -29,6 +31,8 @@ Help me set up Starboard, a lightweight dashboard and installer for a home media
 (https://github.com/TheMightyTRex/starboard). Follow its help centre, starting with the guide
 "Get Starboard up and running, from a bare computer":
 https://github.com/TheMightyTRex/starboard/blob/main/docs/help/guides/get-up-and-running.md
+
+![The Check this computer step, with the list of what is there and what is missing outlined, to copy back to the assistant](../images/ask-an-ai-for-help-2-check.png)
 
 About me:
 - My server computer: [make and model, or "a Raspberry Pi 4"], with [amount] of memory.
@@ -49,6 +53,8 @@ How to help me:
 ### For an assistant on the server
 
 Only use an assistant on the server that shows you each command and waits for your yes before running it.
+
+![docker compose version, with what it printed outlined: what an assistant on the server reads for itself](../images/ask-an-ai-for-help-3-version.png)
 
 ```text
 You are on my home server, helping me set up Starboard, a lightweight dashboard and installer for a home

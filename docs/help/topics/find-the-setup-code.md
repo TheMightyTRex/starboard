@@ -16,6 +16,9 @@ it. The installer shows it at the end. You can show it again on the server until
 
 1. Find **Set-up code** in the **Open Starboard** box the installer showed at the end. Read
    [What it prints at the end](install-with-the-installer.md#what-it-prints-at-the-end).
+
+   ![The installer's Open Starboard box, with Set-up code in it (step 1) outlined](../images/find-the-setup-code-1-box.png)
+
 2. If you closed the terminal, open a new one and go to the Starboard folder:
 
    ```bash
@@ -35,6 +38,8 @@ it. The installer shows it at the end. You can show it again on the server until
    docker compose logs starboard
    ```
 
+   ![cat data/setup-token printing the set-up code (step 3) outlined](../images/find-the-setup-code-2-file.png)
+
 ## Steps if you used the ready-made image
 
 1. Open a terminal on the server.
@@ -45,6 +50,8 @@ it. The installer shows it at the end. You can show it again on the server until
    ```
 
 3. Find the line "No password yet. Open the dashboard and enter this set-up code:". The code is at the end of it.
+
+   ![Starboard's log, with the line No password yet and the set-up code at its end (step 3) outlined](../images/find-the-setup-code-3-log.png)
 
 ## Things to note
 
