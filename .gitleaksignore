@@ -30,3 +30,27 @@ d26b25b3b09322a733a032bc994e65d76188fe77:tests/test_api_v1.py:generic-api-key:31
 3f62527c693fe11f2184b4f38a336239b744b56e:tests/test_media_server_types.py:generic-api-key:126
 # A made-up canary key planted in the AI tool injection tests (tests/test_mcp_injection.py): it checks the masker hides it, and opens nothing.
 454a6be7f73b9a08752a2ff35d52a87dc1b506cc:tests/test_mcp_injection.py:generic-api-key:19
+
+# Made-up keys in tests (release gate for 1.0.0, 26 December 2026): stand-in apps, adapter contract tests and the
+# secret masker's tests. None opens anything; the two that looked random (Kapowarr, Kavita) are now plainly made up.
+0aa6098e6c53a94e9b88a42ffe1c67e24c1200c7:tests/test_kapowarr.py:generic-api-key:13
+0aa6098e6c53a94e9b88a42ffe1c67e24c1200c7:tests/test_kapowarr.py:generic-api-key:161
+1c9799e0f8171c2125739efbf56e8776bb9a00b8:tests/download_apps_stand_in.py:generic-api-key:10
+1f638208dc718859350c3e5bdf2cd593b1e194f6:tests/test_plugin_api_137.py:generic-api-key:21
+23a5b5dfa2c1b5d88806ff0ea2054c7c504e0f67:tests/download_apps_stand_in.py:generic-api-key:10
+3b516f92f75448fdda0b02bfee50825b56bf6d95:tests/test_kavita_admin.py:generic-api-key:15
+4f9e3cf3518a5cfa5ffaba964e372652a202927d:tests/test_plugin_api_134.py:generic-api-key:150
+4f9e3cf3518a5cfa5ffaba964e372652a202927d:tests/test_plugin_api_134.py:generic-api-key:158
+4f9e3cf3518a5cfa5ffaba964e372652a202927d:tests/test_plugin_api_134.py:generic-api-key:181
+6b40535ae4b3390fbc5f29e363e345656213d357:tests/test_plugin_api_134.py:generic-api-key:150
+6b40535ae4b3390fbc5f29e363e345656213d357:tests/test_plugin_api_134.py:generic-api-key:158
+6b40535ae4b3390fbc5f29e363e345656213d357:tests/test_plugin_api_134.py:generic-api-key:181
+70fd9525083444c46d2b994ca707c88061051076:tests/test_secrets_redaction.py:generic-api-key:89
+7180e0093f9686ac5f13552660187c56eaca2873:tests/test_kavita_admin.py:generic-api-key:15
+73189f9e70067c73b1b1ad1c43896b76c83dd113:tests/test_plugin_api_137.py:generic-api-key:22
+95dba22f42a1793d96c223f32aecd4c1cabdcc72:tests/test_secrets_redaction.py:generic-api-key:89
+bfb090ef2179e3d9d8d2221fdd84193a0fee08a5:tests/test_kavita_admin.py:generic-api-key:15
+ce4b10ba25c3e9481b8db9d53bde380a6f79a49c:tests/download_apps_stand_in.py:generic-api-key:10
+d7719870c2f5056710f6edcf36cbed3da5b1b061:tests/test_secrets_redaction.py:generic-api-key:89
+f44d5a1cdf381e157ac4d52562a073ae322ca795:tests/test_kapowarr.py:generic-api-key:13
+f44d5a1cdf381e157ac4d52562a073ae322ca795:tests/test_kapowarr.py:generic-api-key:161

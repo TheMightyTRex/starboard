@@ -10,7 +10,7 @@ from unittest import mock
 
 from starboard import config, kapowarr, settings_page_apps, settings_schema
 
-KEY = "510445854a48fdafeac478d2773e83ef"
+KEY = "0123456789abcdef0123456789abcdef"  # gitleaks:allow (made up: Kapowarr keys are 32 hex characters)
 QBIT = {"base_url": "http://qbittorrent:8080", "username": "admin", "password": "made-up-qbit-pass"}
 
 
