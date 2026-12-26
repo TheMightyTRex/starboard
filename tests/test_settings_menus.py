@@ -48,7 +48,7 @@ class SettingsMenusTest(unittest.TestCase):
         "People and access": ["People", "Who can open", "Password", "Sign-in methods", "API keys", "Connect an AI tool", "Sign out everywhere"],
         "Display and alerts": ["Appearance", "Alerts"],
         "Keep it healthy": ["Updates", "Backups", "Logs", "Performance"],
-        "More settings and about": ["About", "Releases", "Reelix extras"],
+        "More settings and about": ["About", "Releases", "Reelix extras", "Media server extras"],
     }
 
     # The parts the old General, Downloads, Radio and Security pages showed. The way in to Indexers from General

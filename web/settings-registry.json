@@ -659,7 +659,7 @@
 "id": "restore",
 "title": "Restore a saved copy",
 "group": "health",
-"page": "settings-general-backup.html#rs-copies",
+"page": "settings-general-backup.html#rs-copies-h",
 "important": false,
 "advanced": false,
 "owner": "starboard",
@@ -736,7 +736,7 @@
 "id": "ms-extras",
 "title": "Media server extras",
 "group": "adv",
-"page": "settings-jellyfin.html#jf-defaults",
+"page": "settings-media-extras.html",
 "important": false,
 "advanced": true,
 "owner": "media server",
@@ -924,6 +924,10 @@
 "settings-reelix-extras.html": [
 "adv",
 "Reelix extras"
+],
+"settings-media-extras.html": [
+"adv",
+"Media server extras"
 ],
 "settings-logs.html": [
 "health",

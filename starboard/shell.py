@@ -134,7 +134,8 @@ MENU = [
                                             ("settings-general-performance.html", "Performance", "gauge")]),
         ("More settings and about", "info", [("settings-about.html", "About", "info"),
                                              ("settings-releases.html", "Releases", "list"),
-                                             ("settings-reelix-extras.html", "Reelix extras", "film")]),
+                                             ("settings-reelix-extras.html", "Reelix extras", "film"),
+                                             ("settings-media-extras.html", "Media server extras", "tv")]),
     ]),
 ]
 HOME = "index.html"  # the logo opens it
@@ -219,6 +220,7 @@ HELP = {
     "settings-quality.html": ("topics/change-reelix-settings.md", "changing Reelix's settings"),
     "settings-folders.html": ("topics/change-reelix-settings.md", "changing Reelix's settings"),
     "settings-reelix-extras.html": ("topics/change-reelix-settings.md", "changing Reelix's settings"),
+    "settings-media-extras.html": ("topics/find-a-setting.md", "finding a setting"),
     "settings-jellyfin.html": ("topics/choose-your-media-server.md", "your media server"),  # the active media server's tab (Jellyfin, Plex or Emby)
     "settings-audiobookshelf.html": ("README.md#jellyfin-and-audiobookshelf", "Jellyfin and Audiobookshelf"),
     "settings-tdarr.html": ("README.md#jellyfin-and-audiobookshelf", "Jellyfin and Audiobookshelf"),

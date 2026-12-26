@@ -8,6 +8,7 @@
 import { chromium } from "playwright";
 import fs from "fs";
 import { labelInName } from "./voice.mjs";
+import { axeRun } from "./kit.mjs";  // the kit's scan: every page is scanned from the top (DASH-783)
 
 const base = process.env.BASE || "http://127.0.0.1:18796";
 const password = fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim();
@@ -36,13 +37,7 @@ async function settle() {
 }
 
 async function axe(name, mode) {
-  await page.addScriptTag({ content: AXE });
-  const r = await page.evaluate(async () => {
-    const res = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-      resultTypes: ["violations"] });
-    return res.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length,
-      where: v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ") }));
-  });
+  const r = await axeRun(page, AXE);
   for (const v of r) add(name, `axe ${mode}`, v.id, `${v.impact}: ${v.help} (${v.where})`, v.nodes);
 }
 
@@ -1190,9 +1185,7 @@ try {
   await call("/api/security/totp/confirm", { code: "123456" });
   const anon = await (await browser.newContext({ viewport: { width: 1280, height: 860 }, bypassCSP: true })).newPage();
   const axeOn = async (name, mode) => {
-    await anon.addScriptTag({ content: AXE });
-    const r = await anon.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] }))
-      .violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, where: v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ") })));
+    const r = await axeRun(anon, AXE);
     for (const v of r) add(name, `axe ${mode}`, v.id, `${v.impact}: ${v.help} (${v.where})`, v.nodes);
   };
   for (const scheme of ["light", "dark"]) {
