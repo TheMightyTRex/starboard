@@ -12,7 +12,7 @@ from unittest import mock
 from starboard import app_adapters, plugin_app_ops, shared_pages
 from tests.app_adapter_contract import AdapterContract
 
-KEY = "sVPDVPLozkOTzxtxHEm2O820EG5a4zSM"
+KEY = "made-up-kavita-key-for-the-tests"
 
 
 class KavitaStandIn:

@@ -27,6 +27,7 @@ for p in range(b, b + 4):
     s.bind(("127.0.0.1", p))
     held.append(s)
 ' "$base" 2>/dev/null; then
+      # shellcheck disable=SC2034  # PORT is read by the script that sources this file
       PORT="$base"
       return 0
     fi
