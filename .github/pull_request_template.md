@@ -26,6 +26,7 @@ Help pictures and README screenshots wait for the release batch (HELP-AND-PICTUR
 ## Self-review
 
 - [ ] I read my own diff line by line
+- [ ] Use the part: I searched the design system gallery for each new pattern and used or extended its part. Any new local class is listed here, with the part it could not use.
 - [ ] Words follow the content rules (British English, no em dashes, no contractions, no "see" or "look")
 - [ ] A changelog fragment (`changelog.d/<task id>.md`, not CHANGELOG.md) says what changed, and Security if it fixes one
 - [ ] I did not merge or release; both need the owner's OK

@@ -210,7 +210,8 @@ class TerminalChoiceTest(unittest.TestCase):
             self.assertIn(f"nw.{key}", js)
         for key in ("warning_title", "warning", "confirm", "cancel"):
             self.assertIn(f"w.{key}", common)
-        self.assertIn('role: "alertdialog"', common)
+        self.assertIn("alert: true", common)  # the design system's askDialog makes it an alert dialog (DASH-711)
+        self.assertIn('role: "alertdialog"', (ROOT / "web/js/components.js").read_text() if "ROOT" in globals() else open("web/js/components.js").read())
 
 
 class ServerTest(unittest.TestCase):

@@ -1,0 +1,72 @@
+# Local copies of design system parts when the guard came in (DASH-703). Only new findings fail; this list may
+# only shrink: remove a line with the fix that ends it. Written by tools/check_local_copies.py --start.
+# kind<TAB>file<TAB>name  # what to do
+dead	web/css/app.css	@media (max-width: 560px) .wizard-job__count  # delete it: the library has the same rule
+dead	web/css/dashboard.css	@media (forced-colors: active) .spark-card__line  # delete it: the library has the same rule
+dead	web/css/dashboard.css	@media (max-width: 1100px) .dash-card--medium, .dash-card--half, .dash-card--wide  # delete it: the library has the same rule
+dead	web/css/dashboard.css	@media (max-width: 1100px) .dash-card--small  # delete it: the library has the same rule
+dead	web/css/dashboard.css	@media (max-width: 767px) .dash-card, .dash-card--medium, .dash-card--half, .dash-card--wide, .dash-card--full  # delete it: the library has the same rule
+dead	web/css/dashboard.css	@media (max-width: 767px) .dash-card--small  # delete it: the library has the same rule
+dead	web/css/dashboard.css	@media (max-width: 767px) .dash-grid  # delete it: the library has the same rule
+family	web/css/app.css	.auth-card  # use the card part, or add a modifier to it
+family	web/css/app.css	.bring-banner  # use the notice or page-banner part, or add a modifier to it
+family	web/css/app.css	.crumbs  # use the breadcrumbs part, or add a modifier to it
+family	web/css/app.css	.dp-card  # use the card part, or add a modifier to it
+family	web/css/app.css	.loading-bar--top  # use the progress or meter part, or add a modifier to it
+family	web/css/app.css	.search-bar  # use the progress or meter part, or add a modifier to it
+family	web/css/app.css	.task-dialog  # use the dialog part, or add a modifier to it
+family	web/css/apps.css	.card__activity  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__address  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__chips  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__desc  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__group  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__ms  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__notes  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__state  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__top-state  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__update  # use the card part, or add a modifier to it
+family	web/css/apps.css	.card__version  # use the card part, or add a modifier to it
+family	web/css/apps.css	.json-card__choices  # use the card part, or add a modifier to it
+family	web/css/apps.css	.json-card__facts  # use the card part, or add a modifier to it
+family	web/css/apps.css	.json-card__field  # use the card part, or add a modifier to it
+family	web/css/designs.css	.app-card  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__activity  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__address  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__chips  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__desc  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__group  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__ms  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__notes  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__state  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__status  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__top-state  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__update  # use the card part, or add a modifier to it
+family	web/css/designs.css	.card__version  # use the card part, or add a modifier to it
+family	web/css/settings.css	.notice--page  # use the notice part, or add a modifier to it
+family	web/css/settings.css	.picked-bar  # use the progress or meter part, or add a modifier to it
+family	web/css/settings.css	.printing-card  # use the card part, or add a modifier to it
+family	web/css/settings.css	.qr-card--stack  # use the card part, or add a modifier to it
+family	web/css/settings.css	.sign-in-card  # use the card part, or add a modifier to it
+family	web/css/settings.css	.style-pic__card  # use the card part, or add a modifier to it
+family	web/css/system.css	.bar-list--disks  # use the progress or meter part, or add a modifier to it
+family	web/css/system.css	.bar-list--folders  # use the progress or meter part, or add a modifier to it
+family	web/css/system.css	.media-bar  # use the progress or meter part, or add a modifier to it
+family	web/css/system.css	.media-bar-wrap  # use the progress or meter part, or add a modifier to it
+family	web/css/system.css	.media-bar__label  # use the progress or meter part, or add a modifier to it
+family	web/css/system.css	.media-bar__labels  # use the progress or meter part, or add a modifier to it
+family	web/css/system.css	.sys-bar  # use the progress or meter part, or add a modifier to it
+helper	web/js/charts.js	niceBytes()  # use a shared bytes helper
+helper	web/js/dashboard.js	ago()  # use a shared time-ago helper
+helper	web/js/install.js	poolDialog()  # use SharedComponents.askDialog
+helper	web/js/library.js	importDialog()  # use SharedComponents.askDialog
+helper	web/js/library.js	radioDialog()  # use SharedComponents.askDialog
+helper	web/js/reelix-settings.js	rxAskPassword()  # use SharedComponents.askDialog
+helper	web/js/settings-signin.js	askPassword()  # use SharedComponents.askDialog
+helper	web/js/system-backup.js	showSettingsMessage()  # use SharedComponents.toast
+helper	web/js/system-monitor.js	ago()  # use a shared time-ago helper
+helper	web/js/system.js	ago()  # use a shared time-ago helper
+near	web/css/settings.css	.file-pick  # use .menu-tabs.is-compact .menu-tabs__label
+near	web/css/settings.css	.rx-picks  # use .wizard-summary
+near	web/css/system.css	.media-legend  # use .wizard-summary
+near	web/css/system.css	.media-pool__foot  # use .dash-card__head
+near	web/css/system.css	.sys-bar  # use .picture-viewer__nav

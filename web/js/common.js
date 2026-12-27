@@ -522,47 +522,12 @@ function toast(message, options = {}) {
   const split = title.indexOf(". ");
   if (!detail && split > 0) { detail = title.slice(split + 2); title = title.slice(0, split); }
   title = title.replace(/\.$/, "");
-  if (savedBeside(title, options)) return null;
+  if ((!options.tone || options.tone === "success") && SharedComponents.savedHere(null, title, { quiet: true })) return null;
   return window.SharedComponents.toast(title, { ...options, detail });
 }
 // Settings pattern 2 and 5 (DASH-308): on a Settings page a success says itself beside the control that was just
 // used (or, when the section was drawn again, at the foot of that section), never in a toast. Warnings, errors and
 // news from elsewhere (no control used in the last 15 seconds) stay toasts.
-function savedBeside(text, options) {
-  if (options.tone && options.tone !== "success") return false;
-  if (!document.querySelector(".page--settings") || !lastUsed || Date.now() - lastUsed.at > 15000) return false;
-  let { control, sectionHead } = lastUsed;
-  // The part was drawn again after the save (DASH-309): FocusKeeper has put focus on the same control drawn again,
-  // so the note goes beside that one.
-  if (!control.isConnected) {
-    const now = document.activeElement;
-    if (now?.matches?.(CONTROLS) && now.closest(".settings-section")?.getAttribute("aria-labelledby") === sectionHead) control = now;
-  }
-  let spot = null;
-  if (control.isConnected && control.getClientRects().length && !control.closest(".side-panel, dialog")) {
-    // A choice card or a tick in a group says it under the group, not inside the card.
-    const holder = control.closest(".setting__control, .actions, .inline-save, .switch, .field, fieldset, .option-cards") || control;
-    spot = holder.classList.contains("switch") && holder.closest(".setting__control") ? holder.closest(".setting__control") : holder;
-  } else if (sectionHead) {
-    const sec = document.getElementById(sectionHead)?.closest(".settings-section");
-    if (!sec) return false;
-    spot = [...sec.querySelectorAll(".actions")].pop() || sec.querySelector(".settings-section__head");
-  }
-  if (!spot) return false;
-  const inside = spot.matches(".setting__control, .actions, .settings-section__head");
-  let note = inside ? spot.querySelector(":scope > .saved-note") : spot.nextElementSibling?.matches(".saved-note") ? spot.nextElementSibling : null;
-  if (!note) {
-    note = el("span", { class: "saved-note", hidden: true });
-    if (inside) spot.append(note); else spot.after(note);
-  }
-  window.SharedComponents.savedHere(note, text === "Saved" ? "" : text);
-  return true;
-}
-// Settings pattern 2 (DASH-309): a saved setting says so beside the control that was used ("Saved at 16:31"),
-// never in a toast. When there is no such control in view, it is said to screen readers only.
-function settingSaved(text) {
-  if (!savedBeside(text || "Saved", {})) announce(text || "Saved");
-}
 // Focus is never lost to the top of the page (screen reader check, 12 November 2026; WCAG 2.4.3 Focus order).
 // Many parts are drawn again after a save, a delete or a refresh. When the control that had focus is taken away
 // that way, focus moves to the same control drawn again (same id; or the same row and place; or the same name in
@@ -624,18 +589,9 @@ const FocusKeeper = (() => {
 
 // An error shows beside what it belongs to (content rule): the control named, or the one just used. With
 // neither (an error while a page loads), it is an error toast, which stays until it is closed.
-const CONTROLS = "button, input, select, textarea";
-let lastUsed = null;
-for (const type of ["click", "change"]) {
-  document.addEventListener(type, (e) => {
-    const control = e.target.closest?.(CONTROLS);
-    // A confirm dialog closes before its answer comes, so the button that opened it stays the one in use.
-    if (control && !control.closest(".toasts, dialog.dialog")) lastUsed = { control, at: Date.now(), sectionHead: control.closest(".settings-section")?.getAttribute("aria-labelledby") || null };
-  }, true);
-}
 function problem(message, near) {
   let control = near instanceof Element ? near
-    : lastUsed?.control.isConnected && Date.now() - lastUsed.at < 30000 ? lastUsed.control : null;
+    : SharedComponents.lastUsed()?.control.isConnected && Date.now() - SharedComponents.lastUsed().at < 30000 ? SharedComponents.lastUsed().control : null;
   if (control?.closest(".menu")) control = $(":scope > button", control.closest(".menu-wrap")); // a menu closes: its button stays
   if (!control || !control.getClientRects().length) return window.SharedComponents.toast.error(String(message).replace(/\.$/, ""));
   return inlineError(control, message);
@@ -863,37 +819,12 @@ function passwordField(input, { hint = "", after = null } = {}) {
     hint ? el("span", { class: "hint", id: `${input.id}-hint`, text: hint }) : null, input, after);
 }
 
-function confirmDialog({ title, message, confirm = "Continue", cancel = "Cancel", danger = false, careful = false, fields = [], alert = false }) {
-  return new Promise((resolve) => {
-    const id = `confirm-${Date.now()}`;
-    const form = el("form", { method: "dialog" },
-      el("div", { class: "panel-header" },
-        el("h2", { class: "panel-header__title", id, text: title }),
-        el("button", { type: "button", class: "icon-btn", value: "cancel", "data-dialog-close": true, "aria-label": `Close ${title}` }, icon("x", 20))),
-      el("div", { class: "dialog__body", id: `${id}-body` }, typeof message === "string" ? el("p", { text: message }) : message, fields),
-      el("div", { class: "dialog__foot" },
-        el("button", { type: "submit", value: "ok", class: danger ? "btn btn--primary btn--danger" : "btn btn--primary", text: confirm }),
-        el("button", { type: "submit", value: "cancel", formnovalidate: true, class: "btn", text: cancel })));
-    const dialog = el("dialog", { class: "dialog", "aria-labelledby": id, ...(alert ? { role: "alertdialog", "aria-describedby": `${id}-body` } : {}) }, form);
-    const opener = document.activeElement;
-    let result = false;
-    form.addEventListener("submit", (e) => { result = e.submitter?.value === "ok"; });
-    $("[data-dialog-close]", form).addEventListener("click", () => dialog.close());
-    const openedBy = opener instanceof HTMLElement ? FocusKeeper.describe(opener) : null;
-    dialog.addEventListener("close", () => {
-      dialog.remove();
-      if (opener?.isConnected) opener.focus();
-      resolve(result);
-      setTimeout(() => FocusKeeper.recover(openedBy), 0);
-    });
-    document.body.append(dialog);
-    dialog.showModal();
-    // Focus starts on the first field it asks for; otherwise on Cancel for a danger choice, so Enter never does
-    // the harm by mistake; otherwise on the main button (screen reader check, 12 November 2026).
-    // A danger choice with a tick to agree to (Remove, Delete the account) starts on Cancel too: the tick is the person's yes.
-    const start = (danger && $('input[type="checkbox"]', form) ? $('.dialog__foot button[value="cancel"]', form) : null) || $("input, select, textarea", form) || (danger || careful || alert ? $('.dialog__foot button[value="cancel"]', form) : $('.dialog__foot button[value="ok"]', form));
-    start?.focus();
-  });
+// The dialog is the design system's askDialog (DASH-711); Starboard adds its focus keeper, so focus finds the control
+// drawn again when the one that opened it was taken away.
+function confirmDialog(options) {
+  const opener = document.activeElement;
+  const openedBy = opener instanceof HTMLElement ? FocusKeeper.describe(opener) : null;
+  return SharedComponents.askDialog({ ...options, onClose: () => FocusKeeper.recover(openedBy) });
 }
 
 // Restart where it is needed (DASH-470; design system: "Restart where it is needed"). Drawn only while an app says
@@ -1974,7 +1905,7 @@ function accessibilityForm() {
     for (const name of ACCESS_PREFS.switches) p[name] = $(`input[name=${name}]`, form).checked;
     writePrefs(p);
     applyPrefs(p);
-    settingSaved();
+    SharedComponents.savedHere();
     e.target.focus?.();
   });
   form.addEventListener("submit", (e) => e.preventDefault());

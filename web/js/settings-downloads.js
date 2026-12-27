@@ -381,7 +381,7 @@ function speedNumber(row, key, label, id) {
     try {
       const r = await api(`/api/speed-limits/${encodeURIComponent(row.id)}`, { method: "POST", body: { [key]: Number(input.value) } });
       was = input.value = String(r[key]);
-      settingSaved("Saved");
+      SharedComponents.savedHere(null, "Saved");
     } catch (e) { input.value = was; setError(input, e.message); }
   });
   return field(label, unitInput(input, "KB/s"), { hint: SPEED_HINT });
@@ -399,7 +399,7 @@ function speedSection(row) {
       try {
         const r = await api(`/api/speed-limits/${encodeURIComponent(row.id)}`, { method: "POST", body: { alt: alt.checked } });
         was = alt.checked = !!r.alt;
-        settingSaved("Saved");
+        SharedComponents.savedHere(null, "Saved");
       } catch (e) { alt.checked = was; problem(e.message, alt); }
     });
     parts.push(switchRow("Use the alternative speed limits", "The second pair of limits you set in qBittorrent, often used for the daytime.", alt));
