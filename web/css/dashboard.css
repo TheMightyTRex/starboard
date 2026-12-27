@@ -1,21 +1,11 @@
-/* The dashboard (DASH-239): a 12-column grid of cards in preset sizes; one column on phones. */
-@media (max-width: 1100px) {
-  .dash-card--small { grid-column: span 6; }
-  .dash-card--medium, .dash-card--half, .dash-card--wide { grid-column: span 12; }
-}
-@media (max-width: 767px) {
-  .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dash-card, .dash-card--medium, .dash-card--half, .dash-card--wide, .dash-card--full { grid-column: span 2; }
-  .dash-card--small { grid-column: span 1; }
-}
-
+/* The dashboard (DASH-239): a 12-column grid of cards in preset sizes; one column on phones. The grid and its sizes
+   are the design system's dashboard part (DASH-706 removed the copies here). */
 /* A plug-in stat card (DASH-149): one large number and its label. */
 
 /* A guide card, such as Live TV's On TV now (plug-in API 1.8, DASH-359). */
 
 /* A sparkline card (plug-in API 1.17): the title, a small line in the accent colour (currentColor, so forced colours
    and high contrast keep it), then the latest, lowest and highest in words. The line stretches to the card's width. */
-@media (forced-colors: active) { .spark-card__line { color: CanvasText; } }
 
 /* Plug-in cards with the band (plug-in API 1.14, DASH-428, design 2): the design system's .card-band across the top,
    edge to edge; the card's own padding stays for the body. */
