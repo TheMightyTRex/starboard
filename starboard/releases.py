@@ -2338,7 +2338,7 @@ RELEASES = [
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.46.2. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     },
     {
-        "version": "1.0.0", "date": "26 December 2026",
+        "version": "1.0.0", "date": "27 December 2026",
         "added": [
             ["Your apps fully controlled from Starboard", "Reelix, Bazarr, qBittorrent, SABnzbd, NZBGet, the VPN, Jellyfin, Emby and Plex now have their settings and tasks in Starboard."],
             ["Administration for plug-in apps", "Kavita, Audiobookshelf, Navidrome, Wizarr, Seerr, Tdarr, Dispatcharr and Kapowarr have their libraries, tasks and backups on their pages."],
@@ -2366,6 +2366,7 @@ RELEASES = [
             ["Safer plug-in builds", "Plug-in builds have no network by default and a hard disk limit, and the build proxy listens only on the build network."],
             ["Poster pictures from public sites only", "Starboard fetches posters and covers only over https from public image sites, never from this computer or the home network."],
             ["Fixed packages in the image", "The image takes Alpine's fixed busybox and krb5-libs packages."],
+            ["Signed webhooks", "With a token, each webhook alert is signed with the time it was sent, so the receiver can check it came from Starboard and refuse an old one."],
         ],
         "review": [],
         "settings": "Your settings are not changed, and old addresses open the new Settings places. To go back, run ./update.sh --to v0.46.3. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",

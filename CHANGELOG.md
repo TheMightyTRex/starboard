@@ -7,15 +7,12 @@ add features.
 
 ## [Unreleased]
 
+## [1.0.0] (27 December 2026)
+
 ### Added
+- **Changelog fragments (DASH-897):** each pull request adds a file in `changelog.d/`, named after its task, instead of changing CHANGELOG.md. The release joins them, so two pull requests no longer clash on the changelog.
+- **Media server extras (DASH-783):** a new page under Settings, More settings and about. It links to the media server settings that are rarely changed, such as importing watch history, Live TV and series groups.
 - **Plug-in settings by job (DASH-781, plug-in API 1.39):** a plug-in names the Settings group of its settings in `settings_group`. Starboard lists it there, on the Settings home and in its search, with a Plug-in tag. **Settings by plug-in**, on the Plug-ins page, lists every plug-in and its group. A manifest without the field still works, and its settings show in Apps and plug-ins.
-
-### Changed
-- **No plug-in tabs (DASH-781):** a plug-in has no tab of its own in the Plug-ins menu. Its page and address are the same, and its breadcrumbs name its group.
-- **Plainer words everywhere (DASH-593):** help, guides, pages and messages now use sentences of 25 words or fewer. Paragraphs have 4 sentences or fewer, with no filler. Every fact and warning stays.
-- **Whole keys stay for older plug-ins (DASH-603):** `jellyfin:key` and `reelix:key` are now listed as going. The plug-in's page and the tester warn about them. They stop no sooner than 22 December 2027, and only in plug-in API 2.0, as the developer promise says.
-
-### Added
 - **Plug-ins can pause downloads and change Jellyfin settings, through Starboard (DASH-883, plug-in API 1.37):**
   - With the new permission `downloads:control`, a plug-in can pause, resume and recheck downloads in qBittorrent, SABnzbd and NZBGet. Starboard keeps their keys. An older qBittorrent with no API key signs in with the password Install apps made up.
   - With `jellyfin:manage`, a plug-in can also change a library's options and one setting of a Jellyfin plug-in. Each change waits on the plug-in's page until you review it with your Starboard password. Starboard changes only that setting and keeps the rest as Jellyfin has it.
@@ -116,6 +113,17 @@ add features.
 - **A widget route for Homepage and Homarr (DASH-767):** `GET /api/v1/widget` answers a read key with the apps scope. It gives five counts: apps up, apps down, updates waiting, downloads active and Jellyfin streams playing. It names no app. Starboard API 1.16.0.
 
 ### Changed
+- **A faster done-check (DASH-899):** a pull request runs the slow browser steps only when its files need them. They run side by side in the three heavy-job slots, and the summary names each step left out. Every step still runs before a release, with `FULL=1`.
+- **The design system is pinned (DASH-898):** `design-system.pin` names the design system commit the copies came from, and the copies check compares with that commit. A design system change no longer fails open pull requests; a sync moves the pin.
+- **Help pictures (DASH-833):** 29 help topics that had no pictures now have three each, marked up with outlines and step numbers. These include installing Linux and Docker, connecting with SSH, backing up the server and putting Starboard behind a reverse proxy. Most help pictures and README screenshots were taken again for 1.0.0.
+- **The set-ups name the new Settings places (DASH-782):** the browser set-up wizard, `install.sh` and the terminal set-up say where to change each answer later. They use the same words, such as Settings, Find and download, VPN. The help names the new places too.
+- **One Updates page (DASH-780):** Settings, Updates has three tabs: Starboard, Apps and Plug-ins. Restore is on Backups, and Logs and feedback is its own page. About, What Starboard can access and How lean Starboard is moved to More settings and about. Old addresses open the new place.
+- **Settings by job (DASH-779):** the Settings menu is now the eight groups of the Settings home. Indexers, Download apps, Language and picture quality, Media folders and Reelix extras are pages of their own. Settings, Reelix lists where each of Reelix's settings is now. Old addresses open the new place.
+- **One place each (DASH-779):** Download hours and Usenet providers are one page each, and Long lists is on Appearance.
+- **Reelix's password once for each visit (DASH-779):** Starboard keeps the Reelix sign-in, never the password, for 15 minutes unused and an hour at most. Signing out, Sign out everywhere, a new password and Lock Reelix's settings end it.
+- **No plug-in tabs (DASH-781):** a plug-in has no tab of its own in the Plug-ins menu. Its page and address are the same, and its breadcrumbs name its group.
+- **Plainer words everywhere (DASH-593):** help, guides, pages and messages now use sentences of 25 words or fewer. Paragraphs have 4 sentences or fewer, with no filler. Every fact and warning stays.
+- **Whole keys stay for older plug-ins (DASH-603):** `jellyfin:key` and `reelix:key` are now listed as going. The plug-in's page and the tester warn about them. They stop no sooner than 22 December 2027, and only in plug-in API 2.0, as the developer promise says.
 - **One standard for dates, waiting lines, progress bars, empty states, filters, Check now and Display (DASH-601).** Each of these now comes from one shared builder, so every page shows it the same way.
   - The design system writes every date and time, in one of its named styles. The year shows only when it is not this year.
   - Every wait shows the waiting ring and says what is loading. Empty state titles are no longer headings.
@@ -142,14 +150,11 @@ add features.
 - **Search the sites asks the AudioBookBay cache first (DASH-840):** under **Audiobooks**, the search asks the AudioBookBay (cached) plug-in first and names its source. If it has nothing, is off or does not answer, the search goes to Reelix's sites as before. The page then says "Not in the cache; searched the sites through Reelix". A cache result is sent to Reelix through the plug-in's own link, as Discover's Add does.
 - Books > Series shows only the books you own. Wanted books are left out of the Series page and of an opened series; the Books library tab and the wish list are unchanged.
 
-### Security
-- **Plug-in builds have no network by default (issue #559):** a plug-in built from a zip now builds with no network at all. A build that must download packages asks with `"build_network": "internet"` (plug-in API 1.30). It then reaches public sites on ports 80 and 443 only, through Starboard's checked proxy, never this computer, the home network or cloud metadata addresses. The install warning says so, and each site the build reached goes in the log.
-- **A hard disk limit for plug-in builds (issue #558):** a build from a zip may write up to 6 GB in all. Starboard checks it every second and stops a build that goes over. Starboard removes what a failed, timed-out or stopped build made. A full disk is reported in plain words.
-- **Plug-in boundary tests and a least-access profile (issues #560 and #570):** hostile manifests, zips, Dockerfiles and builds are now regression tests. A CI job runs them against real Docker and lists each threat and its result. The new file `compose.bridge.yaml` runs Starboard with no Docker socket and no host networking, and CI starts it on every change. The security page explains what plug-ins can reach, and the known gaps.
-- **Poster pictures come only from public image sites (CodeQL #91).** Starboard fetches a library poster or a plug-in's Discover cover only over https, from an image site or a site name the plug-in lists. That name must point to public addresses, never this computer, the home network or cloud metadata. Redirects go only to public image sites.
-- **The plug-in build proxy listens only on the build network (CodeQL #93).** It no longer listens on every network. Other containers on Docker's default network cannot use it.
-
 ### Fixed
+- **Reelix contract check (DASH-833):** the check now starts when Docker has no network ranges left. It no longer stops with "network bench-rxcat-net-front not found".
+- **The footer's About and Updates links (DASH-783):** the footer has an About link to the About page and an Updates link to the Updates page. Before, About and updates opened Updates only.
+- **Restore your settings from Settings search (DASH-783):** the search result opens the Restore part of the Backups page.
+- **Larger breadcrumb links (DASH-782):** the breadcrumb links in Settings are 24px tall, so they are easier to tap and click.
 - **Focus after the browser's Back button in the backup place wizard (DASH-895).** On a page opened at an address with #part, focus goes to the step's question. The fix is now in the shared wizard part, so every wizard has it.
 - **A wrong number at a numbered question in the installers starts "There is a problem." (DASH-895),** as their other refusals do.
 - **Focus after Run now (DASH-890):** a task's Run now button is off while the task runs. Focus now moves to the next button on its row, or to **Read the scheduled tasks**. It used to be lost.
@@ -161,6 +166,14 @@ add features.
 - **Discover pages from plug-ins load (DASH-840):** a plug-in's Discover page, such as AudioBookBay's, said "This page did not load, Not found". Starboard did not send /api/plugin-discover to the plug-in routes.
 
 ### Security
+- **Release gate security scan (DASH-833):** two test keys that looked real are now plainly made up. The secret scan now lists the made-up test keys. The image takes Alpine's fixed busybox (1.38.0-r13) and krb5-libs (1.22.5-r0) when it is built without a cache.
+- **Bandit (DASH-833):** the Navidrome sign-in token keeps MD5, which the Subsonic API requires. The security scan now records this as the one accepted Bandit finding, with its reason.
+- **Signed webhooks (DASH-768):** with a token, a webhook alert carries `X-Starboard-Timestamp` and `X-Starboard-Signature`, an HMAC-SHA256 of the time and the body, so a receiver can check it came from Starboard and refuse one more than 5 minutes old.
+- **Plug-in builds have no network by default (issue #559):** a plug-in built from a zip now builds with no network at all. A build that must download packages asks with `"build_network": "internet"` (plug-in API 1.30). It then reaches public sites on ports 80 and 443 only, through Starboard's checked proxy, never this computer, the home network or cloud metadata addresses. The install warning says so, and each site the build reached goes in the log.
+- **A hard disk limit for plug-in builds (issue #558):** a build from a zip may write up to 6 GB in all. Starboard checks it every second and stops a build that goes over. Starboard removes what a failed, timed-out or stopped build made. A full disk is reported in plain words.
+- **Plug-in boundary tests and a least-access profile (issues #560 and #570):** hostile manifests, zips, Dockerfiles and builds are now regression tests. A CI job runs them against real Docker and lists each threat and its result. The new file `compose.bridge.yaml` runs Starboard with no Docker socket and no host networking, and CI starts it on every change. The security page explains what plug-ins can reach, and the known gaps.
+- **Poster pictures come only from public image sites (CodeQL #91).** Starboard fetches a library poster or a plug-in's Discover cover only over https, from an image site or a site name the plug-in lists. That name must point to public addresses, never this computer, the home network or cloud metadata. Redirects go only to public image sites.
+- **The plug-in build proxy listens only on the build network (CodeQL #93).** It no longer listens on every network. Other containers on Docker's default network cannot use it.
 - **Sign-in for every device (S-EXPOSE):** a new install opens on your home network, and every device needs your password, the server itself too. An existing install keeps its choice. Settings, Security and its help topic say so, and list the few addresses open before sign-in. A new test keeps that list fixed.
 
 ## [0.46.3] (17 December 2026)
@@ -2213,7 +2226,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v0.46.3...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/TheMightyTRex/starboard/compare/v0.46.3...v1.0.0
 [0.46.3]: https://github.com/TheMightyTRex/starboard/compare/v0.46.2...v0.46.3
 [0.46.2]: https://github.com/TheMightyTRex/starboard/compare/v0.46.1...v0.46.2
 [0.46.1]: https://github.com/TheMightyTRex/starboard/compare/v0.46.0...v0.46.1
