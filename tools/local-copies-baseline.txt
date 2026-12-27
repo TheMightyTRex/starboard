@@ -1,13 +1,6 @@
 # Local copies of design system parts when the guard came in (DASH-703). Only new findings fail; this list may
 # only shrink: remove a line with the fix that ends it. Written by tools/check_local_copies.py --start.
 # kind<TAB>file<TAB>name  # what to do
-dead	web/css/app.css	@media (max-width: 560px) .wizard-job__count  # delete it: the library has the same rule
-dead	web/css/dashboard.css	@media (forced-colors: active) .spark-card__line  # delete it: the library has the same rule
-dead	web/css/dashboard.css	@media (max-width: 1100px) .dash-card--medium, .dash-card--half, .dash-card--wide  # delete it: the library has the same rule
-dead	web/css/dashboard.css	@media (max-width: 1100px) .dash-card--small  # delete it: the library has the same rule
-dead	web/css/dashboard.css	@media (max-width: 767px) .dash-card, .dash-card--medium, .dash-card--half, .dash-card--wide, .dash-card--full  # delete it: the library has the same rule
-dead	web/css/dashboard.css	@media (max-width: 767px) .dash-card--small  # delete it: the library has the same rule
-dead	web/css/dashboard.css	@media (max-width: 767px) .dash-grid  # delete it: the library has the same rule
 family	web/css/app.css	.auth-card  # use the card part, or add a modifier to it
 family	web/css/app.css	.bring-banner  # use the notice or page-banner part, or add a modifier to it
 family	web/css/app.css	.crumbs  # use the breadcrumbs part, or add a modifier to it
