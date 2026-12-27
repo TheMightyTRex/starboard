@@ -1870,7 +1870,7 @@ function openDisplayPanel(template, opener) {
   });
   styleReset.addEventListener("click", () => { resetStyle(); fill(); });
   const done = el("button", { type: "button", class: "btn btn--primary", text: "Done" });
-  const reset = el("button", { type: "button", class: "btn", text: "Reset" });
+  const reset = el("button", { type: "button", class: "btn", text: "Reset display" });  // named for what it resets (DASH-712)
   fill();
   opener.setAttribute("aria-expanded", "true");
   const panel = sidePanel({ title: "Display and accessibility", opener, body: [form], foot: [done, reset],
