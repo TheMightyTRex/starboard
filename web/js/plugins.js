@@ -277,6 +277,31 @@ function testReport(r) {
 // ungrouped ones in Settings. Switches, choices, numbers and folders apply at once with a saved note beside them
 // (a required number stays in the form, so set-up is one Save); typed text is one form per section with one Save at
 // its foot. Returns [{group, body}].
+// Where a plug-in setting's value comes from (DASH-704, the design system's inherit row): a setting with a default
+// shows a chip, Default or Changed, beside its name, and a Reset named for the field that puts the default back. The
+// Reset changes the field as a person would, so a setting that applies at once saves it, with Undo in a toast; a typed
+// setting waits for the form's Save. holder: the element with the setting's name (.setting__text, or a .field).
+const asText = (s, v) => (s.type === "switch" ? String(!!v) : Array.isArray(v) ? v.join("\n") : v == null ? "" : String(v));
+function originRow(s, id, holder) {
+  if (!("default" in s) || s.type === "secret" || s.type === "schedule" || s.type === "folder") return holder;
+  const name = holder.querySelector(":scope > .setting__label, :scope > label");
+  if (!name) return holder;
+  const changed = !!s.set && asText(s, s.value) !== asText(s, s.default);
+  const chipNode = el("span", { class: "chip", "data-origin": changed ? "override" : "default", text: changed ? "Changed" : "Default" });
+  const reset = el("button", { type: "button", class: "btn inherit-reset", hidden: !changed }, "Reset");
+  const row = el("div", { class: "inherit-row", "data-field": id, "data-field-name": s.label.toLowerCase(),
+    "data-origin": changed ? "override" : "default", "data-inherited-label": "Default", "data-override-label": "Changed",
+    "data-default-value": asText(s, s.default) });
+  name.replaceWith(row);
+  row.append(name, el("div", { class: "inherit-controls" }, chipNode, reset));
+  holder.append(el("p", { class: "visually-hidden inherit-status", role: "status" }));
+  // The part wires the row once the field is in the page.
+  const wire = (tries) => (row.isConnected ? window.SharedComponents.setupSettingsPatterns?.(row.parentElement)
+    : tries && requestAnimationFrame(() => wire(tries - 1)));
+  requestAnimationFrame(() => wire(20));
+  return holder;
+}
+
 function pluginSettingsGroups(p, redraw) {
   const plain = p.settings.filter((s) => s.type !== "custom" && !s.form);  // s.form: on the shared form (API 1.32)
   if (!plain.length) return [];
@@ -311,6 +336,7 @@ function pluginSettingsGroups(p, redraw) {
       const noteId = `${id}-saved`;
       const row = (control) => {  // the saved note sits beside the control (.setting__control .saved-note)
         const li = settingRow(s.label, s.hint, control, `${id}-l`);
+        originRow(s, id, li.querySelector(".setting__text"));
         li.querySelector(".setting__control").append(SharedComponents.savedSlot(noteId));
         return li;
       };
@@ -364,7 +390,7 @@ function pluginSettingsGroups(p, redraw) {
         inputs[s.key] = [s, input];
         if (s.required) { input.required = true; input.setAttribute("aria-required", "true"); }
         const hint = [s.hint, /a line/i.test(s.hint || "") ? "" : "One a line.", s.required ? "Needed before it can start." : ""].filter(Boolean).join(" ");
-        typed.push(field(s.label, input, { hint }));
+        typed.push(originRow(s, id, field(s.label, input, { hint })));
       } else {
         const input = el("input", { class: "input", id, type: s.type === "number" ? "number" : s.type === "secret" ? "password" : "text",
           value: s.value ?? "", min: s.min, max: s.max, autocomplete: s.type === "secret" ? "new-password" : "off",
@@ -372,7 +398,7 @@ function pluginSettingsGroups(p, redraw) {
         inputs[s.key] = [s, input];
         if (s.required) { input.required = true; input.setAttribute("aria-required", "true"); }  // DASH-330
         const hint = s.required ? [s.hint, "Needed before it can start."].filter(Boolean).join(" ") : s.hint;
-        typed.push(field(s.label, s.unit ? unitInput(input, s.unit) : input, { hint }));
+        typed.push(originRow(s, id, field(s.label, s.unit ? unitInput(input, s.unit) : input, { hint })));
       }
     }
     let form = null;

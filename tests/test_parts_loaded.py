@@ -16,7 +16,7 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
          # Switch media server on the shared wizard part (DASH-630)
          "media-server-wizard.js": ["error-summary", "wizard-steps", "slide-out-wizard"],
          # the topic tabs on long settings pages and the list switch on Wanted (page-topics, DASH-734)
-         "settings-core.js": ["page-topics"], "library-settings.js": ["page-topics"], "wanted.js": ["page-topics"], "plugins.js": ["page-topics"],
+         "settings-core.js": ["page-topics"], "library-settings.js": ["page-topics"], "wanted.js": ["page-topics"], "plugins.js": ["page-topics", "settings-patterns"],
          # Restore, Backup and Tdarr draw their sections in the page-topics layout (settings.css keeps no copy of it, DASH-741)
          "system-backup.js": ["page-topics", "wizard-steps", "error-summary"], "tdarr-settings.js": ["page-topics"],
          "charts.js": ["bar-list"], "storage-charts.js": ["bar-list"],
