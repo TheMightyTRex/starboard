@@ -1561,6 +1561,8 @@ def public_settings(data_dir, pid, manifest=None):
                     **({"choices": [{"value": v, "label": w} for v, w in plugins.choices(s)]} if s["type"] == "choice"
                        else {"choices": s["choices"]} if "choices" in s else {}),
                     "value": (None if s["type"] == "secret" else shown), "set": v not in (None, ""),
+                    # DASH-704: the page shows Default or Changed and a Reset named for the field (never for a secret)
+                    **({"default": s["default"]} if "default" in s and s["type"] != "secret" else {}),
                     **({"form": True} if on_form and plugin_forms.on_form(m, s) else {})})
     return out
 

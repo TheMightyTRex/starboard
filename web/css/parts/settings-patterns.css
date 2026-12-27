@@ -1,0 +1,87 @@
+/* settings-patterns: a part of the shared components. Load it after components.css, on the pages that use it.
+ * Made by tools/parts.py from components.css in github.com/TheMightyTRex/design-system: change it there, not here. */
+@layer shared {
+  /* Settings patterns (DASH-701): the parts every settings page that has levels shares. An origin badge says where a
+     value comes from, one Reset (named for its field) puts it back, a level hides until it is needed, a sticky
+     preview shows the result, and a workspace layout holds task-named sections. They build on .chip, .btn, .field,
+     .side-tree and the toast, and add only what those lack. LIBRARY.md, Settings patterns, has the rules. */
+  /* Origin badge: a .chip with data-origin. The words carry the level; the shape and colour repeat it. */
+  .chip[data-origin="default"] { --chip-tone: var(--status-neutral-fg); }
+  .chip[data-origin="group"] { --chip-tone: var(--status-muted-fg); }
+  .chip[data-origin="group"]::before { background: transparent; border: 2px solid currentColor; }
+  .chip[data-origin="override"] { --chip-tone: var(--status-info-fg); }
+  .chip[data-origin="override"]::before { border-radius: 0; }
+
+  /* Inheritance row: the label on the left, the origin badge and the Reset on the right. */
+  .inherit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .inherit-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .inherit-reset[hidden] { display: none; }
+  .inherit-undo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .inherit-undo[hidden] { display: none; }
+
+  /* Settings layout: the form, and a result preview beside it that stays in view. Two columns on a wide page, one
+     on a narrow page (the preview then follows the form and does not stick). */
+  .settings-layout { display: grid; gap: var(--space-5); align-items: start; }
+  .settings-layout__form { display: grid; gap: var(--space-4); min-width: 0; }
+  .settings-preview {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .settings-preview__title { margin: 0; font-size: var(--text-md); }
+  .settings-preview__body {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--color-divider);
+    background: var(--color-surface-sunken);
+    overflow-wrap: anywhere;
+  }
+  .settings-preview__body[data-size="large"] { font-size: var(--text-lg, 1.25em); }
+  .settings-preview__body[data-tone="warning"] { border-inline-start: 4px solid var(--status-warning-fg); }
+  .settings-preview__body[data-tone="info"] { border-inline-start: 4px solid var(--status-info-fg); }
+  @media (min-width: 52rem) {
+    .settings-layout { grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); }
+    .settings-layout__aside { position: sticky; top: var(--space-4); }
+  }
+  /* A region that scrolls inside a page or a slide-out; the sticky preview then sticks to its top. */
+  .settings-scroll { max-height: 28rem; overflow: auto; padding: var(--space-3); border: 1px solid var(--color-divider); }
+
+  /* Settings level: a level that shows only when more than one exists (data-level-min on the part). */
+  .settings-level[hidden] { display: none; }
+
+  /* Settings workspace: a side tree of task-named sections, and the section beside it. A narrow page folds the tree
+     into a Sections button. */
+  .settings-workspace { display: grid; gap: var(--space-4); align-items: start; }
+  .settings-workspace__main { min-width: 0; display: grid; gap: var(--space-4); }
+  .settings-workspace__panel:focus-visible { outline: var(--focus-w) solid var(--color-focus); outline-offset: 2px; }
+  .settings-workspace__menu > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+  }
+  .settings-workspace__menu > summary:focus-visible { outline: var(--focus-w) solid var(--color-focus); outline-offset: 2px; }
+  a.side-tree__leaf { text-decoration: none; }
+  @media (min-width: 52rem) {
+    .settings-workspace { grid-template-columns: 15rem minmax(0, 1fr); }
+    .settings-workspace__menu > summary { display: none; }
+  }
+}
