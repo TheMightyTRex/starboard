@@ -26,9 +26,10 @@ Choose where alerts go. Starboard can send them to one of these:
 3. In **Address**, enter the full address. For ntfy, that is the topic's address, such as
    `https://ntfy.sh/` followed by your topic's name.
 4. In **Token**, paste the token if you have one. Gotify needs an application token. For ntfy and webhooks it
-   is optional. With a token, a webhook post also carries `X-Starboard-Timestamp` and `X-Starboard-Signature`
-   (`t=<time>,v1=<HMAC-SHA256 of the time, a full stop and the body, keyed with the token>`). A receiver that checks
-   it should refuse a time more than 5 minutes old.
+   is optional.
+   - With a token, a webhook post also carries `X-Starboard-Timestamp` and `X-Starboard-Signature`.
+   - The signature is `t=<time>,v1=<HMAC-SHA256>`, the HMAC of the time, a full stop and the body, keyed with the token.
+   - A receiver that checks it should refuse a time more than 5 minutes old.
 5. Select **Save where alerts go**. Starboard shows the time it saved, such as "Saved at 16:31".
 6. Select **Send a test alert**. Starboard shows "Test alert sent. Check that it arrived."
 
