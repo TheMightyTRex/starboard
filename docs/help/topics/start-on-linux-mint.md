@@ -27,11 +27,18 @@ minutes, most of it waiting for downloads.
    curl -fsSL https://raw.githubusercontent.com/TheMightyTRex/starboard/main/run-first.sh | bash
    ```
 
+   ![The Run first command with curl in the terminal (step 3) outlined](../images/start-on-linux-mint-1-command.png)
+
 4. Press Enter at each question to take the recommended answer. When it asks for your password, enter it and press
    Enter. Nothing appears as you enter it.
+
+   ![A Run first question with its recommended answer marked (step 4) outlined](../images/start-on-linux-mint-2-answers.png)
+
 5. At **How do you want to finish setting up?**, press Enter for **In a browser (recommended)**. Firefox opens
    Starboard's set-up page with the set-up code filled in. Read
    [Create your password and sign in](create-your-password.md).
+
+   ![The Done step, with the Open Starboard box of addresses outlined](../images/start-on-linux-mint-3-done.png)
 
 On Linux Mint, the Run first script installs Docker from Linux Mint's own software sources. Read
 [Set up everything with the Run first script](run-first.md#steps) for what each step does.

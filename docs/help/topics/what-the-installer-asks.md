@@ -11,9 +11,15 @@ computer. Every kind of access is optional: say no, and only that part of Starbo
 
 1. **Checks what is installed:** Docker and Docker Compose, or Python and systemd with `--native`. It changes
    nothing.
+
+   ![The installer's Check step, with the list of what is installed (step 1) outlined](../images/what-the-installer-asks-1-check.png)
+
 2. **Asks what Starboard may access** (the table in the next section).
    Then **Check your answers** shows one numbered line for each answer. Enter a number to change that answer;
    you then come back to the answers. Press Enter to install Starboard, or enter `n` to write nothing and stop.
+
+   ![The question Can phones and other computers on your home network open Starboard?, with its answers (step 2) outlined](../images/what-the-installer-asks-2-network.png)
+
 3. **Saves your answers** in `.env` (only your user can read it) and `compose.access.yaml`. Git ignores both.
 4. **Builds and starts Starboard** with `docker compose up -d --build`, or as a systemd service for your user with
    `--native`. Neither needs `sudo`.
@@ -36,6 +42,8 @@ set-up in the browser or the terminal asks about folders, Live TV and disk healt
 
 Docker access is what lets Starboard start and update your media apps for you. Answer yes if you want that, and keep
 your Starboard password safe: anyone who can sign in could then control Docker.
+
+![The question Give Starboard access to Docker?, with its answers outlined](../images/what-the-installer-asks-3-docker.png)
 
 `--yes` answers without asking: the options you give, then your last answers, then No. To remove the Disk health
 timer: `sudo deploy/install-smart.sh --remove`.

@@ -30,7 +30,7 @@
   "own_schemas": ["starboard"],
   "schema_where": {"qbittorrent": "In Settings, Find and download, qBittorrent", "sabnzbd": "In Settings, Find and download, Usenet", "nzbget": "In Settings, Find and download, Usenet", "kapowarr": "In Settings, Apps, Kapowarr", "janitorr": "In Settings, Clean-up rules", "jellyfin": "In Settings, Watch and listen, Media server", "reelix": "In Settings, Apps and plug-ins, Reelix", "tdarr": "In the Tdarr plug-in's settings", "dispatcharr": "In Settings, Apps, Dispatcharr"},
   "groups": [
-    {"title": "Media servers", "about": "The media server you chose plays your films, series and music. Its page is Settings, Watch and listen, Media server.", "apps": ["jellyfin", "plex", "emby"]},
+    {"title": "Media servers", "about": "The media server you chose plays your films, series and music. Its page is Settings, Watch and listen, Media server.\n\n![Settings, with Apps and plug-ins outlined: every app Starboard controls, with example data](../images/what-starboard-controls-1-groups.png)", "apps": ["jellyfin", "plex", "emby"]},
     {"title": "Films, series, music and books", "apps": ["reelix", "audiobookshelf", "kavita", "kapowarr"]},
     {"title": "Downloads", "apps": ["qbittorrent", "sabnzbd", "nzbget", "slskd", "gluetun", "flaresolverr", "bazarr"]},
     {"title": "Watching extras", "apps": ["seerr", "wizarr", "jellystat2", "jellystat", "dispatcharr", "tdarr"]},
@@ -38,7 +38,7 @@
     {"title": "Apps Reelix replaced", "about": "Reelix does the work of these apps for new installs. Starboard keeps each one running on a server that already has it, and installs, updates, starts and stops it. Every setting stays in the app.", "replaced_words": "The apps:", "apps": ["radarr", "sonarr", "lidarr", "bookshelf", "prowlarr", "profilarr", "decluttarr", "unpackerr", "storyarr"]}
   ],
   "apps": {
-    "jellyfin": {},
+    "jellyfin": {"note": "![The Jellyfin page on its Administration tab, with the Administration heading outlined, with example data](../images/what-starboard-controls-2-jellyfin.png)"},
     "plex": {},
     "emby": {},
     "reelix": {"rows": [
@@ -173,7 +173,9 @@
   "plugins_head": [
     "## Plug-ins",
     "",
-    "You add, set up, turn on and turn off every plug-in in Settings, Apps and plug-ins, Plug-ins. Read [Add a plug-in](add-a-plugin.md)."
+    "You add, set up, turn on and turn off every plug-in in Settings, Apps and plug-ins, Plug-ins. Read [Add a plug-in](add-a-plugin.md).",
+    "",
+    "![Settings, Plug-ins, Manage, with Jellyfin and its state outlined, with example data](../images/what-starboard-controls-3-plugins.png)"
   ],
   "plugins_own_words": "These plug-ins work only through Starboard, so all of what they do is in Starboard:",
   "plugins_same_words": "These plug-ins install an app that has its own heading on this page:",

@@ -15,7 +15,13 @@ seldom need its own page.
 ## Give Kapowarr your Comic Vine key
 
 1. Go to **Settings**, then **Find and download**, then **Comics**.
+
+   ![Settings, Find and download, with Comics (step 1) outlined, with example data](../images/get-comics-with-kapowarr-1-tab.png)
+
 2. Under **Comic Vine**, enter your key in **Comic Vine API key**, then select **Save changes**.
+
+   ![Kapowarr's Comics settings, with Comic Vine API key (step 2) outlined, with example data](../images/get-comics-with-kapowarr-2-key.png)
+
 3. Enter your Starboard password when it asks. A key is a secret, so Starboard asks again before it sends one.
 
 Kapowarr checks the key with Comic Vine before it keeps it. If Comic Vine does not accept it, the page says so beside the
@@ -24,6 +30,8 @@ key. Kapowarr keeps the key. Starboard does not, and never shows it again.
 ## Send torrents to qBittorrent
 
 1. On the same page, under **Download app**, turn on **Send torrents to qBittorrent**.
+
+   ![Kapowarr's Comics settings, with Send torrents to qBittorrent (step 1 of Send torrents to qBittorrent) outlined, with example data](../images/get-comics-with-kapowarr-3-qbittorrent.png)
 
 Kapowarr tries signing in to qBittorrent first. If it cannot, the page says why beside the switch and nothing changes.
 

@@ -36,6 +36,9 @@ If that is new to you, use a VPN (virtual private network) instead. Read
 
    `STARBOARD_TRUST_PROXY=1` tells Starboard to believe what the proxy says about the visitor and about
    HTTPS. `STARBOARD_ALLOWED_HOSTS` lists the names Starboard answers to, separated by commas.
+
+   ![The .env file in nano, with the three lines for the proxy (steps 2 and 3) outlined](../images/reverse-proxy-1-env.png)
+
 3. If the proxy runs on another computer, or in its own Docker container, also add its address:
 
    ```
@@ -58,6 +61,8 @@ If that is new to you, use a VPN (virtual private network) instead. Read
    docker compose -f compose.image.yaml up -d
    ```
 
+   ![docker compose up -d starting Starboard again (step 5) outlined](../images/reverse-proxy-2-restart.png)
+
 6. Point your reverse proxy at Starboard on port 8095. With Caddy on the same server, this is the whole
    entry in its Caddyfile:
 
@@ -66,6 +71,8 @@ If that is new to you, use a VPN (virtual private network) instead. Read
        reverse_proxy 127.0.0.1:8095
    }
    ```
+
+   ![A Caddyfile in nano, with the lines for starboard.example.com (step 6) outlined](../images/reverse-proxy-3-caddy.png)
 
 7. Open `https://starboard.example.com` and sign in.
 8. When every address you use for Starboard starts with `https`, go to **Settings**, then **People and access**.

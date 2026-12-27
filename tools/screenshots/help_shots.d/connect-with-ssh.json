@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "connect-with-ssh",
+   "file": "connect-with-ssh-1-command.png",
+   "page": "terminal/ssh-command.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The ssh command for sam at starboard-pi.local in a terminal on another computer (step 2) outlined"
+  },
+  {
+   "topic": "connect-with-ssh",
+   "file": "connect-with-ssh-2-trust.png",
+   "page": "terminal/ssh-trust.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#yes",
+     "step": 3,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "SSH asking whether to trust the computer, with the answer yes (step 3) outlined"
+  },
+  {
+   "topic": "connect-with-ssh",
+   "file": "connect-with-ssh-3-password.png",
+   "page": "terminal/ssh-password.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#pw",
+     "step": 4,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    4
+   ],
+   "alt": "SSH asking for the server's password (step 4) outlined, then the server's own prompt"
+  }
+ ]
+}

@@ -21,6 +21,9 @@ finished, Starboard shows only the set-up.
    Starboard opens the page **Create your password**.
 
 2. In **Set-up code**, paste or enter the set-up code. When the Run first script opened the page, it is filled in.
+
+   ![Create your password, with Set-up code (step 2) and Name your dashboard (step 3) outlined, with example data](../images/create-your-password-1-code.png)
+
 3. In **Name your dashboard**, keep "Starboard" or enter a name of your own, such as "Sam's server". It appears in the
    header and the browser tab.
 4. In **Choose a password**, enter a password of at least 10 characters. A short sentence works well, such as "the
@@ -31,6 +34,8 @@ finished, Starboard shows only the set-up.
 7. Select **Save password and continue**.
 
    Starboard signs you in and opens its set-up guide, **Set up Starboard**.
+
+   ![Create your password, with Choose a password (step 4) and Save password and continue (step 7) outlined, with example data](../images/create-your-password-2-password.png)
 
 8. Follow the guide. It asks one question per step, the same questions in the same order as the
    [set-up in the terminal](set-up-in-the-terminal.md#steps). Select **Continue** to save each step, or
@@ -45,6 +50,8 @@ Next time, Starboard shows **Sign in to Starboard**.
 1. In **Password**, enter your password.
 2. Choose whether to turn on **Remember me on this device**.
 3. Select **Sign in**.
+
+   ![Sign in, with Password (step 1) and Sign in (step 3) outlined](../images/create-your-password-3-sign-in.png)
 
 ## Things to note
 

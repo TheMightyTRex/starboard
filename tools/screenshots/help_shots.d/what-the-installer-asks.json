@@ -1,0 +1,59 @@
+{
+ "shots": [
+  {
+   "topic": "what-the-installer-asks",
+   "file": "what-the-installer-asks-1-check.png",
+   "page": "terminal/installer-check.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#found",
+     "step": 1,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    1
+   ],
+   "alt": "The installer's Check step, with the list of what is installed (step 1) outlined"
+  },
+  {
+   "topic": "what-the-installer-asks",
+   "file": "what-the-installer-asks-2-network.png",
+   "page": "terminal/installer-network.html",
+   "width": 1000,
+   "height": 600,
+   "marks": [
+    {
+     "t": "$#q",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The question Can phones and other computers on your home network open Starboard?, with its answers (step 2) outlined"
+  },
+  {
+   "topic": "what-the-installer-asks",
+   "file": "what-the-installer-asks-3-docker.png",
+   "page": "terminal/installer-docker.html",
+   "width": 1000,
+   "height": 600,
+   "marks": [
+    {
+     "t": "$#q",
+     "step": null,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [],
+   "alt": "The question Give Starboard access to Docker?, with its answers outlined"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "install-linux",
+   "file": "install-linux-1-sign-in.png",
+   "page": "terminal/linux-sign-in.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#prompt",
+     "step": 7,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    7
+   ],
+   "alt": "A new Debian computer after signing in, with the line ending in $ (step 7) outlined"
+  },
+  {
+   "topic": "install-linux",
+   "file": "install-linux-2-updates.png",
+   "page": "terminal/linux-update.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#ask",
+     "step": 8,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    8
+   ],
+   "alt": "The update command in the terminal, with Do you want to continue? (step 8) outlined"
+  },
+  {
+   "topic": "install-linux",
+   "file": "install-linux-3-address.png",
+   "page": "terminal/linux-address.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 9,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    9
+   ],
+   "alt": "The hostname -I command, with the computer's address 192.168.1.20 (step 9) outlined"
+  }
+ ]
+}

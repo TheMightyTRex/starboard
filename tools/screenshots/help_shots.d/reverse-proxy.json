@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "reverse-proxy",
+   "file": "reverse-proxy-1-env.png",
+   "page": "terminal/proxy-env.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#lines",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The .env file in nano, with the three lines for the proxy (steps 2 and 3) outlined"
+  },
+  {
+   "topic": "reverse-proxy",
+   "file": "reverse-proxy-2-restart.png",
+   "page": "terminal/proxy-restart.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#cmd",
+     "step": 5,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    5
+   ],
+   "alt": "docker compose up -d starting Starboard again (step 5) outlined"
+  },
+  {
+   "topic": "reverse-proxy",
+   "file": "reverse-proxy-3-caddy.png",
+   "page": "terminal/proxy-caddy.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#site",
+     "step": 6,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    6
+   ],
+   "alt": "A Caddyfile in nano, with the lines for starboard.example.com (step 6) outlined"
+  }
+ ]
+}

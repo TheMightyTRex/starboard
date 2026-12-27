@@ -17,7 +17,13 @@ change into the app, reads it back and says what changed, with a keyboard and a 
 1. Go to **Settings**, then **Find and download**, then **Download apps**.
 2. In **Folders**, choose the **Downloads folder**. To keep downloads in progress apart, turn on
    **Keep downloads in progress in another folder** and choose that folder. Select **Save changes**.
+
+   ![qBittorrent's settings, Folders, with Downloads folder (step 2) outlined, with example data](../images/control-your-download-apps-1-folder.png)
+
 3. In **Queueing**, choose how many torrents run at once. The rest wait their turn. 0 means no limit.
+
+   ![qBittorrent's settings, with the Queueing tab (step 3) outlined and its settings open, with example data](../images/control-your-download-apps-2-queueing.png)
+
 4. In **Seeding limits**, choose when a finished torrent stops sharing: at a share ratio, after a time, or both. Then
    choose what qBittorrent does when a torrent reaches a limit. One choice deletes the torrent's files, so Starboard
    asks for your password before it changes.
@@ -33,6 +39,9 @@ folders on your server and gives back the right one.
    Starboard says so.
 3. Under **News servers**, select **Read the news servers**. Each server shows its port, its encryption and its
    connections.
+
+   ![Settings, Usenet, Administration, with Read the news servers (step 3) outlined, with example data](../images/control-your-download-apps-3-servers.png)
+
 4. To add one, select **Add a news server** and enter the details your Usenet provider gave you. Select **Test**: the
    app signs in to the server and says whether it worked.
 5. Select **Save changes**. Starboard asks for your password.

@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "connect-to-the-internet",
+   "file": "connect-to-the-internet-1-ping.png",
+   "page": "terminal/net-ping.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#ok",
+     "step": 2,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    2
+   ],
+   "alt": "The ping command, with 3 packets transmitted, 3 received, 0% packet loss (step 2) outlined"
+  },
+  {
+   "topic": "connect-to-the-internet",
+   "file": "connect-to-the-internet-2-list.png",
+   "page": "terminal/net-wifi-list.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#list",
+     "step": 1,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    1
+   ],
+   "alt": "nmcli device wifi list, with the Wi-Fi networks the server can find (step 1) outlined"
+  },
+  {
+   "topic": "connect-to-the-internet",
+   "file": "connect-to-the-internet-3-connect.png",
+   "page": "terminal/net-wifi-connect.html",
+   "width": 1280,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#ok",
+     "step": 3,
+     "side": "bottom",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "nmcli connecting to My network, with the line that says it is connected (step 3) outlined"
+  }
+ ]
+}

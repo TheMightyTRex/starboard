@@ -1,0 +1,57 @@
+{
+ "shots": [
+  {
+   "topic": "prepare-a-raspberry-pi",
+   "file": "prepare-a-raspberry-pi-1-first-start.png",
+   "page": "terminal/pi-first-start.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#login",
+     "step": 9,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    9
+   ],
+   "alt": "The Pi's first start, with starboard-pi login: and the user sam from the settings in Imager (step 9) outlined"
+  },
+  {
+   "topic": "prepare-a-raspberry-pi",
+   "file": "prepare-a-raspberry-pi-2-online.png",
+   "page": "terminal/pi-online.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#ok",
+     "step": null,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [],
+   "alt": "ping on the Pi, with 0% packet loss outlined: the Wi-Fi or cable works"
+  },
+  {
+   "topic": "prepare-a-raspberry-pi",
+   "file": "prepare-a-raspberry-pi-3-model.png",
+   "page": "terminal/pi-model.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#model",
+     "step": null,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [],
+   "alt": "The Pi's model and aarch64, which shows the 64-bit system, outlined"
+  }
+ ]
+}

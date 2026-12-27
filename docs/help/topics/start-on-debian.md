@@ -27,11 +27,18 @@ browser on a phone or another computer. It takes about 20 minutes.
    wget -qO- https://raw.githubusercontent.com/TheMightyTRex/starboard/main/run-first.sh | bash
    ```
 
+   ![The Run first command with wget in the terminal (step 3) outlined](../images/start-on-debian-1-command.png)
+
 4. Press Enter at each question to take the recommended answer. When it asks for your password, enter it and press
    Enter. Nothing appears as you enter it.
+
+   ![A Run first question with its recommended answer marked (step 4) outlined](../images/start-on-debian-2-answers.png)
+
 5. At **How do you want to finish setting up?**, press Enter for **Here in the terminal (recommended)**. Read [Set up
    Starboard in the terminal, with no browser](set-up-in-the-terminal.md). To use a browser instead, choose **In a
    browser**. Then open the address it shows on a phone or another computer and enter the set-up code.
+
+   ![The Run first Welcome step, with How do you want to finish setting up? and its two answers (step 5) outlined](../images/start-on-debian-3-welcome.png)
 
 The Run first script installs git and Docker, which a new Debian does not have. Read
 [Set up everything with the Run first script](run-first.md#steps) for what each step does.

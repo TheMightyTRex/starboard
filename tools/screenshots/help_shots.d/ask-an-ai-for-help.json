@@ -1,0 +1,56 @@
+{
+ "shots": [
+  {
+   "topic": "ask-an-ai-for-help",
+   "file": "ask-an-ai-for-help-1-error.png",
+   "page": "terminal/errors-plain.html",
+   "width": 1000,
+   "height": 660,
+   "marks": [
+    {
+     "t": "$#error",
+     "step": 3,
+     "side": "right",
+     "tail": 90
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "A message in the terminal (step 3) outlined, ready to copy back to the assistant"
+  },
+  {
+   "topic": "ask-an-ai-for-help",
+   "file": "ask-an-ai-for-help-2-check.png",
+   "page": "terminal/run-first-check.html",
+   "width": 1000,
+   "height": 600,
+   "marks": [
+    {
+     "t": "$#found",
+     "side": "right",
+     "tail": 90
+    }
+   ],
+   "steps": [],
+   "alt": "The Check this computer step, with the list of what is there and what is missing outlined, to copy back to the assistant"
+  },
+  {
+   "topic": "ask-an-ai-for-help",
+   "file": "ask-an-ai-for-help-3-version.png",
+   "page": "terminal/docker-check.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#ok",
+     "step": null,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [],
+   "alt": "docker compose version, with what it printed outlined: what an assistant on the server reads for itself"
+  }
+ ]
+}

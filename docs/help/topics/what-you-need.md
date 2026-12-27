@@ -29,6 +29,8 @@ Downloads:
 
 These are measured, with 20 apps added and every page opened in a browser.
 
+![free -h on the server, with the memory outlined, and df -h with the media disk's free space](../images/what-you-need-1-memory.png)
+
 | | Starboard needs | Measured |
 |---|---|---|
 | Memory | 32 MB | About 15 MB when idle on its own and about 30 MB with typical use (Starboard 0.45.0, 15 December 2026), and 37 MB at its busiest (an earlier version, every page open). Read [How lean Starboard is](how-lean-starboard-is.md). It ran without problems when Docker limited it to 24 MB. The compose files cap it at 512 MB, for room to read a large watch history. |
@@ -43,6 +45,8 @@ Docker itself adds about 60 to 100 MB of memory, and the system needs its own sh
 
 Apart from Starboard on its own, these figures are guidance for the other apps, not measurements. Each app's own
 documentation has the final word.
+
+![System, Overview, with the processor and memory tiles outlined, with example data](../images/what-you-need-2-overview.png)
 
 | What you want | Memory | Examples |
 |---|---|---|
@@ -77,6 +81,8 @@ apps, so Everything now uses less:
 - Keep media on a USB disk, not the microSD card. Cards wear out quickly with constant writing.
 - On a Pi with 1 GB of memory or less, choose the **Small server** preset:
   [Make Starboard use less of your server](make-starboard-lighter.md).
+
+![System, Monitor, with the processor use of the last few minutes outlined, and memory beside it, with example data](../images/what-you-need-3-monitor.png)
 
 ## Things to note
 

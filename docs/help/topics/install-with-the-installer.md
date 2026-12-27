@@ -36,6 +36,8 @@ this installer for you. Use this page to do it by hand.
    git clone https://github.com/TheMightyTRex/starboard.git
    ```
 
+   ![git clone downloading Starboard into the starboard folder (step 3) outlined](../images/install-with-the-installer-1-download.png)
+
 4. Go into the new folder:
 
    ```bash
@@ -51,9 +53,15 @@ this installer for you. Use this page to do it by hand.
    It says what it is going to do, checks that Docker is installed, then asks its questions one at a time.
 6. Answer each question: enter the number of your answer and press Enter. Press Enter on its own to take the
    recommended answer. When you run the installer again, your last answer is the default instead.
+
+   ![An installer question with its numbered answers and Your choice (step 6) outlined](../images/install-with-the-installer-2-question.png)
+
 7. Wait while the installer builds and starts Starboard. The first time, this can take several minutes.
 8. When it finishes, the installer shows the addresses and the set-up code. Keep the terminal open, or write the code
    down.
+
+   ![The installer's Open Starboard box with the addresses and the set-up code (step 8) outlined](../images/install-with-the-installer-3-done.png)
+
 9. Open the first address in a browser on this computer and choose your password. Read
    [Create your password and sign in](create-your-password.md).
 

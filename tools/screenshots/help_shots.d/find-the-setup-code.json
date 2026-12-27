@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "find-the-setup-code",
+   "file": "find-the-setup-code-1-box.png",
+   "page": "terminal/installer-done.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#open",
+     "step": 1,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    1
+   ],
+   "alt": "The installer's Open Starboard box, with Set-up code in it (step 1) outlined"
+  },
+  {
+   "topic": "find-the-setup-code",
+   "file": "find-the-setup-code-2-file.png",
+   "page": "terminal/code-file.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#code",
+     "step": 3,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "cat data/setup-token printing the set-up code (step 3) outlined"
+  },
+  {
+   "topic": "find-the-setup-code",
+   "file": "find-the-setup-code-3-log.png",
+   "page": "terminal/code-log.html",
+   "width": 1280,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#code",
+     "step": 3,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "Starboard's log, with the line No password yet and the set-up code at its end (step 3) outlined"
+  }
+ ]
+}

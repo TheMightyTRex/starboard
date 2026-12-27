@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "topic": "install-with-the-installer",
+   "file": "install-with-the-installer-1-download.png",
+   "page": "terminal/installer-download.html",
+   "width": 1100,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#clone",
+     "step": 3,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    3
+   ],
+   "alt": "git clone downloading Starboard into the starboard folder (step 3) outlined"
+  },
+  {
+   "topic": "install-with-the-installer",
+   "file": "install-with-the-installer-2-question.png",
+   "page": "terminal/installer-network.html",
+   "width": 1000,
+   "height": 600,
+   "marks": [
+    {
+     "t": "$#q",
+     "step": 6,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    6
+   ],
+   "alt": "An installer question with its numbered answers and Your choice (step 6) outlined"
+  },
+  {
+   "topic": "install-with-the-installer",
+   "file": "install-with-the-installer-3-done.png",
+   "page": "terminal/installer-done.html",
+   "width": 1000,
+   "height": 560,
+   "marks": [
+    {
+     "t": "$#open",
+     "step": 8,
+     "side": "right",
+     "tail": 80
+    }
+   ],
+   "steps": [
+    8
+   ],
+   "alt": "The installer's Open Starboard box with the addresses and the set-up code (step 8) outlined"
+  }
+ ]
+}

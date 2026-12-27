@@ -25,11 +25,15 @@ Use this page to do it by hand.
    curl -fsSL https://get.docker.com | sh
    ```
 
+   ![Docker's install script running in the terminal, with the command (step 1) outlined](../images/install-docker-1-script.png)
+
 2. Let your user run Docker without `sudo` every time:
 
    ```bash
    sudo usermod -aG docker $USER
    ```
+
+   ![The usermod command that lets the user sam run Docker (step 2) outlined, and docker in the list of groups after signing in again](../images/install-docker-2-group.png)
 
 3. Sign out of the computer and sign back in. On a computer you reach over SSH (secure shell), close the
    connection and connect again. This makes step 2 take effect.
@@ -40,6 +44,8 @@ Use this page to do it by hand.
    ```
 
    It prints a line such as "Docker Compose version" and a number. Docker is ready.
+
+   ![docker compose version, with the version Docker Compose printed (step 4) outlined](../images/install-docker-3-check.png)
 
 ## Steps for Linux Mint
 

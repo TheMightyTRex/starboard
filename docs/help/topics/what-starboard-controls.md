@@ -19,7 +19,11 @@ Risky changes, such as removing something or changing the network, ask you first
 
 The media server you chose plays your films, series and music. Its page is Settings, Watch and listen, Media server.
 
+![Settings, with Apps and plug-ins outlined: every app Starboard controls, with example data](../images/what-starboard-controls-1-groups.png)
+
 ### Jellyfin
+
+![The Jellyfin page on its Administration tab, with the Administration heading outlined, with example data](../images/what-starboard-controls-2-jellyfin.png)
 
 **In Starboard:**
 
@@ -462,6 +466,8 @@ The apps:
 ## Plug-ins
 
 You add, set up, turn on and turn off every plug-in in Settings, Apps and plug-ins, Plug-ins. Read [Add a plug-in](add-a-plugin.md).
+
+![Settings, Plug-ins, Manage, with Jellyfin and its state outlined, with example data](../images/what-starboard-controls-3-plugins.png)
 
 These plug-ins work only through Starboard, so all of what they do is in Starboard:
 
