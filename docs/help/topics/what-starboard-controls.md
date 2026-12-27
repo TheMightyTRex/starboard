@@ -23,9 +23,9 @@ The media server you chose plays your films, series and music. Its page is Setti
 
 ### Jellyfin
 
-**In Starboard:**
-
 ![The Jellyfin page on its Administration tab, with the Administration heading outlined, with example data](../images/what-starboard-controls-2-jellyfin.png)
+
+**In Starboard:**
 
 - Libraries: list, scan new and changed files, refresh everything. In Settings, Apps, Jellyfin, under Administration.
 - Libraries: add, rename or remove one, and change its folders. In Settings, Apps, Jellyfin, under Administration, Libraries.

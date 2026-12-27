@@ -22,7 +22,7 @@ change into the app, reads it back and says what changed, with a keyboard and a 
 
 3. In **Queueing**, choose how many torrents run at once. The rest wait their turn. 0 means no limit.
 
-   ![qBittorrent's settings, with the Queueing tab (step 3) outlined and its settings below, with example data](../images/control-your-download-apps-2-queueing.png)
+   ![qBittorrent's settings, with the Queueing tab (step 3) outlined and its settings open, with example data](../images/control-your-download-apps-2-queueing.png)
 
 4. In **Seeding limits**, choose when a finished torrent stops sharing: at a share ratio, after a time, or both. Then
    choose what qBittorrent does when a torrent reaches a limit. One choice deletes the torrent's files, so Starboard
