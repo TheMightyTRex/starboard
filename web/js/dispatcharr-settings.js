@@ -5,7 +5,7 @@
 
 function dpDone(lines) {
   // What was done, beside the control that was used (settings pattern 2), else to screen readers.
-  settingSaved((lines || []).filter(Boolean).join(". ") || "Saved");
+  SharedComponents.savedHere(null, (lines || []).filter(Boolean).join(". ") || "Saved");
 }
 
 async function dpSend(path, method, body, control) {

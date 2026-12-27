@@ -48,7 +48,7 @@ function jsonCardsDraw() {
     try {
       JSON_CARDS.list = await api("/api/json-cards/allow-outside", { method: "POST", body: { allow: want } });
       jsonCardsDraw();
-      settingSaved(want ? "Allowed" : "Home network only");
+      SharedComponents.savedHere(null, want ? "Allowed" : "Home network only");
       $(`#${id}`)?.focus();
     } catch (e) { box.checked = !want; problem(e.message, box); }
   });

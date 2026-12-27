@@ -343,7 +343,7 @@ function rxKindSection(kind, description) {
       vpn.addEventListener("change", () => reopen(async () => {
         const r = await rxCall("search", "vpn", { on: vpn.checked }, vpn.checked ? "send Reelix's searches through the VPN" : "stop sending Reelix's searches through the VPN");
         if (!r) { vpn.checked = !vpn.checked; return; }
-        search = r; draw(); settingSaved();
+        search = r; draw(); SharedComponents.savedHere();
       }));
       rows.push(switchRow("Search through the VPN", "Reelix's searches go out through Gluetun, as Prowlarr's did, so your internet provider can tell only that you use a VPN. If the VPN is down, searches wait rather than go out without it. Recommended.", vpn));
     } else {
@@ -353,7 +353,7 @@ function rxKindSection(kind, description) {
     priv.addEventListener("change", () => reopen(async () => {
       const r = await rxCall("search", "private", { on: priv.checked }, "change which addresses Reelix may reach");
       if (!r) { priv.checked = !priv.checked; return; }
-      search = r; draw(); settingSaved();
+      search = r; draw(); SharedComponents.savedHere();
     }));
     rows.push(switchRow("Addresses on your network", "Lets Reelix reach a site at home, such as your own Jackett. Searching through the VPN needs it too. Otherwise, leave it turned off.", priv));
     return el("div", { class: "stack-2" }, el("h3", { text: "How Reelix searches" }), rows,
@@ -590,7 +590,7 @@ function rxQualitySection() {
       if (!lvl) { body.replaceChildren(notice("info", "Reelix has no picture quality levels", "Add one in Reelix itself, then come back.")); return; }
       const save = async (changes, control) => {
         control.disabled = true;
-        try { const out = await rxCall("quality", "save", { id: lvl.id, changes }, `save ${lvl.title}`); if (out) { r = out; render(); settingSaved(); } }
+        try { const out = await rxCall("quality", "save", { id: lvl.id, changes }, `save ${lvl.title}`); if (out) { r = out; render(); SharedComponents.savedHere(); } }
         catch (e) { problem(e.message, control); }
         finally { control.disabled = false; }
       };
@@ -598,7 +598,7 @@ function rxQualitySection() {
         r.levels.map((l) => {
           const pick = el("input", { type: "radio", name: "rx-level", value: String(l.id), checked: l.id === r.chosen });
           pick.addEventListener("change", async () => {
-            try { const out = await rxCall("quality", "choose", { id: l.id }, "choose the level"); if (out) { r = out; shown = l.id; render(); settingSaved(); } }
+            try { const out = await rxCall("quality", "choose", { id: l.id }, "choose the level"); if (out) { r = out; shown = l.id; render(); SharedComponents.savedHere(); } }
             catch (e) { problem(e.message, pick); }
           });
           return el("label", { class: "option-card" }, pick, el("span", { class: "stack-1 rx-level" },
@@ -633,7 +633,7 @@ function rxBasicsSection() {
   }
   const save = async (changes, what, control) => {
     if (control) control.disabled = true;
-    try { const r = await rxCall("basics", "save", { changes }, what); if (r) { draw(r); settingSaved(); } }
+    try { const r = await rxCall("basics", "save", { changes }, what); if (r) { draw(r); SharedComponents.savedHere(); } }
     catch (e) { problem(e.message, control); }
     finally { if (control) control.disabled = false; }
   };
@@ -764,7 +764,7 @@ function rxPeopleSection() {
     body.replaceChildren(el("p", { class: "small", text: r.about }), el("ul", { class: "rows" }, r.people.map((p) => {
       const pick = el("select", { class: "select", "aria-label": `What ${p.name} may do` }, r.roles.map((o) => el("option", { value: o.value, text: o.label, selected: o.value === p.role })));
       pick.addEventListener("change", async () => {
-        try { const out = await rxCall("people", "role", { id: p.id, role: pick.value }, "change what people may do"); if (out) { draw(out, body); settingSaved(); } }
+        try { const out = await rxCall("people", "role", { id: p.id, role: pick.value }, "change what people may do"); if (out) { draw(out, body); SharedComponents.savedHere(); } }
         catch (e) { problem(e.message, pick); }
       });
       return el("li", { class: "row row--no-lead" }, el("div", {}, el("div", { class: "row__title", text: p.name }),
@@ -786,7 +786,7 @@ function rxDirectSection() {
       const want = { on: on.checked, folder: folder.value.trim() };
       try {
         const o = await rxCall("direct", "save", want, "change YouTube and Spotify");
-        if (o) { saved = want; settingSaved(); return; }
+        if (o) { saved = want; SharedComponents.savedHere(); return; }
       } catch (e) { problem(e.message, control); }
       on.checked = saved.on; folder.value = saved.folder; where.refresh();
     };
@@ -945,7 +945,7 @@ function rxSiteListSection() {
     const [words, tone] = RX_LIST_STATE[r.state] || RX_LIST_STATE.ok;
     if (sectionNode) onTitle(sectionNode.querySelector("h2"), chip(words, tone));
     const now = async (changes, control, undo) => {
-      try { const o = await rxCall("extras", "site-list-save", { on: on.checked, every: every.value, ...changes }, "change how the site list updates"); if (o) { draw(o, body); settingSaved(); return; } }
+      try { const o = await rxCall("extras", "site-list-save", { on: on.checked, every: every.value, ...changes }, "change how the site list updates"); if (o) { draw(o, body); SharedComponents.savedHere(); return; } }
       catch (e) { problem(e.message, control); }
       undo();
     };

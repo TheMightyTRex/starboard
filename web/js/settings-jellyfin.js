@@ -12,7 +12,7 @@ function accountRows(accounts, users, { caption, app, none, userOf, counts, put 
       el("option", { value: "", text: none }), users.map((u) => el("option", { value: u, text: u, selected: (userOf(a) || "") === u })));
     let before = pick.value;
     pick.addEventListener("change", async () => {
-      try { await put({ [a.name]: pick.value }); before = pick.value; settingSaved(); }
+      try { await put({ [a.name]: pick.value }); before = pick.value; SharedComponents.savedHere(); }
       catch (err) { pick.value = before; problem(err.message); }
     });
     const hint = `${counts(a)}.${a.suggested && !userOf(a) ? ` Same name in ${app}: ${a.suggested}.` : ""}`;
@@ -44,13 +44,13 @@ async function startJellyfin() {
   try { d = await api("/api/extras"); } catch (e) { root.replaceChildren(notice("danger", "Could not load", e.message)); return; }
   const jobs = Object.fromEntries(d.jobs.map((j) => [j.key, j]));
   const x = () => config.extras;
-  // A switch here draws the page again, then says it saved beside the switch drawn again (settingSaved).
+  // A switch here draws the page again, then says it saved beside the switch drawn again (SharedComponents.savedHere).
   const save = async (body) => {
     try { await saveGeneral({ extras: body }); return true; } catch (err) { problem(err.message); return false; }
   };
   const sw = (labelId, checked, onChange, disabled = false) => {
     const input = el("input", { type: "checkbox", role: "switch", "aria-labelledby": labelId, checked, disabled });
-    input.addEventListener("change", async () => { if (!(await onChange(input.checked))) input.checked = !input.checked; else { await startJellyfin(); settingSaved(); } });
+    input.addEventListener("change", async () => { if (!(await onChange(input.checked))) input.checked = !input.checked; else { await startJellyfin(); SharedComponents.savedHere(); } });
     return el("label", { class: "switch" }, input);
   };
   const runNow = (key, label, text = `Run ${label} now`) => el("button", { type: "button", class: "btn", onclick: async (e) => {
@@ -87,7 +87,7 @@ async function startJellyfin() {
     // Where Jellyfin sees the files (DASH-229): blank lets Starboard work it out for an Install apps stack.
     const jfFolderForm = locationPicker({ id: "livetv-folder", label: "Live TV folder inside Jellyfin", app: "jellyfin", value: x().livetv_jellyfin_folder || "",
       hint: "Starboard adds the channels and guides to Jellyfin itself. Empty: Starboard works it out when it installed Jellyfin.",
-      onChange: async (v) => { if (await save({ livetv_jellyfin_folder: v })) settingSaved(); } }).node;
+      onChange: async (v) => { if (await save({ livetv_jellyfin_folder: v })) SharedComponents.savedHere(); } }).node;
     const liveRows = el("ul", { class: "settings-rows" },
       settingRow("Build Live TV channels and guide", withCost(lt.what + ". Free channels only: Samsung TV Plus, Pluto TV and Free-TV, with Sky-style numbers.", "livetv"),
         sw("lt-on-l", x().livetv, (on) => save({ livetv: on })), "lt-on-l"));
@@ -147,7 +147,7 @@ async function startJellyfin() {
   const matchSame = h.accounts.some((a) => a.suggested && !a.jellyfin_user)
     ? el("button", { type: "button", class: "btn", onclick: async () => {
       const m = Object.fromEntries(h.accounts.filter((a) => a.suggested && !a.jellyfin_user).map((a) => [a.name, a.suggested]));
-      try { await api("/api/import/mapping", { method: "PUT", body: { mapping: m } }); await startJellyfin(); settingSaved(`Matched ${countWords(Object.keys(m).length, "account", "accounts")}`); }
+      try { await api("/api/import/mapping", { method: "PUT", body: { mapping: m } }); await startJellyfin(); SharedComponents.savedHere(null, `Matched ${countWords(Object.keys(m).length, "account", "accounts")}`); }
       catch (err) { problem(err.message); }
     } }, icon("users"), "Match accounts with the same name") : null;
   const imported = h.imported ? el("p", { class: "small muted", text: `${h.source}, read ${formatWhen(h.imported, "dayTime")}. ${h.accounts.length} ${h.accounts.length === 1 ? "account" : "accounts"}.` }) : null;
@@ -314,7 +314,7 @@ async function seriesGroupsSection() {
   } catch (e) { return section("sg", "Series groups", null, notice("info", "Series groups could not be loaded", e.message)); }
   const mine = cfg.series_groups || { on: true, min: 8, names: {}, also: {} };
   const save = async (change, control, undo) => {
-    try { const out = await api("/api/config/general", { method: "PUT", body: { series_groups: change } }); Object.assign(mine, out.series_groups || change); settingSaved(); }
+    try { const out = await api("/api/config/general", { method: "PUT", body: { series_groups: change } }); Object.assign(mine, out.series_groups || change); SharedComponents.savedHere(); }
     catch (e) { problem(e.message, control); undo?.(); }
   };
   const on = el("input", { type: "checkbox", role: "switch", checked: mine.on, "aria-labelledby": "sg-on-l" });
@@ -410,7 +410,7 @@ async function startListening() {
   const matchSame = d.accounts.some((a) => a.suggested && !a.abs_user)
     ? el("button", { type: "button", class: "btn", onclick: async () => {
       const m = Object.fromEntries(d.accounts.filter((a) => a.suggested && !a.abs_user).map((a) => [a.name, a.suggested]));
-      try { await api("/api/listening/mapping", { method: "PUT", body: { mapping: m } }); await redraw(); settingSaved(`Matched ${countWords(Object.keys(m).length, "account", "accounts")}`); }
+      try { await api("/api/listening/mapping", { method: "PUT", body: { mapping: m } }); await redraw(); SharedComponents.savedHere(null, `Matched ${countWords(Object.keys(m).length, "account", "accounts")}`); }
       catch (err) { problem(err.message); }
     } }, icon("users"), "Match accounts with the same name") : null;
 

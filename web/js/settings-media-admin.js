@@ -80,7 +80,7 @@ async function startMediaAdmin() {
           if (row.confirm && !(await confirmDialog({ title: "Change this setting?", confirm: "Change it", danger: true,
             message: `${row.label}: this can cut people off from ${ov.name}. You can change it back here.` }))) { undo(); return; }
           const r = await api("/api/media-server/admin/setting", { method: "POST", body: { part, key: row.key, value, confirm: !!row.confirm } });
-          SharedComponents.savedNote(slot, r.said); announce(r.said);
+          SharedComponents.savedHere(slot, r.said); announce(r.said);
         } catch (err) { undo(); say("danger", "That did not work", err.message); }
       };
       rows.forEach((r, i) => {

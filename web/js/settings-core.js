@@ -146,11 +146,11 @@ function dangerSection(id, title, description, ...content) {
 // A settings page confirms a save beside its button ("Saved at 16:31"), not in a toast (CONTENT-DESIGN.md): SharedComponents.savedSlot(id)
 // makes the note and SharedComponents.savedHere(id, text) shows it, also after a save that redraws the page.
 
-// Saves General settings. saved: say so beside the control just used (settingSaved). A part that is drawn again
-// after the save calls settingSaved itself once it is drawn, so the note lands beside the control drawn again.
+// Saves General settings. saved: say so beside the control just used (SharedComponents.savedHere). A part that is drawn again
+// after the save calls SharedComponents.savedHere() itself once it is drawn, so the note lands beside the control drawn again.
 async function saveGeneral(body, saved = false) {
   config = await api("/api/config/general", { method: "PUT", body });
-  if (saved) settingSaved();
+  if (saved) SharedComponents.savedHere();
   $$("[data-site-name]").forEach((n) => { n.textContent = config.site_name; });
   return config;
 }

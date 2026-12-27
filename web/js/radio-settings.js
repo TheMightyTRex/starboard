@@ -20,7 +20,7 @@ function radioSourcesSection() {
       country: $("#radio-country", body).value, language: $("#radio-language", body).value,
       podcastindex_key: saved.podcastindex_key, podcastindex_secret: "", ...extra }, "save the radio sources");
     const now = async (control, undo) => {
-      try { const out = await send(); if (out) { saved = out.state; settingSaved(); return; } }
+      try { const out = await send(); if (out) { saved = out.state; SharedComponents.savedHere(); return; } }
       catch (err) { problem(err.message, control); }
       undo();
     };

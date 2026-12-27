@@ -18,7 +18,7 @@ async function startPerformance() {
   const perf = () => config.performance;
   const redraw = () => startPerformance();
   const save = async (body) => {
-    try { await saveGeneral(body); await redraw(); settingSaved(); return true; } catch (err) { problem(err.message); return false; }
+    try { await saveGeneral(body); await redraw(); SharedComponents.savedHere(); return true; } catch (err) { problem(err.message); return false; }
   };
   const sw = (labelId, checked, onChange) => {
     const input = el("input", { type: "checkbox", role: "switch", "aria-labelledby": labelId, checked });

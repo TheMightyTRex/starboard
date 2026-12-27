@@ -141,6 +141,52 @@
     return close;
   }
 
+  /* Ask dialog (DASH-711): a decision that must be made before going on. Says what will happen; resolves true or false.
+     askDialog({ title, message: words or [nodes], confirm: "Remove", cancel: "Cancel", danger, careful, alert, fields: [nodes], onClose })
+     careful: starts on Cancel without the danger colour, for a choice that costs something but harms nothing.
+     alert: an alert dialog (a warning that needs an answer), announced with its words; focus starts on Cancel.
+     Focus starts on the first field it asks for; otherwise on Cancel for a danger choice (and for a danger choice with
+     a tick to agree to), so Enter never does the harm by mistake; otherwise on the main button. Escape cancels.
+     Focus goes back to what opened it; onClose(opener) runs after, for an app that finds a control drawn again. */
+  let askCount = 0;
+  function askDialog({ title, message, confirm = "Continue", cancel = "Cancel", danger = false, careful = false, fields = [], alert = false, onClose = null }) {
+    return new Promise((resolve) => {
+      const id = `ask-${++askCount}-${Date.now()}`;
+      const make = (tag, attrs = {}, ...kids) => {
+        const n = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+        n.append(...kids.flat(Infinity).filter((k) => k != null && k !== false));
+        return n;
+      };
+      const close = make("button", { type: "button", class: "icon-btn", value: "cancel", "data-dialog-close": true, "aria-label": `Close ${title}` });
+      close.innerHTML = sprite("x").replace('class="i"', 'class="i i-lg"');
+      const heading = make("h2", { class: "panel-header__title", id }); heading.textContent = title;
+      const words = typeof message === "string" ? make("p") : message;
+      if (typeof message === "string") words.textContent = message;
+      const ok = make("button", { type: "submit", value: "ok", class: danger ? "btn btn--primary btn--danger" : "btn btn--primary" }); ok.textContent = confirm;
+      const no = make("button", { type: "submit", value: "cancel", formnovalidate: true, class: "btn" }); no.textContent = cancel;
+      const form = make("form", { method: "dialog" },
+        make("div", { class: "panel-header" }, heading, close),
+        make("div", { class: "dialog__body", id: `${id}-body` }, words, fields),
+        make("div", { class: "dialog__foot" }, ok, no));
+      const dialog = make("dialog", { class: "dialog", "aria-labelledby": id, ...(alert ? { role: "alertdialog", "aria-describedby": `${id}-body` } : {}) }, form);
+      const opener = document.activeElement;
+      let result = false;
+      form.addEventListener("submit", (e) => { result = e.submitter?.value === "ok"; });
+      close.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", () => {
+        dialog.remove();
+        if (opener?.isConnected) opener.focus();
+        resolve(result);
+        if (onClose) setTimeout(() => onClose(opener), 0);
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+      const start = (danger && form.querySelector('input[type="checkbox"]') ? no : null) || form.querySelector("input, select, textarea") || (danger || careful || alert ? no : ok);
+      start?.focus();
+    });
+  }
+
   /* Dialog: a native <dialog> opened with showModal() by a button with data-dialog="<id>". The
      browser keeps focus inside; Escape closes; focus returns to the button that opened it, even when
      several buttons open the same dialog. With data-close-outside (help, never a dialog with fields),
@@ -494,7 +540,57 @@
     note.hidden = true;
     return note;
   }
-  const savedHere = savedNote;
+  /* One saved notice (DASH-705): savedHere(where, text, options) says "Saved at 16:31" in a .saved-note.
+     where is the note itself or its id (a note made with savedSlot), or nothing: then the note goes beside the control
+     used last in a settings section (within 15 seconds), or, when that control was drawn again after the save, beside
+     the same control drawn again, else at the foot of its section. A choice card or a tick in a group says it under the
+     group. With no such control the words go to the polite status region instead, unless options.quiet, which only
+     reports false (an app's toast uses that, so a success on a settings page says itself beside the control).
+     options.page: the selector of a page where settings save as you go (default .page--settings). Returns true when a
+     note was shown. savedNote is the same function for a note or an id. */
+  const CONTROLS = "button, input, select, textarea";
+  let lastControl = null;
+  for (const type of ["click", "change"]) {
+    document.addEventListener(type, (e) => {
+      const control = e.target.closest?.(CONTROLS);
+      // A confirm dialog closes before its answer comes, so the button that opened it stays the one in use.
+      if (control && !control.closest(".toasts, dialog.dialog")) lastControl = { control, at: Date.now(), sectionHead: control.closest(".settings-section")?.getAttribute("aria-labelledby") || null };
+    }, true);
+  }
+  /* The control used last ({ control, at, sectionHead }), for an app that puts an error beside it. */
+  const lastUsed = () => lastControl;
+  function besideLast(page) {
+    if (!document.querySelector(page) || !lastControl || Date.now() - lastControl.at > 15000) return null;
+    let { control, sectionHead } = lastControl;
+    if (!control.isConnected) {  // drawn again after the save: focus is on the same control drawn again
+      const now = document.activeElement;
+      if (now?.matches?.(CONTROLS) && now.closest(".settings-section")?.getAttribute("aria-labelledby") === sectionHead) control = now;
+    }
+    let spot = null;
+    if (control.isConnected && control.getClientRects().length && !control.closest(".side-panel, dialog")) {
+      const holder = control.closest(".setting__control, .actions, .inline-save, .switch, .field, fieldset, .option-cards") || control;
+      spot = holder.classList.contains("switch") && holder.closest(".setting__control") ? holder.closest(".setting__control") : holder;
+    } else if (sectionHead) {
+      const sec = document.getElementById(sectionHead)?.closest(".settings-section");
+      if (!sec) return null;
+      spot = [...sec.querySelectorAll(".actions")].pop() || sec.querySelector(".settings-section__head");
+    }
+    if (!spot) return null;
+    const inside = spot.matches(".setting__control, .actions, .settings-section__head");
+    let note = inside ? spot.querySelector(":scope > .saved-note") : spot.nextElementSibling?.matches(".saved-note") ? spot.nextElementSibling : null;
+    if (!note) {
+      note = savedSlot();
+      if (inside) spot.append(note); else spot.after(note);
+    }
+    return note;
+  }
+  function savedHere(where, text, options = {}) {
+    if (where) { savedNote(where, text); return true; }
+    const note = besideLast(options.page || ".page--settings");
+    if (note) { savedNote(note, text === "Saved" ? "" : text); return true; }
+    if (!options.quiet) say(text || "Saved");
+    return false;
+  }
 
   /* Display and accessibility: theme, text size and reading aids are classes on <html>. Inputs carry
      data-display="theme|text|motion|contrast|underline|spacing|shadows" (shadows: a switch that sets data-shadows="off" on <html>). Light is the default (owner, 18 November 2026);
@@ -1429,7 +1525,7 @@
     }, 320);
   }
   window.SharedComponents = { setup, applyTheme, creepProgress, setupHeaderFit, fitHeader, motionStill,
-    setupSideTrees, setupSolvers, setupSearch, setupSearchIcons, setupSortables, openLayer, toast, savedNote, savedHere, savedSlot,
+    setupSideTrees, setupSolvers, setupSearch, setupSearchIcons, setupSortables, openLayer, toast, savedNote, savedHere, savedSlot, lastUsed, askDialog,
     copyText, setupHistoryBack, azLetter, azJump, azGo, loadMore, pageBanner, setupTooltips, say, addSetup, 
     kit: { focusable, announcer, toast, copyText, sprite, escapeHtml, num, fold, andList, say, ownStatus, notice } };
   Object.assign(window.SharedComponents, { wait }); // the waiting mark builder
