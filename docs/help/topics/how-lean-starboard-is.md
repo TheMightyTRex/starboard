@@ -22,11 +22,13 @@ On 15 December 2026, each app ran alone in Docker on the home server that runs S
 volume and no way out to the internet. The server was busy with its normal work.
 Every figure is **idle**, with **an empty library**, so a real library, a scan or a download uses more.
 
+Starboard 1.0.0 was read again on 26 December 2026: 14.59 MiB when idle, and it starts in 0.431 seconds.
+
 These are readings of one server, so yours will differ.
 
 | App | Version | Memory when idle (MiB) | Processor, mean (% of one core) | Image on disk |
 |---|---|---|---|---|
-| Starboard | 0.46.1 | 14.4 | 0.05 | 110 MB |
+| Starboard | 1.0.0 | 14.6 | 0.05 | 110 MB |
 | Reelix Lite | 0.8.7 | 15.2 (15.0 to 15.4) | 0.08 | 426 MB |
 | Reelix, full | 0.8.7 | 26.6 | 0.09 | 1.11 GB |
 
@@ -35,7 +37,7 @@ Reelix Lite read between 15.0 and 15.4 in three stacks. Together, Starboard and 
 
 The chart has the same three readings and the other apps' readings of 15 December.
 
-![Memory when idle for each app, from the smallest to the largest: Starboard 14.4 MiB, Reelix Lite 15.2, Reelix full 26.6, Jellyfin 149.8, Seerr 259.0](../images/idle-memory.svg)
+![Memory when idle for each app, from the smallest to the largest: Starboard 14.6 MiB, Reelix Lite 15.2, Reelix full 26.6, Jellyfin 149.8, Seerr 259.0](../images/idle-memory.svg)
 
 The chart shows each app measured that day, from the smallest to the largest. It leaves out Plex, because its reading
 was not steady. The apps do different work, so a small figure does not make a better app. The next sections say what

@@ -2336,6 +2336,40 @@ RELEASES = [
         "security": [],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v0.46.2. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "1.0.0", "date": "27 December 2026",
+        "added": [
+            ["Your apps fully controlled from Starboard", "Reelix, Bazarr, qBittorrent, SABnzbd, NZBGet, the VPN, Jellyfin, Emby and Plex now have their settings and tasks in Starboard."],
+            ["Administration for plug-in apps", "Kavita, Audiobookshelf, Navidrome, Wizarr, Seerr, Tdarr, Dispatcharr and Kapowarr have their libraries, tasks and backups on their pages."],
+            ["Clean-up rules with a preview first", "Janitorr starts on preview only, keeps anything you tagged or marked as a favourite, and sends removed files to Reelix's recycle bin."],
+            ["Media server extras", "A new page under Settings links to the media server settings you rarely change, such as importing watch history."],
+            ["Where requests go", "Each kind of request has its own folder and quality profile in Settings, Apps, Reelix, Requests."],
+            ["A widget route for Homepage and Homarr", "A read key with the apps scope gives five counts, such as apps down and updates waiting, for a dashboard widget."],
+            ["More for plug-ins", "Plug-in API 1.39 adds settings forms, tasks with progress, app operations and a Settings group for each plug-in."],
+        ],
+        "changed": [
+            ["Settings by job", "Settings are grouped by what you want to do, each setting is in one place, and plug-ins no longer have tabs of their own."],
+            ["One Updates page", "Updates for Starboard, your apps and your plug-ins are on one page."],
+            ["Plainer words and one standard", "Dates, waiting lines, progress bars, empty states and filters now look and work the same on every page."],
+            ["Wizards for backups and restore", "Adding a place for backups and restoring your settings are now wizards that end with Check your answers."],
+            ["Help with pictures", "Every help topic now has at least three marked-up pictures."],
+        ],
+        "deprecated": [],
+        "fixed": [
+            ["Focus stays where you are", "After Run now, the browser's Back button or a change on a row, focus goes back to the control you used."],
+            ["Secrets stay out of logs", "Keys and passwords are kept out of logs and error messages."],
+            ["Discover pages from plug-ins load", "Discover pages added by plug-ins now open as they should."],
+        ],
+        "security": [
+            ["Sign-in for every device", "On a new install every device needs your password, the server itself too. An existing install keeps its choice."],
+            ["Safer plug-in builds", "Plug-in builds have no network by default and a hard disk limit, and the build proxy listens only on the build network."],
+            ["Poster pictures from public sites only", "Starboard fetches posters and covers only over https from public image sites, never from this computer or the home network."],
+            ["Fixed packages in the image", "The image takes Alpine's fixed busybox and krb5-libs packages."],
+            ["Signed webhooks", "With a token, each webhook alert is signed with the time it was sent, so the receiver can check it came from Starboard and refuse an old one."],
+        ],
+        "review": [],
+        "settings": "Your settings are not changed, and old addresses open the new Settings places. To go back, run ./update.sh --to v0.46.3. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
     }
 ]
 
