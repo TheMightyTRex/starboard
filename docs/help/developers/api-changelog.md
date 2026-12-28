@@ -18,7 +18,7 @@ the next major version.
 ## Plug-in API 1.40.0, 28 December 2026
 
 - **Added:** `discover.toggles`, up to three ticks on a plug-in's Discover page, each with an `id` and a `label`. Starboard draws each as a tick box beside **Show**. It sends the ticks that are on, as `toggles`, in every request, so a tick combines with each view and with search.
-- **Added:** `links` on a Discover item, up to four, each with a `label` and a `view` (the id of one of the page's views, or `search`) and a `key` or `q`. Starboard draws each as a quiet button that opens that view or search in place of the list. A link has no address.
+- **Added:** `links` on a Discover item, up to four. Each has a `label`, a `view` (a view's id, or `search`) and a `key` or `q`. It shows as a quiet button that opens that view or search. A link has no address.
 - **Added:** the capability `discover-links`. Read [A Discover page](plugin-api-reference.md#a-discover-page-api-129).
 - Nothing was taken away. A page with no `toggles`, and an answer with no `links`, work as before. Name `>=1.40` in `starboard_api` to use them.
 
