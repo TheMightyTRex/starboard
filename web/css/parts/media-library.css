@@ -208,7 +208,19 @@
   .radio-pickers { display: flex; flex-wrap: wrap; gap: var(--space-4); }
   .radio-picker__row { display: flex; gap: var(--space-2); }
   .radio-picker .select { min-inline-size: 14rem; max-inline-size: 100%; }
-  .discover-shelf--wrap { flex-wrap: wrap; overflow: visible; }
+  /* A wall that wraps instead of scrolling (28 December 2026): rows of cards, as many columns as fit at about 140px. Each card spans
+     six rows of the wall's grid (cover, title, line, second line, links, action) so the parts line up across a row, whatever a card holds. */
+  .discover-shelf--wrap { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); row-gap: 0; overflow: visible; }
+  .discover-shelf--wrap > .discover-card { grid-row: span 6; grid-template-rows: subgrid; row-gap: 4px; padding-block-end: var(--space-4); }
+  .discover-shelf--wrap > .discover-card > .discover-card__cover { grid-row: 1; }
+  .discover-shelf--wrap > .discover-card > .discover-card__title { grid-row: 2; }
+  .discover-shelf--wrap > .discover-card > .discover-card__meta { grid-row: 3; }
+  .discover-shelf--wrap > .discover-card > .discover-card__meta ~ .discover-card__meta { grid-row: 4; }
+  .discover-shelf--wrap > .discover-card > .discover-card__links { grid-row: 5; }
+  .discover-shelf--wrap > .discover-card > .discover-card__action { grid-row: 6; align-self: end; }
+  /* Quiet links on a card (an author, a series): .btn.btn--quiet.btn--compact buttons that open a search; they wrap and never bullet. */
+  .discover-card__links { display: flex; flex-wrap: wrap; gap: 2px var(--space-2); align-content: start; margin-inline-start: calc(-1 * var(--space-3)); }
+  .discover-card__links .btn { max-inline-size: 100%; overflow-wrap: anywhere; text-align: start; }
   @media (max-width: 560px) { .radio-picker__row, .radio-search .search-field { flex-wrap: wrap; } .radio-picker .select { min-inline-size: 0; inline-size: 100%; } }
 
   /* Several at once (DASH-206): the ticks on the cards and the bar of actions above the wall. */

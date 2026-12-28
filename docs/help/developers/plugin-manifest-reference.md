@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.39.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.40.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -1022,6 +1022,7 @@ only while the page is open. It needs no permission of its own: the plug-in neve
 | `icon` | no | One icon from Starboard's set for the menu item. Without one, a compass |
 | `media_type` | no | Which of Starboard's media kinds the page is about, such as `audiobooks` |
 | `summary` | no | One sentence under the page's title, up to 160 characters |
+| `toggles` | no | One to three ticks (API 1.40), each an object with an `id` (like a view's, and not the id of a view) and a `label` of up to 30 characters. Starboard draws each as a tick box beside **Show** and sends the ticks that are on, as `toggles`, in every request. A tick combines with every view and with search. Ticks are remembered only while the page is open |
 | `image_hosts` | no | Up to eight host names the covers may come from, over https. Starboard fetches them itself and never from any other host |
 
 Starboard shows the page in the Discover menu, named for the plug-in, once the plug-in is turned on. Name `>=1.29` in `starboard_api` to use it.
@@ -1184,6 +1185,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.40 | 28 December 2026 | `discover.toggles` (ticks that combine with the views and search) and `links` on a Discover item (an author or a series that opens a view or a search), with the capability `discover-links` |
 | 1.39 | 25 December 2026 | `settings_group` and the capability `settings-group`: a plug-in's settings show in the Settings group of their job, and in Settings by plug-in on the Plug-ins page. Plug-ins have no tabs of their own in the menu. Without the field, Apps and plug-ins |
 | 1.38 | 24 December 2026 | `jellyfin-operations-more`: `jellyfin:refresh` also tells Jellyfin a path changed, refreshes the Live TV guide and adds Live TV's own lists and guides; `jellyfin:read` lists Live TV's lists and guides and a library's items. Live TV no longer uses `jellyfin:key`. Read [App operations](plugin-api-reference.md#app-operations-api-133) |
 | 1.37 | 24 December 2026 | `download-operations` and the permission `downloads:control`: pause, resume and recheck in qBittorrent, SABnzbd and NZBGet; `jellyfin:manage` also changes a library's options and one setting of a Jellyfin plug-in, after a person reviews it. Read [Download apps](plugin-api-reference.md#download-apps-api-137) |

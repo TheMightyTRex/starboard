@@ -4,7 +4,8 @@
 
 const P = document.querySelector("[data-plugin-discover]");
 let page = null;        // the plug-in's page: { plugin, label, views, search, ... }
-let state = { view: "", q: "", key: "", n: 1 };
+let state = { view: "", q: "", key: "", n: 1, toggles: new Set() };   // toggles: the ticks that are on (kept while the page is open, never stored)
+let viewBox = null;     // the Show control
 let token = 0;          // an older answer never replaces a newer one
 
 function pCard(c) {
@@ -23,11 +24,46 @@ function pCard(c) {
     }
   });
   side = el("div", { class: "discover-card__action" }, add);
+  // Links on the item (API 1.40), such as its author: each opens a view or a search in place of the list.
+  const links = (c.links || []).length ? el("div", { class: "discover-card__links" }, c.links.map((l) => {
+    const b = el("button", { type: "button", class: "btn btn--quiet btn--compact" }, l.label, el("span", { class: "visually-hidden", text: ` (opens ${l.view === "search" ? "search results" : page.views.find((v) => v.id === l.view)?.label || "a list"}, from ${c.title})` }));
+    b.addEventListener("click", () => openLink(l));
+    return b;
+  })) : null;
   const title = c.link ? el("a", { href: c.link, target: "_blank", rel: "noopener noreferrer" }, c.title, el("span", { class: "visually-hidden", text: " (opens in a new tab)" })) : c.title;
   return el("li", { class: "discover-card" }, smallCover(c.image, c.title, "cover discover-card__cover"),
     el("h3", { class: "discover-card__title" }, title),
     el("p", { class: "discover-card__meta", text: c.detail || "" }),
-    c.extra ? el("p", { class: "discover-card__meta small muted", text: c.extra }) : null, side);
+    c.extra ? el("p", { class: "discover-card__meta small muted", text: c.extra }) : null, links, side);
+}
+
+// A link on an item: replace the list with the view or search it names, and move focus to the results heading.
+function openLink(l) {
+  const search = l.view === "search";
+  state.q = search ? l.q : "";
+  state.key = search ? "" : l.key || "";
+  if (!search) {
+    state.view = l.view;
+    const r = viewBox?.querySelector(`input[value="${l.view}"]`);
+    if (r) r.checked = true;
+  }
+  const box = $("#pd-q");
+  if (box) box.value = search ? l.q : "";
+  state.n = 1;
+  show(true);
+}
+
+function ticks() {
+  if (!page.toggles?.length) return null;
+  return el("div", { class: "pd-toggles", role: "group", "aria-label": "Only show" }, page.toggles.map((t) => {
+    const box = el("input", { type: "checkbox", id: `pd-tick-${t.id}`, checked: state.toggles.has(t.id) });
+    box.addEventListener("change", () => {
+      box.checked ? state.toggles.add(t.id) : state.toggles.delete(t.id);
+      state.n = 1;
+      show(false);   // focus stays on the tick; the count is announced
+    });
+    return el("label", { class: "check", for: box.id }, box, el("span", { class: "check__text", text: t.label }));
+  }));
 }
 
 function pager(got) {
@@ -46,7 +82,7 @@ async function show(focusResults = false) {
   out.setAttribute("aria-busy", "true");
   let got;
   try {
-    got = await api(`/api/plugin-discover/${encodeURIComponent(page.plugin)}/view`, { method: "POST", body: { view: state.q ? "search" : state.view, q: state.q, key: state.key, page: state.n } });
+    got = await api(`/api/plugin-discover/${encodeURIComponent(page.plugin)}/view`, { method: "POST", body: { view: state.q ? "search" : state.view, q: state.q, key: state.key, page: state.n, toggles: [...state.toggles] } });
   } catch (e) {
     if (mine !== token) return;
     out.replaceChildren(notice("danger", `${page.label} did not answer`, e.message));
@@ -78,8 +114,9 @@ async function show(focusResults = false) {
 }
 
 function draw() {
-  const views = segmentedFilter({ name: "pd-view", label: "Show", value: state.view,
+  viewBox = segmentedFilter({ name: "pd-view", label: "Show", value: state.view,
     options: page.views.map((v) => [v.id, v.label]), onChange: (v) => { state.view = v; state.q = ""; state.key = ""; state.n = 1; const q = $("#pd-q"); if (q) q.value = ""; show(true); } });
+  const views = viewBox;
   const form = page.search ? el("form", { class: "radio-search", role: "search", "aria-label": `Search ${page.label}` },
     el("div", { class: "field" }, el("label", { for: "pd-q", text: `Search ${page.label}` }),
       el("div", { class: "search-field" }, el("input", { class: "input", id: "pd-q", type: "search", autocomplete: "off", placeholder: "A title, an author or a series" }),
@@ -90,7 +127,7 @@ function draw() {
     if (words.length < 2) { problem("Type at least 2 letters to search for", $("#pd-q")); return; }
     state.q = words; state.key = ""; state.n = 1; show(true);
   });
-  $("#pd-body").replaceChildren(...[form, el("div", { class: "toolbar" }, el("div", { class: "toolbar__row" }, views)), el("div", { id: "pd-results", "aria-live": "polite" })].filter(Boolean));
+  $("#pd-body").replaceChildren(...[form, el("div", { class: "toolbar" }, el("div", { class: "toolbar__row" }, views, ticks())), el("div", { id: "pd-results" })].filter(Boolean));
   $("#pd-body").removeAttribute("aria-busy");
   show(false);
 }

@@ -17,14 +17,17 @@ import urllib.request
 from . import tls
 
 MAX_BYTES = 256 * 1024
-FIELDS = {"label", "icon", "media_type", "summary", "path", "add", "search", "views", "image_hosts"}
+FIELDS = {"label", "icon", "media_type", "summary", "path", "add", "search", "views", "toggles", "image_hosts"}
 VIEW_FIELDS = {"id", "label", "kind"}
+TOGGLE_FIELDS = {"id", "label"}
 VIEW_ID = re.compile(r"^[a-z][a-z0-9-]{1,23}$")
 PATH = re.compile(r"^/[A-Za-z0-9/_.-]{0,80}$")
 HOST = re.compile(r"^(?=.{4,100}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$")
 WORDS = re.compile(r"^[^<>`\r\n]{1,30}$")
 KINDS = ("items", "groups")
 MAX_VIEWS = 6
+MAX_TOGGLES = 3   # API 1.40 (DASH-932): ticks that combine with the views
+MAX_LINKS = 4     # API 1.40: links on an item that open a view or a search
 MAX_HOSTS = 8
 CONTENT_KINDS = ("ebook", "audiobook", "music", "radio")
 MAGNET = re.compile(r"^magnet:\?xt=urn:btih:[0-9a-fA-F]{40}(&[A-Za-z0-9_.%:/+=~,-]+)*$")
@@ -70,6 +73,24 @@ def problems(d, icons=None, media_ids=()):
                 out.append(f"{at}: label must be words of up to 30 characters")
             if v.get("kind") not in KINDS:
                 out.append(f"{at}: kind must be items or groups")
+    if "toggles" in d:
+        toggles = d["toggles"]
+        if not (isinstance(toggles, list) and 1 <= len(toggles) <= MAX_TOGGLES):
+            out.append(f"discover: toggles must list one to {MAX_TOGGLES} ticks")
+        else:
+            seen = {v.get("id") for v in views if isinstance(v, dict)} if isinstance(views, list) else set()
+            for n, t in enumerate(toggles, 1):
+                at = f"discover, toggle {n}"
+                if not isinstance(t, dict):
+                    out.append(f"{at}: must be an object with id and label")
+                    continue
+                for k in sorted(set(t) - TOGGLE_FIELDS):
+                    out.append(f"{at}: unknown field {k}")
+                if not (isinstance(t.get("id"), str) and VIEW_ID.match(t["id"])) or t.get("id") in seen:
+                    out.append(f"{at}: id must be 2 to 24 lower case letters, numbers or hyphens, starting with a letter, and not the id of a view or another toggle")
+                seen.add(t.get("id"))
+                if not (isinstance(t.get("label"), str) and WORDS.match(t["label"].strip())):
+                    out.append(f"{at}: label must be words of up to 30 characters")
     hosts = d.get("image_hosts", [])
     if not (isinstance(hosts, list) and len(hosts) <= MAX_HOSTS and all(isinstance(h, str) and HOST.match(h) for h in hosts)):
         out.append(f"discover: image_hosts must list up to {MAX_HOSTS} host names, such as covers.example.com")
@@ -95,7 +116,8 @@ def pages(data_dir):
             continue
         out.append({"plugin": p["id"], "name": str(m.get("name") or p["id"])[:40], "label": d["label"].strip(), "icon": d.get("icon") or "compass",
                     "summary": str(d.get("summary") or ""), "search": bool(d.get("search")), "media_type": d.get("media_type") or "",
-                    "views": [{"id": v["id"], "label": v["label"].strip(), "kind": v["kind"]} for v in d["views"]]})
+                    "views": [{"id": v["id"], "label": v["label"].strip(), "kind": v["kind"]} for v in d["views"]],
+                    "toggles": [{"id": t["id"], "label": t["label"].strip()} for t in d.get("toggles") or []]})
     return out
 
 
@@ -167,6 +189,31 @@ def image_allowed(manifest, url):
     return u.scheme == "https" and not (u.username or u.password) and (u.hostname or "").lower() in hosts and u.port in (None, 443)
 
 
+def clean_links(manifest, links):
+    """An item's links (API 1.40): up to four of {label, view, key or q}. Each must open a view the manifest declares, or the search;
+    anything else is dropped. A link carries no address."""
+    d = manifest.get("discover") or {}
+    known = {v["id"] for v in d.get("views") or [] if isinstance(v, dict)}
+    out = []
+    for k in (links if isinstance(links, list) else [])[:MAX_LINKS * 2]:
+        if not isinstance(k, dict):
+            continue
+        label, want = _t(k.get("label"), 30), _t(k.get("view"), 24)
+        if not label or not (want in known or (want == "search" and d.get("search"))):
+            continue
+        link = {"label": label, "view": want}
+        if want == "search":
+            link["q"] = _t(k.get("q"), 100)
+            if len(link["q"]) < 2:
+                continue
+        else:
+            link["key"] = _t(k.get("key"), 200)
+        out.append(link)
+        if len(out) == MAX_LINKS:
+            break
+    return out
+
+
 def clean_view(pid, manifest, got):
     """The plug-in's answer reduced to what the page draws."""
     out = {"page": max(1, _n(got.get("page"), 100000)), "pages": max(1, _n(got.get("pages"), 100000)), "total": _n(got.get("total")),
@@ -185,7 +232,8 @@ def clean_view(pid, manifest, got):
         items.append({"id": _t(i["id"], 60), "title": _t(i["title"], 200), "detail": _t(i.get("detail"), 200), "extra": _t(i.get("extra"), 200),
                       "image": f"/api/plugin-discover/{pid}/image?src={urllib.parse.quote(img, safe='')}" if img and image_allowed(manifest, img) else "",
                       "link": _url(i.get("link")), "categories": [_t(c, 30) for c in (i.get("categories") or [])[:4] if isinstance(c, str)],
-                      "language": _t(i.get("language"), 30), "has_link": bool(i.get("has_link", True))})
+                      "language": _t(i.get("language"), 30), "has_link": bool(i.get("has_link", True)),
+                      "links": clean_links(manifest, i.get("links"))})
     out["items"] = items
     return out
 
@@ -199,6 +247,10 @@ def view(data_dir, pid, body, opener=None):
     if want == "search" and not page["search"]:
         raise ValueError("This page has no search")
     ask = {"view": want, "q": _t(body.get("q"), 100), "key": _t(body.get("key"), 200), "page": max(1, _n(body.get("page"), 100000) or 1)}
+    if page["toggles"]:  # API 1.40: the ticks that are on, only those the manifest names
+        named = {t["id"] for t in page["toggles"]}
+        on = body.get("toggles")
+        ask["toggles"] = [t for t in dict.fromkeys(on if isinstance(on, list) else []) if isinstance(t, str) and t in named]
     return clean_view(pid, m, _ask(data_dir, pid, m, m["discover"]["path"], ask, opener))
 
 

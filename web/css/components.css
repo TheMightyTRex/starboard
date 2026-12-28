@@ -1210,6 +1210,12 @@
     flex: none;
     accent-color: var(--color-accent);
   }
+  /* A tick beside other controls in a toolbar row is the row's height (--control-h), like the controls it sits with (28 December 2026). */
+  .toolbar__row > .check,
+  .toolbar__row > [role="group"] > .check {
+    align-items: center;
+    padding-block: 0;
+  }
   .check__text {
     display: grid;
     gap: 2px;
@@ -1355,6 +1361,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    list-style: none;  /* a list of chips (ul.filter-chips) shows no bullets (28 December 2026) */
+    margin: 0;
+    padding: 0;
   }
   .filter-chip {
     display: inline-flex;
