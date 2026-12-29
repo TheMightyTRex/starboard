@@ -45,6 +45,21 @@ From **Settings**, **General**, select **Open indexers (sites to search)** to go
 
    ![Apps, with the Reelix card's line about failing sites (step 8) outlined, with example data](../images/choose-sites-to-search-4-card.png)
 
+## Add a site step by step
+
+Choose **Add a site step by step** in **Settings, Indexers** to add a site with a test at every step.
+
+1. **Choose the site.** Each site says whether it needs no account, an account, a cookie or an address.
+2. **Your account.** For a private site, say whether you have an account. If not, the site's own sign-up page opens in a new tab.
+3. **Copy your cookie.** For a cookie site, choose your browser. Numbered steps show how to copy the cookie, built from the site's own set-up. Paste it in the box.
+4. **Test the site.** Three checks run: reached the site, signed in, and searched the site. Each says passed, failed or not run, with the reason in words.
+5. **Categories.** Choose which categories to search, where the site has them. This step is optional.
+6. **Check your answers.** Select **Add** to save the site.
+
+Starboard saves the site only after a passing test. A site that fails is not saved, so it cannot be paused by an empty cookie. If a step fails, the page says what to fix and takes you back to it.
+
+A cookie is a small note your browser keeps so the site knows it is you. Treat it like a password. Starboard never shows it again.
+
 ## Add your own search site
 
 For your own Jackett or Prowlarr, or a Usenet search site you have an account with:

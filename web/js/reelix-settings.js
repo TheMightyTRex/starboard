@@ -384,6 +384,7 @@ function rxKindSection(kind, description) {
     const table = items.length ? el("ul", { class: "rows", "aria-label": words.title }, rows)
       : emptyState(`No ${words.many} yet`, kind === "indexers" ? "Reelix cannot find anything to download until it has an indexer (a site to search)." : `Add ${words.a} when you need one.`);
     const buttons = el("div", { class: "actions" },
+      kind === "indexers" ? el("a", { class: "btn btn--primary", href: "settings-add-site.html" }, icon("plus"), "Add a site step by step") : null,
       el("button", { type: "button", class: "btn", onclick: () => rxAddPanel(kind, words,
         kind === "indexers" ? data.catalogue.filter((c) => c.source === "definition") : data.catalogue, add,
         { have: data.items || [], suggested: data.suggested || [] }) }, icon("plus"), `Add ${words.a}`),

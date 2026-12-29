@@ -29,6 +29,8 @@ def _site(impl, name, privacy, description, language="en-US", extra=()):
 
 ACCOUNT = [{"name": "username", "label": "Username", "type": "text", "required": True, "advanced": False},
            {"name": "password", "label": "Password", "type": "secret", "required": True, "advanced": False}]
+COOKIE = [{"name": "cookie", "label": "Cookie", "type": "secret", "required": True, "advanced": False,
+           "help": "Starts with examplecookie=VALUE; remember=VALUE", "placeholder": "examplecookie=VALUE; remember=VALUE"}]
 SCHEMAS = {
     "indexers": [
         {"schema": {"implementation": "torznab", "name": "Torznab", "description": "Any Torznab-compatible torrent indexer or proxy",
@@ -52,6 +54,7 @@ SCHEMAS = {
         _site("definition:uindex", "Uindex", "public", "Uindex is a Public Torrent Tracker for MOVIES / TV / MUSIC / GENERAL"),
         _site("definition:examplehd", "Example HD", "private", "Example HD is a Private Torrent Tracker for HD films", extra=ACCOUNT),
         _site("definition:examplebooks", "Example Books", "semi-private", "Example Books is a Semi-Private tracker for books", extra=ACCOUNT),
+        _site("definition:examplecookie", "Example Cookie", "private", "Example Cookie is a Private tracker for audiobooks", extra=COOKIE),
         _site("definition:examplefr", "Exemple FR", "public", "Exemple is a FRENCH Public tracker", language="fr-FR"),
     ],
     "mediaservers": [
@@ -405,8 +408,19 @@ class StandIn:
         if parts[1:] == ["test"] or (len(parts) == 3 and parts[2] == "test"):
             settings = (body or {}).get("settings") or {}
             ok = "fails" not in json.dumps(settings) and "fails" not in json.dumps(body or {})
-            return 200, {"ok": ok, "message": None if ok else "connection: could not reach the site",
-                         "checks": [{"name": "connection", "ok": ok, "message": None if ok else "could not reach the site"}]}, None
+            said = "connection: could not reach the site"
+            if body.get("implementation") == "definition:examplecookie":  # made-up cookie words say what the site would do
+                cookie = str(settings.get("cookie") or "")
+                if not cookie.strip():
+                    ok, said = False, "a cookie is required"
+                elif "expired" in cookie:
+                    ok, said = False, "the site redirected to its login page"
+                elif "limited" in cookie:
+                    ok, said = False, "the site answered 429 too many requests"
+                elif "empty" in cookie:
+                    ok, said = False, "the search returned no results"
+            return 200, {"ok": ok, "message": None if ok else said,
+                         "checks": [{"name": "connection", "ok": ok, "message": None if ok else said.replace("connection: ", "")}]}, None
         if len(parts) == 2 and parts[1].isdigit():
             item = next((i for i in self.items[kind] if i["id"] == int(parts[1])), None)
             if not item:

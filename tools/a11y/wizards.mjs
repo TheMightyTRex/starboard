@@ -73,6 +73,57 @@ await walk("T-SETUP", "Set-up guide");
 await open("bring-in.html?part=bring-sources");
 await walk("T-BRING", "Bring in media", { most: 6 });
 
+// T-SITEWIZ Add a site step by step (DASH-936): the password, choose a cookie site, the account, an empty cookie (the error takes
+// focus), a made-up cookie, the three checks, Check your answers and the end, each step by keyboard. Made-up data only.
+await open("settings-add-site.html");
+await page.evaluate(() => api("/api/reelix/admin/visit/forget", { method: "POST", body: {} })).catch(() => {});
+await page.reload();
+await settle();
+await page.locator("#rx-password").waitFor({ timeout: 10000 }).catch(() => {});
+await page.keyboard.type("made-up");
+await page.keyboard.press("Enter");
+await page.locator("#sw-q").waitFor({ timeout: 15000 }).catch(() => {});
+await page.locator("#sw-q").fill("Example Cookie");
+await page.locator("label.option-card", { hasText: "Example Cookie" }).first().click();
+await seeStep("T-SITEWIZ", "Add a site: choose the site");
+await page.getByRole("button", { name: /^Continue/ }).click();
+await page.waitForFunction(() => /account at/.test(document.getElementById("wiz-h")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+await seeStep("T-SITEWIZ", "Add a site: your account");
+await page.getByRole("button", { name: /^Continue/ }).click();
+await page.waitForFunction(() => /cookie/i.test(document.getElementById("wiz-h")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+await seeStep("T-SITEWIZ", "Add a site: copy your cookie");
+await page.getByRole("button", { name: /^Test the cookie/ }).click();
+const empty = await focusOn((e) => !!e && e.id === "sw-cookie", 3000);
+check("T-SITEWIZ", "an empty cookie sends focus to the cookie box with the error said", empty.id === "sw-cookie" && (await page.locator("#sw-cookie").getAttribute("aria-invalid")) === "true", JSON.stringify(empty));
+await page.locator("#sw-cookie").fill("examplecookie=made-up; remember=made-up");
+await page.getByRole("button", { name: /^Test the cookie/ }).click();
+await page.getByText("All three checks passed").first().waitFor({ timeout: 15000 }).catch(() => {});
+check("T-SITEWIZ", "the test says all three checks passed, in a live region", await page.locator("[aria-live=polite] .check-list li").count() === 3, "");
+await scan("T-SITEWIZ", "Add a site: cookie tested");
+await page.getByRole("button", { name: /^Continue/ }).click();
+await page.waitForFunction(() => /^Testing/.test(document.getElementById("wiz-h")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+await page.getByText("is ready").first().waitFor({ timeout: 15000 }).catch(() => {});
+await seeStep("T-SITEWIZ", "Add a site: test the site");
+await page.getByRole("button", { name: /^Continue/ }).click();
+await page.waitForFunction(() => /Check your answers/.test(document.getElementById("wiz-h")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+await seeStep("T-SITEWIZ", "Add a site: check your answers");
+await page.getByRole("button", { name: /^Add Example Cookie/ }).click();
+await page.locator("#sw-done-h").waitFor({ timeout: 15000 }).catch(() => {});
+const end = await focus();
+check("T-SITEWIZ", "after the site is added, focus is on the end heading", end.id === "sw-done-h", JSON.stringify(end));
+await scan("T-SITEWIZ", "Add a site: done");
+
+async function seeStep(id, label) {
+  await page.waitForSelector("#wiz-h", { timeout: 10000 }).catch(() => {});
+  await settle();
+  const now = await focusOn((e) => !!e && e !== document.body, 3000);
+  check(id, `${label}: focus is on the step's heading or its first control`, now.id === "wiz-h" || (now.inMain && !now.lost), JSON.stringify(now));
+  await page.evaluate(() => document.getElementById("wiz-h").focus());
+  await tabOrder(id, label, "main", { start: "#wiz-h" });
+  await scan(id, label);
+  await page.evaluate(() => document.getElementById("wiz-h").focus());
+}
+
 // T-UPGRADE The upgrade guide after an update that brings choices (the made-up answer says there is one).
 await page.route("**/api/releases", async (route) => {
   const r = await route.fetch(); const j = await r.json();

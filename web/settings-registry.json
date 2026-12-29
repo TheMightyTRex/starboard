@@ -128,6 +128,17 @@
 "keywords": "indexers sites to search trackers prowlarr torrent usenet sites failing dead"
 },
 {
+"id": "add-site",
+"title": "Add a site to search, step by step",
+"group": "find",
+"page": "settings-add-site.html",
+"important": false,
+"advanced": false,
+"owner": "reelix",
+"step": "sites",
+"keywords": "add site wizard indexer cookie account test abtorrents private tracker sign in"
+},
+{
 "id": "site-list",
 "title": "Site list updates",
 "group": "find",
@@ -908,6 +919,10 @@
 "settings-indexers.html": [
 "find",
 "Indexers (sites to search)"
+],
+"settings-add-site.html": [
+"find",
+"Add a site to search"
 ],
 "settings-download-apps.html": [
 "find",

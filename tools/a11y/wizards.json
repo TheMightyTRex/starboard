@@ -6,6 +6,7 @@
     { "id": "setup-guide", "name": "The set-up guide (every step, every branch the example data reaches)", "files": ["web/setup-guide.html", "web/setup-steps.json", "web/js/settings-setup.js", "web/js/settings-core.js"], "tasks": ["T-SETUP", "T2"] },
     { "id": "install-apps", "name": "Install apps: choose, folders, start with the password, take over", "files": ["web/install-apps.html", "web/js/install.js"], "tasks": ["T-INSTALL", "T-SETUP"] },
     { "id": "upgrade-guide", "name": "The upgrade guide after an update", "files": ["web/upgrade.html"], "tasks": ["T-UPGRADE"] },
+    { "id": "add-site", "name": "Add a site to search: choose, account, cookie, test, categories, check your answers", "files": ["web/settings-add-site.html", "web/js/site-wizard.js"], "tasks": ["T-SITEWIZ"] },
     { "id": "bring-in", "name": "Bring in media you already have (four parts)", "files": ["web/bring-in.html", "web/js/bring-in.js"], "tasks": ["T31", "T-BRING"] },
     { "id": "switch-media-server", "name": "Switch media server: how, which, Check your answers with what happens, carry across", "files": ["web/js/media-server-wizard.js", "web/js/settings-media-server.js", "web/js/settings-jellyfin.js"], "tasks": ["T-WIZARD", "T-WIZARD3", "T37", "T-WSTEPS"] },
     { "id": "plex-link", "name": "Add a Plex app and sign in with Plex", "files": ["web/js/settings-apps.js"], "tasks": ["T-PLEX"] },
