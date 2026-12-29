@@ -280,6 +280,15 @@ function rxResults(i) {
   return parts.join(", ");
 }
 
+const SW_STATE = { passed: ["Passed", "success", "circle-check"], failed: ["Failed", "danger", "circle-alert"], "not-run": ["Not run", "muted", "clock"] };
+
+function swChecks(rows) {
+  return el("ul", { class: "check-list", "aria-label": "Test results" }, rows.map((r) => {
+    const [word, tone, ic] = SW_STATE[r.state] || SW_STATE["not-run"];
+    return el("li", { "data-state": r.state }, icon(ic), el("div", {}, el("strong", { text: r.title }), el("small", { text: r.detail })), el("span", { class: "chip", "data-tone": tone, text: word }));
+  }));
+}
+
 const RX_WORDS = {
   indexers: { title: "Indexers (sites to search)", one: "indexer", a: "an indexer", many: "indexers", show: "show and change the indexers (sites to search) Reelix uses" },
   downloadclients: { title: "Download apps", one: "download app", a: "a download app", many: "download apps", show: "show and change Reelix's download apps" },
@@ -360,6 +369,51 @@ function rxKindSection(kind, description) {
       search.flaresolverr ? el("p", { class: "small muted", text: `Sites with a browser check go through FlareSolverr at ${search.flaresolverr}.` }) : null);
   };
 
+
+  const sayHere = (nodes) => { if (siteSays) siteSays.replaceChildren(...nodes); };
+  let siteSays = null;
+  const siteRow = (i) => {
+    const s = i.site_state || { state: i.enabled ? "working" : "off", message: "", until: null };
+    const at = s.until ? formatWhen(new Date(s.until), "time") : "";
+    const [word, tone] = i.error ? ["Cannot start", "danger"] : s.state === "off" ? ["Turned off", "muted"] : s.state === "paused" ? [`Paused until ${at}`, "warning"]
+      : s.state === "needs_attention" ? ["Needs your attention", "danger"] : ["Working", "success"];
+    const line = s.state === "paused" ? `${s.message || "Reelix paused it after a failure."} Reelix tries again by itself at ${at}.`
+      : s.state === "working" ? [i.name !== i.implementation_name ? i.implementation_name : "", rxResults(i) || "Not searched yet"].filter(Boolean).join(" · ") : s.message;
+    const named = (b) => b.append(el("span", { class: "visually-hidden", text: ` ${i.name}` }));
+    const btn = (text, ic, cls, fn) => { const b = el("button", { type: "button", class: `btn${cls ? ` ${cls}` : ""}` }, ic ? icon(ic) : null, text); named(b); b.addEventListener("click", fn); return b; };
+    const test = btn("Test", "circle-check", "", () => reopen(async () => {
+      sayHere([el("p", { class: "muted", text: `Testing ${i.name}…` })]);
+      const r = await rxCall(kind, "wizard-test", { item: { id: i.id, implementation: i.implementation, name: i.name, enabled: i.enabled, priority: i.priority ?? 25, settings: i.settings || {} } }, `test ${i.name}`);
+      sayHere(r ? [notice(r.ok ? "success" : "danger", r.ok ? `${i.name} passed its test` : `${i.name} did not pass its test`, r.ok ? "Reelix clears any pause when a test passes. Load the page again to update the list." : r.message), swChecks(r.checks)] : []);
+      if (r) announce(r.ok ? `${i.name} passed its test` : `${i.name} did not pass its test`);
+    }));
+    const resetBtn = btn("Reset and retry", "rotate-ccw", "btn--primary", () => reopen(async () => {
+      sayHere([el("p", { class: "muted", text: `Resetting ${i.name}…` })]);
+      let r;
+      try { r = await rxCall(kind, "reset", { id: i.id }, `reset ${i.name}`); }
+      catch (e) { sayHere([notice("warning", "Reelix could not reset it", e.message)]); return; }
+      if (!r) { sayHere([]); return; }
+      data = { ...data, ...r };
+      draw();
+      siteSays = $("#rx-site-says");
+      $(`[data-key="${i.id}"] .site-row__actions .btn`)?.focus();  // the list was drawn again: focus goes to the site's first action
+      sayHere([notice("success", `${i.name} was reset`, "Reelix will search it again from now on. Select Test to check it.")]);
+      announce(`${i.name} was reset`);
+    }));
+    const again = el("a", { class: "btn", href: `settings-add-site.html?edit=${i.id}` }, "Set up again");
+    named(again);
+    const edit = btn("Edit", "pencil", "btn--quiet", () => change(i));
+    // A site that keeps failing can be turned off from here, as before (DASH-775).
+    const off = rxDead(i) ? btn("Turn off", null, "btn--quiet", () => reopen(async () => {
+      const r = await rxCall(kind, "save", { item: { id: i.id, implementation: i.implementation, name: i.name, enabled: false, priority: i.priority ?? 25, settings: i.settings || {} } }, `turn off ${i.name}`);
+      if (r) { data = { ...data, ...r }; draw(); announce(`${i.name} turned off`); SharedComponents.savedHere(`rx-${kind}-saved`, `${i.name} turned off`); }
+    })) : null;
+    const actions = (s.state === "paused" || s.state === "needs_attention" ? [resetBtn, test, again, edit] : [test, again, edit]).concat(off ? [off] : []);
+    return el("li", { class: "site-row", "data-key": String(i.id) },
+      el("div", { class: "stack-2" }, el("h3", { class: "site-row__name" }, i.name, " ", chip(word, tone)), el("p", { class: "muted", text: line })),
+      el("div", { class: "site-row__actions" }, ...actions));
+  };
+
   const draw = () => {
     const items = data.items || [];
     // Settings pattern 8: each one a row with its state chip and Edit, which opens it in a slide-out (Test and
@@ -381,7 +435,9 @@ function rxKindSection(kind, description) {
           el("div", { class: "row__meta", text: [i.name !== i.implementation_name ? i.implementation_name : "", where, i.enabled && !i.error ? rxRestingUntil(i) : "", why].filter(Boolean).join(" · ") })),
         el("div", { class: "row__side" }, rxState(i), off, edit));
     });
-    const table = items.length ? el("ul", { class: "rows", "aria-label": words.title }, rows)
+    // Sites to search (DASH-936): each site says Working, Paused until a time, or Needs your attention, with why in words.
+    const table = kind === "indexers" && items.length ? el("ul", { class: "site-list", "aria-label": "Sites to search" }, items.map(siteRow))
+      : items.length ? el("ul", { class: "rows", "aria-label": words.title }, rows)
       : emptyState(`No ${words.many} yet`, kind === "indexers" ? "Reelix cannot find anything to download until it has an indexer (a site to search)." : `Add ${words.a} when you need one.`);
     const buttons = el("div", { class: "actions" },
       kind === "indexers" ? el("a", { class: "btn btn--primary", href: "settings-add-site.html" }, icon("plus"), "Add a site step by step") : null,
@@ -401,7 +457,8 @@ function rxKindSection(kind, description) {
         const r = await rxCall("downloadclients", "repair", {}, "repair Reelix's download apps");
         if (r) { data = { ...data, ...r }; draw(); }
       }) }, "Repair")) : null;
-    redraw(body, [repair, offers, table, buttons, known, kind === "indexers" ? searchSettings() : null].filter(Boolean));
+    siteSays = kind === "indexers" ? el("div", { id: "rx-site-says", class: "stack-4", role: "status", "aria-live": "polite" }) : null;
+    redraw(body, [repair, offers, siteSays, table, buttons, known, kind === "indexers" ? searchSettings() : null].filter(Boolean));
   };
   locked();
   rxAutoOpen(body, open);

@@ -50,7 +50,9 @@ class PortForwarding(unittest.TestCase):
     def test_forwarding_only_for_providers_that_offer_it(self):
         base = {"apps": ["gluetun"], "groups": ["vpn"], "config_dir": "/srv/c", "data_dir": "/srv/m", "puid": 1000, "pgid": 1000, "tz": "Europe/London"}
         for provider, on in (("protonvpn", "on"), ("surfshark", "off")):
-            built = stack.build({**base, "vpn": {"provider": provider, "type": "wireguard", "wireguard_private_key": "k", "wireguard_addresses": "10.2.0.2/32"}})
+            # Port 8000 may be in use on the computer running the tests (a real Gluetun): the test says it is free, so it does not depend on the host
+            with mock.patch("starboard.stack._port_free", return_value=True):
+                built = stack.build({**base, "vpn": {"provider": provider, "type": "wireguard", "wireguard_private_key": "k", "wireguard_addresses": "10.2.0.2/32"}})
             self.assertIn(f"VPN_PORT_FORWARDING={on}", built["env"])
             self.assertIn("GLUETUN_API_KEY=", built["env"])
             self.assertIn('"8000:8000"', built["compose"])

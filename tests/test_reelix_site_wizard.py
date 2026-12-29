@@ -45,6 +45,7 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual(self.states(said("HTTP 429 too many requests")), ["failed", "not-run", "not-run"])
         self.assertEqual(self.states(said("could not reach the site")), ["failed", "not-run", "not-run"])
         self.assertEqual(self.states(said("the search returned no results")), ["passed", "passed", "failed"])
+        self.assertEqual(self.states(said("unsupported: the login page shows a image captcha, which Reelix cannot solve")), ["passed", "failed", "not-run"])
 
     def test_every_failure_says_why_in_words(self):
         for kind in wiz.WORDS:
@@ -87,6 +88,68 @@ class TestAndSaveTest(StandInTest):
     def test_the_cookie_is_never_in_the_answer(self):
         out = self.run_one(wiz.save, with_cookie("examplecookie=very-private-value"))
         self.assertNotIn("very-private-value", str(out))
+
+
+FUTURE = "2999-01-01T10:03:00Z"
+
+
+class StateTest(unittest.TestCase):
+    def state(self, **status):
+        return wiz.state_of({"enabled": True, "status": {"failure_count": 3, **status}})
+
+    def test_reelix_says_the_state(self):
+        s = self.state(state="paused", paused_until=FUTURE, failure_kind="network", failure_message="Reelix could not reach the site.")
+        self.assertEqual((s["state"], s["until"], s["message"]), ("paused", FUTURE, "Reelix could not reach the site."))
+        self.assertEqual(self.state(state="needs_attention", failure_kind="cookie_missing")["state"], "needs_attention")
+        self.assertEqual(self.state(state="working")["state"], "working")
+
+    def test_an_older_reelix_gets_the_same_words_from_its_last_failure(self):
+        old = self.state(last_failure_reason="a cookie is required", disabled_until=FUTURE)
+        self.assertEqual((old["state"], old["kind"]), ("needs_attention", "cookie_missing"))
+        self.assertIn("cookie", old["message"])
+        paused = self.state(last_failure_reason="could not reach the site", disabled_until=FUTURE)
+        self.assertEqual((paused["state"], paused["until"]), ("paused", FUTURE))
+        self.assertEqual(self.state(last_failure_reason="could not reach the site", disabled_until="2001-01-01T00:00:00Z")["state"], "working")
+
+    def test_off_and_broken_sites(self):
+        self.assertEqual(wiz.state_of({"enabled": False})["state"], "off")
+        self.assertEqual(wiz.state_of({"enabled": True, "error": "no such definition"})["state"], "needs_attention")
+
+
+class ResetTest(StandInTest):
+    def add_paused(self):
+        item = self.state.add("indexers", "definition:examplecookie", "Example Cookie", {"cookie": "examplecookie=x"})
+        item["status"] = {"failure_count": 5, "disabled_until": FUTURE, "last_failure_reason": "could not reach the site"}
+        return item
+
+    def test_reset_clears_the_pause_and_the_list_says_working(self):
+        item = self.add_paused()
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            self.assertEqual(reelix_admin.listing(reelix, "indexers")["items"][0]["site_state"]["state"], "paused")
+            wiz.reset(reelix, reelix_admin, item["id"])
+            self.assertEqual(reelix_admin.listing(reelix, "indexers")["items"][0]["site_state"]["state"], "working")
+        self.assertIn(("POST", f"/indexers/{item['id']}/reset"), self.state.calls)
+
+    def test_a_reelix_without_the_route_says_to_update(self):
+        item = self.add_paused()
+        self.state.has_reset = False
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            with self.assertRaises(ValueError) as e:
+                wiz.reset(reelix, reelix_admin, item["id"])
+        self.assertIn("Update Reelix", str(e.exception))
+
+    def test_a_site_that_is_gone_says_so(self):
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            with self.assertRaises(ValueError) as e:
+                wiz.reset(reelix, reelix_admin, 999)
+        self.assertIn("no longer has that site", str(e.exception))
+
+    def test_testing_a_saved_site_does_not_ask_for_its_cookie_again(self):
+        item = self.add_paused()
+        with reelix_admin.Visit(self.base, PASSWORD) as reelix:
+            out = wiz.test(reelix, reelix_admin, {"id": item["id"], "implementation": item["implementation"], "name": "Example Cookie",
+                                                  "settings": {"cookie": "********"}})
+        self.assertTrue(out["ok"])
 
 
 if __name__ == "__main__":

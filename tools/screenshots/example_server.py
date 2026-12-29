@@ -1667,6 +1667,14 @@ for _name, _impl, _state in (("Internet Archive", "definition:internetarchive", 
     _site["status"]["failure_count"] = _state
     if _state:
         _site["status"]["last_failure_reason"] = "the site has moved (404)"
+# Sites to search (DASH-936): one paused by Reelix, in the words Reelix gives, and a cookie site that needs the person.
+_later = (__import__("datetime").datetime.now(__import__("datetime").timezone.utc) + __import__("datetime").timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
+REELIX_ADMIN.items["indexers"][1]["status"].update(failure_count=3, disabled_until=_later, paused_until=_later, state="paused", failure_kind="network",
+                                                   failure_message="Reelix could not reach the site.", last_failure_reason="could not reach the site")
+_cookie_site = REELIX_ADMIN.add("indexers", "definition:examplecookie", "Example Cookie", {"cookie": "examplecookie=expired"})
+_cookie_site["status"].update(failure_count=1, state="needs_attention", failure_kind="login_redirect",
+                              failure_message="The site sent Reelix to its sign-in page. The sign-in is missing, wrong or has run out. Sign in again and test again.",
+                              last_failure_reason="the site redirected to its login page")
 # How many sites the made-up Reelix has, as the last visit to Settings, Reelix, Indexers (sites to search) would have kept it (DASH-559).
 from starboard import reelix_site_health  # noqa: E402
 os.makedirs(DATA, exist_ok=True)

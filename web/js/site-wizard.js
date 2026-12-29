@@ -12,14 +12,6 @@ const SW_BROWSERS = {
   firefox: { name: "Firefox", how: ["Press F12 to open the developer tools, then choose Storage at the top.", "Open Cookies, then choose the site's address."] },
   safari: { name: "Safari", how: ["Turn on Show features for web developers in Safari's settings. Then press Option, Command and I.", "Choose Storage, open Cookies, then choose the site's address."] },
 };
-const SW_STATE = { passed: ["Passed", "success", "circle-check"], failed: ["Failed", "danger", "circle-alert"], "not-run": ["Not run", "muted", "clock"] };
-
-function swChecks(rows) {
-  return el("ul", { class: "check-list", "aria-label": "Test results" }, rows.map((r) => {
-    const [word, tone, ic] = SW_STATE[r.state] || SW_STATE["not-run"];
-    return el("li", { "data-state": r.state }, icon(ic), el("div", {}, el("strong", { text: r.title }), el("small", { text: r.detail })), el("span", { class: "chip", "data-tone": tone, text: word }));
-  }));
-}
 
 // The cookie guide, numbered, for the chosen browser and the chosen site.
 function swCookieSteps(site, browser) {
@@ -45,12 +37,12 @@ async function startSiteWizard() {
   const sites = (data.catalogue || []).filter((c) => c.source === "definition" || c.login === "address" || !c.source);
   const have = new Set((data.items || []).map((i) => i.implementation));
   const S = { site: null, schema: null, account: "yes", browser: /Firefox/.test(navigator.userAgent) ? "firefox" : "chrome", cookie: "", form: null,
-    values: {}, categories: null, test: null, tested: "", query: "" };
+    values: {}, categories: null, test: null, tested: "", query: "", editId: null };
   const fieldsOf = () => (S.schema?.fields || []).filter((f) => f.name !== "cookie");
   const detailFields = () => fieldsOf().filter((f) => !f.advanced && f.required && f.type !== "bool" && !(f.default && f.default !== ""));
   const categoryField = () => fieldsOf().find((f) => f.type === "multi_select" && /categor/i.test(`${f.name} ${f.label}`));
   const stepsNow = () => {
-    const list = [{ id: "site", title: "Choose the site", question: "Which site do you want to search?", skippable: false }];
+    const list = S.editId ? [] : [{ id: "site", title: "Choose the site", question: "Which site do you want to search?", skippable: false }];
     if (!S.site) return list;
     if (S.site.login === "cookie" || S.site.login === "account") list.push({ id: "account", title: "Your account", question: `Do you have an account at ${S.site.name}?`, skippable: false });
     if (S.site.login === "cookie") list.push({ id: "cookie", title: "Copy your cookie", question: `Copy your ${S.site.name} cookie`, skippable: false });
@@ -64,7 +56,7 @@ async function startSiteWizard() {
     const settings = { ...S.values };
     if (S.site.login === "cookie") settings.cookie = S.cookie;
     if (S.categories) settings[categoryField().name] = S.categories;
-    return { implementation: S.site.implementation, name: S.site.name, enabled: true, priority: 25, settings };
+    return { ...(S.editId ? { id: Number(S.editId) } : {}), implementation: S.site.implementation, name: S.site.name, enabled: true, priority: 25, settings };
   };
   const readForm = () => { if (S.form) S.values = { ...S.values, ...S.form.values() }; };
   const key = () => JSON.stringify(item());
@@ -181,13 +173,13 @@ async function startSiteWizard() {
     } else if (step.id === "check") {
       const row = (label, value, to) => el("li", {}, el("strong", { text: label }), el("span", { text: value }),
         to ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); wizardReturn.to = "check"; go(to); } }, "Change", el("span", { class: "visually-hidden", text: ` ${label}` })) : null);
-      const rows = [row("Site", S.site.name, "site")];
+      const rows = [row("Site", S.site.name, S.editId ? null : "site")];
       if (S.site.login === "cookie" || S.site.login === "account") rows.push(row("Account", S.account === "yes" ? "You have an account" : "You joined the site", "account"));
       if (S.site.login === "cookie") rows.push(row("Cookie", "Tested and working. Kept private.", "cookie"));
       else if (stepsNow().some((s) => s.id === "details")) rows.push(row(S.site.login === "address" ? "Address" : "Sign in", "Tested and working. Kept private.", "details"));
       if (S.categories) rows.push(row("Categories", S.categories.join(", "), "categories"));
       nodes.push(el("ul", { class: "wizard-summary wizard-summary--check" }, rows), el("div", { role: "status", "aria-live": "polite" }, result));
-      continueText = `Add ${S.site.name} to Reelix`;
+      continueText = S.editId ? `Save ${S.site.name}` : `Add ${S.site.name} to Reelix`;
       onContinue = async (e) => {
         const b = e.currentTarget; b.disabled = true;
         result.replaceChildren(el("p", { class: "muted", text: `Adding ${S.site.name}…` }));
@@ -213,7 +205,7 @@ async function startSiteWizard() {
     const name = r.saved?.name || S.site.name;
     root.replaceChildren(el("section", { class: "panel stack-4", "aria-labelledby": "sw-done-h" },
       el("h2", { id: "sw-done-h", tabindex: "-1", text: `${name} is searching` }),
-      notice("success", `${name} was added to Reelix`, "It passed its test as it was saved."),
+      notice("success", S.editId ? `${name} was saved` : `${name} was added to Reelix`, "It passed its test as it was saved."),
       el("ul", { class: "wizard-summary" }, el("li", {}, icon("circle-check"), el("span", { text: S.site.login === "cookie" ? "Site added, with a working cookie" : "Site added, and it passed its test" })),
         S.site.login === "cookie" ? el("li", {}, icon("clock"), el("span", { text: "A cookie runs out after a while. Copy a new one here when the site says it needs your attention." })) : null),
       el("div", { class: "wizard__foot" }, el("a", { class: "btn btn--primary", href: "settings-indexers.html#rx-indexers", text: "Go to Indexers" }),
@@ -222,6 +214,19 @@ async function startSiteWizard() {
     announce(`${name} was added`);
   };
 
+  // Set up again (DASH-936): opened from Sites to search with ?edit=<id>, it starts at the site's own first question and saves over it.
+  const edit = new URLSearchParams(location.search).get("edit");
+  const saved = edit ? (data.items || []).find((i) => String(i.id) === edit) : null;
+  if (saved) {
+    S.site = sites.find((c) => c.implementation === saved.implementation) || (data.catalogue || []).find((c) => c.implementation === saved.implementation);
+    if (S.site) {
+      try { S.schema = await rxCall("indexers", "schema", { implementation: S.site.implementation }, `show how ${S.site.name} is set up`); } catch (e) { S.schema = null; }
+      S.site = { ...S.site, name: saved.name };
+      S.editId = saved.id;
+      S.values = Object.fromEntries(Object.entries(saved.settings || {}).filter(([, v]) => v !== "********" && v !== ""));
+      return go(stepsNow()[0].id);
+    }
+  }
   go("site");
 }
 document.addEventListener("DOMContentLoaded", () => { if ($("#site-wizard")) startSiteWizard(); });
