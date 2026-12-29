@@ -1,2 +1,4 @@
 ### Added
-- **Sites to search say what state each site is in (DASH-936):** every site is **Working**, **Paused until** a time with the reason in words, or **Needs your attention**. A paused or stuck site has **Reset and retry**, which clears Reelix's back-off at once. Each site also has **Test** (the same three checks as the wizard) and **Set up again**, which opens the add a site wizard on that site. An older Reelix without the reset route says to update Reelix.
+- **Sites to search say what state each site is in (DASH-936):** every site is **Working**, **Paused until** a time, or **Needs your attention**, with the reason in words.
+- **Reset and retry (DASH-936):** a paused or stuck site has a button that clears Reelix's back-off at once. An older Reelix without the route says to update Reelix.
+- **Test and Set up again (DASH-936):** each site has **Test**, with the same three checks as the wizard. **Set up again** opens the add a site wizard on that site.

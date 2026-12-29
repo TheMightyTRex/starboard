@@ -866,11 +866,12 @@ await page.route("**/api/reelix/admin/indexers/open", async (route) => {
 await page.getByRole("button", { name: "Show indexers (sites to search)" }).click();
 await page.locator("#rx-password").fill(RXPASS);
 await page.locator("dialog button[value=ok]").click();
-await page.locator("section[aria-labelledby=rx-indexers-h] .rows").waitFor({ timeout: 15000 });
-check("RX-01", "the password opens the list of sites", await page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row").count() >= 1);
-const dead = page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row").first();
-check("RX-01", "a dead site says Not working, how many times and why", /Not working/.test(await dead.innerText()) && /Failed 412 times in a row: the site has moved \(404\)/.test(await dead.innerText()), await dead.innerText());
-check("RX-01", "and offers Turn off, named for the site", await dead.getByRole("button", { name: /^Turn off / }).count() === 1);
+await page.locator("section[aria-labelledby=rx-indexers-h] .site-list").waitFor({ timeout: 15000 });
+check("RX-01", "the password opens the list of sites", await page.locator("section[aria-labelledby=rx-indexers-h] .site-list > .site-row").count() >= 1);
+const dead = page.locator("section[aria-labelledby=rx-indexers-h] .site-list > .site-row").first();
+check("RX-01", "a dead site says Needs your attention, how many times and why (DASH-936)", /Needs your attention/.test(await dead.innerText()) && /It failed 412 times in a row. The last said: the site has moved \(404\)/.test(await dead.innerText()), await dead.innerText());
+check("RX-01", "and offers Turn off, Reset and retry, Test and Set up again, named for the site", await dead.getByRole("button", { name: /^Turn off / }).count() === 1
+  && await dead.getByRole("button", { name: /^Reset and retry / }).count() === 1 && await dead.getByRole("button", { name: /^Test / }).count() === 1 && await dead.getByRole("link", { name: /^Set up again / }).count() === 1);
 await page.unroute("**/api/reelix/admin/indexers/open");
 await page.getByRole("button", { name: "Add an indexer" }).click();
 await page.locator(".rx-pick", { hasText: "EZTV" }).first().click();
@@ -880,7 +881,7 @@ await page.locator("#side-panel .notice").waitFor({ timeout: 15000 });
 check("RX-01", "a site's test answers in the form", (await page.locator("#side-panel .notice").textContent())?.includes("The test passed"));
 await page.locator("#side-panel .side-panel__foot").getByRole("button", { name: "Save" }).click();
 await page.waitForTimeout(1500);
-const eztv = page.locator("section[aria-labelledby=rx-indexers-h] .rows > .row", { hasText: "EZTV" });
+const eztv = page.locator("section[aria-labelledby=rx-indexers-h] .site-list > .site-row", { hasText: "EZTV" });
 check("RX-01", "the added site is in the list", await eztv.count() === 1);
 check("RX-01", "each row has its state and Edit (settings pattern 8)", await eztv.locator(".chip").count() === 1 && await eztv.getByRole("button", { name: /Edit/ }).count() === 1);
 await eztv.getByRole("button", { name: /Edit/ }).click();

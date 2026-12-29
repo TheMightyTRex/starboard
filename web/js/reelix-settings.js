@@ -403,7 +403,12 @@ function rxKindSection(kind, description) {
     const again = el("a", { class: "btn", href: `settings-add-site.html?edit=${i.id}` }, "Set up again");
     named(again);
     const edit = btn("Edit", "pencil", "btn--quiet", () => change(i));
-    const actions = s.state === "paused" || s.state === "needs_attention" ? [resetBtn, test, again, edit] : [test, again, edit];
+    // A site that keeps failing can be turned off from here, as before (DASH-775).
+    const off = rxDead(i) ? btn("Turn off", null, "btn--quiet", () => reopen(async () => {
+      const r = await rxCall(kind, "save", { item: { id: i.id, implementation: i.implementation, name: i.name, enabled: false, priority: i.priority ?? 25, settings: i.settings || {} } }, `turn off ${i.name}`);
+      if (r) { data = { ...data, ...r }; draw(); announce(`${i.name} turned off`); SharedComponents.savedHere(`rx-${kind}-saved`, `${i.name} turned off`); }
+    })) : null;
+    const actions = (s.state === "paused" || s.state === "needs_attention" ? [resetBtn, test, again, edit] : [test, again, edit]).concat(off ? [off] : []);
     return el("li", { class: "site-row", "data-key": String(i.id) },
       el("div", { class: "stack-2" }, el("h3", { class: "site-row__name" }, i.name, " ", chip(word, tone)), el("p", { class: "muted", text: line })),
       el("div", { class: "site-row__actions" }, ...actions));
