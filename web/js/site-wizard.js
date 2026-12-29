@@ -10,7 +10,7 @@ const SW_BROWSERS = {
   chrome: { name: "Google Chrome", how: ["Press F12 to open the developer tools, then choose Application at the top.", "Under Storage, open Cookies, then choose the site's address."] },
   edge: { name: "Microsoft Edge", how: ["Press F12 to open the developer tools, then choose Application at the top.", "Under Storage, open Cookies, then choose the site's address."] },
   firefox: { name: "Firefox", how: ["Press F12 to open the developer tools, then choose Storage at the top.", "Open Cookies, then choose the site's address."] },
-  safari: { name: "Safari", how: ["In Safari's settings, on the Advanced tab, turn on Show features for web developers. Then press Option, Command and I.", "Choose Storage, open Cookies, then choose the site's address."] },
+  safari: { name: "Safari", how: ["Turn on Show features for web developers in Safari's settings. Then press Option, Command and I.", "Choose Storage, open Cookies, then choose the site's address."] },
 };
 const SW_STATE = { passed: ["Passed", "success", "circle-check"], failed: ["Failed", "danger", "circle-alert"], "not-run": ["Not run", "muted", "clock"] };
 
