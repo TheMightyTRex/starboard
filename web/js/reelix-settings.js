@@ -384,7 +384,7 @@ function rxKindSection(kind, description) {
     const test = btn("Test", "circle-check", "", () => reopen(async () => {
       sayHere([el("p", { class: "muted", text: `Testing ${i.name}…` })]);
       const r = await rxCall(kind, "wizard-test", { item: { id: i.id, implementation: i.implementation, name: i.name, enabled: i.enabled, priority: i.priority ?? 25, settings: i.settings || {} } }, `test ${i.name}`);
-      sayHere(r ? [notice(r.ok ? "success" : "danger", r.ok ? `${i.name} passed its test` : `${i.name} did not pass its test`, r.ok ? "Reelix clears any pause when a test passes. Load the page again to see it." : r.message), swChecks(r.checks)] : []);
+      sayHere(r ? [notice(r.ok ? "success" : "danger", r.ok ? `${i.name} passed its test` : `${i.name} did not pass its test`, r.ok ? "Reelix clears any pause when a test passes. Load the page again to update the list." : r.message), swChecks(r.checks)] : []);
       if (r) announce(r.ok ? `${i.name} passed its test` : `${i.name} did not pass its test`);
     }));
     const resetBtn = btn("Reset and retry", "rotate-ccw", "btn--primary", () => reopen(async () => {
