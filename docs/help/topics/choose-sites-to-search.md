@@ -68,7 +68,9 @@ A cookie is a small note your browser keeps so the site knows it is you. Treat i
 - **Paused until a time:** Reelix paused it after a failure, such as a network error, and tries again by itself at that time. The reason is written under the name.
 - **Needs your attention:** waiting will not help. The cookie or sign-in is missing or has run out. Choose **Set up again**.
 
-Choose **Reset and retry** to clear a pause at once. Choose **Test** to run the three checks again. A passing test also clears a pause. **Reset and retry** needs a Reelix that has been updated since 29 December 2026. An older Reelix says so.
+Choose **Reset and retry** to clear a pause at once. Choose **Test** to run the three checks again. A passing test also clears a pause.
+
+**Reset and retry** needs a Reelix updated since 29 December 2026. An older Reelix says so.
 
 ## Add your own search site
 
