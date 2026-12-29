@@ -2389,6 +2389,30 @@ await page.waitForFunction(() => /Saved/.test([...document.querySelectorAll("[ro
 const subSaved = await focus();
 check("T-SUBTITLES", "a switch saves at once, focus stays on it and the save is said", /reelix-upgrade$/.test(subSaved.id) && /Saved/.test(await said()), JSON.stringify(subSaved));
 
+// T-SITESTATUS Sites to search (DASH-936): each site says Working, Paused until or Needs your attention in words; Tab reaches Reset and
+// retry, Enter resets the made-up paused site, focus goes to that site's first action and the reset is said.
+await page.goto(`${base}/settings-indexers.html#rx-indexers`);
+await page.evaluate(() => api("/api/reelix/admin/visit/forget", { method: "POST", body: {} })).catch(() => {});
+await page.reload();
+await settle();
+const siteShow = page.getByRole("button", { name: /^Show indexers/i });
+await siteShow.waitFor({ timeout: 10000 }).catch(() => {});
+await siteShow.focus();
+await page.keyboard.press("Enter");
+await page.locator("#rx-password").waitFor({ timeout: 8000 }).catch(() => {});
+await page.keyboard.type("made-up");
+await page.keyboard.press("Enter");
+await page.locator(".site-list .site-row").first().waitFor({ timeout: 15000 }).catch(() => {});
+const siteText = await page.locator(".site-list").innerText();
+check("T-SITESTATUS", "the sites say Working, Paused until and Needs your attention in words", /Working/.test(siteText) && /Paused until/.test(siteText) && /Needs your attention/.test(siteText), siteText.slice(0, 200));
+const resetBtn = page.getByRole("button", { name: /^Reset and retry 1337x/ });
+await resetBtn.focus();
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => /was reset/.test([...document.querySelectorAll("[role=status]")].map((n) => n.textContent).join(" ")), null, { timeout: 10000 }).catch(() => {});
+const siteIn = await focus();
+check("T-SITESTATUS", "after Reset and retry, focus is on that site's first action and the reset is said", /^Test/.test(siteIn.text || "") && /was reset/.test(await said()), JSON.stringify(siteIn));
+check("T-SITESTATUS", "the reset site now says Working", !/Paused until/.test(await page.locator(".site-list").innerText()), "");
+
 // T-BAZARR Bazarr's tasks (DASH-890), from the example server's made-up Bazarr: Tab reaches Read the scheduled tasks, Enter
 // reads them with focus kept, each Run now is named for its task, and Run now says what started in a polite status region
 // with focus kept on the button.

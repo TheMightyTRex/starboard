@@ -411,6 +411,9 @@ class StandIn:
             said = "connection: could not reach the site"
             if body.get("implementation") == "definition:examplecookie":  # made-up cookie words say what the site would do
                 cookie = str(settings.get("cookie") or "")
+                saved = next((i for i in self.items[kind] if i["id"] == body.get("id")), None)
+                if saved and cookie in ("", "********"):  # Reelix fills a masked secret in from the saved site
+                    cookie = str(saved["settings"].get("cookie") or "")
                 if not cookie.strip():
                     ok, said = False, "a cookie is required"
                 elif "expired" in cookie:
@@ -421,6 +424,13 @@ class StandIn:
                     ok, said = False, "the search returned no results"
             return 200, {"ok": ok, "message": None if ok else said,
                          "checks": [{"name": "connection", "ok": ok, "message": None if ok else said.replace("connection: ", "")}]}, None
+        if kind == "indexers" and len(parts) == 3 and parts[1].isdigit() and parts[2] == "reset":
+            item = next((i for i in self.items[kind] if i["id"] == int(parts[1])), None)
+            if not item or not getattr(self, "has_reset", True):  # an older Reelix has no such route
+                return 404, {"error": "not_found", "message": "no such route"}, None
+            item["status"] = {"failure_count": 0, "disabled_until": None, "last_failure_reason": None, "state": "working",
+                              "paused_until": None, "failure_kind": None, "failure_message": None}
+            return 200, self.masked(kind, item), None
         if len(parts) == 2 and parts[1].isdigit():
             item = next((i for i in self.items[kind] if i["id"] == int(parts[1])), None)
             if not item:

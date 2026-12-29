@@ -7,12 +7,14 @@ Three jobs, all through the Reelix admin sign-in in reelix_admin.py:
   * test() and save() run Reelix's test and turn its one answer into three plain-word checks. save() tests again
     and saves only when the test passes, so a site is never saved half set up and never paused by an empty cookie.
 """
+import datetime
 import re
 
 CHECKS = (("reached", "Reached the site"), ("signed-in", "Signed in"), ("searched", "Searched the site"))
 
 # What a failed test says, in Reelix's words, to the kind of failure it is (the same kinds as Reelix's failure_kind).
 _KINDS = (
+    ("captcha", re.compile(r"captcha", re.I)),
     ("cookie_missing", re.compile(r"cookie (is )?(required|missing|empty)|no cookie|a cookie is required", re.I)),
     ("unread_messages", re.compile(r"unread|private message|read your message", re.I)),
     ("rate_limit", re.compile(r"\b429\b|rate.?limit|too many requests|slow down", re.I)),
@@ -26,6 +28,7 @@ WORDS = {
     "login_redirect": "The site sent Reelix to its sign-in page. The sign-in is missing, wrong or has run out. Sign in again and test again.",
     "unread_messages": "The site wants you to read its messages first. Sign in to the site in your browser, read them, then test again.",
     "rate_limit": "The site is limiting how often Reelix can ask. Wait a few minutes and test again.",
+    "captcha": "This site asks for a code from a picture when you sign in, and Reelix cannot read it yet. Copy a cookie from your browser instead.",
     "network": "Reelix could not reach the site. Check the address, then test again.",
     "no_results": "The site answered, but a search found no results. Check the categories the site allows, then test again.",
     "other": "The site did not give Reelix what it needed.",
@@ -111,7 +114,7 @@ def test(reelix, admin, item):
     schema = admin.schema_of(reelix, "indexers", str(item.get("implementation", "")))
     login = login_of(schema, _privacy_of(reelix, admin, item))
     settings = item.get("settings") if isinstance(item.get("settings"), dict) else {}
-    if login == "cookie" and not str(settings.get("cookie") or "").strip():
+    if login == "cookie" and not item.get("id") and not str(settings.get("cookie") or "").strip():
         rows = checks_of(None, login, "cookie_missing")
         return {"ok": False, "kind": "cookie_missing", "message": WORDS["cookie_missing"], "checks": rows}
     result = admin.test(reelix, "indexers", item)
@@ -134,3 +137,54 @@ def _privacy_of(reelix, admin, item):
         if c.get("implementation") == impl:
             return c.get("privacy")
     return None
+
+
+# Sites to search: each site's state in plain words, and Reset and retry (DASH-936) ------------------------------------
+
+NEEDS_YOU = ("cookie_missing", "login_redirect", "unread_messages", "captcha")
+DEAD_AFTER = 5  # an older Reelix does not pause a site that keeps failing, so this many failures in a row needs you
+UPDATE_REELIX = "Your Reelix is too old for Reset and retry. Update Reelix, then try again."
+
+
+def _future(text):
+    try:
+        when = datetime.datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when if when > datetime.datetime.now(datetime.timezone.utc) else None
+
+
+def state_of(item):
+    """working, paused, needs_attention or off for one saved site, with why in words. Reelix 0.x says it in `status`
+    (state, paused_until, failure_kind, failure_message); an older Reelix gets the same from its last failure text."""
+    st = item.get("status") if isinstance(item.get("status"), dict) else {}
+    if item.get("error"):
+        return {"state": "needs_attention", "kind": "other", "message": str(item["error"]), "until": None}
+    if not item.get("enabled"):
+        return {"state": "off", "kind": None, "message": "", "until": None}
+    until = st.get("paused_until") or st.get("disabled_until")
+    state, kind, message = st.get("state"), st.get("failure_kind"), st.get("failure_message")
+    if state not in ("working", "paused", "needs_attention"):  # an older Reelix: work it out from the last failure
+        reason = str(st.get("last_failure_reason") or "")
+        kind = kind_of({"ok": False, "message": reason}) if reason else None
+        dead = int(st.get("failure_count") or 0) >= DEAD_AFTER
+        state = "needs_attention" if kind in NEEDS_YOU or (dead and not _future(until)) else "paused" if _future(until) else "working"
+        if dead and not message and kind not in NEEDS_YOU:
+            message = f"It failed {st.get('failure_count')} times in a row. The last said: {reason}" if reason else f"It failed {st.get('failure_count')} times in a row."
+    if state == "working":
+        until = None
+    return {"state": state, "kind": kind, "until": until if state == "paused" else None,
+            "message": str(message or (WORDS.get(kind, "") if kind else ""))}
+
+
+def reset(reelix, admin, site_id):
+    """Clears the back-off of one site at once (Reelix's POST /indexers/{id}/reset). A Reelix without the route says to update."""
+    try:
+        reelix.call("POST", f"/indexers/{int(site_id)}/reset", {})
+    except admin.reelix_setup.ReelixError as e:
+        if "said 404 " not in f"{e} ":
+            raise
+        _, have = reelix.call("GET", "/indexers")
+        if admin.find(have or [], site_id):
+            raise ValueError(UPDATE_REELIX) from None
+        raise ValueError("Reelix no longer has that site. Load the page again") from None

@@ -24,7 +24,7 @@ import threading
 import time
 import urllib.parse
 
-from . import reelix_setup, reelix_sites, stack
+from . import reelix_setup, reelix_site_wizard, reelix_sites, stack
 
 KINDS = {
     "indexers": "Indexers (sites to search)",
@@ -211,7 +211,7 @@ def _slim(kind, entry):
     if kind != "indexers":
         out["fields"] = s.get("fields") or []  # short lists: the fields come with them
     else:  # how it is signed in to, and the cookie guide for a cookie site (DASH-936, DASH-934)
-        from . import reelix_site_wizard as wiz
+        wiz = reelix_site_wizard
         out["login"] = wiz.login_of(s, entry.get("privacy"))
         if out["login"] == "cookie":
             out["cookie"] = wiz.cookie_help(s)
@@ -327,6 +327,7 @@ def listing(reelix, kind):
             _, stats = reelix.call("GET", "/indexers/stats")
             by_id = {s.get("indexer_id"): s for s in stats or []}
             for i in items:
+                i["site_state"] = reelix_site_wizard.state_of(i)  # Working, Paused or Needs your attention, in words (DASH-936)
                 s = by_id.get(i.get("id")) or {}
                 i["stats"] = {k: s.get(k) for k in ("queries", "rss_queries", "grabs", "failures", "avg_response_ms")}
         except reelix_setup.ReelixError:
@@ -571,8 +572,12 @@ def _act(app, reelix, base, kind, action, body):
     if action == "schema":
         return schema_of(reelix, kind, str(body.get("implementation", "")))
     item = body.get("item") if isinstance(body.get("item"), dict) else {}
+    if kind == "indexers" and action == "reset":  # Reset and retry (DASH-936)
+        reelix_site_wizard.reset(reelix, sys.modules[__name__], body.get("id"))
+        logs.event("info", "reelix", f"{KINDS[kind]}: reset the back-off of one ({body.get('id')})")
+        return listing(reelix, kind)
     if kind == "indexers" and action in ("wizard-test", "wizard-save"):  # the add a site wizard (DASH-936)
-        from . import reelix_site_wizard as wiz
+        wiz = reelix_site_wizard
         if action == "wizard-test":
             return wiz.test(reelix, sys.modules[__name__], item)
         out = wiz.save(reelix, sys.modules[__name__], item)
