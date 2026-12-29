@@ -860,7 +860,10 @@ await open("settings-indexers.html");
 // DASH-775: the first site is made dead in the answer, to check Not working, its reason and Turn off.
 await page.route("**/api/reelix/admin/indexers/open", async (route) => {
   const res = await route.fetch(); const j = await res.json();
-  if (j.items?.[0]) j.items[0].status = { failure_count: 412, disabled_until: null, last_failure_reason: "the site has moved (404)" };
+  if (j.items?.[0]) {
+    j.items[0].status = { failure_count: 412, disabled_until: null, last_failure_reason: "the site has moved (404)" };
+    j.items[0].site_state = { state: "needs_attention", kind: "other", until: null, message: "It failed 412 times in a row. The last said: the site has moved (404)" };
+  }
   await route.fulfill({ response: res, json: j });
 });
 await page.getByRole("button", { name: "Show indexers (sites to search)" }).click();
