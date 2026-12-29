@@ -615,6 +615,7 @@ A plug-in with `discover` in its manifest gets a Discover page. Starboard calls 
 - `q` holds the words for `search`.
 - `key` is the group a person opened.
 - `page` starts at 1.
+- From API 1.40 the body also holds `toggles`, the ids of the manifest's ticks that are on, such as `["series"]`. It is sent only when the manifest names ticks. It is `[]` when none is on. Apply it to every view and to search, including the counts in a list of groups.
 
 Answer with one of:
 
@@ -624,6 +625,12 @@ Answer with one of:
             "link": "https://example.invalid/never-dead", "categories": ["Horror"], "has_link": true}]}
 {"kind": "entries", "page": 1, "pages": 2, "total": 70, "entries": [{"key": "Sci-Fi", "label": "Sci-Fi", "count": 18}]}
 ```
+
+From API 1.40 an item may carry `links`, up to four. Each is `{"label": "Joe Scipione", "view": "authors", "key": "Joe Scipione"}`, or `{"label": "Find more", "view": "search", "q": "Joe"}`.
+
+`view` is the id of one of the manifest's views, or `search` when `search` is `true`. Starboard drops a link with any other view, with no label or with no words to search for. A link has no address.
+
+Each link shows as a quiet button on the item. It replaces the list with that view or search and moves focus to the results' heading. **Back to the list** returns to the list the person came from.
 
 Starboard keeps up to 100 items or 200 entries, and cuts each text to length. It keeps an `image` only when it is https on a host in `image_hosts`, and serves that cover itself. It keeps a `link` only when it is http or https. The answer may be up to 256 KB.
 

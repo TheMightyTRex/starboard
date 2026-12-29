@@ -30,6 +30,7 @@ CAPABILITIES = {
     "app-operations": ("Named operations in an app, such as refreshing a Jellyfin library, run by Starboard with the key it keeps", "1.33"),
     "download-operations": ("Pause, resume and recheck in the download apps, and change Jellyfin's library options and plug-in settings, through Starboard", "1.37"),
     "jellyfin-operations-more": ("Tell Jellyfin what changed, refresh its Live TV guide, add Live TV's own lists, and read its Live TV and a library's items, through Starboard", "1.38"),
+    "discover-links": ("A Discover page with ticks that combine with its views, and links on an item that open a view or a search, such as an author", "1.40"),
     "settings-group": ("Its settings in the Settings group of the job they do, named by settings_group, not a tab of its own", "1.39"),
     "own-app-password": ("An own app that signs in with a password, kept encrypted by Starboard, such as Navidrome's Scan now", "1.36"),
     "more-resources": ("The app ceiling of memory and processor for a plug-in without its own page, with resources:more", "1.35"),
