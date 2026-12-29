@@ -481,7 +481,7 @@ def routes():
     def downloads(h, m, q):
         cfg = h.app.config
         out = services.cached("queue", 10, lambda: services.queue(cfg.data["services"]))
-        items, nxt = page(scrub(out.get("items") or []), q)
+        items, nxt = page(scrub([{k: v for k, v in i.items() if k != "_category"} for i in out.get("items") or []]), q)  # DASH-937: the page-only category stays out
         return {"items": items, "errors": scrub(out.get("errors") or []), "next_cursor": nxt}
 
     def download_issues(h, m, q):  # DASH-434 (API 1.3.0): asked only when called, at most every 10 seconds
