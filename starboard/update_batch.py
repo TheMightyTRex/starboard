@@ -67,6 +67,8 @@ def _plugin_hold(app, t, known):
     k = known.get(pid)
     if not k:
         return "No newer version is known from the catalogues"
+    if k.get("source") == "repo":  # DASH-939: it builds from a release zip, so it is updated on its own page
+        return "It comes from its GitHub repository. Update it on its own page"
     try:
         manifest = _manifest(k["manifest"], k.get("sha256", ""))
     except Exception as e:  # noqa: BLE001  one that cannot be read is held back; the rest go on

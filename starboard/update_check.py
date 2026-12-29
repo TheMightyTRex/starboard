@@ -68,6 +68,8 @@ def _check_apps(app):
 def _check_plugins(app):
     from . import plugins_admin as pa
     got = pa.refresh(app.config)  # every catalogue again now, but not twice within a few seconds
+    from . import plugin_repo_updates
+    plugin_repo_updates.check(app, force=True)  # DASH-939: and the plug-ins' own repositories, never twice within 10 minutes
     failed = [c["name"] for c in got["catalogues"] if c.get("error")]
     said = got["said"].rstrip(".") if got["too_soon"] else f"Read {len(got['catalogues'])} {'catalogue' if len(got['catalogues']) == 1 else 'catalogues'}"
     if failed and not got["too_soon"]:
@@ -226,6 +228,11 @@ def _plugin(app, t):
     k = plugin_life.updates_known(app.data_dir).get(pid)
     if not k:
         return {"link": "", "versions": [], "words": ""}
+    if k.get("source") == "repo":  # DASH-939: the release notes are the only notes there are
+        from . import changes
+        repo = k.get("repository") or ""
+        versions = [{"version": k["version"], "date": k.get("released", ""), "sections": [{"type": "Changed", "items": [changes._inline(k["changelog"])]}]}] if k.get("changelog") else []
+        return {"link": f"https://github.com/{repo}/releases" if repo else "", "versions": versions, "words": "From the release on GitHub."}
     manifest = update_batch._manifest(k["manifest"], k.get("sha256", ""))
     link = manifest.get("homepage") or manifest.get("support_url") or ""
     versions = plugin_update.changes_between(manifest, t.get("current") or None, manifest.get("version") or t.get("latest"))

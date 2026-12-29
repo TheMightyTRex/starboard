@@ -1,5 +1,5 @@
 """Updates for Starboard's plug-ins (owner, 26 November 2026): the list Settings, Plug-ins, Manage and Updates, Plug-ins
-both show, from what Starboard already knows (nothing is fetched here). The rows are update_runs.plugin_targets, the
+both show, from what Starboard already knows (nothing is fetched here; a plug-in's own GitHub repository is read by plugin_repo_updates). The rows are update_runs.plugin_targets, the
 batch is update_batch (its copy first, health check and way back), the setting is auto_updates' "plugins" part and the
 history is the plug-in runs in update_runs.recent. Only the words about new permissions are worked out here.
 """
@@ -43,6 +43,12 @@ def listing(app):
     items.sort(key=lambda t: (not t["update_available"], t["name"].lower()))
     auto = next(p for p in auto_updates.summary(app)["parts"] if p["id"] == "plugins")
     runs = [update_runs.public(r) for r in update_runs.recent(app) if r.get("kind") == "plugin"]
-    return {"items": items, "counts": update_runs.counts(items), "read": pa.last_read(), "auto": auto,
+    from . import plugin_repo_updates
+    looked = plugin_repo_updates.last_look(app.data_dir)
+    names = {p["id"]: p["name"] for p in pa.basics(app.data_dir)}
+    repo = {"active": plugin_repo_updates.enabled(app.config.data),
+            "watching": [{"id": pid, "name": names[pid], "repository": e["repository"], "checked": e.get("checked") or 0, "error": e.get("error") or ""}
+                         for pid, e in sorted(looked.items()) if pid in names and e.get("repository")]}
+    return {"repo": repo, "items": items, "counts": update_runs.counts(items), "read": pa.last_read(), "auto": auto,
             "hours_words": auto_updates.hours_words(app.config.data), "recent": runs[:10],
             "running": next((r for r in runs if r["state"] == "running"), None)}

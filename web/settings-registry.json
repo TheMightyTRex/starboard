@@ -656,6 +656,17 @@
 "keywords": "update plug-ins"
 },
 {
+"id": "plugin-repo-updates",
+"title": "Plug-in updates from GitHub",
+"group": "health",
+"page": "settings-updates.html#up-plugins",
+"important": false,
+"advanced": false,
+"owner": "starboard",
+"step": "",
+"keywords": "plug-ins github repository release zip update homepage"
+},
+{
 "id": "backups",
 "title": "Backups",
 "group": "health",

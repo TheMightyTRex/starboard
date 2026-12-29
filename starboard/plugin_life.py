@@ -203,6 +203,9 @@ def updates_known(data_dir):
             if p and v and _newer(v["version"], p.get("version") or "0") and (e["id"] not in out or _newer(v["version"], out[e["id"]]["version"])):
                 out[e["id"]] = {**{k: v[k] for k in ("version", "changelog", "manifest", "sha256")},
                                 "permissions": e.get("permissions") or [], "released": v.get("released", "")}
+    from . import plugin_repo_updates  # DASH-939: a plug-in's own GitHub repository, for one no catalogue lists
+    for pid, k in plugin_repo_updates.known(data_dir).items():
+        out.setdefault(pid, k)
     return out
 
 
