@@ -19,6 +19,7 @@ Only Reelix's documented HTTP API is used; no Reelix code is copied (Reelix is G
 8 November 2026.
 """
 import re
+import sys
 import threading
 import time
 import urllib.parse
@@ -209,6 +210,12 @@ def _slim(kind, entry):
         out["info_url"] = s["info_url"]
     if kind != "indexers":
         out["fields"] = s.get("fields") or []  # short lists: the fields come with them
+    else:  # how it is signed in to, and the cookie guide for a cookie site (DASH-936, DASH-934)
+        from . import reelix_site_wizard as wiz
+        out["login"] = wiz.login_of(s, entry.get("privacy"))
+        if out["login"] == "cookie":
+            out["cookie"] = wiz.cookie_help(s)
+        out["wizard_fields"] = [f.get("name") for f in s.get("fields") or [] if isinstance(f, dict) and not f.get("advanced")]
     return out
 
 
@@ -564,6 +571,15 @@ def _act(app, reelix, base, kind, action, body):
     if action == "schema":
         return schema_of(reelix, kind, str(body.get("implementation", "")))
     item = body.get("item") if isinstance(body.get("item"), dict) else {}
+    if kind == "indexers" and action in ("wizard-test", "wizard-save"):  # the add a site wizard (DASH-936)
+        from . import reelix_site_wizard as wiz
+        if action == "wizard-test":
+            return wiz.test(reelix, sys.modules[__name__], item)
+        out = wiz.save(reelix, sys.modules[__name__], item)
+        if out.get("saved"):
+            logs.event("info", "reelix", f"{KINDS[kind]}: added {out['saved'].get('name') if isinstance(out['saved'], dict) else item.get('name')} with the wizard")
+            out.update(listing(reelix, kind))
+        return out
     if action == "test":
         return test(reelix, kind, item)
     if action == "save":

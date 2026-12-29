@@ -4440,6 +4440,9 @@
     display: block;
   }
 
+  /* Site checks (DASH-936, 29 December 2026): the plain-word results of testing a site in a wizard, and a list of sites
+     each with its state and actions. */
+
   /* Wizard variants and plug-in page parts (28 November 2026, owner, for plug-in settings such as Create your own TV
      channel). There is one wizard (docs/WIZARD.md, Variants). Its new variants are parts: the steps themselves
      (wizard-steps: Back link, history, Check your answers, Run again), the preview beside a step (wizard-preview) and a

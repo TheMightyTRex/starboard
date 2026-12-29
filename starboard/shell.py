@@ -257,6 +257,7 @@ HELP = {
     "upgrade.html": ("topics/update-starboard.md", "updating Starboard"),
     "copy-settings.html": ("topics/copy-app-settings.md", "copying settings from one app to another"),
     "bring-in.html": ("topics/bring-in-media-you-already-have.md", "bringing in media you already have"),
+    "settings-add-site.html": ("topics/choose-sites-to-search.md#add-a-site-step-by-step", "adding a site step by step"),
 }
 
 
@@ -275,7 +276,8 @@ TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "
           "library-film.html": "library-films.html", "library-tv-show.html": "library-tv.html", "library-artist.html": "library-music.html",
           "library-radio-show.html": "library-radio.html", "library-book.html": "library-books.html",
           "library-audiobook.html": "library-audiobooks.html",
-          "bring-in.html": "library-films.html"}  # Bring in media (DASH-455): opened from Library and Still to set up
+          "bring-in.html": "library-films.html",
+          "settings-add-site.html": "settings-indexers.html"}  # Add a site (DASH-936): opened from Indexers  # Bring in media (DASH-455): opened from Library and Still to set up
 for page, parent in TAB_OF.items():
     PAGES[page] = PAGES[parent]
 

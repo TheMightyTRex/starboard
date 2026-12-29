@@ -1,0 +1,2 @@
+### Added
+- **Add a site step by step (DASH-936, DASH-934):** Settings, Indexers has **Add a site step by step**. Choose the site (it says public, account, cookie or address), say whether you have an account, copy your cookie with a guide for your browser built from the site's own set-up, then test with three plain checks (reached the site, signed in, searched the site) before anything is saved. A site is saved only after a passing test, so an empty cookie can no longer pause a site. Usenet and Torznab sites skip the account and cookie steps.
