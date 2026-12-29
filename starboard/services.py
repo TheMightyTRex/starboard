@@ -783,6 +783,14 @@ def queue(services):
     # Reelix's radio (its own API, as a "link") is asked at the same time as the other apps.
     rows, errors = _gather(_arrs(services) + reelix_native(services),
                            lambda s: _radio_queue_one(s) if s["type"] == "link" else _queue_one(s))
+    # DASH-937: Reelix's own queue knows what each download is (an audiobook is a book with a format), which its
+    # books app does not say. The one extra answer rides with the radio rows and is not shown.
+    kinds = {}
+    for r in [r for r in rows if "_categories" in r]:
+        kinds.update(r["_categories"])
+    rows = [r for r in rows if "_categories" not in r]
+    for r in rows:
+        r.setdefault("_category", kinds.get((r.get("client") or "", r.get("download_id") or "")))
     return {"items": rows, "errors": errors}
 
 
@@ -886,19 +894,31 @@ def _radio_calendar_one(reelix, start, end):
     return out
 
 
+def _native_category(media):
+    """The general category (CATEGORIES) of a Reelix queue row, or None when Reelix does not say."""
+    kind = media.get("kind")
+    if kind == "book":
+        return "audiobook" if media.get("book_format") == "audiobook" else "book"
+    return {"movie": "film", "series": "series", "radio_episode": "radio", "album": "music", "artist": "music", "track": "music"}.get(kind)
+
+
 @_without_radio
 def _radio_queue_one(reelix):
     page = _api(reelix, "/queue", {"page": 1, "page_size": 0}) or {}
     rows = []
+    categories = {}
     for r in page.get("items") or []:
         media = r.get("media") or {}
+        category = _native_category(media)
+        if category and r.get("download_id"):
+            categories[(r.get("download_client") or "", r.get("download_id"))] = category
         if media.get("kind") != "radio_episode":
             continue
         size = r.get("size") or 0
         eta = r.get("eta_secs")
         status = _TRACKED.get(r.get("state") or "") or _CLIENT.get(r.get("client_state") or "", r.get("client_state") or r.get("state") or "")
         rows.append({
-            "id": r.get("id"), "service": reelix["id"], "service_name": reelix["name"], "kind": "radio",
+            "id": r.get("id"), "service": reelix["id"], "service_name": reelix["name"], "kind": "radio", "_category": "radio",
             "download_id": r.get("download_id") or "", "added": r.get("added") or "",
             "title": " · ".join(x for x in (media.get("subtitle"), media.get("title")) if x) or r.get("title") or "Unknown",
             "status": status, "problem": r.get("client_state") == "warning" or bool(r.get("messages") and r.get("state") != "downloading"),
@@ -907,6 +927,7 @@ def _radio_queue_one(reelix):
             "time_left": f"{eta // 86400}.{eta % 86400 // 3600:02d}:{eta % 3600 // 60:02d}:{eta % 60:02d}" if isinstance(eta, int) else "",
             "client": r.get("download_client") or "",
         })
+    rows.append({"_categories": categories})
     return rows
 
 
