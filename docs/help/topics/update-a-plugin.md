@@ -101,6 +101,25 @@ A plug-in you added from a zip file has **Update from a zip file** there instead
 select **What is new**. Read [Add a plug-in from a zip
 file](add-a-plugin-from-a-zip-file.md#update-it-from-a-newer-zip).
 
+## Updates from a plug-in's GitHub repository
+
+A plug-in you added from a zip file is in no catalogue. Its maker may name a public GitHub repository as its homepage.
+Starboard then checks that repository's latest release at most every 6 hours. **Check now** checks again, never twice
+within 10 minutes.
+
+The release needs the plug-in's zip file and the same name with `.sha256` after it. Starboard keeps the zip only when it matches that checksum.
+
+The new version then shows in **Settings**, **Updates**, **Plug-ins** like any other, with **What is new** from the
+release notes. It waits for you when it asks for new permissions or is a big change.
+
+It never updates by itself, and
+**Update all** leaves it out: select **Update on its page**. It installs the way a zip file does, with a copy first and a
+way back.
+
+Starboard sends nothing but the repository's name and stores no token, so a private repository is not checked. To stop
+the checks, turn off **Plug-ins: check their GitHub repositories**, under **Updates from GitHub** on
+**Settings**, **Updates**, **Plug-ins**.
+
 ## Things to note
 
 - **If the new version does not work:** it may not start, or not answer within the time its maker set. Then Starboard

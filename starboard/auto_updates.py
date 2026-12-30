@@ -232,6 +232,8 @@ def _plugin_candidates(app):
     from . import plugin_life, plugins_admin as pa
     try:
         pa.refresh(app.config)  # the day's look reads them again, so a release made since the last read is found
+        from . import plugin_repo_updates
+        plugin_repo_updates.check(app)
     except Exception as e:  # noqa: BLE001  a catalogue that does not answer leaves the rest to update
         logs.event("warning", "updates", f"The plug-in catalogues were not read: {e}")
     known = plugin_life.updates_known(app.data_dir)
@@ -244,6 +246,9 @@ def _plugin_candidates(app):
         old = pa._read(os.path.join(where, "manifest.json"), {}) or {}
         address, manifest = "", None
         try:
+            if known.get(p["id"], {}).get("source") == "repo":  # DASH-939: from its repository, never by itself
+                waiting.append(f"{p['name']} {known[p['id']]['version']} is out in its GitHub repository, so it waits for you")
+                continue
             if p["id"] in known:
                 manifest = pa.fetch_manifest(known[p["id"]]["manifest"], sha256=known[p["id"]].get("sha256", ""))
             elif st.get("update_address"):

@@ -215,6 +215,23 @@ function pluginUpdatesArea({ mount, full = false, manage = false }) {
           el("dt", { text: "Checked by" }), el("dd", { text: a.safety.check }), el("dt", { text: "Way back" }), el("dd", { text: a.safety.back })))));
   };
 
+  // DASH-939: a plug-in added from a zip finds its updates in the GitHub repository its manifest names.
+  const repoSection = () => {
+    const r = data.repo;
+    const input = el("input", { type: "checkbox", id: "plu-repo", checked: r.active });
+    input.addEventListener("change", async () => {
+      try { await saveGeneral({ plugin_repo_updates: input.checked }, true); r.active = input.checked; announce(`GitHub ${input.checked ? "is checked" : "is not checked"} for plug-in updates.`); }
+      catch (e) { input.checked = !input.checked; problem(e.message, input); }
+    });
+    const words = (w) => `${w.name}: ${w.repository}${w.error ? `. Not read: ${w.error}` : w.checked ? `. Checked ${timeAgo(w.checked * 1000)}` : ""}`;
+    return el("section", { class: "settings-section", "aria-labelledby": "plu-repo-h" },
+      el("div", { class: "settings-section__head" }, el("h2", { id: "plu-repo-h", text: "Updates from GitHub" }),
+        el("p", { class: "small muted", text: "A plug-in added from a zip file is in no catalogue. If its manifest names a public GitHub repository as its homepage, Starboard checks that repository's latest release every 6 hours at most. It sends nothing but the repository's name, and a private repository is not checked. Such an update never installs by itself." })),
+      el("ul", { class: "settings-rows" }, el("li", { class: "setting" },
+        switchRow("Plug-ins: check their GitHub repositories", r.active ? "Active: the plug-ins listed here are checked." : "Inactive: only catalogues are checked.", input),
+        r.watching.length ? el("ul", { class: "small" }, r.watching.map((w) => el("li", { text: words(w) }))) : el("p", { class: "small muted", text: "No plug-in names a GitHub repository." }))));
+  };
+
   const historySection = () => el("section", { class: "settings-section", "aria-labelledby": "plu-history-h" },
     el("div", { class: "settings-section__head" }, el("h2", { id: "plu-history-h", text: "History" }),
       el("p", { class: "small muted", text: "The last plug-in updates and roll backs, by you or by themselves, with what each said." })),
@@ -245,7 +262,7 @@ function pluginUpdatesArea({ mount, full = false, manage = false }) {
       chosenBar.node,
       manage ? el("div", { class: "actions" }, el("a", { class: "btn", href: "/settings-plugins-catalogue.html" }, icon("plus"), "Add a plug-in")) : null,
       live)];
-    if (full) sections.push(autoSection(), historySection());
+    if (full) sections.push(autoSection(), repoSection(), historySection());
     else sections.push(el("p", { class: "small muted" }, "The setting for updating by themselves, and the history of updates, are in ", el("a", { href: "/settings-updates.html#up-plugins", text: "Updates, Plug-ins" }), "."));
     mount.replaceChildren(...sections);
     const b = batch.node();

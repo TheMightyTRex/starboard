@@ -93,6 +93,7 @@ DEFAULTS = {
     # when: "download" (the download hours when set, otherwise 01:00 to 06:00) or "quiet" (always 01:00 to 06:00).
     "apps_auto_update": False,
     "plugins_auto_update": False,
+    "plugin_repo_updates": True,  # DASH-939: look in the GitHub repository a plug-in's manifest names (plugin_repo_updates.py)
     "jellyfin_plugins_auto_update": False,
     "auto_update_hours": "download",
     # Series groups (DASH-824, 826): a folder with `min` or more series is one card on the Series pages. `names`: a shown name
@@ -414,6 +415,7 @@ class Config:
             "starboard_auto_update": d.get("starboard_auto_update", False),
             "apps_auto_update": d.get("apps_auto_update", False),
             "plugins_auto_update": d.get("plugins_auto_update", False),
+            "plugin_repo_updates": d.get("plugin_repo_updates", True),
             "jellyfin_plugins_auto_update": d.get("jellyfin_plugins_auto_update", False),
             "auto_update_hours": d.get("auto_update_hours", "download"),
             "infinite_scroll": d.get("infinite_scroll", True),
@@ -492,7 +494,7 @@ class Config:
                 d.pop("first_setup_pending", None)
             for key in ("secure_cookies", "update_check", "network_access", "mcp_enabled", "show_home_address", "show_outside_address",
                         "fetch_icons", "show_posters", "setup_guide_done", "ux_notes", "settings_advanced", "reelix_auto_update", "starboard_auto_update",
-                        "apps_auto_update", "plugins_auto_update", "jellyfin_plugins_auto_update", "infinite_scroll"):
+                        "apps_auto_update", "plugins_auto_update", "plugin_repo_updates", "jellyfin_plugins_auto_update", "infinite_scroll"):
                 if key in incoming:
                     d[key] = bool(incoming[key])
             if "auto_update_hours" in incoming:  # DASH-422
@@ -563,7 +565,7 @@ GENERAL_RIGHTS = {
     "setup_guide_done": "manage",
     # What Starboard does by itself or reaches out to
     "update_check": "admin", "ux_notes": "admin", "reelix_auto_update": "admin", "starboard_auto_update": "admin", "apps_auto_update": "admin",
-    "plugins_auto_update": "admin", "jellyfin_plugins_auto_update": "admin", "auto_update_hours": "admin", "extras": "admin", "watch": "admin",
+    "plugins_auto_update": "admin", "plugin_repo_updates": "admin", "jellyfin_plugins_auto_update": "admin", "auto_update_hours": "admin", "extras": "admin", "watch": "admin",
     "logs": "admin", "backup_schedule": "admin", "backup_keep_versions": "admin",
     # Security: never by key
     "network_access": "never", "mcp_enabled": "never", "secure_cookies": "never", "session_days": "never", "last_version": "never",

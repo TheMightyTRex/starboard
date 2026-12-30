@@ -23,7 +23,7 @@ FORMAT = "starboard-settings"
 GENERAL_KEYS = ("site_name", "server_name", "design", "own_colours", "shadows_off", "groups", "show_home_address", "show_outside_address",
                 "session_days", "secure_cookies", "update_check", "network_access", "mcp_enabled", "upcoming_view", "upcoming_days", "download_hours",
                 "fetch_icons", "show_posters", "watch", "extras", "performance", "dashboard", "logs", "ux_notes", "settings_advanced",
-                "reelix_auto_update", "starboard_auto_update", "apps_auto_update", "plugins_auto_update",
+                "reelix_auto_update", "starboard_auto_update", "apps_auto_update", "plugins_auto_update", "plugin_repo_updates",
                 "jellyfin_plugins_auto_update", "auto_update_hours", "infinite_scroll", "series_groups", "backup_schedule", "backup_keep_versions")
 # Settings kept with their own checks when restored (DASH-350, catalogue sources).
 OTHER_KEYS = ("history_keep_days", "history_cleared_at", "plugin_catalogues", "plugin_catalogues_on", "json_cards")

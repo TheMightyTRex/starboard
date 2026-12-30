@@ -459,6 +459,8 @@ def _read_catalogues(app):
     from . import plugins_admin as pa
     try:
         pa.catalogue(app.config)  # kept 6 hours, so this is a read only when the last one is older
+        from . import plugin_repo_updates
+        plugin_repo_updates.check(app)  # DASH-939: and each plug-in's own GitHub repository, 6 hours apart
     except Exception:  # noqa: BLE001  a catalogue that does not answer is said on the Catalogue page
         pass
 
@@ -4050,6 +4052,9 @@ class Handler(BaseHTTPRequestHandler):
                     if body.get("preview"):
                         if body.get("address"):
                             manifest = pa.fetch_manifest(body["address"])
+                        elif known and known.get("source") == "repo":
+                            from . import plugin_repo_updates
+                            manifest = plugin_repo_updates.manifest_of(app.data_dir, pid)
                         elif known:
                             manifest = pa.fetch_manifest(known["manifest"], sha256=known.get("sha256", ""))
                         else:

@@ -211,7 +211,7 @@ def plugin_targets(app):
         st = p.get("status") or {}
         out.append({"id": f"plugin:{p['id']}", "kind": "plugin", "name": p["name"], "current": p.get("version") or "",
                     "latest": (u or {}).get("version") or "", "update_available": bool(u), "can_update": bool(u),
-                    "why": "" if u else "No newer version is known from the catalogues", "can_roll_back": bool(st.get("can_roll_back")),
+                    "why": "" if u else "No newer version is known from the catalogues or its repository", "source": (u or {}).get("source", "catalogue"), "can_roll_back": bool(st.get("can_roll_back")),
                     "roll_back_to": st.get("previous_version") or "", "note": (u or {}).get("changelog") or "",
                     "logo": p.get("logo"),  # {url, alt} of its own logo, or None for its initials (DASH-475)
                     # the system it needs, and whether it is here (DASH-567), said in Ready to update
@@ -463,6 +463,9 @@ def _start_plugin(app, pid, by, address):
     if p.get("builtin"):
         raise Refused("A plug-in built into Starboard updates with Starboard")
     known = plugin_life.updates_known(app.data_dir).get(pid)
+    if known and known.get("source") == "repo" and not address:
+        from . import plugin_repo_updates  # DASH-939: the release's zip, kept and checked, through the zip update
+        return plugin_repo_updates.start(app, pid)
     if address:
         manifest, source = pa.fetch_manifest(address), address
     elif known:

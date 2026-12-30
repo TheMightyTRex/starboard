@@ -357,7 +357,7 @@ class Routes(unittest.TestCase):
         self.assertEqual((r.status, body["said"], body["updates"]), (200, "Read 1 catalogue.", 0))
         r, body = self.request("GET", "/api/plugins/updates")
         self.assertEqual(r.status, 200, body)
-        self.assertEqual(set(body), {"items", "counts", "read", "auto", "hours_words", "recent", "running"})
+        self.assertEqual(set(body), {"items", "repo", "counts", "read", "auto", "hours_words", "recent", "running"})
         r, body = self.request("GET", "/api/plugins/catalogue")
         self.assertIn("read", body)
         # kinds must be known kinds of update; the password comes first
