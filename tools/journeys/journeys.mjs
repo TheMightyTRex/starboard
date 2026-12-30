@@ -1064,7 +1064,9 @@ await open("index.html");
 check("FOOT-01", "the version at the bottom of the side menu links to Settings, Updates",
   /^(Starboard version )?v\d+\.\d+\.\d+(, update available: version \d+\.\d+\.\d+)?$/.test((await page.locator(".side-nav__end a.side-nav__version [data-version-short]").textContent()).trim())
   && (await page.locator(".side-nav__end a.side-nav__version").getAttribute("href")) === "/settings-updates.html");
-check("FOOT-01", "the footer has no links of its own: they moved to the header and About", (await page.locator(".site-footer .site-footer__links").count()) === 0);
+const footLinks = await page.locator(".site-footer .site-footer__links a").evaluateAll((as) => as.map((a) => a.childNodes[0].textContent.trim()));
+check("FOOT-01", "the footer links are Help, Discord support server, Plug-in store, Release notes, GitHub repository, About, Updates",
+  footLinks.join("|") === "Help|Discord support server|Plug-in store|Release notes|GitHub repository|About|Updates", footLinks.join(", "));
 const maker = page.locator(".site-footer > a.site-footer__maker");
 check("FOOT-01", "TheMightyTRexUK is on the right, one link to the GitHub profile, with the dinosaur mark",
   (await maker.count()) === 1 && (await maker.getAttribute("href")) === "https://github.com/TheMightyTRex"
@@ -1072,11 +1074,12 @@ check("FOOT-01", "TheMightyTRexUK is on the right, one link to the GitHub profil
 const footBox = await page.locator(".site-footer").boundingBox(), mainBox = await page.locator("main").boundingBox();
 check("FOOT-01", "the footer is under the page's own part", !!(footBox && mainBox && footBox.y >= mainBox.y + mainBox.height - 1));
 const upgradeText = (latest) => page.evaluate((l) => {
+  document.querySelector(".site-footer")?.remove();
   showVersion("0.16.5", "TheMightyTRex/starboard", l);
-  return document.querySelector(".side-nav__version").textContent;
+  return document.querySelector("[data-footer-updates]").textContent;
 }, latest);
-check("FOOT-02", "the version says Update available when a newer release is out", /update available/i.test(await upgradeText("99.0.0")));
-check("FOOT-02", "and says nothing more when Starboard is up to date", !/update available/i.test(await upgradeText("0.16.5")));
+check("FOOT-02", "Updates says Update available when a newer release is out", /Updates, ?Update available/.test(await upgradeText("99.0.0")));
+check("FOOT-02", "and says nothing more when Starboard is up to date", (await upgradeText("0.16.5")).trim() === "Updates");
 const signedOut = await (await browser.newContext()).newPage();
 await signedOut.goto(`${base}/login.html`, { waitUntil: "networkidle" });
 await signedOut.waitForTimeout(500);

@@ -1073,12 +1073,34 @@ function showVersion(version, repo, latest) {
   const setUp = document.body.classList.contains("first-setup") || /\/(login|setup)\.html$/.test(location.pathname);
   if ($(".site-header") && !$(".site-footer") && !setUp) {
     const brand = $(".site-header__brand svg")?.cloneNode(true);
+    const link = (href, text, outside) => el("li", {}, outside
+      ? el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text, el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))
+      : el("a", { href, text }));
+    // Release notes opens the release notes slide-out (UX-50): focus goes into it, and back here when it closes.
+    const notes = el("li", {}, el("a", { href: "#release-notes", "aria-haspopup": "dialog", "aria-expanded": "false",
+      onclick: (e) => { e.preventDefault(); openReleaseNotes(e.currentTarget); } }, "Release notes"));
     const maker = el("a", { class: "site-footer__maker", href: "https://github.com/TheMightyTRex", rel: "me noopener noreferrer", target: "_blank" });
     maker.innerHTML = MAKER_MARK;  // a fixed string from this file, never from data
     maker.append("TheMightyTRexUK", el("span", { class: "visually-hidden", text: ", on GitHub (opens in a new tab)" }), icon("external-link"));
     document.body.append(el("footer", { class: "site-footer" },
       el("div", { class: "site-footer__app" },
-        el("span", { class: "site-footer__brand" }, brand || "", "Starboard")),
+        el("span", { class: "site-footer__brand" }, brand || "", "Starboard"),
+        el("nav", { "aria-label": "Starboard" }, el("ul", { class: "site-footer__links" },
+          // The help centre's pages, built from docs/help and published on GitHub Pages.
+          link(`${HELP_CENTRE}index.html`, "Help", true),
+          el("li", {}, el("a", { href: DISCORD_INVITE, target: "_blank", rel: "noopener noreferrer" }, "Discord support server",
+            el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))),
+          // The plug-in store, Stallboard (DASH-761).
+          el("li", {}, el("a", { href: STORE_HOME, target: "_blank", rel: "noopener noreferrer" }, "Plug-in store",
+            el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))),
+          notes,
+          repo ? link(`https://github.com/${repo}`, "GitHub repository", true) : null,
+          // About opens the About page and Updates the Updates page (DASH-783: one link opened Updates for both). A newer
+          // release adds "Upgrade available" to Updates, in words and with the update dot.
+          el("li", {}, el("a", { href: "/settings-about.html" }, "About")),
+          el("li", {}, el("a", { href: "/settings-updates.html", "data-footer-updates": true }, "Updates",
+            newer ? el("span", { class: "site-footer__upgrade" }, el("span", { class: "update-dot", "aria-hidden": "true" }),
+              el("span", { class: "visually-hidden", text: ", " }), STATUS.updateAvailable[0]) : null))))),
       maker));
   }
 }

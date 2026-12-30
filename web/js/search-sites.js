@@ -52,11 +52,11 @@ async function getOne(r, btn) {
     const title = cell.closest("tr").querySelector("th");
     title.setAttribute("tabindex", "-1");
     title.focus();
-    announce(`${out.done}: ${r.title}. When it finishes, say what it is on Activity, Downloads.`);
+    announce(`${out.done}: ${r.title}. When it finishes, say what it is on Downloads, Queue.`);
     if (!$("#sites-sent")) {
       $("#sites-said").replaceChildren(el("div", { class: "notice", "data-tone": "success", id: "sites-sent" }, icon("circle-check"),
         el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: "Sent to your download app" }),
-          el("p", { text: "It shows on Activity, Downloads. When it finishes, Reelix waits there for you to say which film, episode or book it is." })),
+          el("p", { text: "It shows on Downloads, Queue. When it finishes, Reelix waits there for you to say which film, episode or book it is." })),
         el("a", { class: "btn", href: "/downloads.html" }, "Open Downloads")));
     }
   } catch (e) {

@@ -16,8 +16,8 @@ async function startMediaServer() {
   document.title = document.title.replace(/^[^·]*/, `${name} `);
   const summary = $("#ms-summary");
   if (summary) summary.textContent = ms.active === "jellyfin" ? "Moving your watch history to Jellyfin, defaults for every user, recommended plug-ins, and which media server Starboard uses."
-    : ms.active ? `${name} is the media server Starboard shows on the dashboard, in Library, in Activity and in System. Choose another one under Choose a media server, or check that ${name} answers.`
-      : "No media server is in use. Choose one under Choose a media server: Starboard shows the one you choose on the dashboard, in Library, in Activity and in System.";
+    : ms.active ? `${name} is the media server Starboard shows on the dashboard, in Library, in Downloads and in Your server. Choose another one under Choose a media server, or check that ${name} answers.`
+      : "No media server is in use. Choose one under Choose a media server: Starboard shows the one you choose on the dashboard, in Library, in Downloads and in Your server.";
   const said = el("div", { class: "stack-2", role: "status", "aria-live": "polite", id: "ms-said", tabindex: "-1" });
   const say = (kind, title, text, ...more) => { said.replaceChildren(notice(kind, title, text), ...more.filter(Boolean)); };
   const current = ms.available.find((a) => a.id === ms.active);
@@ -67,7 +67,7 @@ async function startMediaServer() {
     const [words, tone, ic] = stateOf(a);
     const row = el("li", { class: "row", "data-server": a.id }, el("div", { class: "row__main" },
       el("strong", { class: "row__title", text: a.name }), el("div", {}, chip(words, tone, ic)),
-      el("span", { class: "small muted", text: a.id === ms.active ? "Starboard shows this one on the dashboard, in Library, in Activity and in System."
+      el("span", { class: "small muted", text: a.id === ms.active ? "Starboard shows this one on the dashboard, in Library, in Downloads and in Your server."
         : a.set_up ? "Starboard asks it nothing until you use it, so it costs your computer only what the server itself uses."
           : a.has_app ? `Add its ${a.id === "plex" ? "token" : "key"} in Manage apps so Starboard can ask it to answer.` : "Add it from Install apps, or add one you already run in Manage apps." })));
     const acts = el("div", { class: "actions" });
@@ -150,7 +150,7 @@ async function startMediaServer() {
     back = part("ms-back", "The way back", `You changed your media server. For about ${HOURS(ms.back.until)} more ${HOURS(ms.back.until) === 1 ? "hour" : "hours"} you can go back to ${ms.back.name || "no media server"} in one step.`,
       el("div", { class: "actions" }, go));
   }
-  root.replaceChildren(section("ms-section", "Media server", "The media server Starboard shows on the dashboard, in Library, in Activity and in System. Starboard uses one at a time.",
+  root.replaceChildren(section("ms-section", "Media server", "The media server Starboard shows on the dashboard, in Library, in Downloads and in Your server. Starboard uses one at a time.",
     ...[using, own, side, can, pick, back].filter(Boolean)));
 }
 

@@ -801,12 +801,6 @@ function aboutFacts(v, repo) {
     facts.replaceChildren(el("dt", { text: "Version" }), el("dd", { class: "numeric", text: v.current }));
     if (v.since) facts.append(el("dt", { text: "Running since" }), el("dd", { text: formatWhen(v.since * 1000, "dayTime") }));
     if (repo) facts.append(el("dt", { text: "Source code" }), el("dd", {}, el("a", { href: `https://github.com/${repo}`, target: "_blank", rel: "noopener noreferrer" }, "Starboard on GitHub", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))));
-    const out = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text, el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"));
-    facts.append(el("dt", { text: "Help" }), el("dd", {}, out(`${HELP_CENTRE}index.html`, "Help centre")));
-    facts.append(el("dt", { text: "Plug-in store" }), el("dd", {}, out(STORE_HOME, "Stallboard")));
-    facts.append(el("dt", { text: "Release notes" }), el("dd", {}, el("a", { href: "#release-notes", "aria-haspopup": "dialog",
-      onclick: (e) => { e.preventDefault(); openReleaseNotes(e.currentTarget); } }, "What changed in each version")));
-    facts.append(el("dt", { text: "Updates" }), el("dd", {}, el("a", { href: "/settings-updates.html" }, "Check for updates")));
     facts.append(el("dt", { text: "Support" }), el("dd", {}, el("a", { href: DISCORD_INVITE, target: "_blank", rel: "noopener noreferrer" }, "Discord support server", el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))));
 }
 

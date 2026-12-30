@@ -75,7 +75,7 @@ page. It stays on the same control drawn again, or moves to the nearest thing th
 
 - **Show 40 more:** focus moves to the first new item.
 - **Load more as you scroll:** focus stays where it is.
-- **A list that refreshes by itself,** such as Activity every 15 seconds: the row you are on stays where it is.
+- **A list that refreshes by itself,** such as Downloads every 15 seconds: the row you are on stays where it is.
 - **Remove or delete:** focus moves to the next row, or to the section's heading when none is left.
 - **A setting:** focus stays on the switch or choice, and **Saved** shows beside it.
 
