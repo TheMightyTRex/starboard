@@ -2221,6 +2221,20 @@ check("TTL-01", "Go through them is in Still to set up's band, at its right", (a
 check("TTL-01", "the card's heading comes before the button, and the button before the list", await setupCard.evaluate((c) => {
   const h = c.querySelector("h2"), x = c.querySelector(".card-band__side button"), list = c.querySelector(".dash-card__body ul");
   return !!(h && x && list) && !!(h.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(x.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+// DASH-945: three items first, then Show all (keyboard): the rest join the list, focus goes to the first one added,
+// and the live region says how many are shown.
+const setupShown = await setupCard.locator(".dash-card__body ul > li").count();
+const showAll = setupCard.getByRole("button", { name: /^Show all \d+$/ });
+const showAllHad = await showAll.count() === 1;
+check("DASH-945-01", "Still to set up shows three items and a Show all button", setupShown === 3 && showAllHad, `${setupShown} items`);
+if (showAllHad) {
+  await showAll.focus();
+  await page.keyboard.press("Enter");
+  const nowShown = await setupCard.locator(".dash-card__body ul > li").count();
+  check("DASH-945-02", "Show all adds the rest, moves focus to the first one added and says how many are shown", nowShown > 3
+    && await page.evaluate((n) => document.activeElement === document.querySelectorAll('[data-card="setup"] .dash-card__body ul > li')[n]?.querySelector("a"), 3)
+    && /^All \d+ shown$/.test(await page.locator("#announcer").innerText()) && await showAll.count() === 0, `${nowShown} items`);
+}
 await walkButton.focus();
 await page.keyboard.press("Enter");
 await page.locator("#side-panel h3").waitFor({ timeout: 5000 }).catch(() => {});

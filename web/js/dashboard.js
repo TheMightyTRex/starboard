@@ -51,6 +51,8 @@ const LAYOUTS = {
 };
 const SIZES = { small: "Small", medium: "Medium", half: "Half", wide: "Wide", full: "Full width" };
 let dash = { layout: "glance", cards: null };
+const SETUP_SHOWN = 3;  // Still to set up shows this many until Show all
+let setupShowAll = false;
 let editing = null;  // the cards while Edit dashboard is open
 let timer = null;
 
@@ -175,7 +177,25 @@ const CARDS = {
     walk.addEventListener("click", () => setupWizard({ opener: walk, onChange: () => { walkBack = true; draw(); } }));
     if (!editing) setupWizardOnce(() => draw());
     // Its button sits at the right of the card's band (owner, 15 November 2026).
-    return { node: el("ul", { class: "rows" }, todo.map((i) => line(i.title, i.why, i.href.startsWith("http") ? reachableUrl(i.href) : i.href))), action: walk };
+    // The first three, then Show all (DASH-945): seven items pushed every other card below the fold. The rest are added
+    // to the same list, focus goes to the first one added, and the live region says how many are shown.
+    const rows = (list) => list.map((i) => line(i.title, i.why, i.href.startsWith("http") ? reachableUrl(i.href) : i.href));
+    const list = el("ul", { class: "rows" }, rows(setupShowAll ? todo : todo.slice(0, SETUP_SHOWN)));
+    const node = el("div", { class: "stack-2" }, list);
+    if (!setupShowAll && todo.length > SETUP_SHOWN) {
+      const more = el("button", { type: "button", class: "btn btn--quiet btn--compact" }, `Show all ${todo.length}`);
+      const holder = el("div", {}, more);
+      more.addEventListener("click", () => {
+        setupShowAll = true;
+        const added = rows(todo.slice(SETUP_SHOWN));
+        list.append(...added);
+        holder.remove();
+        added[0].querySelector("a")?.focus();
+        announce(`All ${todo.length} shown`);
+      });
+      node.append(holder);
+    }
+    return { node, action: walk };
   },
   async playing() {
     const r = await ask("/api/jellyfin");
