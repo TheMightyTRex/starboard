@@ -35,13 +35,13 @@ If these app names are new to you, read [The apps Starboard works with](the-apps
 
 Starboard has a side menu, a header and, on some pages, a row of tabs:
 
-1. **The side menu**, beside every page on a computer, holds every page. **Search** is at the top. The pages are
-   grouped by task, and one group is open at a time. The group of the page you are on is open when the page loads.
-   The groups are **Home**, **Your media**, **Find more**, **Downloads**, **Your server** and **Settings**. Each
-   group's heading has a round dot with the number of pages in it. The dot is filled when the group is open. The
-   page you are on has a dot before its name, and its name is bold. A button at the top folds the menu to icons
-   only. Starboard keeps your choice in this browser. When it is folded, a name shows beside an icon on hover and on
-   keyboard focus. At the foot are **Sign out** and the version.
+1. **The side menu**, beside every page on a computer, holds every page. **Search** is at the top.
+   - The pages are grouped by task: **Home**, **Your media**, **Find more**, **Downloads**, **Your server** and **Settings**.
+   - One group is open at a time. The page you are on opens its group when it loads.
+   - Each group's heading has a round dot with its page count. The dot is filled for the open group.
+   - The page you are on has a dot before its name, and its name is bold.
+   - A button at the top folds the menu to icons. This browser keeps your choice.
+   - At the foot are **Sign out** and the version.
 2. **The header** starts with your server's name, if you gave it one in **Settings**. At its end are **Help**,
    **Plug-in store**, **Feedback** (when it is turned on), **Display** and **Your settings**. **Your settings** opens
    the page where you change your password.

@@ -57,7 +57,7 @@ const measure = () => page.evaluate(() => {
   const rail = document.querySelector(".side-nav");
   if (shown(rail)) {
     const box = rail.getBoundingClientRect();
-    const items = [...rail.querySelectorAll(".side-nav__top, .side-nav__search, summary, .side-nav__link, .side-nav__end > *")].filter(shown);
+    const items = [...rail.querySelectorAll(".side-nav__top, .side-nav__search, summary, .side-nav__link, .side-nav__end > *")].filter(shown).filter((e) => e.tagName === "SUMMARY" || !e.closest("details:not([open])"));  // links in a shut group are not on screen
     for (const item of items) {
       for (const node of textNodes(item).filter((n) => n.textContent.trim() && !n.parentElement.closest(".visually-hidden"))) {
         for (const m of node.textContent.matchAll(/\S+/g)) {

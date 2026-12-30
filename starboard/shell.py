@@ -426,7 +426,7 @@ def shell(current):
 <header class="site-header">
   <div class="site-header__bar">
     <button type="button" class="icon-btn phone-menu-button" data-side-nav-open aria-expanded="false" aria-controls="side-nav">{icon("menu", 20)}<span class="visually-hidden">Menu</span></button>
-    <a class="site-header__brand" href="/{HOME}">{LOGO.format(s=28)}<span>Starboard</span></a>
+    <a class="site-header__brand" href="/{HOME}" aria-label="Starboard">{LOGO.format(s=28)}<span>Starboard</span></a>
     <span class="site-header__server" data-server-name hidden></span>
     <div class="site-header__actions">
       <a class="icon-btn" href="{HELP_BASE}{help_page(help_path)}" target="_blank" rel="noopener noreferrer" data-help-link>{icon("help-new-tab", 20)}<span class="label">Help</span><span class="visually-hidden"> with {help_about} (opens in a new tab)</span></a>

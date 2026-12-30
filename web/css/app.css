@@ -12,7 +12,7 @@
 @media (max-width: 480px) { .site-header__actions { gap: 2px; } .site-header__bar { gap: 6px; } }
 @media (max-width: 360px) { .site-header__brand { display: none; } .site-header__actions .icon-btn { min-width: 40px; padding-inline: 6px; } }
 @media (max-width: 720px) { .site-header__brand span { white-space: nowrap; } }
-@media (max-width: 480px) { .site-header__brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }  /* the drawer carries the name; the header keeps room for five buttons */
+@media (max-width: 480px) { .site-header__brand > span { display: none; } }  /* the drawer carries the name; the link keeps its name from aria-label */
 .version-label { color: var(--color-text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .address { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--text-sm); }
 .address__label { flex: none; min-width: 4.5em; color: var(--color-text-muted); font-weight: var(--weight-strong); }
