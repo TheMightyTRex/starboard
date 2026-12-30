@@ -92,7 +92,11 @@ const measure = () => page.evaluate(() => {
     for (let i = 0; i < kids.length; i++) {
       const r = kids[i].getBoundingClientRect();
       if (r.right > box.right + 1 || r.left < box.left - 1) out.push(["H1", `${kids[i].className.split(" ")[0]} runs past the header's edge`]);
-      if (i && kids[i - 1].getBoundingClientRect().right > r.left + 1) out.push(["H1", `${kids[i - 1].className.split(" ")[0]} and ${kids[i].className.split(" ")[0]} overlap`]);
+      // On a phone at large text the buttons wrap to a second row: only items in the same row are compared.
+      for (let j = 0; j < i; j++) {
+        const q = kids[j].getBoundingClientRect();
+        if (q.bottom > r.top + 1 && q.top < r.bottom - 1 && q.right > r.left + 1) out.push(["H1", `${kids[j].className.split(" ")[0]} and ${kids[i].className.split(" ")[0]} overlap`]);
+      }
     }
     let hidden = false;
     for (const nav of document.querySelectorAll(".site-header .menu-tabs")) {
