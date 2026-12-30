@@ -611,8 +611,8 @@
      On phones it is a drawer from the Menu button. Never colour alone: a filled dot against a ring, bold words and
      the page dot all stay in forced colours and High contrast. */
   :root {
-    /* Grows with text size, but never past about a fifth of the window, so the page keeps room at large text. */
-    --side-nav-w: max(272px, min(calc(272px * var(--size-scale)), 22vw));
+    /* Grows with text size, but never past about a quarter of the window, so the page keeps room at large text. */
+    --side-nav-w: max(272px, min(calc(272px * var(--size-scale)), 24vw));
     --side-nav-folded-w: calc(76px * var(--size-scale));
   }
   .with-side-nav {
