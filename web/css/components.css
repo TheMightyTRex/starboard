@@ -2683,6 +2683,23 @@
     list-style: none;
     overflow-x: auto;
     scrollbar-width: none;
+    /* The row scrolls sideways on a narrow screen, so it says so: a soft edge on the side that has more
+       (a shadow that moves with the scroll, DASH-944). */
+    background:
+      linear-gradient(to right, var(--color-bg), var(--color-bg)) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--color-bg), var(--color-bg)) right center / 24px 100% no-repeat local,
+      linear-gradient(to right, var(--color-divider), transparent) left center / 16px 100% no-repeat scroll,
+      linear-gradient(to left, var(--color-divider), transparent) right center / 16px 100% no-repeat scroll;
+  }
+  /* From 48em the whole alphabet is two even rows (14 and 13 letters), so no letter is out of sight (DASH-944, from the page audit:
+     X, Y and Z looked missing). */
+  @media (min-width: 48em) {
+    .az-jump ol {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      overflow-x: visible;
+      background: none;
+    }
   }
   .az-jump ol::-webkit-scrollbar {
     display: none;
@@ -2740,10 +2757,23 @@
   }
   /* A jump lands clear of the header, the tabs and the letter row. */
   :root:has(.az-jump) {
-    scroll-padding-top: calc(var(--header-h) + var(--control-h) + var(--space-4));
+    --az-rows: 1;
+    scroll-padding-top: calc(var(--header-h) + var(--az-rows) * var(--control-h) + var(--space-4));
   }
   :root:has(.site-header__tabs):has(.az-jump) {
-    scroll-padding-top: calc(var(--header-h) + var(--tabs-h) + var(--control-h) + var(--space-4));
+    scroll-padding-top: calc(var(--header-h) + var(--tabs-h) + var(--az-rows) * var(--control-h) + var(--space-4));
+  }
+  @media (min-width: 48em) {
+    :root:has(.az-jump) { --az-rows: 2; }
+  }
+  /* A link on its own in a list item, a card title or a short line is at least 24px high (WCAG 2.2 target size,
+     2.5.8), as a link in running text may stay as tall as its line (DASH-944, from the page audit: library titles and
+     release notes links were 18px). */
+  :where(li, dd, .media-card__title) > :where(a:not(.btn)),
+  :where(p.small) > :where(a:only-child) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min, 24px);
   }
   /* A letter heading on a wall: full width, before that letter's covers. */
   .wall-letter {
