@@ -2,7 +2,7 @@
  * Made by tools/parts.py from components.js in github.com/TheMightyTRex/design-system: change it there, not here. */
 (() => {
   const S = window.SharedComponents;
-  const { focusable, announcer, toast, copyText, sprite, escapeHtml, num, fold, andList, say, ownStatus, notice } = S.kit;
+  const { focusable, announcer, toast, copyText, sprite, escapeHtml, num, fold, andList, say, ownStatus, notice, setupMenus } = S.kit;
   const { showErrors, clearErrors, setFieldError, setupSecrets, scheduleWords, nextRun, setupSchedules, windowWords, setupTimeWindows, setupPairs, pairsValue, pairsErrors, setupTestFields, setupDependents, peopleGrid, peopleValue, setupPeopleGrids } = S;
 
   /* Settings form (19 December 2026, DASH-855): one settings schema drawn as a page section, with the rules in

@@ -71,6 +71,7 @@
   --icon-lg: 20px;
   --radius: 6px; /* Mica's corners, on every control, card, panel, menu and dialog */
   --radius-round: 50%;
+  --radius-full: 999px;
   /* Two more corner sizes, for Starboard's own boxes (a backup place, a recovery code): 4px and 8px. They do not
      follow --radius, so a style that squares the corners leaves them as they were. */
   --radius-sm: 4px;
