@@ -2230,6 +2230,7 @@ check("DASH-945-01", "Still to set up shows three items and a Show all button", 
 if (showAllHad) {
   await showAll.focus();
   await page.keyboard.press("Enter");
+  await page.waitForFunction(() => /^All \d+ shown$/.test(document.querySelector("#announcer")?.textContent || ""), null, { timeout: 3000 }).catch(() => {});  // the live region fills a moment after
   const nowShown = await setupCard.locator(".dash-card__body ul > li").count();
   check("DASH-945-02", "Show all adds the rest, moves focus to the first one added and says how many are shown", nowShown > 3
     && await page.evaluate((n) => document.activeElement === document.querySelectorAll('[data-card="setup"] .dash-card__body ul > li')[n]?.querySelector("a"), 3)
