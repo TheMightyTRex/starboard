@@ -22,9 +22,9 @@ all in one place, behind one password.
 - **Every app at a glance.** The **Apps** page shows each app, and whether it is responding.
 - **Search once.** **Search** finds films, series, music and books, and adds what you choose. Read
   [Search for and add films, series, music and books](../topics/search-and-add.md).
-- **Follow downloads.** **Activity**, **Downloads** lists what is downloading, and can pause and resume it.
-- **What is coming up.** **Discover**, **Coming up** lists new episodes, films and albums due soon.
-- **Check the server.** **System** shows free space, disk health, what each app is using and the log.
+- **Follow downloads.** **Downloads**, **Queue** lists what is downloading, and can pause and resume it.
+- **What is coming up.** **Find more**, **Coming up** lists new episodes, films and albums due soon.
+- **Check the server.** **Your server** shows free space, disk health, what each app is using and the log.
 - **Get alerts.** Starboard can send you a message when an app stops answering or a disk gets full.
 
 For the full list, read [Everything Starboard does](../topics/everything-starboard-does.md).
@@ -33,21 +33,28 @@ If these app names are new to you, read [The apps Starboard works with](the-apps
 
 ## Find your way around
 
-Starboard's menu has three levels:
+Starboard has a side menu, a header and, on some pages, a row of tabs:
 
-1. **The side menu**, beside every page on a computer, has the Starboard logo, **Search** and six sections:
-   **Home**, **Library**, **Discover**, **Activity**, **System** and **Settings**. The logo opens the **Apps** page.
-   At its foot are the version, **Update** when one is out, and **Feedback**.
-2. **The level 1 menu**, along the header, lists the pages in the section you chose. It starts with your
-   server's name, if you gave it one in **Settings**, then **Set up your server**, then **General**.
-3. **The level 2 menu**, under the level 1 menu, lists a page's own tabs. Only pages with tabs have one.
+1. **The side menu**, beside every page on a computer, holds every page. **Search** is at the top.
+   - The menu groups the pages by task: **Home**, **Your media**, **Find more**, **Downloads**, **Your server** and **Settings**.
+   - Only one group opens at a time. The page you are on opens its group when it loads.
+   - Each group's heading has a round dot with its page count. The open group's dot has a fill.
+   - The page you are on has a dot before its name, and its name is bold.
+   - A button at the top folds the menu to icons. This browser keeps your choice.
+   - At the foot are **Sign out** and the version.
+2. **The header** starts with your server's name, if you gave it one in **Settings**. At its end are **Help**,
+   **Plug-in store**, **Feedback** (when it is turned on), **Display** and **Your settings**. **Your settings** opens
+   the page where you change your password.
+3. **The tabs**, in a second row of the header, are a page's own tabs, such as **My library**, **Collections** and
+   **Series**. Only pages with tabs have them.
 
-In this help, a place is written as its path. **Settings**, then **Watch and listen**, then **Media server** means the Settings
-section, its Apps page, then the Jellyfin tab.
+In this help, a place is written as its path. **Settings**, then **Watch and listen**, then **Media server** means the
+Settings group, its Apps page, then the Jellyfin tab.
 
-On a phone, select the **Menu** button in the header. It lists the sections, each with its pages.
+On a phone, select the menu button in the header. It opens the same side menu as a drawer, with **Search** at the top.
+Escape or a press outside the drawer closes it.
 
-The **Library** and a few other places say they come with Reelix. They fill in once Starboard reads Reelix.
+**Your media** and a few other places say they come with Reelix. They fill in once Starboard reads Reelix.
 
 ## Light on your server
 

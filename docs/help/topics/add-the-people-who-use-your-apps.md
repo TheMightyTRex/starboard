@@ -77,7 +77,7 @@ For Jellyfin and Audiobookshelf, select **More** beside the account on the perso
 
 When you pause, resume, remove or put back a person, tick **Also pause their accounts in the apps** to do the same in the apps. **Remove** only switches the accounts off, and the record is kept for 30 days. **Forget for good** can also delete the accounts in the apps, after a second plain yes.
 
-If one app does not answer, the page says which, and forgetting stops until it works. Each step can be repeated safely. Starboard writes what it did in **System**, **Logs**, never a password.
+If one app does not answer, the page says which, and forgetting stops until it works. Each step can be repeated safely. Starboard writes what it did in **Your server**, **Logs and clean up**, never a password.
 
 Emby accounts are only recorded for now, because Starboard has not yet been tried on a real Emby. Reelix people sign in through Jellyfin, Plex or OpenID Connect, so Starboard makes no separate Reelix account.
 

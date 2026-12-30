@@ -4,7 +4,7 @@
 # Add a background service
 
 A background service has no web page of its own, such as a VPN (virtual private network), an unpacker or a
-clean-up job. Add one so that Starboard shows whether it is running. It is listed on **System**, **Apps**,
+clean-up job. Add one so that Starboard shows whether it is running. It is listed on **Your server**, **Apps**,
 **Other services**, not on the Apps page.
 
 ## Before you begin
@@ -14,7 +14,7 @@ clean-up job. Add one so that Starboard shows whether it is running. It is liste
 
 ## Steps
 
-1. Go to **System**, then **Apps**, then **Other services**.
+1. Go to **Your server**, then **Apps**, then **Other services**.
 2. Select **Add a service**. **Manage apps** opens a side panel called **Add a background service**, with
    **Background service** already active.
 

@@ -32,7 +32,7 @@ Text size makes every word bigger: headings, menus, buttons, forms and lists. Co
 page is laid out again to fit, so you do not need to scroll sideways. 100% is the default.
 
 At larger sizes, buttons, fields, the header and the space around them grow with the words, so a button stays a
-comfortable target. From 125%, the search box in the header folds into the **Search** button, and its words are never cut off. Filter
+comfortable target. From 125%, the search box at the top of the side menu stays whole, and its words are never cut off. Filter
 boxes keep room for their hints, and a long hint is shortened at a word. A table never makes the page scroll sideways.
 
 ![The Apps page with Text size at 100%](../images/a11y-text-100.png)
@@ -56,8 +56,8 @@ than the last. Then it shows a sentence with normal spacing beside the same sent
 one takes three lines instead of two.
 
 The side menu grows wider with the text, so its names stay whole. When the header has too little room, it gives way
-in steps. Its menu shows icons only, and the search box becomes the **Search** button. Then **Help** and **Display**
-show their icons, and last, the menu moves under **Menu**.
+in steps. Its buttons, such as **Help** and **Display**, show their icons only, and last, the side menu moves into a
+drawer that the menu button opens.
 
 Nothing is cut off, and every name is still read out by a
 screen reader and shown as a tooltip.

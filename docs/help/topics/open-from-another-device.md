@@ -21,7 +21,7 @@ as `http://192.168.1.20:8095`. At the end, Starboard opens in the device's brows
 
 1. Find the server's address in one of these places:
    - **The installer's last lines:** the address after **On other devices**.
-   - **Starboard on the server:** go to **System**, then **Network**. The address is in the line that starts "Phones
+   - **Starboard on the server:** go to **Your server**, then **Network**. The address is in the line that starts "Phones
      and computers on your home network can open Starboard at". It is also in **Settings**, **Security**, under
      **Who can open the dashboard**, with a copy button.
    - **A terminal on the server:** this command prints the server's addresses. Use the first one, such as

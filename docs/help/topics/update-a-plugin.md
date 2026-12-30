@@ -19,7 +19,7 @@ work. You can roll back to the version you had at any time.
 
 **Settings**, **Plug-ins**, **Manage** is one list with a row for each plug-in you added. A row shows whether the plug-in is active, its version and any newer version, with its buttons. To show only the plug-ins with a new version, select **Needs an update**. Select **All plug-ins** to show every row again.
 
-**Settings**, **Updates**, **Plug-ins** lists the same plug-ins with their update history. Both lists work like **System**, **Apps**, **Updates**.
+**Settings**, **Updates**, **Plug-ins** lists the same plug-ins with their update history. Both lists work like **Your server**, **Apps**, **Updates**.
 
 1. Select **Check now**. Starboard reads every catalogue again and says when it did, how many plug-ins
    have a new version, and which catalogue did not answer and why. You can select it again after 30 seconds.
@@ -135,7 +135,7 @@ the checks, turn off **Plug-ins: check their GitHub repositories**, under **Upda
 - **Plug-ins built into Starboard,** such as Live TV, update with Starboard. Read [Update Starboard](update-starboard.md).
 - One update runs at a time, for Starboard, its apps and its plug-ins. To install every waiting update in one go, read
   [Install all updates at once](update-starboard.md#install-all-updates-at-once).
-- **System**, **Logs** lists each update and roll back, and how it ended.
+- **Your server**, **Logs and clean up** lists each update and roll back, and how it ended.
 
 ## If it does not work
 

@@ -12,7 +12,7 @@ Jellyfin's set-up. **Go through them** takes you through the list one item at a 
 
 ## Steps
 
-1. Go to **Home**, then **Dashboard**, or to **System**, then **Apps**. **Still to set up** lists each item, with
+1. Go to **Home**, then **Dashboard**, or to **Your server**, then **Apps**. **Still to set up** lists each item, with
    why it matters.
 2. Select **Go through them**, at the right of the card's band. A side panel called **Still to set up** opens at
    the first item, such as **Step 1 of 6**.

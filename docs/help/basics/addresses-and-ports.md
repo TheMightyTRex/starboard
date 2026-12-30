@@ -81,7 +81,7 @@ When you are signed in and open an address that Starboard does not have, it show
 **Go to the dashboard** and **Go back**.
 
 Check the address for a mistake, or go to the dashboard and find the page from the menu. A page that fails shows
-**Something went wrong on the server**. Try again in a moment, and read **System**, **Logs** if it keeps happening. If you
+**Something went wrong on the server**. Try again in a moment, and read **Your server**, **Logs and clean up** if it keeps happening. If you
 are not signed in, Starboard shows the sign-in page instead.
 
 ## Find out more

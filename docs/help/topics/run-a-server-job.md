@@ -16,7 +16,7 @@ System, Overview and shows how each one went. Start one with **Run now**.
 
 ## Steps
 
-1. Go to **System**, then **Overview**.
+1. Go to **Your server**, then **Overview**.
 2. Find **Server jobs**. Each job shows its name, a short summary and when it last finished.
 
    ![System, Overview, with Server jobs (step 2) outlined, with example data](../images/run-a-server-job-1-jobs.png)

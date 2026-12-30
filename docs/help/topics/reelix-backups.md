@@ -69,7 +69,7 @@ When Reelix answers again, the page shows **Done** and the folder Reelix now use
 - **"A restore is waiting for Reelix to start again":** select **Restart Reelix** first, then choose where the
   backups go.
 - **Still the old folder:** Reelix answered again and still uses the folder from before. Read Reelix's log on
-  **System**, **Logs**.
+  **Your server**, **Logs and clean up**.
 - **A backup "could not be moved":** it stays in the folder it was in. Reelix lists the ones in the folder it uses
   now.
 

@@ -14,7 +14,7 @@ not erased. Do this before you replace an old disk or move it to another compute
 
 ## Steps
 
-1. Go to **System**, then **Storage**, then **Pool**.
+1. Go to **Your server**, then **Storage**, then **Pool**.
 
    ![System, Storage, Pool, with Disks in the pool (step 1) outlined, with example data](../images/take-a-drive-out-of-the-pool-3-pool.png)
 

@@ -72,10 +72,10 @@ await page.keyboard.press("Tab");
 const afterSkip = await focus();
 check("T2", "after Skip, the next Tab is inside the page's own part", afterSkip.inMain, afterSkip.text);
 
-// T3 Search: from the header, type and press Enter; the result count is said; focus is not lost.
+// T3 Search: from the side menu, type and press Enter; the result count is said; focus is not lost.
 await page.goto(`${base}/index.html`);
 await settle();
-await page.locator("#header-search-input").focus();
+await page.locator("#side-search-input").focus();
 await page.keyboard.type("harbour");
 await page.keyboard.press("Enter");
 await page.waitForURL(/search\.html/, { timeout: 10000 }).catch(() => {});

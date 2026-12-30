@@ -97,7 +97,7 @@ Starboard never keeps the password.
 - A secret, such as an API key or a password, shows empty when you change something. Leave it empty to keep
   the one Reelix has. If you change the address, Reelix asks for the secret again.
 - **Remove** asks first. Reelix stops using that one and forgets its settings.
-- Reelix's warnings show on **Apps**, in Reelix's details and on **System**, each with a link to the section
+- Reelix's warnings show on **Apps**, in Reelix's details and on **Your server**, each with a link to the section
   that fixes it.
 
 ## If it does not work

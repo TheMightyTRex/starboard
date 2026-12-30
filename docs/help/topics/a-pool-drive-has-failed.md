@@ -24,8 +24,8 @@ q2: Which backup do you have?
 
 ## What happens
 
-- On **System**, **Storage**, **Pool**, the disk shows **Not mounted**.
-- On **System**, **Storage**, **Disk health**, the disk shows **Failing** or **Needs attention**, or is not listed.
+- On **Your server**, **Storage**, **Pool**, the disk shows **Not mounted**.
+- On **Your server**, **Storage**, **Disk health**, the disk shows **Failing** or **Needs attention**, or is not listed.
 - Apps report films or episodes as missing.
 
 ![System, Storage, Pool, with Disks in the pool outlined, where each disk shows its state, with example data](../images/a-pool-drive-has-failed-1-disks.png)

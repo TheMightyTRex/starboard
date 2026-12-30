@@ -15,7 +15,7 @@ video on your server, and which device it used. When one does not work, it says 
 
 ## Steps
 
-1. Go to **System**, then **Overview**.
+1. Go to **Your server**, then **Overview**.
 2. Find **Hardware video conversion**.
 
    ![System, Overview, with the Hardware video conversion panel (step 2) outlined, with example data](../images/test-hardware-video-conversion-1-panel.png)

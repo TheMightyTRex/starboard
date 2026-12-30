@@ -47,7 +47,7 @@ rename, reorder and remove them, and choose each app's category. Changes apply a
 - Starboard starts with four categories: 'Watch, listen and request', 'Find and organise', 'Search and download'
   and 'Dashboards and tools'.
 - You can have up to 20 categories, with names of up to 40 characters. The last category cannot be removed.
-- Apps with no category are shown under 'Other'. Background services are listed on **System**, **Apps**,
+- Apps with no category are shown under 'Other'. Background services are listed on **Your server**, **Apps**,
   **Other services** instead. Read [Add a background service](add-a-background-service.md).
 - After a restore, some apps may be in a category that is not in the list. Starboard then offers **Add it to
   the list** or **Add them to the list**.

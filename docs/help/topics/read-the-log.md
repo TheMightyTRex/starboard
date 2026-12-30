@@ -27,7 +27,7 @@ q2: What do you want to do?
 
 ## Read the log
 
-1. Go to **System**, then **Logs**.
+1. Go to **Your server**, then **Logs and clean up**.
 2. In **Log**, choose what to show:
    - **Everything**: every entry.
    - **Problems**: errors and warnings only.
@@ -60,7 +60,7 @@ stored log (how long it is kept and how much it may take) is not changed.
 **App logs** shows the latest lines from each app on this computer, such as Jellyfin or qBittorrent, with keys,
 passwords and addresses hidden.
 
-1. Go to **System**, then **Logs**, and find **App logs**.
+1. Go to **Your server**, then **Logs and clean up**, and find **App logs**.
 2. In **App**, choose the app. In **How many**, choose the last 100, 300 or 1,000 lines.
 3. Select **Show**. The newest line is at the end.
 4. To find something, enter a word in **Only lines with**. Each match is marked, and Starboard says how many lines
@@ -73,7 +73,7 @@ in a file, or **Copy** to paste them somewhere else.
 
 ## Report a problem
 
-1. Go to **System**, then **Logs**, and find **Report a problem**.
+1. Go to **Your server**, then **Logs and clean up**, and find **Report a problem**.
 2. In **Detailed logging**, choose **For 24 hours**. This records every page request and every call to your
    apps.
 3. Do the thing that went wrong again.
@@ -122,7 +122,7 @@ each in their own set-up, so they stay small even without that setting.
 ## Delete all logs
 
 1. Go to **Settings**, then **Keep it healthy**, then **Backups**. Or go to
-   **System**, then **Logs**.
+   **Your server**, then **Logs and clean up**.
 2. Select the **Logs** tab, then select **Delete all logs**, in its own card at the end of the tab. On System, Logs, it is at the top of the page.
 3. Starboard asks **Delete all logs?** and says how much goes. Enter your Starboard password.
 4. Select **Delete all logs** to go ahead, or **Cancel** to keep them.
@@ -141,12 +141,12 @@ This cannot be undone. The apps' own logs, which Docker keeps, are not deleted.
 - **Download** saves the newest lines as a text file, for example to attach it to an issue. It saves as many as
   **Lines shown** says, and only errors and warnings when **Alerts only** is active. Its first line says how many it
   holds. **Copy the details** gives the same number of lines.
-- To suggest something or report a problem with one page, use **Feedback** in the side menu instead. Read
+- To suggest something or report a problem with one page, use **Feedback** in the header instead. Read
   [Send feedback about a page](send-feedback.md).
 - **Detailed logging** is also in **Settings**, **General**, **Backup/Logs**, on the **Logs** tab.
 - A Starboard installed before version 0.20 keeps the days it was set to (60 by default then). Choose again in
   **Keep logs for** to keep fewer.
-- If Starboard installed Reelix, **System**, **Logs** also has **Reelix's log** and **Reelix's scheduled tasks**.
+- If Starboard installed Reelix, **Your server**, **Logs and clean up** also has **Reelix's log** and **Reelix's scheduled tasks**.
   Starboard asks for Reelix's password first.
 - If you cannot open Starboard at all, read the server's copy of the log. On the server, in the Starboard
   folder, run this command:

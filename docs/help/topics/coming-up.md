@@ -16,7 +16,7 @@ yesterday to as far ahead as you choose. You can show them as a list by day or o
 
 ### Check what is coming up
 
-1. Go to **Discover**, then **Coming up**. The page says how many releases are due, how many are wanted and
+1. Go to **Find more**, then **Coming up**. The page says how many releases are due, how many are wanted and
    how many are already in the library.
 2. Choose **List** to show releases day by day, or **Calendar** to show them on a month.
 3. Optional: select **Wanted** to show only what you do not have yet, or **In library** to show only what you
@@ -87,7 +87,7 @@ To stop every calendar that uses the address, select **Add to your calendar**, t
 - The calendar address works where this page works. To use it away from home, Starboard must be reachable from
   outside your home: make the address while you use Starboard's outside address. Read
   [Use Starboard away from home safely](../guides/use-starboard-away-from-home.md).
-- To get something wanted now, use **Activity**, then **Wanted**. Read
+- To get something wanted now, use **Downloads**, then **Wanted**. Read
   [Find and get what is missing](get-what-is-missing.md).
 - A wanted item that has already come out says the app has not found it yet. An item still to come says the
   app searches for it when it comes out.

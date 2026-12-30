@@ -16,7 +16,7 @@ never stops, restarts or changes anything: it only tells you.
 
 ## Steps
 
-1. Go to **System**, then **Overview**, then **Busy now**. Starboard reads for about a second and a half.
+1. Go to **Your server**, then **Overview**, then **Busy now**. Starboard reads for about a second and a half.
 2. Read **Containers**. Each row has the container's name, its **Processor** (a share of the whole processor) and its
    **Memory**. It also has **What Starboard thinks it is**: one of your apps, a plug-in, Starboard itself, or not one
    of Starboard's apps.

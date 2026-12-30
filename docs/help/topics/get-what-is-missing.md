@@ -3,7 +3,7 @@
 
 # Find and get what is missing
 
-**Activity**, then **Wanted** lists the films and episodes Reelix follows but does not have yet. It also lists those
+**Downloads**, then **Wanted** lists the films and episodes Reelix follows but does not have yet. It also lists those
 it has at a lower quality than you want. You can ask Reelix to search for one, for a few you tick, or for the whole
 list. You can also stop following the ones you no longer want.
 
@@ -14,7 +14,7 @@ list. You can also stop following the ones you no longer want.
 
 ## Steps
 
-1. Go to **Activity**, then **Wanted**. It opens on **All wanted**. Read [Search again for every type](#search-again-for-every-type).
+1. Go to **Downloads**, then **Wanted**. It opens on **All wanted**. Read [Search again for every type](#search-again-for-every-type).
 2. Choose the kind: **Films**, **TV**, **Music**, **Books** or **Audiobooks**, then **Wanted**, or **Below quality**. The
    page says how many there are, such as **12 films wanted**, and each row says when it was last searched, such as
    **Never searched**. Select a film or episode to open its details.
@@ -35,7 +35,7 @@ list. You can also stop following the ones you no longer want.
 
    ![Activity, Wanted with example films, with Wanted (step 1), Films (step 2) and Search again beside one film (step 3) outlined](../images/get-what-is-missing-1-missing.png)
 
-4. Starboard says what Reelix is doing. What Reelix finds appears in **Activity**, then **Downloads**. Read
+4. Starboard says what Reelix is doing. What Reelix finds appears in **Downloads**, then **Queue**. Read
    [Pause, resume and remove downloads](manage-downloads.md).
 
 ### Search again for every type

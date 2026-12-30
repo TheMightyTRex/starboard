@@ -24,7 +24,7 @@ Starboard can do these steps for you, with the keys filled in: read
 
 ![Apps you already run, with Step 1, move them into Reelix, outlined, with example data](../images/move-your-apps-to-reelix-1-step1.png)
 
-1. In Reelix, go to **System**, then **Migrate**.
+1. In Reelix, go to **Your server**, then **Migrate**.
 2. Move **Prowlarr** first, so your indexers come from one place. The indexers Prowlarr gave your other apps are
    then left out of those, as they should be.
 3. Then move **Radarr**, **Sonarr**, **Lidarr** and **Readarr**, one at a time. For each one, enter its address and

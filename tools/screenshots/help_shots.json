@@ -91,7 +91,7 @@
       "run": "for (let i = 0; i < 40 && !document.querySelector('#lookup [data-kind=radio] button'); i++) await new Promise(r => setTimeout(r, 250)); document.querySelector('#lib-found').hidden = true; document.querySelectorAll('#lookup [data-kind]').forEach((g) => { if (g.dataset.kind !== 'radio') g.hidden = true; }); window.scrollTo(0, 0);",
       "marks": [
         {
-          "t": "$$.rail a[href='/search.html'] > *",
+          "t": "$$.side-nav a[href='/search.html'] > *",
           "step": 1,
           "side": "right",
           "tail": 90
@@ -125,7 +125,7 @@
       "run": "for (let i = 0; i < 40 && !document.querySelector('li.row'); i++) await new Promise(r => setTimeout(r, 250)); const li = [...document.querySelectorAll('li.row')].find((x) => x.textContent.includes('Lighthouses')); li.dataset.shot = 'radio'; const cu = [...document.querySelectorAll(\"a[href='/upcoming.html']\")].find((a) => a.offsetParent && a.getBoundingClientRect().top < 70); cu.dataset.shot = 'coming-up';",
       "marks": [
         {
-          "t": "$$.rail a[href='/search.html'] > *",
+          "t": "$$.side-nav a[href='/search.html'] > *",
           "step": 1,
           "side": "right",
           "tail": 90
@@ -159,7 +159,7 @@
       "run": "const li = [...document.querySelectorAll('li.row')].find((x) => x.textContent.includes('The Example Hour')); li.dataset.shot = 'radio'; li.scrollIntoView({ block: 'center' });",
       "marks": [
         {
-          "t": "$$.rail a[href='/downloads.html'] > *",
+          "t": "$$.side-nav a[href='/downloads.html'] > *",
           "step": 4,
           "side": "right",
           "tail": 90
@@ -644,7 +644,7 @@
       "run": "for (let i = 0; i < 60 && (!document.querySelector('#lib-start .lib-kinds a') || document.querySelector('#lib-start').textContent.includes('Reading')); i++) await new Promise(r => setTimeout(r, 250)); document.querySelector('#kinds-h').scrollIntoView({ block: 'center' });",
       "marks": [
         {
-          "t": "$$.rail a[href='/search.html'] > *",
+          "t": "$$.side-nav a[href='/search.html'] > *",
           "step": 1,
           "side": "right",
           "tail": 90
@@ -739,7 +739,7 @@
       "run": "for (let i = 0; i < 40 && !document.querySelector('#lib-wall .media-card img'); i++) await new Promise(r => setTimeout(r, 250)); await new Promise(r => setTimeout(r, 800));",
       "marks": [
         {
-          "t": "$$.rail a[href='/library-tv.html'] > *",
+          "t": "$$.side-nav a[href='/library-tv.html'] > *",
           "step": 1,
           "side": "right",
           "tail": 90
@@ -1442,7 +1442,7 @@
       "run": "localStorage.setItem('starboard.display', JSON.stringify({\"theme\": \"light\"})); applyPrefs(); await new Promise(r => setTimeout(r, 500)); for (let i = 0; i < 40 && !document.querySelector('.rail__feedback:not([hidden])'); i++) await new Promise(r => setTimeout(r, 250)); ",
       "marks": [
         {
-          "t": "$$.rail__feedback > :not(.visually-hidden)",
+          "t": "$$[data-feedback-open] > :not(.visually-hidden)",
           "side": "right",
           "tail": 90,
           "step": 1

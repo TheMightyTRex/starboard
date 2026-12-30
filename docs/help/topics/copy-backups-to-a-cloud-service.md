@@ -182,7 +182,7 @@ part of your `rclone.conf` from `[name]` to the next `[`. The command `rclone co
   and when you close the slide-out part way.
 - Closing the slide-out before **Copy backups to** saves nothing.
 - To stop copying to a place, turn it off, or select **Remove**. The copies already there stay.
-- Each step of signing in goes to Starboard's log, on **System**, **Logs**. It records when it started, when the
+- Each step of signing in goes to Starboard's log, on **Your server**, **Logs and clean up**. It records when it started, when the
   sign-in page was ready, when the address was pasted back, and why one did not finish. The sign-in's address, code
   and token are never written.
 
@@ -207,7 +207,7 @@ work, then turn it off.
 - **"The service did not accept those keys or that password":** check the keys at the service, then select **Try
   again**.
 - **"Starboard could not reach the service":** check the address, and that the server or NAS is on.
-- **The sign-in stops at a two-step check, or it is not clear why it failed:** turn on **Detailed log for backup connections**. Try again, then read the lines for **cloud sign-in** and **backup connection** on **System**,
+- **The sign-in stops at a two-step check, or it is not clear why it failed:** turn on **Detailed log for backup connections**. Try again, then read the lines for **cloud sign-in** and **backup connection** on **Your server**,
   **Logs**. They say which step it reached and what the service said.
 
 ## Find out more

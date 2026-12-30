@@ -15,7 +15,7 @@ disks. With one install option, it also lists how much processor and memory each
 
 ## Steps
 
-1. Go to **System**, then **Overview**, then **Monitor**. The charts start after a few seconds, and show the
+1. Go to **Your server**, then **Overview**, then **Monitor**. The charts start after a few seconds, and show the
    last 3 minutes.
 2. Read the charts: **Processor**, **Memory**, **Processor temperature**, **Network** and **Disk activity**.
 

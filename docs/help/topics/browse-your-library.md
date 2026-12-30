@@ -16,7 +16,7 @@ reading order.
 
 ![The Films wall with example data, with Library in the side menu (step 1), Search your films (step 3) and the filters (step 4) outlined](../images/browse-your-library-1-wall.png)
 
-1. Select **Library** in the side menu, or in the menu on a phone.
+1. Select **Your media** in the side menu. On a phone, open the menu button in the header first.
 2. Choose a kind in the menu along the top: **TV**, **Films**, **Music**, **Radio**, **Books** or **Audiobooks**.
    **My library** shows them all as covers, A to Z.
 3. Optional: to find one title, type part of its name in **Search your films** (or series, books and so on).
@@ -67,7 +67,7 @@ changes up to 100 at a time. Select **Done** when you have finished.
 
 Use this when a series on **Books** or **Audiobooks** has gaps. It replaces **Add the rest** on a series page.
 
-1. Go to **Library**, then **Books** or **Audiobooks**, then **Series**.
+1. Go to **Your media**, then **Books** or **Audiobooks**, then **Series**.
 2. To check every series, select **Add missing books in every series**. For one series, open it and select **Add missing books in this series**.
 3. A question lists the books, grouped by series, with every book ticked. Untick any book you do not want. The list also says:
    - Where each book came from: **from Reelix**, or **from Audible** for a book Reelix does not know yet.

@@ -18,7 +18,7 @@ you define.
 
 ## Steps
 
-1. Go to **System**, then **Apps**, then **Other services**.
+1. Go to **Your server**, then **Apps**, then **Other services**.
 2. Under **Custom cards**, select **Add a custom card**. A side panel opens.
 
    ![System, Apps, Other services, with Add a custom card (step 2) outlined, under Custom cards with an example card](../images/json-card-1-add.png)

@@ -3,7 +3,7 @@
 
 # Approve or decline requests
 
-When people ask for a film or series, Starboard lists their requests in **Activity**, then **Requests**. You can
+When people ask for a film or series, Starboard lists their requests in **Downloads**, then **Requests**. You can
 approve or decline each one there. Reported problems with a film or series are in **Issues** on the same menu.
 
 ## Before you begin
@@ -17,7 +17,7 @@ approve or decline each one there. Reported problems with a film or series are i
 
 ### Approve or decline a request
 
-1. Go to **Activity**, then **Requests**, then **Requests**. The page says how many requests are waiting for
+1. Go to **Downloads**, then **Requests**, then **Requests**. The page says how many requests are waiting for
    approval.
 
    ![Activity, Requests, with Waiting for approval (step 1) outlined, with example data](../images/approve-requests-1-requests.png)
@@ -35,7 +35,7 @@ A Reelix request that failed shows **Try again**. Select it to ask Reelix to try
 
 People can report a problem with a film or series in Reelix. Starboard shows those reports as issues.
 
-1. Go to **Activity**, then **Requests**, then **Issues**. The page shows **Open** issues first. Select
+1. Go to **Downloads**, then **Requests**, then **Issues**. The page shows **Open** issues first. Select
    **Resolved** or **All** to show the others.
 
    ![Activity, Requests, Issues, with Open (step 1) and Resolve (step 4) outlined, with example data](../images/approve-requests-2-issues.png)
@@ -54,7 +54,7 @@ People can report a problem with a film or series in Reelix. Starboard shows tho
 - **Check now** asks for the latest requests straight away.
 - A declined request cannot be undone from Starboard. To change your mind, select **Open** and the app's name,
   such as **Open Seerr**. It opens in a new tab.
-- When the download for an approved request starts, it appears in **Activity**, then **Downloads**, then
+- When the download for an approved request starts, it appears in **Downloads**, then **Queue**, then
   **Queue**. Read [Pause, resume and remove downloads](manage-downloads.md).
 
 ## If it does not work

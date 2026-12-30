@@ -34,7 +34,7 @@ in the other. **Settings**, then **Find and download** also holds your VPN and y
 
 ### Resume or pause by hand
 
-1. Go to **Activity**, then **Downloads**, then **Queue**.
+1. Go to **Downloads**, then **Queue**.
 2. In **Download hours**, select **Resume downloads now**, or **Pause downloads until** a time.
 
    ![Activity, Downloads, Queue while download hours pause downloads, with Paused and Resume downloads now (step 2) outlined, with example data](../images/set-download-hours-3-resume.png)
@@ -44,7 +44,7 @@ in the other. **Settings**, then **Find and download** also holds your VPN and y
 
 ### Get one item outside the hours
 
-While download hours pause downloads, **Activity**, then **Wanted** shows **Download now** beside each item.
+While download hours pause downloads, **Downloads**, then **Wanted** shows **Download now** beside each item.
 Starboard downloads that one item and keeps everything else paused. Read
 [Find and get what is missing](get-what-is-missing.md).
 

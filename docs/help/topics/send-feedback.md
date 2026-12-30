@@ -3,8 +3,8 @@
 
 # Send feedback about a page
 
-Send feedback adds **Feedback** to the side menu on every page, and **Send feedback** to the menu on a phone. Pages
-with no side menu, such as the set-up, have a **Send feedback** button instead. Use it to report something that is
+Send feedback adds **Feedback** to the header on every page. Pages
+with no header, such as the set-up, have a **Send feedback** button instead. Use it to report something that is
 broken or hard to use, suggest something, or check a page for accessibility problems.
 
 Each report says which page and which part of it, and keeps nothing personal. It uses
@@ -13,7 +13,7 @@ Each report says which page and which part of it, and keeps nothing personal. It
 ```flow
 title: Find your answer
 start: You want to tell us about a page
-q: Is Feedback in the side menu?
+q: Is Feedback in the header?
   No -> 1
   Yes -> q2
 q2: What do you want to do?
@@ -39,8 +39,7 @@ q2: What do you want to do?
 
 ## Send a report
 
-1. On the page with the problem, select **Feedback** in the side menu. On a phone, open the menu and
-   select **Send feedback**.
+1. On the page with the problem, select **Feedback** in the header.
 
    ![The side menu, with Feedback (step 1) outlined, with example data](../images/send-feedback-2-rail.png)
 
@@ -79,7 +78,7 @@ q2: What do you want to do?
 
 ## If it does not work
 
-- **No Feedback in the side menu:** check that **Send feedback** is active, then reload the page.
+- **No Feedback in the header:** check that **Send feedback** is active, then reload the page.
 - **Save in Starboard says it is not sent:** you were signed out. Sign in again, then send it again.
   The report is kept until you close the window, so you can also select **Back** and copy it instead.
 - **Open in GitHub does nothing:** your browser may have blocked the new window. Allow pop-ups for Starboard, or

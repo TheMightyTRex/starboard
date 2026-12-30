@@ -15,7 +15,7 @@ phone, bigger text and wider spacing all give the right result.
 - **Still too wide:** the row scrolls sideways. A soft fade on one edge shows that there are more tabs. The tab you are
   on is brought into view.
 
-Each tab is at least 44 pixels wide, the size of a fingertip. The side menu does not change: it always shows icon and name.
+Each tab is at least 44 pixels wide, the size of a fingertip. The side menu shows icon and name at every width. The button at its top folds it to icons only.
 
 ## Steps
 

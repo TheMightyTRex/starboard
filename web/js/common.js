@@ -983,22 +983,12 @@ function renderKeyed(list, items, key, render) {
 // Header ---------------------------------------------------------------
 
 function setUpHeader() {
-  // Phone menu: a drawer from the left (the shared slide-out layer: focus moves in, Tab stays inside,
-  // Escape or a press outside closes it and focus returns to the menu button).
-  const drawer = $("#phone-menu");
-  const opener = $("[data-phone-menu-open]");
-  if (drawer && opener) {
-    opener.addEventListener("click", () => SharedComponents.openLayer(drawer, opener));
-    $$(".phone-menu__section > button", drawer).forEach((button) => button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", String(open));
-      $(`#${button.getAttribute("aria-controls")}`).hidden = !open;
-    }));
-    matchMedia("(min-width: 721px)").addEventListener("change", (e) => { if (e.matches) drawer.closeLayer?.(false); });
-  }
-  // When the header's items do not fit, it gives way in steps (the shared header fit, DASH-437): icons only, then
-  // the Search button, then Help and Display as icons, then the level 1 menu under Menu. It measures again when the
+  // The side menu (DASH-943): folding it, its search and the phone drawer are the design system's (SharedComponents.setup,
+  // [data-side-nav]), so nothing is set up here.
+  // When the header's items do not fit, it gives way in steps (the shared header fit, DASH-437): the labels go, so only icons show:
+  // Help, Plug-in store and Feedback. It measures again when the
   // text size or spacing changes in Display, the server's name arrives or the window changes size.
+  SharedComponents.setupSideNav();
   SharedComponents.setupSearch();
   SharedComponents.setupHeaderFit();
   // Sign out is in the side menu on every page (issue #9, 12 November 2026) and in the phone menu.
@@ -1967,7 +1957,18 @@ function stopFeedback() {
   $$("[data-feedback-open]").forEach((b) => { b.hidden = true; });
 }
 
-// The server's name at the start of the level 1 menu; nothing shows when it is empty.
+// A side menu group's dot shows how many pages it has: the ones in the menu now, so a plug-in's page counts once it is added.
+function countMenuPages() {
+  $$(".side-nav__group").forEach((g) => {
+    const n = $$(".side-nav__list > li", g).filter((li) => !li.hidden).length;
+    const dot = $(".side-nav__count", g);
+    if (dot) dot.textContent = String(n);
+    const words = $("[data-side-nav-pages]", g);
+    if (words) words.textContent = String(n);
+  });
+}
+
+// The server's name at the left of the header; nothing shows when it is empty.
 function showServerName(name) {
   $$("[data-server-name]").forEach((n) => {
     n.replaceChildren(el("span", { class: "visually-hidden", text: "Server: " }), name || "");
@@ -2152,6 +2153,7 @@ async function startPage() {
     const added = new Set((session.plugins || []).map((p) => p.id));
     $$("[data-plugin]").forEach((n) => { n.hidden = !added.has(n.dataset.plugin); });
     pluginDiscover((session.plugins || []).filter((p) => p.discover));
+    countMenuPages();
     pluginCrumbs(session.plugins || []);
     mediaServerTab(session.media_server, session.media_server_added);
     showVersion(session.version, session.repo, session.latest);

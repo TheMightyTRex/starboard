@@ -5,7 +5,7 @@
 
 Starboard works in the browser on a phone or tablet, with touch and with the device's screen reader (VoiceOver or
 TalkBack). It also works with its own text size, zoom and motion settings. On a narrow display it changes to a phone layout:
-one column, with the menu under **Menu**.
+one column, with the side menu in a drawer that the menu button opens.
 
 ## When would you use it
 
@@ -15,15 +15,15 @@ one column, with the menu under **Menu**.
 
 ## The phone layout
 
-- **Menu:** the side menu moves under **Menu** in the header. Each part of Starboard is a section that folds open,
-  and the part you are in starts open. **Close menu** or Escape closes it.
-- **Search:** the search button in the header opens the search field.
+- **Menu:** the menu button in the header opens the side menu as a drawer. Each group of pages folds open, one at a
+  time, and the group you are in starts open. Escape or a press outside the drawer closes it.
+- **Search:** the search field is at the top of the drawer.
 - **Display:** stays in the header, and opens the same **Display and accessibility** choices across the width.
 - **Large targets:** every button and row is at least 44 pixels high, so it fits a fingertip.
 
 ![The Apps page on a phone, with Display in the header outlined](../images/a11y-phone-apps.png)
 
-![The phone menu open: search, then each part of Starboard as a section that folds open, with large rows to select](../images/a11y-phone-menu.png)
+![The phone menu open: search at the top, then each group of pages that folds open, with large rows to select](../images/a11y-phone-menu.png)
 
 ![The Display and accessibility slide-out on a phone, filling the width, with the same choices as on a computer](../images/a11y-phone-display.png)
 

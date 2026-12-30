@@ -15,7 +15,7 @@ issue. It asks for the likely cause, the fix to try in Starboard or Reelix, and 
 
 ### Copy the issues
 
-1. Go to **Activity**, then **Downloads**, then **Queue**.
+1. Go to **Downloads**, then **Queue**.
 2. Select **Copy issues for an AI helper**. Starboard asks each app for its queue once, and copies every download
    that needs attention or failed. It says **Copied** and the number of issues, such as **Copied 1 issue for an AI
    helper**.
@@ -31,7 +31,7 @@ issue. It asks for the likely cause, the fix to try in Starboard or Reelix, and 
 
 ### Save the issues as a file
 
-1. Go to **Activity**, then **Downloads**, then **Queue**.
+1. Go to **Downloads**, then **Queue**.
 2. Select **Download as Markdown**. Your browser saves a file whose name starts with `starboard-download-issues`.
 
    ![Activity, Downloads, Queue with example data, with Download as Markdown (step 2) outlined](../images/copy-download-issues-3-markdown.png)

@@ -3,8 +3,8 @@
 
 # Choose your media server
 
-Starboard shows one media server at a time. It shows that server's panel on the dashboard, what is playing in
-Activity, Play and Watched in Library, and its status in System. Jellyfin is that media server.
+Starboard shows one media server at a time. It shows that server's panel on the dashboard, what is playing,
+Play and Watched in Your media, and its status in Your server. Jellyfin is that media server.
 
 It is a plug-in built into Starboard, and Starboard adds it for you with the address and key you already saved. You
 can check that it answers, choose another server or none, and go back in one step for 24 hours. Starboard never
@@ -51,7 +51,7 @@ watching, each server uses more.
 ### Use Emby or Plex
 
 Emby and Plex are built into Starboard like Jellyfin. Each is a kind of app in Manage apps with its own form, check
-and icon. On the dashboard, in Activity and in System, Starboard shows their status, libraries, what is playing and
+and icon. On the dashboard and in Your server, Starboard shows their status, libraries, what is playing and
 what was added.
 
 In Library, **Play** opens a film or episode in the server's own web app, and **Watched** shows and sets what you have
@@ -104,7 +104,7 @@ You can run all three media servers side by side to try them. Only one is your m
 installed but not in use. Plex and Emby are not part of Basics or Full install; you add them here. Each shows as **Installed, not in use** under
 **Installed side by side** on the media server tab, where **Check it now** asks it to answer.
 
-1. Go to **System**, then **Apps**, then **Install apps**.
+1. Go to **Your server**, then **Apps**, then **Install apps**.
 2. Under **You can add**, select **Add** beside **Plex** or **Emby** and follow its set-up to the end, then add the
    other if you want both. Each gets its own folders in your settings folder, and your media folder mounted **read only**, so neither can change your files. Each can use at most 2 GB of memory and 4 processors
    (fewer if this computer has fewer). Plex uses port 32400 and Emby uses port 8097, because Jellyfin has 8096.
@@ -188,7 +188,7 @@ For 24 hours after a change, **The way back** says which media server you had.
 
 - The media server in use stays active, so its plug-in has no **Turn off** or **Remove** button until you choose another
   one or none. **Turn off all plug-ins** leaves it on.
-- With **None**, the dashboard panel, Library's **Play** and **Watched** and Activity's now playing are not drawn.
+- With **None**, the dashboard panel, the **Play** and **Watched** buttons in Your media and the now playing list are not drawn.
   Nothing is removed.
 - With no media server plug-in added at all, the media server tab leaves the **Apps** menu. The dashboard panel,
   **Play** and **Watched** are not drawn either. Your media server and its data are never touched, and its address and key stay
