@@ -375,7 +375,7 @@ def side_group(k, label, ic, items, key, at, page_current):
     here = k == key
     links = "".join(
         f'<li{plugin_attr(pages[0][0])}><a class="side-nav__link" href="/{pages[0][0]}"{" aria-current=\"page\"" if here and n == at else ""}>'
-        f'{icon(i2, 18)}<span class="side-nav__label">{l}</span></a></li>'
+        f'{icon(i2, 18)}<span class="side-nav__label">{l.replace("-", chr(0x2011))}</span></a></li>'
         for n, (l, i2, pages) in enumerate(items))
     count = sum(1 for _, _, pages in items if not plugin_attr(pages[0][0]))
     chev = icon("chevron-down", 16)
