@@ -1,2 +1,2 @@
 ### Fixed
-- **Dashboard, Still to set up shows three items first (DASH-945):** the card lists the first three items with a Show all button, so a long list no longer pushes every other card below the screen. Show all adds the rest to the same list, moves focus to the first one added and says how many are shown. The Show what is left list on Apps is unchanged.
+- **Dashboard, Still to set up (DASH-945):** the card shows the first three items and a Show all button. A long list no longer pushes the other cards down. Show all adds the rest to the same list. Focus moves to the first new item, and a screen reader hears how many are shown.
