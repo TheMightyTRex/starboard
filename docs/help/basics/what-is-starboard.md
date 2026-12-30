@@ -36,9 +36,9 @@ If these app names are new to you, read [The apps Starboard works with](the-apps
 Starboard has a side menu, a header and, on some pages, a row of tabs:
 
 1. **The side menu**, beside every page on a computer, holds every page. **Search** is at the top.
-   - The pages are grouped by task: **Home**, **Your media**, **Find more**, **Downloads**, **Your server** and **Settings**.
-   - One group is open at a time. The page you are on opens its group when it loads.
-   - Each group's heading has a round dot with its page count. The dot is filled for the open group.
+   - The menu groups the pages by task: **Home**, **Your media**, **Find more**, **Downloads**, **Your server** and **Settings**.
+   - Only one group opens at a time. The page you are on opens its group when it loads.
+   - Each group's heading has a round dot with its page count. The open group's dot has a fill.
    - The page you are on has a dot before its name, and its name is bold.
    - A button at the top folds the menu to icons. This browser keeps your choice.
    - At the foot are **Sign out** and the version.
