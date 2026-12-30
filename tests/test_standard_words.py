@@ -21,7 +21,7 @@ class OnePlural(unittest.TestCase):
         self.assertIn("const plural = (n, one, many)", text)
         self.assertIn("Array.isArray(one)", text)
         self.assertIn("const clock =", text)
-        self.assertIn("{ plural, clock, num }", text)
+        self.assertIn("{ plural, clock, num", text)  # countBadge was added to the same export (DASH-961)
 
 
 if __name__ == "__main__":

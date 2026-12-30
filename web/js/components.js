@@ -7,6 +7,24 @@
   const focusable =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+  /* Count badge: set a .count-badge from a number. 0 or less hides it; over 99 shows "99+". The words ("waiting")
+     go in the link's hidden text, so "Queue, 3 waiting" is one name. { attention: true } marks "needs you". */
+  function countBadge(badge, count, { label = "", attention = false } = {}) {
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    badge.hidden = n === 0;
+    badge.dataset.state = n === 0 ? "none" : attention ? "attention" : n > 99 ? "over" : "count";
+    const shown = n > 99 ? "99+" : String(n);
+    badge.innerHTML = "";
+    const visible = document.createElement("span");
+    visible.setAttribute("aria-hidden", "true");
+    visible.textContent = shown;
+    const hidden = document.createElement("span");
+    hidden.className = "visually-hidden";
+    hidden.textContent = `, ${n > 99 ? "more than 99" : n}${label ? ` ${label}` : ""}`;
+    badge.append(visible, hidden);
+    return badge;
+  }
+
   /* Menu: a button with aria-haspopup="menu" and aria-controls. Opens with focus on the first item;
      Arrow keys, Home and End move; Escape closes and returns focus to the button; a press outside
      closes it; choosing an item closes it. */
@@ -311,6 +329,77 @@
           if (!form.contains(event.target) && !event.target.closest("[data-search-open]")) close(false);
         });
       }
+    });
+  }
+
+  /* Side menu (DASH-943). Groups are <details name="side-nav">, so the browser keeps one open at a time. Here: fold to icons
+     only (the choice is kept in localStorage under the key in data-fold-key, and the root element carries side-nav-folded;
+     an inline script in the page head can set the class before the first paint), the search button of a folded menu
+     unfolds it first, and on phones the Menu button opens the menu as a drawer (focus moves in and stays in, Escape or a
+     press on the backdrop closes it and focus returns to the button). */
+  function setupSideNav(root = document) {
+    root.querySelectorAll("[data-side-nav]").forEach((nav) => {
+      if (nav.dataset.ready) return;
+      nav.dataset.ready = "1";
+      const html = document.documentElement;
+      const key = nav.dataset.foldKey || "side-nav-folded";
+      const fold = nav.querySelector("[data-side-nav-fold]");
+      const search = nav.querySelector(".side-nav__search");
+      const setFolded = (on, save) => {
+        html.classList.toggle("side-nav-folded", on);
+        if (fold) {
+          fold.setAttribute("aria-expanded", String(!on));
+          fold.setAttribute("title", on ? "Open the menu" : "Fold the menu");
+          const words = fold.querySelector(".visually-hidden");
+          if (words) words.textContent = on ? "Open the menu" : "Fold the menu";
+        }
+        if (save) {
+          try { localStorage.setItem(key, on ? "1" : "0"); } catch (e) { /* private mode: it lasts for this page only */ }
+        }
+      };
+      let saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) { /* ignore */ }
+      setFolded(saved === "1");
+      fold?.addEventListener("click", () => setFolded(!html.classList.contains("side-nav-folded"), true));
+      search?.addEventListener("submit", (event) => {
+        const input = search.querySelector("input");
+        if (html.classList.contains("side-nav-folded") && !input.value.trim()) {
+          event.preventDefault();
+          setFolded(false, true);
+          input.focus();
+        }
+      });
+      const backdrop = document.querySelector("[data-side-nav-backdrop]");
+      const opener = document.querySelector("[data-side-nav-open]");
+      if (!opener) return;
+      const drawer = matchMedia("(max-width: 720px)");
+      const close = (refocus = true) => {
+        if (!html.classList.contains("side-nav-open")) return;
+        html.classList.remove("side-nav-open");
+        opener.setAttribute("aria-expanded", "false");
+        if (backdrop) backdrop.hidden = true;
+        document.removeEventListener("keydown", onKey, true);
+        if (refocus) opener.focus();
+      };
+      const onKey = (event) => {
+        if (event.key === "Escape") { event.stopPropagation(); close(); return; }
+        if (event.key !== "Tab") return;
+        const items = [...nav.querySelectorAll("a[href], button, input, summary")].filter((n) => n.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      };
+      opener.addEventListener("click", () => {
+        html.classList.add("side-nav-open");
+        opener.setAttribute("aria-expanded", "true");
+        if (backdrop) backdrop.hidden = false;
+        document.addEventListener("keydown", onKey, true);
+        (nav.querySelector(".side-nav__search input") || nav.querySelector("a[href]"))?.focus();
+      });
+      backdrop?.addEventListener("click", () => close());
+      nav.addEventListener("click", (event) => { if (event.target.closest("a[href]")) close(false); });
+      drawer.addEventListener("change", (event) => { if (!event.matches) close(false); });
     });
   }
 
@@ -1490,6 +1579,7 @@
     setupLayers(root);
     setupDialogs(root);
     setupFolds(root);
+    setupSideNav(root);
     setupToggles(root);
     setupCopy(root);
     setupHistoryBack(root);
@@ -1524,13 +1614,13 @@
       fill.style.width = `${pct(done) + (pct(done + 1) - pct(done)) * 0.9}%`;
     }, 320);
   }
-  window.SharedComponents = { setup, applyTheme, creepProgress, setupHeaderFit, fitHeader, motionStill,
+  window.SharedComponents = { setup, applyTheme, creepProgress, setupHeaderFit, fitHeader, setupSideNav, motionStill,
     setupSideTrees, setupSolvers, setupSearch, setupSearchIcons, setupSortables, openLayer, toast, savedNote, savedHere, savedSlot, lastUsed, askDialog,
     copyText, setupHistoryBack, azLetter, azJump, azGo, loadMore, pageBanner, setupTooltips, say, addSetup, 
-    kit: { focusable, announcer, toast, copyText, sprite, escapeHtml, num, fold, andList, say, ownStatus, notice } };
+    kit: { focusable, announcer, toast, copyText, sprite, escapeHtml, num, fold, andList, say, ownStatus, notice, setupMenus } };
   Object.assign(window.SharedComponents, { wait }); // the waiting mark builder
   Object.assign(window.SharedComponents, { notice }); // the notice builder
-  Object.assign(window.SharedComponents, { plural, clock, num }); // counts and clock times in words
+  Object.assign(window.SharedComponents, { plural, clock, num, countBadge }); // counts and clock times in words
   Object.assign(window.SharedComponents, { formatWhen, checkNow, checkedLine }); // dates and times, Check now
   Object.assign(window.SharedComponents, { progress, setProgress }); // the progress bar builder
   // An app that wires its own behaviour (Starboard's page scripts) loads this file with data-manual, or
