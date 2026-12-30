@@ -611,7 +611,8 @@
      On phones it is a drawer from the Menu button. Never colour alone: a filled dot against a ring, bold words and
      the page dot all stay in forced colours and High contrast. */
   :root {
-    --side-nav-w: calc(272px * var(--size-scale));
+    /* Grows with text size, but never past about a fifth of the window, so the page keeps room at large text. */
+    --side-nav-w: max(272px, min(calc(272px * var(--size-scale)), 22vw));
     --side-nav-folded-w: calc(76px * var(--size-scale));
   }
   .with-side-nav {
@@ -5086,6 +5087,12 @@
       height: 60px;
       padding-inline: var(--space-4);
       gap: var(--space-3);
+    }
+    /* At large text the buttons wrap onto a second line instead of running past the edge. */
+    .site-header__bar:has(.site-header__actions) {
+      height: auto;
+      min-height: 60px;
+      flex-wrap: wrap;
     }
     .site-header__bar > .menu-tabs,
     .site-header__search {
