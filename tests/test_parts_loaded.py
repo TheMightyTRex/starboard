@@ -25,7 +25,7 @@ NEEDS = {"app-logs.js": ["log-view"], "library-item.js": ["tabs"], "system.js": 
          # the shared settings renderer (DASH-856): the design system's settings form and the parts it draws with
          "settings-schema.js": ["settings-form"],
          # Settings, Updates is one page with tabs Starboard, Apps and Plug-ins; the Apps tab is app-updates.js (DASH-780)
-         "app-updates.js": ["tabs"],
+         "app-updates.js": ["tabs"], "settings-releases.js": ["tabs"],
          # Add a site step by step (DASH-936): the shared wizard, its error summary and the site checks
          "site-wizard.js": ["error-summary", "wizard-steps", "site-checks"]}
 # Loaded by plugin-pages.js only when a plug-in answers with them (plug-in API 1.26), and picture-viewer by common.js only when
