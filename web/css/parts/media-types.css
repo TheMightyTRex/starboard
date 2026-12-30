@@ -49,18 +49,6 @@
     --card-rows: 5;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   }
-  .cards.type-cards > .card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .type-cards > .card > * {
-    min-width: 0;
-  }
-  /* At large text a button's words wrap inside the card instead of running past it. */
-  .type-cards .btn,
-  .type-cards .chip {
-    max-width: 100%;
-    white-space: normal;
-  }
   .type-card__title {
     display: flex;
     align-items: center;
