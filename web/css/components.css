@@ -636,6 +636,14 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
+  /* Nothing in the menu shrinks to fit: when the groups and the foot are taller than the window the menu scrolls. */
+  .side-nav > * {
+    flex-shrink: 0;
+  }
+  .side-nav__label {
+    hyphens: manual;
+    overflow-wrap: normal;
+  }
   .side-nav > * {
     flex-shrink: 0;
   }
@@ -3116,6 +3124,9 @@
       overflow-x: visible;
       background: none;
     }
+  }
+  .az-jump[data-scroll-cue] ol {
+    background: none;  /* the scroll cue's fades and buttons say it scrolls */
   }
   .az-jump ol::-webkit-scrollbar {
     display: none;
