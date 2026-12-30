@@ -16,7 +16,7 @@ every file in the same place all the time, so the apps notice nothing.
 
 ## Steps
 
-1. Go to **System**, then **Storage**, then **Pool**.
+1. Go to **Your server**, then **Storage**, then **Pool**.
 2. Select **Balance the files**.
 3. Under **Balancer**, select **Starboard's balancer (recommended)**.
 4. Leave **Pause during download hours** selected to keep the disks free for downloads at those times. Read

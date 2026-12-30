@@ -72,10 +72,10 @@ await page.keyboard.press("Tab");
 const afterSkip = await focus();
 check("T2", "after Skip, the next Tab is inside the page's own part", afterSkip.inMain, afterSkip.text);
 
-// T3 Search: from the header, type and press Enter; the result count is said; focus is not lost.
+// T3 Search: from the side menu, type and press Enter; the result count is said; focus is not lost.
 await page.goto(`${base}/index.html`);
 await settle();
-await page.locator("#header-search-input").focus();
+await page.locator("#side-search-input").focus();
 await page.keyboard.type("harbour");
 await page.keyboard.press("Enter");
 await page.waitForURL(/search\.html/, { timeout: 10000 }).catch(() => {});
@@ -305,15 +305,14 @@ if (await chTab.count() && await page.locator('[data-menu="in:samsung"]').count(
   check("T12", "the back link returns focus to the row that opened it", b12.text === "News" && b12.tag === "BUTTON", `${b12.tag} ${b12.text}`);
 } else console.log("note T12 the example has no Live TV channels");
 
-// T13 Release notes (UX-50): Tab reaches Release notes in the footer; Enter opens the slide-out with focus in it,
-// the newest 3 releases and Read previous releases; Escape closes it and gives focus back to Release notes.
-await page.goto(`${base}/settings-general.html`);
+// T13 Release notes (UX-50, DASH-943): the link moved from the footer to About; Tab reaches it; Enter opens the slide-out with
+// focus in it, the newest 3 releases and Read previous releases; Escape closes it and gives focus back to Release notes.
+await page.goto(`${base}/settings-about.html`);
 await settle();
-await page.locator(".site-footer__brand").scrollIntoViewIfNeeded();
-await page.locator(".site-footer__links a").first().focus();
-const notesLink = await tabTo((f) => f.text === "Release notes" && f.tag === "A", 5);
-check("T13", "Tab reaches Release notes in the footer", !!notesLink, notesLink ? notesLink.text : "not reached");
-check("T13", "Release notes says it opens a slide-out", (await page.locator(".site-footer a", { hasText: "Release notes" }).getAttribute("aria-haspopup")) === "dialog");
+await page.locator("main h1").focus();
+const notesLink = await tabTo((f) => f.text === "What changed in each version" && f.tag === "A", 40);
+check("T13", "Tab reaches Release notes on About", !!notesLink, notesLink ? notesLink.text : "not reached");
+check("T13", "Release notes says it opens a slide-out", (await page.locator("#about-facts a", { hasText: "What changed in each version" }).getAttribute("aria-haspopup")) === "dialog");
 await page.keyboard.press("Enter");
 await page.waitForFunction(() => document.querySelectorAll("#side-panel .release-notes").length > 0, null, { timeout: 8000 }).catch(() => {});
 const r1 = await focus();
@@ -327,7 +326,7 @@ check("T13", "Tab reaches Read previous releases inside the slide-out", !!reache
 await page.keyboard.press("Escape");
 await page.waitForTimeout(400);
 const r2 = await focus();
-check("T13", "Escape closes it and gives focus back to Release notes", r2.text === "Release notes" && !r2.inPanel && !(await page.locator("#side-panel").count()), r2.text);
+check("T13", "Escape closes it and gives focus back to Release notes", r2.text === "What changed in each version" && !r2.inPanel && !(await page.locator("#side-panel").count()), r2.text);
 
 // T14 What is new on a plug-in's State (DASH-393): Tab reaches Got it inside the notice, which is a polite status;
 // Enter hides it and puts focus on the State heading, and it is not shown again.
@@ -2282,12 +2281,8 @@ check("T-STORE", "its name says Store page, the plug-in and that it opens in a n
 await page.locator("main h1").focus();
 const reachedStore = await tabTo((f) => /^Store page for/.test(f.text), 120);
 check("T-STORE", "Tab reaches a Store page link", !!reachedStore, reachedStore ? reachedStore.text : "not reached");
-await page.locator(".site-footer__brand").scrollIntoViewIfNeeded();
-await page.locator(".site-footer__links a").first().focus();
-const storeFoot = await tabTo((f) => /^Plug-in store/.test(f.text) && f.tag === "A", 6);
-check("T-STORE", "Tab reaches Plug-in store in the footer", !!storeFoot, storeFoot ? storeFoot.text : "not reached");
-check("T-STORE", "the footer link opens the store's home in a new tab and says so", await page.evaluate(() => { const a = [...document.querySelectorAll(".site-footer__links a")].find((x) => /^Plug-in store/.test(x.textContent.trim())); return !!a && a.href === "https://themightytrex.github.io/stallboard/" && a.target === "_blank" && /noopener/.test(a.rel) && /opens in a new tab/.test(a.textContent) && !!a.querySelector("svg"); }));
-check("T-STORE", "it comes right after the Discord support server, before Release notes", await page.evaluate(() => { const t = [...document.querySelectorAll(".site-footer__links li")].map((l) => l.textContent.trim()); const i = t.findIndex((x) => /^Plug-in store/.test(x)); return i > 0 && /^Discord/.test(t[i - 1]) && /^Release notes/.test(t[i + 1]); }));
+const storeHead = page.locator(".site-header__actions a", { hasText: "Plug-in store" });
+check("T-STORE", "the header has Plug-in store, opening the plug-in catalogue", (await storeHead.count()) === 1 && (await storeHead.getAttribute("href")) === "/settings-plugins-catalogue.html");
 await page.goto(`${base}/settings-plugins.html`);
 await settle();
 check("T-STORE", "Manage puts the Store page link under the name, in the same cell as the plug-in's own link", await page.evaluate(() => { const l = document.querySelector("#plugin-updates a[data-store-link]"); const c = l?.closest("td, th"); return !!c && !!c.querySelector("a[href^='/settings-plugin.html']"); }));

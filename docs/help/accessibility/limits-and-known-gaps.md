@@ -43,8 +43,8 @@ stops you, or you find something that is not listed, [report a problem](tell-us-
 
 ![Diagram of what Starboard controls and what it does not](../images/a11y-who-controls.svg)
 
-- **Starboard's own pages** are built and tested to WCAG 2.2 AA. They are Apps, Home, Library, Discover, Activity, System,
-  Settings, Sign in, the set-up and Display and accessibility.
+- **Starboard's own pages** are built and tested to WCAG 2.2 AA. They are Apps, Dashboard, Your media, Find more, Downloads, Your
+  server, Settings, Sign in, the set-up and Display and accessibility.
 - **Made by others, but drawn and checked by Starboard:**
   - **Plug-in styles:** Starboard checks every colour pair of a style for contrast, in light and dark, and writes
     the style itself. High contrast, text size, spacing, underlined links and reduced motion always win over it.

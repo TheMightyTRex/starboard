@@ -93,14 +93,14 @@ set-up. Select **Go through them** and take each item in turn. Follow
 Go to **Home**, then **Dashboard**. It shows your apps, what is playing and what is downloading. Then find
 something to watch: follow [Search for and add films, series, music and books](../topics/search-and-add.md).
 
-**It worked when** no app on **System**, then **Apps**, says **Not responding**.
+**It worked when** no app on **Your server**, then **Apps**, says **Not responding**.
 
 ## Add more apps
 
 The default install is complete on its own. Add these only when you want what they do.
 
 - **An app Starboard offers,** such as Jellystat for watch statistics, Kavita for reading ebooks, Wizarr for
-  invitations or Tdarr for smaller files. Go to **System**, then **Apps**, then **Install apps**. Select **Add**
+  invitations or Tdarr for smaller files. Go to **Your server**, then **Apps**, then **Install apps**. Select **Add**
   beside it under **You can add**. Read [Install apps with Starboard](../topics/install-apps.md).
 - **A bigger install,** Full install or Everything, or the version of Reelix with YouTube and Spotify downloads.
   Read [Basics, Full install and Everything](../topics/install-types.md), then

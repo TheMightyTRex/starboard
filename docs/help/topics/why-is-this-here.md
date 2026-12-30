@@ -14,7 +14,7 @@ what answered. This helps when an app turns up that you did not expect, or when 
 
 ## Steps
 
-1. Go to **System**, then **Apps**, then **Other services**.
+1. Go to **Your server**, then **Apps**, then **Other services**.
 2. Select **Why is this here?**. A side panel opens.
 
    ![System, Apps, Other services, with Why is this here? (step 2) outlined, with example data](../images/why-is-this-here-1-button.png)

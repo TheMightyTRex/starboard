@@ -17,8 +17,8 @@ podcasts have **Follow** instead.
 
 ![The Search page with example data, with Discover (step 1) and Your library (step 2) outlined](../images/search-and-add-1-start.png)
 
-1. Select **Discover** in the side menu. It opens on **Search**. Or enter a name in the search box at the top of
-   any page. On a phone, use the search box in the menu.
+1. Enter a name in the search box at the top of the side menu. It opens the **Search** page. On a phone, open the
+   menu button in the header first. The search box is at the top of the menu.
 2. Before you type, Search shows your library: **Recently added**, then each kind with how many you have, such as
    **Films** and **64 films**. Select a kind to open it in the Library.
 
@@ -55,7 +55,7 @@ podcasts have **Follow** instead.
 
 Use this to narrow every row on a Discover page at once, such as to films you do not have, from one decade.
 
-1. Go to **Discover**, then **Films**, **TV**, **Music**, **Radio**, **Books** or **Audiobooks**. A bar of
+1. Go to **Find more**, then **Discover**, then the **Films**, **TV**, **Music**, **Radio**, **Books** or **Audiobooks** tab. A bar of
    filters appears once the first row has loaded.
 2. Choose **In your library** or **Not in your library**, then choose a **Year** (a decade), **Released** or **Not
    released**, or a **Language**. A filter shows only when the rows have something to tell apart, and each choice says
@@ -77,11 +77,11 @@ loaded so far, so a row further down is filtered as it appears.
   can take a few seconds. Each type appears as soon as it is ready, and the groups are put in best match order once
   every type has answered.
 - Reelix needs a TMDB key to find films and series. Books, music and radio need no key.
-- To get what you follow but do not have yet, use **Activity**, then **Wanted**. Read
+- To get what you follow but do not have yet, use **Downloads**, then **Wanted**. Read
   [Find and get what is missing](get-what-is-missing.md).
 - Covers come through Starboard, so your browser never contacts the image sites.
 - Starboard has six types: Films, TV, Music, Radio, Books and Audiobooks. A page that cannot offer all six says why.
-  Search finds audiobooks with Books. Follow radio shows from **Discover**, then **Radio**.
+  Search finds audiobooks with Books. Follow radio shows from **Find more**, then **Discover**, then **Radio**.
 - **Requests** takes films and series only.
 - A plug-in may add a type of its own, such as comics, with its own words and icon. It cannot change Starboard's six.
 
@@ -95,7 +95,7 @@ seeders and age. Choose **All**, **Films**, **TV**, **Books**, **Audiobooks** or
 - **Books** lists ebooks and audiobooks together. **Audiobooks** lists audiobooks only.
 - The choice is in the address as `kind=audiobooks`, so you can bookmark it.
 - There is no choice for radio, because Reelix cannot search the sites for radio.
-- To find a radio show, select **Discover**, then **Radio**. Read [Follow radio shows and podcasts](follow-radio-shows.md).
+- To find a radio show, select **Find more**, then **Discover**, then **Radio**. Read [Follow radio shows and podcasts](follow-radio-shows.md).
 - An older Reelix may ignore the audiobook filter and list ebooks as well.
 - Some sites answer with their newest items, whatever words you enter. Starboard hides what does not match.
 - **Audiobooks** keeps a release from a spoken-word category, or one named audiobook, M4B, unabridged, read by or narrated.
@@ -106,9 +106,9 @@ seeders and age. Choose **All**, **Films**, **TV**, **Books**, **Audiobooks** or
 
 ## A Discover page from a plug-in
 
-A plug-in can add a page to Discover of its own. The first is AudioBookBay (cached), in the plug-ins collection. Once the plug-in is turned on, its name appears in the Discover menu.
+A plug-in can add a page to Discover of its own. The first is AudioBookBay (cached), in the plug-ins collection. Once the plug-in is turned on, its name appears under **Plug-in pages** in the side menu.
 
-1. Go to **Discover**, then the plug-in's name.
+1. Go to **Find more**, then **Plug-in pages**, then the plug-in's name.
 2. Choose a view, such as **Newest**, **Categories**, **Authors** or **Series**. A list of categories, authors or series opens into its books when you choose one.
 3. To search, type at least 2 letters in the search box and select **Search**.
 4. Select **Add** on a book. Starboard sends it to Reelix as an audiobook and says where it went. If Reelix has no torrent site turned on, it tells you.

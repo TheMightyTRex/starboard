@@ -21,8 +21,8 @@ instead of Ctrl. Zoom makes everything bigger, pictures included.
 As you zoom in, the page needs less width:
 
 - Cards and rows move into fewer columns.
-- At the width of a phone, the side menu moves under **Menu** in the header, and the search under the search
-  button.
+- At the width of a phone, the side menu moves into a drawer that the menu button in the header opens. Search stays at the top of
+  the drawer.
 - At 400% zoom on a computer, the page is 320 pixels wide. Every page is checked at that width. Nothing needs
   sideways scrolling, apart from inside a wide table or a row of covers, which scroll on their own.
 

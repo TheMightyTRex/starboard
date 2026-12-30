@@ -23,7 +23,7 @@ new, read [What a disk pool is](../basics/what-is-a-drive-pool.md).
 
 ## Steps
 
-1. Go to **System**, then **Storage**, then **Pool**.
+1. Go to **Your server**, then **Storage**, then **Pool**.
 2. Select **Add a disk**.
 
    ![System, Storage, Pool, with Add a disk (step 2) outlined, with example data](../images/add-a-drive-to-the-pool-1-add.png)

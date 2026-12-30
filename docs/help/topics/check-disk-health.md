@@ -20,7 +20,7 @@ saves.
 
 ## Steps
 
-1. Go to **System**, then **Storage**, then **Disk health**.
+1. Go to **Your server**, then **Storage**, then **Disk health**.
 2. Read the tiles: how many disks are **To check**, the **Hottest** disk and the **Oldest** disk.
 3. Find each disk in the table, most urgent first. Its **Status** is one of these:
    - **Healthy:** nothing to do.

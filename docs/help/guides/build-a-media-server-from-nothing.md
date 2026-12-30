@@ -45,7 +45,7 @@ in [Basics, Full install and Everything](../topics/install-types.md), and you ca
 ## Step 2: Check that your apps are running
 
 Starboard adds each new app to Starboard as it answers, and sets up Reelix, Jellyfin, Audiobookshelf, qBittorrent
-and the others for you. Go to **System**, then **Apps**, then **Apps**.
+and the others for you. Go to **Your server**, then **Apps**, then **Apps**.
 
 **It worked when** each new app is on the **Apps** page and responding. If one is missing after 30 minutes, read
 [Search for apps already on your server](../topics/search-for-new-apps.md).
@@ -61,7 +61,7 @@ also read [Choose a Usenet provider and add it](../topics/choose-a-usenet-provid
 ## Step 4: Search for something and add it
 
 Follow [Search for and add films, series, music and books](../topics/search-and-add.md). Then watch it arrive
-in **Activity**, **Downloads**.
+in **Downloads**, **Queue**.
 
 ## What next
 

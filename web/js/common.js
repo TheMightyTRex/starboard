@@ -983,22 +983,12 @@ function renderKeyed(list, items, key, render) {
 // Header ---------------------------------------------------------------
 
 function setUpHeader() {
-  // Phone menu: a drawer from the left (the shared slide-out layer: focus moves in, Tab stays inside,
-  // Escape or a press outside closes it and focus returns to the menu button).
-  const drawer = $("#phone-menu");
-  const opener = $("[data-phone-menu-open]");
-  if (drawer && opener) {
-    opener.addEventListener("click", () => SharedComponents.openLayer(drawer, opener));
-    $$(".phone-menu__section > button", drawer).forEach((button) => button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", String(open));
-      $(`#${button.getAttribute("aria-controls")}`).hidden = !open;
-    }));
-    matchMedia("(min-width: 721px)").addEventListener("change", (e) => { if (e.matches) drawer.closeLayer?.(false); });
-  }
-  // When the header's items do not fit, it gives way in steps (the shared header fit, DASH-437): icons only, then
-  // the Search button, then Help and Display as icons, then the level 1 menu under Menu. It measures again when the
+  // The side menu (DASH-943): folding it, its search and the phone drawer are the design system's (SharedComponents.setup,
+  // [data-side-nav]), so nothing is set up here.
+  // When the header's items do not fit, it gives way in steps (the shared header fit, DASH-437): the labels go, so only icons show:
+  // Help, Plug-in store and Feedback. It measures again when the
   // text size or spacing changes in Display, the server's name arrives or the window changes size.
+  SharedComponents.setupSideNav();
   SharedComponents.setupSearch();
   SharedComponents.setupHeaderFit();
   // Sign out is in the side menu on every page (issue #9, 12 November 2026) and in the phone menu.
@@ -1083,34 +1073,12 @@ function showVersion(version, repo, latest) {
   const setUp = document.body.classList.contains("first-setup") || /\/(login|setup)\.html$/.test(location.pathname);
   if ($(".site-header") && !$(".site-footer") && !setUp) {
     const brand = $(".site-header__brand svg")?.cloneNode(true);
-    const link = (href, text, outside) => el("li", {}, outside
-      ? el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text, el("span", { class: "visually-hidden", text: " (opens in a new tab)" }))
-      : el("a", { href, text }));
-    // Release notes opens the release notes slide-out (UX-50): focus goes into it, and back here when it closes.
-    const notes = el("li", {}, el("a", { href: "#release-notes", "aria-haspopup": "dialog", "aria-expanded": "false",
-      onclick: (e) => { e.preventDefault(); openReleaseNotes(e.currentTarget); } }, "Release notes"));
     const maker = el("a", { class: "site-footer__maker", href: "https://github.com/TheMightyTRex", rel: "me noopener noreferrer", target: "_blank" });
     maker.innerHTML = MAKER_MARK;  // a fixed string from this file, never from data
     maker.append("TheMightyTRexUK", el("span", { class: "visually-hidden", text: ", on GitHub (opens in a new tab)" }), icon("external-link"));
     document.body.append(el("footer", { class: "site-footer" },
       el("div", { class: "site-footer__app" },
-        el("span", { class: "site-footer__brand" }, brand || "", "Starboard"),
-        el("nav", { "aria-label": "Starboard" }, el("ul", { class: "site-footer__links" },
-          // The help centre's pages, built from docs/help and published on GitHub Pages.
-          link(`${HELP_CENTRE}index.html`, "Help", true),
-          el("li", {}, el("a", { href: DISCORD_INVITE, target: "_blank", rel: "noopener noreferrer" }, "Discord support server",
-            el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))),
-          // The plug-in store, Stallboard (DASH-761).
-          el("li", {}, el("a", { href: STORE_HOME, target: "_blank", rel: "noopener noreferrer" }, "Plug-in store",
-            el("span", { class: "visually-hidden", text: " (opens in a new tab)" }), icon("external-link"))),
-          notes,
-          repo ? link(`https://github.com/${repo}`, "GitHub repository", true) : null,
-          // About opens the About page and Updates the Updates page (DASH-783: one link opened Updates for both). A newer
-          // release adds "Upgrade available" to Updates, in words and with the update dot.
-          el("li", {}, el("a", { href: "/settings-about.html" }, "About")),
-          el("li", {}, el("a", { href: "/settings-updates.html", "data-footer-updates": true }, "Updates",
-            newer ? el("span", { class: "site-footer__upgrade" }, el("span", { class: "update-dot", "aria-hidden": "true" }),
-              el("span", { class: "visually-hidden", text: ", " }), STATUS.updateAvailable[0]) : null))))),
+        el("span", { class: "site-footer__brand" }, brand || "", "Starboard")),
       maker));
   }
 }
@@ -1967,7 +1935,18 @@ function stopFeedback() {
   $$("[data-feedback-open]").forEach((b) => { b.hidden = true; });
 }
 
-// The server's name at the start of the level 1 menu; nothing shows when it is empty.
+// A side menu group's dot shows how many pages it has: the ones in the menu now, so a plug-in's page counts once it is added.
+function countMenuPages() {
+  $$(".side-nav__group").forEach((g) => {
+    const n = $$(".side-nav__list > li", g).filter((li) => !li.hidden).length;
+    const dot = $(".side-nav__count", g);
+    if (dot) dot.textContent = String(n);
+    const words = $("[data-side-nav-pages]", g);
+    if (words) words.textContent = String(n);
+  });
+}
+
+// The server's name at the left of the header; nothing shows when it is empty.
 function showServerName(name) {
   $$("[data-server-name]").forEach((n) => {
     n.replaceChildren(el("span", { class: "visually-hidden", text: "Server: " }), name || "");
@@ -2152,6 +2131,7 @@ async function startPage() {
     const added = new Set((session.plugins || []).map((p) => p.id));
     $$("[data-plugin]").forEach((n) => { n.hidden = !added.has(n.dataset.plugin); });
     pluginDiscover((session.plugins || []).filter((p) => p.discover));
+    countMenuPages();
     pluginCrumbs(session.plugins || []);
     mediaServerTab(session.media_server, session.media_server_added);
     showVersion(session.version, session.repo, session.latest);

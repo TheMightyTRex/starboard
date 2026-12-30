@@ -3,7 +3,7 @@
 
 # Check what was added, failed and upgraded across your apps
 
-**Activity**, then **History**, then **Across apps** is one short list of what happened on your server, in every app,
+**Downloads**, then **History**, then **Across apps** is one short list of what happened on your server, in every app,
 newest first. It shows what was added, what failed and what was upgraded. Starboard keeps the newest 500 entries.
 
 ## Before you begin
@@ -15,7 +15,7 @@ newest first. It shows what was added, what failed and what was upgraded. Starbo
 
 ### Check what happened
 
-1. Go to **Activity**, then **History**, then **Across apps**. The page says how many entries it holds.
+1. Go to **Downloads**, then **History**, then **Across apps**. The page says how many entries it holds.
 2. Read down the list. Each entry has what happened, when, the app, and a chip that says **Added**, **Failed** or
    **Upgraded**. A failed entry also says why, when the app gave a reason.
 
@@ -52,7 +52,7 @@ not come back.
 ## Things to note
 
 - **It is small on purpose.** Starboard keeps the newest 500 entries in one file, usually under 100 KB and never
-  more than half a megabyte. When there are more, the oldest go. For everything Reelix did, go to **Activity**,
+  more than half a megabyte. When there are more, the oldest go. For everything Reelix did, go to **Downloads**,
   then **History**, then **History**.
 - **It costs nothing while you are not using it.** Starboard runs no extra check for this list. It writes an
   entry when work it already does finishes: an update, an alert, adding an app. What your apps added, upgraded or

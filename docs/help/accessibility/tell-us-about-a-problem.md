@@ -4,7 +4,7 @@
 # Tell us about an accessibility problem
 
 Part of Starboard may be hard to use with your tools or needs, such as a keyboard, a screen reader, zoom, contrast or
-motion. Tell us with **Feedback** in the side menu. It says which page and which part of it, and keeps nothing
+motion. Tell us with **Feedback** in the header. It says which page and which part of it, and keeps nothing
 personal. You can also have the page checked automatically and choose which problems to send.
 
 ## Before you begin
@@ -14,9 +14,8 @@ personal. You can also have the page checked automatically and choose which prob
 
 ## Steps
 
-1. On the page with the problem, select **Feedback** in the side menu. On a phone, open **Menu** and select
-   **Send feedback**. With a keyboard, Tab from the start of the page: **Feedback** comes after the side menu's
-   links.
+1. On the page with the problem, select **Feedback** in the header. With a keyboard, Tab to the header: **Feedback** is among its
+   buttons.
    ![The Apps page, with Feedback in the side menu (step 1) outlined](../images/a11y-feedback-menu.png)
 2. Choose **Hard to use with my tools or needs**. To have the page checked for you instead, choose **Check this page
    for accessibility problems**.

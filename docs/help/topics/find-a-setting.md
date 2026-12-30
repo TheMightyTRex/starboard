@@ -8,7 +8,7 @@ where a setting lives.
 
 ## Find your way
 
-1. Select **Settings** in the side menu. It opens the **Settings home**. **Sign out** is in the side menu too, under **Feedback**.
+1. Select **Settings** in the side menu. It opens the **Settings home**. **Sign out** is at the foot of the side menu.
 2. On the Settings home, find a setting in one of three ways.
    - Search: enter a word in **Search settings**, such as `vpn` or `hours`. The list narrows as you enter it,
      and Starboard says the number of matches aloud.

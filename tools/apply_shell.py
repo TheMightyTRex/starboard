@@ -34,9 +34,13 @@ def main():
         text = path.read_text(encoding="utf-8")
         if "shell:start" not in text:
             raise SystemExit(f"{page} has no shell markers")
-        # The side menu needs room on the left: with-rail joins the page's own classes on <body>.
-        text = re.sub(r'<body(?: class="([^"]*)")?>', lambda m: m.group(0) if "with-rail" in (m.group(1) or "").split()
-                      else f'<body class="{((m.group(1) or "") + " with-rail").strip()}">', text, count=1)
+        # The side menu needs room on the left: with-side-nav joins the page's own classes on <body> (it was with-rail until DASH-943).
+        def body(m):
+            classes = [c for c in (m.group(1) or "").split() if c != "with-rail"]
+            if "with-side-nav" not in classes:
+                classes.append("with-side-nav")
+            return f'<body class="{" ".join(classes)}">'
+        text = re.sub(r'<body(?: class="([^"]*)")?>', body, text, count=1)
         # Only the markers: the server fills them in (starboard/shell.py), so the pages do not each carry the shell.
         path.write_text(pattern.sub(lambda _: EMPTY, text, count=1), encoding="utf-8")
         print(f"updated {page}")

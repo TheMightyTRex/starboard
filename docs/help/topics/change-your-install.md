@@ -49,7 +49,7 @@ Everything also has the No-IP updater. Apps that need another app bring it with 
 6. Wait until Starboard shows **Your install is changed**. It then updates the dashboard and Reelix, and the page
    shows what was done.
 
-To add one app without changing the install, go to **System**, then **Apps**, then **Install apps**, and select
+To add one app without changing the install, go to **Your server**, then **Apps**, then **Install apps**, and select
 **Add** beside it.
 
 ### If Starboard has no Docker access

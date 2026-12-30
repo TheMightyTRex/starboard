@@ -65,7 +65,7 @@ Starboard removes Gluetun, and qBittorrent and NZBGet run on their own with thei
 
 ## Things to note
 
-- While you download without a VPN, **Activity**, then **Downloads** shows **Downloading without a VPN**, with
+- While you download without a VPN, **Downloads**, then **Queue** shows **Downloading without a VPN**, with
   **Add a VPN**. Select **Hide for 90 days** to hide it. Starboard sends no alerts about it.
 - The dashboard's **VPN** card says **No VPN**, with **Add a VPN**.
 - Your VPN details go in the `.env` file on the server only, never in Starboard's settings or its logs.

@@ -3,7 +3,7 @@
 
 # Pause, resume and remove downloads
 
-**Activity**, then **Downloads** shows the queues of all your apps in one list. From it you can pause and resume
+**Downloads**, then **Queue** shows the queues of all your apps in one list. From it you can pause and resume
 all downloads, remove one download or several at once, or ask an app to find a different copy.
 
 ## Before you begin
@@ -17,7 +17,7 @@ all downloads, remove one download or several at once, or ask an app to find a d
 
 ### Check what is downloading
 
-1. Go to **Activity**, then **Downloads**, then **Queue**. The queue is a list with the columns **Name**, **Progress**,
+1. Go to **Downloads**, then **Queue**. The queue is a list with the columns **Name**, **Progress**,
    **Done**, **Size**, **Time left** and **State**. Every progress bar starts and ends in the same place.
 
    The state, such as **Downloading**, **Waiting** or **Needs attention**, is a chip at the end of the row. On a phone each row
@@ -143,7 +143,7 @@ While download hours are active, the **Download hours** panel on the Queue page 
 
 This needs the full version of Reelix. Read [Switch between the two versions of Reelix](switch-reelix-version.md).
 
-1. Go to **Activity**, then **Downloads**, then **From a link**.
+1. Go to **Downloads**, then **Queue**, then **From a link**.
 2. In **Link**, paste a link from youtube.com, youtu.be or open.spotify.com.
 3. In **What to keep**, choose **Sound only (music, podcasts)** or **Video**.
 4. Optional: select **Show what it holds** to list what the link has.
@@ -153,7 +153,7 @@ This needs the full version of Reelix. Read [Switch between the two versions of 
 
 ### Find what finished
 
-1. Go to **Activity**, then **Downloads**, then **Recently finished**.
+1. Go to **Downloads**, then **Queue**, then **Recently finished**.
 2. Choose when it finished: **Today**, **Last 7 days**, **Last 30 days** or **All**.
 3. Optional: choose a category (**Films**, **Series**, **Music**, **Books** or **Other**) and an app. The list changes at
    once, and the count after each choice says how many you would get. The Queue has the same **Category** choices.
@@ -168,7 +168,7 @@ a new tab.
 Use this when you have a .torrent file or an .nzb file and want your server to download it. It works with either
 version of Reelix.
 
-1. Go to **Activity**, then **Downloads**, then **From a link**.
+1. Go to **Downloads**, then **Queue**, then **From a link**.
 2. In **A torrent file or a newsgroup file**, select **Choose a file** and choose the file. You can also drop the
    file on that section.
 3. In **Category**, choose **Films**, **Series**, **Music**, **Books**, **Audiobooks**, **Radio series** or **Other**.

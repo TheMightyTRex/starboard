@@ -73,7 +73,7 @@ takes about 10 minutes, plus the time to download the apps.
   A question with no brackets, such as your VPN provider, has no recommended answer.
 - If Starboard cannot use an answer, it says why under the question and asks again.
 - Enter `b` to go back a step. Enter keeps each earlier answer, including a password or key. Once the apps are
-  written, you cannot go back past **Check**: change them later in **System**, **Apps**, **Install apps**.
+  written, you cannot go back past **Check**: change them later in **Your server**, **Apps**, **Install apps**.
 - Enter `?` for help with any question. Help opens in a box over the step. Press Enter to close it.
 - Enter `f` to [send feedback from the terminal](#send-feedback-from-the-terminal).
 - Enter `q` to stop. Nothing else changes, and you can finish in a browser later.

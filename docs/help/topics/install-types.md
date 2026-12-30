@@ -168,7 +168,7 @@ Read [Move your apps to Reelix](move-your-apps-to-reelix.md) for what to do with
 
 - **Changing later:** **Settings**, **Apps**, **Your install** moves between the three either way. Apps taken away
   keep their settings folders, so adding one back carries on where it left off.
-- **Add-ons:** any app can be added to any install. Go to **System**, then **Apps**, then **Install apps**, and
+- **Add-ons:** any app can be added to any install. Go to **Your server**, then **Apps**, then **Install apps**, and
   select **Add** beside it under 'You can add'.
 - **Choose myself:** in Install apps you can also tick each group, and with **More settings** each app.
 - **Apps already running** on the server are left out of a new install.

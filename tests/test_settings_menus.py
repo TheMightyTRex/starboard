@@ -114,9 +114,8 @@ class DiscoverRowsPageTest(unittest.TestCase):
 
     def test_one_section_per_area_in_the_discover_menu_order(self):
         self.assertIn(" ".join(f"dr-{a}" for a in self.AREAS), read(WEB, "settings-general-lists.html"))
-        order = [p[0][0].replace("discover-", "").replace(".html", "") for label, _, p in
-                 next(s for s in SHELL.MENU if any(pg[0] == "discover-films.html" for _, _, pages in s[3] for pg in pages))[3]
-                 if p[0][0].replace("discover-", "").replace(".html", "") in self.AREAS]
+        item = next(i for sec in SHELL.MENU for i in sec[3] if any(pg[0] == "discover-films.html" for pg in i[2]))  # one Discover entry (DASH-943)
+        order = [pg[0].replace("discover-", "").replace(".html", "") for pg in item[2]]
         self.assertEqual(order, self.AREAS)
         self.assertNotIn('id="discover-rows"', read(WEB, "settings-general-lists.html"))
 

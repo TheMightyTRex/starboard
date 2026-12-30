@@ -37,9 +37,12 @@ MENU = [
     ("home", "Home", "house", [
         ("Dashboard", "layout-dashboard", [("dashboard.html", "Dashboard", "layout-dashboard")]),
     ]),
-    ("library", "Library", "library", [
-        ("TV", "tv", [("library-tv.html", "My library", "library"), ("library-tv-networks.html", "Networks", "layers")]),
-        ("Films", "film", [("library-films.html", "My library", "library"), ("library-films-collections.html", "Collections", "layers")]),
+    # One order everywhere: Films, TV, Music, Radio, Books, Audiobooks (owner, 30 December 2026, DASH-943).
+    ("library", "Your media", "library", [
+        ("Films", "film", [("library-films.html", "My library", "library"), ("library-films-collections.html", "Collections", "layers"),
+                            ("upcoming.html", "Coming up", "calendar-days")]),
+        ("TV", "tv", [("library-tv.html", "My library", "library"), ("library-tv-networks.html", "Networks", "layers"),
+                         ("upcoming.html", "Coming up", "calendar-days")]),
         ("Music", "music", [("library-music.html", "My library", "library")]),
         ("Radio", "radio", [("library-radio.html", "My library", "library"), ("library-radio-stations.html", "Stations", "radio")]),
         ("Books", "book-open", [("library-books.html", "My library", "library"), ("library-books-series.html", "Series", "layers"),
@@ -49,33 +52,29 @@ MENU = [
                                       ("library-audiobooks-authors.html", "Authors", "users"),
                                       ("library-audiobooks-narrators.html", "Narrators", "mic")]),  # DASH-261
     ]),
-    ("discover", "Discover", "compass", [
+    ("discover", "Find more", "compass", [
+        # One Discover entry: its six media pages are its own level 2 tabs, in the one order (owner, 30 December 2026).
+        ("Discover", "compass", [("discover-films.html", "Films", "film"), ("discover-tv.html", "TV", "tv"),
+                                 ("discover-music.html", "Music", "music"), ("discover-radio.html", "Radio", "radio"),
+                                 ("discover-books.html", "Books", "book-open"), ("discover-audiobooks.html", "Audiobooks", "headphones")]),
         # Search the sites directly (DASH-213): a page people come back to, so its own page under Search.
-        ("Search", "search", [("search.html", "Search", "search"), ("search-sites.html", "Search the sites", "globe")]),
-        # One item for each area, each with its own feeds (owner, 12 November 2026). Trending is in Films and TV now.
-        ("Films", "film", [("discover-films.html", "Films", "film")]),
-        ("TV", "tv", [("discover-tv.html", "TV", "tv")]),
-        ("Music", "music", [("discover-music.html", "Music", "music")]),
-        ("Radio", "radio", [("discover-radio.html", "Radio", "radio")]),
-        ("Books", "book-open", [("discover-books.html", "Books", "book-open")]),
-        ("Audiobooks", "headphones", [("discover-audiobooks.html", "Audiobooks", "headphones")]),
-        ("Coming up", "calendar-days", [("upcoming.html", "Coming up", "calendar-days")]),
-        ("On demand history", "history", [("discover-ondemand.html", "On demand history", "history")]),
+        ("Search all", "search", [("search.html", "Search", "search"), ("search-sites.html", "Search the sites", "globe")]),
         # A Discover page a plug-in adds (API 1.29, DASH-840): hidden until a plug-in with one is added; common.js names it
         ("Plug-in pages", "puzzle", [("discover-plugin.html", "Plug-in pages", "puzzle")]),
     ]),
-    ("activity", "Activity", "activity", [
-        ("Downloads", "download", [("downloads.html", "Queue", "download"), ("downloads-finished.html", "Recently finished", "history"),
-                                   ("downloads-direct.html", "From a link", "link")]),
+    ("activity", "Downloads", "download", [
+        ("Queue", "download", [("downloads.html", "Queue", "download"), ("downloads-finished.html", "Recently finished", "history"),
+                               ("downloads-direct.html", "From a link", "link")]),
         # A level 2 item for each media type, with Missing and Below the quality wanted as tabs (12 November 2026)
         # All wanted first (DASH-759, 12 December 2026): a card for each type, with Search again for everything
         ("Wanted", "list-checks", [("wanted-all.html", "All wanted", "list-checks"), ("wanted-films.html", "Films", "film"), ("wanted-tv.html", "TV", "tv"),
                                    ("wanted-music.html", "Music", "music"), ("wanted-books.html", "Books", "book-open"),
                                    ("wanted-audiobooks.html", "Audiobooks", "headphones")]),
         ("Requests", "inbox", [("downloads-requests.html", "Requests", "inbox"), ("downloads-issues.html", "Issues", "circle-alert")]),
-        ("History", "history", [("history.html", "History", "history"), ("history-apps.html", "Across apps", "layout-grid")]),
+        ("History", "history", [("history.html", "History", "history"), ("history-apps.html", "Across apps", "layout-grid"),
+                                ("discover-ondemand.html", "On demand history", "calendar-clock")]),
     ]),
-    ("system", "System", "server", [
+    ("system", "Your server", "server", [
         ("Overview", "layout-dashboard", [("system.html", "Overview", "layout-dashboard"), ("system-monitor.html", "Monitor", "gauge"),
                                                                                    ("system-busy.html", "Busy now", "activity")]),
         ("Apps", "layout-grid", [("index.html", "Apps", "layout-grid"), ("apps-services.html", "Other services", "server-cog"),
@@ -83,8 +82,9 @@ MENU = [
         ("Storage", "hard-drive", [("system-storage.html", "Storage", "hard-drive"), ("system-pool.html", "Pool", "layers"),
                                    ("system-disks.html", "Disk health", "heart-pulse")]),
         ("Network", "network", [("system-network.html", "Network", "network")]),
-        ("Clean up", "trash-2", [("system-cleanup.html", "What is left over", "trash-2"), ("system-holding.html", "Holding folder", "archive")]),
-        ("Logs", "scroll-text", [("system-logs.html", "Logs", "scroll-text")]),
+        ("Logs and clean up", "scroll-text", [("system-logs.html", "Logs", "scroll-text"),
+                                              ("system-cleanup.html", "What is left over", "trash-2"),
+                                              ("system-holding.html", "Holding folder", "archive")]),
     ]),
     ("settings", "Settings", "settings", [
         # The Settings home (DASH-777, owner, 15 December 2026): search and the eight groups in the wizard's order. The rest of
@@ -266,7 +266,7 @@ PAGES = {}
 for key, _, _, items in MENU:
     for n, (_, _, pages) in enumerate(items):
         for page, _, _ in pages:
-            PAGES[page] = (key, n)
+            PAGES.setdefault(page, (key, n))  # a page that is a tab of two items (Coming up) belongs to the first
 # Pages with no tab of their own show the page they open from as current: the guides open from Settings,
 # General, and Copy settings from Manage apps.
 TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "settings-tdarr.html": "settings-plugins.html", "settings-bazarr.html": "settings-reelix.html", "settings-janitorr.html": "settings.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
@@ -370,6 +370,22 @@ DISPLAY_PANEL = '''<template id="display-panel">
 DISPLAY_MARKER = "<!-- display-panel -->"
 
 
+def side_group(k, label, ic, items, key, at, page_current):
+    """One group of the side menu: <details name> so the browser keeps one open at a time; the current page's group starts open."""
+    here = k == key
+    links = "".join(
+        f'<li{plugin_attr(pages[0][0])}><a class="side-nav__link" href="/{pages[0][0]}"{" aria-current=\"page\"" if here and n == at else ""}>'
+        f'{icon(i2, 18)}<span class="side-nav__label">{l}</span></a></li>'
+        for n, (l, i2, pages) in enumerate(items))
+    count = sum(1 for _, _, pages in items if not plugin_attr(pages[0][0]))
+    chev = icon("chevron-down", 16)
+    return (f'<details class="side-nav__group" name="side-nav"{" open data-current" if here else ""}>'
+            f'<summary><span class="side-nav__count" aria-hidden="true">{count}</span><span class="side-nav__icon">{icon(ic, 20)}</span>'
+            f'<span class="side-nav__label">{label}<span class="visually-hidden">, <span data-side-nav-pages>{count}</span> pages</span></span>'
+            f'<span class="side-nav__chev" aria-hidden="true">{chev}</span></summary>'
+            f'<ul class="side-nav__list">{links}</ul></details>')
+
+
 def shell(current):
     page = current
     key, at = PAGES[current]
@@ -378,9 +394,7 @@ def shell(current):
     section = next(s for s in MENU if s[0] == key)
     level1 = section[3]
 
-    rail_links = "".join(f'<a href="/{items[0][2][0][0]}"{" aria-current=\"page\"" if k == key else ""}>{icon(ic, 24)}<span>{label}</span></a>'
-                         for k, label, ic, items in MENU)
-    level1_tabs = "\n        ".join(tab(pages[0][0], label, ic, n == at) for n, (label, ic, pages) in enumerate(level1))
+    groups = "\n    ".join(side_group(k, label, ic, items, key, at, current) for k, label, ic, items in MENU)
     level2 = ""
     label, _, pages = level1[at]
     if len(pages) > 1:
@@ -392,65 +406,37 @@ def shell(current):
     </nav>
   </div>'''
 
-    # Phone menu: the five sections, each with its level 1 pages and their icons.
-    phone_sections = []
-    for k, s_label, ic, items in MENU:
-        open_ = k == key
-        links = "\n            ".join(
-            f'<li{plugin_attr(pages[0][0])}><a href="/{pages[0][0]}"{" aria-current=\"page\"" if open_ and n == at else ""}>{icon(i2, 18)}<span>{l}</span></a></li>'
-            for n, (l, i2, pages) in enumerate(items))
-        phone_sections.append(f'''<div class="phone-menu__section"{" data-current" if open_ else ""}>
-          <button type="button" aria-expanded="{"true" if open_ else "false"}" aria-controls="phone-sub-{k}">{icon(ic, 20)}<span>{s_label}</span>{icon("chevron-right", 18).replace('aria-hidden', 'class="phone-menu__chevron" aria-hidden')}</button>
-          <ul id="phone-sub-{k}"{"" if open_ else " hidden"}>
-            {links}
-          </ul>
-        </div>''')
-    phone_sections = "\n        ".join(phone_sections)
-
+    # The side menu (DASH-943, owner, 30 December 2026): every page, grouped by task, with Search at the top. On phones it is the
+    # drawer from the Menu button. Header row 1: the server's name, then Help, Plug-in store, Feedback, Display and the person's
+    # own settings (Display stays a button beside them, as an icon, so the row stays short).
     return f'''<a class="skip-link" href="#main">Skip to main content</a>
-<nav class="rail" aria-label="Side menu">
-  <a class="rail__brand" href="/{HOME}">{LOGO.format(s=32)}<span class="rail__name">Starboard</span></a>
-  {rail_links}
-  <div class="rail__end">
-    <button type="button" class="rail__feedback" data-feedback-open hidden>{icon("message-square-warning", 24)}<span>Feedback</span><span class="visually-hidden"> (send feedback)</span></button>
-    <button type="button" class="rail__signout" data-sign-out>{icon("log-out", 24)}<span>Sign out</span></button>
-    <a class="rail__version" href="/settings-updates.html" data-version-link><span class="update-dot" data-update-available hidden aria-hidden="true"></span><span data-version-short></span></a>
+<nav class="side-nav" id="side-nav" aria-label="Side menu" data-side-nav data-fold-key="starboard.side-menu-folded">
+  <div class="side-nav__top">
+    <a class="side-nav__brand" href="/{HOME}">{LOGO.format(s=28)}<span class="side-nav__brand-name">Starboard</span></a>
+    <button type="button" class="icon-btn side-nav__fold" data-side-nav-fold aria-expanded="true" aria-controls="side-nav" title="Fold the menu"><span class="i-fold">{icon("panel-left-close", 20)}</span><span class="i-unfold">{icon("panel-left-open", 20)}</span><span class="visually-hidden">Fold the menu</span></button>
+  </div>
+  {search_form("side-search-input", "side-nav__search search-field", "side-search")}
+    {groups}
+  <div class="side-nav__end">
+    <button type="button" class="side-nav__tool" data-sign-out>{icon("log-out", 20)}<span class="side-nav__label">Sign out</span></button>
+    <a class="side-nav__version" href="/settings-updates.html" data-version-link><span class="update-dot" data-update-available hidden aria-hidden="true"></span><span data-version-short></span></a>
   </div>
 </nav>
+<div class="side-nav__backdrop" data-side-nav-backdrop hidden></div>
 <header class="site-header">
   <div class="site-header__bar">
-    <button type="button" class="icon-btn phone-menu-button" data-phone-menu-open aria-expanded="false" aria-controls="phone-menu">{icon("menu", 20)}<span class="visually-hidden">Menu</span></button>
+    <button type="button" class="icon-btn phone-menu-button" data-side-nav-open aria-expanded="false" aria-controls="side-nav">{icon("menu", 20)}<span class="visually-hidden">Menu</span></button>
     <a class="site-header__brand" href="/{HOME}">{LOGO.format(s=28)}<span>Starboard</span></a>
     <span class="site-header__server" data-server-name hidden></span>
-    <nav class="menu-tabs" id="main-nav" aria-label="{section[1]}">
-        {level1_tabs}
-    </nav>
-    {search_form("header-search-input", "site-header__search search-field", "header-search")}
     <div class="site-header__actions">
-      <button type="button" class="icon-btn site-header__search-btn" data-search-open aria-controls="header-search" aria-expanded="false">{icon("search", 20)}<span class="visually-hidden">Search</span></button>
       <a class="icon-btn" href="{HELP_BASE}{help_page(help_path)}" target="_blank" rel="noopener noreferrer" data-help-link>{icon("help-new-tab", 20)}<span class="label">Help</span><span class="visually-hidden"> with {help_about} (opens in a new tab)</span></a>
-      <button type="button" class="icon-btn" data-display-toggle aria-haspopup="dialog" aria-expanded="false">{icon("sun", 20)}<span class="label">Display</span></button>
+      <a class="icon-btn" href="/settings-plugins-catalogue.html">{icon("store", 20)}<span class="label">Plug-in store</span></a>
+      <button type="button" class="icon-btn" data-feedback-open hidden>{icon("message-square-text", 20)}<span class="label">Feedback</span><span class="visually-hidden"> (send feedback)</span></button>
+      <button type="button" class="icon-btn" data-display-toggle aria-haspopup="dialog" aria-expanded="false">{icon("sun", 20)}<span class="visually-hidden">Display</span></button>
+      <a class="icon-btn" href="/settings-security-password.html" aria-label="Your settings" title="Your settings">{icon("circle-user-round", 22)}</a>
     </div>
   </div>{level2}
 </header>
-<div class="side-panel-layer" id="phone-menu" hidden>
-  <div class="side-panel-backdrop"></div>
-  <nav class="phone-menu" aria-label="Menu">
-    <div class="panel-header">
-      <span class="panel-header__brand">{LOGO.format(s=24)}<span>Starboard</span></span>
-      <button type="button" class="icon-btn" data-closes aria-label="Close menu">{icon("x", 20)}</button>
-    </div>
-    {search_form("phone-search-input", "phone-menu__search search-field")}
-    <div class="phone-menu__sections">
-        {phone_sections}
-    </div>
-    <button type="button" class="phone-menu__feedback" data-feedback-open hidden>{icon("message-square-warning", 20)}<span>Send feedback</span></button>
-    <div class="phone-menu__foot">
-      <span class="version-label" data-version></span>
-      <button type="button" class="btn btn--quiet" data-sign-out>{icon("log-out", 18)}<span>Sign out</span></button>
-    </div>
-  </nav>
-</div>
 <!-- Display and accessibility: a slide-out (common.js builds it from this template when Display is pressed). -->
 {DISPLAY_PANEL}
 <div id="announcer" class="visually-hidden" aria-live="polite"></div>

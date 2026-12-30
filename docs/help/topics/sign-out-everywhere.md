@@ -27,8 +27,8 @@ Starboard signs everyone out and shows the sign-in page. Everyone needs the pass
 ## Things to note
 
 - Starboard asks for the password so that someone using a browser you left signed in cannot sign everyone out.
-- To sign out only the browser you are using, select **Sign out** instead. It is in the header of every
-  Settings page, and in the phone menu.
+- To sign out only the browser you are using, select **Sign out** instead. It is at the foot of the side menu,
+  and at the foot of the menu on a phone.
 - Sign-ins survive a restart of Starboard or the server, so a restart does not sign anyone out.
 - If you think someone else knows the password, [change your password](change-your-password.md) instead.
   That also signs out everyone else.

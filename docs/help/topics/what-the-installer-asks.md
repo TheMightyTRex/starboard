@@ -33,12 +33,12 @@ set-up in the browser or the terminal asks about folders, Live TV and disk healt
 | Question | What it is for | What it means for your computer | Recommended when new | Change it |
 |---|---|---|---|---|
 | **Can phones and other computers on your home network open Starboard?** | Phones and computers at home can open Starboard, with your password | Starboard listens on your network, behind your password | Yes | **Settings**, **Security**, or `--local-only` on a new install |
-| **Give Starboard access to Docker?** | **System**, **Apps**, **Updates**, and starting the apps that **Install apps** sets up | Docker's socket is shared with Starboard: full control of Docker, so of the computer | No | `--docker`, `--no-docker` |
-| **Show each app's processor and memory use?** | **System**, **Monitor**: each app's processor and memory | `/sys/fs/cgroup` is shared read-only; two small files for each app are read while Monitor is open | No | `--app-use`, `--no-app-use` |
+| **Give Starboard access to Docker?** | **Your server**, **Apps**, **Updates**, and starting the apps that **Install apps** sets up | Docker's socket is shared with Starboard: full control of Docker, so of the computer | No | `--docker`, `--no-docker` |
+| **Show each app's processor and memory use?** | **Your server**, **Overview**, **Monitor**: each app's processor and memory | `/sys/fs/cgroup` is shared read-only; two small files for each app are read while Monitor is open | No | `--app-use`, `--no-app-use` |
 | **Give Starboard a Live TV folder?** | Free Live TV channels and guides for Jellyfin | Jellyfin's Live TV folder is shared; Starboard writes playlists, guides and logos there while Live TV is active | None | `--livetv-folder /path`, `--no-livetv` |
-| **Choose folders to show?** | **System**, **Storage**: free space. Enter one folder per line, such as `Media=/mnt/media`, then press Enter on an empty line | Each folder is shared read-only; Starboard reads sizes, not files | None | `--disk Name=/path`, `--no-disks` |
-| **Set up Disk health reports?** | **System**, **Disk health**: each disk's health report | Runs `deploy/install-smart.sh` with `sudo`: a timer reads each disk every 30 minutes as root and saves the reports in `./smart` | No | `--disk-health`, `--no-disk-health` |
-| **Set up Disk pools?** | **System**, **Pool**: join disks into one folder | Installs a small helper with `sudo` that changes disks only from a fixed list of actions, after a check | No | Answer **Set up Disk pools?** again |
+| **Choose folders to show?** | **Your server**, **Storage**: free space. Enter one folder per line, such as `Media=/mnt/media`, then press Enter on an empty line | Each folder is shared read-only; Starboard reads sizes, not files | None | `--disk Name=/path`, `--no-disks` |
+| **Set up Disk health reports?** | **Your server**, **Storage**, **Disk health**: each disk's health report | Runs `deploy/install-smart.sh` with `sudo`: a timer reads each disk every 30 minutes as root and saves the reports in `./smart` | No | `--disk-health`, `--no-disk-health` |
+| **Set up Disk pools?** | **Your server**, **Storage**, **Pool**: join disks into one folder | Installs a small helper with `sudo` that changes disks only from a fixed list of actions, after a check | No | Answer **Set up Disk pools?** again |
 
 Docker access is what lets Starboard start and update your media apps for you. Answer yes if you want that, and keep
 your Starboard password safe: anyone who can sign in could then control Docker.

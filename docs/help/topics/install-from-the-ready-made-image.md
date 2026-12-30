@@ -97,7 +97,7 @@ that explains it. To turn one on, follow
 
 - **Folders for System, Storage:** shows how full your disks are. You need two lines: the `STARBOARD_DISKS` line,
   and one line for each folder under `volumes`, such as `/mnt/media:/disks/media:ro`. The `:ro` means read-only.
-- **The Docker socket:** lets **System**, **Apps**, **Updates** update your other apps, and lets Starboard find their
+- **The Docker socket:** lets **Your server**, **Apps**, **Updates** update your other apps, and lets Starboard find their
   API keys. This gives Starboard full control of Docker, which is the same as full control of the computer; leave it
   out if you are unsure. It needs three lines: the `docker.sock` line, and the `group_add:` line with your own number
   under it. This command prints it:

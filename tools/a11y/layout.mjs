@@ -40,7 +40,7 @@ async function settle() {
 async function prefs(text, spacing, theme, contrast) {
   await page.evaluate(([text, spacing, theme, contrast]) => {
     // Send feedback is on in the example data on some pages only: show it everywhere, as its longest case.
-    document.querySelectorAll(".rail__feedback").forEach((b) => { b.hidden = false; });
+    document.querySelectorAll("[data-feedback-open]").forEach((b) => { b.hidden = false; });
     applyPrefs({ ...readPrefs(), text, spacing, theme, contrast });
   }, [text, spacing, theme, contrast]);
   await page.evaluate(() => document.fonts.ready);
@@ -54,10 +54,10 @@ const measure = () => page.evaluate(() => {
   const name = (e) => (e.getAttribute("aria-label") || e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30);
   const textNodes = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); const n = []; while (w.nextNode()) n.push(w.currentNode); return n; };
   // Side menu.
-  const rail = document.querySelector(".rail");
+  const rail = document.querySelector(".side-nav");
   if (shown(rail)) {
     const box = rail.getBoundingClientRect();
-    const items = [...rail.querySelectorAll(":scope > *:not(.rail__end), .rail__end > *")].filter(shown);
+    const items = [...rail.querySelectorAll(".side-nav__top, .side-nav__search, summary, .side-nav__link, .side-nav__end > *")].filter(shown);
     for (const item of items) {
       for (const node of textNodes(item).filter((n) => n.textContent.trim() && !n.parentElement.closest(".visually-hidden"))) {
         for (const m of node.textContent.matchAll(/\S+/g)) {
@@ -112,13 +112,7 @@ const measure = () => page.evaluate(() => {
         if (r.left < n.left - 1 || r.right > n.right + 1) out.push(["H2", `${nav.getAttribute("aria-label")} menu: ${name(a)} is cut off (${Math.round(Math.max(0, Math.min(r.right, n.right) - Math.max(r.left, n.left)))} of ${Math.round(r.width)}px show)`]);
       }
     }
-    const input = document.querySelector("#header-search-input");
-    if (shown(input) && input.closest(".site-header__search") && shown(input.closest(".site-header__search"))) {
-      const size = parseFloat(getComputedStyle(input).fontSize);
-      const w = input.clientWidth;
-      if (w < Math.max(150, 6 * size)) out.push(["H3", `the search field is ${w}px wide (at least ${Math.round(Math.max(150, 6 * size))}px needed at this text size)`]);
-    }
-    if (hidden && !shown(document.querySelector("[data-phone-menu-open]"))) out.push(["H5", "header menu items are hidden and there is no Menu button"]);
+    if (hidden && !shown(document.querySelector("[data-side-nav-open]"))) out.push(["H5", "header menu items are hidden and there is no Menu button"]);
   }
   if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push(["H4", `the page scrolls sideways by ${document.scrollingElement.scrollWidth - innerWidth}px`]);
   return out;

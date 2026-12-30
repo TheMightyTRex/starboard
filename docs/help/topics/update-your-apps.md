@@ -3,7 +3,7 @@
 
 # Update your apps
 
-**System**, **Apps**, **Updates** checks whether each app has a newer version, and installs it for you. Each app
+**Your server**, **Apps**, **Updates** checks whether each app has a newer version, and installs it for you. Each app
 restarts for a moment while it updates, and so does anything that depends on it.
 
 ## Before you begin
@@ -15,7 +15,7 @@ restarts for a moment while it updates, and so does anything that depends on it.
 
 ## Steps
 
-1. Go to **System**, then **Apps**, then **Updates**. The page lists each app's **Image**, **Installed**
+1. Go to **Your server**, then **Apps**, then **Updates**. The page lists each app's **Image**, **Installed**
    version, **Latest** version and **Status**.
 2. Select **Check now**. Starboard asks where each app's downloads come
    from whether there is a newer version. This can take a minute.

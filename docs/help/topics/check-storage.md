@@ -19,7 +19,7 @@ these ways:
 
 ## Steps
 
-1. Go to **System**, then **Storage**.
+1. Go to **Your server**, then **Storage**.
 2. Read the tiles: **Total space**, how much is **Used**, and how many folders are over 90% full.
 
    ![System, Storage, with the tiles (step 2) outlined, with example data](../images/check-storage-1-tiles.png)

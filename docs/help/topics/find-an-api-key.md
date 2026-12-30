@@ -55,7 +55,7 @@ The hint under **API key** in Starboard also says where the key is for the kind 
 ## Things to note
 
 - Jellyfin and Audiobookshelf keys are optional. Jellyfin's key adds what is playing and what was added to
-  **System**. Emby and Plex need theirs to show libraries, what is playing and what was added. Audiobookshelf's key is needed only to
+  **Your server**. Emby and Plex need theirs to show libraries, what is playing and what was added. Audiobookshelf's key is needed only to
   [copy listening progress](copy-listening-progress.md).
 - **Other app** has no API key. Starboard only checks that its page answers.
 - With Docker access, **Search for new apps** can read the keys of Sonarr, Radarr, Lidarr, Readarr, Prowlarr,

@@ -144,10 +144,10 @@ console.log("\n== FB-01 Send feedback (Snaglist)");
 const fbBefore = (await api("/api/config")).ux_notes;
 await api("/api/config/general", { method: "PUT", body: { ux_notes: true } });
 await open("index.html");
-// Pages with the side menu open it from Feedback in the menu (DASH-292); Snaglist's own corner button is not shown.
-const inMenu = page.locator(".rail__feedback");
+// Feedback is a button in the header (DASH-943, it was in the side menu); Snaglist's own corner button is not shown.
+const inMenu = page.locator(".site-header [data-feedback-open]");
 await inMenu.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
-check("FB-01", "Feedback is in the side menu", await inMenu.isVisible());
+check("FB-01", "Feedback is in the header", await inMenu.isVisible());
 check("FB-01", "no corner button over the page", await page.locator("snag-list button", { hasText: "Send feedback" }).count() === 0);
 await inMenu.click().catch(() => {});
 const go = page.locator("snag-list button", { hasText: /^Continue$/ });
@@ -167,7 +167,7 @@ check("FB-01", "Settings, General, Backup/Logs lists it", await page.locator("#f
 for (const n of saved) await api("/api/ux-notes/remove", { method: "POST", body: { id: n.id } });
 await api("/api/config/general", { method: "PUT", body: { ux_notes: false } });
 await open("index.html");
-check("FB-01", "turned off, it is gone", await page.locator("snag-list").count() === 0 && !(await page.locator(".rail__feedback").isVisible()));
+check("FB-01", "turned off, it is gone", await page.locator("snag-list").count() === 0 && !(await page.locator(".site-header [data-feedback-open]").isVisible()));
 await api("/api/config/general", { method: "PUT", body: { ux_notes: fbBefore } });  // on by default since 0.15.2
 
 // WZ-01: Still to set up, one step at a time, each Starboard step set up inside the slide-out (DASH-289)
@@ -181,7 +181,7 @@ await stepFrame.waitFor({ timeout: 5000 }).catch(() => {});
 check("WZ-01", "the step's own page is in the slide-out", await stepFrame.count() === 1);
 const inside = page.frameLocator("#side-panel .wizard-frame");
 await inside.locator("#main").waitFor({ timeout: 8000 }).catch(() => {});
-check("WZ-01", "it shows without the menus", await inside.locator("html.in-panel").count() === 1 && !(await inside.locator(".rail").isVisible().catch(() => true)));
+check("WZ-01", "it shows without the menus", await inside.locator("html.in-panel").count() === 1 && !(await inside.locator(".side-nav").isVisible().catch(() => true)));
 check("WZ-01", "no second wizard or Send feedback inside", await inside.locator("#side-panel, snag-list").count() === 0);
 const firstStep = await page.locator("#side-panel h3").textContent();
 await page.locator("#side-panel .side-panel__foot button", { hasText: /^Skip$/ }).click().catch(() => {});
@@ -570,13 +570,11 @@ await api("/api/config/general", { method: "PUT", body: { infinite_scroll: gener
 
 console.log("\n== SRCH-01 Search");
 await open("index.html");
-// 12 November 2026: Search left the side menu (phones keep it in their menu); the search box has its own button.
-check("SRCH-01", "Search is not in the side menu", await page.locator("nav.rail .rail__search").count() === 0);
-const searchBtn = page.locator("#header-search .search-field__btn");
-const vw = page.viewportSize()?.width || 1280;
-if (vw < 1200) await page.locator("[data-search-open]").click();
+// 30 December 2026 (DASH-943): Search is at the top of the side menu again, the header has no search box; it is the same form.
+check("SRCH-01", "Search is at the top of the side menu", await page.locator("nav.side-nav #side-search").count() === 1 && await page.locator("#header-search").count() === 0);
+const searchBtn = page.locator("#side-search .search-field__btn");
 check("SRCH-01", "the search box has a Search button you can see", await searchBtn.isVisible());
-await page.locator("#header-search-input").fill("harbour");
+await page.locator("#side-search-input").fill("harbour");
 await searchBtn.click();
 await page.waitForURL(/search\.html\?q=harbour/, { timeout: 5000 }).catch(() => {});
 check("SRCH-01", "the Search button opens the Search page with the words", /search\.html\?q=harbour/.test(page.url()));
@@ -627,10 +625,12 @@ check("SRCH-03", "the row says Added to Music, with focus on it", await page.loc
   && await page.evaluate(() => document.activeElement?.closest('[data-kind="music"]') !== null));
 await page.setViewportSize({ width: 375, height: 812 });
 await open("index.html");
-check("SRCH-01", "on a phone, the header search button stays", await page.locator(".site-header__search-btn[data-search-open]").isVisible());
-await page.locator("[data-phone-menu-open]").click();
-check("SRCH-01", "and the menu keeps its search field", await page.locator("#phone-search-input").isVisible());
+check("SRCH-01", "on a phone, the menu is shut and the Menu button opens it", !(await page.locator("#side-search-input").isVisible()) && await page.locator("[data-side-nav-open]").isVisible());
+await page.locator("[data-side-nav-open]").click();
+check("SRCH-01", "and the menu has its search field at the top", await page.locator("#side-search-input").isVisible());
 await page.keyboard.press("Escape");
+await page.locator("#side-search-input").waitFor({ state: "hidden", timeout: 2000 }).catch(() => {});  // the drawer slides shut in 200 ms
+check("SRCH-01", "Escape shuts the menu and focus returns to the Menu button", !(await page.locator("#side-search-input").isVisible()) && await page.evaluate(() => document.activeElement?.hasAttribute("data-side-nav-open")));
 await page.setViewportSize({ width: 1280, height: 860 });
 
 // SRCH-02: Search the sites directly (DASH-213)
@@ -1053,7 +1053,7 @@ check("TAB-01", "choosing a tab shows its topic", (await page.locator("#topic-ta
 await page.keyboard.press("ArrowRight");
 check("TAB-01", "the arrow keys move to the next tab", (await page.locator("#topic-tabs [role=tab]").nth(2).getAttribute("aria-selected")) === "true");
 check("TAB-01", "Advanced settings is a switch in the heading", (await page.locator(".page-head #advanced-switch").count()) === 1);
-check("TAB-01", "Sign out is in the side menu", (await page.locator(".rail [data-sign-out]").count()) === 1);
+check("TAB-01", "Sign out is in the side menu", (await page.locator(".side-nav [data-sign-out]").count()) === 1);
 await page.evaluate(() => localStorage.setItem("starboard.topic-tabs", "off"));
 
 // DASH-104: the version at the bottom of the side menu; the footer's links in the design system's order, with
@@ -1062,11 +1062,9 @@ console.log("\n== FOOT Footer and version");
 await open("index.html");
 // 0.19.1 (owner): the version is a link to Settings, Updates, with a gently pulsing dot above it when an update is out.
 check("FOOT-01", "the version at the bottom of the side menu links to Settings, Updates",
-  /^(Starboard version )?v\d+\.\d+\.\d+(, update available: version \d+\.\d+\.\d+)?$/.test((await page.locator(".rail__end a.rail__version [data-version-short]").textContent()).trim())
-  && (await page.locator(".rail__end a.rail__version").getAttribute("href")) === "/settings-updates.html");
-const footLinks = await page.locator(".site-footer .site-footer__links a").evaluateAll((as) => as.map((a) => a.childNodes[0].textContent.trim()));
-check("FOOT-01", "the footer links are Help, Discord support server, Plug-in store, Release notes, GitHub repository, About, Updates",
-  footLinks.join("|") === "Help|Discord support server|Plug-in store|Release notes|GitHub repository|About|Updates", footLinks.join(", "));
+  /^(Starboard version )?v\d+\.\d+\.\d+(, update available: version \d+\.\d+\.\d+)?$/.test((await page.locator(".side-nav__end a.side-nav__version [data-version-short]").textContent()).trim())
+  && (await page.locator(".side-nav__end a.side-nav__version").getAttribute("href")) === "/settings-updates.html");
+check("FOOT-01", "the footer has no links of its own: they moved to the header and About", (await page.locator(".site-footer .site-footer__links").count()) === 0);
 const maker = page.locator(".site-footer > a.site-footer__maker");
 check("FOOT-01", "TheMightyTRexUK is on the right, one link to the GitHub profile, with the dinosaur mark",
   (await maker.count()) === 1 && (await maker.getAttribute("href")) === "https://github.com/TheMightyTRex"
@@ -1074,12 +1072,11 @@ check("FOOT-01", "TheMightyTRexUK is on the right, one link to the GitHub profil
 const footBox = await page.locator(".site-footer").boundingBox(), mainBox = await page.locator("main").boundingBox();
 check("FOOT-01", "the footer is under the page's own part", !!(footBox && mainBox && footBox.y >= mainBox.y + mainBox.height - 1));
 const upgradeText = (latest) => page.evaluate((l) => {
-  document.querySelector(".site-footer")?.remove();
   showVersion("0.16.5", "TheMightyTRex/starboard", l);
-  return document.querySelector("[data-footer-updates]").textContent;
+  return document.querySelector(".side-nav__version").textContent;
 }, latest);
-check("FOOT-02", "Updates says Update available when a newer release is out", /Updates, ?Update available/.test(await upgradeText("99.0.0")));
-check("FOOT-02", "and says nothing more when Starboard is up to date", (await upgradeText("0.16.5")).trim() === "Updates");
+check("FOOT-02", "the version says Update available when a newer release is out", /update available/i.test(await upgradeText("99.0.0")));
+check("FOOT-02", "and says nothing more when Starboard is up to date", !/update available/i.test(await upgradeText("0.16.5")));
 const signedOut = await (await browser.newContext()).newPage();
 await signedOut.goto(`${base}/login.html`, { waitUntil: "networkidle" });
 await signedOut.waitForTimeout(500);

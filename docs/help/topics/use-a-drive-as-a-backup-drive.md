@@ -32,7 +32,7 @@ matters somewhere else. Read [Pools are not backups](../basics/what-is-a-drive-p
 
 ## Steps
 
-1. Go to **System**, then **Storage**, then **Pool**, and select **Add a disk**.
+1. Go to **Your server**, then **Storage**, then **Pool**, and select **Add a disk**.
 
    ![System, Storage, Pool, with Add a disk (step 1) outlined, with example data](../images/use-a-drive-as-a-backup-drive-1-add.png)
 

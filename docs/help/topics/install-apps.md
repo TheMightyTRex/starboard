@@ -23,7 +23,7 @@ and other choices are in [Other installs and choices](#other-installs-and-choice
 
 ## Steps
 
-1. Go to **System**, then **Apps**, then **Install apps**. If your server is set up already, the page lists what is
+1. Go to **Your server**, then **Apps**, then **Install apps**. If your server is set up already, the page lists what is
    installed. Select **Run the set-up again**, or **Add** beside an app under 'You can add'.
 2. On **Start here**, read how the apps work together, then select **Begin**.
 3. On **What to set up**, under **What to install**, keep **Basics (recommended)**. It has Reelix Lite, Jellyfin,

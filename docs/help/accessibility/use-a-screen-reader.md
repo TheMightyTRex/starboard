@@ -53,7 +53,7 @@ they close. A dialog that would delete something starts on **Cancel**. Read
 Tables have a caption and header cells, so a screen reader names the column and row of each cell. On a phone, wide
 tables are shown as a list of cards instead, with each value named.
 
-Each chart, such as those on **System**, then **Monitor**, has a sentence that says what it shows. Reach it with Tab.
+Each chart, such as those on **Your server**, then **Overview**, then **Monitor**, has a sentence that says what it shows. Reach it with Tab.
 The Left and Right arrow keys then move from reading to reading, and Home and End go to the first and last.
 Under each chart, **Show as a table** shows every reading as a table, so no value depends on pointing at the chart.
 

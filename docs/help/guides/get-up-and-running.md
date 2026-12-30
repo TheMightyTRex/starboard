@@ -106,7 +106,7 @@ to connect them. If you chose your apps in step 5, they are already running: go 
 [Build a media server from nothing](build-a-media-server-from-nothing.md). The dashboard's **Still to set up** list
 shows what is left: read [Finish what is still to set up](../topics/finish-setting-up.md).
 
-**It worked when** you search for something, add it and find it in **Activity**, **Downloads**, **Queue**.
+**It worked when** you search for something, add it and find it in **Downloads**, **Queue**.
 
 ## What next
 

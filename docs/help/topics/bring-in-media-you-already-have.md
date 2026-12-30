@@ -9,7 +9,7 @@ disk, a network share, OneDrive or Google Drive. Nothing where your media is now
 Starboard only reads it.
 
 You can do it as you set up Starboard, as an optional step after you choose where your media goes. Or do it later from
-**Library**, **Bring in media**, or **Still to set up** on the dashboard.
+**Your media**, **Bring in media**, or **Still to set up** on the dashboard.
 
 ## Before you begin
 
@@ -19,7 +19,7 @@ You can do it as you set up Starboard, as an optional step after you choose wher
 
 ## Steps
 
-1. Go to **Library**, then select **Bring in media**. In the set-up, the step comes after **Storage**.
+1. Go to **Your media**, then select **Bring in media**. In the set-up, the step comes after **Storage**.
 2. **Where your media is:** select **Add a source**. Choose a place: **This computer**, one of your disks, a
    network share, **Another network share** to add one, or OneDrive or Google Drive. Open folders until you are in the one with your
    media, then select **Use this folder**. Each folder shows its size and what is in it.
@@ -44,7 +44,7 @@ You can do it as you set up Starboard, as an optional step after you choose wher
    Under them, the space needed and what is free. Select **Continue**.
 6. **Copy:** check the table, then select **Start copying**. (In the set-up, the copy starts once the apps are
    running.)
-7. The copy runs in the background, with its progress on the dashboard and in **Activity**, **Downloads**. Select
+7. The copy runs in the background, with its progress on the dashboard and in **Downloads**, **Queue**. Select
    **Pause** to stop it for now and **Carry on** to go on. When it finishes, the report lists what was copied, what
    needs attention and what was left where it is, each with what to do. Select **Got it**.
 
