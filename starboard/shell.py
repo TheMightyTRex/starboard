@@ -397,7 +397,19 @@ def shell(current):
     groups = "\n    ".join(side_group(k, label, ic, items, key, at, current) for k, label, ic, items in MENU)
     level2 = ""
     label, _, pages = level1[at]
-    if len(pages) > 1:
+    if page in ("settings-home.html", "settings-group.html"):
+        # Settings home and its group pages: a Level 2 strip of the eight groups (DASH-970). settings-home.js marks the open group.
+        icons = {l: i for k, _, _, its in MENU if k == "settings" for l, i, _ in its}
+        reg = _registry()
+        links = [("settings-home.html", "All settings", "house")] + [(f"settings-group.html?group={g['id']}", g["title"], icons.get(g["title"], "settings")) for g in reg["groups"]]
+        tabs = "\n      ".join(tab(h, l, ic, h == page) for h, l, ic in links)
+        level2 = f'''
+  <div class="site-header__tabs">
+    <nav class="menu-tabs" aria-label="Settings groups" data-settings-groups>
+      {tabs}
+    </nav>
+  </div>'''
+    elif len(pages) > 1:
         tabs = "\n      ".join(tab(page, l, ic, page == current) for page, l, ic in pages)
         level2 = f'''
   <div class="site-header__tabs">

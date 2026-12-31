@@ -1281,7 +1281,9 @@ function customScreen(p, s) {
             return b;
           }),
           (() => {
-            const more = it.actions.filter((a) => ACTION_WORDS[a] && a !== "test" && a !== "toggle" && a !== "restore");  // attach and pick have buttons of their own
+            // One order in every row menu (DASH-969): Move up, Move down, then the rest, then Remove last, as on Apps and the lists.
+            const rank = (a) => { const i = ["up", "down"].indexOf(a); return a === "remove" ? 99 : i < 0 ? 10 : i; };
+            const more = it.actions.filter((a) => ACTION_WORDS[a] && a !== "test" && a !== "toggle" && a !== "restore").sort((a, b) => rank(a) - rank(b));  // attach and pick have buttons of their own
             if (!more.length) return null;
             let menu = null;
             menu = menuButton(`More for ${it.title}`, more.map((a) => ({ label: (a === "detach" && it.attach?.detach_label) || ACTION_WORDS[a][0], icon: ACTION_WORDS[a][1], danger: a === "remove",
