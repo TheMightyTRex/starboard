@@ -13,11 +13,11 @@ const W_NOUN = { movie: ["film", "films"], episode: ["episode", "episodes"], alb
 
 function wantedTabs() {
   const tabs = [["missing", "Wanted"], ["cutoff", "Below quality"]];
-  const list = el("div", { role: "tablist", "aria-label": "Which list" }, tabs.map(([v, t]) => {
-    const b = el("button", { type: "button", role: "tab", class: "topic-tabs__tab", "aria-selected": String(v === WHICH), "aria-controls": "wanted-list", text: t });
+  const list = el("div", { class: "tabs__list", role: "tablist", "aria-label": "Which list" }, tabs.map(([v, t]) => {
+    const b = el("button", { type: "button", role: "tab", class: "tabs__tab", tabindex: v === WHICH ? "0" : "-1", "aria-selected": String(v === WHICH), "aria-controls": "wanted-list", text: t });
     b.addEventListener("click", () => {
       WHICH = v;
-      $$("[role=tab]", list).forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      $$("[role=tab]", list).forEach((x) => { x.setAttribute("aria-selected", String(x === b)); x.tabIndex = x === b ? 0 : -1; });
       const u = new URL(location.href); if (v === "cutoff") u.searchParams.set("list", "cutoff"); else u.searchParams.delete("list");
       history.replaceState(null, "", u);
       wantedLoad();
@@ -30,7 +30,7 @@ function wantedTabs() {
     if (i < 0) return;
     e.preventDefault(); const n = bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length]; n.focus(); n.click();
   });
-  return el("nav", { class: "topic-tabs", "aria-label": "Which list" }, list);
+  return el("nav", { class: "topic-tabs tabs--overflow", "aria-label": "Which list" }, list);
 }
 
 function wantedRow(w) {
@@ -300,7 +300,7 @@ function wantedSelectAll() {
 
 startPage().then(async () => {
   try { wantedState.paused = (await api("/api/schedule")).mode === "pause"; } catch { wantedState.paused = false; }
-  if (W_KIND) $(".page-head")?.after(wantedTabs());
+  if (W_KIND) { const t = wantedTabs(); $(".page-head")?.after(t); SharedComponents.setupTabsOverflow(t.parentElement); }
   $("#select-all").addEventListener("change", wantedSelectAll);
   // Find all wanted (26 November 2026): the Wanted list uses the same counted, limited search as the Library tabs; the
   // Below quality list keeps its own whole-list search.

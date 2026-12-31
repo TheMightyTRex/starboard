@@ -99,22 +99,20 @@ const measure = () => page.evaluate(() => {
       }
     }
     let hidden = false;
-    for (const nav of document.querySelectorAll(".site-header .menu-tabs")) {
+    for (const nav of document.querySelectorAll(".site-header .tabs--links")) {
       if (!shown(nav)) { hidden = true; continue; }
       const n = nav.getBoundingClientRect();
-      // A 2nd level row that scrolls sideways (26 November 2026) may have tabs past its edge, with a fade; what must hold is that
-      // each tab is 44px wide and the current tab is fully in view.
-      const scrolls = !!nav.closest(".site-header__tabs") && nav.scrollWidth > nav.clientWidth + 1;
-      for (const a of nav.querySelectorAll("a")) {
+      // The level 2 row is the shared tabs part: what does not fit is in More (DASH-953), so no tab may be cut off, every
+      // visible tab is 44px tall, and More says when it holds the current tab.
+      for (const a of nav.querySelectorAll(".tabs__list a")) {
         const r = a.getBoundingClientRect();
-        if (r.width < 1) continue;
-        if (scrolls) {
-          if (r.width < 43.9) out.push(["H2", `${nav.getAttribute("aria-label")} menu: ${name(a)} is under 44px wide (${Math.round(r.width)}px)`]);
-          if (a.getAttribute("aria-current") === "page" && (r.left < n.left - 1 || r.right > n.right + 1)) out.push(["H2", `${nav.getAttribute("aria-label")} menu: the current tab ${name(a)} is not in view`]);
-          continue;
-        }
+        if (r.width < 1 || a.hidden) continue;
+        if (r.height < 43.9) out.push(["H2", `${nav.getAttribute("aria-label")} menu: ${name(a)} is under 44px tall (${Math.round(r.height)}px)`]);
         if (r.left < n.left - 1 || r.right > n.right + 1) out.push(["H2", `${nav.getAttribute("aria-label")} menu: ${name(a)} is cut off (${Math.round(Math.max(0, Math.min(r.right, n.right) - Math.max(r.left, n.left)))} of ${Math.round(r.width)}px show)`]);
       }
+      const current = nav.querySelector('.tabs__list a[aria-current="page"]');
+      const more = nav.querySelector(".tabs__more-btn");
+      if (current && current.hidden && !(more && more.hasAttribute("data-current"))) out.push(["H2", `${nav.getAttribute("aria-label")} menu: the current tab is in More and More does not say so`]);
     }
     if (hidden && !shown(document.querySelector("[data-side-nav-open]"))) out.push(["H5", "header menu items are hidden and there is no Menu button"]);
   }

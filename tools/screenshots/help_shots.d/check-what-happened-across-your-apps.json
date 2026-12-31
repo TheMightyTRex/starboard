@@ -7,7 +7,7 @@
    "run": "const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const until = async (f) => { for (let i = 0; i < 60 && !f(); i++) await wait(250); }; const lab = (t) => [...document.querySelectorAll('main fieldset.segmented label')].find((l) => l.textContent.trim() === t); await until(() => document.querySelector('#across-list .chip')); document.querySelector('#across-list .chip').dataset.shot='chip'; await wait(300);",
    "marks": [
     {
-     "t": "$.menu-tabs:not(.is-compact) a[href='/history-apps.html']",
+     "t": "$.site-header__tabs a.tabs__tab[href='/history-apps.html']",
      "step": 1,
      "side": "bottom",
      "tail": 60

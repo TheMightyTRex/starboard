@@ -1171,7 +1171,7 @@ await api(`/api/services/${dispatcharr.id}`, { method: "DELETE" }).catch(() => {
 // DASH-389: General's sections are pages on the level 2 menu; Style is Appearance, with the accessibility options;
 // old addresses go to the part's new page.
 console.log("\n== MENU2 General on the level 2 menu");
-const level2 = async (p) => { await open(p); return (await page.locator(".site-header__tabs .menu-tabs a").evaluateAll((as) => as.map((a) => a.textContent.trim()))).join("|"); };
+const level2 = async (p) => { await open(p); return (await page.locator(".site-header__tabs .tabs__list a").evaluateAll((as) => as.map((a) => a.textContent.trim()))).join("|"); };
 const headings = () => page.locator("main .settings-sections h2").evaluateAll((hs) => hs.map((h) => h.textContent.trim()).join("|"));
 // DASH-779: level 2 is the eight groups; General is in Set up your server.
 check("MENU2-01", "Set up your server has General, Your install and Media folders",
@@ -1233,9 +1233,9 @@ check("MENU2-06", "Sign out everywhere shows its parts with Advanced settings in
   await page.locator("#sc-ses-h").isVisible() && await page.locator("#sc-danger-h").isVisible());
 await api("/api/config/general", { method: "PUT", body: { settings_advanced: true } });
 
-// Owner, 26 November 2026: every 2nd level row condenses to icons with the current tab in full; General has seven tabs; the
+// Owner, 26 November 2026, changed by DASH-953 (31 December 2026: one tabs part, More in place of icons only); General has seven tabs; the
 // old addresses of Discover and Pictures answer 301 to the section that holds them.
-console.log("\n== MENU3 Rows that condense, and General's seven tabs");
+console.log("\n== MENU3 Rows that do not fit move to More, and General's seven tabs");
 const redirect = async (path) => { const r = await page.request.get(base + path, { maxRedirects: 0 }); return [r.status(), r.headers().location || ""]; };
 for (const [from, to] of [["/settings-general-discover.html", "/settings-general-lists.html#dr-films-h"], ["/settings-general-discover.html?x=1", "/settings-general-lists.html?x=1#dr-films-h"],
   ["/settings-general-pictures.html", "/settings-general-performance.html#pf-pictures-h"], ["/settings-performance-pictures.html", "/settings-general-performance.html#pf-pictures-h"]]) {
@@ -1245,32 +1245,34 @@ for (const [from, to] of [["/settings-general-discover.html", "/settings-general
 await page.setViewportSize({ width: 375, height: 812 });
 await open("settings-downloads-hours.html");  // the busiest row since DASH-779
 await page.waitForTimeout(600);
-const mrow = await page.evaluate(() => {
-  const nav = document.querySelector('.site-header__tabs nav[aria-label="Find and download"]');
-  const as = [...nav.querySelectorAll("a")];
-  const label = (a) => a.querySelector(".menu-tabs__label").getBoundingClientRect().width > 2;
-  return { compact: nav.classList.contains("is-compact"), tabs: as.length, minW: Math.min(...as.map((a) => a.getBoundingClientRect().width)),
-    named: as.filter(label).map((a) => a.textContent.trim()), current: as.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent.trim()) };
-});
-check("MENU3-02", "Find and download has eight tabs and at 375 px shows icons only", mrow.tabs === 8 && mrow.compact, JSON.stringify(mrow));
-check("MENU3-02", "every tab is at least 44 px wide", mrow.minW >= 43.9, String(mrow.minW));
-check("MENU3-02", "only the current tab, Hours, shows its name", mrow.named.join() === "Hours" && mrow.current.join() === "Hours", JSON.stringify(mrow));
-await page.locator('.site-header__tabs nav[aria-label="Find and download"] a').first().focus();
+const MROW = '.site-header__tabs nav[aria-label="Find and download"]';
+const mrow = await page.evaluate((sel) => {
+  const nav = document.querySelector(sel);
+  const as = [...nav.querySelectorAll(".tabs__list a")];
+  const shown = as.filter((a) => !a.hidden);
+  const more = nav.querySelector(".tabs__more");
+  return { tabs: as.length, shown: shown.length, more: !more.hidden, moreCurrent: nav.querySelector(".tabs__more-btn").hasAttribute("data-current"),
+    minH: Math.min(...shown.map((a) => a.getBoundingClientRect().height)), current: as.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent.trim()),
+    inMore: [...nav.querySelectorAll(".tabs__more [role=menuitem]")].map((a) => a.textContent.trim()) };
+}, MROW);
+check("MENU3-02", "Find and download has eight tabs and at 375 px the last ones are in More", mrow.tabs === 8 && mrow.more && mrow.shown < 8 && mrow.inMore.length === 8 - mrow.shown, JSON.stringify(mrow));
+check("MENU3-02", "every tab is at least 44 px tall", mrow.minH >= 43.9, String(mrow.minH));
+check("MENU3-02", "the current tab, Hours, is in More and More says it holds the current tab", mrow.current.join() === "Hours" && mrow.inMore.includes("Hours") && mrow.moreCurrent, JSON.stringify(mrow));
+await page.locator(MROW + " .tabs__list a").first().focus();
 await page.keyboard.press("ArrowRight");
-const mmoved = await page.evaluate(() => ({ text: document.activeElement.textContent.trim(), named: document.activeElement.querySelector(".menu-tabs__label").getBoundingClientRect().width > 2 }));
-check("MENU3-03", "the right arrow moves focus to the next tab, which shows its name", mmoved.text === "Download apps" && mmoved.named, JSON.stringify(mmoved));
+const mmoved = await page.evaluate(() => document.activeElement.textContent.trim());
+check("MENU3-03", "the right arrow moves focus to the next tab", mmoved === "Download apps", mmoved);
 await page.keyboard.press("End");
-// The row scrolls the focused tab into view a frame after the focus (and the name opens a little wider), so wait for that, not for a time.
-const lastInView = () => page.evaluate(() => { const a = document.activeElement, n = a.closest("nav"); const r = a.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.textContent.trim() === "Comics" && r.right <= b.right + 1 && r.left >= b.left - 1; });
-await page.waitForFunction(() => { const a = document.activeElement, n = a.closest("nav"); if (!n) return false; const r = a.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.textContent.trim() === "Comics" && r.right <= b.right + 1 && r.left >= b.left - 1; }, null, { timeout: 3000 }).catch(() => {});
-check("MENU3-03", "End goes to the last tab, in view", await lastInView());
+check("MENU3-03", "End goes to More", await page.evaluate(() => document.activeElement.classList.contains("tabs__more-btn")));
 await page.keyboard.press("Home");
 check("MENU3-03", "Home goes to the first tab", await page.evaluate(() => document.activeElement.textContent.trim()) === "Indexers");
-check("MENU3-04", "an icon-only tab has a tooltip, and the page does not scroll sideways",
-  await page.evaluate(() => document.querySelector('.site-header__tabs nav[aria-label="Find and download"] a:not([aria-current]):not(:focus)').dataset.tooltip.length > 0) && await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
+await page.locator(MROW + " .tabs__more-btn").click();
+check("MENU3-04", "More opens a menu of the tabs that did not fit, and the page does not scroll sideways",
+  await page.locator(MROW + " .tabs__more [role=menuitem]").first().isVisible() && await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
+await page.keyboard.press("Escape");
 await page.setViewportSize({ width: 1280, height: 860 });
 await page.waitForTimeout(500);
-check("MENU3-05", "at 1280 px Find and download shows every name", await page.evaluate(() => !document.querySelector('.site-header__tabs nav[aria-label="Find and download"]').classList.contains("is-compact")));
+check("MENU3-05", "at 1280 px Find and download shows every name and has no More", await page.evaluate((sel) => document.querySelector(sel).querySelector(".tabs__more").hidden && [...document.querySelectorAll(sel + " .tabs__list a")].every((a) => !a.hidden), MROW));
 
 // DASH-595: Plex signs in with its own link code, or the token is pasted. Starboard never reads it from Plex's container;
 // the token stays on the server; nothing is asked of plex.tv once the panel is closed. plex.tv is a made-up stand-in here.
@@ -1330,9 +1332,9 @@ check("BKL-01", "the topics are tabs in the order people do things, Restore afte
 check("BKL-01", "there is no On this page list", await page.locator("nav[aria-label='On this page'], .page-links").count() === 0);
 check("BKL-01", "the page has one heading, Backups", (await page.locator("main h1").allTextContents()).join("|") === "Backups");
 check("BKL-01", "the Backups tab is the current one", (await page.locator(".site-header__tabs [aria-current=page]").textContent()).trim() === "Backups");
-check("BKL-02", "the tab names are shown, not icons only, at 1280 pixels",
-  !(await page.locator(".site-header__tabs .menu-tabs").evaluate((n) => n.classList.contains("is-compact"))));
-check("BKL-02", "and every tab name is visible", await page.locator(".site-header__tabs .menu-tabs__label").evaluateAll((ls) => ls.every((l) => l.getBoundingClientRect().width > 8)));
+check("BKL-02", "every tab name is shown at 1280 pixels, with no More",
+  await page.locator(".site-header__tabs .tabs__more").evaluate((n) => n.hidden));
+check("BKL-02", "and every tab name is visible", await page.locator(".site-header__tabs .tabs__list a").evaluateAll((ls) => ls.every((l) => l.getBoundingClientRect().width > 8)));
 check("BKL-03", "the first tab opens by default and the others are hidden", await page.locator("#backup-when").isVisible() && await page.locator("#backup-where").isHidden() && await page.locator("#rs-copies-h").isHidden());
 await page.getByRole("tab", { name: "Where backups go" }).click();
 await page.waitForTimeout(300);

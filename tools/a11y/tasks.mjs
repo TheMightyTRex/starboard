@@ -1875,26 +1875,31 @@ await page.goto(`${base}/system-backup.html`);
 await settle();
 check("T-GEN1", "the old address opens it", new URL(page.url()).pathname === "/settings-general-backup.html");
 
-// T-ROW1 A row of tabs under the header at phone width (owner, 26 November 2026), by keyboard alone: Tab reaches a tab, the arrow keys, Home and
-// End move along the row, the tab with focus shows its name, focus is never lost and stays in view, Enter opens the page, and a
-// change of text size keeps focus on the same link.
+// T-ROW1 A row of tabs under the header at phone width (owner, 26 November 2026; the shared tabs part with a More menu since
+// DASH-953), by keyboard alone: Tab reaches a tab, the arrow keys and Home move along the row, End goes to More, Enter on More
+// opens its menu and Escape closes it with focus back on More, focus is never lost, and a change of text size keeps focus on
+// the same link, and Enter opens the page.
 await page.setViewportSize({ width: 375, height: 812 });
 await page.goto(`${base}/settings-downloads-hours.html`);  // the busiest row since DASH-779
 await settle();
 const rowNav = page.locator('.site-header__tabs nav[aria-label="Find and download"]');
 const rowFocus = () => page.evaluate(() => { const a = document.activeElement, n = a.closest("nav"); const r = a.getBoundingClientRect(), b = n ? n.getBoundingClientRect() : r;
-  return { text: a.textContent.trim(), inNav: !!n, named: !!a.querySelector(".menu-tabs__label") && a.querySelector(".menu-tabs__label").getBoundingClientRect().width > 2, inView: r.left >= b.left - 1 && r.right <= b.right + 1 }; });
+  return { text: a.textContent.trim(), more: a.classList.contains("tabs__more-btn"), inNav: !!n, inView: r.left >= b.left - 1 && r.right <= b.right + 1 }; });
 const rowReached = await tabTo((f) => f.tag === "A" && /^Indexers$/.test(f.text), 40);
 check("T-ROW1", "Tab reaches the first tab of the row", !!rowReached);
 let f = await rowFocus();
-check("T-ROW1", "the tab with focus shows its name", f.named && f.inNav, JSON.stringify(f));
+check("T-ROW1", "the tab with focus is in the row and in view", f.inNav && f.inView, JSON.stringify(f));
 await page.keyboard.press("ArrowRight");
 f = await rowFocus();
-check("T-ROW1", "the right arrow moves to the next tab, in view, with its name", f.text === "Download apps" && f.named && f.inView, JSON.stringify(f));
+check("T-ROW1", "the right arrow moves to the next tab, in view", f.text === "Download apps" && f.inView, JSON.stringify(f));
 await page.keyboard.press("End");
-await page.waitForTimeout(300);
 f = await rowFocus();
-check("T-ROW1", "End goes to the last tab, in view", f.text === "Comics" && f.inView, JSON.stringify(f));
+check("T-ROW1", "End goes to More, in view", f.more && f.inView, JSON.stringify(f));
+await page.keyboard.press("Enter");
+check("T-ROW1", "Enter on More opens its menu of the tabs that did not fit", await rowNav.locator(".tabs__more [role=menuitem]").first().isVisible());
+await page.keyboard.press("Escape");
+f = await rowFocus();
+check("T-ROW1", "Escape closes the menu and focus returns to More", f.more && !(await rowNav.locator(".tabs__more [role=menuitem]").first().isVisible()), JSON.stringify(f));
 await page.keyboard.press("Home");
 check("T-ROW1", "Home goes to the first tab", (await rowFocus()).text === "Indexers");
 await page.evaluate(() => document.documentElement.classList.add("pref-text-175"));
@@ -1906,7 +1911,7 @@ await page.keyboard.press("ArrowRight");
 await page.keyboard.press("Enter");
 await page.waitForLoadState("domcontentloaded");
 await settle();
-check("T-ROW1", "Enter opens the page, and its row shows that tab as current", new URL(page.url()).pathname === "/settings-download-apps.html" && (await rowNav.locator("a[aria-current=page]").textContent()).trim() === "Download apps");
+check("T-ROW1", "Enter opens the page, and its row shows that tab as current", new URL(page.url()).pathname === "/settings-download-apps.html" && (await rowNav.locator(".tabs__list a[aria-current=page]").textContent()).trim() === "Download apps");
 await page.setViewportSize({ width: 1280, height: 860 });
 
 // T-PLU Plug-in updates by keyboard (owner, 26 November 2026): Tab reaches Check now; Enter reads the

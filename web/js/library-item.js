@@ -128,7 +128,7 @@ function factValue(f) {
 // arrow keys, Home and End; a link to a part's id opens it. A part with onOpen is filled the first time it is chosen.
 function tabs(parts) {
   const list = el("div", { class: "tabs__list", role: "tablist", "aria-label": "Sections" });
-  const box = el("div", { class: "tabs" }, list);
+  const box = el("div", { class: "tabs tabs--overflow" }, list);
   parts.forEach((p, n) => {
     list.append(el("button", { type: "button", class: "tabs__tab", role: "tab", id: `tab-${p.key}`, "aria-controls": `panel-${p.key}`,
       "aria-selected": String(n === 0), tabindex: n === 0 ? "0" : "-1", text: p.label }));
@@ -139,7 +139,7 @@ function tabs(parts) {
     const part = parts.find((p) => `tab-${p.key}` === e.detail.tab.id);
     if (part?.onOpen && !part.opened) { part.opened = true; part.onOpen(); }
   });
-  queueMicrotask(() => SharedComponents.setupTabs(box.parentElement || box));
+  queueMicrotask(() => { const where = box.parentElement || box; SharedComponents.setupTabs(where); SharedComponents.setupTabsOverflow(where); });
   return [box];
 }
 

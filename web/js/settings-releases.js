@@ -38,7 +38,7 @@ async function startReleases(repo) {
   const current = String(r.current || "").split(".")[0];
   const first = majors.includes(current) ? current : majors[0];
   const tabList = el("div", { class: "tabs__list", role: "tablist", "aria-label": "Major versions" });
-  const box = el("div", { class: "tabs" }, tabList);
+  const box = el("div", { class: "tabs tabs--overflow" }, tabList);
   majors.forEach((m) => {
     const on = m === first;
     tabList.append(el("button", { type: "button", class: "tabs__tab", role: "tab", id: `tab-rel-${m}`, "aria-controls": `panel-rel-${m}`,
@@ -48,6 +48,7 @@ async function startReleases(repo) {
   });
   list.replaceChildren(box);
   SharedComponents.setupTabs(list);
+  SharedComponents.setupTabsOverflow(list);
   list.removeAttribute("aria-busy");
   const toggle = el("button", { type: "button", class: "btn btn--quiet", text: "Open all" });
   const all = () => $$("#releases-list [role=tabpanel]:not([hidden]) details");
