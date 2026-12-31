@@ -72,8 +72,8 @@ Some plug-ins need another plug-in to work, such as Create your own radio statio
 **Install**, the panel says so, for example "This plug-in needs Radio. It will be installed too, first." It lists what goes in.
 Enter your password and Starboard installs Radio, then the plug-in.
 
-If it cannot, the panel says why and **Install** stays off. The reasons: no catalogue has the plug-in, its catalogue
-version is too old, your copy is too old (update it first), or two plug-ins need each other.
+If it cannot, the panel says why and **Install** stays off. Perhaps no catalogue has the plug-in, or its version there
+is too old. Perhaps your copy is too old, so update it first. Perhaps two plug-ins need each other.
 
 To remove a plug-in that another plug-in needs, remove the other plug-in first. Starboard says which one.
 The **State** card on a plug-in's own page lists the plug-ins it needs, with their versions.
