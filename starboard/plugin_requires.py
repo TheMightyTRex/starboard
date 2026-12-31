@@ -9,7 +9,6 @@ This module only decides; it changes nothing. The routes in server.py and update
 - removal_blockers(): the added plug-ins that need the one being removed;
 - update_problems(): whether an update keeps every requirement true, both for the plug-in itself and for those that need it.
 Every sentence it returns is for a person: plain words, the plug-in named, no codes."""
-import os
 import re
 
 from . import plugins

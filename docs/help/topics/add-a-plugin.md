@@ -70,9 +70,10 @@ You can also search for the plug-in's name on the Settings home, or open its gro
 
 Some plug-ins need another plug-in to work, such as Create your own radio station, which needs Radio. When you choose
 **Install**, the panel says so, for example "This plug-in needs Radio. It will be installed too, first." It lists what goes in.
-Enter your password and Starboard installs Radio, then the plug-in. If it cannot, the panel says why in words and
-**Install** stays off: the plug-in it needs is in no catalogue you have, its version there is too old, the one you have is too
-old (update it first), or two plug-ins need each other.
+Enter your password and Starboard installs Radio, then the plug-in.
+
+If it cannot, the panel says why and **Install** stays off. The reasons: no catalogue has the plug-in, its catalogue
+version is too old, your copy is too old (update it first), or two plug-ins need each other.
 
 To remove a plug-in that another plug-in needs, remove the other plug-in first. Starboard says which one.
 The **State** card on a plug-in's own page lists the plug-ins it needs, with their versions.

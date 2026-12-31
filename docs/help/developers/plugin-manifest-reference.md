@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.40.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.41.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -109,20 +109,11 @@ does it.
 
 ### What Starboard does with a requirement (API 1.41)
 
-- **Install.** The confirm step says "This plug-in needs Radio. It will be installed too, first." and lists what goes in. After
-  the password, Starboard installs each required plug-in first, from a catalogue, with its manifest checked by its SHA-256, then
-  the plug-in. It follows requirements of requirements, deepest first. If any step cannot be done, nothing is installed.
-- **Cannot be done, in words.** The required plug-in is in no catalogue the person has; its newest catalogue version is older than
-  the range; the plug-in that is added is older than the range (it says to update that one first); or the plug-ins need each
-  other in a circle. The confirm step shows the sentence and its install button stays off. A plug-in added from a zip file has
-  no catalogue to ask, so what it needs must be added already.
-- **Update.** An update is refused, in words, if the new version needs a plug-in that is not added or is too old, or if another
-  added plug-in needs a range the new version is outside. The update's preview shows the same sentences in `requires.problems`.
-- **Remove.** A plug-in that another added plug-in needs, on or off, cannot be removed. `POST /api/plugins/<id>/remove` answers
-  `409` with `error` (for example "Create your own radio station needs Radio, so Radio cannot be removed. Remove Create your own
-  radio station first.") and `needed_by` (`id` and `name` of each).
-- **Shown.** The preview answers `requires` with `install` (id, name, version, range), `have`, `problems` and `sentence`. The
-  plug-in's own listing has `needs_plugins` (id, name, range, words, added, state, version, ok), which its page shows in the State card.
+- **Install.** The confirm step says "This plug-in needs Radio. It will be installed too, first." and lists what goes in. After the password, Starboard installs each plug-in it needs first, from a catalogue, and checks each manifest by its SHA-256. It follows the needs of those plug-ins too, deepest first. If one step fails, it installs nothing.
+- **When it cannot.** The confirm step says why and keeps its install button off. The reasons: no catalogue lists the plug-in; its newest catalogue version is older than the range; the added version is older than the range, so update it first; or two plug-ins need each other. A zip file has no catalogue, so what it needs must be added already.
+- **Update.** Starboard refuses an update when the new version needs a plug-in that is missing or too old. It also refuses when another added plug-in needs a range that excludes the new version. The update preview lists the same sentences in `requires.problems`.
+- **Remove.** Another added plug-in that needs this one, on or off, blocks its removal. `POST /api/plugins/<id>/remove` answers `409` with `error` and `needed_by` (the `id` and `name` of each). A sample `error`: "Create your own radio station needs Radio, so Radio cannot be removed. Remove Create your own radio station first."
+- **Shown.** The preview answers `requires` with `install` (id, name, version, range), `have`, `problems` and `sentence`. The plug-in's listing has `needs_plugins` (id, name, range, words, added, state, version, ok), which its page shows in the State card.
 
 An example that proves it: `plugins/examples/needs-station` needs `example-player >=0.2.0`, and `needs-player` is that player.
 
