@@ -17,7 +17,7 @@ the next major version.
 
 ## Plug-in API 1.41.0, 31 December 2026
 
-- **Added:** a `needs_plugins` entry may carry a version range after the id, such as `radio >=0.3.0`. A bare id still works as in 1.21. `needs` (built-in apps) is unchanged.
+- **Added:** a `needs_plugins` entry may carry a version range after the id, such as `radio >=0.3.0`. A bare id still works as in 1.21. `needs` (built-in apps) does not change.
 - **Added:** Starboard now acts on it. The install confirm step names the plug-ins Starboard adds too, and Starboard installs them first from the catalogue (manifest checked by SHA-256). An update must keep every need true. Starboard will not remove a plug-in that another added plug-in needs: `POST /api/plugins/<id>/remove` answers `409` with `error` and `needed_by`.
 - **Added:** `requires` in the plug-in preview (`install`, `have`, `problems`, `sentence`) and `needs_plugins` in each plug-in's listing. Read [What Starboard does with a requirement](plugin-manifest-reference.md#what-starboard-does-with-a-requirement-api-141).
 - Nothing was taken away. A manifest with plain ids works as before. Name `>=1.41` in `starboard_api` to use a range.

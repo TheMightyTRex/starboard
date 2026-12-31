@@ -188,8 +188,8 @@ how to fix it. Accessibility is always tested: every style in light and dark, an
 - Some plug-ins add cards to the dashboard. Read [Use and change the dashboard](use-the-dashboard.md).
 - **High contrast**, text size, wider spacing, underlined links and reduced motion always win over a style.
 - **Remove** and the plug-in's name stops the plug-in and its containers, and stops its key working. Its folder
-  is kept in `data/plugins/.removed`, so you decide when to delete it. A plug-in that another plug-in needs cannot be
-  removed until you remove that one.
+  is kept in `data/plugins/.removed`, so you decide when to delete it. Starboard will not remove a plug-in that another
+  plug-in needs. Remove that one first.
 - **Turn off all plug-ins** turns off every active plug-in at once, if something goes wrong.
 - A plug-in can ask Starboard to pause downloads in qBittorrent, SABnzbd or NZBGet, or change a Jellyfin library's
   options. It never gets those apps' keys or sign-in. A change to Jellyfin's

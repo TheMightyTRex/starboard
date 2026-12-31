@@ -27,3 +27,5 @@ starboard/settings_zip.py	rclone config create settingscrypt	Exact rclone comman
 starboard/shell.py	^Sign out Theme Match device	The on-screen labels of the Display panel, read as one run of text
 starboard/terminal_setup.py	What would you like to be able to do	A Snaglist form label, kept the same as the browser form and the Snaglist project
 web/js/snaglist.js	What would you like to be able to do	A Snaglist form label, kept the same as the Snaglist project
+docs/help/developers/plugin-manifest-reference.md	It will be installed too	The owner's own wording for the confirm step (DASH-997), quoted
+docs/help/topics/add-a-plugin.md	It will be installed too	The owner's own wording for the confirm step (DASH-997), quoted

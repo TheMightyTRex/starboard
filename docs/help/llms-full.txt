@@ -3406,7 +3406,7 @@ the next major version.
 
 ## Plug-in API 1.41.0, 31 December 2026
 
-- **Added:** a `needs_plugins` entry may carry a version range after the id, such as `radio >=0.3.0`. A bare id still works as in 1.21. `needs` (built-in apps) is unchanged.
+- **Added:** a `needs_plugins` entry may carry a version range after the id, such as `radio >=0.3.0`. A bare id still works as in 1.21. `needs` (built-in apps) does not change.
 - **Added:** Starboard now acts on it. The install confirm step names the plug-ins Starboard adds too, and Starboard installs them first from the catalogue (manifest checked by SHA-256). An update must keep every need true. Starboard will not remove a plug-in that another added plug-in needs: `POST /api/plugins/<id>/remove` answers `409` with `error` and `needed_by`.
 - **Added:** `requires` in the plug-in preview (`install`, `have`, `problems`, `sentence`) and `needs_plugins` in each plug-in's listing. Read [What Starboard does with a requirement].
 - Nothing was taken away. A manifest with plain ids works as before. Name `>=1.41` in `starboard_api` to use a range.
@@ -4456,9 +4456,10 @@ does it.
 ### What Starboard does with a requirement (API 1.41)
 
 - **Install.** The confirm step says "This plug-in needs Radio. It will be installed too, first." and lists what goes in. After the password, Starboard installs each plug-in it needs first, from a catalogue, and checks each manifest by its SHA-256. It follows the needs of those plug-ins too, deepest first. If one step fails, it installs nothing.
-- **When it cannot.** The confirm step says why and keeps its install button off. A catalogue may not list the plug-in. Its newest catalogue version may be older than the range. The version you added may be older, so update it first. Two plug-ins may need each other. A zip file has no catalogue, so add what it needs first.
+- **When it cannot.** The confirm step says why and keeps its install button off. Causes: no catalogue lists it, or its version is too old. Your added copy may be too old (update it first). Two plug-ins may need each other.
+  A zip file has no catalogue, so add what it needs first.
 - **Update.** Starboard refuses an update when the new version needs a plug-in that is missing or too old. It also refuses when another added plug-in needs a range that excludes the new version. The update preview lists the same sentences in `requires.problems`.
-- **Remove.** An added plug-in that needs this one blocks its removal, on or off. `POST /api/plugins/<id>/remove` answers `409` with `error` and `needed_by` (the `id` and `name` of each). A sample `error`: "Create your own radio station needs Radio, so Radio cannot be removed. Remove Create your own radio station first."
+- **Remove.** An added plug-in that needs this one blocks its removal, on or off. `POST /api/plugins/<id>/remove` answers `409` with `error` and `needed_by`. A sample `error`: "Create your own radio station needs Radio, so Radio cannot be removed. Remove Create your own radio station first."
 - **Shown.** The preview answers `requires` with `install` (id, name, version, range), `have`, `problems` and `sentence`. The plug-in's listing has `needs_plugins` (id, name, range, words, added, state, version, ok), which its page shows in the State card.
 
 An example that proves it: `plugins/examples/needs-station` needs `example-player >=0.2.0`, and `needs-player` is that player.
