@@ -1851,11 +1851,12 @@ check("T-GEN1", "Right moves to the next tab, focus follows, and the panel shows
   /^Where backups go/.test(second.text) && await page.locator("#backup-where").isVisible() && await page.locator("#backup-when").isHidden());
 check("T-GEN1", "the address names the tab and no history step was added", (await page.evaluate(() => location.hash)) === "#backup-where");
 await page.keyboard.press("End");
-check("T-GEN1", "End goes to the last tab", /^Reelix's backups/.test((await focus()).text));
+// Seven topics are wider than the row at 1280 px, so the last one is in More (DASH-953): End goes to More.
+check("T-GEN1", "End goes to the last stop, More or the last tab", /^(More|Reelix's backups)/.test((await focus()).text));
 await page.keyboard.press("Home");
 check("T-GEN1", "Home goes to the first tab", /^When backups are made/.test((await focus()).text));
 await page.keyboard.press("ArrowLeft");
-check("T-GEN1", "Left on the first tab wraps to the last", /^Reelix's backups/.test((await focus()).text));
+check("T-GEN1", "Left on the first tab wraps to the last stop, More or the last tab", /^(More|Reelix's backups)/.test((await focus()).text));
 await page.keyboard.press("Home");
 await page.keyboard.press("Tab");
 check("T-GEN1", "Tab from the tab goes into its panel", await page.evaluate(() => !!document.activeElement.closest("#backup-when")), (await focus()).text);

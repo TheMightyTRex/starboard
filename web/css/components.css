@@ -332,6 +332,10 @@
   .site-header .tabs__tab {
     min-height: 0;
   }
+  /* More is as tall as the row, with its label on the same line as the other tabs'. */
+  .site-header .tabs__more {
+    display: flex;
+  }
   .site-header .tabs__tab[aria-current="page"] {
     background: var(--color-control-active);
   }

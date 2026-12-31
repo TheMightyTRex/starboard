@@ -1151,7 +1151,10 @@ if (!pages.length || pages.some((p) => p.includes("settings-general-backup"))) {
     await axe("Restore a full backup, restoring", "light");
     await page.locator("#full-restore-state .notice[data-tone=success]").waitFor({ timeout: 20000 });
     await themes("Restore a full backup, restored");
-    await page.getByRole("tab", { name: "Reelix's backups" }).click();  // its own tab
+    // Its own tab; at 1280 px it is in More (DASH-953).
+    const reelixTab = page.getByRole("tab", { name: "Reelix's backups" });
+    if (await reelixTab.isVisible()) await reelixTab.click();
+    else { await page.locator("#topic-tabs .tabs__more-btn").click(); await page.getByRole("menuitemradio", { name: "Reelix's backups" }).click(); }
     await page.getByRole("button", { name: "Show Reelix's backups" }).click();
     await page.locator("#rs-password").fill("made-up");
     await page.keyboard.press("Enter");
