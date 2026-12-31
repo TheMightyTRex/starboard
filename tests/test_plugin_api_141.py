@@ -180,9 +180,11 @@ class Routes(unittest.TestCase):
         return [p["id"] for p in pa.basics(self.tmp)]
 
     def clean(self):
+        shutil.rmtree(os.path.join(self.tmp, "plugins", ".removed"), ignore_errors=True)  # a name has the second in it: two in one second would clash
         for pid in ("example-station", "example-player"):
             if pid in self.ids():
                 pa.uninstall(self.tmp, pid)
+                shutil.rmtree(os.path.join(self.tmp, "plugins", ".removed"), ignore_errors=True)
 
     def setUp(self):
         self.clean()
@@ -226,6 +228,7 @@ class Routes(unittest.TestCase):
         pa.set_state(self.tmp, "example-station", "disabled")  # off or not, it still needs it
         self.assertEqual(self.api("POST", "/api/plugins/example-player/remove", {"password": "correct horse battery"})[0], 409)
         self.assertEqual(self.api("POST", "/api/plugins/example-station/remove", {"password": "correct horse battery"})[0], 200)
+        shutil.rmtree(os.path.join(self.tmp, "plugins", ".removed"), ignore_errors=True)
         self.assertEqual(self.api("POST", "/api/plugins/example-player/remove", {"password": "correct horse battery"})[0], 200)
 
     def test_an_update_that_breaks_a_requirement_is_refused(self):
