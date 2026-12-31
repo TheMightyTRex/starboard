@@ -3404,6 +3404,13 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
 
+## Plug-in API 1.41.0, 31 December 2026
+
+- **Added:** a `needs_plugins` entry may carry a version range after the id, such as `radio >=0.3.0`. A bare id still works as in 1.21. `needs` (built-in apps) is unchanged.
+- **Added:** Starboard acts on it. The install confirm step names the plug-ins that will be installed too, and installs them first from the catalogue (manifest checked by SHA-256). An update keeps every requirement true. A plug-in that another added plug-in needs cannot be removed: `POST /api/plugins/<id>/remove` answers `409` with `error` and `needed_by`.
+- **Added:** `requires` in the plug-in preview (`install`, `have`, `problems`, `sentence`) and `needs_plugins` in each plug-in's listing. Read [What Starboard does with a requirement].
+- Nothing was taken away. A manifest with plain ids works as before. Name `>=1.41` in `starboard_api` to use a range.
+
 ## Plug-in API 1.40.0, 28 December 2026
 
 - **Added:** `discover.toggles`, up to three ticks on a plug-in's Discover page, each with an `id` and a `label`. Starboard draws each as a tick box beside **Show**. It sends the ticks that are on, as `toggles`, in every request, so a tick combines with each view and with search.
@@ -4383,7 +4390,7 @@ runs it too. For a first plug-in, read [Make your first plug-in].
 | `health` | no | A path that answers 200 while it works | A path such as `/health` |
 | `needs` | no | Apps it needs, shown before install | A list of app names such as `jellyfin`: 2 to 30 lower case letters, numbers and hyphens |
 | `requires` | no | The system it works with, shown as a tag | A list of up to four needs. Read [What it needs]. API 1.19 |
-| `needs_plugins` | no | The plug-ins it needs | A list of up to 10 plug-in ids. Read [Plug-ins that need another plug-in]. API 1.21 |
+| `needs_plugins` | no | The plug-ins it needs | A list of up to 10 plug-in ids, each with an optional version range (API 1.41). Read [Plug-ins that need another plug-in]. API 1.21 |
 | `switch` | no | The setting that is the plug-in's main switch | The `key` of one of its own `switch` settings. Read [Plug-ins that need another plug-in]. API 1.21 |
 | `first_sign_in` | no | A password Starboard makes for the app and shows once on its page | Read [A first sign-in shown once]. API 1.20 |
 | `styles` | no | Styles for **Display** | Read [Styles] |
@@ -4433,7 +4440,9 @@ Catalogue and on the plug-in's page (the **What it needs** line of its **State**
 
 Some plug-ins only make sense while another is on, such as an app that signs in through a sign-in provider. From API 1.21:
 
-- **`needs_plugins`** lists the ids of the plug-ins this one needs, up to 10. It cannot list itself.
+- **`needs_plugins`** lists the ids of the plug-ins this one needs, up to 10. It cannot list itself. From API 1.41 an entry may
+  carry a version range after the id, written as in `starboard_api`: `"radio"`, `"radio >=0.3.0"` or `"radio >=0.3.0 <1.0.0"`.
+  The field `needs` is a different thing: it names built-in apps such as `jellyfin`, and it is unchanged.
 - **`switch`** names one of the plug-in's own `switch` settings as its main switch, such as `enabled`.
 
 Starboard checks both when someone **turns off** a plug-in or saves its switch as off. If other plug-ins that are active list it in
@@ -4443,6 +4452,25 @@ turns those plug-ins off first, then the one asked about.
 Nothing is deleted, and each can be turned on again. The route answers
 `409` with `error` (the words to show) and `dependents` (`id` and `name` of each), and the same request with `"confirm_dependents": true`
 does it.
+
+### What Starboard does with a requirement (API 1.41)
+
+- **Install.** The confirm step says "This plug-in needs Radio. It will be installed too, first." and lists what goes in. After
+  the password, Starboard installs each required plug-in first, from a catalogue, with its manifest checked by its SHA-256, then
+  the plug-in. It follows requirements of requirements, deepest first. If any step cannot be done, nothing is installed.
+- **Cannot be done, in words.** The required plug-in is in no catalogue the person has; its newest catalogue version is older than
+  the range; the plug-in that is added is older than the range (it says to update that one first); or the plug-ins need each
+  other in a circle. The confirm step shows the sentence and its install button stays off. A plug-in added from a zip file has
+  no catalogue to ask, so what it needs must be added already.
+- **Update.** An update is refused, in words, if the new version needs a plug-in that is not added or is too old, or if another
+  added plug-in needs a range the new version is outside. The update's preview shows the same sentences in `requires.problems`.
+- **Remove.** A plug-in that another added plug-in needs, on or off, cannot be removed. `POST /api/plugins/<id>/remove` answers
+  `409` with `error` (for example "Create your own radio station needs Radio, so Radio cannot be removed. Remove Create your own
+  radio station first.") and `needed_by` (`id` and `name` of each).
+- **Shown.** The preview answers `requires` with `install` (id, name, version, range), `have`, `problems` and `sentence`. The
+  plug-in's own listing has `needs_plugins` (id, name, range, words, added, state, version, ok), which its page shows in the State card.
+
+An example that proves it: `plugins/examples/needs-station` needs `example-player >=0.2.0`, and `needs-player` is that player.
 
 Turning on the switch, saving other settings and turning off a plug-in that nothing needs never ask.
 
@@ -5524,6 +5552,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.41 | 31 December 2026 | A `needs_plugins` entry may carry a version range (`radio >=0.3.0`); installing installs a required plug-in first from the catalogue, an update keeps every requirement true, and a plug-in that another needs cannot be removed |
 | 1.40 | 28 December 2026 | `discover.toggles` (ticks that combine with the views and search) and `links` on a Discover item (an author or a series that opens a view or a search), with the capability `discover-links` |
 | 1.39 | 25 December 2026 | `settings_group` and the capability `settings-group`: a plug-in's settings show in the Settings group of their job, and in Settings by plug-in on the Plug-ins page. Plug-ins have no tabs of their own in the menu. Without the field, Apps and plug-ins |
 | 1.38 | 24 December 2026 | `jellyfin-operations-more`: `jellyfin:refresh` also tells Jellyfin a path changed, refreshes the Live TV guide and adds Live TV's own lists and guides; `jellyfin:read` lists Live TV's lists and guides and a library's items. Live TV no longer uses `jellyfin:key`. Read [App operations] |

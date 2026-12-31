@@ -122,6 +122,9 @@ the checks, turn off **Plug-ins: check their GitHub repositories**, under **Upda
 
 ## Things to note
 
+- If a new version needs a plug-in you do not have, or a newer one, or another plug-in needs the version you have, Starboard
+  says so and does not update. Update or add the plug-in it names first.
+
 - **If the new version does not work:** it may not start, or not answer within the time its maker set. Then Starboard
   goes back to the version you had by itself, with your settings as they were. The dialog says **went back to** and
   why, the plug-in's **State** says so, and you get an alert if alerts are active. Nothing is lost: the plug-in

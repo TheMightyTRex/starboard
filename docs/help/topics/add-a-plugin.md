@@ -66,6 +66,17 @@ no group is in **Apps and plug-ins**.
 You can also search for the plug-in's name on the Settings home, or open its group. Read
 [What is in each Settings page](find-a-setting.md).
 
+### When a plug-in needs another plug-in
+
+Some plug-ins need another plug-in to work, such as Create your own radio station, which needs Radio. When you choose
+**Install**, the panel says so, for example "This plug-in needs Radio. It will be installed too, first." It lists what goes in.
+Enter your password and Starboard installs Radio, then the plug-in. If it cannot, the panel says why in words and
+**Install** stays off: the plug-in it needs is in no catalogue you have, its version there is too old, the one you have is too
+old (update it first), or two plug-ins need each other.
+
+To remove a plug-in that another plug-in needs, remove the other plug-in first. Starboard says which one.
+The **State** card on a plug-in's own page lists the plug-ins it needs, with their versions.
+
 ### Check which system a plug-in needs
 
 Some plug-ins work with one system only, such as a plug-in for Jellyfin. Starboard says so in words, next to the
@@ -176,7 +187,8 @@ how to fix it. Accessibility is always tested: every style in light and dark, an
 - Some plug-ins add cards to the dashboard. Read [Use and change the dashboard](use-the-dashboard.md).
 - **High contrast**, text size, wider spacing, underlined links and reduced motion always win over a style.
 - **Remove** and the plug-in's name stops the plug-in and its containers, and stops its key working. Its folder
-  is kept in `data/plugins/.removed`, so you decide when to delete it.
+  is kept in `data/plugins/.removed`, so you decide when to delete it. A plug-in that another plug-in needs cannot be
+  removed until you remove that one.
 - **Turn off all plug-ins** turns off every active plug-in at once, if something goes wrong.
 - A plug-in can ask Starboard to pause downloads in qBittorrent, SABnzbd or NZBGet, or change a Jellyfin library's
   options. It never gets those apps' keys or sign-in. A change to Jellyfin's

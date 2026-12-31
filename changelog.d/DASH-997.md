@@ -1,0 +1,2 @@
+### Added
+- **A plug-in can need another plug-in (DASH-997, plug-in API 1.41):** the `needs_plugins` field in a plug-in's manifest may carry a version range (`radio >=0.3.0`). Installing shows "This plug-in needs Radio. It will be installed too, first." and installs Radio first from the catalogue. An update keeps every requirement true, and a plug-in that another needs cannot be removed: Starboard names which one. A missing, too old or circular requirement is said in plain words. Create your own radio station is the first user.

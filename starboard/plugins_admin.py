@@ -556,6 +556,7 @@ def listing(data_dir):
             out.append({**summary(m, []), "logo": logo_info(data_dir, pid, m), "looks": looks, "builtin": bool(st.get("builtin")), "state": st.get("state", "installed"), "installed_at": st.get("installed_at"),
                         "status": plugin_life.status(data_dir, pid, m, st), "retiring": [deprecations.warning_sentence(w) for w in deprecations.for_manifest(m)], "whats_new": plugin_life.whats_new(data_dir, pid, m, st), "jobs": job_lines(data_dir, pid, m),
                         "message": st.get("message", ""), "settings": public_settings(data_dir, pid, m),
+                        "needs_plugins": requirement_list(data_dir, m),  # API 1.41 (DASH-997): shown on the plug-in's page
                         "web": web_pages(data_dir, pid, m, st), "publishes": bool(plugins.published_lan(m)),
                         "adopt": adopt_info(m), "adopted": st.get("adopted"),
                         "first_sign_in": _first_sign_in(data_dir, pid, m),  # API 1.20 (DASH-590): the user and whether it can be shown, never the password
@@ -1376,9 +1377,68 @@ def dependents(data_dir, pid):
         if p["id"] == pid or p.get("state") != "enabled":
             continue
         m = _read_kept(os.path.join(folder(data_dir, p["id"]), "manifest.json"), {}) or {}
-        if pid in (m.get("needs_plugins") or []):
+        from . import plugin_requires
+        if any(n == pid for n, _ in plugin_requires.needs_of(m)):
             out.append({"id": p["id"], "name": p.get("name") or p["id"]})
     return out
+
+
+def _manifest_of(data_dir):
+    return lambda pid: _read_kept(os.path.join(folder(data_dir, pid), "manifest.json"), {}) or {}
+
+
+def installed_map(data_dir):
+    """{id: {name, version, state}} for every added plug-in, on or off (API 1.41, DASH-997)."""
+    return {p["id"]: {"name": p.get("name") or p["id"], "version": p.get("version") or "", "state": p.get("state")} for p in basics(data_dir)}
+
+
+def requirement_plan(data_dir, config, manifest, opener=None):
+    """What installing `manifest` needs first (API 1.41, DASH-997): see plugin_requires.plan. The required plug-ins come from the
+    catalogues, each manifest fetched and checked by its SHA-256, so what is shown is what is installed."""
+    from . import plugin_requires
+    if not plugin_requires.needs_of(manifest):
+        return {"install": [], "have": [], "problems": [], "sentence": ""}
+    _, items = catalogue(config, opener=opener)
+    listed = {e["id"]: e for e in items if e.get("manifest") and e.get("published", True)}
+    fetched = {}
+
+    def fetch(pid):
+        if pid not in fetched:
+            e = listed[pid]
+            fetched[pid] = fetch_manifest(e["manifest"], opener=opener, sha256=e.get("sha256", ""))
+        return fetched[pid]
+    out = plugin_requires.plan(manifest, installed_map(data_dir), listed, fetch)
+    out["manifests"] = fetched
+    out["sentence"] = plugin_requires.sentence(out)
+    return out
+
+
+def requirement_list(data_dir, manifest):
+    """The plug-in page's line (API 1.41): [{id, name, range, words, state, ok}] for each plug-in a manifest needs."""
+    from . import plugin_requires
+    needs = plugin_requires.needs_of(manifest)
+    if not needs:
+        return []
+    have = installed_map(data_dir)
+    out = []
+    for pid, rng in needs:
+        h = have.get(pid)
+        out.append({"id": pid, "name": (h or {}).get("name") or pid, "range": rng, "words": plugin_requires.words_for_range(rng) if rng else "",
+                    "added": bool(h), "state": (h or {}).get("state"), "version": (h or {}).get("version"),
+                    "ok": bool(h) and plugin_requires.fits(h["version"], rng)})
+    return out
+
+
+def removal_blockers(data_dir, pid):
+    """The added plug-ins, on or off, that need this one: [{id, name}]. A plug-in that is needed cannot be removed (API 1.41)."""
+    from . import plugin_requires
+    return plugin_requires.removal_blockers(data_dir, pid, _manifest_of(data_dir), basics(data_dir))
+
+
+def update_problems(data_dir, new_manifest):
+    """What an update to `new_manifest` would break, in words; [] when every requirement still holds (API 1.41)."""
+    from . import plugin_requires
+    return plugin_requires.update_problems(new_manifest, installed_map(data_dir), _manifest_of(data_dir), basics(data_dir))
 
 
 def switching_off(data_dir, pid, incoming):

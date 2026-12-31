@@ -131,6 +131,7 @@ function installWarning(s, { builtin = false, opener, verb = "Install" } = {}) {
     let answer = null;
     const pw = el("input", { class: "input", type: "password", id: "pl-install-password", autocomplete: "current-password", required: true });
     const install = el("button", { type: "submit", class: "btn btn--primary", form: "pl-install-form" }, `${verb} ${s.name}`);
+    if (s.requires?.problems?.length) install.disabled = true;  // API 1.41: what it needs is missing, too old or in a circle
     const cancel = el("button", { type: "button", class: "btn" }, "Cancel");
     const form = el("form", { id: "pl-install-form", class: "form-stack", novalidate: true },
       field("Your Starboard password", pw, { hint: "To show it is you who is installing it." }));
@@ -151,6 +152,14 @@ function installWarning(s, { builtin = false, opener, verb = "Install" } = {}) {
         s.description ? el("p", { text: s.description }) : null,
         s.note ? el("p", { class: "small", text: s.note }) : null,  // what it replaces or adds to (API 1.23, DASH-585)
         s.system?.tag ? el("p", { class: "small" }, systemChip(s.system), s.system.ok === false ? ` ${s.system.reason}.` : "") : null,
+        // Plug-ins it needs (API 1.41, DASH-997): which are installed too, first; or why it cannot go in.
+        s.requires?.sentence ? el("div", { class: "notice", "data-tone": "info", role: "note" }, icon("info"),
+          el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: "Needs another plug-in" }),
+            el("p", { text: s.requires.sentence }),
+            el("ul", {}, s.requires.install.map((r) => el("li", { text: `${r.name} ${r.version || ""}`.trim() }))))) : null,
+        s.requires?.problems?.length ? el("div", { class: "notice", "data-tone": "danger", role: "alert" }, icon("triangle-alert"),
+          el("div", { class: "notice__body" }, el("span", { class: "notice__title", text: verb === "Install" ? "It cannot be installed yet" : "It cannot be updated yet" }),
+            ...s.requires.problems.map((t) => el("p", { text: t })))) : null,
         // An update (DASH-330): what changed, and anything it may do that the installed version may not.
         s.whats_new?.length ? null : s.changelog ? el("p", { class: "small" }, el("strong", { text: `New in ${s.version}: ` }), s.changelog) : null,
         updateBefore(s),
@@ -1074,6 +1083,9 @@ function pluginPage(p, redraw, ms = null, read = null) {
   if (!inUse(p, ms)) $(".settings-section__head", stateSec).after(el("div", { class: "actions" }, first));
   // What it needs (DASH-567): the system its tag names, in words, in the State card (General keeps its five cards); when
   // that system is not here it says the plug-in is waiting.
+  if (p.needs_plugins?.length) stateSec.append(el("p", { class: "small" }, "Needs these plug-ins: ", ...p.needs_plugins.flatMap((n, i) => [i ? ", " : "",
+    n.added ? el("a", { href: `/settings-plugin.html?id=${encodeURIComponent(n.id)}`, text: n.name }) : n.name,
+    ` ${[n.words, n.added ? (n.ok ? "added" : `${n.version} is added, which is too old`) : "not added"].filter(Boolean).join(", ")}`])));
   if (p.system?.tag) stateSec.append(...[el("p", { class: "small" }, "What it needs: ", systemChip(p.system)),
     p.system.ok === false ? el("p", { class: "small", text: p.system.waiting }) : null].filter(Boolean));
   const news = whatsNew(p);
@@ -1931,7 +1943,9 @@ function addPluginSection(redraw) {
       el("h3", { text: "What it may do" }), pluginPermissions(s.permissions),
       s.styles.length ? el("p", { class: "small", text: `Styles: ${s.styles.map((x) => x.name).join(", ")}.` }) : null,
       el("h3", { text: "Test results" }), testReport(s.test),
-      s.test.ok ? el("div", { class: "actions" }, add) : null].filter(Boolean));
+      s.test.ok && !s.requires?.problems?.length ? el("div", { class: "actions" }, add) : null,
+      s.requires?.problems?.length ? el("p", { class: "small", role: "alert", text: s.requires.problems[0] }) : null,
+      s.requires?.sentence ? el("p", { class: "small", text: s.requires.sentence }) : null].filter(Boolean));
     seen.querySelector("h3")?.focus?.();
   });
   return section("pl-add", "Add one from elsewhere", "By its address or its manifest file. Starboard tests it and shows what it may do before anything is installed.", form, seen);
