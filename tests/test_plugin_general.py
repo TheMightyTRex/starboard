@@ -63,7 +63,7 @@ class ActivateAfterInstall(unittest.TestCase):
 
     def test_every_install_route_activates(self):
         server = (ROOT / "starboard" / "server.py").read_text(encoding="utf-8")
-        self.assertEqual(server.count("pa.activate_after_install("), 3)  # address or catalogue, built in, zip
+        self.assertEqual(server.count("pa.activate_after_install("), 4)  # address or catalogue, its required plug-ins, built in, zip
 
 
 class PlainTextBoxes(unittest.TestCase):

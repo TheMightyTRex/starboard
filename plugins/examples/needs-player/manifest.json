@@ -1,0 +1,23 @@
+{
+  "manifest_version": 1,
+  "id": "example-player",
+  "name": "Example player",
+  "version": "0.3.0",
+  "description": "An example for the tests: a small player that another plug-in needs (plug-in API 1.41). Never published.",
+  "author": "TheMightyTRexUK",
+  "licence": "MIT",
+  "homepage": "https://github.com/TheMightyTRex/starboard",
+  "support_url": "https://github.com/TheMightyTRex/starboard/issues",
+  "starboard_api": ">=1.41 <2.0",
+  "permissions": [
+    "network:lan"
+  ],
+  "containers": [
+    {
+      "name": "main",
+      "image": "ghcr.io/themightytrex/example-needs@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "network": "lan"
+    }
+  ],
+  "health": "/health"
+}

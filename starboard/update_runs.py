@@ -478,6 +478,9 @@ def _start_plugin(app, pid, by, address):
     problems = plugins.check(manifest)
     if problems:
         raise ValueError("This version cannot be used: " + "; ".join(problems[:6]))
+    broken = pa.update_problems(app.data_dir, manifest)  # API 1.41 (DASH-997): every requirement must still hold
+    if broken:
+        raise Refused(broken[0])
     if plugins.builds(manifest):  # API 1.15 (DASH-414): its image is built from its zip, so the zip is the way
         raise Refused(f"{p['name']} {manifest.get('version')} builds its own container, so it comes as a zip file. "
                       "Use Update from a zip file on its page")

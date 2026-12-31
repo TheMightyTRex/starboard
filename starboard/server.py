@@ -4062,7 +4062,8 @@ class Handler(BaseHTTPRequestHandler):
                         old = pa._read(os.path.join(pa.folder(app.data_dir, pid), "manifest.json"), {}) or {}
                         return self.json(200, {**pa.summary(manifest), "new_permissions": plugin_life.new_permissions(old, manifest),
                                                "changelog": (known or {}).get("changelog", "") if not body.get("address") else "",
-                                               "from": old.get("version"), **plugin_update.preview(old, manifest)})
+                                               "from": old.get("version"), "requires": {"problems": pa.update_problems(app.data_dir, manifest)},
+                                               **plugin_update.preview(old, manifest)})
                     self.check_password(body)
                     run = update_runs.start(app, f"plugin:{pid}", by="you", address=str(body.get("address") or ""))
             except LookupError as e:
@@ -4229,12 +4230,31 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, plugin_tester.report(manifest, dev=bool(body.get("dev")), logo_problem=logo_why))
             if path.endswith("preview"):
                 from . import plugin_logo
-                return self.json(200, {**pa.summary(manifest), "test": plugin_tester.report(manifest, logo_problem=logo_why),
+                need = pa.requirement_plan(app.data_dir, app.config, manifest)  # API 1.41 (DASH-997)
+                return self.json(200, {**pa.summary(manifest), "requires": {k: need[k] for k in ("install", "have", "problems", "sentence")}, "test": plugin_tester.report(manifest, logo_problem=logo_why),
                                        "system": plugin_systems.judge(plugin_systems.describe(manifest), plugin_systems.present_in(app.config.data["services"])),
                                        "logo": {"url": plugin_logo.as_data(*logo), "alt": manifest["logo"]["alt"]} if logo else None})
             self.check_password(body)
             if not plugin_tester.report(manifest)["ok"]:
                 raise ValueError("This plug-in has errors. Test it to list them")
+            need = pa.requirement_plan(app.data_dir, app.config, manifest)  # API 1.41 (DASH-997): required plug-ins go in first
+            if need["problems"]:
+                raise ValueError(need["problems"][0])
+            for r in need["install"]:
+                rm = need["manifests"][r["id"]]
+                problems = plugin_rules.check(rm)
+                if problems or plugin_rules.builds(rm) or not plugin_tester.report(rm)["ok"]:
+                    raise ValueError(f"{r['name']} is needed by {manifest.get('name')}, but it cannot be installed from the catalogue "
+                                     f"({'; '.join(problems[:2]) or 'it builds its own container, so it comes as a zip file'}). Nothing was installed")
+            for r in need["install"]:
+                rm = need["manifests"][r["id"]]
+                rlogo = pa.fetch_logo(rm, next(e["manifest"] for e in pa.catalogue(app.config)[1] if e["id"] == r["id"]))[0]
+                ritem = pa.install(app.data_dir, rm, media)
+                if rlogo:
+                    pa.keep_logo(app.data_dir, r["id"], rlogo)
+                logs.event("info", "plug-ins", f"Added {ritem['name']} {ritem['version']}, needed by {manifest.get('name')}")
+                activity_log.note("added", ritem["name"], f"{ritem['name']} plug-in added, version {ritem['version']}, needed by {manifest.get('name')}")
+                pa.activate_after_install(app.data_dir, r["id"], services=app.config.data["services"])
             item = pa.install(app.data_dir, manifest, media)
             if where_from and not listed:  # added from its own address: its automatic update looks there (DASH-422)
                 from . import auto_updates
@@ -4448,6 +4468,11 @@ class Handler(BaseHTTPRequestHandler):
         if what == "remove":
             body = self.body()
             self.check_password(body)
+            blockers = pa.removal_blockers(app.data_dir, pid)  # API 1.41 (DASH-997): a plug-in that another needs stays
+            if blockers:
+                from . import plugin_requires
+                name = next((p["name"] for p in pa.basics(app.data_dir) if p["id"] == pid), pid)
+                return self.json(409, {"error": plugin_requires.removal_words(name, blockers), "needed_by": blockers})
             hold = bool(body.get("holding"))  # API 1.13 (DASH-411): its folder straight on to the holding folder
             pa.uninstall(app.data_dir, pid, to_holding=hold, config=app.config)  # its Apps entry goes too (DASH-427)
             app.watch.forget(f"plugin:{pid}:")  # its alerts (plug-in API 1.17) go quietly with it

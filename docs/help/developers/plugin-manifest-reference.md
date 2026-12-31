@@ -4,7 +4,7 @@
 # Plug-in manifest reference
 
 Every field of `starboard-plugin.json`, version 1, with the check Starboard runs on it and why. Starboard refuses
-any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.40.0
+any field it does not know, so a mistake cannot slip through. This page matches plug-in API 1.41.0
 (`API_VERSION` in `starboard/plugins.py`).
 
 The same rules are in a JSON Schema, `starboard/plugin-manifest.schema.json`, for editors and other tools. The
@@ -44,7 +44,7 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `health` | no | A path that answers 200 while it works | A path such as `/health` |
 | `needs` | no | Apps it needs, shown before install | A list of app names such as `jellyfin`: 2 to 30 lower case letters, numbers and hyphens |
 | `requires` | no | The system it works with, shown as a tag | A list of up to four needs. Read [What it needs](#what-it-needs-requires). API 1.19 |
-| `needs_plugins` | no | The plug-ins it needs | A list of up to 10 plug-in ids. Read [Plug-ins that need another plug-in](#plug-ins-that-need-another-plug-in-needs_plugins-and-switch). API 1.21 |
+| `needs_plugins` | no | The plug-ins it needs | A list of up to 10 plug-in ids, each with an optional version range (API 1.41). Read [Plug-ins that need another plug-in](#plug-ins-that-need-another-plug-in-needs_plugins-and-switch). API 1.21 |
 | `switch` | no | The setting that is the plug-in's main switch | The `key` of one of its own `switch` settings. Read [Plug-ins that need another plug-in](#plug-ins-that-need-another-plug-in-needs_plugins-and-switch). API 1.21 |
 | `first_sign_in` | no | A password Starboard makes for the app and shows once on its page | Read [A first sign-in shown once](#a-first-sign-in-shown-once-first_sign_in). API 1.20 |
 | `styles` | no | Styles for **Display** | Read [Styles](#styles) |
@@ -94,7 +94,9 @@ Catalogue and on the plug-in's page (the **What it needs** line of its **State**
 
 Some plug-ins only make sense while another is on, such as an app that signs in through a sign-in provider. From API 1.21:
 
-- **`needs_plugins`** lists the ids of the plug-ins this one needs, up to 10. It cannot list itself.
+- **`needs_plugins`** lists the ids of the plug-ins this one needs, up to 10. It cannot list itself. From API 1.41 an entry may
+  add a version range after the id, in the same form as `starboard_api`: `"radio"`, `"radio >=0.3.0"` or `"radio >=0.3.0 <1.0.0"`.
+  The field `needs` is separate: it names built-in apps such as `jellyfin`, and it does not change.
 - **`switch`** names one of the plug-in's own `switch` settings as its main switch, such as `enabled`.
 
 Starboard checks both when someone **turns off** a plug-in or saves its switch as off. If other plug-ins that are active list it in
@@ -104,6 +106,16 @@ turns those plug-ins off first, then the one asked about.
 Nothing is deleted, and each can be turned on again. The route answers
 `409` with `error` (the words to show) and `dependents` (`id` and `name` of each), and the same request with `"confirm_dependents": true`
 does it.
+
+### What Starboard does with a requirement (API 1.41)
+
+- **Install.** The confirm step says "This plug-in needs Radio. It will be installed too, first." and lists what goes in. After the password, Starboard installs each plug-in it needs first, from a catalogue, and checks each manifest by its SHA-256. It follows the needs of those plug-ins too, deepest first. If one step fails, it installs nothing.
+- **When it cannot.** The confirm step says why and keeps its install button off. Causes: no catalogue lists it, its version or your added copy is too old (update it first), or two plug-ins need each other. A zip file has no catalogue, so add what it needs first.
+- **Update.** Starboard refuses an update when the new version needs a plug-in that is missing or too old. It also refuses when another added plug-in needs a range that excludes the new version. The update preview lists the same sentences in `requires.problems`.
+- **Remove.** An added plug-in that needs this one blocks its removal, on or off. `POST /api/plugins/<id>/remove` answers `409` with `error` and `needed_by`. A sample `error`: "Create your own radio station needs Radio, so Radio cannot be removed. Remove Create your own radio station first."
+- **Shown.** The preview answers `requires` with `install` (id, name, version, range), `have`, `problems` and `sentence`. The plug-in's listing has `needs_plugins` (id, name, range, words, added, state, version, ok), which its page shows in the State card.
+
+An example that proves it: `plugins/examples/needs-station` needs `example-player >=0.2.0`, and `needs-player` is that player.
 
 Turning on the switch, saving other settings and turning off a plug-in that nothing needs never ask.
 
@@ -1185,6 +1197,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.29 | 16 December 2026 | `discover`: a Discover page of the plug-in's own, drawn by Starboard from the plug-in's answers (views, search, covers from named hosts, Add sent to Reelix) |
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
+| 1.41 | 31 December 2026 | A `needs_plugins` entry may carry a version range (`radio >=0.3.0`); installing installs a required plug-in first from the catalogue, an update keeps every requirement true, and a plug-in that another needs cannot be removed |
 | 1.40 | 28 December 2026 | `discover.toggles` (ticks that combine with the views and search) and `links` on a Discover item (an author or a series that opens a view or a search), with the capability `discover-links` |
 | 1.39 | 25 December 2026 | `settings_group` and the capability `settings-group`: a plug-in's settings show in the Settings group of their job, and in Settings by plug-in on the Plug-ins page. Plug-ins have no tabs of their own in the menu. Without the field, Apps and plug-ins |
 | 1.38 | 24 December 2026 | `jellyfin-operations-more`: `jellyfin:refresh` also tells Jellyfin a path changed, refreshes the Live TV guide and adds Live TV's own lists and guides; `jellyfin:read` lists Live TV's lists and guides and a library's items. Live TV no longer uses `jellyfin:key`. Read [App operations](plugin-api-reference.md#app-operations-api-133) |

@@ -764,6 +764,10 @@ def start_install(data_dir, token, media_dir, after=None):
         raise ValueError("This plug-in has errors: " + "; ".join(problems[:4]))
     if os.path.exists(os.path.join(pa.folder(data_dir, manifest["id"]), "manifest.json")):
         raise ValueError(f"{manifest['name']} is already added. Update it from its page instead")
+    from . import plugin_requires  # API 1.41 (DASH-997): a zip has no catalogue, so what it needs must be added already
+    need = plugin_requires.plan(manifest, pa.installed_map(data_dir), {})
+    if need["problems"]:
+        raise ValueError(need["problems"][0])
     with _lock:
         if any(j["state"] in ("building", "installing") for j in _jobs.values()):
             raise ValueError("Another zip is being installed. Wait for it to finish")
@@ -842,6 +846,9 @@ def start_update(app, pid, token):
     problems = report["problems"] + plugins.check(manifest)
     if problems:
         raise ValueError("This version cannot be used: " + "; ".join(problems[:6]))
+    broken = pa.update_problems(app.data_dir, manifest)  # API 1.41 (DASH-997): every requirement must still hold
+    if broken:
+        raise update_runs.Refused(broken[0])
     if update_runs._busy() or update_runs._starboard_running(app):
         raise update_runs.Busy("An update is already running. Wait for it to finish")
     built = bool(plugins.builds(manifest))

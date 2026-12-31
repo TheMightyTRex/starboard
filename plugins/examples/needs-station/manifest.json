@@ -1,0 +1,26 @@
+{
+  "manifest_version": 1,
+  "id": "example-station",
+  "name": "Example station",
+  "version": "0.1.0",
+  "description": "An example for the tests: it needs Example player 0.2.0 or newer, which Starboard installs first (plug-in API 1.41). Never published.",
+  "author": "TheMightyTRexUK",
+  "licence": "MIT",
+  "homepage": "https://github.com/TheMightyTRex/starboard",
+  "support_url": "https://github.com/TheMightyTRex/starboard/issues",
+  "starboard_api": ">=1.41 <2.0",
+  "permissions": [
+    "network:lan"
+  ],
+  "containers": [
+    {
+      "name": "main",
+      "image": "ghcr.io/themightytrex/example-needs@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "network": "lan"
+    }
+  ],
+  "health": "/health",
+  "needs_plugins": [
+    "example-player >=0.2.0"
+  ]
+}
