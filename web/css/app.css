@@ -249,7 +249,6 @@ body > .loading-bar--top { position: fixed; top: 0; bottom: auto; z-index: 100; 
    The header search box keeps room for its whole placeholder; a section may shrink to the page instead of pushing it wider; and
    a table's hidden helper words (position: absolute) stay inside the table's scroller. */
 .settings-sections > * { min-width: 0; }
-.settings-section { grid-template-columns: minmax(0, 1fr); }
 .settings-section__head > * { min-width: 0; overflow-wrap: anywhere; }
 .table-wrap { position: relative; }
 

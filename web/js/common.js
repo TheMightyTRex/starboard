@@ -1958,12 +1958,10 @@ function stopFeedback() {
   $$("[data-feedback-open]").forEach((b) => { b.hidden = true; });
 }
 
-// A side menu group's dot shows how many pages it has: the ones in the menu now, so a plug-in's page counts once it is added.
+// A side menu group's name says how many pages it has (a visually hidden ", N pages"; the dot holds no number): the ones in the menu now, so a plug-in's page counts once it is added.
 function countMenuPages() {
   $$(".side-nav__group").forEach((g) => {
     const n = $$(".side-nav__list > li", g).filter((li) => !li.hidden).length;
-    const dot = $(".side-nav__count", g);
-    if (dot) dot.textContent = String(n);
     const words = $("[data-side-nav-pages]", g);
     if (words) words.textContent = String(n);
   });
