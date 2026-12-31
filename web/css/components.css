@@ -543,7 +543,7 @@
 
   /* Side menu (DASH-943, TheMightyTRexUK, 30 December 2026): every page, grouped by task, as an accordion. One group is
      open at a time (<details name>), the group of the current page starts open. Each group's heading is a round dot with
-     the group's page count inside: filled for the open group, a ring for the others, with no icon in the wide menu.
+     a plain round dot: filled for the open group, a ring for the others, with no icon in the wide menu.
      The current page has a dot before its name, bold words and aria-current="page". Fold it to icons only with
      .side-nav__fold (the page keeps the choice; the folded state is the class side-nav-folded on the root element).
      On phones it is a drawer from the Menu button. Never colour alone: a filled dot against a ring, bold words and
@@ -654,19 +654,16 @@
     outline: var(--focus-w) solid var(--color-focus);
     outline-offset: calc(var(--focus-w) * -1);
   }
-  /* The count dot: the group's page count in a round dot. Filled when the group is open, a ring when it is shut. */
+  /* The group dot: a plain round dot, filled when the group is open, a ring when it is shut. It holds no number: the page
+     count is in the group's name for screen readers (a visually hidden ", N pages"). */
   .side-nav__count {
     flex: none;
-    display: inline-grid;
-    place-items: center;
-    width: calc(26px * var(--size-scale));
-    height: calc(26px * var(--size-scale));
+    display: inline-block;
+    width: calc(14px * var(--size-scale));
+    height: calc(14px * var(--size-scale));
     box-sizing: border-box;
     border: 2px solid currentColor;
     border-radius: var(--radius-round);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-heading);
-    line-height: 1;
     order: -1;
   }
   .side-nav__group[open] > summary .side-nav__count {
@@ -872,7 +869,7 @@
       display: none;
     }
     :root.side-nav-folded .side-nav__top { flex-direction: row; }
-    :root.side-nav-folded .side-nav__count { display: inline-grid; }
+    :root.side-nav-folded .side-nav__count { display: inline-block; }
     :root.side-nav-folded .side-nav__chev { display: inline-flex; }
     :root.side-nav-folded .side-nav__icon { display: none; }
     :root.side-nav-folded .side-nav__search .input,
@@ -1068,6 +1065,7 @@
   }
   .page-head__summary {
     color: var(--color-text-muted);
+    overflow-wrap: anywhere;  /* a class name or a path in the summary never pushes the page sideways (DASH-1004) */
   }
   .page-head .actions {
     margin-left: auto;
@@ -1315,6 +1313,7 @@
   }
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* a wide control or a long word never makes the field wider than its column (DASH-1004) */
     gap: var(--space-1);
     min-width: 0;
   }
@@ -1327,6 +1326,7 @@
   .hint {
     color: var(--color-text-muted);
     font-size: var(--text-sm);
+    overflow-wrap: anywhere;  /* a file name in a hint breaks at the edge at large text (DASH-1004) */
   }
   /* A link that opens a new tab: its words, then the external-link icon (LIBRARY.md, Links). */
   a[target="_blank"] > .i:last-child {
@@ -1798,6 +1798,7 @@
   .stack-4,
   .stack-5 {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* a long word or a wide control never makes a stack wider than its column (DASH-1004) */
     align-content: start;
   }
   .stack-1 {
@@ -2654,6 +2655,14 @@
     max-width: 48ch;
     color: var(--color-text-muted);
   }
+  /* Loading space (DASH-950): a block that is still loading holds room for its content, and the footer waits until
+     nothing in main is busy, so nothing below the content is pushed down as it arrives. */
+  :is(div, section, ul, ol, article)[aria-busy="true"]:not(.btn, .skeleton) {
+    min-block-size: 12rem;
+  }
+  body:has(main [aria-busy="true"]) .site-footer {
+    visibility: hidden;
+  }
   /* Loading: skeleton blocks in the shape of the content, and a bar along the header. */
   .skeleton {
     display: block;
@@ -3217,6 +3226,7 @@
   .card {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     align-content: start;
     padding: var(--space-4);
@@ -3627,6 +3637,7 @@
      every other page does (TheMightyTRexUK, 12 November 2026); only its text keeps a readable length. */
   .settings-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* a fields grid inside never makes the section wider than its page (DASH-1004) */
     gap: var(--space-4);
     padding: var(--space-4) var(--space-5);
     border: 1px solid var(--color-divider);
@@ -3721,6 +3732,7 @@
   }
   fieldset {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     min-width: 0;
     margin: 0;

@@ -359,7 +359,10 @@
       };
       let saved = null;
       try { saved = localStorage.getItem(key); } catch (e) { /* ignore */ }
-      setFolded(saved === "1");
+      // A demo of the menu inside a page (a live example) must not take over the page's own menu: it keeps its own fold
+      // choice only when pressed, and it never takes the Menu button.
+      const demo = !!nav.closest(".g-demo");
+      if (!demo) setFolded(saved === "1");
       fold?.addEventListener("click", () => setFolded(!html.classList.contains("side-nav-folded"), true));
       search?.addEventListener("submit", (event) => {
         const input = search.querySelector("input");
@@ -371,7 +374,7 @@
       });
       const backdrop = document.querySelector("[data-side-nav-backdrop]");
       const opener = document.querySelector("[data-side-nav-open]");
-      if (!opener) return;
+      if (!opener || demo) return;
       const drawer = matchMedia("(max-width: 720px)");
       const close = (refocus = true) => {
         if (!html.classList.contains("side-nav-open")) return;
@@ -384,7 +387,7 @@
       const onKey = (event) => {
         if (event.key === "Escape") { event.stopPropagation(); close(); return; }
         if (event.key !== "Tab") return;
-        const items = [...nav.querySelectorAll("a[href], button, input, summary")].filter((n) => n.offsetParent !== null);
+        const items = [...nav.querySelectorAll("a[href], button, input, summary")].filter((n) => (n.checkVisibility ? n.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) : n.offsetParent !== null)); // links in a closed group are skipped, not focusable
         if (!items.length) return;
         const first = items[0], last = items[items.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -1353,6 +1356,7 @@
       // are marked data-tabs-folded, so they can be put back before measuring.
       function fit() {
         tabs().forEach((tab) => { if (tab.dataset.tabsFolded) { tab.hidden = false; delete tab.dataset.tabsFolded; } });
+        tabs().forEach((tab) => { tab.style.maxWidth = ""; tab.style.boxSizing = ""; tab.style.overflow = ""; tab.style.textOverflow = ""; });
         const all = tabs().filter((tab) => !tab.hidden);
         more.hidden = true;
         const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
@@ -1370,6 +1374,10 @@
             keep += 1;
           }
           keep = Math.max(keep, 1);
+          if (keep === 1 && widths[0] > room) {  // one tab wider than the room shortens with an ellipsis rather than running under More (DASH-1004)
+            const first = all[0];
+            first.style.maxWidth = `${Math.max(room, 0)}px`; first.style.boxSizing = "border-box"; first.style.overflow = "hidden"; first.style.textOverflow = "ellipsis";
+          }
           all.forEach((tab, i) => { if (i >= keep) { tab.hidden = true; tab.dataset.tabsFolded = "1"; } });
         }
         const hiddenTabs = all.filter((tab) => tab.dataset.tabsFolded);
@@ -1422,6 +1430,8 @@
       watch.observe(list, { attributes: true, attributeFilter: ["hidden", "aria-current"], subtree: true, childList: true, characterData: true });
       if (window.ResizeObserver) { const size = new ResizeObserver(fit); size.observe(bar); size.observe(list); }
       else addEventListener("resize", fit);
+      // The text size and spacing choices change a tab's width though the bar's stays the same: measure again when they change (DASH-1004).
+      new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
       fit();
     });
   }
