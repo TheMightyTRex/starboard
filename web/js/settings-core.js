@@ -609,8 +609,9 @@ function topicTabs() {
   });
   const key = topics.map((s) => `${s.id}:${$("h2", s).textContent}`).join("|");
   if (!nav) {
-    nav = el("nav", { id: "topic-tabs", class: "topic-tabs", "aria-label": "Topics on this page" }, el("div", { role: "tablist", "aria-label": "Topics on this page" }));
+    nav = el("nav", { id: "topic-tabs", class: "topic-tabs tabs--overflow", "aria-label": "Topics on this page" }, el("div", { class: "tabs__list", role: "tablist", "aria-label": "Topics on this page" }));
     ($(".page-head", main) || holder).after(nav);
+    SharedComponents.setupTabsOverflow(nav.parentElement);  // the shared tabs: What does not fit goes to More
     // Their height, for the space the page keeps clear above what has focus while they stay under the header (app.css).
     if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--topic-tabs-h", `${nav.offsetHeight}px`)).observe(nav);
   }
@@ -636,6 +637,7 @@ function topicTabs() {
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
     });
+    nav.dispatchEvent(new CustomEvent("tabs-change"));  // More says when it holds the open topic
     // A panel that was hidden starts its own jobs now (whenTopicOpen); one that is hidden again stops its polling.
     document.dispatchEvent(new CustomEvent("topic-open", { detail: { id } }));
   };
@@ -643,7 +645,7 @@ function topicTabs() {
     nav.dataset.key = key;
     const list = $("[role=tablist]", nav);
     list.replaceChildren(...topics.map((s) => {
-      const t = el("button", { type: "button", role: "tab", id: `${s.id}-tab`, "aria-controls": s.id, class: "topic-tabs__tab", text: $("h2", s).textContent });
+      const t = el("button", { type: "button", role: "tab", id: `${s.id}-tab`, "aria-controls": s.id, class: "tabs__tab", text: $("h2", s).textContent });
       t.addEventListener("click", () => show(s.id, false, true));
       return t;
     }));

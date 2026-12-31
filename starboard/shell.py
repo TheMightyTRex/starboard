@@ -312,7 +312,7 @@ def icon(name, size=18):
 
 def tab(href, label, icon_name, current):
     here = (' aria-current="page"' if current else "") + plugin_attr(href)
-    return f'<a href="/{href}"{here}>{icon(icon_name)}<span class="menu-tabs__label">{label}</span></a>'
+    return f'<a class="tabs__tab" href="/{href}"{here}>{label}</a>'
 
 
 def search_form(id_, cls, form_id=""):
@@ -405,16 +405,20 @@ def shell(current):
         tabs = "\n      ".join(tab(h, l, ic, h == page) for h, l, ic in links)
         level2 = f'''
   <div class="site-header__tabs">
-    <nav class="menu-tabs" aria-label="Settings groups" data-settings-groups>
+    <nav class="tabs tabs--links tabs--overflow" aria-label="Settings groups" data-settings-groups>
+      <div class="tabs__list">
       {tabs}
+      </div>
     </nav>
   </div>'''
     elif len(pages) > 1:
         tabs = "\n      ".join(tab(page, l, ic, page == current) for page, l, ic in pages)
         level2 = f'''
   <div class="site-header__tabs">
-    <nav class="menu-tabs" aria-label="{label}">
+    <nav class="tabs tabs--links tabs--overflow" aria-label="{label}">
+      <div class="tabs__list">
       {tabs}
+      </div>
     </nav>
   </div>'''
 

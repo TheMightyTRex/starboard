@@ -126,6 +126,7 @@ async function startSettingsHome() {
   }
   // The Level 2 strip of groups (DASH-970): the open group is the current tab.
   $$("[data-settings-groups] a").forEach((a) => { if (onGroupPage && group && a.getAttribute("href").endsWith(`group=${group.id}`)) a.setAttribute("aria-current", "page"); });
+  $("[data-settings-groups]")?.dispatchEvent(new CustomEvent("tabs-change"));  // More says when it holds the open group
   homeTree(reg, byGroup, { group: group?.id, q: "" });
 
   const showDefault = () => {

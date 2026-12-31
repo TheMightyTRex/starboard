@@ -136,7 +136,7 @@
   }
   /* Menu items run edge to edge across their menu, with no gap at the sides and square ends (owner, 18 November 2026:
      "I dont want a gap between the edges"); the menu itself keeps its round corners. */
-  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .menu-tabs a, .top-links a, .side-tree summary,
+  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .tabs__tab, .top-links a, .side-tree summary,
          .side-tree li a, .side-tree__home, .phone-menu__section > button) {
     border-radius: 0;
   }
@@ -190,7 +190,7 @@
   /* Hover on every menu (owner, 18 November 2026: "more of a contrast to the background"): a light fill and an edge
      in --color-hover-edge, at least 3:1 against the menu behind it in every theme and with every accent. The current
      item keeps its soft accent fill and the accent bar, so the two are never alike. */
-  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .menu-tabs a, .top-links a, .side-tree summary,
+  :where(.menu [role^="menuitem"], .rail a, .rail__search, .rail__feedback, .tabs__tab, .top-links a, .side-tree summary,
          .side-tree li a, .side-tree__home, .phone-menu__section > button, .phone-menu a, .folder-list [role="option"],
          .folder-place):hover {
     background-color: var(--list-hover-bg);
@@ -285,7 +285,7 @@
     height: var(--header-h);
     padding-right: var(--space-4);
   }
-  .site-header__bar > :not(.menu-tabs) {
+  .site-header__bar > :not(.tabs) {
     align-self: center;
   }
   .site-header__brand {
@@ -313,94 +313,32 @@
     border-top: 1px solid var(--color-divider);
   }
 
-  /* Menu tabs: 1st level (row 1) and 2nd level (row 2) share one look. Icons on both. */
-  .menu-tabs {
+  /* Page tabs: the level 2 menu is the tabs part (.tabs.tabs--links.tabs--overflow). In the header it fills the row, with
+     no rule of its own under it (the header has one), and its tabs are as tall as the row. */
+  .site-header .tabs {
     display: flex;
-    align-items: stretch;
-    min-width: 0;
     height: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
+    min-width: 0;
+    gap: 0;
   }
-  .menu-tabs::-webkit-scrollbar {
-    display: none;
+  .site-header .tabs__bar {
+    flex: 1 1 auto;
+    height: 100%;
+    border-bottom: 0;
   }
-  .menu-tabs a {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0 var(--space-4);
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-strong);
-    white-space: nowrap;
-    text-decoration: none;
+  .site-header .tabs__list {
+    height: 100%;
   }
-  .menu-tabs a:hover {
-    color: var(--color-text);
+  .site-header .tabs__tab {
+    min-height: 0;
   }
-  .menu-tabs a[aria-current="page"],
-  .menu-tabs a[aria-current="page"]:hover {
+  /* More is as tall as the row, with its label on the same line as the other tabs'. */
+  .site-header .tabs__more {
+    display: flex;
+  }
+  .site-header .tabs__tab[aria-current="page"] {
     background: var(--color-control-active);
-    color: var(--color-text);
   }
-  /* A bar under the current page, so it does not rely on colour alone. */
-  .menu-tabs a[aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: var(--current-bar-w);
-    background: var(--color-accent);
-  }
-  .menu-tabs a:focus-visible {
-    outline-offset: calc(-1 * var(--focus-w));
-  }
-  /* When the names do not fit, icons only; the names stay as tooltips and for screen readers. */
-  .menu-tabs.is-compact a {
-    padding: 0 var(--space-3);
-  }
-  .menu-tabs.is-compact .menu-tabs__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  /* Every 2nd level menu row (.site-header__tabs) condenses the same way; the 1st level row is not changed (owner, 26 November 2026, from the plug-in tabs): when the names do not fit
-     (SharedComponents.fitHeader measures it, so large text, wider spacing and translations are handled) the row shows
-     icons only, each tab 44px wide, and the current tab and the tab with focus keep their name beside the icon. When even
-     that is too wide the row scrolls sideways; a fade on the edge with more tabs beyond it says so (.can-scroll-start and
-     .can-scroll-end, set by SharedComponents.fitHeader, because a style attribute is not allowed). The bar under the
-     current tab, its name and the focus ring carry the state without colour. */
-  .site-header__tabs .menu-tabs.is-compact a {
-    flex: none;
-    min-width: var(--control-h);
-    justify-content: center;
-    padding-inline: calc((var(--control-h) - 18px) / 2);
-  }
-  .site-header__tabs .menu-tabs.is-compact a[aria-current="page"],
-  .site-header__tabs .menu-tabs.is-compact a:focus-visible {
-    padding-inline: var(--space-4);
-  }
-  .site-header__tabs .menu-tabs.is-compact a[aria-current="page"] .menu-tabs__label,
-  .site-header__tabs .menu-tabs.is-compact a:focus-visible .menu-tabs__label {
-    position: static;
-    width: auto;
-    height: auto;
-    max-width: min(14rem, calc(100vw - 7rem));
-    overflow: hidden;
-    clip-path: none;
-    text-overflow: ellipsis;
-  }
-  .site-header__tabs .menu-tabs:is(.can-scroll-start, .can-scroll-end) {
-    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, 0), #000 calc(100% - var(--fade-end, 0)), transparent);
-  }
-  .site-header__tabs .menu-tabs.can-scroll-start { --fade-start: 28px; }
-  .site-header__tabs .menu-tabs.can-scroll-end { --fade-end: 28px; }
   /* When even the icons do not fit (large text, wider spacing, a long server name), the header gives way in steps
      instead of cutting items off or squeezing the search box (DASH-437). SharedComponents.setupHeaderFit measures the
      header and adds one class at a time to .site-header until everything fits:
@@ -427,7 +365,7 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .site-header.is-crowded .site-header__bar > .menu-tabs {
+  .site-header.is-crowded .site-header__bar > .tabs {
     display: none;
   }
 
@@ -3081,7 +3019,7 @@
   /* A to Z jump list (8 November 2026): a row of letters over a long wall, # then A to Z. Letters with
      nothing are shown but cannot be chosen (aria-disabled, and "Q, no titles" for screen readers). It
      sticks under the header; the letter in view has aria-current="location" and a bar, so it is not shown
-     by colour alone. Targets are 44px. On phones the row scrolls sideways, as .menu-tabs does.
+     by colour alone. Targets are 44px. On phones the row scrolls sideways.
      Markup: nav.az-jump[aria-label="Jump to letter"] > ol > li > a.az-jump__letter[href="#letter-a"];
      a letter with nothing: a.az-jump__letter[aria-disabled="true"][aria-label="Q, no titles"], no href.
      The wall: h2.wall-letter#letter-a[tabindex="-1"] before each letter's covers. components.js
@@ -5094,7 +5032,7 @@
       min-height: 60px;
       flex-wrap: wrap;
     }
-    .site-header__bar > .menu-tabs,
+    .site-header__bar > .tabs,
     .site-header__search {
       display: none;
     }
@@ -5304,8 +5242,7 @@
     .switch input::after { background: CanvasText; }
     .switch input:checked { background: Highlight; border-color: Highlight; }
     .switch input:checked::after { background: HighlightText; }
-    .site-header__tabs .menu-tabs.is-compact a[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
-    .menu-tabs a[aria-current="page"]::after,
+    .site-header .tabs__tab[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
     .rail a[aria-current="page"]::before,
     .logo-tabs > button[aria-selected="true"]::after { background: Highlight; }
     .logo-tabs > button[aria-selected="true"],
@@ -5484,7 +5421,7 @@
 /* The upgrade guide in a slide-out (Choose now): the frame fills the panel, and the page inside shows only the guide. */
 .panel-frame { display: block; inline-size: 100%; block-size: 100%; min-block-size: 70vh; border: 0; background: var(--color-bg); }
 .side-panel__body:has(> .panel-frame) { padding: 0; display: flex; }
-:root.in-panel :is(.rail, .side-nav, .site-header, .site-footer, .skip-link, .menu-tabs, [data-sign-out]) { display: none !important; }
+:root.in-panel :is(.rail, .side-nav, .site-header, .site-footer, .skip-link, [data-sign-out]) { display: none !important; }
 :root.in-panel body.with-rail, :root.in-panel body.with-side-nav { padding-inline-start: 0; }
 :root.in-panel .page-head h1 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 /* A wizard inside a slide-out (the upgrade guide's What is new) fills the panel's width: the 720px limit is for a page. */
@@ -6000,6 +5937,128 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
      parts) and parts/name.css for each, from this one source. Each part holds its own Windows Contrast and less
      motion rules. LIBRARY.md, Parts, has the rules. */
 
+  /* Tabs: in-page tabs by the ARIA tabs pattern, for an item page's parts (DESIGN-SYSTEM.md section 5). The tab
+     list is one Tab stop; arrow keys, Home and End move. Without script every panel shows, one after another. */
+  .tabs {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .tabs__list {
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .tabs:not([data-ready]):not(.tabs--links) .tabs__list {
+    display: none;
+  }
+  .tabs__tab {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-h);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+  }
+  .tabs__tab:hover {
+    background-color: var(--color-hover);
+    box-shadow: inset 0 0 0 1px var(--color-hover-edge);
+    color: var(--color-text);
+  }
+  .tabs__tab[aria-selected="true"] {
+    color: var(--color-text);
+  }
+  .tabs__tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--current-bar-w);
+    background: var(--color-accent);
+  }
+  .tabs__tab:focus-visible {
+    outline-offset: calc(-1 * var(--focus-w));
+  }
+  .tabs__tab .count {
+    margin-left: var(--space-1);
+  }
+  /* Windows Contrast themes: every state shown by a fill or a colour gets a system colour. */
+  @media (forced-colors: active) {
+    .tabs__tab[aria-selected="true"]::after { background: Highlight; }
+    .tabs__tab[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
+
+  /* Tabs that do not fit (DASH-963): the tabs that do not fit move to a last "More" tab that opens a menu. It
+     works for in-page tabs (role="tablist") and for link tabs (nav.tabs--links, one page each). Same height, same
+     current bar and same focus ring as .tabs__tab. Without script the row scrolls sideways, as .tabs does. */
+  .tabs--overflow .tabs__bar {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-1);
+    min-width: 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .tabs--overflow .tabs__list {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: visible;
+    border-bottom: 0;
+  }
+  .tabs--links {
+    display: block;
+  }
+  a.tabs__tab {
+    text-decoration: none;
+  }
+  .tabs__tab[hidden],
+  .tabs__more[hidden] {
+    display: none;
+  }
+  .tabs__more {
+    position: relative;
+    flex: none;
+    display: inline-block;
+  }
+  .tabs__more-btn[data-current] {
+    color: var(--color-text);
+  }
+  .tabs__more-btn[data-current]::after,
+  .tabs__tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--current-bar-w);
+    background: var(--color-accent);
+  }
+  .tabs__tab[aria-current="page"] {
+    color: var(--color-text);
+  }
+  .tabs__more .menu {
+    right: 0;
+    left: auto;
+  }
+  .tabs__more .menu [aria-current="page"] {
+    background: var(--color-control-active);
+    font-weight: var(--weight-strong);
+  }
+  @media (forced-colors: active) {
+    .tabs__more-btn[data-current]::after,
+    .tabs__tab[aria-current="page"]::after { background: Highlight; }
+  }
+
   /* Page banner: one message for the whole app that stays while its state lasts ("Connection lost", "Restart
      needed"), directly under the header and above the page. Not for the page's own messages (.notice) or for a
      result (a toast). It does not stick, so it never covers what has focus. */
@@ -6152,11 +6211,9 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
      Markup: .side-panel.side-panel--wide > .side-panel__body.panel-wizard > p.panel-wizard__count + h3 + the step's fields,
      then .side-panel__foot with Back, Next (primary) and Cancel. */
 
-  /* Page topics: a long page of settings, cut into topics, one shown at a time. nav.topic-tabs > [role=tablist] >
-     button.topic-tabs__tab[role=tab] (aria-selected, aria-controls the section); the sections are section.settings-section in
-     .settings-sections, and a hidden one has .topic-off. It differs from .tabs, which is for the parts of one thing in
-     one panel. Left and Right move between tabs, Home and End go to the first and last. The tabs wrap onto a second
-     line, never scroll. They stay under the header from 768px wide and 640px tall, and the page keeps their height
+  /* Page topics: a long page of settings, cut into topics, one shown at a time. nav.topic-tabs.tabs--overflow > .tabs__list[role=tablist] >
+     button.tabs__tab[role=tab] (aria-selected, aria-controls the section); the sections are section.settings-section in
+     .settings-sections, and a hidden one has .topic-off. It looks and behaves as .tabs (one part), but it is not .tabs: the page's script, not setupTabs, chooses the topic. Left and Right move between tabs, Home and End go to the first and last. Tabs that do not fit move to More. They stay under the header from 768px wide and 640px tall, and the page keeps their height
      clear (--topic-tabs-h, set by the page's script as they wrap) so a focused field is never under them. */
 
   /* Folding sections with a table in each (a plug-in's screen): .fold-tools (search and filters) above .folds, each
@@ -6242,7 +6299,7 @@ body:has(.side-panel-layer:not([hidden]), dialog[open]) snag-list { display: non
       --color-border: #555 !important; --color-divider: #777 !important; --color-hover: transparent !important;
       --shadow-raised: none !important; --shadow-card: none !important; --glass-filter: none !important;
     }
-    .skip-link, .rail, .side-nav, .site-header, .site-footer, .menu-tabs, .topic-tabs, .page-banner, .toast-region, .toasts, .save-bar,
+    .skip-link, .rail, .side-nav, .site-header, .site-footer, .tabs--links, .topic-tabs, .page-banner, .toast-region, .toasts, .save-bar,
     .selection-bar, .phone-menu, .no-print,
     .side-panel-backdrop, .side-panel .panel-header .icon-btn, .side-panel__foot { display: none !important; }
     body:has(.side-panel-layer:not([hidden])) > :not(.side-panel-layer, script, style) { display: none !important; }

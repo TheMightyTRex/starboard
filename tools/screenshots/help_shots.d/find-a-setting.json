@@ -32,7 +32,7 @@
           "tail": 90
         },
         {
-          "t": "$.site-header__tabs .menu-tabs a[href='/settings-general-lists.html']",
+          "t": "$.site-header__tabs a.tabs__tab[href='/settings-general-lists.html']",
           "step": 3,
           "side": "bottom",
           "tail": 70

@@ -45,18 +45,17 @@ class PluginTabIcons(unittest.TestCase):
         self.assertIn('svg.setAttribute("aria-hidden", "true")', js)  # icon() is decorative beside the name
         self.assertIn('el("span", { text: i.title })', read("web", "js", "settings-home.js"))
 
-    def test_every_second_level_row_condenses_the_same_way(self):
-        """Design system menu rows (owner, 26 November 2026): the rule the Plug-ins row had is the rule of every 2nd level row."""
-        css = read("web", "css", "components.css")
-        tab = re.search(r"\.site-header__tabs \.menu-tabs\.is-compact a \{(.*?)\}", css, re.S).group(1)
-        self.assertIn("min-width: var(--control-h)", tab)
-        self.assertIn("flex: none", tab)
-        self.assertIn('.site-header__tabs .menu-tabs.is-compact a[aria-current="page"] .menu-tabs__label', css)
-        self.assertIn(".site-header__tabs .menu-tabs.is-compact a:focus-visible .menu-tabs__label", css)
-        self.assertNotIn("menu-tabs--scroll", css + read("web", "js", "common.js"))
-        js = read("web", "js", "components.js")
-        self.assertIn("a.dataset.tooltip = a.textContent.trim()", js)
-        self.assertIn("ArrowRight", js)
+    def test_every_second_level_row_is_the_shared_tabs_part(self):
+        """DASH-953 (owner rule: one pattern, one part): the level 2 menu, page topics and in-page tabs are one part, the
+        design system's .tabs__list of .tabs__tab, which moves what does not fit into a More menu. There is no .menu-tabs."""
+        shell = read("starboard", "shell.py")
+        self.assertIn('class="tabs tabs--links tabs--overflow"', shell)
+        self.assertIn('<a class="tabs__tab"', shell)
+        for name in ("css/components.css", "css/app.css", "js/components.js", "js/common.js", "js/settings-core.js", "js/wanted.js"):
+            text = read("web", *name.split("/"))
+            self.assertNotIn("menu-tabs", text, name)
+            self.assertNotIn("topic-tabs__tab", text, name)
+        self.assertIn("setupTabsOverflow", read("web", "js", "components.js"))
 
     def test_plug_ins_have_no_tabs_of_their_own_in_the_menu(self):
         """DASH-781: a plug-in's settings sit in a Settings group and in Settings by plug-in, not in a tab."""

@@ -991,6 +991,7 @@ function setUpHeader() {
   SharedComponents.setupSideNav();
   SharedComponents.setupSearch();
   SharedComponents.setupHeaderFit();
+  SharedComponents.setupTabsOverflow();  // the level 2 menu (DASH-953): what does not fit goes to More
   // Sign out is in the side menu on every page (issue #9, 12 November 2026) and in the phone menu.
   $$("[data-sign-out]").forEach((b) => b.addEventListener("click", async () => {
     await api("/api/logout", { method: "POST" }).catch(() => {});
@@ -1992,8 +1993,7 @@ function mediaServerTab(name, added) {
   if (name === undefined || name === null) return;
   $$('nav a[href="/settings-jellyfin.html"]').forEach((a) => {
     a.hidden = added === false && a.getAttribute("aria-current") !== "page";
-    const label = $(".menu-tabs__label", a);
-    if (label) label.textContent = name || "Media server";
+    a.textContent = name || "Media server";
   });
 }
 
@@ -2020,8 +2020,9 @@ function pluginDiscover(list) {
     if (!a) continue;
     if (one) {
       a.href = `/discover-plugin.html?plugin=${encodeURIComponent(one.id)}`;
-      const words = a.querySelector(".menu-tabs__label") || a.querySelector("span:not(.visually-hidden)");
+      const words = a.querySelector("span:not(.visually-hidden)");
       if (words) words.textContent = one.discover.label;
+      else if (a.classList.contains("tabs__tab")) a.textContent = one.discover.label;
       a.querySelector("svg")?.replaceWith(icon(one.discover.icon || "compass"));
     }
   }

@@ -298,7 +298,7 @@ def _parts_css(root, s):
         for mode, sel in (("light", ":not(.is-dark)"), ("dark", ".is-dark")):
             c = s[mode]
             r.append(f'{root}{sel}:not(.pref-contrast) .btn--primary {{ background-image: linear-gradient(135deg, {c["accent"]}, {c["accent_to"]}); border-color: transparent; }}')
-    chosen_tab = ':is(.menu-tabs a[aria-current="page"], .topic-tabs__tab[aria-selected="true"])'
+    chosen_tab = ':is(.tabs__tab[aria-current="page"], .tabs__tab[aria-selected="true"])'
     tab = s.get("tab_style")
     if tab == "pill":
         r.append(f"{on} {chosen_tab} {{ background: var(--color-control-active); border-radius: 999px; box-shadow: none; border-bottom-color: transparent; }}")
