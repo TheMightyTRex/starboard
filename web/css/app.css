@@ -266,3 +266,15 @@ body > .loading-bar--top { position: fixed; top: 0; bottom: auto; z-index: 100; 
 @media (max-width: 720px) { .crumbs { padding-inline: var(--space-4); } }
 /* Inside a slide-out (a step's page in a frame) there is no trail: it would open the Settings home inside the frame. */
 .in-panel .crumbs, .panel-only .crumbs { display: none; }
+
+/* Loading space (DASH-950): lists and sections that a script fills keep room while they load, so what is under them
+   stays where it is. The shared rule for [aria-busy] is in components.css; these are the containers that do not
+   set aria-busy. A toolbar row and a one-line status keep one line of height whether or not their words have arrived. */
+:is(#wanted-list, #history-list, #across-list, #plugin-settings-list, #plugins-sections, #plugin-updates, #ai-tools,
+  #janitorr-sections, #type-cards, #entries, #updates-list, #updates-auto, #backup-sections) {
+  min-block-size: min(50vh, 24rem);
+}
+.toolbar__row { min-block-size: var(--control-height, 2.75rem); }
+main :is(p.small, p.page-head__summary)[id] { min-block-size: 1lh; }
+/* Select all on a list keeps its place before there is anything to select. */
+.dl-select-all[hidden] { display: inline-flex; visibility: hidden; }
