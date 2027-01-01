@@ -7,6 +7,58 @@ add features.
 
 ## [Unreleased]
 
+## [1.1.0] (1 January 2027)
+
+### Added
+- **A plug-in can need another plug-in (DASH-997, plug-in API 1.41):** a manifest may add a version range to a `needs_plugins` entry (`radio >=0.3.0`). Install shows "This plug-in needs Radio. It will be installed too, first." and installs Radio first from the catalogue.
+- Starboard checks an update against every need, and will not remove a plug-in that another needs. It names the plug-in. It also says in plain words when a needed plug-in is missing, too old or in a circle.
+- **About has tabs (DASH-972):** About is five topics, from What Starboard can access to Affiliate links and copyright.
+- **Plug-in updates from GitHub (DASH-939):** a plug-in added from a zip file, such as On demand, now finds its updates by itself. Its manifest's homepage must be a public GitHub repository. Starboard then checks that repository's latest release, its zip file and its `.sha256`, every 6 hours at most. Check now looks again, never twice within 10 minutes.
+- The new version shows in Updates, Plug-ins like any other, with its new permissions and big-change holds. It installs through the same zip build, with a copy first and a way back. It never installs by itself or in Install all updates.
+- Nothing is sent but the repository's name, no token is stored, and a private repository is not checked. The setting Plug-ins: check their GitHub repositories turns it off.
+- **Add a site step by step (DASH-936, DASH-934):** Settings, Indexers has **Add a site step by step**. It asks which site you want and whether you have an account. For a cookie site it shows how to copy the cookie in your browser, from the site's own set-up.
+- **A site is saved only after a passing test (DASH-936):** the wizard runs three checks first: reached the site, signed in and searched the site. An empty cookie can no longer pause a site. Usenet and Torznab sites skip the account and cookie steps.
+- **Sites to search show each site's state (DASH-936):** **Working**, **Paused until** a time, or **Needs your attention**, with the reason in words.
+- **Reset and retry (DASH-936):** a paused or stuck site has a button that clears Reelix's back-off at once. An older Reelix without the route says to update Reelix.
+- **Test and Set up again (DASH-936):** each site has **Test**, with the same three checks as the wizard. **Set up again** opens the add a site wizard on that site.
+- **Plug-in Discover pages: ticks and links (DASH-932, plug-in API 1.40):** a plug-in may name up to three ticks that combine with its views and search. It may also give each item up to four links that open a view or a search, such as an author. A plug-in that uses neither works as before.
+- **Where a plug-in setting comes from (DASH-704):** a plug-in setting with a default shows Default or Changed beside its name. A Reset named for the setting puts the default back, with Undo. It is the design system's inheritance row, the same on every plug-in.
+- **A guard against local copies of design system parts (DASH-703):** `tools/check_local_copies.py` runs with the unit tests. Its baseline may only shrink, and the pull request template asks for "Use the part".
+
+### Changed
+- **Side menu:** a group's dot holds no number. The page count stays in the group's name for screen readers.
+- **Settings, Releases and About are easier to move around (DASH-969 to 971):** Settings home and each group page have a strip of the eight groups. Releases has a tab for each major version. Plug-in row menus list Move up and Move down first and Remove last, as on Apps.
+- **One set of tabs (DASH-953):** the menu under the header, settings topics and tabs inside a page share one part and one look. Tabs that do not fit move to a More menu. The icons-only menu is gone.
+- **Pages jump less while they load (DASH-950):** a block that is still loading keeps a minimum height. The footer waits until the page has loaded. Lists that a script fills keep room, and a hidden Select all keeps its place.
+- Of the 110 example pages, 55 moved by more than 0.1 while loading at desktop width, and now 19 do. On a phone it fell from 80 to 39. `tools/layout-shift.sh` measures this.
+- **A new side menu and header (DASH-943, DASH-966):** every page is in one side menu. The groups are Home, Your media, Find more, Downloads, Your server and Settings. One group opens at a time, the menu folds to icons, and Search is at the top. On a phone it is a drawer.
+- **One order for media types (DASH-966):** Films, TV, Music, Radio, Books and Audiobooks, in Your media and in Discover.
+- **Discover is one item (DASH-966):** its six media pages are tabs. Coming up is a tab on Films and TV. On demand history is a tab on History.
+- **A new header (DASH-943):** the header has the server name, Help, Plug-in store, Feedback, Display and Your settings. The footer and its links stay on every page.
+- **Design system update (DASH-943):** the type cards on Wanted wrap their buttons at large text. No other page changes.
+- **Design system update (DASH-943):** the side menu may grow to a quarter of the window at large text. No page changes until the new menu lands.
+- **Design system update (DASH-943):** the side menu stops growing at large text. On phones the header buttons wrap to a second line. No page changes until the new menu lands.
+- **Design system update (DASH-943):** the side menu part scrolls instead of squeezing its groups together in a short window. Nothing on the pages changes until the new menu lands.
+- **Design system update (DASH-943):** the shared parts now include the side menu, the tabs that do not fit (a More tab) and three new icons. Nothing on the pages changes until the new menu lands.
+- **Plug-in Discover pages show items in a grid (DASH-932):** items wrap into rows of covers with their buttons in line, not one row that scrolls. The group buttons in Categories show no bullet points.
+- **Reset display (DASH-712):** the Reset button in Display and accessibility is named for what it resets.
+- **One ask dialog (DASH-711):** every confirm and password dialog is built by the design system's `askDialog`; Starboard adds only its focus keeper. Nothing looks different.
+- **One saved notice (DASH-705):** every settings page says "Saved at 16:31" through the design system's `savedHere`, which took in Starboard's own `savedBeside` and `settingSaved`. Nothing looks different.
+
+### Removed
+- **Style rules equal to the design system (DASH-706):** seven rules in dashboard.css and app.css repeated the design system in the same place. Nothing looks different.
+
+### Fixed
+- **Add a book as an audiobook (DASH-1005):** with only Audiobook ticked, Add now offers the audiobook quality and folder. Reelix accepts the book.
+- **Both formats:** Add offers a quality and a folder for the ebook and for the audiobook.
+- **Missing audiobooks of a series:** Add uses the audiobook quality and folder for them.
+- **Design system sync (DASH-1004):** tabs fit again when the text size changes. A first tab wider than the room is shortened.
+- **Large text and phones:** fields, stacks, cards and settings sections no longer grow wider than their column. Long words in hints and page summaries wrap.
+- **Dashboard, Still to set up (DASH-945):** the card shows the first three items and a Show all button. A long list no longer pushes the other cards down. Show all adds the rest to the same list. Focus moves to the first new item, and a screen reader hears how many are shown.
+- **A to Z strip and lone links (DASH-944):** on a wide screen the library letters sit in two even rows. X, Y and Z are no longer out of sight. A narrow screen still scrolls sideways, with a soft edge on the side that has more. Library titles and Release notes links are at least 24 px high, as WCAG 2.2 asks.
+- **Audiobooks in the Queue's Category filter (DASH-937):** audiobooks that Reelix is downloading now count under Audiobooks, not Books, and Reelix radio downloads under Radio series. The filter already had these names, but it sorted every download by the app that held it. Nothing changes for other apps.
+- **Menu group names:** a group with one page is now read as "1 page", not "1 pages".
+
 ## [1.0.0] (27 December 2026)
 
 ### Added
@@ -2226,7 +2278,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/TheMightyTRex/starboard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/TheMightyTRex/starboard/compare/v0.46.3...v1.0.0
 [0.46.3]: https://github.com/TheMightyTRex/starboard/compare/v0.46.2...v0.46.3
 [0.46.2]: https://github.com/TheMightyTRex/starboard/compare/v0.46.1...v0.46.2
