@@ -623,6 +623,34 @@ check("SRCH-03", "the toast names the type and the place, with Open Music", awai
   && await page.locator(".toast .toast__action", { hasText: "Open Music" }).count() === 1);
 check("SRCH-03", "the row says Added to Music, with focus on it", await page.locator('#lookup [data-kind="music"] .chip', { hasText: "Added to Music" }).count() === 1
   && await page.evaluate(() => document.activeElement?.closest('[data-kind="music"]') !== null));
+// SRCH-05 (DASH-1005): a book has a quality and a folder for each format. Only Audiobook ticked offers the audiobook ones and sends them.
+console.log("\n== SRCH-05 add a book as an audiobook");
+await open("search.html?q=harbour");
+await page.locator('#lookup[aria-busy="false"] [data-kind="books"] button', { hasText: "Add" }).first().waitFor({ timeout: 10000 }).catch(() => {});
+await page.locator('#lookup [data-kind="books"] button', { hasText: "Add" }).first().click();
+await page.locator("#side-panel button[type=submit]:not([disabled])").waitFor({ timeout: 5000 }).catch(() => {});
+const optionsOf = (id) => page.$$eval(`#${id} option`, (o) => o.map((x) => x.textContent.trim()));
+const visibleId = (id) => page.locator(`#${id}`).isVisible();
+check("SRCH-05", "with Ebook and Audiobook ticked, each format has its own quality and folder, named by format",
+  await visibleId("add-profile") && await visibleId("add-audio-profile") && await visibleId("add-folder") && await visibleId("add-audio-folder")
+  && (await page.locator('label[for="add-audio-profile"]').textContent()) === "Audiobook quality" && (await page.locator('label[for="add-profile"]').textContent()) === "Ebook quality");
+await page.locator("#add-ebook").uncheck();
+check("SRCH-05", "unticking Ebook leaves only the audiobook quality and folder, with the audiobook lists",
+  !(await visibleId("add-profile")) && !(await visibleId("add-folder")) && await visibleId("add-audio-profile")
+  && (await optionsOf("add-audio-profile")).join("|") === "Audiobook: M4B|Audiobook: Any" && (await optionsOf("add-audio-folder"))[0].startsWith("/data/media/audiobooks")
+  && (await page.locator('label[for="add-audio-profile"]').textContent()) === "Quality", `${await optionsOf("add-audio-folder")}`);
+check("SRCH-05", "focus stays on the tick and a status line says what is shown",
+  await page.evaluate(() => document.activeElement?.id) === "add-ebook" && (await page.locator("#add-say").textContent()) === "Showing the audiobook quality and folder"
+  && await page.locator("#add-say").getAttribute("role") === "status");
+check("SRCH-05", "the ebook lists are the ebook ones", (await page.locator("#add-profile").evaluate((e) => [...e.options].map((o) => o.textContent))).join("|") === "Ebook: Any|Ebook: EPUB");
+const sent = page.waitForRequest((q) => q.url().includes("/api/library/add") && q.method() === "POST");
+await page.locator("#side-panel button[type=submit]").click();
+const posted = (await sent).postDataJSON().options;
+check("SRCH-05", "Add sends only the audiobook quality and folder",
+  posted.formats.join() === "audiobook" && posted.audio_profile_id === 21 && posted.audio_folder_id === 4, JSON.stringify(posted));
+await page.locator(".toast").first().waitFor({ timeout: 5000 }).catch(() => {});
+check("SRCH-05", "the book is added with no error", await page.locator(".toast", { hasText: "to Audiobooks" }).count() === 1);
+
 await page.setViewportSize({ width: 375, height: 812 });
 await open("index.html");
 check("SRCH-01", "on a phone, the menu is shut and the Menu button opens it", !(await page.locator("#side-search-input").isVisible()) && await page.locator("[data-side-nav-open]").isVisible());

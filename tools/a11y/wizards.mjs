@@ -237,6 +237,26 @@ for (const [opener, heading] of [[/^Add a disk/, /Choose a disk/], [/^Balance th
 // T-ADD Library: Add from a search result opens the Add slide-out; Escape returns focus to that result's Add button.
 await panelTask("T-ADD", "Add slide-out", { page: "search.html?q=harbour", opener: /^Add the film Harbour Rising/ });
 
+// T-ADD (DASH-1005) a book: both formats, then Ebook unticked by keyboard. Focus stays on the tick, the status line says what is shown,
+// and the audiobook quality and folder are reached by Tab and pass axe.
+await panelTask("T-ADD", "Add a book slide-out", { page: "search.html?q=harbour", opener: /^Add the book/ });
+await open("search.html?q=harbour");
+await page.getByRole("button", { name: /^Add the book/ }).first().focus();
+await page.keyboard.press("Enter");
+await page.locator("#add-ebook").waitFor({ timeout: 8000 }).catch(() => {});
+await settle();
+await page.locator("#add-ebook").focus();
+await page.keyboard.press("Space");
+await settle();
+const tick = await page.evaluate(() => ({ id: document.activeElement?.id, say: document.getElementById("add-say")?.textContent, live: document.getElementById("add-say")?.getAttribute("role"),
+  audioShown: !document.getElementById("add-audio-profile")?.closest(".field")?.hidden, ebookHidden: !!document.getElementById("add-profile")?.closest(".field")?.hidden }));
+check("T-ADD", "unticking Ebook by keyboard keeps focus on the tick", tick.id === "add-ebook", JSON.stringify(tick));
+check("T-ADD", "a status line says the audiobook quality and folder are shown", tick.say === "Showing the audiobook quality and folder" && tick.live === "status" && tick.audioShown && tick.ebookHidden, JSON.stringify(tick));
+const audioStop = await tabTo((f) => f.id === "add-audio-profile", 6);
+check("T-ADD", "Tab reaches the audiobook quality", !!audioStop, JSON.stringify(audioStop));
+await scan("T-ADD", "Add a book slide-out, audiobook only");
+await page.keyboard.press("Escape");
+
 // T-FINDALL Library: Find all wanted counts first and asks in a dialog.
 await panelTask("T-FINDALL", "Find all wanted dialog", { page: "library-films.html", opener: /^Find all wanted/ });
 

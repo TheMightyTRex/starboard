@@ -283,6 +283,79 @@ class AddTest(unittest.TestCase):
                     library.add(d, REELIX, kind, key, {"profile_id": 1, "folder_id": 1})
 
 
+class BookFormatsTest(unittest.TestCase):
+    """DASH-1005: a book has a quality profile and a folder for each format, and Add offers and sends the right ones."""
+    PROFILES = {"ebook": [{"id": 11, "name": "Ebook: Any"}], "audiobook": [{"id": 21, "name": "Audiobook: M4B"}, {"id": 22, "name": "Audiobook: Any"}]}
+    FOLDERS = [{"id": 3, "path": "/data/media/books", "kind": "ebook"}, {"id": 4, "path": "/data/media/audiobooks", "kind": "audiobook", "free_space": 5}]
+
+    def setUp(self):
+        services.forget()
+        self.posts = []
+
+        def api(_r, path, query=None, method="GET", body=None, **_k):
+            if path == "/qualityprofiles":
+                return self.PROFILES.get((query or {}).get("kind"), [])
+            if path == "/bookrootfolders":
+                return self.FOLDERS
+            if path == "/rootfolders":
+                return []
+            if path == "/books/lookup":
+                return [{"openlibrary_work_id": "OL1W", "title": "The Book", "author_name": "A"}]
+            self.posts.append((path, method, body))
+            return {"title": "The Book"}
+        self.api = api
+
+    def add(self, choice, key="olw:OL42W"):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(library, "_background"), mock.patch.object(services, "_api", self.api):
+            return library.add(d, REELIX, "books", key, choice)
+
+    def test_options_carry_the_audiobook_profiles_and_folder_apart_from_the_ebook_ones(self):
+        with mock.patch.object(services, "_api", self.api):
+            out = library.add_options(REELIX, "books")
+        self.assertEqual([p["name"] for p in out["profiles"]], ["Ebook: Any"])
+        self.assertEqual([f["path"] for f in out["folders"]], ["/data/media/books"])
+        self.assertEqual([p["name"] for p in out["audio_profiles"]], ["Audiobook: M4B", "Audiobook: Any"])
+        self.assertEqual([f["path"] for f in out["audio_folders"]], ["/data/media/audiobooks"])
+        with mock.patch.object(services, "_api", self.api):
+            self.assertNotIn("audio_profiles", library.add_options(REELIX, "films"))
+
+    def test_an_audiobook_only_add_sends_the_audiobook_profile_and_folder(self):
+        self.add({"formats": ["audiobook"], "search": True})
+        body = self.posts[-1][2]
+        self.assertEqual((body["formats"], body["audio_quality_profile_id"], body["audio_root_folder_id"]), (["audiobook"], 21, 4))
+        self.assertNotIn("quality_profile_id", body)
+        self.assertNotIn("root_folder_id", body)
+
+    def test_both_formats_send_a_profile_and_folder_for_each_and_the_choice_wins(self):
+        self.add({"formats": ["ebook", "audiobook"], "profile_id": 11, "folder_id": 3, "audio_profile_id": 22, "audio_folder_id": 4})
+        body = self.posts[-1][2]
+        self.assertEqual([body[k] for k in ("quality_profile_id", "root_folder_id", "audio_quality_profile_id", "audio_root_folder_id")], [11, 3, 22, 4])
+
+    def test_ebook_only_sends_no_audiobook_fields(self):
+        self.add({"formats": ["ebook"]})
+        body = self.posts[-1][2]
+        self.assertEqual((body["quality_profile_id"], body["root_folder_id"]), (11, 3))
+        self.assertFalse([k for k in body if k.startswith("audio")])
+
+    def test_no_audiobook_folder_is_said_plainly_and_nothing_is_sent(self):
+        self.FOLDERS = [self.FOLDERS[0]]
+        with self.assertRaises(services.ServiceError) as caught:
+            self.add({"formats": ["audiobook"]})
+        self.assertIn("no audiobook folder", str(caught.exception))
+        self.assertEqual(self.posts, [])
+
+    def test_adding_the_missing_books_of_an_audiobook_series_uses_the_audiobook_profile_and_folder(self):
+        from starboard import group_complete
+        detail = {"items": [{"title": "The Book", "author": "A", "have": False, "wanted": False, "key": "x"}]}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(library, "_background"), mock.patch.object(services, "_api", self.api), \
+                mock.patch.object(group_complete, "detail", return_value=detail):
+            out = group_complete.add_missing(d, REELIX, [], "audiobooks", "Series")
+        self.assertEqual(out, {"added": ["The Book"], "failed": []})
+        body = self.posts[-1][2]
+        self.assertEqual((body["formats"], body["audio_quality_profile_id"], body["audio_root_folder_id"]), (["audiobook"], 21, 4))
+        self.assertNotIn("quality_profile_id", body)
+
+
 class ViewsTest(unittest.TestCase):
     def test_saved_views_keep_only_known_values_and_reset(self):
         with tempfile.TemporaryDirectory() as d:

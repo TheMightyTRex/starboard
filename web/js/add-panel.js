@@ -27,9 +27,11 @@ function addPanel(r, button, opts = {}) {
   const radio = r.kind === "radio";
   const kind = r.kind === "books" && r.audiobook ? "audiobooks" : r.kind;
   const t = mediaType(kind);
-  const ids = { p: "add-profile", f: "add-folder", s: "add-search", e: "add-error", fe: "add-ebook", fa: "add-audiobook", fo: "add-follow" };
+  const ids = { p: "add-profile", f: "add-folder", ap: "add-audio-profile", af: "add-audio-folder", say: "add-say", s: "add-search", e: "add-error", fe: "add-ebook", fa: "add-audiobook", fo: "add-follow" };
   const profile = el("select", { class: "select", id: ids.p }, el("option", { text: "Loading the profiles" }));
   const folder = el("select", { class: "select", id: ids.f }, el("option", { text: "Loading the folders" }));
+  const audioProfile = el("select", { class: "select", id: ids.ap }, el("option", { text: "Loading the profiles" }));
+  const audioFolder = el("select", { class: "select", id: ids.af }, el("option", { text: "Loading the folders" }));
   const search = el("input", { type: "checkbox", id: ids.s, checked: true });
   const ebook = el("input", { type: "checkbox", id: ids.fe, checked: !r.audiobook });  // Discover, Audiobooks: audiobook only
   const audio = el("input", { type: "checkbox", id: ids.fa, checked: true });
@@ -44,16 +46,40 @@ function addPanel(r, button, opts = {}) {
   const submit = el("button", { type: "submit", form: "add-form", class: "btn btn--primary", disabled: !radio }, icon(radio ? "radio" : "plus"), submitText);
   const goesTo = el("dd", { text: `Library, ${place()}` });
   const facts = el("dl", { class: "facts" }, el("dt", { text: "Goes to" }), goesTo, el("dt", { text: "Reelix wants" }), el("dd", { text: t.wants }));
-  const placeChanged = () => { submitText.textContent = submitWords(); goesTo.textContent = `Library, ${place()}`; };
+  // A book has a quality and a folder for each format (DASH-1005): the ticks show the ebook's, the audiobook's or both, and a
+  // status line says so for a screen reader. Focus stays on the tick that was changed.
+  const books = r.kind === "books";
+  const ebookLabel = el("label", { for: ids.p, text: "Quality" });
+  const ebookFolderLabel = el("label", { for: ids.f, text: "Folder" });
+  const audioLabel = el("label", { for: ids.ap, text: "Audiobook quality" });
+  const audioFolderLabel = el("label", { for: ids.af, text: "Audiobook folder" });
+  const ebookFields = [el("div", { class: "field" }, ebookLabel, profile), el("div", { class: "field" }, ebookFolderLabel, folder)];
+  const audioFields = [el("div", { class: "field" }, audioLabel, audioProfile), el("div", { class: "field" }, audioFolderLabel, audioFolder)];
+  const say = el("p", { class: "visually-hidden", id: ids.say, role: "status" });
+  let loaded = null;
+  const sync = (announce) => {
+    const both = ebook.checked && audio.checked;
+    ebookFields.forEach((f) => { f.hidden = books && !ebook.checked; });
+    audioFields.forEach((f) => { f.hidden = !books || !audio.checked; });
+    ebookLabel.textContent = both ? "Ebook quality" : "Quality";
+    ebookFolderLabel.textContent = both ? "Ebook folder" : "Folder";
+    audioLabel.textContent = both ? "Audiobook quality" : "Quality";
+    audioFolderLabel.textContent = both ? "Audiobook folder" : "Folder";
+    if (announce) say.textContent = both ? "Showing the quality and folder for the ebook and for the audiobook" : audio.checked ? "Showing the audiobook quality and folder" : ebook.checked ? "Showing the ebook quality and folder" : "Choose ebook, audiobook or both";
+    if (!loaded) return;
+    const missing = books ? [ebook.checked && !loaded.folders.length ? "ebooks" : "", audio.checked && !loaded.audio_folders.length ? "audiobooks" : ""].filter(Boolean) : (loaded.folders.length ? [] : [t.many]);
+    error.textContent = missing.length ? `Reelix has no folder for ${missing.join(" or ")} yet. Add one in Settings, Reelix.` : "";
+    submit.disabled = missing.length > 0;
+  };
+  const placeChanged = () => { submitText.textContent = submitWords(); goesTo.textContent = `Library, ${place()}`; sync(true); };
   ebook.addEventListener("change", placeChanged);
   audio.addEventListener("change", placeChanged);
   const fields = radio
     ? [el("div", { class: "field" }, el("label", { for: ids.fo, text: "Get" }), follow)]
-    : [el("div", { class: "field" }, el("label", { for: ids.p, text: "Quality" }), profile),
-      el("div", { class: "field" }, el("label", { for: ids.f, text: "Folder" }), folder),
+    : [...ebookFields, ...(books ? audioFields : []),
       r.kind === "books" ? el("fieldset", {}, el("legend", { text: "Get it as" }),
         el("label", { class: "check", for: ids.fe }, ebook, el("span", { class: "check__text", text: "Ebook" })),
-        el("label", { class: "check", for: ids.fa }, audio, el("span", { class: "check__text", text: "Audiobook" }))) : null,
+        el("label", { class: "check", for: ids.fa }, audio, el("span", { class: "check__text", text: "Audiobook" })), say) : null,
       el("label", { class: "check", for: ids.s }, search, el("span", { class: "check__text", text: "Start searching for it now" }))];
   const form = el("form", { id: "add-form", class: "media-panel-section", novalidate: true }, ...fields.filter(Boolean), error);
   // Another type with the same name in these results: say what this one is, and offer the other (DASH-757).
@@ -82,6 +108,7 @@ function addPanel(r, button, opts = {}) {
     error.textContent = "";
     const options = radio ? { follow: follow.value } : {
       profile_id: Number(profile.value) || null, folder_id: Number(folder.value) || null, search: search.checked,
+      ...(books && audio.checked ? { audio_profile_id: Number(audioProfile.value) || null, audio_folder_id: Number(audioFolder.value) || null } : {}),
       formats: [ebook.checked ? "ebook" : "", audio.checked ? "audiobook" : ""].filter(Boolean),
     };
     if (r.kind === "books" && !options.formats.length) { error.textContent = "Choose ebook, audiobook or both"; submit.disabled = false; return; }
@@ -104,12 +131,17 @@ function addPanel(r, button, opts = {}) {
       submit.disabled = false;
     }
   });
+  sync(false);
   if (!radio) {
     api(`/api/library/add-options?kind=${r.kind}`).then((o) => {
-      profile.replaceChildren(...o.profiles.map((p) => el("option", { value: p.id, text: p.name })));
-      folder.replaceChildren(...o.folders.map((f) => el("option", { value: f.id, text: f.free ? `${f.path} (${formatBytes(f.free)} free)` : f.path })));
-      if (!o.folders.length) { error.textContent = `Reelix has no folder for ${t.many} yet. Add one in Settings, Reelix.`; return; }
-      submit.disabled = false;
+      const opt = (p) => el("option", { value: p.id, text: p.name });
+      const folderOpt = (f) => el("option", { value: f.id, text: f.free ? `${f.path} (${formatBytes(f.free)} free)` : f.path });
+      profile.replaceChildren(...o.profiles.map(opt));
+      folder.replaceChildren(...o.folders.map(folderOpt));
+      audioProfile.replaceChildren(...(o.audio_profiles || []).map(opt));
+      audioFolder.replaceChildren(...(o.audio_folders || []).map(folderOpt));
+      loaded = { folders: o.folders, audio_folders: o.audio_folders || [] };
+      sync(false);
     }).catch((e) => { error.textContent = e.message; });
   }
   return panel;
