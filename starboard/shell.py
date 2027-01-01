@@ -381,7 +381,7 @@ def side_group(k, label, ic, items, key, at, page_current):
     chev = icon("chevron-down", 16)
     return (f'<details class="side-nav__group" name="side-nav"{" open data-current" if here else ""}>'
             f'<summary><span class="side-nav__count" aria-hidden="true"></span><span class="side-nav__icon">{icon(ic, 20)}</span>'
-            f'<span class="side-nav__label">{label}<span class="visually-hidden">, <span data-side-nav-pages>{count}</span> pages</span></span>'
+            f'<span class="side-nav__label">{label}<span class="visually-hidden">, <span data-side-nav-pages>{count}</span> <span data-side-nav-unit>{"page" if count == 1 else "pages"}</span></span></span>'
             f'<span class="side-nav__chev" aria-hidden="true">{chev}</span></summary>'
             f'<ul class="side-nav__list">{links}</ul></details>')
 

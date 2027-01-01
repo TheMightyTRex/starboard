@@ -1964,6 +1964,8 @@ function countMenuPages() {
     const n = $$(".side-nav__list > li", g).filter((li) => !li.hidden).length;
     const words = $("[data-side-nav-pages]", g);
     if (words) words.textContent = String(n);
+    const unit = $("[data-side-nav-unit]", g);
+    if (unit) unit.textContent = n === 1 ? "page" : "pages";
   });
 }
 
