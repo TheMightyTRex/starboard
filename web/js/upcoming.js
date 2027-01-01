@@ -414,7 +414,10 @@ startPage().then(async () => {
     yesterday.setDate(yesterday.getDate() - 1);
     const end = startOfToday();
     end.setDate(end.getDate() + days + 1);
-    items = data.items.filter((i) => new Date(i.when) >= yesterday && new Date(i.when) < end);
+    // Films and TV each have their own Coming up page (DASH-1027): the page says which kind, and only that app type shows.
+    const kindType = { films: "radarr", tv: "sonarr" }[document.body.dataset.kind];
+    items = data.items.filter((i) => new Date(i.when) >= yesterday && new Date(i.when) < end
+      && (!kindType || services.get(i.service_name)?.type === kindType));
     // One notice with a title (section 10: two notices in one place become one), naming the apps it could not read.
     const missed = data.errors.map((e) => cfg.services.find((x) => x.id === e.service)?.name).filter(Boolean);
     $("#calendar-errors").replaceChildren(...(data.errors.length ? [notice("warning",
