@@ -49,6 +49,9 @@ add features.
 - **Style rules equal to the design system (DASH-706):** seven rules in dashboard.css and app.css repeated the design system in the same place. Nothing looks different.
 
 ### Fixed
+- **Add a book as an audiobook (DASH-1005):** with only Audiobook ticked, Add now offers the audiobook quality and folder. Reelix accepts the book.
+- **Both formats:** Add offers a quality and a folder for the ebook and for the audiobook.
+- **Missing audiobooks of a series:** Add uses the audiobook quality and folder for them.
 - **Design system sync (DASH-1004):** tabs fit again when the text size changes. A first tab wider than the room is shortened.
 - **Large text and phones:** fields, stacks, cards and settings sections no longer grow wider than their column. Long words in hints and page summaries wrap.
 - **Dashboard, Still to set up (DASH-945):** the card shows the first three items and a Show all button. A long list no longer pushes the other cards down. Show all adds the rest to the same list. Focus moves to the first new item, and a screen reader hears how many are shown.
