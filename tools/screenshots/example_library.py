@@ -418,6 +418,10 @@ def answer(path, q):
                  "feed_url": "https://feeds.example.com/two.xml", "synopsis": "A made-up radio station's podcast."}]
         return [h for h in hits if h.get("broadcaster")] if q.get("from_stations") == "true" else hits
     if path.startswith("/qualityprofiles"):
+        if q.get("kind") == "audiobook":  # DASH-1005: audiobooks have their own profiles
+            return [{"id": 21, "name": "Audiobook: M4B"}, {"id": 22, "name": "Audiobook: Any"}]
+        if q.get("kind") == "ebook":
+            return [{"id": 11, "name": "Ebook: Any"}, {"id": 12, "name": "Ebook: EPUB"}]
         return [{"id": 1, "name": "HD-1080p"}, {"id": 2, "name": "Ultra-HD"}]
     if path in ("/rootfolders",):
         return [{"id": 1, "path": "/data/media/movies", "media_kind": "movie", "free_space": 4 * 10 ** 12},
@@ -431,7 +435,8 @@ def answer(path, q):
     if path == "/metadataprofiles":
         return [{"id": 1, "name": "Standard"}]
     if path in ("/bookrootfolders",):
-        return [{"id": 3, "path": "/data/media/books", "kind": "ebook", "free_space": 4 * 10 ** 12}]
+        return [{"id": 3, "path": "/data/media/books", "kind": "ebook", "free_space": 4 * 10 ** 12},
+                {"id": 4, "path": "/data/media/audiobooks", "kind": "audiobook", "free_space": 4 * 10 ** 12}]
     return None
 
 

@@ -45,7 +45,7 @@ async function walk(id, name, { most = 40, scanEach = true } = {}) {
 
 // A dialog or slide-out opened by Enter on its opener: focus goes in, the Tab order is walked and axe scans it, and Escape
 // closes it and gives focus back to the opener (matched by its words).
-async function panelTask(id, name, { page: url, opener, opened = null, scope = "#side-panel, dialog[open]", back = null }) {
+async function panelTask(id, name, { page: url, opener, opened = null, scope = "#side-panel, dialog[open]", back = null, ready = null }) {
   await open(url);
   const b = page.getByRole("button", { name: opener }).first();
   if (!(await b.count())) { check(id, `${name}: the opener is on the page`, false, String(opener)); return; }
@@ -55,6 +55,7 @@ async function panelTask(id, name, { page: url, opener, opened = null, scope = "
   const inside = await focusOn((e) => !!e && !!e.closest("#side-panel, dialog[open]"));
   check(id, `${name}: Enter opens it and focus goes inside`, inside.inPanel, JSON.stringify(inside));
   await settle();  // B8: the slide-out fills in after it opens; a control drawn again during the walk counted as a new stop (T-ADD)
+  if (ready) await page.locator(ready).first().waitFor({ timeout: 8000 }).catch(() => {});  // DASH-1005: its lists and Add button are ready before the walk
   if (opened) check(id, `${name}: it opens at the right place`, opened.test(await page.evaluate(() => document.querySelector("#side-panel, dialog[open]")?.innerText || "")), "");
   await page.evaluate((sc) => { document.querySelector(sc).setAttribute("data-wizard-scope", ""); }, scope);
   await tabOrder(id, name, "[data-wizard-scope]", { modal: true, start: null });
@@ -235,7 +236,27 @@ for (const [opener, heading] of [[/^Add a disk/, /Choose a disk/], [/^Balance th
 }
 
 // T-ADD Library: Add from a search result opens the Add slide-out; Escape returns focus to that result's Add button.
-await panelTask("T-ADD", "Add slide-out", { page: "search.html?q=harbour", opener: /^Add the film Harbour Rising/ });
+await panelTask("T-ADD", "Add slide-out", { page: "search.html?q=harbour", opener: /^Add the film Harbour Rising/, ready: "#side-panel button[type=submit]:not([disabled])" });
+
+// T-ADD (DASH-1005) a book: both formats, then Ebook unticked by keyboard. Focus stays on the tick, the status line says what is shown,
+// and the audiobook quality and folder are reached by Tab and pass axe.
+await panelTask("T-ADD", "Add a book slide-out", { page: "search.html?q=harbour", opener: /^Add the book/, ready: "#side-panel button[type=submit]:not([disabled])" });
+await open("search.html?q=harbour");
+await page.getByRole("button", { name: /^Add the book/ }).first().focus();
+await page.keyboard.press("Enter");
+await page.locator("#add-ebook").waitFor({ timeout: 8000 }).catch(() => {});
+await settle();
+await page.locator("#add-ebook").focus();
+await page.keyboard.press("Space");
+await settle();
+const tick = await page.evaluate(() => ({ id: document.activeElement?.id, say: document.getElementById("add-say")?.textContent, live: document.getElementById("add-say")?.getAttribute("role"),
+  audioShown: !document.getElementById("add-audio-profile")?.closest(".field")?.hidden, ebookHidden: !!document.getElementById("add-profile")?.closest(".field")?.hidden }));
+check("T-ADD", "unticking Ebook by keyboard keeps focus on the tick", tick.id === "add-ebook", JSON.stringify(tick));
+check("T-ADD", "a status line says the audiobook quality and folder are shown", tick.say === "Showing the audiobook quality and folder" && tick.live === "status" && tick.audioShown && tick.ebookHidden, JSON.stringify(tick));
+const audioStop = await tabTo((f) => f.id === "add-audio-profile", 6);
+check("T-ADD", "Tab reaches the audiobook quality", !!audioStop, JSON.stringify(audioStop));
+await scan("T-ADD", "Add a book slide-out, audiobook only");
+await page.keyboard.press("Escape");
 
 // T-FINDALL Library: Find all wanted counts first and asks in a dialog.
 await panelTask("T-FINDALL", "Find all wanted dialog", { page: "library-films.html", opener: /^Find all wanted/ });

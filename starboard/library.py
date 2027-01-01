@@ -1483,7 +1483,9 @@ def lookup(reelix, q, only=""):
 
 
 def add_options(reelix, kind):
-    """What the Add slide-out offers: quality profiles and folders for that kind."""
+    """What the Add slide-out offers: quality profiles and folders for that kind. Books also carry the audiobook
+    profiles and folders (`audio_profiles`, `audio_folders`), because Reelix keeps a quality profile and a folder for
+    each format of a book (DASH-1005)."""
     if kind in ("films", "tv"):
         profiles = services._api(reelix, "/qualityprofiles", {"kind": "video"}) or []
         folders = [f for f in services._api(reelix, "/rootfolders") or [] if f.get("media_kind") == ("movie" if kind == "films" else "series")]
@@ -1495,9 +1497,30 @@ def add_options(reelix, kind):
         folders = services._api(reelix, "/musicrootfolders") or []
     else:
         return {"profiles": [], "folders": []}
-    return {"profiles": [{"id": p["id"], "name": p.get("name", "")} for p in profiles],
-            "folders": [{"id": f["id"], "path": f.get("path", ""), "free": f.get("free_space")} for f in folders
-                        if f.get("kind", "") != "audiobook"]}
+    shape = lambda ps: [{"id": p["id"], "name": p.get("name", "")} for p in ps]  # noqa: E731
+    places = lambda fs: [{"id": f["id"], "path": f.get("path", ""), "free": f.get("free_space")} for f in fs]  # noqa: E731
+    out = {"profiles": shape(profiles), "folders": places(f for f in folders if f.get("kind", "") != "audiobook")}
+    if kind == "books":
+        out["audio_profiles"] = shape(services._api(reelix, "/qualityprofiles", {"kind": "audiobook"}) or [])
+        out["audio_folders"] = places(f for f in folders if f.get("kind", "") == "audiobook")
+    return out
+
+
+def _book_choices(reelix, choice, formats):
+    """The quality profile and folder for each format asked for, the first of each when the person chose none."""
+    opts = add_options(reelix, "books")
+    body = {}
+    for fmt, profile_key, folder_key, profiles, folders, field, root in (
+            ("ebook", "profile_id", "folder_id", "profiles", "folders", "quality_profile_id", "root_folder_id"),
+            ("audiobook", "audio_profile_id", "audio_folder_id", "audio_profiles", "audio_folders", "audio_quality_profile_id", "audio_root_folder_id")):
+        if fmt not in formats:
+            continue
+        profile = choice.get(profile_key) or (opts[profiles][0]["id"] if opts[profiles] else None)
+        folder = choice.get(folder_key) or (opts[folders][0]["id"] if opts[folders] else None)
+        if not profile or not folder:
+            raise services.ServiceError(f"Reelix has no {fmt} {'quality profile' if not profile else 'folder'} yet. Add one in Settings, Reelix")
+        body[field], body[root] = int(profile), int(folder)
+    return body
 
 
 def add(data_dir, reelix, kind, key, choice):
@@ -1505,7 +1528,7 @@ def add(data_dir, reelix, kind, key, choice):
     search = bool(choice.get("search", True))
     profile = choice.get("profile_id")
     folder = choice.get("folder_id")
-    if kind in ("films", "tv", "books", "music") and (not profile or not folder):
+    if kind in ("films", "tv", "music") and (not profile or not folder):
         opts = add_options(reelix, kind)
         profile = profile or (opts["profiles"][0]["id"] if opts["profiles"] else None)
         folder = folder or (opts["folders"][0]["id"] if opts["folders"] else None)
@@ -1524,7 +1547,7 @@ def add(data_dir, reelix, kind, key, choice):
         title = (done or {}).get("title")
     elif kind == "books" and prefix == "olw" and re.match(r"^OL\d+W$", value):
         formats = [f for f in choice.get("formats") or ["ebook", "audiobook"] if f in ("ebook", "audiobook")] or ["ebook"]
-        body = {"openlibrary_work_id": value, "formats": formats, "quality_profile_id": int(profile), "root_folder_id": int(folder),
+        body = {"openlibrary_work_id": value, "formats": formats, **_book_choices(reelix, choice, formats),
                 "tags": [], "search_on_add": search}
         done = services._api(reelix, "/books", method="POST", body=body)
         title = (done or {}).get("title")
