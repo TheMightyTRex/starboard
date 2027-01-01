@@ -7,7 +7,7 @@ import fs from "fs";
 const base = process.env.BASE || "http://127.0.0.1:18792";
 const password = fs.readFileSync(process.env.PASSWORD_FILE, "utf8").trim();
 const PAGES = ["index.html", "apps-services.html", "search.html", "downloads.html", "downloads-requests.html",
-  "upcoming.html", "system.html", "system-storage.html", "system-disks.html", "system-monitor.html", "system-busy.html", "system-network.html",
+  "upcoming.html", "upcoming-films.html", "upcoming-tv.html", "system.html", "system-storage.html", "system-disks.html", "system-monitor.html", "system-busy.html", "system-network.html",
   "system-logs.html", "settings-general-backup.html", "settings.html", "settings-general.html", "settings-security.html",
   "settings-general-alerts.html", "settings-updates.html", "settings-releases.html", "settings-about.html", "settings-logs.html", "settings-indexers.html", "settings-download-apps.html", "settings-quality.html", "settings-folders.html", "settings-reelix-extras.html", "settings-media-extras.html", "settings-general-performance.html", "settings-jellyfin.html",
   "settings-audiobookshelf.html", "copy-settings.html", "install-apps.html", "setup-guide.html", "bring-in.html", "upgrade.html", "settings-install.html",

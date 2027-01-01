@@ -40,9 +40,9 @@ MENU = [
     # One order everywhere: Films, TV, Music, Radio, Books, Audiobooks (owner, 30 December 2026, DASH-943).
     ("library", "Your media", "library", [
         ("Films", "film", [("library-films.html", "My library", "library"), ("library-films-collections.html", "Collections", "layers"),
-                            ("upcoming.html", "Coming up", "calendar-days")]),
+                            ("upcoming-films.html", "Coming up", "calendar-days")]),
         ("TV", "tv", [("library-tv.html", "My library", "library"), ("library-tv-networks.html", "Networks", "layers"),
-                         ("upcoming.html", "Coming up", "calendar-days")]),
+                         ("upcoming-tv.html", "Coming up", "calendar-days")]),
         ("Music", "music", [("library-music.html", "My library", "library")]),
         ("Radio", "radio", [("library-radio.html", "My library", "library"), ("library-radio-stations.html", "Stations", "radio")]),
         ("Books", "book-open", [("library-books.html", "My library", "library"), ("library-books-series.html", "Series", "layers"),
@@ -176,6 +176,8 @@ HELP = {
     **{f"discover-{a}.html": ("topics/search-and-add.md", "discovering and adding films, series, music, radio and books")
        for a in ("films", "tv", "music", "radio", "books", "audiobooks")},
     "upcoming.html": ("topics/coming-up.md", "finding out what is coming up"),
+    "upcoming-films.html": ("topics/coming-up.md", "finding out what is coming up"),
+    "upcoming-tv.html": ("topics/coming-up.md", "finding out what is coming up"),
     "discover-ondemand.html": ("topics/search-and-add.md", "searching for and adding films, series, music and books"),
     "discover-plugin.html": ("topics/search-and-add.md", "discovering and adding from a plug-in's page"),
     "downloads.html": ("topics/manage-downloads.md", "pausing, resuming and removing downloads"),
@@ -266,10 +268,11 @@ PAGES = {}
 for key, _, _, items in MENU:
     for n, (_, _, pages) in enumerate(items):
         for page, _, _ in pages:
-            PAGES.setdefault(page, (key, n))  # a page that is a tab of two items (Coming up) belongs to the first
+            PAGES.setdefault(page, (key, n))
 # Pages with no tab of their own show the page they open from as current: the guides open from Settings,
 # General, and Copy settings from Manage apps.
-TAB_OF = {"setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "settings-tdarr.html": "settings-plugins.html", "settings-bazarr.html": "settings-reelix.html", "settings-janitorr.html": "settings.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
+TAB_OF = {"upcoming.html": "upcoming-films.html",  # the all-apps page (linked from the dashboard) sits under Films (DASH-1027: Films and TV each have their own Coming up page)
+          "setup-guide.html": "settings-general.html", "settings-plugin.html": "settings-plugins.html", "settings-tdarr.html": "settings-plugins.html", "settings-bazarr.html": "settings-reelix.html", "settings-janitorr.html": "settings.html", "upgrade.html": "settings-general.html", "copy-settings.html": "settings.html", "settings-group.html": "settings-home.html",
           # qBittorrent is a download app: its page opens from Download apps (DASH-779).
           "settings-downloads-qbittorrent.html": "settings-download-apps.html",
           # An item's page shows its Library tab as current.
