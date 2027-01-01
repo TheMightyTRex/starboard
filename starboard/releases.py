@@ -2370,6 +2370,34 @@ RELEASES = [
         ],
         "review": [],
         "settings": "Your settings are not changed, and old addresses open the new Settings places. To go back, run ./update.sh --to v0.46.3. Anyone who needs a version before 0.40.0 goes back with the backup the update saved, as the 0.40.0 notes say, and settings changed since are lost.",
+    },
+    {
+        "version": "1.1.0", "date": "1 January 2027",
+        "added": [
+            ["A plug-in can need another plug-in", "Plug-in API 1.41 lets a plug-in name the plug-ins it needs, with a version range. Starboard installs them first and will not remove one that another needs."],
+            ["Add a site step by step", "Settings, Indexers has a wizard that tests the site before it is saved, and each site shows Working, Paused or Needs your attention, with Test and Reset and retry."],
+            ["Plug-in updates from GitHub", "A plug-in added from a zip file finds its updates on its public GitHub repository, checked at most every 6 hours, and never installs them by itself."],
+            ["Discover pages from plug-ins", "A plug-in can add ticks and links to its Discover page, and items show in a grid."],
+            ["Where a plug-in setting comes from", "A plug-in setting with a default shows Default or Changed beside its name, with a Reset that has Undo."],
+            ["About has tabs", "About is five topics, from what Starboard can access to affiliate links and copyright."],
+        ],
+        "changed": [
+            ["A new side menu and header", "Every page is in one side menu with six groups, one open at a time, and Search at the top. On a phone it is a drawer. A group's dot holds no number, and a screen reader still hears the page count in the group's name."],
+            ["One set of tabs", "The menu under the header, settings topics and tabs inside a page share one part. Tabs that do not fit move to a More menu."],
+            ["Pages jump less while they load", "Blocks that are still loading keep their height, and the footer waits for the page. Of 110 pages, 55 moved by more than 0.1 at desktop width before, and 19 do now."],
+            ["Easier to move around Settings", "Settings and its groups have a strip of the eight groups, Releases has a tab for each major version, and plug-in row menus list Move up and Move down first."],
+            ["Large text and phones", "Fields, cards and settings sections no longer grow wider than their column, and tabs fit again when the text size changes."],
+        ],
+        "deprecated": [],
+        "fixed": [
+            ["Audiobooks in the Queue filter", "Audiobooks that Reelix is downloading count under Audiobooks, and Reelix radio downloads under Radio series."],
+            ["A to Z strip and small links", "On a wide screen the library letters sit in two even rows, and library titles and release notes links are at least 24 px high."],
+            ["Still to set up on the dashboard", "The card shows the first three items and a Show all button, and focus moves to the first new item."],
+            ["Menu group names", "A group with one page is read as 1 page, not 1 pages."],
+        ],
+        "security": [],
+        "review": [],
+        "settings": "Your settings are not changed. To go back, run ./update.sh --to v1.0.0. Nobody can go back to an older Starboard by running it on the new settings, so use the update's backup if you need that.",
     }
 ]
 
