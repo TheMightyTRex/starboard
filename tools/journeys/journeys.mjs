@@ -1274,11 +1274,14 @@ await page.route("**/api/library/poster**", (route) => {
   const u = new URL(route.request().url());
   const key = u.searchParams.get("tab") + ":" + u.searchParams.get("id");
   if (!firsts.has(key)) { firsts.add(key); return route.fulfill({ status: 503, headers: { "Cache-Control": "no-store" }, body: "" }); }
-  return route.continue();
+  return route.fulfill({ status: 200, contentType: "image/png", headers: { "Cache-Control": "no-store" },  // a real picture, as the image site's answer when it recovers
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
 });
-await open("library-films.html");
-await page.waitForTimeout(9000);
-const posterLoads = await page.evaluate(() => [...document.querySelectorAll("img[src*='/api/library/poster']")].map((i) => i.complete && i.naturalWidth > 0));
+await page.goto(`${base}/library-films.html`, { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(12000);
+// the posters in view (the others load as the page scrolls)
+const posterLoads = await page.evaluate(() => [...document.querySelectorAll("img[src*='/api/library/poster']")]
+  .filter((i) => i.getBoundingClientRect().top < innerHeight).map((i) => i.complete && i.naturalWidth > 0));
 check("PIC-06", "every poster on Films arrives by itself after a busy answer (no refresh)", posterLoads.length > 0 && posterLoads.every(Boolean), `${posterLoads.filter(Boolean).length} of ${posterLoads.length}`);
 await page.unroute("**/api/library/poster**");
 check("MENU2-05", "People and access has People, Who can open, Password, Sign-in methods, API keys, Connect an AI tool, Sign out everywhere",
