@@ -8,7 +8,7 @@ import shutil
 import threading
 import time
 
-from . import shadows
+from . import picture_cache, shadows
 
 SCHEMA = 5
 OLDEST_SCHEMA = 4  # settings written by 0.31.0 or later; the update guard refuses an older Starboard (DASH-596)
@@ -126,7 +126,8 @@ DEFAULTS = {
     # How much Starboard does in the background and how often (Settings, General, Performance).
     "performance": {"preset": "balanced", "history": True, "history_every": 300, "schedule_every": 60,
                     "downloads_refresh": 15, "monitor_refresh": 2, "card_numbers": True,
-                    "storage_refresh": 0, "usage_every": "ask", "space_log": True},
+                    "storage_refresh": 0, "usage_every": "ask", "space_log": True,
+                    "cache_pictures": True, "picture_cache_mb": 250},  # DASH-1028
     # Starboard's own logs (System, Logs): days to keep and the most they may take together (DASH-451), and detailed
     # logging for reporting a problem. A Starboard from before 0.20 keeps the 60 days it had.
     "logs": {"keep_days": 30, "max_mb": 50, "detail": "off", "detail_until": 0, "show_lines": 200, "alerts_only": False},
@@ -264,6 +265,7 @@ class Config:
         self.lock = threading.RLock()
         os.makedirs(data_dir, mode=0o700, exist_ok=True)
         self.data = self._load()
+        picture_cache.configure(self.data.get("performance"))
 
     def _load(self):
         if not os.path.exists(self.path):
@@ -314,6 +316,7 @@ class Config:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
         os.replace(tmp, self.path)
+        picture_cache.configure(data.get("performance"))
 
     def save(self):
         with self.lock:
@@ -596,7 +599,8 @@ def allowed(right_held, right_needed):
 
 
 PERF_CHOICES = {"history_every": (60, 300, 900), "schedule_every": (60, 300), "downloads_refresh": (0, 10, 15, 30, 60),
-                "monitor_refresh": (2, 5, 10), "storage_refresh": (0, 60, 300)}
+                "monitor_refresh": (2, 5, 10), "storage_refresh": (0, 60, 300),
+                "picture_cache_mb": picture_cache.SIZES_MB}
 USAGE_CHOICES = ("off", "ask", "open", "nightly", "weekly")
 
 # Presets set every optional piece of background work at once. Features you choose for what they do (Live TV,
@@ -655,7 +659,7 @@ def clean_performance(incoming, current):
     if not isinstance(incoming, dict):
         raise ConfigError("Send the performance settings as an object")
     out = dict(current)
-    for key in ("history", "card_numbers", "space_log"):
+    for key in ("history", "card_numbers", "space_log", "cache_pictures"):
         if key in incoming:
             out[key] = bool(incoming[key])
     if "usage_every" in incoming:

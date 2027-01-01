@@ -25,7 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import logs, series_names, services
+from . import logs, picture_cache, series_names, services
 from . import tls
 
 TABS = ("films", "tv", "music", "radio", "books", "audiobooks")  # the same as media-types.json (tests/test_media_types.py checks)
@@ -240,9 +240,10 @@ def poster(data_dir, url, reelix=None, size="wall", hosts=()):
     folder = os.path.join(data_dir, "posters", "library")
     os.makedirs(folder, mode=0o700, exist_ok=True)
     path = os.path.join(folder, hashlib.sha256(url.encode()).hexdigest()[:32] + ".img")
+    keep = picture_cache.enabled()  # DASH-1028: with the cache off, nothing is read from or written to the disk
     try:
         age = time.time() - os.path.getmtime(path)
-        if age < POSTER_KEEP:
+        if keep and age < POSTER_KEEP:
             with open(path, "rb") as f:
                 raw = f.read()
             if not raw:  # the site had no picture: ask again only after a day
@@ -270,15 +271,19 @@ def poster(data_dir, url, reelix=None, size="wall", hosts=()):
     data = b""
     try:
         opener = tls.opener() if own else _image_opener
-        with opener.open(req, timeout=8) as resp:  # checked by poster_allowed and image_url  # nosec B310
+        with picture_cache.FETCHES, opener.open(req, timeout=8) as resp:  # checked by poster_allowed and image_url  # nosec B310
             kind = (resp.headers.get("Content-Type") or "").split(";")[0].strip()
             if kind in ("image/jpeg", "image/png", "image/webp", "image/gif"):
                 data = resp.read(POSTER_BYTES + 1)
+            else:
+                return BUSY  # an answer that is not a picture (a busy or blocking page): asked again soon, not remembered
     except urllib.error.HTTPError as e:
         if e.code != 404:
             return BUSY  # busy or refused: try again soon
     except (urllib.error.URLError, OSError, ValueError):
         return BUSY
+    if not keep:
+        return (data, kind) if data and len(data) <= POSTER_BYTES else None
     if not data or len(data) > POSTER_BYTES:
         with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb"):
             pass  # remembered as "no picture" for a day
@@ -287,7 +292,7 @@ def poster(data_dir, url, reelix=None, size="wall", hosts=()):
     with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
         f.write(kind.encode() + b"\n" + data)
     os.replace(tmp, path)
-    _prune(folder, poster_limit(data_dir))
+    _prune(folder, poster_limit(data_dir), len(data))
     return data, kind
 
 
@@ -315,18 +320,12 @@ def poster_limit(data_dir):
     return limit
 
 
-def _prune(folder, limit=POSTER_FILES):
-    from . import picture_cache
-    picture_cache.maybe_sweep(os.path.dirname(os.path.dirname(folder)))  # pictures unused for four weeks go
-    files = [os.path.join(folder, n) for n in os.listdir(folder) if n.endswith(".img")]
-    if len(files) <= limit:
-        return
-    files.sort(key=os.path.getmtime)
-    for old in files[:len(files) - limit]:
-        try:
-            os.remove(old)
-        except OSError:
-            pass
+def _prune(folder, limit=POSTER_FILES, added=0):
+    """The cache's size limit holds, oldest first (DASH-1028, replacing the count limit), and pictures unused for four
+    weeks go."""
+    data_dir = os.path.dirname(os.path.dirname(folder))
+    picture_cache.maybe_sweep(data_dir)
+    picture_cache.stored(data_dir, added)
 
 
 # Reading Reelix --------------------------------------------------------------------------------------------
@@ -1726,8 +1725,8 @@ def handle(h, method, path):
     if path == "/api/library/lookup-poster" and method == "GET":
         found = poster(data_dir, q.get("src", "")) if cfg.data["show_posters"] else None
         if not found:
-            return h.send(404, b"", "text/plain; charset=utf-8", {"Cache-Control": "no-store" if found is BUSY else "private, max-age=3600"})
-        return h.send(200, found[0], found[1], {"Cache-Control": "private, max-age=604800"})
+            return picture_cache.missing(h.send, found is BUSY)
+        return h.send(200, found[0], found[1], {"Cache-Control": picture_cache.cache_control()})
     reelix = get_reelix()
     if not reelix:
         return h.error(409, "Add Reelix in Settings, Manage apps, with its key, to show your library here", reelix=False)
@@ -1774,8 +1773,8 @@ def handle(h, method, path):
                 found = poster(data_dir, e["p"], reelix, "page" if q.get("size") == "page" else "wall")
         if not found:
             # A busy image site is tried again at the next look; only a real "no picture" is kept for an hour.
-            return h.send(404, b"", "text/plain; charset=utf-8", {"Cache-Control": "no-store" if found is BUSY else "private, max-age=3600"})
-        return h.send(200, found[0], found[1], {"Cache-Control": "private, max-age=86400"})
+            return picture_cache.missing(h.send, found is BUSY)
+        return h.send(200, found[0], found[1], {"Cache-Control": picture_cache.cache_control()})
     used(data_dir, tab, get_reelix)
     if path == "/api/library/wall" and method == "GET":
         index = load(data_dir, reelix, tab)
@@ -1918,8 +1917,8 @@ def handle(h, method, path):
         url = networks.logo_of(data_dir, q.get("name", "")[:200])
         found = poster(data_dir, url, size="wall") if url and cfg.data["show_posters"] else None
         if not found:
-            return h.send(404, b"", "text/plain; charset=utf-8", {"Cache-Control": "no-store" if found is BUSY else "private, max-age=3600"})
-        return h.send(200, found[0], found[1], {"Cache-Control": "private, max-age=604800"})
+            return picture_cache.missing(h.send, found is BUSY)
+        return h.send(200, found[0], found[1], {"Cache-Control": picture_cache.cache_control()})
     if path == "/api/library/groups" and method == "GET":
         index = load(data_dir, reelix, tab)
         from . import group_complete

@@ -29,6 +29,21 @@ and what is **Running**.
 
 ![Settings, Keep it healthy, Performance, Starboard now, showing the memory, processor and what is running, with example data](../images/make-starboard-lighter-3-now.png)
 
+## Keep pictures on this server
+
+Starboard saves each poster, cover and logo on your server the first time a page shows it. Pages then fill quickly, your
+browser keeps each picture for a month, and no image site is asked again. This is on by default, and the pictures use
+a few megabytes on the disk. Memory and processor use stay the same.
+
+1. Go to **Settings**, then **Keep it healthy**, then **Performance**, then **Pictures**.
+2. Under **Keeping pictures**, choose **Most space the pictures may use**: 50 MB, 100 MB, 250 MB (the default), 500 MB,
+   1 GB or 2 GB. When the limit is reached, the oldest pictures are removed first.
+3. To stop saving pictures, turn off **Keep pictures on this server**. Each picture is then fetched again whenever a page
+   needs it, and nothing new is written to the disk.
+
+If a picture does not arrive at once because an image site is busy, the page asks again twice before it shows the
+plain tile. To remove every saved picture, use **Clear the picture cache** on the same page.
+
 ## Remove drop shadows
 
 Drop shadows cost a little processor on every scroll, so removing them helps small and older computers. In **Display**, turn on **Remove drop shadows**: cards, covers, menus and slide-outs keep their borders and lose
@@ -55,7 +70,8 @@ This runs with no page open.
 - **Work out what uses the space:** reads every file name in your folders. A few minutes for a large disk, so
   it runs only when you choose. Read [Check free space and what is using it](check-storage.md#sort-the-space-by-type).
 - **Daily record of used space:** one size check a day. Nothing noticeable.
-- **Posters on Coming up and the Library:** a small download per new poster, kept for a week. When it is
+- **Posters on Coming up and the Library:** a small download per new poster, kept on the server (see
+  [Keep pictures on this server](#keep-pictures-on-this-server)). When it is
   inactive, Coming up shows each app's icon and the Library shows titles on plain tiles.
 
 ### While a page is open

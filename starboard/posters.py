@@ -17,7 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import plugin_fetch
+from . import picture_cache, plugin_fetch
 
 KINDS = {  # Starboard's name -> (app type, path under the app's API)
     "series": ("sonarr", "/api/v3/mediacover/{id}/poster-250.jpg"),
@@ -26,7 +26,7 @@ KINDS = {  # Starboard's name -> (app type, path under the app's API)
     "book": ("readarr", "/api/v1/mediacover/book/{id}/cover-250.jpg"),
 }
 KEEP = 7 * 86400
-MAX_FILES = 400
+BUSY = False  # get(): the app or image site did not answer just now (not "no picture"), so the page asks again soon
 MAX_BYTES = 400_000
 _lock = threading.Lock()
 
@@ -70,8 +70,9 @@ def get(service, kind, item_id, folder):
     path = poster_path(folder, service["id"], kind, item_id)
     if path is None:
         return None
+    keep = picture_cache.enabled()  # DASH-1028: with the cache off, nothing is read from or written to the disk
     try:
-        if time.time() - os.path.getmtime(path) < KEEP:
+        if keep and time.time() - os.path.getmtime(path) < KEEP:
             with open(path, "rb") as f:
                 return f.read(), "image/jpeg"
     except OSError:
@@ -81,12 +82,15 @@ def get(service, kind, item_id, folder):
     url = service["url"].rstrip("/") + KINDS[kind][1].format(id=int(item_id))
     req = urllib.request.Request(url, headers={"X-Api-Key": service.get("api_key", ""), "User-Agent": "Starboard"})
     data = None
+    asked = True  # False when the app did not answer at all, or answered with an error other than "not found"
     try:
-        with urllib.request.urlopen(req, timeout=8) as resp:  # app addresses are checked to be http(s) when saved (config.validate_service)  # nosec B310
+        with picture_cache.FETCHES, urllib.request.urlopen(req, timeout=8) as resp:  # app addresses are checked to be http(s) when saved (config.validate_service)  # nosec B310
             if (resp.headers.get("Content-Type") or "").startswith("image/"):
                 data = resp.read(MAX_BYTES + 1)
+    except urllib.error.HTTPError as e:
+        asked = e.code in (400, 404)
     except (urllib.error.URLError, OSError, ValueError):
-        data = None
+        asked = False
     if data is None or len(data) > MAX_BYTES:
         # No picture route (Reelix, DASH-65): the item's own image addresses, then Reelix's own API, then TMDB through
         # the app's lookup. With none, the page draws its placeholder, and the app is not asked again for an hour.
@@ -94,17 +98,20 @@ def get(service, kind, item_id, folder):
         item = item if isinstance(item, dict) else {}
         data = _from_item(service, kind, item) or _from_reelix(service, kind, item_id) or _from_tmdb(service, kind, item)
         if data is None or len(data) > MAX_BYTES:
+            if not asked:
+                return BUSY  # not remembered as "no picture": the next look asks again
             if len(_missing) >= MISSING_MAX:
                 _missing.clear()
             _missing[path] = time.monotonic() + MISSING_KEEP
             return None
         _missing.pop(path, None)
-    with _lock:
-        tmp = path + ".tmp"
-        with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
-            f.write(data)
-        os.replace(tmp, path)
-        _prune(folder)
+    if keep:
+        with _lock:
+            tmp = path + ".tmp"
+            with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+                f.write(data)
+            os.replace(tmp, path)
+            _prune(folder, len(data))
     return data, "image/jpeg"
 
 
@@ -230,16 +237,8 @@ def _from_reelix(service, kind, item_id):
         return None
 
 
-def _prune(folder):
-    """Keeps the newest MAX_FILES posters, so the folder stays a few megabytes."""
-    from . import picture_cache
-    picture_cache.maybe_sweep(os.path.dirname(folder))  # pictures unused for four weeks go
-    files = [os.path.join(folder, n) for n in os.listdir(folder) if n.endswith(".jpg")]
-    if len(files) <= MAX_FILES:
-        return
-    files.sort(key=os.path.getmtime)
-    for old in files[:len(files) - MAX_FILES]:
-        try:
-            os.remove(old)
-        except OSError:
-            pass
+def _prune(folder, added=0):
+    """The cache's size limit holds (oldest first), and pictures unused for four weeks go."""
+    data_dir = os.path.dirname(folder)
+    picture_cache.maybe_sweep(data_dir)
+    picture_cache.stored(data_dir, added)

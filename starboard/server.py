@@ -19,7 +19,7 @@ import urllib.request
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import logs
+from . import logs, picture_cache
 from . import services  # always at start: its import puts the guard on every request Starboard makes (DASH-279)
 from . import config as _config_module
 from .config import GENERAL_RIGHTS, Config, ConfigError, general_right, new_setup_token, same_server, validate_service
@@ -1874,10 +1874,8 @@ class Handler(BaseHTTPRequestHandler):
                 candidate["id"] = candidate.get("id") or "test"
                 return self.json(200, services.check(candidate))
             if path == "/api/pictures" and method == "GET":  # Settings, General, Performance, Pictures (12 November 2026)
-                from . import picture_cache
                 return self.json(200, picture_cache.stats(cfg.data_dir))
             if path == "/api/pictures/clear" and method == "POST":
-                from . import picture_cache
                 gone = picture_cache.clear(cfg.data_dir)
                 logs.event("info", "starboard", f"Picture cache cleared: {gone} pictures")
                 return self.json(200, {"cleared": gone, **picture_cache.stats(cfg.data_dir)})
@@ -1886,8 +1884,8 @@ class Handler(BaseHTTPRequestHandler):
                 service = cfg.service(m.group(1))
                 found = posters.get(service, m.group(2), m.group(3), os.path.join(cfg.data_dir, "posters")) if service and cfg.data["show_posters"] else None
                 if not found:
-                    return self.send(404, b"", "text/plain; charset=utf-8", {"Cache-Control": "private, max-age=3600"})
-                return self.send(200, found[0], found[1], {"Cache-Control": "private, max-age=604800"})
+                    return picture_cache.missing(self.send, found is posters.BUSY)
+                return self.send(200, found[0], found[1], {"Cache-Control": picture_cache.cache_control()})
             m = re.match(r"^/api/icons/([a-z0-9-]+)$", path)
             if m and method == "GET":
                 return self.icon(m.group(1))
@@ -4383,8 +4381,8 @@ class Handler(BaseHTTPRequestHandler):
                     found = library.poster(app.data_dir, src, hosts=tuple((m["discover"].get("image_hosts") or []))) \
                         if app.config.data["show_posters"] and plugin_discover.image_allowed(m, src) else None
                     if not found or found is library.BUSY:
-                        return self.send(404, b"", "text/plain; charset=utf-8", {"Cache-Control": "no-store" if found is library.BUSY else "private, max-age=3600"})
-                    return self.send(200, found[0], found[1], {"Cache-Control": "private, max-age=604800", "X-Content-Type-Options": "nosniff"})
+                        return picture_cache.missing(self.send, found is library.BUSY)
+                    return self.send(200, found[0], found[1], {"Cache-Control": picture_cache.cache_control(), "X-Content-Type-Options": "nosniff"})
             except LookupError as e:
                 return self.error(404, str(e))
             except ValueError as e:
