@@ -1424,9 +1424,14 @@ LOOKUPS = {  # kind: (path, query name, Starboard's label)
 }
 
 
+# How long Reelix may take for each kind (DASH-1033): music and radio ask outside services that can be slow or busy, so they
+# give up sooner and the page does not wait on them.
+LOOKUP_WAIT = {"music": 6, "radio": 6}
+
+
 def _lookup_one(reelix, kind, q):
     path, name = LOOKUPS[kind]
-    items = services._api(reelix, path, {name: q}, timeout=15) or []
+    items = services._api(reelix, path, {name: q}, timeout=LOOKUP_WAIT.get(kind, 15)) or []
     rows = []
     for x in items[:12]:
         if kind in ("films", "tv"):
@@ -1473,10 +1478,12 @@ def lookup(reelix, q, only=""):
     groups_out, errors = [], []
     for kind, future in futures:
         try:
-            rows = future.result(timeout=25)
+            rows = future.result(timeout=LOOKUP_WAIT.get(kind, 15) + 3)
         except services.ServiceError as e:
             if e.status == 503:
                 errors.append({"kind": kind, "message": f"Reelix cannot find {LABELS[kind].lower()} until it has a TMDB key."})
+            elif e.status == 429 or "rate limited" in str(e).lower():
+                errors.append({"kind": kind, "message": f"The {LABELS[kind].lower()} search is busy. Try again in a minute."})
             elif e.status != 404:
                 errors.append({"kind": kind, "message": f"Reelix could not find {LABELS[kind].lower()}: {e}"})
             continue
