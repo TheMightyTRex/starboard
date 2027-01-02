@@ -74,9 +74,10 @@ function saPanel(tab, first, opener) {
       window.awLoad?.();  // the cards say what was searched
     } });
   function askClose() {
-    confirmDialog({ title: "Stop the search and close?", confirm: "Stop and close", careful: true,
+    // Asked after this key press ends: the Escape that opened the question would otherwise close it again at once.
+    setTimeout(() => confirmDialog({ title: "Stop the search and close?", confirm: "Stop and close", careful: true,
       message: "The search stops after the group it is on. The results are not kept." })
-      .then((yes) => { if (yes) { closing = true; panel.close(); } });
+      .then((yes) => { if (yes) { closing = true; panel.close(); } }), 0);
   }
   const onHide = () => fetch("/api/find-wanted", { method: "POST", keepalive: true, credentials: "same-origin",
     headers: { "X-Starboard": "1", "Content-Type": "application/json" }, body: JSON.stringify({ action: "discard" }) });

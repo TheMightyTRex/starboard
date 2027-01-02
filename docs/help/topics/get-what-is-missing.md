@@ -69,17 +69,17 @@ on **All wanted**. A card with more than 100 wanted also has its own **Search al
    stop, or select **Search all** and the number to go on.
 2. A window opens with a waiting mark, a bar and the count, such as **Searching 120 of 840**. The count is read out
    politely about once a minute. Select **Stop** to end the search after the group it is on.
-3. When it ends, the window lists what happened to each item: **Found** (Reelix sent it to the download app),
-   **Nothing found yet**, **Already searching**, **Failed** with the reason, and **Not searched**.
+3. When it ends, the window lists each item under one of these headings. **Found** means Reelix sent it to the
+   download app. The others are **Nothing found yet**, **Already searching**, **Failed** with the reason, and
+   **Not searched**.
 4. Select **Close**. The list is gone.
 
 Starboard asks for 10 at a time, with a minute between groups, so a long list takes hours. If an app says it is too
 busy, Starboard waits as long as the app asks. If the app keeps asking, Starboard stops and says it reached the request
-limit. Wait a while, then select **Search all** again to carry on with the rest. It leaves out anything searched in the
-last day.
+limit. Wait a while, then select **Search all** again for the rest. Anything searched in the last day is left out.
 
 The results exist only while the window is open. Nothing is saved, and there is no history. If you close the window
-while it searches, Starboard asks first, then stops the search. If you leave the page, the search stops too.
+while it searches, Starboard asks first, then stops the search. Leaving the page stops it too.
 
 One artist or author can make up most of a list. The card and the type's page then say so, such as **About 4,100 by
 Various Artists**. Following an artist wants every album, so a followed "Various Artists" can fill the list. On
