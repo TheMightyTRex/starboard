@@ -33,8 +33,9 @@ function addPanel(r, button, opts = {}) {
   const audioProfile = el("select", { class: "select", id: ids.ap }, el("option", { text: "Loading the profiles" }));
   const audioFolder = el("select", { class: "select", id: ids.af }, el("option", { text: "Loading the folders" }));
   const search = el("input", { type: "checkbox", id: ids.s, checked: true });
-  const ebook = el("input", { type: "checkbox", id: ids.fe, checked: !r.audiobook });  // Discover, Audiobooks: audiobook only
-  const audio = el("input", { type: "checkbox", id: ids.fa, checked: true });
+  // Reelix may hold the book in one format already (r.have, DASH-1032): that tick is off and fixed, and only the other is added.
+  const ebook = el("input", { type: "checkbox", id: ids.fe, checked: r.have ? r.have === "audiobook" : !r.audiobook, disabled: r.have === "ebook" });  // Discover, Audiobooks: audiobook only
+  const audio = el("input", { type: "checkbox", id: ids.fa, checked: r.have ? r.have === "ebook" : true, disabled: r.have === "audiobook" });
   const follow = el("select", { class: "select", id: ids.fo }, el("option", { value: "all", text: "Every episode, old and new" }),
     el("option", { value: "from_now_on", text: "New episodes only" }));
   const error = el("p", { class: "field-error", id: ids.e, role: "alert" });
@@ -110,7 +111,7 @@ function addPanel(r, button, opts = {}) {
     form.setAttribute("aria-busy", "true");
     error.textContent = "";
     const options = radio ? { follow: follow.value, image: r.image, detail: r.detail } : {
-      image: r.image, detail: r.detail,
+      image: r.image, detail: r.detail, ...(r.have && r.library_id ? { book_id: r.library_id } : {}),
       profile_id: Number(profile.value) || null, folder_id: Number(folder.value) || null, search: search.checked,
       ...(books && audio.checked ? { audio_profile_id: Number(audioProfile.value) || null, audio_folder_id: Number(audioFolder.value) || null } : {}),
       formats: [ebook.checked ? "ebook" : "", audio.checked ? "audiobook" : ""].filter(Boolean),
