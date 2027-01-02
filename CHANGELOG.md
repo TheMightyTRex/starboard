@@ -7,6 +7,31 @@ add features.
 
 ## [Unreleased]
 
+## [1.1.1] (2 January 2027)
+
+### Added
+- **Search all on All wanted (DASH-1050).** Search all sits beside Search again for everything. It searches every wanted item with no limit of 100, and a card with more than 100 wanted has its own. A warning says it may reach the request limit of an app or site.
+- Starboard searches 10 at a time with a minute between groups. It waits as long as a busy app asks, and stops if the app keeps asking.
+- A results window shows a waiting mark, a bar and the count, such as "Searching 120 of 840", read out politely. Stop ends it. The window then lists what was found, what found nothing yet, what was already searching, what failed and why, and what was not reached.
+- The results live only while the window is open. Closing it asks first while it runs, then stops the search and frees the results. Leaving the page does the same. Nothing is saved.
+- **Add a setup wizard to your plug-in (DASH-1049):** a new developer guide for plug-in API 1.42. It covers asking, detecting, testing, sharing and applying.
+- **Plug-in setup wizard (DASH-1047, plug-in API 1.42):** a plug-in can declare a first-run wizard. Starboard offers it after install and on the plug-in's page, tests each step and fills in what it can find. A plug-in that needs Radio sets Radio up first, and plug-ins can share setup results. New calls: `/api/plugins/<id>/setup` and `/api/v1/plugin/setup/read` and `write`.
+- **Just added shows at once (DASH-1030):** after Add, the item shows in the Library and in Search. It is greyed and marked "Waiting for Reelix" until the next Library update. The Add button says "Adding" while Reelix answers. Starboard keeps one small file of at most 50 items.
+- **Keep pictures on this server (DASH-1028):** Starboard saves posters, covers and logos on the server, on by default for new and existing installs. Settings, Keep it healthy, Performance, Pictures has a switch and a size limit from 50 MB to 2 GB (250 MB by default). The oldest pictures go first when it is full, and browsers keep each picture for a month.
+
+### Changed
+- **The Add message says what happens (DASH-1034):** it no longer promises the item appears "within a few minutes". It says the item shows in its place now, marked Waiting for Reelix, then as Wanted until a file arrives.
+
+### Fixed
+- **Jellyfin's plug-ins say what the check found (DASH-1026):** Settings, Updates kept saying "Not checked" for Jellyfin's plug-ins after Check for updates. It could not tell "none found" from "not checked". The row now says "Up to date" with when it was checked, "Update available", or "Not responding" with Jellyfin's reason.
+- **A book with no author on Open Library says why (DASH-1036):** Reelix cannot add an edition that Open Library lists without an author. The Add panel now shows a notice that says so and asks you to choose another edition.
+- **Search no longer waits on slow lookups (DASH-1033):** music and radio lookups now give up after 6 seconds, not 15. Results show as each type answers, with "Still searching for" for the ones still being asked. A busy music search says "The music search is busy. Try again in a minute."
+- **Add the other format of a book (DASH-1032):** a book held only as an audiobook, or only as an ebook, was left out of Search. It now shows "In your library as an audiobook" with Add for the missing format. Reelix then monitors and searches for it.
+- **Search shows what Reelix has (DASH-1031):** a wanted item, or one just added, could show under "Not in your library" with Add. It now shows greyed with its state and opens its page. Wanted items in "In your library" are greyed too.
+- **Added items show sooner (DASH-1029):** an item added while the Library was being built was left out of that build. It seemed to vanish although Reelix had it. Now one more build runs straight after.
+- **Posters that only showed after a refresh (DASH-1028):** when an image site was slow, Starboard remembered "no picture" and never asked again. Busy answers are no longer kept. Starboard fetches six pictures at a time, and a page asks again twice before it shows the plain tile.
+- **Coming up under Films and TV (DASH-1027):** Films, Coming up showed TV shows and TV, Coming up opened the Films menu. Films and TV now each have their own Coming up page with only their own releases, each in its own menu group.
+
 ## [1.1.0] (1 January 2027)
 
 ### Added
@@ -2278,7 +2303,8 @@ Lightweight first: a dashboard for smaller servers that uses very little process
   work from a phone.
 - **Downloads:** show the download client's own state, so a paused client shows Paused. Help: [Pause, resume and remove downloads](https://github.com/TheMightyTRex/starboard/blob/main/docs/help/topics/manage-downloads.md).
 
-[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/TheMightyTRex/starboard/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/TheMightyTRex/starboard/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/TheMightyTRex/starboard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/TheMightyTRex/starboard/compare/v0.46.3...v1.0.0
 [0.46.3]: https://github.com/TheMightyTRex/starboard/compare/v0.46.2...v0.46.3
