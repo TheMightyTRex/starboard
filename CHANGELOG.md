@@ -10,6 +10,7 @@ add features.
 ## [1.1.1] (2 January 2027)
 
 ### Added
+- **Add a setup wizard to your plug-in (DASH-1049):** a new developer guide for plug-in API 1.42. It covers asking, detecting, testing, sharing and applying.
 - **Plug-in setup wizard (DASH-1047, plug-in API 1.42):** a plug-in can declare a first-run wizard. Starboard offers it after install and on the plug-in's page, tests each step and fills in what it can find. A plug-in that needs Radio sets Radio up first, and plug-ins can share setup results. New calls: `/api/plugins/<id>/setup` and `/api/v1/plugin/setup/read` and `write`.
 - **Just added shows at once (DASH-1030):** after Add, the item shows in the Library and in Search. It is greyed and marked "Waiting for Reelix" until the next Library update. The Add button says "Adding" while Reelix answers. Starboard keeps one small file of at most 50 items.
 - **Keep pictures on this server (DASH-1028):** Starboard saves posters, covers and logos on the server, on by default for new and existing installs. Settings, Keep it healthy, Performance, Pictures has a switch and a size limit from 50 MB to 2 GB (250 MB by default). The oldest pictures go first when it is full, and browsers keep each picture for a month.
