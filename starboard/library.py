@@ -1563,7 +1563,13 @@ def add(data_dir, reelix, kind, key, choice):
         formats = [f for f in choice.get("formats") or ["ebook", "audiobook"] if f in ("ebook", "audiobook")] or ["ebook"]
         body = {"openlibrary_work_id": value, "formats": formats, **_book_choices(reelix, choice, formats),
                 "tags": [], "search_on_add": search}
-        done = services._api(reelix, "/books", method="POST", body=body)
+        try:
+            done = services._api(reelix, "/books", method="POST", body=body)
+        except services.ServiceError as e:
+            if "no author" in str(e).lower():  # DASH-1036: Reelix needs an author to file a book under
+                raise services.ServiceError("Open Library has no author for this edition, so Reelix cannot add it. "
+                                            "Search again and choose another edition of the book that shows an author.") from None
+            raise
         title = (done or {}).get("title")
     elif kind == "music" and prefix == "mb" and re.match(r"^[0-9a-f-]{36}$", value):
         body = {"musicbrainz_id": value, "quality_profile_id": int(profile), "metadata_profile_id": 1, "root_folder_id": int(folder),

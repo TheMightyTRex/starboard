@@ -102,6 +102,7 @@ function addPanel(r, button, opts = {}) {
     r.overview ? el("p", { text: r.overview }) : null, form].filter(Boolean),
     foot: [submit, el("button", { type: "button", class: "btn btn--quiet", "data-closes": true, text: "Cancel" })],
   });
+  let refused = null;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     submit.disabled = true;
@@ -127,7 +128,12 @@ function addPanel(r, button, opts = {}) {
       added.closest("li")?.querySelector("h4")?.setAttribute("tabindex", "-1");
       added.closest("li")?.querySelector("h4")?.focus();
     } catch (e) {
-      error.textContent = e.message;
+      // A refusal is said in a notice above the form, not only in the small line under it (DASH-1036).
+      error.textContent = "";
+      refused?.remove();
+      refused = notice("warning", `Reelix could not add ${r.title}`, e.message);
+      form.before(refused);
+      refused.setAttribute("role", "alert");
       submit.disabled = false;
     }
   });
