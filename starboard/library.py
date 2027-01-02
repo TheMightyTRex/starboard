@@ -1553,7 +1553,7 @@ def _lookup_one(reelix, kind, q):
     return [r for r in rows if r["key"] and not r["key"].endswith(":None")]
 
 
-def lookup(reelix, q, only=""):
+def lookup(reelix, q, only="", data_dir=None):
     """Not in your library: Reelix's own lookups, for one kind (the page asks for each kind on its own, so a slow
     one does not hold up the others) or every kind at once. One kind failing does not hide the others."""
     q = q.strip()[:120]
@@ -1577,10 +1577,38 @@ def lookup(reelix, q, only=""):
         except Exception:  # noqa: BLE001 - one kind failing must not hide the others
             errors.append({"kind": kind, "message": f"Reelix did not answer for {LABELS[kind].lower()}."})
             continue
-        rows = [r for r in rows if not r["library_id"]]
+        rows = [r for r in rows if not r["library_id"] or _held(data_dir, kind, r)]
         if rows:
             groups_out.append({"kind": kind, "label": LABELS[kind], "items": rows})
     return {"groups": groups_out, "errors": errors}
+
+
+def _held(data_dir, kind, row):
+    """True for a result Reelix already has but the Library's copy of its list does not yet: it stays in the results as
+    Waiting for Reelix, never as Not in your library with Add (DASH-1031). One the Library holds shows in the Library's
+    own results, greyed when it is only wanted, so it is left out here."""
+    tabs = ("books", "audiobooks") if kind == "books" else (kind,)
+    if data_dir:
+        for tab in tabs:
+            try:
+                if find(_read_index(_path(data_dir, tab)), row["library_id"]):
+                    return False
+            except (OSError, ValueError, KeyError):
+                continue
+    row["held"] = {"word": STATUS["pending"][0], "tone": STATUS["pending"][1],
+                   "href": f"/{ITEM_PAGES['audiobooks' if kind == 'books' and row.get('audiobook') else kind]}?id={row['library_id']}"}
+    return True
+
+
+ITEM_PAGES = {"films": "library-film.html", "tv": "library-tv-show.html", "music": "library-artist.html", "radio": "library-radio-show.html",
+              "books": "library-book.html", "audiobooks": "library-audiobook.html"}
+
+
+def forget_lookups(kind):
+    """Drops the kept lookups of one kind, so a search after an Add does not offer Add again (DASH-1031)."""
+    with services._cache_lock:
+        for key in [k for k in services._cache if isinstance(k, str) and k.startswith(f"library-lookup-{kind}-")]:
+            del services._cache[key]
 
 
 def add_options(reelix, kind):
@@ -1679,6 +1707,7 @@ def add(data_dir, reelix, kind, key, choice):
         for t in shown:
             note_added(data_dir, t, done.get("id"), title or done.get("name"), done.get("year") if kind in ("films", "tv", "books") else None,
                        str(choice.get("image") or "")[:600], choice.get("detail"))
+    forget_lookups(kind)
     _background(data_dir, reelix, tab)  # so it shows on the wall soon
     if kind == "books":
         _background(data_dir, reelix, "audiobooks")
@@ -1854,7 +1883,7 @@ def handle(h, method, path):
         used(data_dir, "", get_reelix)
         return h.json(200, {"library": search_library(data_dir, q.get("q", "")[:120], reelix=reelix)})
     if path == "/api/library/lookup" and method == "GET":
-        return h.json(200, lookup(reelix, q.get("q", ""), q.get("kind", "")))
+        return h.json(200, lookup(reelix, q.get("q", ""), q.get("kind", ""), data_dir))
     if path == "/api/library/add-options" and method == "GET":
         if q.get("kind") not in LOOKUPS:
             return h.error(400, "Choose films, tv, books, music or radio")
