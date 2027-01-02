@@ -337,6 +337,23 @@ class Tweaks(unittest.TestCase):
             self.assertEqual(ps._wake_and_retry(self.tmp, "http://elsewhere:1", (False, "no")), (False, "no"))
             self.assertFalse(host.called)  # nothing Starboard was not asked about is woken
 
+    def test_a_multi_step_may_take_its_options_from_a_media_folder(self):
+        user = json.loads(json.dumps(USER))
+        user["permissions"] = ["network:lan"]
+        user["setup_wizard"]["steps"].append({"id": "music", "title": "Music", "question": "Which music?", "kind": "multi", "required": True,
+                                               "detect": "media_folders:music", "option_prefix": "music:", "all_label": "All my music", "check": "folder"})
+        self.assertEqual(plugins.check(user), [])
+        add(self.tmp, user)
+        os.makedirs(os.path.join(self.tmp, "media", "music", "Big Cheese"))
+        os.makedirs(os.path.join(self.tmp, "media", "music", "Jazz"))
+        with mock.patch.object(pa, "_media_dir_from", return_value=os.path.join(self.tmp, "media")):
+            step = [s for s in ps.view(self.tmp, "example-user")["steps"] if s["id"] == "example-user__music"][0]
+            self.assertEqual([o["id"] for o in step["options"]], ["music:", "music:Big Cheese", "music:Jazz"])
+            got = ps.answer_step(self.tmp, "example-user", "example-user__music", ["music:Jazz"])
+            self.assertTrue(got["ok"])
+            self.assertFalse(ps.answer_step(self.tmp, "example-user", "example-user__music", ["music:Gone"])["ok"])
+        self.assertEqual(ps.read_state(self.tmp, "example-user")["answers"]["music"], ["music:Jazz"])
+
 
 if __name__ == "__main__":
     unittest.main()

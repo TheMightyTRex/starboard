@@ -123,7 +123,7 @@ def manifest_problems(m):
                 for j, o in enumerate(opts):
                     if not (isinstance(o, dict) and _text(o.get("id"), 120) and _text(o.get("label"), 120) and not set(o) - {"id", "label", "hint", "recommended", "checked"}):
                         out.append(f"{where}.options[{j}]: an object of id and label, and perhaps hint, recommended and checked")
-        elif kind in ("choice", "multi", "select") and s.get("detect") != "media_folders":
+        elif kind in ("choice", "multi", "select") and not str(s.get("detect") or "").startswith("media_folders:"):
             out.append(f"{where}: a {kind} step needs options, or detect media_folders")
         det = s.get("detect")
         if det is not None:
