@@ -239,7 +239,7 @@ async function lookupReelix(q) {
     const status = $("#lookup-status");
     if (status && waiting.size && lookAsked === q) {
       const some = Object.values(lookFound).some((list) => list.length);
-      status.textContent = some ? `Still looking for ${[...waiting].map((k) => mediaType(k).many).join(" and ")}.` : status.textContent;
+      status.textContent = some ? `Still searching for ${[...waiting].map((k) => mediaType(k).many).join(" and ")}.` : status.textContent;
     }
   }));
   if (lookAsked !== q) return;
