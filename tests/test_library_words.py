@@ -8,7 +8,7 @@ WEB = pathlib.Path(__file__).resolve().parent.parent / "web"
 OLD = ("Not in library", "Episodes not in library", "Tracks not in library", "Not wanted", "Not requested", "Has episodes",
        "Have it", "Below the quality wanted", "Complete")
 NEW = {"In library", "Partly in library", "Wanted", "Downloading", "Below quality", "Not followed", "Not added", "Not released",
-       "File missing", "Searching"}
+       "File missing", "Searching", "Waiting for Reelix"}  # the last added 2 January 2027 (DASH-1030): added, not yet in the Library's list
 
 
 class VocabularyTest(unittest.TestCase):
