@@ -180,6 +180,7 @@ Picture shrinker. Paste in these pages:
   [Jellyfin's metadata folder](plugin-manifest-reference.md#jellyfins-metadata-folder) and [Updates](plugin-manifest-reference.md#updates).
 - [Plug-in API reference](plugin-api-reference.md).
 - [Write a plug-in that updates safely](update-a-plugin-safely.md).
+- [Add a setup wizard to your plug-in](add-a-setup-wizard.md).
 
 ```text
 Write a Starboard plug-in for plug-in API 1.41 that [say what it converts, and why], one file at a time.

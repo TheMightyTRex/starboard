@@ -226,6 +226,7 @@ version before for **Roll back**. Read [Updates and Roll back](plugin-api-refere
 - [Plug-in manifest reference](plugin-manifest-reference.md)
 - [Plug-in API reference](plugin-api-reference.md)
 - [Test and publish a plug-in](test-and-publish-a-plugin.md)
+- [Add a setup wizard to your plug-in](add-a-setup-wizard.md)
 - [AI prompts for developers](ai-prompts-for-developers.md)
 
 <!-- footer: download rights -->
