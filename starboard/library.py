@@ -49,6 +49,7 @@ STATUS = {  # Storyarr's status words: label and tone
     "not_monitored": ("Not followed", "muted"),
     "downloading": ("Downloading", "info"),
     "searching": ("Searching", "info"),
+    "pending": ("Waiting for Reelix", "neutral"),  # added in Starboard, not yet in the Library's copy of Reelix's list (DASH-1030)
 }
 CHIPS = {  # filter chips for each tab: key, label
     "films": [("released", "Released"), ("coming", "Not released"), ("missing", "Wanted")],
@@ -92,7 +93,93 @@ def _stamp(path):
     return st.st_mtime_ns, st.st_size
 
 
+# Just added (DASH-1030) ---------------------------------------------------------------------------------------
+# What was added in Starboard and is not yet in a tab's index file: a few records in one small file, merged into what the
+# Library, Search and the overview read as greyed items "Waiting for Reelix". A record goes when the index holds the item
+# or after a day; at most PENDING_MAX are kept. Nothing runs and nothing is asked: the next index build clears them.
+PENDING_MAX = 50
+PENDING_KEEP = 86400
+_pending_lock = threading.Lock()
+_merged = {}  # index path: (stamps, merged index)
+
+
+def _pending_path(data_dir):
+    return os.path.join(data_dir, "library", "pending.json")
+
+
+def _pending_read(data_dir):
+    try:
+        with open(_pending_path(data_dir), encoding="utf-8") as f:
+            got = json.load(f)
+        return [r for r in got if isinstance(r, dict)] if isinstance(got, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _pending_write(data_dir, records):
+    path = _pending_path(data_dir)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(records[-PENDING_MAX:], f)
+    os.replace(tmp, path)
+
+
+def note_added(data_dir, tab, item_id, title, year=None, image="", detail=""):
+    """Remembers one added item until the index holds it. Without Reelix's id there is nothing to open, so nothing is kept."""
+    if not isinstance(item_id, int) or not title:
+        return
+    with _pending_lock:
+        records = [r for r in _pending_read(data_dir) if not (r.get("tab") == tab and r.get("id") == item_id)]
+        records.append({"tab": tab, "id": item_id, "title": str(title)[:200], "year": year if isinstance(year, int) else None,
+                        "image": image if isinstance(image, str) and image.startswith("/api/library/lookup-poster?") else "", "detail": str(detail or "")[:200], "t": int(time.time())})
+        _pending_write(data_dir, records)
+
+
+def _with_pending(path, index):
+    """The index with the items added since it was built. The same object when there are none."""
+    data_dir = os.path.dirname(os.path.dirname(path))
+    tab = os.path.basename(path)[:-5]
+    try:
+        stamp = _stamp(_pending_path(data_dir))
+    except OSError:
+        return index
+    key = (stamp, id(index))
+    with _pending_lock:
+        hit = _merged.get(path)
+        if hit and hit[0] == key:
+            return hit[1]
+        records = _pending_read(data_dir)
+        have = {e.get("i") for e in index.get("items") or [] if isinstance(e, dict)}
+        now = time.time()
+        keep = [r for r in records if now - r.get("t", 0) < PENDING_KEEP and not (r.get("tab") in TABS and r.get("id") in have and r.get("tab") == tab)]
+        if len(keep) != len(records):
+            try:
+                _pending_write(data_dir, keep)
+                key = (_stamp(_pending_path(data_dir)), id(index))
+            except OSError:
+                pass
+        mine = [r for r in keep if r.get("tab") == tab and r.get("id") not in have]
+        if not mine:
+            _merged[path] = (key, index)
+            return index
+        extra = []
+        for r in mine:
+            e = _entry(r["id"], r["title"], "", r.get("year"), "", "pending", "", r.get("t", 0), ["pending"], r.get("detail", ""))
+            e["pu"] = r.get("image", "")
+            extra.append(e)
+        merged = dict(index, items=sorted([*index["items"], *extra], key=lambda e: (e["l"] != "#", e["s"], e["i"])))
+        merged.pop("_folded", None)
+        _merged[path] = (key, merged)
+        return merged
+
+
 def _read_index(path):
+    """The index at path with what was added since (DASH-1030). Raises OSError or ValueError as reading the file does."""
+    return _with_pending(path, _read_raw(path))
+
+
+def _read_raw(path):
     """The parsed index file at path ({built, v, items}), from the kept copy while the file is unchanged. Raises
     OSError or ValueError as reading the file does."""
     global _sweeper
@@ -749,7 +836,7 @@ def _card(tab, e):
     word = STATUS.get(e["w"], ("", "muted"))
     return {"id": e["i"], "title": e["t"], "meta": e.get("m", ""), "count": e.get("c", ""), "letter": e["l"],
             "status": word[0], "tone": word[1], "have": e["w"] in ("in_library", "partly"),  # not had: a faded cover
-            "poster": f"/api/library/poster?tab={tab}&id={e['i']}" if e.get("p") else "", **({"jf": e["jf"]} if e.get("jf") else {})}
+            "poster": e["pu"] if e.get("pu") else f"/api/library/poster?tab={tab}&id={e['i']}" if e.get("p") else "", **({"jf": e["jf"]} if e.get("jf") else {})}
 
 
 def wall(index, tab, q="", chip="", sort="az", group="", offset=0, limit=40, until="", by="", arrived=None):
@@ -1587,6 +1674,11 @@ def add(data_dir, reelix, kind, key, choice):
     else:
         raise ValueError("That cannot be added")
     tab = {"films": "films", "tv": "tv", "books": "books", "music": "music", "radio": "radio"}[kind]
+    shown = [tab] if kind != "books" else [t for t, f in (("books", "ebook"), ("audiobooks", "audiobook")) if f in formats]
+    if isinstance(done, dict):  # it shows at once as Waiting for Reelix, until the index holds it (DASH-1030)
+        for t in shown:
+            note_added(data_dir, t, done.get("id"), title or done.get("name"), done.get("year") if kind in ("films", "tv", "books") else None,
+                       str(choice.get("image") or "")[:600], choice.get("detail"))
     _background(data_dir, reelix, tab)  # so it shows on the wall soon
     if kind == "books":
         _background(data_dir, reelix, "audiobooks")
