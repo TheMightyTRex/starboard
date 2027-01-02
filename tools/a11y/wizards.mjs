@@ -448,4 +448,37 @@ await page.keyboard.press("Space");
 check("T-PAGEMORE", "Space on Show more settings shows them", (await page.locator("[data-more]:visible").count()) > 0, "");
 check("T-PAGEMORE", "focus stays on the switch", (await focus()).role === "switch", "");
 
+// T-PLUGSETUP A plug-in's setup wizard (plug-in API 1.42, DASH-1041): Set up opens the slide-out and focus goes inside; a step that
+// needs another plug-in is named for it; Continue tests the step (a polite status) and moves focus to the next step's heading; a
+// required empty answer shows the error and puts focus there; Skip this step on an optional one; Check your answers and the end;
+// Escape returns focus to the opener. Made-up plug-ins only.
+await panelTask("T-PLUGSETUP", "Plug-in setup wizard", { page: "settings-plugin.html?id=example-user", opener: /^Set up$/, ready: "#side-panel .wizard__q" });
+await open("settings-plugin.html?id=example-user");
+await page.getByRole("button", { name: /^Set up$/ }).focus();
+await page.keyboard.press("Enter");
+await page.locator("#side-panel .wizard__q").first().waitFor({ timeout: 8000 }).catch(() => {});
+await settle();
+const setupNext = async () => { const b = await tabTo((f) => f.tag === "BUTTON" && /^(Continue|Check your answers)$/.test(f.text), 60); if (b) await page.keyboard.press("Enter"); await settle(); return b; };
+check("T-PLUGSETUP", "the first step belongs to the plug-in that is needed, and says so", /Example owner needs this/.test(await page.locator("#side-panel").innerText()), "");
+await scan("T-PLUGSETUP", "Setup wizard: first step");
+await setupNext();
+await page.waitForFunction(() => /Accept stations/.test(document.activeElement?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+check("T-PLUGSETUP", "after Continue, focus is on the next step's heading", /Accept stations/.test((await focus()).text || ""), JSON.stringify(await focus()));
+await scan("T-PLUGSETUP", "Setup wizard: a choice");
+await page.locator("#side-panel input[type=radio][value=yes]").focus();
+await page.keyboard.press("Space");
+await setupNext();
+await setupNext();
+await scan("T-PLUGSETUP", "Setup wizard: the plug-in's own step");
+await page.locator("#side-panel [data-wizard-act=skip]").focus();
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => /Check your answers/.test(document.activeElement?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+check("T-PLUGSETUP", "Skip this step on an optional step goes to Check your answers with focus on its heading", /Check your answers/.test((await focus()).text || ""), JSON.stringify(await focus()));
+await scan("T-PLUGSETUP", "Setup wizard: check your answers");
+await page.locator("#side-panel [data-wizard-act=finish]").focus();
+await page.keyboard.press("Enter");
+await page.locator("#side-panel [role=status], #side-panel h3").filter({ hasText: /Saved|Done/ }).first().waitFor({ timeout: 10000 }).catch(() => {});
+check("T-PLUGSETUP", "at the end, focus is on the result heading and what was done is listed", /Saved|Done/.test((await focus()).text || "") && (await page.locator("#side-panel .check-list li").count()) > 0, JSON.stringify(await focus()));
+await scan("T-PLUGSETUP", "Setup wizard: done");
+
 await finish();

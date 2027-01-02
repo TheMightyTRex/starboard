@@ -449,7 +449,7 @@ Source: docs/help/developers/api-reference.md
 
 # API reference
 
-This page is made from Starboard's API description, `starboard/openapi.json` (version 1.18.0), by `tools/make_api_reference.py`. It lists every address in version 1 of the API.
+This page is made from Starboard's API description, `starboard/openapi.json` (version 1.19.0), by `tools/make_api_reference.py`. It lists every address in version 1 of the API.
 
 - Every address starts with `/api/v1` on your Starboard, such as `http://192.168.1.20:8095/api/v1/apps`.
 - Every request except the description itself needs a key, sent as `Authorization: Bearer` and the key. Addresses that change something are `POST` and need a key made with **Read and manage**. Read [Authentication and keys].
@@ -3172,6 +3172,98 @@ with urllib.request.urlopen(req, timeout=10) as r:
     print(json.load(r))
 ```
 
+### POST /api/v1/plugin/setup/read
+
+A plug-in reads the setup results shared with it.
+
+Only the plug-in's own key, while the plug-in is active. No permission is needed. A result is listed when its owner's setup_wizard.share lets this plug-in read it and this plug-in's own setup_wizard.uses names it with :read. Secrets are never shared.
+
+- **Key:** only a plug-in's own key, while the plug-in is active and its approved permissions include `alerts:send`. Any other key gets `404 not_found`.
+- **Operation id:** `readPluginSetup`.
+
+Parameters:
+
+| Name | In | What it is |
+|---|---|---|
+| `Idempotency-Key` | header | Send the same value again to get the first answer back without doing it twice. Kept for 24 hours. |
+
+The answer:
+
+| Field | What it is | Always there |
+|---|---|---|
+| `ok` | true or false | yes |
+| `shared` | an object (its fields vary) | yes |
+
+Errors:
+
+- **400:** [`bad_request`].
+- **401:** [`key_needed`].
+- **404:** [`not_found`].
+- **413:** [`too_large`].
+- **429:** [`too_many_attempts`], [`rate_limited`].
+
+Example:
+
+```bash
+curl -s -H "Authorization: Bearer $STARBOARD_KEY" -X POST -H "Content-Type: application/json" -d '{}' "http://192.168.1.20:8095/api/v1/plugin/setup/read"
+```
+
+```python
+import json, os, urllib.request
+
+req = urllib.request.Request("http://192.168.1.20:8095/api/v1/plugin/setup/read", method="POST", data=b'{}',
+                             headers={"Authorization": "Bearer " + os.environ["STARBOARD_KEY"],
+                                      "Content-Type": "application/json"})
+with urllib.request.urlopen(req, timeout=10) as r:
+    print(json.load(r))
+```
+
+### POST /api/v1/plugin/setup/write
+
+A plug-in saves one setup result for its owner.
+
+Only the plug-in's own key, while the plug-in is active. Allowed for the owner itself, or when the owner's setup_wizard.share lists this plug-in in write and this plug-in's own setup_wizard.uses names it with :write, else 403 forbidden. A result bound to a setting is saved as that setting, through the same checks as its Settings page. 404 not_found when there is no such result. One log line, never the value.
+
+- **Key:** only a plug-in's own key, while the plug-in is active and its approved permissions include `alerts:send`. Any other key gets `404 not_found`.
+- **Operation id:** `writePluginSetup`.
+
+Parameters:
+
+| Name | In | What it is |
+|---|---|---|
+| `Idempotency-Key` | header | Send the same value again to get the first answer back without doing it twice. Kept for 24 hours. |
+
+The answer:
+
+| Field | What it is | Always there |
+|---|---|---|
+| `ok` | true or false | yes |
+
+Errors:
+
+- **400:** [`bad_request`].
+- **401:** [`key_needed`].
+- **403:** [`right_needed`].
+- **404:** [`not_found`].
+- **413:** [`too_large`].
+- **429:** [`too_many_attempts`], [`rate_limited`].
+
+Example:
+
+```bash
+curl -s -H "Authorization: Bearer $STARBOARD_KEY" -X POST -H "Content-Type: application/json" -d '{"owner": "radio", "name": "lan_stations", "value": "yes"}' "http://192.168.1.20:8095/api/v1/plugin/setup/write"
+```
+
+```python
+import json, os, urllib.request
+
+req = urllib.request.Request("http://192.168.1.20:8095/api/v1/plugin/setup/write", method="POST", data=b'{"owner": "radio", "name": "lan_stations", "value": "yes"}',
+                             headers={"Authorization": "Bearer " + os.environ["STARBOARD_KEY"],
+                                      "Content-Type": "application/json"})
+with urllib.request.urlopen(req, timeout=10) as r:
+    print(json.load(r))
+```
+
 ## Objects
 
 The named objects the answers use.
@@ -3403,6 +3495,16 @@ the next major version.
   `GET /api/v1/` answers `api_version`.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added].
+
+## Plug-in API 1.42.0 and Starboard API 1.19.0, 2 January 2027
+
+- **Added:** `setup_wizard` in the manifest: a first-run wizard a plug-in declares as steps of one question, with detection, checks and what each step saves. Starboard draws it with the shared wizard in a slide-out.
+- **Added:** Starboard offers the wizard after install and on the plug-in's page. Each step is saved, so the person can resume or skip, and a resting plug-in is never woken to draw it. Read [A setup wizard].
+- **Added:** shared setup results: `share` (what a plug-in publishes, who may read and who may write) and `uses` (what it reads or writes of another's). A result bound to a setting is that setting. The install panel lists each use.
+- **Added:** when a plug-in that another needs was never set up, its steps marked `essential_for` come first in the same wizard. Starboard saves those answers for it.
+- **Added:** `GET /api/plugins/<id>/setup`, `/setup/step`, `/setup/finish`, `/setup/skip`, `/setup/reset` and `GET /api/plugins/setup` for Starboard's own pages, and `POST /api/v1/plugin/setup/read` and `/write` (Starboard API 1.19.0) for a plug-in's own key.
+- **Added:** the capability `setup-wizard`, and `setup` in each plug-in's listing.
+- Nothing was taken away. A plug-in with no `setup_wizard` works as before. Name `>=1.42` in `starboard_api` to use it.
 
 ## Plug-in API 1.41.0, 31 December 2026
 
@@ -4384,6 +4486,7 @@ runs it too. For a first plug-in, read [Make your first plug-in].
 | `resources` | no | Memory and processor for each container | Read [Resources] |
 | `settings` | no | Its settings, drawn by Starboard | Read [Settings] |
 | `settings_group` | no | The Settings group its settings show in (API 1.39) | One of `setup`, `find`, `watch`, `apps`, `people`, `look`, `health` or `adv`. Without it, `apps`. Read [Where its settings go] |
+| `setup_wizard` | no | A first-run setup wizard | An object of `steps` and more. Read [A setup wizard]. API 1.42 |
 | `setup_required` | no | It must be set up before it can start | `true` or `false`. API 1.4 |
 | `cards` | no | Its dashboard cards | Read [Cards] |
 | `actions` | no | Its buttons | Read [Actions] |
@@ -5420,6 +5523,64 @@ Starboard finds its key. With the permission `app:own`, the plug-in's buttons ca
   fills it in when it writes the Compose file, so a change needs the plug-in turned off and on again. Mark the setting
   `"needs_restart": "app"`.
 
+## A setup wizard (setup_wizard)
+
+Added in plug-in API 1.42. A plug-in that needs more than a few settings can declare a first-run wizard. Starboard draws it with its own wizard and
+slide-out, from the manifest alone, so a resting plug-in stays resting.
+
+Starboard offers the wizard once after the plug-in is added (**Set up now** or **Later**). The person can start it again from the plug-in's page as **Set up** or **Run setup again**.
+The plug-in needs `"starboard_api": ">=1.42 <2.0"`. Read [A setup wizard] for how it runs.
+
+```json
+"setup_wizard": {
+  "title": "Set up your radio station", "finish": "Start the station", "run_on_install": true, "apply": "/setup/apply",
+  "steps": [
+    {"id": "radio", "title": "Radio", "question": "Where is Radio?", "kind": "address", "label": "Radio's address",
+     "detect": "plugin_address:radio", "from": "radio.address", "check": "reach", "saves": {"setting": "radio_address"}},
+    {"id": "lan", "title": "Home network", "question": "Accept stations on your home network?", "kind": "choice",
+     "essential_for": ["radio-station"], "saves": {"setting": "lan_stations"},
+     "options": [{"id": "yes", "label": "Yes", "recommended": true}, {"id": "no", "label": "No"}]}],
+  "checks": {"reach": {"built_in": "reach"}, "library": {"path": "/setup/check"}},
+  "share": {"address": {"setting": "address", "read": "*", "write": ["radio-station"]}},
+  "uses": ["radio.address:read", "radio.lan_stations:write"]
+}
+```
+
+| Field | Required | What it is | Check |
+|---|---|---|---|
+| `title`, `finish` | no | The wizard's name and the last button's words | Text, up to 80 and 40 characters. Name the action on `finish`, never "Submit" |
+| `run_on_install` | no | Offer it when the plug-in is first added | `true` or `false` |
+| `steps` | yes | The questions, in order | 1 to 30 steps of one question each |
+| `apply` | no | A path on the plug-in that does what only it can, after Check your answers | A path such as `/setup/apply`. Starboard posts `{"action": "apply", "answers": {...}}` and shows `{"said", "checks": [{"name", "ok", "message"}]}` |
+| `checks` | no | Tests a step may name | Each is `{"built_in": "reach"}`, `{"built_in": "folder"}` or `{"path": "/setup/check"}` |
+| `share` | no | Results this plug-in publishes | Each name has `setting` (one of its own settings that holds the value), `read` (`"*"` or a list of plug-in ids) and `write` (a list of plug-in ids, empty by default) |
+| `uses` | no | Results of other plug-ins it reads or writes | A list such as `radio.address:read` and `radio.lan_stations:write`. The install panel lists them |
+
+A step has these fields:
+
+- Text: `id`, `title` (up to 40), `question` (up to 160), `hint` (up to 300), `label`, `unit`, `error`.
+- Shape: `kind`, `optional`, `required`, `options`, `value`, `min`, `max`.
+- Wiring: `detect`, `check`, `from`, `saves`, `essential_for`, `option_prefix`, `all_label`.
+
+- **`kind`** is one of these:
+  - `choice` (the default), `multi`, `select`, `text` or `number`.
+  - `address`, a web address with the check beside it.
+  - `secret`, hidden and saved to a `secret` setting only.
+  - `info`, no question, only a check.
+- **`detect`** is filled in by Starboard when the step opens, and marked **Detected**. Its values are:
+  - `own_address`: this server's home address and this plug-in's port.
+  - `plugin_address:<id>`, `jellyfin_address` and `time_zone`.
+  - `media_folders:<folder>`: the folders inside a media folder it mounts, as options. `option_prefix` goes before each id. `all_label` adds one for the whole folder.
+- **`check`** tests the answer before Continue. `reach` asks the address for `/health` once, within 3 seconds. `folder` checks that the chosen folder exists. A `path` check is posted `{"check", "step", "answer", "answers"}` and answers `{"ok": true, "message": "..."}`. A failed check shows why and offers **Continue anyway**.
+- **`saves`** takes one of three forms:
+  - `{"setting": key}`: this plug-in's own setting, checked as on its Settings page.
+  - `{"share": name}`: one of its own `share` results.
+  - `{"share": "radio.lan_stations"}`: a result another plug-in owns. It needs `radio.lan_stations:write` in `uses` and a place in that plug-in's `write` list. Starboard saves it for its owner.
+
+  Nothing shared is ever a secret.
+- **`from`** names a result in `uses` with `:read`. The step starts with that value.
+- **`essential_for`** lists plug-in ids, or `*`. When this plug-in has never been set up, their wizard asks this step first and saves it here.
+
 ## Adding itself to Reelix (reelix_offer)
 
 From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix. It may be a
@@ -5544,6 +5705,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
 | 1.41 | 31 December 2026 | A `needs_plugins` entry may carry a version range (`radio >=0.3.0`); installing installs a required plug-in first from the catalogue, an update keeps every requirement true, and a plug-in that another needs cannot be removed |
+| 1.42 | 2 January 2027 | `setup_wizard`: a first-run setup wizard, shared setup results (`share` and `uses`), and the steps a needed plug-in such as Radio is asked first |
 | 1.40 | 28 December 2026 | `discover.toggles` (ticks that combine with the views and search) and `links` on a Discover item (an author or a series that opens a view or a search), with the capability `discover-links` |
 | 1.39 | 25 December 2026 | `settings_group` and the capability `settings-group`: a plug-in's settings show in the Settings group of their job, and in Settings by plug-in on the Plug-ins page. Plug-ins have no tabs of their own in the menu. Without the field, Apps and plug-ins |
 | 1.38 | 24 December 2026 | `jellyfin-operations-more`: `jellyfin:refresh` also tells Jellyfin a path changed, refreshes the Live TV guide and adds Live TV's own lists and guides; `jellyfin:read` lists Live TV's lists and guides and a library's items. Live TV no longer uses `jellyfin:key`. Read [App operations] |
@@ -6270,6 +6432,41 @@ is a POST with an empty body to the job's `path`.
   the job.
 - A job never runs twice at once. People can also run it now from **System**, then **Jobs**, while the plug-in is
   active.
+
+## A setup wizard (API 1.42)
+
+A plug-in declares `setup_wizard` in its manifest ([the fields]). Starboard runs it; the plug-in answers only
+the checks and the final `apply` it names, and only when they are asked for.
+
+- **When:** after a first install (when `run_on_install` is true) Starboard offers **Set up now** or **Later**. The person can also start it from the plug-in's page as **Set up**, **Continue set-up** or **Run setup again**. It is never forced. A skipped wizard keeps the **Needs setting up** notice.
+- **Each step tests itself.** **Continue** saves the step and runs its check. A failed check says why in plain words and offers **Continue anyway**.
+- **Resumable.** Answered steps are saved in the plug-in's own folder, never a secret. A step added in a later version is the only one asked again.
+- **A plug-in it needs.** Take a plug-in listed in `needs_plugins` (API 1.41) that has a wizard and was never set up. Starboard asks its steps marked `essential_for` this plug-in first, labelled with its name. It saves each answer as that plug-in's own setting, and its other steps stay for its own page.
+- **Shared results.** A plug-in owns what it names in `share`. A result bound to a `setting` is that setting: one value, one owner. Secrets are never shared, and the install panel lists each use in plain words.
+- **Who may read or write.** A plug-in reads a result when the owner's `read` allows it and its own `uses` names it with `:read`. It changes a result when the owner's `write` lists it and its `uses` names it with `:write`. The change goes through the owner's settings check.
+- **Accessible.** It is the shared wizard. Each step has a heading that takes focus, and each check has a polite status line. Focus returns to the opening button when the slide-out closes.
+
+Starboard sends no call until a person opens a step. Nothing runs on a timer.
+
+### Calls a person makes (Starboard's own page)
+
+| Call | Answer |
+|---|---|
+| `GET /api/plugins/<id>/setup` | `{"type": "wizard", "title", "mode", "finish", "steps", "state", "groups", "resume", "stale"}`, in the shape of the shared wizard. Each step also has `owner`, `owner_name` and `source` (`detected`, `shared`, `current`, `answered`) |
+| `POST /api/plugins/<id>/setup/step` with `{"step", "answer", "anyway"}` | `{"ok", "checks": [{"name", "ok", "message"}], "saved", "said"}` |
+| `POST /api/plugins/<id>/setup/finish` | `{"said", "checks"}` after calling each plug-in's `apply` |
+| `POST /api/plugins/<id>/setup/skip` and `/reset` | `{"said"}` |
+| `GET /api/plugins/setup` | `{"wizards": [{"id", "name", "state", "steps", "answered"}]}` |
+
+A step id is `<plug-in id>__<step id>`, so a step asked for a plug-in that is needed is named for that plug-in.
+
+### Calls a plug-in makes (its own key, Starboard API 1.19.0)
+
+`POST /api/v1/plugin/setup/read` answers `{"ok": true, "shared": {"radio.address": "http://..."}}`. It lists every result this plug-in may read that has a value.
+
+`POST /api/v1/plugin/setup/write` with `{"owner", "name", "value"}` saves one for its owner. It answers `403 forbidden` when the owner does not let this plug-in change it.
+
+It answers `404` when there is no such result, and `400` for a value that is not one short text. No permission is needed. Read [the API reference].
 
 ## Settings and key files
 

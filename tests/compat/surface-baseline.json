@@ -1,5 +1,5 @@
 {
- "api_version": "1.28.0",
+ "api_version": "1.42.0",
  "card_types": [
   "stat",
   "list",
@@ -17,6 +17,7 @@
  ],
  "container_fields": [
   "build",
+  "build_network",
   "command",
   "entrypoint",
   "env",
@@ -64,6 +65,7 @@
   "changes",
   "containers",
   "description",
+  "discover",
   "events",
   "fetch",
   "first_sign_in",
@@ -84,11 +86,14 @@
   "notices",
   "permissions",
   "provides",
+  "reelix_offer",
   "replaces_or_adds",
   "requires",
   "resources",
   "settings",
+  "settings_group",
   "setup_required",
+  "setup_wizard",
   "starboard_api",
   "starboard_tested",
   "styles",
@@ -115,6 +120,10 @@
    "risk": "low",
    "scope": null
   },
+  "app:own": {
+   "risk": "low",
+   "scope": null
+  },
   "appearance:styles": {
    "risk": "low",
    "scope": null
@@ -122,6 +131,10 @@
   "apps:read": {
    "risk": "low",
    "scope": "apps"
+  },
+  "downloads:control": {
+   "risk": "medium",
+   "scope": null
   },
   "downloads:read": {
    "risk": "low",
@@ -147,8 +160,24 @@
    "risk": "medium",
    "scope": null
   },
+  "jellyfin:manage": {
+   "risk": "high",
+   "scope": null
+  },
   "jellyfin:metadata": {
    "risk": "medium",
+   "scope": null
+  },
+  "jellyfin:people": {
+   "risk": "high",
+   "scope": null
+  },
+  "jellyfin:read": {
+   "risk": "medium",
+   "scope": null
+  },
+  "jellyfin:refresh": {
+   "risk": "low",
    "scope": null
   },
   "library:holding": {
@@ -177,6 +206,22 @@
   },
   "reelix:key": {
    "risk": "high",
+   "scope": null
+  },
+  "reelix:offer": {
+   "risk": "medium",
+   "scope": null
+  },
+  "reelix:read": {
+   "risk": "medium",
+   "scope": null
+  },
+  "reelix:search": {
+   "risk": "medium",
+   "scope": null
+  },
+  "resources:more": {
+   "risk": "medium",
    "scope": null
   },
   "slot:media-server": {
@@ -722,6 +767,18 @@
    "right": null,
    "scope": "system"
   },
+  "GET /api/v1/widget": {
+   "answer": [
+    "apps_down",
+    "apps_up",
+    "downloads_active",
+    "jellyfin_streams",
+    "updates_waiting"
+   ],
+   "required_in": [],
+   "right": null,
+   "scope": "apps"
+  },
   "POST /api/v1/alerts/test": {
    "answer": [
     "ok"
@@ -891,6 +948,22 @@
    "right": "plugin",
    "scope": null
   },
+  "POST /api/v1/plugin/apps/{app}/{operation}": {
+   "answer": [
+    "cut",
+    "item",
+    "items",
+    "ok",
+    "said",
+    "waiting"
+   ],
+   "required_in": [
+    "app",
+    "operation"
+   ],
+   "right": "plugin",
+   "scope": null
+  },
   "POST /api/v1/plugin/fetch": {
    "answer": [
     "body_base64",
@@ -918,6 +991,36 @@
    "required_in": [
     "body.on"
    ],
+   "right": "plugin",
+   "scope": null
+  },
+  "POST /api/v1/plugin/setup/read": {
+   "answer": [
+    "ok",
+    "shared"
+   ],
+   "required_in": [],
+   "right": "plugin",
+   "scope": null
+  },
+  "POST /api/v1/plugin/setup/write": {
+   "answer": [
+    "ok"
+   ],
+   "required_in": [
+    "body.name",
+    "body.owner",
+    "body.value"
+   ],
+   "right": "plugin",
+   "scope": null
+  },
+  "POST /api/v1/plugin/tasks/{id}": {
+   "answer": [
+    "finished",
+    "ok"
+   ],
+   "required_in": [],
    "right": "plugin",
    "scope": null
   },
@@ -975,6 +1078,11 @@
   "list",
   "custom",
   "schedule",
-  "time"
+  "time",
+  "choices",
+  "pairs",
+  "window",
+  "order",
+  "people"
  ]
 }

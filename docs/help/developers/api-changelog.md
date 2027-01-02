@@ -15,6 +15,16 @@ the next major version.
 - **The plug-in API**: `API_VERSION` in `starboard/plugins.py`. A plug-in names the versions it works with in
   `starboard_api`. Read [What each API version added](plugin-manifest-reference.md#what-each-api-version-added).
 
+## Plug-in API 1.42.0 and Starboard API 1.19.0, 2 January 2027
+
+- **Added:** `setup_wizard` in the manifest: a first-run wizard a plug-in declares as steps of one question, with detection, checks and what each step saves. Starboard draws it with the shared wizard in a slide-out.
+- **Added:** Starboard offers the wizard after install and on the plug-in's page. Each step is saved, so the person can resume or skip, and a resting plug-in is never woken to draw it. Read [A setup wizard](plugin-manifest-reference.md#a-setup-wizard-setup_wizard).
+- **Added:** shared setup results: `share` (what a plug-in publishes, who may read and who may write) and `uses` (what it reads or writes of another's). A result bound to a setting is that setting. The install panel lists each use.
+- **Added:** when a plug-in that another needs was never set up, its steps marked `essential_for` come first in the same wizard. Starboard saves those answers for it.
+- **Added:** `GET /api/plugins/<id>/setup`, `/setup/step`, `/setup/finish`, `/setup/skip`, `/setup/reset` and `GET /api/plugins/setup` for Starboard's own pages, and `POST /api/v1/plugin/setup/read` and `/write` (Starboard API 1.19.0) for a plug-in's own key.
+- **Added:** the capability `setup-wizard`, and `setup` in each plug-in's listing.
+- Nothing was taken away. A plug-in with no `setup_wizard` works as before. Name `>=1.42` in `starboard_api` to use it.
+
 ## Plug-in API 1.41.0, 31 December 2026
 
 - **Added:** a `needs_plugins` entry may carry a version range after the id, such as `radio >=0.3.0`. A bare id still works as in 1.21. `needs` (built-in apps) does not change.

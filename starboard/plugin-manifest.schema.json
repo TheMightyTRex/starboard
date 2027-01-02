@@ -1083,6 +1083,57 @@
   "setup_required": {
    "type": "boolean"
   },
+  "setup_wizard": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "steps"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "finish": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "run_on_install": {
+     "type": "boolean"
+    },
+    "apply": {
+     "type": "string",
+     "maxLength": 101
+    },
+    "steps": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 30,
+     "items": {
+      "type": "object"
+     }
+    },
+    "checks": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object"
+     }
+    },
+    "share": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object"
+     }
+    },
+    "uses": {
+     "type": "array",
+     "maxItems": 30,
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
   "notices": {
    "type": "array",
    "items": {

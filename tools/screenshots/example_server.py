@@ -1178,6 +1178,24 @@ def _ad_screen(key):
                     "file": {"label": "Choose a description track", "accept": ".mp3,.m4a,.zip", "hint": "MP3, M4A or a zip of them, up to 60 MB."}}}
 
 
+def _example_setup_wizard(data_dir):
+    """Example owner and Example user (plug-in API 1.42, DASH-1041): a plug-in with a setup wizard, and one that needs it and sets it up
+    first. Their checks and apply are made up here, so no plug-in container is asked."""
+    import json as _json
+    from starboard import plugin_custom, plugin_setup
+    for name in ("setup-owner", "setup-user"):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "plugins", "examples", name, "manifest.json"), encoding="utf-8") as f:
+            m = _json.load(f)
+        if not any(p["id"] == m["id"] for p in plugins_admin.listing(data_dir)):
+            plugins_admin.install(data_dir, m, "/nonexistent-media")
+            plugins_admin.set_state(data_dir, m["id"], "enabled")
+    plugin_setup.check_reach = lambda address: (True, "It answered")
+    real_ask = plugin_custom.ask
+    plugin_custom.ask = lambda d, pid, m, s, body=None, opener=None: (
+        {"said": "Example user is set up", "checks": [{"name": "Folders", "ok": True, "message": "Made the folders"}]}
+        if pid == "example-user" and s.get("choices") == "/setup/apply" else real_ask(d, pid, m, s, body, opener))
+
+
 def _example_audio_description(data_dir):
     from starboard import plugin_custom, plugin_watch
     base = {"author": "TheMightyTRexUK", "licence": "MIT", "starboard_api": ">=1.12 <2.0", "health": "/health"}
@@ -2571,6 +2589,7 @@ def main():
     _example_page_parts(str(DATA))
     _example_app_plugins(str(DATA))
     _example_audio_description(str(DATA))
+    _example_setup_wizard(str(DATA))
     _example_direct_play(str(DATA))
     _example_picture_shrinker(str(DATA))
     _example_on_demand_zip(str(DATA))

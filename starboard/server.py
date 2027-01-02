@@ -4411,6 +4411,27 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error(502, str(e))
             except ValueError as e:
                 return self.error(502, str(e))
+        if path == "/api/plugins/setup" and method == "GET":  # API 1.42 (DASH-1041): every plug-in's setup wizard and where it stands
+            from . import plugin_setup
+            return self.json(200, {"wizards": plugin_setup.statuses(app.data_dir)})
+        msu = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/setup(?:/(step|finish|skip|reset))?$", path)
+        if msu and method in ("GET", "POST") and (method == "GET") == (msu.group(2) is None):  # API 1.42: a plug-in's own setup wizard
+            from . import plugin_setup
+            pid, what = msu.group(1), msu.group(2)
+            try:
+                if what is None:
+                    return self.json(200, plugin_setup.view(app.data_dir, pid))
+                body = self.body()
+                if what == "step":
+                    out = plugin_setup.answer_step(app.data_dir, pid, str(body.get("step") or ""), body.get("answer"), bool(body.get("anyway")))
+                else:
+                    out = {"finish": plugin_setup.finish, "skip": plugin_setup.skip, "reset": plugin_setup.reset}[what](app.data_dir, pid)
+            except LookupError as e:
+                return self.error(404, str(e))
+            except ValueError as e:
+                return self.error(400, str(e))
+            logs.event("info", "plug-ins", f"{pid}: setup {what}" + (f": {out['said']}" if out.get("said") and what != "step" else ""))
+            return self.json(200, out)
         mfs = re.match(r"^/api/plugins/([a-z0-9-]{3,40})/first-sign-in$", path)
         if mfs and method == "POST":  # API 1.20 (DASH-590): the password Starboard made for the app, shown once
             try:
