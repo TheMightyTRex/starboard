@@ -46,3 +46,39 @@ class Held(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OtherFormat(unittest.TestCase):
+    """DASH-1032: a book held in one format can still be added in the other."""
+
+    def setUp(self):
+        services._cache.clear()
+
+    def index(self, d, tab, ident):
+        os.makedirs(os.path.join(d, "library"), exist_ok=True)
+        with open(library._path(d, tab), "w", encoding="utf-8") as f:
+            json.dump({"built": 1, "v": library.INDEX_VERSION, "items": [library._entry(ident, "Consider Phlebas", "", 1987, "", "wanted", "", 1, ["wanted"])]}, f)
+
+    def test_a_book_held_as_an_audiobook_is_offered_as_an_ebook(self):
+        def api(service, path, params=None, method="GET", body=None, timeout=None):
+            return [{"openlibrary_work_id": "OL1W", "title": "Consider Phlebas", "book_id": 5}] if path == "/books/lookup" else []
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(services, "_api", api):
+            self.index(d, "audiobooks", 5)
+            row = library.lookup(REELIX, "consider phlebas", "books", d)["groups"][0]["items"][0]
+            self.assertEqual(row["have"], "audiobook")
+            self.index(d, "books", 5)  # held as both: only the Library shows it
+            services._cache.clear()
+            self.assertEqual(library.lookup(REELIX, "consider phlebas", "books", d)["groups"], [])
+
+    def test_add_monitors_and_searches_the_missing_format_of_the_book_reelix_has(self):
+        calls = []
+
+        def api(service, path, params=None, method="GET", body=None, timeout=None):
+            calls.append((method, path, body))
+            return {"id": 5, "title": "Consider Phlebas"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(services, "_api", api), mock.patch.object(library, "_background"):
+            out = library.add(d, REELIX, "books", "olw:OL1W", {"book_id": 5, "formats": ["ebook"], "search": True})
+        self.assertEqual(out["title"], "Consider Phlebas")
+        self.assertEqual(calls[0], ("PUT", "/books/monitor", {"book_ids": [5], "format": "ebook", "monitored": True}))
+        self.assertEqual(calls[1][:2], ("POST", "/books/search"))
+        self.assertNotIn("/books", [c[1] for c in calls if c[0] == "POST" and c[1] == "/books"])

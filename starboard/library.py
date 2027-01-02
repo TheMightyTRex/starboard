@@ -1586,17 +1586,23 @@ def lookup(reelix, q, only="", data_dir=None):
 def _held(data_dir, kind, row):
     """True for a result Reelix already has but the Library's copy of its list does not yet: it stays in the results as
     Waiting for Reelix, never as Not in your library with Add (DASH-1031). One the Library holds shows in the Library's
-    own results, greyed when it is only wanted, so it is left out here."""
+    own results, greyed when it is only wanted, so it is left out here. A book held in one format only stays in the results
+    with `have` naming the format, so the other can be added (DASH-1032)."""
     tabs = ("books", "audiobooks") if kind == "books" else (kind,)
+    found = []
     if data_dir:
         for tab in tabs:
             try:
                 if find(_read_index(_path(data_dir, tab)), row["library_id"]):
-                    return False
+                    found.append(tab)
             except (OSError, ValueError, KeyError):
                 continue
-    row["held"] = {"word": STATUS["pending"][0], "tone": STATUS["pending"][1],
-                   "href": f"/{ITEM_PAGES['audiobooks' if kind == 'books' and row.get('audiobook') else kind]}?id={row['library_id']}"}
+    if kind == "books" and len(found) == 1:
+        row["have"] = "ebook" if found[0] == "books" else "audiobook"
+        return True
+    if found:
+        return False
+    row["held"] = {"word": STATUS["pending"][0], "tone": STATUS["pending"][1], "href": f"/{ITEM_PAGES[kind]}?id={row['library_id']}"}
     return True
 
 
@@ -1674,6 +1680,17 @@ def add(data_dir, reelix, kind, key, choice):
                 "series_type": "standard", "season_folder": True, "monitor_new_items": "all", "tags": [], "search_on_add": search}
         done = services._api(reelix, "/series", method="POST", body=body)
         title = (done or {}).get("title")
+    elif kind == "books" and prefix == "olw" and isinstance(choice.get("book_id"), int) and choice["book_id"] > 0:
+        # DASH-1032: Reelix already has the book in its other format; this one is monitored and searched for
+        formats = [f for f in choice.get("formats") or [] if f in ("ebook", "audiobook")]
+        if not formats:
+            raise ValueError("Choose ebook, audiobook or both")
+        for fmt in formats:
+            services._api(reelix, "/books/monitor", method="PUT", body={"book_ids": [choice["book_id"]], "format": fmt, "monitored": True})
+            if search:
+                services._api(reelix, "/books/search", method="POST", body={"kind": "item", "ids": [choice["book_id"]], "format": fmt})
+        done = services._api(reelix, f"/books/{choice['book_id']}") or {}
+        title = done.get("title")
     elif kind == "books" and prefix == "olw" and re.match(r"^OL\d+W$", value):
         formats = [f for f in choice.get("formats") or ["ebook", "audiobook"] if f in ("ebook", "audiobook")] or ["ebook"]
         body = {"openlibrary_work_id": value, "formats": formats, **_book_choices(reelix, choice, formats),

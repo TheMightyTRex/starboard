@@ -156,13 +156,14 @@ function lookupRow(kind, r) {
   }
   // The button's name says the type and the place (DASH-756): "Add the artist Robert Miles to Music".
   const t = mediaType(kind);
-  const hidden = kind === "radio" ? ` the radio show ${r.title}` : kind === "books" ? ` the book ${r.title}` : ` the ${t.one} ${r.title} to ${t.place}`;
+  const other = r.have === "audiobook" ? "ebook" : "audiobook";
+  const hidden = kind === "radio" ? ` the radio show ${r.title}` : r.have ? ` the ${other} of the book ${r.title}` : kind === "books" ? ` the book ${r.title}` : ` the ${t.one} ${r.title} to ${t.place}`;
   const action = el("button", { type: "button", class: "btn", "data-add-key": `${kind}|${r.key}` }, icon(kind === "radio" ? "radio" : "plus"), kind === "radio" ? "Follow" : "Add",
     el("span", { class: "visually-hidden", text: hidden }));
   action.addEventListener("click", () => addPanel(r, action, { other: sameNameOther(r) }));
   return el("li", { class: "row lib-row" }, smallCover(r.image, r.title),
     el("div", {}, el("h4", { class: "row__title", text: r.year ? `${r.title} (${r.year})` : r.title }),
-      el("div", { class: "row__meta" }, typeTag(kind), r.detail || ""),
+      el("div", { class: "row__meta" }, typeTag(kind), r.detail || "", r.have ? ` · In your library as an ${r.have === "audiobook" ? "audiobook" : "ebook"}` : ""),
       r.overview ? el("p", { class: "small muted clamp-2 result-overview", text: r.overview }) : null),
     el("div", { class: "row__side" }, action));
 }
