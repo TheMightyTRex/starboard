@@ -2399,6 +2399,29 @@ RELEASES = [
         "security": [],
         "review": [],
         "settings": "Your settings are not changed. To go back, run ./update.sh --to v1.0.0. Nobody can go back to an older Starboard by running it on the new settings, so use the update's backup if you need that.",
+    },
+    {
+        "version": "1.1.1", "date": "2 January 2027",
+        "added": [
+            ["Keep pictures on this server", "Starboard saves posters, covers and logos on the server, on by default. Settings, Keep it healthy, Performance, Pictures has a switch and a size limit from 50 MB to 2 GB."],
+            ["Just added shows at once", "After Add, the item shows in the Library and in Search, greyed and marked Waiting for Reelix until the next Library update."],
+        ],
+        "changed": [
+            ["The Add message says what happens", "It no longer promises the item appears within a few minutes. It says the item shows in its place now, then as Wanted until a file arrives."],
+        ],
+        "deprecated": [],
+        "fixed": [
+            ["Coming up under Films and TV", "Films and TV each have their own Coming up page with only their own releases, each in its own menu group."],
+            ["Posters that only showed after a refresh", "Busy answers from an image site are no longer kept, six pictures load at a time, and a page asks again twice before it shows the plain tile."],
+            ["Added items show sooner", "An item added while the Library was being built is no longer left out. One more build runs straight after."],
+            ["Search shows what Reelix has", "A wanted or just added item shows greyed with its state and opens its page, not Add."],
+            ["Add the other format of a book", "A book held only as an audiobook or only as an ebook now shows in Search with Add for the missing format."],
+            ["Search no longer waits on slow lookups", "Music and radio lookups give up after 6 seconds, and results show as each type answers."],
+            ["A book with no author says why", "Open Library editions with no author cannot be added, and the Add panel now says so and asks you to choose another edition."],
+        ],
+        "security": [],
+        "review": [],
+        "settings": "Your settings are not changed, and pictures are kept on this server unless you turn that off. To go back, run ./update.sh --to v1.1.0. Nobody can go back to an older Starboard by running it on the new settings, so use the update's backup if you need that.",
     }
 ]
 

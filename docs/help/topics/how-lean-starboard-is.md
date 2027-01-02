@@ -22,7 +22,7 @@ On 15 December 2026, each app ran alone in Docker on the home server that runs S
 volume and no way out to the internet. The server was busy with its normal work.
 Every figure is **idle**, with **an empty library**, so a real library, a scan or a download uses more.
 
-Starboard 1.1.0 was read on 1 January 2027: 14.61 MiB when idle. Version 1.0.0 read 14.59 MiB on 26 December 2026, and it started in 0.431 seconds.
+Starboard 1.1.1 was read on 2 January 2027: 14.62 MiB when idle. Version 1.0.0 read 14.59 MiB on 26 December 2026, and it started in 0.431 seconds.
 
 These are readings of one server, so yours will differ.
 
