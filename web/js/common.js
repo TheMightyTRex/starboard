@@ -1139,11 +1139,17 @@ function releaseNotes(rel, level = 3) {
     el(`h${level + 1}`, { text: "Your settings and the way back" }), el("p", { text: rel.settings }));
 }
 
-async function openReleaseNotes(opener) {
-  const panel = sidePanel({ title: "Release notes", opener, wide: true, body: [SharedComponents.wait("Loading the release notes")] });
+// What is new in the installed version (DASH-1039, Settings, Updates after an update): the same slide-out, titled for
+// the version, with that release first. The rest follow as in the footer's Release notes.
+async function openReleaseNotes(opener, { installed = false } = {}) {
+  const panel = sidePanel({ title: installed ? "What is new in Starboard" : "Release notes", opener, wide: true, body: [SharedComponents.wait("Loading the release notes")] });
   try {
     const r = await api("/api/releases");
     const newer = isNewer(r.latest, r.current);
+    if (installed) {
+      const mine = r.all.find((rel) => rel.version === r.current);
+      r.all = mine ? [mine, ...r.all.filter((rel) => rel !== mine)] : r.all;
+    }
     panel.body.replaceChildren(...[
       newer ? el("div", { class: "notice", role: "status" }, icon("circle-arrow-up"), el("div", { class: "notice__body" },
         el("span", { class: "notice__title", text: `Version ${r.latest} is out` }),

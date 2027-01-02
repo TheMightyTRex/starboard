@@ -2567,6 +2567,20 @@ check("UPD-03", "it follows each step and ends with the result, focused",
 await progress.getByRole("button", { name: "Done" }).click();
 check("UPD-03", "closing it takes focus to Ready to update, as Update now is gone", await page.evaluate(() => document.activeElement?.id === "up-list-h"));
 check("UPD-03", "the page says how it ended", (await page.locator("#self-update-result").textContent()).includes("Starboard is updated"));
+// What is new on the result opens the installed version's notes in a slide-out, not the upgrade guide page (DASH-1039).
+{
+  const wn = page.locator("#self-update-result").getByRole("button", { name: "What is new" });
+  check("UPD-03", "What is new on the result is a button that opens notes", await wn.count() === 1);
+  await wn.click();
+  const notes = page.getByRole("dialog", { name: "What is new in Starboard" });
+  await notes.waitFor({ timeout: 5000 }).catch(() => {});
+  check("UPD-03", "the notes show the installed version and stay on the page",
+    page.url().includes("settings-updates.html") && (await notes.locator(".release-notes h3").first().textContent().catch(() => "")).startsWith("Version "));
+  check("UPD-03", "focus is inside the notes", await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')));
+  await page.keyboard.press("Escape");
+  await notes.waitFor({ state: "detached", timeout: 3000 }).catch(() => {});
+  check("UPD-03", "Escape closes the notes and focus returns to What is new", await wn.evaluate((b) => document.activeElement === b));
+}
 const back = await api("/api/self-update");
 check("UPD-04", "the record says who started it and how it ended", back.update?.by === "you" && back.update?.outcome === "updated", JSON.stringify(back.update));
 // Jellyfin's plug-ins from the same place, with the same password dialog and progress (DASH-422).
