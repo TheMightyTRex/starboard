@@ -74,7 +74,9 @@ on **All wanted**. A card with more than 100 wanted also has its own **Search al
    **Not searched**.
 4. Select **Close**. The list is gone.
 
-Starboard asks for 10 at a time, with a minute between groups, so a long list takes hours. If an app says it is too
+Starboard asks for 10 at a time, with a minute between groups, so a long list takes hours.
+
+If an app says it is too
 busy, Starboard waits as long as the app asks. If the app keeps asking, Starboard stops and says it reached the request
 limit. Wait a while, then select **Search all** again for the rest. Anything searched in the last day is left out.
 
