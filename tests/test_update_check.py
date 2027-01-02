@@ -70,7 +70,7 @@ class Check(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        update_check._jellyfin.update(at=0, waiting=[])
+        update_check._jellyfin.update(at=0, waiting=[], error="")
 
     def test_every_part_answers_and_one_failing_hides_nothing(self):
         app = App(self.tmp.name, services=[{"id": "jf", "type": "jellyfin", "url": "http://jf", "api_key": "k"}])
@@ -89,6 +89,40 @@ class Check(unittest.TestCase):
         self.assertTrue(by["plugins"]["ok"])
         self.assertEqual(by["jellyfin-plugins"]["said"], "1 with a new version")
         self.assertEqual([j["name"] for j in update_check.jellyfin_waiting()], ["Trakt"])
+
+    def _jf_check(self, plugins, packages=None, error=None):
+        app = App(self.tmp.name)
+        def call(jf, m, path):
+            if error:
+                raise OSError(error)
+            return {"/Plugins": plugins, "/Packages": packages or []}[path]
+        with mock.patch("starboard.auto_updates._jf", return_value={"url": "http://jf", "api_key": "k"}), \
+             mock.patch("starboard.auto_updates._jf_call", side_effect=call):
+            return update_check._check_jellyfin(app)
+
+    def test_jellyfin_never_checked_is_none(self):
+        self.assertIsNone(update_check.jellyfin_checked())
+
+    def test_jellyfin_checked_with_nothing_new_is_a_state_of_its_own(self):
+        """DASH-1026: none found must not look like never checked."""
+        got = self._jf_check([{"Id": "a", "Name": "Trakt", "Version": "1.0.0.0"}],
+                             [{"guid": "a", "name": "Trakt", "versions": [{"version": "1.0.0.0"}]}])
+        self.assertEqual(got["said"], "All up to date")
+        state = update_check.jellyfin_checked()
+        self.assertEqual((state["count"], state["error"]), (0, ""))
+        self.assertGreater(state["at"], 0)
+        self.assertEqual(update_check.jellyfin_waiting(), [])
+
+    def test_jellyfin_check_that_fails_is_kept_as_an_error(self):
+        got = self._jf_check([], error="connection refused")
+        self.assertFalse(got["ok"])
+        state = update_check.jellyfin_checked()
+        self.assertIn("connection refused", state["error"])
+
+    def test_jellyfin_checked_is_forgotten_after_an_update(self):
+        self._jf_check([])
+        update_check.forget_jellyfin()
+        self.assertIsNone(update_check.jellyfin_checked())
 
     def test_starboard_not_asked_when_its_check_is_off(self):
         app = App(self.tmp.name)
@@ -121,7 +155,7 @@ class WhatsNew(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        update_check._jellyfin.update(at=0, waiting=[])
+        update_check._jellyfin.update(at=0, waiting=[], error="")
         self.app = App(self.tmp.name)
 
     def run_with(self, targets):
@@ -268,7 +302,7 @@ class InstallAllCountsJellyfin(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         app = App(tmp.name, services=[{"id": "jf", "type": "jellyfin"}])
-        update_check._jellyfin.update(at=0, waiting=[])
+        update_check._jellyfin.update(at=0, waiting=[], error="")
         with mock.patch.object(update_runs, "targets", return_value=[]), mock.patch("starboard.auto_updates._jf", return_value={"id": "jf"}):
             plan = update_batch.plan(app)
         self.assertEqual(plan["count"], 0)
@@ -341,6 +375,7 @@ class Routes(unittest.TestCase):
         r, body = self.request("GET", "/api/updates")
         self.assertEqual(r.status, 200)
         self.assertIn("jellyfin_waiting", body)
+        self.assertIn("jellyfin_checked", body)
         self.assertEqual(body["counts"]["total"], sum(1 for t in body["items"] if t["update_available"]))  # one count
 
     def test_plug_in_routes(self):

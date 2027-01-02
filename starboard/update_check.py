@@ -28,7 +28,7 @@ import time
 
 TYPES = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 _lock = threading.Lock()
-_jellyfin = {"at": 0, "waiting": []}  # what the last check found for Jellyfin's plug-ins
+_jellyfin = {"at": 0, "waiting": [], "error": ""}  # what the last check found for Jellyfin's plug-ins
 JELLYFIN_KEEP = 6 * 3600
 
 
@@ -117,9 +117,12 @@ def _check_jellyfin(app):
     try:
         waiting = jellyfin_waiting_now(jf, lambda m, p: auto_updates._jf_call(jf, m, p))
     except Exception as e:  # noqa: BLE001  one part that does not answer never hides the others
-        return {"id": "jellyfin-plugins", "name": "Jellyfin's plug-ins", "ok": False, "said": f"Jellyfin did not answer: {getattr(e, 'reason', e)}"[:200]}
+        said = f"Jellyfin did not answer: {getattr(e, 'reason', e)}"[:200]
+        with _lock:  # DASH-1026: the page says so, instead of "Not checked"
+            _jellyfin.update(at=time.time(), waiting=[], error=said)
+        return {"id": "jellyfin-plugins", "name": "Jellyfin's plug-ins", "ok": False, "said": said}
     with _lock:
-        _jellyfin.update(at=time.time(), waiting=waiting)
+        _jellyfin.update(at=time.time(), waiting=waiting, error="")
     n = len(waiting)
     return {"id": "jellyfin-plugins", "name": "Jellyfin's plug-ins", "ok": True,
             "said": f"{n} with a new version" if n else "All up to date"}
@@ -133,10 +136,19 @@ def jellyfin_waiting():
         return [dict(x) for x in _jellyfin["waiting"]]
 
 
+def jellyfin_checked():
+    """When the last check of Jellyfin's plug-ins ran and what it said (DASH-1026): {at, count, error}, or None when no
+    check ran lately. An empty waiting list alone cannot tell "none found" from "never checked"."""
+    with _lock:
+        if not _jellyfin["at"] or time.time() - _jellyfin["at"] > JELLYFIN_KEEP:
+            return None
+        return {"at": _jellyfin["at"], "count": len(_jellyfin["waiting"]), "error": _jellyfin["error"]}
+
+
 def forget_jellyfin():
     """Jellyfin's plug-ins are updating: what the last check found is no longer waiting."""
     with _lock:
-        _jellyfin.update(at=0, waiting=[])
+        _jellyfin.update(at=0, waiting=[], error="")
 
 
 def check(app):
