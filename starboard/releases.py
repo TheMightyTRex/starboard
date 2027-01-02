@@ -2403,6 +2403,7 @@ RELEASES = [
     {
         "version": "1.1.1", "date": "2 January 2027",
         "added": [
+            ["A plug-in can declare a setup wizard", "Starboard offers it after install and on the plug-in's page, tests each step and fills in what it can find. A plug-in that needs Radio sets Radio up first, and plug-ins can share setup results (plug-in API 1.42)."],
             ["Keep pictures on this server", "Starboard saves posters, covers and logos on the server, on by default. Settings, Keep it healthy, Performance, Pictures has a switch and a size limit from 50 MB to 2 GB."],
             ["Just added shows at once", "After Add, the item shows in the Library and in Search, greyed and marked Waiting for Reelix until the next Library update."],
         ],
