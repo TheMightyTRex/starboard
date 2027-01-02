@@ -1078,9 +1078,10 @@ Starboard finds its key. With the permission `app:own`, the plug-in's buttons ca
 ## A setup wizard (setup_wizard)
 
 Added in plug-in API 1.42. A plug-in that needs more than a few settings can declare a first-run wizard. Starboard draws it with its own wizard and
-slide-out, from the manifest alone, so a resting plug-in stays resting. It offers the wizard once after the plug-in is added
-(**Set up now** or **Later**), and again any time as **Set up** or **Run setup again** on the plug-in's page. It needs
-`"starboard_api": ">=1.42 <2.0"`. Read [A setup wizard](plugin-api-reference.md#a-setup-wizard-api-142) for how it runs.
+slide-out, from the manifest alone, so a resting plug-in stays resting.
+
+Starboard offers the wizard once after the plug-in is added (**Set up now** or **Later**). The person can start it again from the plug-in's page as **Set up** or **Run setup again**.
+The plug-in needs `"starboard_api": ">=1.42 <2.0"`. Read [A setup wizard](plugin-api-reference.md#a-setup-wizard-api-142) for how it runs.
 
 ```json
 "setup_wizard": {
@@ -1107,15 +1108,30 @@ slide-out, from the manifest alone, so a resting plug-in stays resting. It offer
 | `share` | no | Results this plug-in publishes | Each name has `setting` (one of its own settings that holds the value), `read` (`"*"` or a list of plug-in ids) and `write` (a list of plug-in ids, empty by default) |
 | `uses` | no | Results of other plug-ins it reads or writes | A list such as `radio.address:read` and `radio.lan_stations:write`. The install panel lists them |
 
-A step has these fields: `id`, `title` (up to 40), `question` (up to 160), `hint` (up to 300), `kind`, `optional`, `required`,
-`error`, `options`, `value`, `label`, `unit`, `min`, `max`, `detect`, `check`, `from`, `saves`, `essential_for`, `option_prefix` and `all_label`.
+A step has these fields:
 
-- **`kind`** is `choice` (the default), `multi`, `select`, `text`, `number`, `address` (a web address, with the check beside it), `secret` (hidden, saved to a `secret` setting only) or `info` (no question, only a check).
-- **`detect`** is filled in by Starboard when the step opens, and is marked **Detected**: `own_address` (this server's home address and this plug-in's port), `plugin_address:<id>`, `media_folders:<folder>` (the folders inside a media folder it mounts, as options; `option_prefix` goes before each id and `all_label` adds one for the whole folder), `jellyfin_address` and `time_zone`.
-- **`check`** tests the answer before Continue. `reach` asks the address for `/health` once (3 seconds). `folder` looks for the chosen folder. A `path` check is posted `{"check", "step", "answer", "answers"}` and answers `{"ok": true, "message": "..."}`. A failed check shows why and offers **Continue anyway**.
-- **`saves`** is `{"setting": key}` (this plug-in's own setting, checked as on its Settings page), `{"share": name}` (one of its own `share` results) or `{"share": "radio.lan_stations"}`, a result another plug-in owns, which needs `radio.lan_stations:write` in `uses` and a place in that plug-in's `write` list. It is saved for its owner. Nothing shared is ever a secret.
-- **`from`** names a result in `uses` with `:read`: the step starts with that value.
-- **`essential_for`** lists the plug-in ids, or `*`, whose wizard should ask this step first when this plug-in has never been set up, and save it here.
+- Text: `id`, `title` (up to 40), `question` (up to 160), `hint` (up to 300), `label`, `unit`, `error`.
+- Shape: `kind`, `optional`, `required`, `options`, `value`, `min`, `max`.
+- Wiring: `detect`, `check`, `from`, `saves`, `essential_for`, `option_prefix`, `all_label`.
+
+- **`kind`** is one of these:
+  - `choice` (the default), `multi`, `select`, `text` or `number`.
+  - `address`, a web address with the check beside it.
+  - `secret`, hidden and saved to a `secret` setting only.
+  - `info`, no question, only a check.
+- **`detect`** is filled in by Starboard when the step opens, and marked **Detected**. Its values are:
+  - `own_address`: this server's home address and this plug-in's port.
+  - `plugin_address:<id>`, `jellyfin_address` and `time_zone`.
+  - `media_folders:<folder>`: the folders inside a media folder it mounts, as options. `option_prefix` goes before each id. `all_label` adds one for the whole folder.
+- **`check`** tests the answer before Continue. `reach` asks the address for `/health` once, within 3 seconds. `folder` checks that the chosen folder exists. A `path` check is posted `{"check", "step", "answer", "answers"}` and answers `{"ok": true, "message": "..."}`. A failed check shows why and offers **Continue anyway**.
+- **`saves`** takes one of three forms:
+  - `{"setting": key}`: this plug-in's own setting, checked as on its Settings page.
+  - `{"share": name}`: one of its own `share` results.
+  - `{"share": "radio.lan_stations"}`: a result another plug-in owns. It needs `radio.lan_stations:write` in `uses` and a place in that plug-in's `write` list. Starboard saves it for its owner.
+
+  Nothing shared is ever a secret.
+- **`from`** names a result in `uses` with `:read`. The step starts with that value.
+- **`essential_for`** lists plug-in ids, or `*`. When this plug-in has never been set up, their wizard asks this step first and saves it here.
 
 ## Adding itself to Reelix (reelix_offer)
 

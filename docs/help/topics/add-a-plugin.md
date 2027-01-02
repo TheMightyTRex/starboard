@@ -171,8 +171,7 @@ you to review it again.
 
 ## Set up a plug-in with its wizard
 
-Some plug-ins have a setup wizard. It asks only what Starboard cannot work out, and fills in the rest: the address of
-this server, the address of another plug-in such as Radio, and the folders it finds.
+Some plug-ins have a setup wizard. It asks only what Starboard cannot work out. It fills in the rest, such as the address of this server, the address of another plug-in like Radio, and the folders it finds.
 
 1. Open the plug-in's page. A plug-in with a wizard shows **Set-up** in its **State** card, and right after you add it, a
    notice, **Set this up now?**. Select **Set up**, or **Later** to leave it.
