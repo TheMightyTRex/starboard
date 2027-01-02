@@ -222,6 +222,7 @@ async function lookupReelix(q) {
   [...expanded].filter((k) => k.startsWith("out-")).forEach((k) => expanded.delete(k));
   box.replaceChildren(el("h2", { text: "Not in your library" }), el("p", { class: "muted", id: "lookup-status", text: `Searching for "${q}"…` }),
     ...LOOK_KINDS.map(([kind]) => el("section", { class: "lib-search-group type-group", "data-kind": kind })));
+  const waiting = new Set(LOOK_KINDS.map(([kind]) => kind));
   await Promise.all(LOOK_KINDS.map(async ([kind, label]) => {
     try {
       const data = await api(`/api/library/lookup?q=${encodeURIComponent(q)}&kind=${kind}`);
@@ -233,6 +234,13 @@ async function lookupReelix(q) {
       lookErrors[kind] = [`${label}: ${e.message}`];
     }
     drawLookSlot(kind, label);
+    // The slow kinds do not hold the page: the line says which are still being asked (DASH-1033).
+    waiting.delete(kind);
+    const status = $("#lookup-status");
+    if (status && waiting.size && lookAsked === q) {
+      const some = Object.values(lookFound).some((list) => list.length);
+      status.textContent = some ? `Still looking for ${[...waiting].map((k) => mediaType(k).many).join(" and ")}.` : status.textContent;
+    }
   }));
   if (lookAsked !== q) return;
   lookDone = true;
