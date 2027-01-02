@@ -445,3 +445,29 @@ class PosterCacheTest(unittest.TestCase):
                 raise urllib.error.HTTPError(req.full_url, 503, "busy", {}, None)
         with tempfile.TemporaryDirectory() as d, mock.patch.object(library, "_image_opener", Busy()):
             self.assertIs(library.poster(d, "https://image.tmdb.org/t/p/w500/a.jpg"), library.BUSY)
+
+
+class AddedWhileBuildingTest(unittest.TestCase):
+    """DASH-1029: an item added while a tab is being built is in the next build, not left out until the half-hourly one."""
+
+    def test_a_change_during_a_build_builds_once_more(self):
+        import threading
+        runs, started, release = [], threading.Event(), threading.Event()
+
+        def slow(data_dir, reelix, tab):
+            runs.append(tab)
+            if len(runs) == 1:
+                started.set()
+                release.wait(5)
+        with mock.patch.object(library, "refresh", slow):
+            library._background("d", REELIX, "audiobooks")
+            self.assertTrue(started.wait(5))
+            library._background("d", REELIX, "audiobooks")  # the add arrives while the first build runs
+            release.set()
+            for _ in range(100):
+                with library._state_lock:
+                    if "audiobooks" not in library._building:
+                        break
+                time.sleep(0.05)
+        self.assertEqual(runs, ["audiobooks", "audiobooks"])
+        self.assertNotIn("audiobooks", library._again)

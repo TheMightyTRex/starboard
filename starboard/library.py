@@ -71,6 +71,7 @@ POSTER_BYTES = 400_000
 _locks = {tab: threading.Lock() for tab in TABS}
 _one_build = threading.Lock()  # one tab is built at a time, so opening Search does not read six lists at once
 _building = set()
+_again = set()  # tabs to build once more when the build now running ends (DASH-1029)
 _state = {"used": 0.0, "tabs": {}, "thread": None, "errors": {}}
 _state_lock = threading.Lock()
 
@@ -646,18 +647,25 @@ def refresh(data_dir, reelix, tab):
 
 
 def _refresh_quietly(data_dir, reelix, tab):
-    try:
-        refresh(data_dir, reelix, tab)
-    except Exception as e:  # noqa: BLE001 - a background refresh must never stop the server; the error is shown on the page
-        logs.detail("library", f"{LABELS[tab]} index not refreshed: {e}")
-    finally:
+    """Builds the tab; when something was added while it ran (`_again`), builds once more, so an item added during a
+    build is never left out until the half-hourly rebuild (DASH-1029)."""
+    while True:
+        try:
+            refresh(data_dir, reelix, tab)
+        except Exception as e:  # noqa: BLE001 - a background refresh must never stop the server; the error is shown on the page
+            logs.detail("library", f"{LABELS[tab]} index not refreshed: {e}")
         with _state_lock:
+            if tab in _again:
+                _again.discard(tab)
+                continue
             _building.discard(tab)
+            return
 
 
 def _background(data_dir, reelix, tab):
     with _state_lock:
         if tab in _building:
+            _again.add(tab)  # a build is running and may have read Reelix before the change: build once more after it
             return
         _building.add(tab)
     threading.Thread(target=_refresh_quietly, args=(data_dir, reelix, tab), daemon=True, name=f"library-{tab}").start()
