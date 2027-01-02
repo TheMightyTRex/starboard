@@ -1169,7 +1169,9 @@ async function startSelfUpdate() {
   const ended = (u, focus) => {
     if (!u || !u.title) return;
     const tone = u.outcome === "updated" || u.outcome === "up-to-date" ? "success" : u.outcome === "went-back" ? "warning" : "danger";
-    const guide = u.outcome === "updated" ? el("a", { class: "btn", href: "/upgrade.html" }, "What is new") : null;
+    // Opens the notes for the installed version in a slide-out (DASH-1039); it used to go to the upgrade guide page.
+    const guide = u.outcome === "updated" ? el("button", { type: "button", class: "btn", "aria-haspopup": "dialog",
+      onclick: (e) => openReleaseNotes(e.currentTarget, { installed: true }) }, "What is new") : null;
     const box2 = notice(tone, u.title, u.text, guide);
     box2.setAttribute("tabindex", "-1");
     result.replaceChildren(box2);
