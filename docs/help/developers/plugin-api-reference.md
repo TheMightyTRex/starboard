@@ -713,7 +713,7 @@ the checks and the final `apply` it names, and only when they are asked for.
 - **A plug-in it needs.** Take a plug-in listed in `needs_plugins` (API 1.41) that has a wizard and was never set up. Starboard asks its steps marked `essential_for` this plug-in first, labelled with its name. It saves each answer as that plug-in's own setting, and its other steps stay for its own page.
 - **Shared results.** A plug-in owns what it names in `share`. A result bound to a `setting` is that setting: one value, one owner. Secrets are never shared, and the install panel lists each use in plain words.
 - **Who may read or write.** A plug-in reads a result when the owner's `read` allows it and its own `uses` names it with `:read`. It changes a result when the owner's `write` lists it and its `uses` names it with `:write`. The change goes through the owner's settings check.
-- **Accessible.** The wizard is the shared one. Each step has a heading that takes focus. Each check has a polite status line. Focus returns to the opening button when the slide-out closes.
+- **Accessible.** It is the shared wizard. Each step has a heading that takes focus, and each check has a polite status line. Focus returns to the opening button when the slide-out closes.
 
 Starboard sends no call until a person opens a step. Nothing runs on a timer.
 
