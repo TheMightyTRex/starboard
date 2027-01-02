@@ -9,6 +9,27 @@ function helpPage(path) {
   const page = file.endsWith("README.md") ? file.replace(/README\.md$/, "index.html") : file.replace(/\.md$/, ".html");
   return HELP_CENTRE + page + (anchor ? `#${anchor}` : "");
 }
+// Pictures that Starboard serves (posters, covers, logos) sometimes do not come at once: an image site is busy or slow
+// (DASH-1028). The page asks again twice, after 2 and 6 seconds, before its own fallback shows. A picture Starboard
+// has none of (404) goes straight to the fallback. Runs before the image's own error handler, in the capture phase.
+const PICTURE_ROUTES = /^\/api\/(posters\/|library\/(poster|lookup-poster|network-logo)|plugins\/[a-z0-9-]+\/image)/;
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || img.dataset.retried === "done") return;
+  let url;
+  try { url = new URL(img.dataset.original || img.src, location.href); } catch { return; }
+  if (url.origin !== location.origin || !PICTURE_ROUTES.test(url.pathname)) return;
+  const tries = Number(img.dataset.retried || 0);
+  if (tries >= 2) { img.dataset.retried = "done"; return; }
+  e.stopImmediatePropagation();  // not yet: the fallback shows only when the last try fails
+  img.dataset.original = img.dataset.original || img.src;
+  img.dataset.retried = String(tries + 1);
+  const again = () => { url.searchParams.set("again", String(tries + 1)); img.src = url.href; };
+  fetch(img.dataset.original, { credentials: "same-origin" }).then((r) => {
+    if (r.ok) again();
+    else if (r.status === 404) { img.dataset.retried = "done"; img.dispatchEvent(new Event("error")); } else setTimeout(again, tries ? 4000 : 2000);
+  }, () => setTimeout(again, tries ? 4000 : 2000));
+}, true);
 // Data from the server is always written with textContent, never as HTML.
 
 // A link that opens a new tab: its words, then the new-tab icon, and "(opens in a new tab)" for screen readers

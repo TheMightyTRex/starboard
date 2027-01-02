@@ -1248,6 +1248,44 @@ check("MENU2-05", "Sources shows the sources, then Reelix's radio (DASH-779)", (
 check("MENU2-05", "Performance is in Keep it healthy", (await level2("settings-general-performance.html")).split("|").includes("Performance"), await level2("settings-general-performance.html"));
 await open("settings-general-performance.html#pf-pictures-h");
 check("MENU2-05", "Performance has the picture cache and its Clear", (await page.locator("#pf-pictures-h").isVisible()) && (await page.locator("#pf-danger-h").count()) === 1, await headings());
+// DASH-1028: keep pictures on this server. On by default, a size limit, both reachable and changeable by keyboard.
+console.log("\n== PIC Keep pictures on this server");
+check("PIC-01", "the switch is on by default and the size limit is 250 MB",
+  (await page.locator("#pf-cache-l").count()) === 1 && await page.getByRole("switch", { name: "Keep pictures on this server" }).isChecked()
+  && (await page.getByLabel("Most space the pictures may use").inputValue()) === "250");
+await page.getByRole("switch", { name: "Keep pictures on this server" }).focus();
+await page.keyboard.press("Tab");  // the next stop is the size list
+check("PIC-02", "Tab goes from the switch to the size list", await page.evaluate(() => document.activeElement?.getAttribute("aria-labelledby")) === "pf-cache-mb-l");
+await page.keyboard.press("ArrowDown");
+await page.waitForTimeout(400);
+check("PIC-03", "a new size is saved (500 MB)", (await api("/api/config")).performance.picture_cache_mb === 500);
+await page.keyboard.press("Shift+Tab");
+await page.keyboard.press("Space");
+await page.waitForTimeout(400);
+check("PIC-04", "the switch turns it off from the keyboard, and the setting is saved", (await api("/api/config")).performance.cache_pictures === false);
+await page.keyboard.press("Space");
+await page.waitForTimeout(400);
+check("PIC-05", "and on again", (await api("/api/config")).performance.cache_pictures === true);
+await api("/api/config/general", { method: "PUT", body: { performance: { picture_cache_mb: 250 } } });
+// Posters load without a refresh: the first answer for every poster is a 503 (an image site that is busy), and each
+// picture must still arrive by itself, after the page asks again.
+const firsts = new Set();
+const problemsBeforePics = problems.length;  // the busy answers below are made on purpose, so the browser's notes on them are not problems
+await page.route("**/api/library/poster**", (route) => {
+  const u = new URL(route.request().url());
+  const key = u.searchParams.get("tab") + ":" + u.searchParams.get("id");
+  if (!firsts.has(key)) { firsts.add(key); return route.fulfill({ status: 503, headers: { "Cache-Control": "no-store" }, body: "" }); }
+  return route.fulfill({ status: 200, contentType: "image/png", headers: { "Cache-Control": "no-store" },  // a real picture, as the image site's answer when it recovers
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+});
+await page.goto(`${base}/library-films.html`, { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(12000);
+// the posters in view (the others load as the page scrolls)
+const posterLoads = await page.evaluate(() => [...document.querySelectorAll("img[src*='/api/library/poster']")]
+  .filter((i) => i.getBoundingClientRect().top < innerHeight).map((i) => i.complete && i.naturalWidth > 0));
+check("PIC-06", "every poster on Films arrives by itself after a busy answer (no refresh)", posterLoads.length > 0 && posterLoads.every(Boolean), `${posterLoads.filter(Boolean).length} of ${posterLoads.length}`);
+await page.unroute("**/api/library/poster**");
+problems.length = problemsBeforePics;
 check("MENU2-05", "People and access has People, Who can open, Password, Sign-in methods, API keys, Connect an AI tool, Sign out everywhere",
   (await level2("settings-security.html")) === "People|Who can open|Password|Sign-in methods|API keys|Connect an AI tool|Sign out everywhere", await level2("settings-security.html"));
 for (const [from, to] of [["settings-general-pictures.html", "/settings-general-performance.html"], ["settings-general-discover.html", "/settings-general-lists.html"]]) {

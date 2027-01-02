@@ -103,12 +103,12 @@ async function startPerformance() {
     section("pf-preset", "Preset", "Sets every setting on this page at once. Features you chose for what they do, such as Live TV and download hours, stay as they are.", presetForm),
     section("pf-bg", "Background work", "Runs with no page open. Each part's thread exists only while it is active.", background),
     section("pf-pages", "While a page is open", "Only while the page is open and in view; a hidden tab asks for nothing.", pages),
-    ...(wants(root, "pf-pictures") ? picturesSection() : []),
+    ...(wants(root, "pf-pictures") ? picturesSection({ sw, pick, save, perf }) : []),
   ]));
 }
 
 // Pictures (owner, 12 November 2026): the picture cache's size, how long pictures are kept, and Clear.
-function picturesSection() {
+function picturesSection({ sw, pick, save, perf }) {
   const facts = el("dl", { class: "facts" });
   const clear = el("button", { type: "button", class: "btn btn--danger" }, icon("trash-2"), "Clear the picture cache");
   const draw = (s) => facts.replaceChildren(el("dt", { text: "Pictures kept" }), el("dd", { text: s.pictures.toLocaleString("en-GB") }),
@@ -126,7 +126,15 @@ function picturesSection() {
     finally { clear.disabled = false; }
   });
   // One topic, one tab: the facts, and Clear as a danger card inside it (it needs a confirmation, so it is not a tab).
+  // DASH-1028: kept by default, with a size limit; the oldest pictures go first when it is full.
+  const SIZES = [[50, "50 MB"], [100, "100 MB"], [250, "250 MB"], [500, "500 MB"], [1000, "1 GB"], [2000, "2 GB"]];
+  const keep = el("ul", { class: "settings-rows" },
+    settingRow("Keep pictures on this server", "Posters, covers and logos are saved here the first time they are shown, so pages fill quickly and your browser keeps them for a month. When inactive, each is fetched again whenever a page needs it.",
+      sw("pf-cache-l", perf().cache_pictures !== false, (on) => save({ performance: { cache_pictures: on } })), "pf-cache-l"),
+    settingRow("Most space the pictures may use", "When the limit is reached, the oldest pictures are removed first.",
+      pick("pf-cache-mb-l", SIZES, perf().picture_cache_mb, (v) => save({ performance: { picture_cache_mb: Number(v) } })), "pf-cache-mb-l"));
   return [topicGroup("pf-pictures", "Pictures", "Posters, covers and logos are fetched once and kept on this server, so your browser never calls image sites. Each is fetched again after a week when shown.",
+    cardSection("pf-keep", "Keeping pictures", "", keep),
     cardSection("pf-facts", "What is kept", "", facts),
     dangerCard("pf-danger", "Clear", "Each button asks before it does anything.", el("div", { class: "actions" }, clear)))];
 }
