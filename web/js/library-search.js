@@ -46,7 +46,7 @@ const SHOW_FIRST = 8;
 
 function libRow(g, c) {
   return el("li", { class: "row row--opens lib-row" },
-    smallCover(c.poster, c.title),
+    smallCover(c.poster, c.title, c.have === false ? "cover cover--result is-wanted" : "cover cover--result"),  // only wanted: greyed (DASH-1031)
     el("div", {}, el("h4", { class: "row__title" }, el("a", { href: `/${KIND_ITEM[g.tab]}?id=${c.id}`, text: c.title })),
       el("div", { class: "row__meta" }, typeTag(g.tab), [c.meta, c.count].filter(Boolean).join(" · "))),
     el("div", { class: "row__side" }, c.status ? chip(c.status, c.tone) : null));
@@ -143,6 +143,12 @@ function sameNameOther(r) {
 }
 
 function lookupRow(kind, r) {
+  if (r.held) {  // Reelix has it, the Library's list does not yet: greyed, said in words, no Add (DASH-1031)
+    return el("li", { class: "row row--opens lib-row" }, smallCover(r.image, r.title, "cover cover--result is-wanted"),
+      el("div", {}, el("h4", { class: "row__title" }, el("a", { href: r.held.href, text: r.year ? `${r.title} (${r.year})` : r.title })),
+        el("div", { class: "row__meta" }, typeTag(kind), r.detail || "")),
+      el("div", { class: "row__side" }, chip(r.held.word, r.held.tone)));
+  }
   if (r.added) {
     return el("li", { class: "row lib-row" }, smallCover(r.image, r.title),
       el("div", {}, el("h4", { class: "row__title", text: r.year ? `${r.title} (${r.year})` : r.title }), el("div", { class: "row__meta" }, typeTag(kind), r.detail || "")),
