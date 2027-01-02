@@ -1270,6 +1270,7 @@ await api("/api/config/general", { method: "PUT", body: { performance: { picture
 // Posters load without a refresh: the first answer for every poster is a 503 (an image site that is busy), and each
 // picture must still arrive by itself, after the page asks again.
 const firsts = new Set();
+const problemsBefore = problems.length;  // the busy answers below are made on purpose, so the browser's notes on them are not problems
 await page.route("**/api/library/poster**", (route) => {
   const u = new URL(route.request().url());
   const key = u.searchParams.get("tab") + ":" + u.searchParams.get("id");
@@ -1284,6 +1285,7 @@ const posterLoads = await page.evaluate(() => [...document.querySelectorAll("img
   .filter((i) => i.getBoundingClientRect().top < innerHeight).map((i) => i.complete && i.naturalWidth > 0));
 check("PIC-06", "every poster on Films arrives by itself after a busy answer (no refresh)", posterLoads.length > 0 && posterLoads.every(Boolean), `${posterLoads.filter(Boolean).length} of ${posterLoads.length}`);
 await page.unroute("**/api/library/poster**");
+problems.length = problemsBefore;
 check("MENU2-05", "People and access has People, Who can open, Password, Sign-in methods, API keys, Connect an AI tool, Sign out everywhere",
   (await level2("settings-security.html")) === "People|Who can open|Password|Sign-in methods|API keys|Connect an AI tool|Sign out everywhere", await level2("settings-security.html"));
 for (const [from, to] of [["settings-general-pictures.html", "/settings-general-performance.html"], ["settings-general-discover.html", "/settings-general-lists.html"]]) {

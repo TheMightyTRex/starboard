@@ -70,7 +70,7 @@ This runs with no page open.
 - **Work out what uses the space:** reads every file name in your folders. A few minutes for a large disk, so
   it runs only when you choose. Read [Check free space and what is using it](check-storage.md#sort-the-space-by-type).
 - **Daily record of used space:** one size check a day. Nothing noticeable.
-- **Posters on Coming up and the Library:** a small download per new poster, kept on the server (see
+- **Posters on Coming up and the Library:** a small download per new poster, kept on the server (read
   [Keep pictures on this server](#keep-pictures-on-this-server)). When it is
   inactive, Coming up shows each app's icon and the Library shows titles on plain tiles.
 

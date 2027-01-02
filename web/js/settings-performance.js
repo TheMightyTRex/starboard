@@ -129,7 +129,7 @@ function picturesSection({ sw, pick, save, perf }) {
   // DASH-1028: kept by default, with a size limit; the oldest pictures go first when it is full.
   const SIZES = [[50, "50 MB"], [100, "100 MB"], [250, "250 MB"], [500, "500 MB"], [1000, "1 GB"], [2000, "2 GB"]];
   const keep = el("ul", { class: "settings-rows" },
-    settingRow("Keep pictures on this server", "Posters, covers and logos are saved here the first time they are shown, so pages fill quickly and your browser keeps them for a month. Off: each is fetched again whenever a page needs it.",
+    settingRow("Keep pictures on this server", "Posters, covers and logos are saved here the first time they are shown, so pages fill quickly and your browser keeps them for a month. When inactive, each is fetched again whenever a page needs it.",
       sw("pf-cache-l", perf().cache_pictures !== false, (on) => save({ performance: { cache_pictures: on } })), "pf-cache-l"),
     settingRow("Most space the pictures may use", "When the limit is reached, the oldest pictures are removed first.",
       pick("pf-cache-mb-l", SIZES, perf().picture_cache_mb, (v) => save({ performance: { picture_cache_mb: Number(v) } })), "pf-cache-mb-l"));
