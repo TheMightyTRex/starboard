@@ -1,7 +1,8 @@
 // All wanted (DASH-759, 12 December 2026): a card for each type (how many are wanted, when it was last searched, what the
 // last run did, and Search again), then the three searched longest ago in each type, with Search again on each row.
 // One request when the page opens (the server asks Reelix once a type, cached for a minute). Search again for
-// everything is find-wanted.js's counted, limited run over every type, with the 100 shared fairly.
+// everything is find-wanted.js's counted, limited run over every type, with the 100 shared fairly. Search all (search-all.js)
+// has no limit and shows its results in a slide-out.
 
 // The wanted item each type counts, as Wanted and Reelix name it; the rest (words, icon, page) is from media-types.js.
 const AW_ITEM = { films: ["Film", "movie"], tv: ["Episode", "episode"], music: ["Album", "album"], books: ["Book", "ebook"],
@@ -60,7 +61,7 @@ function awCard(t) {
   const unit = t.tab === "radio" ? ["episode", "episodes"] : t.noun;
   const facts = el("dl", { class: "type-card__facts" }, el("dt", { text: "Last searched" }), el("dd", { text: awWhen(t.last_searched) }),
     el("dt", { text: "Last time" }), el("dd", { text: awLastTime(t.last_run) }));
-  let foot;
+  let foot, all = null;
   if (t.error) foot = el("p", { class: "card__meta small muted", text: t.error });
   else if (!n) foot = el("p", { class: "card__meta small muted", text: "Nothing is wanted." });
   else {
@@ -68,12 +69,20 @@ function awCard(t) {
     const b = el("button", { type: "button", class: "btn", "data-find-all": t.tab }, icon("search"), `Search again (${what})`,
       el("span", { class: "visually-hidden", text: ` for ${t.tab === "radio" ? "radio" : t.noun[1]}` }));
     b.addEventListener("click", () => findAllWanted(t.tab, b));
+    // Search all (DASH-1050): past 100 the card also offers every one, with a warning first.
     foot = el("div", { class: "card__actions" }, b);
+    // Like Stop following, it sits above the foot, so the Search again buttons of a row still line up.
+    if (n > 100 && t.tab !== "radio") {
+      const every = el("button", { type: "button", class: "btn btn--quiet btn--compact", "data-search-all": t.tab }, icon("list-checks"), `Search all (${n.toLocaleString("en-GB")})`,
+        el("span", { class: "visually-hidden", text: ` for ${t.noun[1]}` }));
+      every.addEventListener("click", () => searchAll(t.tab, every));
+      all = el("p", { class: "type-card__note" }, every);
+    }
   }
   return el("li", { class: "card", "data-tab": t.tab },
     el("h3", { class: "type-card__title", id: `card-${t.tab}` }, icon(T.icon), T.label),
     el("div", { class: "type-card__count", text: n == null ? "Not known" : awCount(n, unit) }),
-    facts, awMostBy(t), foot);
+    facts, awMostBy(t), all, foot);
 }
 
 function awRow(tab, w) {
@@ -123,13 +132,17 @@ async function awLoad() {
   const order = [...s.types].sort((a, b) => (a.oldest?.[0]?.searched_at || 0) - (b.oldest?.[0]?.searched_at || 0));
   awOldest(order);
   $("#search-everything").disabled = !total;
+  $("#search-all").disabled = !total;
   return s;
 }
 
 startPage().then(async () => {
   const all = $("#search-everything");
   all.addEventListener("click", () => findAllWanted("all", all));
+  $("#search-all").addEventListener("click", (e) => searchAll("all", e.currentTarget));
   window.findDone = () => awLoad();  // the cards and rows say what the run did as soon as it ends
   const s = await awLoad();
-  if (s?.run?.state === "running") findShow(s.run.tab, all, s.run);
+  // A Search all that is still going here has no window to show it (its page was left): it is stopped and its results freed.
+  if (s?.run?.everything) { if (s.run.state === "running") api("/api/find-wanted", { method: "POST", body: { action: "discard" } }).catch(() => {}); }
+  else if (s?.run?.state === "running") findShow(s.run.tab, all, s.run);
 });

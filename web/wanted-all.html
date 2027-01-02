@@ -19,6 +19,7 @@
 <script src="/js/components.js" data-manual></script>
 <script src="/js/common.js"></script>
 <script src="/js/find-wanted.js" defer></script>
+<script src="/js/search-all.js" defer></script>
 <script src="/js/media-types.js" defer></script>
 <script src="/js/wanted-all.js" defer></script>
 </head>
@@ -31,9 +32,10 @@
     <div class="page-head__text"><h1>All wanted</h1><p class="page-head__summary" id="all-summary">Everything Reelix follows but does not have yet, by type.</p></div>
     <div class="actions">
       <button type="button" class="btn btn--primary" id="search-everything"><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-search"/></svg>Search again for everything</button>
+      <button type="button" class="btn" id="search-all"><svg class="i" width="18" height="18" aria-hidden="true" focusable="false"><use href="/icons/sprite.svg#i-list-checks"/></svg>Search all</button>
     </div>
   </div>
-  <p class="setting__cost" id="all-limits">Searches go 10 at a time, one group a minute, at most 100 in one run. Anything searched in the last day waits. A new run can start 15 minutes after the last one.</p>
+  <p class="setting__cost" id="all-limits">Searches go 10 at a time, one group a minute. Search again for everything stops at 100 in one run. Search all has no limit, so it can take a long time and may reach the request limit of an app or site. Anything searched in the last day waits. A new run can start 15 minutes after the last one.</p>
   <section class="media-section" aria-labelledby="types-h">
     <h2 id="types-h">By type</h2>
     <p class="small muted" id="radio-wanted-note">Radio has a card here but no Wanted page of its own: its missing episodes are listed on each show in Library, Radio.</p>

@@ -424,7 +424,7 @@ const tops = await page.$$eval("#type-cards .card", (cs) => cs.map((c) => [Math.
 const rowTops = new Map(); for (const [cardTop, footTop] of tops) { if (!rowTops.has(cardTop)) rowTops.set(cardTop, new Set()); rowTops.get(cardTop).add(footTop); }
 check("WANT-01", "in each row of cards the buttons line up", [...rowTops.values()].every((s) => s.size === 1), JSON.stringify(tops));
 check("WANT-01", "Music warns that one artist makes up most of it", await page.locator('#type-cards [data-tab="music"] .chip', { hasText: "by Various Artists" }).count() === 1);
-check("WANT-01", "Music's Search again says 100 of the whole list", /Search again \(100 of 4,271\)/.test(await page.locator('#type-cards [data-tab="music"] .card__actions button').textContent()));
+check("WANT-01", "Music's Search again says 100 of the whole list", /Search again \(100 of 4,271\)/.test(await page.locator('#type-cards [data-tab="music"] [data-find-all]').textContent()));
 check("WANT-01", "Searched longest ago lists rows with their type and Never searched", await page.locator("#oldest .row .tag--type").count() >= 3
   && await page.locator("#oldest .row__meta", { hasText: "Never searched" }).count() >= 3);
 await page.locator("#oldest .row button", { hasText: "Search again" }).first().click();
@@ -441,6 +441,58 @@ check("WANT-01", "the run shows its progress by type, with Stop", /: .* now\./.t
 await page.locator("#find-stop").click();
 await page.locator("#find-panel .notice").waitFor({ timeout: 15000 }).catch(() => {});
 check("WANT-01", "Stop ends it with a summary", await page.locator("#find-panel .notice").count() === 1);
+// WANT-02: Search all (DASH-1050): no limit of 100, a warning first, a results slide-out that lives only while it is open.
+console.log("\n== WANT-02 Search all");
+const runState = async () => (await api("/api/find-wanted").catch(() => ({}))).run?.state || "";
+const runGone = async (ok) => { for (let i = 0; i < 40; i++) { if (ok(await runState())) return true; await page.waitForTimeout(1000); } return false; };
+await api("/api/find-wanted", { method: "POST", body: { action: "discard" } }).catch(() => {});
+await runGone((s) => s !== "running");
+await open("wanted-all.html");
+await page.locator("#type-cards .card").first().waitFor({ timeout: 10000 }).catch(() => {});
+check("WANT-02", "All wanted has Search all beside Search again for everything, and Music offers every one", await page.locator("#search-all").count() === 1
+  && /Search all \(4,271\)/.test(await page.locator('#type-cards [data-tab="music"] [data-search-all]').textContent()));
+const saSizes = await page.$$eval("#search-everything, #search-all", (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)));
+check("WANT-02", "the two buttons side by side are the same height", saSizes.length === 2 && saSizes[0] === saSizes[1], String(saSizes));
+await page.locator("#search-all").click();
+await page.locator("dialog[open] table").waitFor({ timeout: 15000 }).catch(() => {});
+const saWarn = (await page.locator("dialog[open]").textContent().catch(() => "")) || "";
+check("WANT-02", "the warning names the request limit, and the count has no limit of 100", /^Search all [\d,]+ wanted items\?/.test(saWarn.trim()) && /request limit/.test(saWarn) && /no limit of 100/.test(saWarn) && /4,271/.test(saWarn));
+check("WANT-02", "it is an alert dialog and starts on Cancel", await page.evaluate(() => document.querySelector("dialog[open]")?.getAttribute("role") === "alertdialog" && document.activeElement?.textContent.trim() === "Cancel"));
+await page.locator("dialog[open] button", { hasText: "Cancel" }).click();
+check("WANT-02", "Cancel starts nothing and puts focus back on Search all", await page.evaluate(() => document.activeElement?.id === "search-all") && (await runState()) === "");
+await page.locator("#search-all").click();
+await page.locator("dialog[open] .dialog__foot .btn--primary").click();
+await page.locator("#side-panel #sa-status").waitFor({ timeout: 15000 }).catch(() => {});
+check("WANT-02", "a slide-out opens with the waiting mark, a bar and a polite count", await page.locator("#side-panel .wait").count() === 1 && await page.locator('#side-panel [role=progressbar]').count() === 1
+  && /^Searching \d+ of 4,30\d$/.test((await page.locator("#sa-status").textContent()).trim()) && await page.locator("#sa-status").getAttribute("aria-live") === "polite");
+check("WANT-02", "focus is inside it", await page.evaluate(() => !!document.activeElement?.closest("#side-panel")));
+await page.keyboard.press("Escape");
+await page.locator("dialog[open]").waitFor({ timeout: 5000 }).catch(() => {});
+check("WANT-02", "Escape while it runs asks before it stops", /Stop the search and close\?/.test((await page.locator("dialog[open]").textContent().catch(() => "")) || ""));
+await page.locator("dialog[open] button", { hasText: "Cancel" }).click();
+check("WANT-02", "Cancel leaves it running", await page.locator("#side-panel").count() === 1 && (await runState()) === "running");
+await page.locator("#side-panel .side-panel__foot button", { hasText: "Stop" }).click();
+await page.locator("#sa-summary").waitFor({ timeout: 40000 }).catch(() => {});
+check("WANT-02", "Stop ends it with the results listed by outcome, focus on the summary", await page.locator("#sa-results h3", { hasText: /^Nothing found yet \(\d+\)$/ }).count() === 1
+  && await page.locator("#sa-results h3", { hasText: /^Not searched/ }).count() === 1 && await page.evaluate(() => document.activeElement?.id === "sa-summary"));
+check("WANT-02", "it now has Close, and the results are still on the server", await page.locator("#side-panel .side-panel__foot button", { hasText: "Close" }).count() === 1
+  && ((await api("/api/find-wanted")).run.results || []).length > 0);
+await page.locator("#side-panel .side-panel__foot button", { hasText: "Close" }).click();
+await page.waitForTimeout(800);
+check("WANT-02", "Close frees the results, and focus goes back to Search all", await page.evaluate(() => document.activeElement?.id === "search-all")
+  && ((await api("/api/find-wanted")).run.results || []).length === 0 && (await runState()) !== "running");
+await page.locator("#search-all").click();
+await page.locator("dialog[open] .dialog__foot .btn--primary").click();
+await page.locator("#side-panel #sa-status").waitFor({ timeout: 15000 }).catch(() => {});
+await page.keyboard.press("Escape");
+await page.locator("dialog[open] .dialog__foot .btn--primary").click();
+check("WANT-02", "closing it while it runs, after asking, stops the search and keeps nothing", await runGone((s) => s === "cancelled") && ((await api("/api/find-wanted")).run.results || []).length === 0);
+await page.locator("#search-all").click();
+await page.locator("dialog[open] .dialog__foot .btn--primary").click();
+await page.locator("#side-panel #sa-status").waitFor({ timeout: 15000 }).catch(() => {});
+await open("wanted-films.html");
+check("WANT-02", "leaving the page stops the search and keeps nothing", await runGone((s) => s === "cancelled" || s === "") && ((await api("/api/find-wanted")).run.results || []).length === 0);
+
 await open("wanted-music.html");
 await page.locator("#wanted-list .row").first().waitFor({ timeout: 10000 }).catch(() => {});
 check("WANT-01", "a type page warns when one artist makes up most of its list", await page.locator("#wanted-most-by", { hasText: "Most of this list is by Various Artists" }).count() === 1);

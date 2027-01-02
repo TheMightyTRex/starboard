@@ -102,6 +102,7 @@ POOL = _LazyPool()
 
 class ServiceError(Exception):
     status = None  # the app's HTTP status, when it answered with an error
+    retry_after = None  # seconds the app asked us to wait (Retry-After), when it said
     kind = None  # a known reason, for the page to word (DASH-820)
     not_json = False  # the app answered with a web page or other text, not JSON
 
@@ -208,6 +209,10 @@ def _api(service, path, params=None, method="GET", body=None, timeout=TIMEOUT):
             raise ServiceError(f"{service['name']} refused the API key") from None
         err = ServiceError(detail or f"{service['name']} answered with error {e.code}")
         err.status = e.code
+        try:  # a busy app says how long to wait (Search all backs off by it)
+            err.retry_after = max(0, min(3600, int(e.headers.get("Retry-After", ""))))
+        except (AttributeError, TypeError, ValueError):
+            pass
         raise err from None
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         logs.detail("apps", f"{service['name']} {method} {path} not reached: {e}")

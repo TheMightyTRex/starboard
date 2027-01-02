@@ -2475,6 +2475,51 @@ const rqDone = await focus();
 const rqSaid = await page.locator("[id$=movie_folder-saved]").first().textContent().catch(() => "");
 check("T-REQDEFAULTS", "a new folder saves at once, the save is said and focus stays on the choice", /movie_folder-\d+$/.test(rqDone.id) && /Saved/.test(rqSaid + (await said())), JSON.stringify(rqDone));
 
+// T-SEARCHALL Search all on All wanted (DASH-1050), keys only: Enter on Search all asks, with focus on Cancel; Shift+Tab then Enter
+// agrees; focus goes into the slide-out and stays in it through a Tab walk; the count is said politely; Escape asks before it stops a
+// running search and Escape again keeps it; Stop ends it with focus on the summary; Close (Enter) puts focus back on Search all.
+await page.evaluate(() => api("/api/find-wanted", { method: "POST", body: { action: "discard" } })).catch(() => {});
+await page.goto(`${base}/wanted-all.html`);
+await settle();
+await page.locator("#search-all").waitFor({ timeout: 10000 }).catch(() => {});
+await page.waitForFunction(() => !document.querySelector("#search-all")?.disabled, null, { timeout: 10000 }).catch(() => {});
+await page.locator("#search-all").focus();
+await page.keyboard.press("Enter");
+await page.locator("dialog[open] table").waitFor({ timeout: 15000 }).catch(() => {});
+const saAsk = await focus();
+check("T-SEARCHALL", "Enter on Search all asks first, with focus on Cancel inside the dialog", saAsk.inPanel && saAsk.text === "Cancel", JSON.stringify(saAsk));
+await page.keyboard.press("Shift+Tab");
+const saYes = await focus();
+check("T-SEARCHALL", "Shift+Tab reaches the confirm button, named by its count", /^Search all [\d,]+$/.test(saYes.text), saYes.text);
+await page.keyboard.press("Enter");
+await page.locator("#side-panel #sa-status").waitFor({ timeout: 15000 }).catch(() => {});
+await page.waitForTimeout(600);
+const saIn = await focus();
+check("T-SEARCHALL", "focus goes into the slide-out", saIn.inPanel && !saIn.lost, JSON.stringify(saIn));
+let saStays = true;
+for (let i = 0; i < 6; i++) { await page.keyboard.press("Tab"); if (!(await focus()).inPanel) saStays = false; }
+check("T-SEARCHALL", "a Tab walk stays inside it", saStays);
+check("T-SEARCHALL", "the count is in a polite live region", /^Searching \d+ of/.test(await page.locator("#sa-status").textContent()) && await page.locator("#sa-status").getAttribute("aria-live") === "polite");
+await page.keyboard.press("Escape");
+await page.locator("dialog[open]").waitFor({ timeout: 5000 }).catch(() => {});
+const saClose = await focus();
+check("T-SEARCHALL", "Escape while it runs asks before it stops, with focus on Cancel", saClose.text === "Cancel" && /Stop the search and close/.test(await page.locator("dialog[open]").textContent()), JSON.stringify(saClose));
+await page.keyboard.press("Escape");
+await page.waitForTimeout(500);
+const saKept = await focus();
+check("T-SEARCHALL", "Escape again keeps the search, with focus back inside the slide-out", saKept.inPanel && !saKept.lost && await page.locator("#side-panel").count() === 1, JSON.stringify(saKept));
+const saStop = await tabTo((f) => f.text === "Stop", 12);
+check("T-SEARCHALL", "Tab reaches Stop", !!saStop);
+await page.keyboard.press("Enter");
+await page.locator("#sa-summary").waitFor({ timeout: 40000 }).catch(() => {});
+const saEnd = await focus();
+check("T-SEARCHALL", "Stop ends it and puts focus on the summary, read once", saEnd.id === "sa-summary" && /Stopped after/.test(await page.locator("#sa-status").textContent()), JSON.stringify(saEnd));
+const saBtn = await tabTo((f) => f.text === "Close", 40);
+await page.keyboard.press("Enter");
+await page.waitForTimeout(800);
+const saBack = await focus();
+check("T-SEARCHALL", "Close puts focus back on Search all and leaves no slide-out", !!saBtn && saBack.id === "search-all" && await page.locator("#side-panel").count() === 0, JSON.stringify(saBack));
+
 await browser.close();
 console.log(`\n== ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
