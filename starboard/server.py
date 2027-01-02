@@ -3399,7 +3399,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json(200, {"items": items, "counts": update_runs.counts(items), "auto": auto, "recent": runs,
                                            "running": next((r for r in runs if r["state"] == "running"), None),
                                            "batch": update_batch.latest(app), "apps_checked": containers.last_check(),
-                                           "jellyfin_waiting": [{k: j[k] for k in ("id", "name", "current", "latest")} for j in update_check.jellyfin_waiting()]})
+                                           "jellyfin_waiting": [{k: j[k] for k in ("id", "name", "current", "latest")} for j in update_check.jellyfin_waiting()],
+                                           "jellyfin_checked": update_check.jellyfin_checked()})
                 if path == "/api/updates/jellyfin" and method == "GET":  # asks Jellyfin, so only when the page shows it
                     return self.json(200, auto_updates.jellyfin_status(app))
                 if path == "/api/updates/start" and method == "POST":

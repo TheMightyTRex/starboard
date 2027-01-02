@@ -963,7 +963,12 @@ async function startUpdatesPlace() {
     b.addEventListener("click", () => startApp(t, b));
     const own = jelly.own_schedule ? " Jellyfin also updates them by itself on its own schedule." : "";
     const found = data.jellyfin_waiting || [];
-    const hint = found.length ? "New versions are listed under Latest." : "Jellyfin knows which have new versions: Check for updates asks it.";
+    // DASH-1026: a real state, in words: found, none found, could not check, or not checked yet.
+    const seen = data.jellyfin_checked;
+    const hint = found.length ? "New versions are listed under Latest."
+      : seen?.error ? `${seen.error} Check for updates asks again.`
+      : seen ? `Checked ${timeAgo(seen.at * 1000)}: all up to date.`
+      : "Jellyfin knows which have new versions: Check for updates asks it.";
     // Restart needed (DASH-470): new plug-in versions wait for Jellyfin's restart when someone was watching. The
     // same Restart Jellyfin stays while it works and after, so a redraw of the list keeps its status.
     if (jelly.restart && jelly.can_restart && !jellyRestart) {
@@ -975,7 +980,7 @@ async function startUpdatesPlace() {
     }
     const restarting = jellyRestart && (jelly.restart || jellyRestart.dataset.state) ? jellyRestart : null;
     if (!restarting) jellyRestart = null;
-    const chips = [found.length ? chip(...STATUS.updateAvailable) : chip(...STATUS.notChecked), jelly.restart ? chip(...STATUS.restartNeeded) : null].filter(Boolean);
+    const chips = [found.length ? chip(...STATUS.updateAvailable) : seen?.error ? chip(...STATUS.notResponding) : seen ? chip(...STATUS.upToDate) : chip(...STATUS.notChecked), jelly.restart ? chip(...STATUS.restartNeeded) : null].filter(Boolean);
     return { id: t.id, key: t.id, name: updateName({ name: t.name, id: "up-jellyfin-plugins-l", spacer: true }), installed: `${jelly.count} installed`,
       latest: found.map((j) => `${j.name} ${j.latest}`).join(", "),
       status: [el("div", { class: "chips" }, chips), el("div", { class: "small muted", text: `${jelly.restart ? `${hint} New versions start when Jellyfin restarts.` : hint}${own}` }), restarting], actions: [b] };
