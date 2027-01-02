@@ -702,6 +702,36 @@ is a POST with an empty body to the job's `path`.
 - A job never runs twice at once. People can also run it now from **System**, then **Jobs**, while the plug-in is
   active.
 
+## A setup wizard (API 1.42)
+
+A plug-in declares `setup_wizard` in its manifest ([the fields](plugin-manifest-reference.md#a-setup-wizard-setup_wizard)). Starboard runs it; the plug-in answers only
+the checks and the final `apply` it names, and only when they are asked for.
+
+- **When:** after a first install (when `run_on_install` is true) as **Set up now** or **Later**, and on demand from the plug-in's page as **Set up**, **Continue set-up** or **Run setup again**. It is never forced and a skipped wizard keeps the plug-in's **Needs setting up** notice.
+- **Each step tests itself.** **Continue** saves the step and runs its check. A failed check says why in plain words and offers **Continue anyway**. The wizard is resumable: answered steps are saved in the plug-in's own folder (never a secret), and a step added in a later version is the only one asked again.
+- **A plug-in it needs.** When the person sets this plug-in up and a plug-in it lists in `needs_plugins` (API 1.41) has a wizard and has never been set up, Starboard asks that plug-in's steps marked `essential_for` this plug-in first, labelled with its name, and saves each answer as that plug-in's own setting. Its other steps stay for its own page.
+- **Shared results.** A plug-in owns what it names in `share`. A result bound to a `setting` is that setting: one value, one owner. A plug-in reads it when the owner's `read` allows it and its own `uses` names it with `:read`, and changes it when the owner's `write` lists it and its `uses` names it with `:write`. The change goes through the owner's settings check. Secrets are never shared. The install panel lists each use in plain words.
+- **Accessible.** The wizard is the shared one: a heading for each step that takes focus, an error summary, a polite status line for each check, Back and Skip this step, and the slide-out's focus returns to the button that opened it.
+
+Starboard sends no call until a person opens a step. Nothing runs on a timer.
+
+### Calls a person makes (Starboard's own page)
+
+| Call | Answer |
+|---|---|
+| `GET /api/plugins/<id>/setup` | `{"type": "wizard", "title", "mode", "finish", "steps", "state", "groups", "resume", "stale"}`, in the shape of the shared wizard. Each step also has `owner`, `owner_name` and `source` (`detected`, `shared`, `current`, `answered`) |
+| `POST /api/plugins/<id>/setup/step` with `{"step", "answer", "anyway"}` | `{"ok", "checks": [{"name", "ok", "message"}], "saved", "said"}` |
+| `POST /api/plugins/<id>/setup/finish` | `{"said", "checks"}` after calling each plug-in's `apply` |
+| `POST /api/plugins/<id>/setup/skip` and `/reset` | `{"said"}` |
+| `GET /api/plugins/setup` | `{"wizards": [{"id", "name", "state", "steps", "answered"}]}` |
+
+A step id is `<plug-in id>__<step id>`, so a step asked for a plug-in that is needed is named for that plug-in.
+
+### Calls a plug-in makes (its own key, Starboard API 1.19.0)
+
+`POST /api/v1/plugin/setup/read` answers `{"ok": true, "shared": {"radio.address": "http://..."}}`: every result this plug-in may read that has a value.
+`POST /api/v1/plugin/setup/write` with `{"owner", "name", "value"}` saves one for its owner: `403 forbidden` when the owner does not let this plug-in change it, `404` when there is no such result, `400` for a value that is not one short text. No permission is needed. Read [the API reference](api-reference.md#post-apiv1pluginsetupread).
+
 ## Settings and key files
 
 Starboard keeps each plug-in in its own folder on the server, `data/plugins/<id>/`, which only Starboard can open.

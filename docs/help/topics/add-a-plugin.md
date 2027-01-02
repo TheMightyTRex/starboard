@@ -169,6 +169,23 @@ Some plug-ins, such as a download app, can add themselves to Reelix. Their page 
 Starboard adds only what the slide-out listed. If the plug-in changes what it offers in between, Starboard adds nothing and asks
 you to review it again.
 
+## Set up a plug-in with its wizard
+
+Some plug-ins have a setup wizard. It asks only what Starboard cannot work out, and fills in the rest: the address of
+this server, the address of another plug-in such as Radio, and the folders it finds.
+
+1. Open the plug-in's page. A plug-in with a wizard shows **Set-up** in its **State** card, and right after you add it, a
+   notice, **Set this up now?**. Select **Set up**, or **Later** to leave it.
+2. In the slide-out, answer each step and select **Continue**. Starboard tests the step first and says in words whether it
+   worked. If it did not, fix the answer, or select **Continue anyway** to keep it.
+3. If the plug-in needs another plug-in that was never set up, such as Radio, its questions come first. Each is marked with
+   that plug-in's name and is saved for that plug-in, so you answer nothing twice.
+4. An optional step has **Skip this step**. **Skip set-up for now** closes the wizard. Your answers are kept, and
+   **Continue set-up** on the page carries on where you stopped.
+5. On **Check your answers**, select the button at the end. Starboard saves everything and shows what it did.
+
+To go through it again, select **Run setup again**. Each answer shows how it is now.
+
 ## Test a plug-in
 
 If you make plug-ins, test one before you share it. In **Settings**, then **Apps and plug-ins**, then **Catalogue**, under **Test a plug-in**,

@@ -16,7 +16,7 @@ import threading
 import urllib.parse
 import urllib.request
 
-from . import api_v1, deprecations, plugin_systems, plugins
+from . import api_v1, deprecations, plugin_setup, plugin_systems, plugins
 
 STATES = ("installed", "enabled", "disabled", "failed")  # stored; plugin_life.status adds needs-setup and not-supported
 MAX_MANIFEST = 256 * 1024
@@ -559,6 +559,7 @@ def listing(data_dir):
                         "needs_plugins": requirement_list(data_dir, m),  # API 1.41 (DASH-997): shown on the plug-in's page
                         "web": web_pages(data_dir, pid, m, st), "publishes": bool(plugins.published_lan(m)),
                         "adopt": adopt_info(m), "adopted": st.get("adopted"),
+                        "setup": plugin_setup.status(data_dir, pid, m),  # API 1.42 (DASH-1041): has a setup wizard, where it stands
                         "first_sign_in": _first_sign_in(data_dir, pid, m),  # API 1.20 (DASH-590): the user and whether it can be shown, never the password
                         # API 1.15: added from a zip (DASH-414), so it updates from one; its Jellyfin libraries (DASH-430)
                         "from_zip": bool(plugins.builds(m)) or os.path.isdir(os.path.join(where, "zips")),

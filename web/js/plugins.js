@@ -194,6 +194,7 @@ function warningGroups(w) {
     group("It can change", "pencil", w.change, "Nothing: it has no folder and no keys."),
     group("It can reach", "globe", w.reach, "Nothing: it runs no containers."),
     w.runs.length ? group("It runs", "server", w.runs, "") : null,
+    w.shares?.length ? group("It works with other plug-ins", "link-2", w.shares, "") : null,
     w.notices?.length ? group("Notices", "info", w.notices, "") : null,
     w.buttons.length ? el("p", { class: "small", text: `Its buttons: ${w.buttons.join(", ")}.` }) : null,
     el("p", { class: "small muted" }, el("strong", { text: "It can never reach " }), w.never)];
@@ -1091,6 +1092,9 @@ function pluginPage(p, redraw, ms = null, read = null) {
   const news = whatsNew(p);
   if (news) stateSec.append(news);
   if (offerSaid) { stateSec.append(notice("success", offerSaid)); offerSaid = ""; }
+  if (p.setup?.has) {  // API 1.42 (DASH-1041): its setup wizard, where it stands and the button for it
+    (typeof PluginSetup !== "undefined" ? Promise.resolve() : loadScript("/js/plugin-setup.js")).then(() => { const sec = PluginSetup.section(p, redraw); if (sec) stateSec.append(sec); });
+  }
   const versions = !p.builtin ? section(`pl-${p.id}-versions`, "Versions",
       p.update ? `Version ${p.update.version} is available.${p.update.changelog ? ` ${p.update.changelog}` : ""}`
         : st.can_roll_back ? `Version ${st.previous_version} is kept, in case this one does not suit you.` : `Version ${p.version}. No newer version is known.`,

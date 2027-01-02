@@ -38,6 +38,7 @@ runs it too. For a first plug-in, read [Make your first plug-in](make-a-plugin.m
 | `resources` | no | Memory and processor for each container | Read [Resources](#resources) |
 | `settings` | no | Its settings, drawn by Starboard | Read [Settings](#settings) |
 | `settings_group` | no | The Settings group its settings show in (API 1.39) | One of `setup`, `find`, `watch`, `apps`, `people`, `look`, `health` or `adv`. Without it, `apps`. Read [Where its settings go](#where-its-settings-go-settings_group) |
+| `setup_wizard` | no | A first-run setup wizard | An object of `steps` and more. Read [A setup wizard](#a-setup-wizard-setup_wizard). API 1.42 |
 | `setup_required` | no | It must be set up before it can start | `true` or `false`. API 1.4 |
 | `cards` | no | Its dashboard cards | Read [Cards](#cards) |
 | `actions` | no | Its buttons | Read [Actions](#actions) |
@@ -1074,6 +1075,48 @@ Starboard finds its key. With the permission `app:own`, the plug-in's buttons ca
   fills it in when it writes the Compose file, so a change needs the plug-in turned off and on again. Mark the setting
   `"needs_restart": "app"`.
 
+## A setup wizard (setup_wizard)
+
+Added in plug-in API 1.42. A plug-in that needs more than a few settings can declare a first-run wizard. Starboard draws it with its own wizard and
+slide-out, from the manifest alone, so a resting plug-in stays resting. It offers the wizard once after the plug-in is added
+(**Set up now** or **Later**), and again any time as **Set up** or **Run setup again** on the plug-in's page. It needs
+`"starboard_api": ">=1.42 <2.0"`. Read [A setup wizard](plugin-api-reference.md#a-setup-wizard-api-142) for how it runs.
+
+```json
+"setup_wizard": {
+  "title": "Set up your radio station", "finish": "Start the station", "run_on_install": true, "apply": "/setup/apply",
+  "steps": [
+    {"id": "radio", "title": "Radio", "question": "Where is Radio?", "kind": "address", "label": "Radio's address",
+     "detect": "plugin_address:radio", "from": "radio.address", "check": "reach", "saves": {"setting": "radio_address"}},
+    {"id": "lan", "title": "Home network", "question": "Accept stations on your home network?", "kind": "choice",
+     "essential_for": ["radio-station"], "saves": {"setting": "lan_stations"},
+     "options": [{"id": "yes", "label": "Yes", "recommended": true}, {"id": "no", "label": "No"}]}],
+  "checks": {"reach": {"built_in": "reach"}, "library": {"path": "/setup/check"}},
+  "share": {"address": {"setting": "address", "read": "*", "write": ["radio-station"]}},
+  "uses": ["radio.address:read", "radio.lan_stations:write"]
+}
+```
+
+| Field | Required | What it is | Check |
+|---|---|---|---|
+| `title`, `finish` | no | The wizard's name and the last button's words | Text, up to 80 and 40 characters. Name the action on `finish`, never "Submit" |
+| `run_on_install` | no | Offer it when the plug-in is first added | `true` or `false` |
+| `steps` | yes | The questions, in order | 1 to 30 steps of one question each |
+| `apply` | no | A path on the plug-in that does what only it can, after Check your answers | A path such as `/setup/apply`. Starboard posts `{"action": "apply", "answers": {...}}` and shows `{"said", "checks": [{"name", "ok", "message"}]}` |
+| `checks` | no | Tests a step may name | Each is `{"built_in": "reach"}`, `{"built_in": "folder"}` or `{"path": "/setup/check"}` |
+| `share` | no | Results this plug-in publishes | Each name has `setting` (one of its own settings that holds the value), `read` (`"*"` or a list of plug-in ids) and `write` (a list of plug-in ids, empty by default) |
+| `uses` | no | Results of other plug-ins it reads or writes | A list such as `radio.address:read` and `radio.lan_stations:write`. The install panel lists them |
+
+A step has these fields: `id`, `title` (up to 40), `question` (up to 160), `hint` (up to 300), `kind`, `optional`, `required`,
+`error`, `options`, `value`, `label`, `unit`, `min`, `max`, `detect`, `check`, `from`, `saves`, `essential_for`, `option_prefix` and `all_label`.
+
+- **`kind`** is `choice` (the default), `multi`, `select`, `text`, `number`, `address` (a web address, with the check beside it), `secret` (hidden, saved to a `secret` setting only) or `info` (no question, only a check).
+- **`detect`** is filled in by Starboard when the step opens, and is marked **Detected**: `own_address` (this server's home address and this plug-in's port), `plugin_address:<id>`, `media_folders:<folder>` (the folders inside a media folder it mounts, as options; `option_prefix` goes before each id and `all_label` adds one for the whole folder), `jellyfin_address` and `time_zone`.
+- **`check`** tests the answer before Continue. `reach` asks the address for `/health` once (3 seconds). `folder` looks for the chosen folder. A `path` check is posted `{"check", "step", "answer", "answers"}` and answers `{"ok": true, "message": "..."}`. A failed check shows why and offers **Continue anyway**.
+- **`saves`** is `{"setting": key}` (this plug-in's own setting, checked as on its Settings page) or `{"share": name}`. Nothing shared is ever a secret.
+- **`from`** names a result in `uses` with `:read`: the step starts with that value.
+- **`essential_for`** lists the plug-in ids, or `*`, whose wizard should ask this step first when this plug-in has never been set up, and save it here.
+
 ## Adding itself to Reelix (reelix_offer)
 
 From API 1.31 a plug-in with a container and the permission `reelix:offer` may offer to add itself to Reelix. It may be a
@@ -1198,6 +1241,7 @@ A catalogue version may carry `capabilities_needed`, a list of the same names, n
 | 1.30 | 19 December 2026 | `build_network` on a container built from a zip: `none`, the default, gives the build no network; `internet` lets it reach public sites through Starboard's checked proxy. A build may write up to 6 GB |
 | 1.31 | 20 December 2026 | `reelix_offer` and the permission `reelix:offer`: a plug-in offers to add itself to Reelix as a download app or a site to search, added by Starboard only after the person agrees |
 | 1.41 | 31 December 2026 | A `needs_plugins` entry may carry a version range (`radio >=0.3.0`); installing installs a required plug-in first from the catalogue, an update keeps every requirement true, and a plug-in that another needs cannot be removed |
+| 1.42 | 2 January 2027 | `setup_wizard`: a first-run setup wizard, shared setup results (`share` and `uses`), and the steps a needed plug-in such as Radio is asked first |
 | 1.40 | 28 December 2026 | `discover.toggles` (ticks that combine with the views and search) and `links` on a Discover item (an author or a series that opens a view or a search), with the capability `discover-links` |
 | 1.39 | 25 December 2026 | `settings_group` and the capability `settings-group`: a plug-in's settings show in the Settings group of their job, and in Settings by plug-in on the Plug-ins page. Plug-ins have no tabs of their own in the menu. Without the field, Apps and plug-ins |
 | 1.38 | 24 December 2026 | `jellyfin-operations-more`: `jellyfin:refresh` also tells Jellyfin a path changed, refreshes the Live TV guide and adds Live TV's own lists and guides; `jellyfin:read` lists Live TV's lists and guides and a library's items. Live TV no longer uses `jellyfin:key`. Read [App operations](plugin-api-reference.md#app-operations-api-133) |

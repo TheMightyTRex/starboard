@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Starboard API",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "description": "Make a key in Starboard: Settings, Security, API keys. Send it as Authorization: Bearer sb_read_... or sb_manage_... A read key reads; a manage key also does the everyday actions (each POST, marked x-right: manage). x-scope is the scope a key needs. Errors are RFC 9457 problem details. Lists use limit and cursor. Answers carry an ETag; send If-None-Match to get 304.",
   "license": {
    "name": "MIT",
@@ -5275,6 +5275,188 @@
      }
     },
     "description": "Only the plug-in's own key, while the plug-in is active, and only for an operation whose permission the person approved: any other operation, another app's, or an unknown one gets 404 not_found. Starboard builds the request itself from the address and key saved for the app now, never follows a redirect, and answers only the fields the operation keeps, masked. A rate limit for each plug-in and operation, and one call at a time for each plug-in (429 rate_limited with Retry-After). An operation marked for review does not run: it waits on the plug-in's page (at most 5) until a person agrees with Starboard's password (409 too_many_waiting when 5 wait). 409 not_set_up when the app has no saved address and key; 502 app_failed, in words, when the app did not do it. One audit line for each call, never an argument value or a key."
+   }
+  },
+  "/api/v1/plugin/setup/read": {
+   "post": {
+    "operationId": "readPluginSetup",
+    "summary": "A plug-in reads the setup results shared with it",
+    "tags": [
+     "Plug-ins"
+    ],
+    "x-scope": null,
+    "x-right": "plugin",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idempotency"
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "maxProperties": 0
+       },
+       "example": {}
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "It worked.",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok",
+          "shared"
+         ],
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "shared": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "string",
+             "number",
+             "boolean",
+             "array"
+            ]
+           },
+           "description": "Each result the plug-in may read and that has a value, by owner.name, such as radio.address"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "401": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "404": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "413": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "429": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "description": "Only the plug-in's own key, while the plug-in is active. No permission is needed. A result is listed when its owner's setup_wizard.share lets this plug-in read it and this plug-in's own setup_wizard.uses names it with :read. Secrets are never shared."
+   }
+  },
+  "/api/v1/plugin/setup/write": {
+   "post": {
+    "operationId": "writePluginSetup",
+    "summary": "A plug-in saves one setup result for its owner",
+    "tags": [
+     "Plug-ins"
+    ],
+    "x-scope": null,
+    "x-right": "plugin",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idempotency"
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "owner",
+         "name",
+         "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "owner": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{3,40}$",
+          "description": "The plug-in that owns the result"
+         },
+         "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+         },
+         "value": {
+          "type": [
+           "string",
+           "number",
+           "boolean"
+          ],
+          "description": "One short value: text is cut at 500 characters and refused beyond that"
+         }
+        }
+       },
+       "example": {
+        "owner": "radio",
+        "name": "lan_stations",
+        "value": "yes"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "It worked.",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "ok"
+         ],
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "401": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "403": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "404": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "413": {
+      "$ref": "#/components/responses/Problem"
+     },
+     "429": {
+      "$ref": "#/components/responses/Problem"
+     }
+    },
+    "description": "Only the plug-in's own key, while the plug-in is active. Allowed for the owner itself, or when the owner's setup_wizard.share lists this plug-in in write and this plug-in's own setup_wizard.uses names it with :write, else 403 forbidden. A result bound to a setting is saved as that setting, through the same checks as its Settings page. 404 not_found when there is no such result. One log line, never the value."
    }
   }
  },

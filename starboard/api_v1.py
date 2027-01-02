@@ -45,7 +45,7 @@ import urllib.parse
 
 from . import deprecations, logs, plugin_capabilities
 
-API_VERSION = "1.18.0"  # 1.18.0 (22 December 2026, DASH-859): POST /plugin/apps/<app>/<operation>, an app operation Starboard runs for a plug-in with the key it keeps (plug-in API 1.33). 1.17.0 (21 December 2026, DASH-858): POST /plugin/tasks/<id>, a plug-in's report on its own task with progress (plug-in API 1.32). 1.16.0 (19 December 2026, DASH-767): GET /widget, five counts for Homepage and Homarr (scope apps). 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
+API_VERSION = "1.19.0"  # 1.19.0 (2 January 2027, DASH-1041): POST /plugin/setup/read and /plugin/setup/write, the setup results a plug-in shares with others, answered to its own key (plug-in API 1.42). 1.18.0 (22 December 2026, DASH-859): POST /plugin/apps/<app>/<operation>, an app operation Starboard runs for a plug-in with the key it keeps (plug-in API 1.33). 1.17.0 (21 December 2026, DASH-858): POST /plugin/tasks/<id>, a plug-in's report on its own task with progress (plug-in API 1.32). 1.16.0 (19 December 2026, DASH-767): GET /widget, five counts for Homepage and Homarr (scope apps). 1.15.0 (16 December 2026, DASH-836): GET /media-types, the media types registry (the six core types and any a plug-in adds). 1.14.1 (12 December 2026, DASH-752): Live TV is its plug-in; extras lists livetv only where it runs in Starboard, and running it runs the plug-in.
 # 1.14.0 (28 November 2026, DASH-655): three more read-only MCP tools (read_logs, list_apps_and_updates, explain_error), every MCP answer masked and marked untrusted, new audit lines (key_used, mcp_error, mcp_refused, mcp_turned_on and mcp_turned_off, and more in mcp_call and key_created); no route changed. 1.13.0 (28 November 2026, DASH-620, plug-in API 1.25): POST /plugin/fetch, a fetch from a named site for a plug-in with fetch, answered only to its own key. 1.12.0 (27 November 2026, DASH-572, plug-in API 1.24): POST /plugin/hold, a hold on heavy work from a plug-in with power:hold, answered only to its own key; /download-hours says what is held. 1.11.0 (26 November 2026, DASH-603): capabilities in GET /, the names of the optional plug-in parts this Starboard has. 1.10.0 (26 November 2026, DASH-603): deprecations in GET /, Deprecation and Sunset headers on a route that is going, 410 gone once removed. 1.9.0 (26 November 2026): several backup places in /backup/copies (destinations, safe, settings_zip), the test for each, and POST /backup/settings-copy. 1.8.0 (20 November 2026, plug-in API 1.17): POST /plugin/alerts, alerts from a plug-in with alerts:send, answered only to its own key. 1.7.0 (19 November 2026, DASH-464): /mcp, read-only tools for AI assistants, off until turned on. 1.6.0 (16 November 2026, DASH-452): /backup/copies and its test. 1.5.0: Install all updates (DASH-454). 1.4.0 (16 November 2026, DASH-451): /logs/limits and /logs/delete. 1.3.0 (15 November 2026, DASH-434): /downloads/issues. 1.2.0 (DASH-424): updates
 KEYS_FILE = "api-keys.json"
 RIGHTS = ("read", "manage")  # manage: read, and the everyday actions (DASH-274). "admin" stays with the pages
@@ -748,7 +748,8 @@ PLUGIN_HOLD = "plugin-hold"  # API 1.12.0 (DASH-572): the same, for a plug-in ap
 PLUGIN_FETCH = "plugin-fetch"  # API 1.13.0 (DASH-620): the same, for a plug-in approved fetch
 PLUGIN_TASKS = "plugin-tasks"  # API 1.17.0 (plug-in API 1.32, DASH-858): any active plug-in's own key, for its own tasks only
 PLUGIN_APPS = "plugin-apps"  # API 1.18.0 (plug-in API 1.33, DASH-859): any active plug-in's own key; the operation's permission is checked by plugin_app_ops
-PLUGIN_PERMISSION = {PLUGIN_ONLY: "alerts:send", PLUGIN_HOLD: "power:hold", PLUGIN_FETCH: "fetch", PLUGIN_TASKS: None, PLUGIN_APPS: None}
+PLUGIN_SETUP = "plugin-setup"  # API 1.19.0 (plug-in API 1.42, DASH-1041): any active plug-in's own key; what it may read or write is decided by the results' owners (plugin_setup)
+PLUGIN_PERMISSION = {PLUGIN_ONLY: "alerts:send", PLUGIN_HOLD: "power:hold", PLUGIN_FETCH: "fetch", PLUGIN_TASKS: None, PLUGIN_APPS: None, PLUGIN_SETUP: None}
 ALERT_KEY = re.compile(r"^[A-Za-z0-9._:-]{1,80}$")
 ALERT_LEVELS = ("problem", "warning", "info")
 ALERTS_AN_HOUR = 30
@@ -1041,7 +1042,22 @@ def actions():
         except ops.Failed as e:
             raise services.ServiceError(str(e)) from None
 
+    def plugin_setup_read(h, m, q, b):
+        """The setup results this plug-in may read (plug-in API 1.42): each one its owner shares with it and its own manifest uses."""
+        from . import plugin_setup
+        return 200, {"ok": True, "shared": plugin_setup.readable(h.app.data_dir, h.api_plugin["id"])}
+
+    def plugin_setup_write(h, m, q, b):
+        """One setup result saved for its owner (plug-in API 1.42), only where the owner's share and this plug-in's uses both allow it."""
+        from . import plugin_setup
+        owner, name = str(b.get("owner") or ""), str(b.get("name") or "")
+        plugin_setup.write_share(h.app.data_dir, owner, name, b.get("value"), h.api_plugin["id"])  # LookupError is 404, PermissionError 403, ValueError 400
+        logs.event("info", "plug-ins", f"{h.api_plugin['id']} saved {owner}.{name} through setup")
+        return 200, {"ok": True}
+
     return [
+        (r"^/api/v1/plugin/setup/read$", "POST", PLUGIN_SETUP, plugin_setup_read),  # the plug-in's own key (API 1.19.0)
+        (r"^/api/v1/plugin/setup/write$", "POST", PLUGIN_SETUP, plugin_setup_write),  # the plug-in's own key (API 1.19.0)
         (r"^/api/v1/downloads/actions$", "POST", "downloads", download_action),
         (r"^/api/v1/download-hours$", "POST", "downloads", hours_action),
         (r"^/api/v1/requests/(\d{1,10})/(approve|decline)$", "POST", "requests", request_action),
@@ -1179,6 +1195,8 @@ def _write(h, k, method, path, query, writes, base, rate, problem):
         status, code, title = 404, "not_found", str(e)
     except ValueError as e:
         status, code, title = 400, "bad_request", str(e)
+    except PermissionError as e:  # API 1.19.0: a shared setup result its owner does not let this plug-in change
+        status, code, title = 403, "forbidden", str(e)
     except NotReady as e:
         status, code, title = 409, "not_set_up", str(e)
     except Conflict as e:

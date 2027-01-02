@@ -620,6 +620,32 @@ _appop = spec["paths"]["/api/v1/plugin/apps/{app}/{operation}"]["post"]
 _appop["responses"].pop("403")  # a plug-in's key is never asked for manage
 _appop["requestBody"]["content"]["application/json"]["example"] = {"item_id": "<the library's ItemId>", "mode": "default"}
 
+# Added in 1.19.0 (plug-in API 1.42, DASH-1041): the setup results plug-ins share, read and written with a plug-in's own key.
+spec["paths"]["/api/v1/plugin/setup/read"] = {"post": write(
+    {"type": "object", "required": ["ok", "shared"], "properties": {
+        "ok": {"type": "boolean"},
+        "shared": {"type": "object", "additionalProperties": {"type": ["string", "number", "boolean", "array"]},
+                   "description": "Each result the plug-in may read and that has a value, by owner.name, such as radio.address"}}},
+    "A plug-in reads the setup results shared with it", "readPluginSetup", "Plug-ins", body={"type": "object", "maxProperties": 0})
+    | {"description": "Only the plug-in's own key, while the plug-in is active. No permission is needed. A result is listed when its owner's setup_wizard.share "
+                      "lets this plug-in read it and this plug-in's own setup_wizard.uses names it with :read. Secrets are never shared."}}
+_setup_read = spec["paths"]["/api/v1/plugin/setup/read"]["post"]
+_setup_read["responses"].pop("403")  # a plug-in's key is never asked for manage
+_setup_read["requestBody"]["content"]["application/json"]["example"] = {}
+spec["paths"]["/api/v1/plugin/setup/write"] = {"post": write(
+    {"type": "object", "required": ["ok"], "properties": {"ok": {"type": "boolean"}}},
+    "A plug-in saves one setup result for its owner", "writePluginSetup", "Plug-ins",
+    body={"type": "object", "required": ["owner", "name", "value"], "additionalProperties": False, "properties": {
+        "owner": {"type": "string", "pattern": "^[a-z0-9-]{3,40}$", "description": "The plug-in that owns the result"},
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+        "value": {"type": ["string", "number", "boolean"], "description": "One short value: text is cut at 500 characters and refused beyond that"}}},
+    extra={"403": {"$ref": "#/components/responses/Problem"}})
+    | {"description": "Only the plug-in's own key, while the plug-in is active. Allowed for the owner itself, or when the owner's setup_wizard.share lists this "
+                      "plug-in in write and this plug-in's own setup_wizard.uses names it with :write, else 403 forbidden. A result bound to a setting is saved as "
+                      "that setting, through the same checks as its Settings page. 404 not_found when there is no such result. One log line, never the value."}}
+_setup_write = spec["paths"]["/api/v1/plugin/setup/write"]["post"]
+_setup_write["requestBody"]["content"]["application/json"]["example"] = {"owner": "radio", "name": "lan_stations", "value": "yes"}
+
 SAMPLES = {"id": "123", "name": "livetv", "app": "jellyfin", "operation": "jellyfin.libraries.list"}
 RUN_ID = "0123456789ab"  # an update run's id, for /api/v1/updates/runs/{id}
 

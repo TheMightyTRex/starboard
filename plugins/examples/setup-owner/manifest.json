@@ -1,0 +1,117 @@
+{
+  "manifest_version": 1,
+  "id": "example-owner",
+  "name": "Example owner",
+  "version": "0.1.0",
+  "description": "An example for the tests: it has a setup wizard and shares its address, which Example user reads and saves for it (plug-in API 1.42). Never published.",
+  "author": "TheMightyTRexUK",
+  "licence": "MIT",
+  "homepage": "https://github.com/TheMightyTRex/starboard",
+  "support_url": "https://github.com/TheMightyTRex/starboard/issues",
+  "starboard_api": ">=1.42 <2.0",
+  "permissions": [
+    "network:lan",
+    "network:port"
+  ],
+  "containers": [
+    {
+      "name": "main",
+      "image": "ghcr.io/themightytrex/example-setup@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "port": 8080,
+      "network": "lan",
+      "publish": true,
+      "host_port": 8890
+    }
+  ],
+  "health": "/health",
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of this plug-in",
+      "type": "text",
+      "group": "General"
+    },
+    {
+      "key": "lan_stations",
+      "label": "Accept stations on your home network",
+      "type": "switch",
+      "group": "General"
+    }
+  ],
+  "setup_wizard": {
+    "title": "Set up Example owner",
+    "finish": "Finish set-up",
+    "run_on_install": true,
+    "steps": [
+      {
+        "id": "address",
+        "title": "Address",
+        "question": "Where does Example owner answer?",
+        "hint": "Other plug-ins use this address to reach it.",
+        "kind": "address",
+        "required": true,
+        "label": "Address of this plug-in",
+        "detect": "own_address",
+        "check": "reach",
+        "saves": {
+          "setting": "address"
+        },
+        "essential_for": [
+          "*"
+        ]
+      },
+      {
+        "id": "lan",
+        "title": "Home network",
+        "question": "Accept stations on your home network?",
+        "kind": "choice",
+        "essential_for": [
+          "example-user"
+        ],
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes",
+            "recommended": true
+          },
+          {
+            "id": "no",
+            "label": "No"
+          }
+        ],
+        "saves": {
+          "setting": "lan_stations"
+        }
+      },
+      {
+        "id": "notes",
+        "title": "Notes",
+        "question": "Any notes to keep?",
+        "kind": "text",
+        "optional": true,
+        "label": "Notes"
+      }
+    ],
+    "checks": {
+      "reach": {
+        "built_in": "reach"
+      }
+    },
+    "share": {
+      "address": {
+        "setting": "address",
+        "read": "*",
+        "write": [
+          "example-user"
+        ]
+      },
+      "lan_stations": {
+        "setting": "lan_stations",
+        "read": "*",
+        "write": [
+          "example-user"
+        ]
+      }
+    }
+  }
+}

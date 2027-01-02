@@ -1,0 +1,79 @@
+{
+  "manifest_version": 1,
+  "id": "example-user",
+  "name": "Example user",
+  "version": "0.1.0",
+  "description": "An example for the tests: it needs Example owner, and its setup wizard sets Example owner up first and saves it for Example owner (plug-in API 1.42). Never published.",
+  "author": "TheMightyTRexUK",
+  "licence": "MIT",
+  "homepage": "https://github.com/TheMightyTRex/starboard",
+  "support_url": "https://github.com/TheMightyTRex/starboard/issues",
+  "starboard_api": ">=1.42 <2.0",
+  "permissions": [
+    "network:lan"
+  ],
+  "containers": [
+    {
+      "name": "main",
+      "image": "ghcr.io/themightytrex/example-setup@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "network": "lan"
+    }
+  ],
+  "health": "/health",
+  "needs_plugins": [
+    "example-owner >=0.1.0"
+  ],
+  "settings": [
+    {
+      "key": "owner_address",
+      "label": "Example owner's address",
+      "type": "text",
+      "group": "General"
+    },
+    {
+      "key": "api_key",
+      "label": "A service key",
+      "type": "secret",
+      "group": "General"
+    }
+  ],
+  "setup_wizard": {
+    "title": "Set up Example user",
+    "apply": "/setup/apply",
+    "steps": [
+      {
+        "id": "owner",
+        "title": "Example owner",
+        "question": "Where is Example owner?",
+        "kind": "address",
+        "label": "Example owner's address",
+        "from": "example-owner.address",
+        "detect": "plugin_address:example-owner",
+        "check": "reach",
+        "saves": {
+          "setting": "owner_address"
+        }
+      },
+      {
+        "id": "key",
+        "title": "Service key",
+        "question": "What is your service key?",
+        "kind": "secret",
+        "optional": true,
+        "label": "Service key",
+        "saves": {
+          "setting": "api_key"
+        }
+      }
+    ],
+    "checks": {
+      "reach": {
+        "built_in": "reach"
+      }
+    },
+    "uses": [
+      "example-owner.address:read",
+      "example-owner.lan_stations:write"
+    ]
+  }
+}

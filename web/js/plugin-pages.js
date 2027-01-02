@@ -69,11 +69,16 @@ const PluginPages = (() => {
     const q = el(`h${Math.min(6, level)}`, { class: "wizard__q", text: st.question });
     const hint = st.hint ? el("p", { class: "muted", text: st.hint }) : null;
     let body;
-    if (st.kind === "text" || st.kind === "number") {
+    if (st.info) {
+      body = el("p", { class: "muted", text: "Starboard checks this when you continue." });
+    } else if (st.kind === "text" || st.kind === "number" || st.kind === "address" || st.kind === "secret") {
       const id = `${name}-field`;
-      body = el("div", { class: "wizard__field" }, el("label", { for: id, text: st.label || st.title }),
-        el("input", { class: "input", id, type: st.kind === "number" ? "number" : "text", value: st.value || "", "data-label": st.label || st.title, autocomplete: "off" }),
-        st.unit ? el("span", { class: "hint", text: st.unit }) : null);
+      const field = el("input", { class: "input", id, type: st.kind === "number" ? "number" : st.kind === "secret" ? "password" : st.kind === "address" ? "url" : "text", value: st.value || "", autocomplete: "off", ...(st.kind === "address" ? { inputmode: "url", spellcheck: "false" } : {}) });
+      // Check your answers shows what was typed (never a secret), not the field's label
+      const shown = () => { field.dataset.label = st.kind === "secret" ? (field.value ? "Hidden" : "") : field.value || st.label || st.title; };
+      shown();
+      field.addEventListener("input", shown);
+      body = el("div", { class: "wizard__field" }, el("label", { for: id, text: st.label || st.title }), field, st.unit ? el("span", { class: "hint", text: st.unit }) : null);
     } else if (st.kind === "select") {
       const id = `${name}-field`;
       const sel = el("select", { class: "select", id }, st.options.map((o) => el("option", { value: o.id, text: o.label, ...(o.recommended ? { "data-recommended": o.id } : {}) })));
@@ -109,7 +114,7 @@ const PluginPages = (() => {
     const layout = el("div", { class: "wizard-layout", "data-preview-scope": "" }, el("div", { class: "wizard-main" }, box));
     if (data.preview) layout.append(previewPane(data.preview.title, level + 1));
     box.addEventListener("wizard-finish", async (e) => {
-      const fin = box.querySelector("[data-wizard-act='finish']");
+      const fin = box.querySelector("[data-wizard-act='finish']") || document.getElementById(box.dataset.foot)?.querySelector("[data-wizard-act='finish']");  // a slide-out keeps the buttons in its own foot
       fin.disabled = true;
       const answers = Object.fromEntries(Object.entries(e.detail.answers).map(([k, v]) => [k, data.steps.find((s) => s.id === k)?.kind === "multi" || data.steps.find((s) => s.id === k)?.kind === "media"
         ? v.map((x) => x.value) : (v[0]?.value ?? "")]));
@@ -118,7 +123,7 @@ const PluginPages = (() => {
         const again = el("button", { type: "button", class: "btn", text: "Run it again" });
         again.addEventListener("click", () => ctx.reload());
         layout.replaceChildren(el("div", { class: "stack-4" }, el("h3", { id: `${wid}-done`, tabindex: "-1", text: data.finish === "Finish" ? "Done" : "Saved" }),
-          notice("success", out.said || "Saved", ""), el("div", { class: "actions" }, again)));
+          notice("success", out.said || "Saved", ""), out.checks?.length && typeof PluginSetup !== "undefined" ? PluginSetup.checkList(out.checks, "What was done") : null, el("div", { class: "actions" }, again)));
         layout.querySelector(`#${wid}-done`).focus();
       } catch (err) { fin.disabled = false; ctx.problem(err.message, fin); }
     });

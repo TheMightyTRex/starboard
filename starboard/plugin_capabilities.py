@@ -33,6 +33,7 @@ CAPABILITIES = {
     "discover-links": ("A Discover page with ticks that combine with its views, and links on an item that open a view or a search, such as an author", "1.40"),
     "settings-group": ("Its settings in the Settings group of the job they do, named by settings_group, not a tab of its own", "1.39"),
     "own-app-password": ("An own app that signs in with a password, kept encrypted by Starboard, such as Navidrome's Scan now", "1.36"),
+    "setup-wizard": ("A first-run setup wizard the plug-in declares, run after install and on demand, with setup results plug-ins share through Starboard", "1.42"),
     "more-resources": ("The app ceiling of memory and processor for a plug-in without its own page, with resources:more", "1.35"),
     "own-app-operations": ("Named tasks in the app an app plug-in installs, run by Starboard with the app's key it keeps", "1.34"),
 }
