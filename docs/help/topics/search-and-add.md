@@ -49,7 +49,7 @@ podcasts have **Follow** instead.
    and search later.
 9. Select the button that names the type and the place, such as **Add the artist to Music**. The button beside the
    result changes to **Added to Music**. A message says what Starboard added and where, with **Open Music**. It
-   appears there within a few minutes.
+   shows there at once, marked **Waiting for Reelix**, then as **Wanted** until a file arrives.
 
 ### Filter the rows on a Discover page
 
