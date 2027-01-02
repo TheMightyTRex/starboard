@@ -708,10 +708,12 @@ A plug-in declares `setup_wizard` in its manifest ([the fields](plugin-manifest-
 the checks and the final `apply` it names, and only when they are asked for.
 
 - **When:** after a first install (when `run_on_install` is true) Starboard offers **Set up now** or **Later**. The person can also start it from the plug-in's page as **Set up**, **Continue set-up** or **Run setup again**. It is never forced. A skipped wizard keeps the **Needs setting up** notice.
-- **Each step tests itself.** **Continue** saves the step and runs its check. A failed check says why in plain words and offers **Continue anyway**. Answered steps are saved in the plug-in's own folder, never a secret. A step added in a later version is the only one asked again.
-- **A plug-in it needs.** Take a plug-in listed in `needs_plugins` (API 1.41) that has a wizard and was never set up. Starboard asks its steps marked `essential_for` this plug-in first, labelled with its name. It saves each answer as that plug-in's own setting. Its other steps stay for its own page.
-- **Shared results.** A plug-in owns what it names in `share`. A result bound to a `setting` is that setting: one value, one owner. A plug-in reads it when the owner's `read` allows it and its own `uses` names it with `:read`. It changes it when the owner's `write` lists it and its `uses` names it with `:write`. The change goes through the owner's settings check. Secrets are never shared. The install panel lists each use in plain words.
-- **Accessible.** The wizard is the shared one. Each step has a heading that takes focus, and errors are summarised. Each check has a polite status line. Back and Skip this step are there. When the slide-out closes, focus returns to the button that opened it.
+- **Each step tests itself.** **Continue** saves the step and runs its check. A failed check says why in plain words and offers **Continue anyway**.
+- **Resumable.** Answered steps are saved in the plug-in's own folder, never a secret. A step added in a later version is the only one asked again.
+- **A plug-in it needs.** Take a plug-in listed in `needs_plugins` (API 1.41) that has a wizard and was never set up. Starboard asks its steps marked `essential_for` this plug-in first, labelled with its name. It saves each answer as that plug-in's own setting, and its other steps stay for its own page.
+- **Shared results.** A plug-in owns what it names in `share`. A result bound to a `setting` is that setting: one value, one owner. Secrets are never shared, and the install panel lists each use in plain words.
+- **Who may read or write.** A plug-in reads a result when the owner's `read` allows it and its own `uses` names it with `:read`. It changes a result when the owner's `write` lists it and its `uses` names it with `:write`. The change goes through the owner's settings check.
+- **Accessible.** The wizard is the shared one. Each step has a heading that takes focus, each check has a polite status line, and focus returns to the opening button when the slide-out closes.
 
 Starboard sends no call until a person opens a step. Nothing runs on a timer.
 
@@ -731,7 +733,9 @@ A step id is `<plug-in id>__<step id>`, so a step asked for a plug-in that is ne
 
 `POST /api/v1/plugin/setup/read` answers `{"ok": true, "shared": {"radio.address": "http://..."}}`. It lists every result this plug-in may read that has a value.
 
-`POST /api/v1/plugin/setup/write` with `{"owner", "name", "value"}` saves one for its owner. It answers `403 forbidden` when the owner does not let this plug-in change it. It answers `404` when there is no such result, and `400` for a value that is not one short text. No permission is needed. Read [the API reference](api-reference.md#post-apiv1pluginsetupread).
+`POST /api/v1/plugin/setup/write` with `{"owner", "name", "value"}` saves one for its owner. It answers `403 forbidden` when the owner does not let this plug-in change it.
+
+It answers `404` when there is no such result, and `400` for a value that is not one short text. No permission is needed. Read [the API reference](api-reference.md#post-apiv1pluginsetupread).
 
 ## Settings and key files
 
