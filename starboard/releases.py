@@ -2403,6 +2403,7 @@ RELEASES = [
     {
         "version": "1.1.1", "date": "2 January 2027",
         "added": [
+            ["Search all on All wanted", "Search all sits beside Search again for everything. It searches every wanted item, 10 at a time with a minute between groups, and a results window shows the count, what was found and what failed. Nothing is saved when it closes."],
             ["Add a setup wizard to your plug-in", "A new developer guide for plug-in API 1.42. It covers asking, detecting, testing, sharing and applying."],
             ["A plug-in can declare a setup wizard", "Starboard offers it after install and on the plug-in's page, tests each step and fills in what it can find. A plug-in that needs Radio sets Radio up first, and plug-ins can share setup results (plug-in API 1.42)."],
             ["Keep pictures on this server", "Starboard saves posters, covers and logos on the server, on by default. Settings, Keep it healthy, Performance, Pictures has a switch and a size limit from 50 MB to 2 GB."],
@@ -2413,6 +2414,7 @@ RELEASES = [
         ],
         "deprecated": [],
         "fixed": [
+            ["Jellyfin's plug-ins say what the check found", "Settings, Updates now says Up to date with when it was checked, Update available, or Not responding with Jellyfin's reason, not Not checked."],
             ["Coming up under Films and TV", "Films and TV each have their own Coming up page with only their own releases, each in its own menu group."],
             ["Posters that only showed after a refresh", "Busy answers from an image site are no longer kept, six pictures load at a time, and a page asks again twice before it shows the plain tile."],
             ["Added items show sooner", "An item added while the Library was being built is no longer left out. One more build runs straight after."],
