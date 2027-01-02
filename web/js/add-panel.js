@@ -106,13 +106,16 @@ function addPanel(r, button, opts = {}) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     submit.disabled = true;
+    submitText.textContent = "Adding";  // the state while Reelix answers (DASH-1030)
+    form.setAttribute("aria-busy", "true");
     error.textContent = "";
-    const options = radio ? { follow: follow.value } : {
+    const options = radio ? { follow: follow.value, image: r.image, detail: r.detail } : {
+      image: r.image, detail: r.detail,
       profile_id: Number(profile.value) || null, folder_id: Number(folder.value) || null, search: search.checked,
       ...(books && audio.checked ? { audio_profile_id: Number(audioProfile.value) || null, audio_folder_id: Number(audioFolder.value) || null } : {}),
       formats: [ebook.checked ? "ebook" : "", audio.checked ? "audiobook" : ""].filter(Boolean),
     };
-    if (r.kind === "books" && !options.formats.length) { error.textContent = "Choose ebook, audiobook or both"; submit.disabled = false; return; }
+    if (r.kind === "books" && !options.formats.length) { error.textContent = "Choose ebook, audiobook or both"; submit.disabled = false; submitText.textContent = submitWords(); form.removeAttribute("aria-busy"); return; }
     try {
       const where = place();
       await api("/api/library/add", { method: "POST", body: { kind: r.kind, key: r.key, options } });
@@ -135,6 +138,8 @@ function addPanel(r, button, opts = {}) {
       form.before(refused);
       refused.setAttribute("role", "alert");
       submit.disabled = false;
+      submitText.textContent = submitWords();
+      form.removeAttribute("aria-busy");
     }
   });
   sync(false);
