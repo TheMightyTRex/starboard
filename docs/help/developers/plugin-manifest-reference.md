@@ -1113,7 +1113,7 @@ A step has these fields: `id`, `title` (up to 40), `question` (up to 160), `hint
 - **`kind`** is `choice` (the default), `multi`, `select`, `text`, `number`, `address` (a web address, with the check beside it), `secret` (hidden, saved to a `secret` setting only) or `info` (no question, only a check).
 - **`detect`** is filled in by Starboard when the step opens, and is marked **Detected**: `own_address` (this server's home address and this plug-in's port), `plugin_address:<id>`, `media_folders:<folder>` (the folders inside a media folder it mounts, as options; `option_prefix` goes before each id and `all_label` adds one for the whole folder), `jellyfin_address` and `time_zone`.
 - **`check`** tests the answer before Continue. `reach` asks the address for `/health` once (3 seconds). `folder` looks for the chosen folder. A `path` check is posted `{"check", "step", "answer", "answers"}` and answers `{"ok": true, "message": "..."}`. A failed check shows why and offers **Continue anyway**.
-- **`saves`** is `{"setting": key}` (this plug-in's own setting, checked as on its Settings page) or `{"share": name}`. Nothing shared is ever a secret.
+- **`saves`** is `{"setting": key}` (this plug-in's own setting, checked as on its Settings page), `{"share": name}` (one of its own `share` results) or `{"share": "radio.lan_stations"}`, a result another plug-in owns, which needs `radio.lan_stations:write` in `uses` and a place in that plug-in's `write` list. It is saved for its owner. Nothing shared is ever a secret.
 - **`from`** names a result in `uses` with `:read`: the step starts with that value.
 - **`essential_for`** lists the plug-in ids, or `*`, whose wizard should ask this step first when this plug-in has never been set up, and save it here.
 

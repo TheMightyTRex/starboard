@@ -294,5 +294,49 @@ class Routes(unittest.TestCase):
         self.assertFalse(ps.status(self.tmp, "example-plain")["has"])
 
 
+class Tweaks(unittest.TestCase):
+    """A step may write another plug-in's result; a folder check reads a list; a plug-in that rests is woken for its own address."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(pa.root(self.tmp))
+        add(self.tmp, OWNER)
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_a_step_can_save_to_another_plug_ins_result_it_may_write(self):
+        user = json.loads(json.dumps(USER))
+        user["setup_wizard"]["steps"].append({"id": "lan", "title": "Home network", "question": "Accept stations on your home network?", "kind": "choice",
+                                               "options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}], "saves": {"share": "example-owner.lan_stations"}})
+        self.assertEqual(plugins.check(user), [])
+        add(self.tmp, user)
+        with mock.patch.object(ps, "check_reach", return_value=(True, "")):
+            ps.answer_step(self.tmp, "example-user", "example-user__lan", "yes")
+        self.assertIs(pa._read(os.path.join(pa.folder(self.tmp, "example-owner"), "settings.json"))["lan_stations"], True)
+        user["setup_wizard"]["uses"].remove("example-owner.lan_stations:write")
+        self.assertTrue(any("uses with :write" in p for p in plugins.check(user)))
+        user["setup_wizard"]["steps"][-1]["saves"] = {"share": "example-owner.address"}
+        user["setup_wizard"]["uses"].append("example-owner.address:read")
+        self.assertTrue(any("uses with :write" in p for p in plugins.check(user)))
+
+    def test_the_folder_check_reads_a_list_and_a_reach_check_wakes_the_plug_in_it_asks_for(self):
+        base = os.path.join(self.tmp, "media", "music")
+        os.makedirs(os.path.join(base, "Big Cheese"))
+        with mock.patch.object(pa, "_media_dir_from", return_value=os.path.join(self.tmp, "media")):
+            self.assertEqual(ps.check_folder(self.tmp, "example-owner", "music", "music:Big Cheese"), (True, "The folder is there"))
+            self.assertFalse(ps.check_folder(self.tmp, "example-owner", "music", "music:Nope")[0])
+            self.assertFalse(ps.check_folder(self.tmp, "example-owner", "music", "music:../x")[0])
+            step = {"id": "m", "check": "folder", "detect": "media_folders:music"}
+            good = ps.run_check(self.tmp, "example-owner", {"checks": {}}, step, ["music:Big Cheese", "music:"], {})
+            bad = ps.run_check(self.tmp, "example-owner", {"checks": {}}, step, ["music:Big Cheese", "music:Nope"], {})
+        self.assertEqual((good["ok"], bad["ok"]), (True, False))
+        with mock.patch.object(pa, "home_ip", return_value="192.168.1.20"), mock.patch("starboard.plugin_cards._host") as host, \
+                mock.patch.object(ps, "check_reach", side_effect=[(False, "no"), (True, "It answered")]), mock.patch("time.sleep"):
+            self.assertEqual(ps._wake_and_retry(self.tmp, "http://192.168.1.20:8890", (False, "no")), (True, "It answered"))
+            self.assertTrue(host.called)
+        with mock.patch("starboard.plugin_cards._host") as host:
+            self.assertEqual(ps._wake_and_retry(self.tmp, "http://elsewhere:1", (False, "no")), (False, "no"))
+            self.assertFalse(host.called)  # nothing Starboard was not asked about is woken
+
+
 if __name__ == "__main__":
     unittest.main()

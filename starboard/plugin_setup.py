@@ -143,8 +143,13 @@ def manifest_problems(m):
                 out.append(f"{where}: a secret step saves to a secret setting")
             elif "setting" in sv and kind != "secret" and settings[sv["setting"]].get("type") in ("secret", "custom"):
                 out.append(f"{where}: only a secret step saves to a secret setting, and never to a custom one")
-            elif "share" in sv and (sv["share"] not in shares or kind == "secret"):
-                out.append(f"{where}: saves.share must be one of setup_wizard.share, and is never a secret")
+            elif "share" in sv and kind == "secret":
+                out.append(f"{where}: a secret is never shared")
+            elif "share" in sv and "." in str(sv["share"]):  # a result another plug-in owns, which this one has asked to write
+                if f"{sv['share']}:write" not in uses:
+                    out.append(f"{where}: saves.share {sv['share']} must be listed in setup_wizard.uses with :write")
+            elif "share" in sv and sv["share"] not in shares:
+                out.append(f"{where}: saves.share must be one of setup_wizard.share, or a result of another plug-in such as radio.lan_stations")
         if kind == "secret" and not sv:
             out.append(f"{where}: a secret step must save to a secret setting")
         if s.get("from") is not None and not (isinstance(s["from"], str) and f"{s['from']}:read" in uses):
@@ -387,9 +392,13 @@ def run_check(data_dir, pid, w, step, answer, answers):
     kind = c.get("built_in")
     if kind == "reach":
         ok, msg = check_reach(answer)
+        if not ok:  # a plug-in that rests until it is asked starts when Starboard calls it: wake the one at this address and look again
+            ok, msg = _wake_and_retry(data_dir, answer, (ok, msg))
     elif kind == "folder":
         det = str(step.get("detect") or "")
-        ok, msg = check_folder(data_dir, pid, det.partition(":")[2], answer) if det.startswith("media_folders:") else (True, "")
+        found = [check_folder(data_dir, pid, det.partition(":")[2], a) for a in (answer if isinstance(answer, list) else [answer])] if det.startswith("media_folders:") else [(True, "")]
+        bad = [m for ok_, m in found if not ok_]
+        ok, msg = (not bad, bad[0] if bad else "The folder is there" if len(found) == 1 else "The folders are there")
     else:
         from . import plugin_custom
         m = _manifest(data_dir, pid)
@@ -399,6 +408,28 @@ def run_check(data_dir, pid, w, step, answer, answers):
             return {"name": name, "ok": False, "message": str(e)[:200]}
         ok, msg = bool(got.get("ok")), str(got.get("message") or "")[:200]
     return {"name": name, "ok": ok, "message": msg}
+
+
+def _wake_and_retry(data_dir, address, failed, wait=2.0, tries=3):
+    """When the address is another plug-in's own (its home address and port), start that plug-in as any call does and try again, for at
+    most about 6 seconds. Anything else stays failed: Starboard wakes nothing it was not asked about."""
+    import time
+    from . import plugin_cards
+    target = str(address or "").strip().rstrip("/")
+    for p in pa.basics(data_dir):
+        m = _manifest(data_dir, p["id"])
+        if m and m.get("containers") and _host_address(data_dir, p["id"]) == target:
+            try:
+                plugin_cards._host(p["id"], m["containers"][0])  # wake=True: what every real call does
+            except (OSError, KeyError, ValueError):
+                return failed
+            for _ in range(tries):
+                time.sleep(wait)
+                got = check_reach(address)
+                if got[0]:
+                    return got
+            return failed
+    return failed
 
 
 def _plain(answers):
@@ -561,7 +592,8 @@ def answer_step(data_dir, pid, full, answer, anyway=False):
         if sv.get("setting"):
             pa.save_settings(data_dir, plugin, {sv["setting"]: _coerce(_manifest(data_dir, plugin), sv["setting"], text)})
         elif sv.get("share"):
-            write_share(data_dir, plugin, sv["share"], text, plugin)
+            owner, _, name = sv["share"].rpartition(".")
+            write_share(data_dir, owner or plugin, name, text, plugin)  # saved for its owner when another plug-in's
     if kind != "secret":
         st["answers"][step["id"]] = text
     st["state"] = "in_progress" if st["state"] in ("not_started", "skipped", "done") else st["state"]
