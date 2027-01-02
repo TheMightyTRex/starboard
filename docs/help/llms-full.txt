@@ -4443,6 +4443,7 @@ version before for **Roll back**. Read [Updates and Roll back].
 - [Plug-in manifest reference]
 - [Plug-in API reference]
 - [Test and publish a plug-in]
+- [Add a setup wizard to your plug-in]
 - [AI prompts for developers]
 
 ---

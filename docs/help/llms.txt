@@ -11,6 +11,7 @@
 - [Plug-in API reference](developers/plugin-api-reference.md): what Starboard calls on a plug-in (cards, actions, custom settings, events, jobs) and what a plug-in may call, with the disk.changed event and STARBOARD_HOME_ADDRESS (plug-in API 1.16), and sparkline cards and sending alerts (plug-in API 1.17).
 - [Test and publish a plug-in](developers/test-and-publish-a-plugin.md): the plug-in tester, pinning images by digest, and writing a catalogue.json.
 - [Write a plug-in that updates safely](developers/update-a-plugin-safely.md): settings migrations, a step before and after an update, the health wait with an automatic Roll back, and What is new before and after (plug-in API 1.14).
+- [Add a setup wizard to your plug-in](developers/add-a-setup-wizard.md): first-run steps, detection, checks, shared results, setting up a needed plug-in first, and an apply step.
 - [Write a plug-in](basics/write-a-plugin.md): the overview, with styles and dashboard cards.
 - [App plug-ins](developers/plugin-manifest-reference.md#app-plug-ins): a whole app made by others, such as Seerr, with its own web page on the home network (network:port, publish, host_port, tmpfs, pids, adopt).
 - [Update a plug-in and roll it back](topics/update-a-plugin.md): what happens when people update a plug-in, the automatic Roll back, and What is new.
