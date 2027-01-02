@@ -101,7 +101,7 @@
       opener.addEventListener("click", () => openLayer(opener.dataset.opens, opener));
     });
   }
-  function openLayer(id, opener, onClose) {
+  function openLayer(id, opener, onClose, canClose) {
     const layer = typeof id === "string" ? document.getElementById(id) : id;
     if (!layer) return () => {};
     layer.closeLayer?.(false); // already open: start again
@@ -141,6 +141,7 @@
       if (event.target.closest("[data-closes]") || event.target.classList.contains("side-panel-backdrop")) close();
     };
     function close(refocus = true) {
+      if (refocus !== false && canClose && canClose() === false) return; // the part asks first (canClose), then closes itself
       layer.hidden = true;
       layer.closeLayer = null;
       inerted.forEach((child) => { child.inert = false; });

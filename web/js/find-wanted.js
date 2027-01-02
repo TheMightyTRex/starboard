@@ -48,7 +48,11 @@ async function findAllWanted(tab, button) {
   catch (e) { problem(e.message, button); button.disabled = false; button.removeAttribute("aria-busy"); return; }
   button.disabled = false; button.removeAttribute("aria-busy");
   button.focus();  // a disabled button loses focus: the question must give it back to this one
-  if (plan.run?.state === "running") { findShow(tab, button, plan.run); return; }
+  if (plan.run?.state === "running") {
+    if (plan.run.everything) toast("A Search all is running in another window. Wait for it to end, or stop it first.");  // its own slide-out shows it
+    else findShow(tab, button, plan.run);
+    return;
+  }
   if (!plan.to_search) {
     announce(plan.wanted ? "Everything wanted was searched for in the last day" : "Nothing is wanted");
     toast(plan.wanted ? `Everything wanted was searched for in the last day (${plan.left_out} left out)` : "Nothing is wanted");
@@ -66,7 +70,7 @@ async function findAllWanted(tab, button) {
   if (tab === "all") lines[1] = plan.more ? `${plan.more.toLocaleString("en-GB")} wait for later runs. The ones searched longest ago go first next time.` : "";
   const n = (x) => el("td", { class: "numeric", text: x.toLocaleString("en-GB") });
   // Every type (DASH-758): what each type has, what waits a day and what this run takes, in a table.
-  const table = plan.types ? el("div", { class: "table-wrap" }, el("table", { class: "table" },
+  const table = plan.types ? el("div", { class: "table-wrap", tabindex: "0", role: "region", "aria-label": "What this search covers" }, el("table", { class: "table" },
     el("caption", { class: "visually-hidden", text: "What this run searches" }),
     el("thead", {}, el("tr", {}, ["Type", "Wanted", "Skipped", "Now"].map((h, i) => el("th", { scope: "col", class: i ? "numeric" : "", text: h })))),
     el("tbody", {}, plan.types.map((x) => el("tr", {}, el("th", { scope: "row", text: FIND_TYPE[x.tab] }), n(x.wanted), n(x.left_out), n(x.to_search)))),
@@ -135,5 +139,5 @@ function findShow(tab, button, first) {
 
 // A run that is going when a page opens shows its panel at once.
 function findResume(tab, button) {
-  api("/api/find-wanted").then((r) => { if (r.run?.state === "running") findShow(tab, button, r.run); }).catch(() => {});
+  api("/api/find-wanted").then((r) => { if (r.run?.state === "running" && !r.run.everything) findShow(tab, button, r.run); }).catch(() => {});
 }

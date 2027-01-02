@@ -17,6 +17,14 @@ how many Reelix sent to the download app (from one history request at the end) a
 times are kept for 30 days (KEEP), and a row's own Search again records its time too. Nothing runs between runs: the
 thread lives only while a run goes.
 
+Search all (DASH-1050, 2 January 2027): start(..., everything=True) searches every wanted item that was not searched in the
+last day, with no limit of 100, at the same pace (GROUP a GAP). It is for the results slide-out, which owns the run: the
+per-item results live only in memory while that slide-out is open. A run that is asked to wait (HTTP 429 or 503, with or
+without Retry-After) waits that long, up to BACKOFF_TRIES times, then stops cleanly and says why; a group Reelix says is
+already searching (409) is marked so. Closing the slide-out discards the run (discard()); a run nobody has asked about for
+WATCH_TIMEOUT stops itself, and results are freed KEEP_RESULTS after the run ends. Nothing about a Search all run's items
+is written to disk except the search times every run records.
+
 Films, TV, music, books and audiobooks use Reelix's own search for the ids (starboard/wanted.py, the same route as the
 Wanted pages). Radio asks Reelix to search each followed show that has wanted episodes (POST /radio/shows/{id}/search),
 because Reelix has no search for the whole of Radio."""
@@ -36,6 +44,11 @@ RECENT = 24 * 3600
 KEEP = 30 * 24 * 3600  # search times are kept this long, for Last searched
 REST = 15 * 60
 MAX_PAGES = 10  # pages of 50 read to find what to search
+ALL_PAGES = 400  # the same for Search all: up to 20,000 wanted items
+BACKOFF_TRIES = 3  # Search all: waits for a busy app this many times before it stops
+BACKOFF_CAP = 300  # and never waits longer than this, in seconds
+WATCH_TIMEOUT = 30 * 60  # Search all stops when nobody has asked how it is going for this long
+KEEP_RESULTS = 15 * 60  # and frees its results this long after it ends
 
 KIND = {"films": "movie", "tv": "episode", "music": "album", "books": "ebook", "audiobooks": "audiobook"}
 TAB_OF = {v: k for k, v in KIND.items()}
@@ -51,6 +64,7 @@ _lock = threading.RLock()
 _run = {}      # the run now, or the last one: state, tab, total, searched, started, next_at, said, per_tab, now_tab
 _stop = threading.Event()
 _last_end = 0.0
+_results = []  # Search all: one dict per item, in memory only (tab, id, title, outcome, said); freed with the run
 
 
 def _file(data_dir, name="find-wanted.json"):
@@ -105,8 +119,9 @@ def _keep_runs(data_dir, record):
     _write(_file(data_dir, "find-wanted-runs.json"), runs)
 
 
-def _candidates(all_services, tab):
-    """(everything wanted on the tab as a count, the ids a search covers, in Reelix's order). Radio's ids are shows."""
+def _candidates(all_services, tab, pages=MAX_PAGES, names=None):
+    """(everything wanted on the tab as a count, the ids a search covers, in Reelix's order). Radio's ids are shows.
+    names, when given, gets {id: (title, series id)} for the results list."""
     if tab == "radio":
         reelix = library.reelix_of(all_services)
         if not reelix:
@@ -118,13 +133,18 @@ def _candidates(all_services, tab):
                 if n and (show.get("follow") or "all") != "none":
                     total += n
                     ids.append(show["id"])
+                    if names is not None:
+                        names[show["id"]] = (show.get("title") or show.get("name") or f"Show {show['id']}", None)
         return total, ids
     kind = KIND[tab]
     ids, total = [], 0
-    for page in range(1, MAX_PAGES + 1):
+    for page in range(1, pages + 1):
         got = wanted.listing(all_services, "missing", kind, page)
         total = got["total"]
         ids += [w["id"] for w in got["items"]]
+        if names is not None:
+            for w in got["items"]:
+                names[w["id"]] = (" · ".join(x for x in (w.get("title"), w.get("detail")) if x) or f"Item {w['id']}", w.get("series_id"))
         if len(ids) >= total or not got["items"]:
             break
     return total, ids
@@ -150,15 +170,16 @@ def fair_shares(waiting, limit=MAX_RUN):
     return share
 
 
-def _plan(all_services, data_dir, tab):
-    """Per type: (wanted count, all ids, fresh ids oldest searched first), and what this run takes of each."""
+def _plan(all_services, data_dir, tab, everything=False, names=None):
+    """Per type: (wanted count, all ids, fresh ids oldest searched first), and what this run takes of each.
+    everything: Search all takes every fresh one of every type, with no share and no limit of MAX_RUN."""
     tabs = TABS if tab == "all" else (tab,)
     seen = searched(data_dir)
     cut = time.time() - RECENT
     per = {}
     for t in tabs:
         try:
-            total, ids = _candidates(all_services, t)
+            total, ids = _candidates(all_services, t, ALL_PAGES if everything else MAX_PAGES, names.setdefault(t, {}) if names is not None else None)
         except (services.ServiceError, ValueError):
             if tab != "all":
                 raise
@@ -166,15 +187,15 @@ def _plan(all_services, data_dir, tab):
         fresh = [i for i in ids if seen.get(f"{t}:{i}", 0) < cut]
         fresh.sort(key=lambda i, t=t: seen.get(f"{t}:{i}", 0))  # never searched first, then the longest ago
         per[t] = (total, ids, fresh)
-    take = fair_shares({t: len(p[2]) for t, p in per.items()})
+    take = {t: len(p[2]) for t, p in per.items()} if everything else fair_shares({t: len(p[2]) for t, p in per.items()})
     return per, take
 
 
-def preview(all_services, data_dir, tab):
+def preview(all_services, data_dir, tab, everything=False):
     """What a run would do, before anyone says yes: the count first, what is left out, how long it takes."""
     if tab not in NOUN:
         raise ValueError("Choose a Library tab")
-    per, take = _plan(all_services, data_dir, tab)
+    per, take = _plan(all_services, data_dir, tab, everything)
     units = sum(take.values())
     groups = len(_groups([(t, i) for t in per for i in per[t][2][:take[t]]]))
     one, many = NOUN[tab]
@@ -183,7 +204,7 @@ def preview(all_services, data_dir, tab):
            "left_out": sum(len(p[1]) - len(p[2]) for p in per.values()), "to_search": units,
            "more": max(0, sum(len(p[2]) for p in per.values()) - units),
            "minutes": max(1, round(max(0, groups - 1) * GAP / 60)) if units else 0,
-           "group": GROUP, "gap": GAP, "max_run": MAX_RUN, "rest": max(0, int(_last_end + REST - time.time())),
+           "everything": bool(everything), "group": GROUP, "gap": GAP, "max_run": None if everything else MAX_RUN, "rest": max(0, int(_last_end + REST - time.time())),
            "run": status()}
     if tab == "all":
         out["types"] = [{"tab": t, "noun": list(NOUN[t]), "units": "shows" if t == "radio" else NOUN[t][1], "wanted": p[0],
@@ -191,12 +212,45 @@ def preview(all_services, data_dir, tab):
     return out
 
 
-def status():
+def _counts():
+    out = {}
+    for r in _results:
+        out[r["outcome"]] = out.get(r["outcome"], 0) + 1
+    return out
+
+
+def status(watch=False):
+    """The run now. watch=True is the Search all slide-out asking: it notes the time, so a run nobody watches stops.
+    A Search all run that ended long ago has its results freed here (no timer)."""
     with _lock:
-        out = json.loads(json.dumps(_run))
+        if _run.get("everything"):
+            if watch:
+                _run["seen"] = time.time()
+            if _run.get("ended") and time.time() - _run["ended"] > KEEP_RESULTS:
+                _results.clear()
+                _run.clear()
+        out = json.loads(json.dumps({k: v for k, v in _run.items() if k != "seen"}))
+        if _run.get("everything") and _run:
+            out["counts"] = _counts()
+            if _run.get("state") not in ("running", "waiting"):
+                out["results"] = json.loads(json.dumps(_results))
     if out.get("state") == "running" and out.get("next_at"):
         out["next_in"] = max(0, int(out["next_at"] - time.time()))
     return out
+
+
+def discard():
+    """The Search all slide-out was closed: stop after the group that is going, and free every result at once."""
+    with _lock:
+        running = _run.get("state") in ("running", "waiting")
+        if running:
+            _run["discard"] = True
+        elif _run.get("everything"):
+            _run.clear()
+        _results.clear()
+    if running:
+        _stop.set()
+    return {}
 
 
 def stop():
@@ -208,8 +262,9 @@ def stop():
     return status()
 
 
-def start(all_services, data_dir, tab, sleep=time.sleep):
-    """Starts a run in a thread and returns its state at once. One run at a time, and a rest after each."""
+def start(all_services, data_dir, tab, sleep=time.sleep, everything=False):
+    """Starts a run in a thread and returns its state at once. One run at a time, and a rest after each.
+    everything: Search all (no limit of MAX_RUN; results kept in memory for the slide-out)."""
     if tab not in NOUN:
         raise ValueError("Choose a Library tab")
     with _lock:
@@ -218,18 +273,25 @@ def start(all_services, data_dir, tab, sleep=time.sleep):
         wait = int(_last_end + REST - time.time())
         if wait > 0:
             raise ValueError(f"The last search finished a moment ago. Try again in {max(1, round(wait / 60))} minutes")
-        per, take = _plan(all_services, data_dir, tab)
+        names = {} if everything else None
+        per, take = _plan(all_services, data_dir, tab, everything, names)
         todo = [(t, i) for t in per for i in per[t][2][:take[t]]]
         if not todo:
             raise ValueError("Nothing is wanted that has not been searched for in the last day")
         _stop.clear()
         _run.clear()
+        _results.clear()
         _run.update({"state": "running", "tab": tab, "noun": list(NOUN[tab]), "units": "shows" if tab == "radio" else NOUN[tab][1],
                      "total": len(todo), "wanted": sum(p[0] for p in per.values()), "searched": 0, "started": time.time(),
                      "next_at": 0, "waiting_for_hours": False,  # always false, kept for old clients (deprecated)
                      "now_tab": todo[0][0],
                      "per_tab": {t: {"total": take[t], "searched": 0} for t in per if take[t]}})
-    threading.Thread(target=_work, args=(all_services, data_dir, tab, todo, sleep), daemon=True).start()
+        if everything:
+            _run.update({"everything": True, "seen": time.time(), "minutes": max(1, round(max(0, len(_groups(todo)) - 1) * GAP / 60))})
+    if everything:
+        threading.Thread(target=_work_all, args=(all_services, data_dir, todo, sleep, names), daemon=True).start()
+    else:
+        threading.Thread(target=_work, args=(all_services, data_dir, tab, todo, sleep), daemon=True).start()
     return status()
 
 
@@ -331,6 +393,137 @@ def _work(all_services, data_dir, tab, todo, sleep):
                      "sent": None if sent is None else sum(sent.get(t, 0) for t in per_tab)})
         _last_end = time.time()
 
+class _Limit(Exception):
+    """The app keeps asking us to wait: Search all stops here and says so."""
+
+
+def _search_patiently(all_services, tab, group, sleep):
+    """One group of a Search all run: (outcome, reason). A busy app (429 or 503) is waited for, as long as it asks
+    (never over BACKOFF_CAP), up to BACKOFF_TRIES times, then _Limit. 409 is Reelix already searching for them."""
+    for attempt in range(BACKOFF_TRIES + 1):
+        try:
+            _search(all_services, tab, group)
+            return "searched", ""
+        except services.ServiceError as e:
+            if e.status == 409:
+                return "busy", "Reelix is already searching for it"
+            if e.status not in (429, 503):
+                return "failed", str(e)
+            if attempt == BACKOFF_TRIES:
+                raise _Limit("The app said it was too busy, so Starboard stopped to keep to its request limit") from None
+            wait = min(BACKOFF_CAP, max(e.retry_after or 0, GAP * (attempt + 1)))
+            with _lock:
+                _run["next_at"] = time.time() + wait
+                _run["backoff"] = wait
+            _nap(wait, sleep)
+            with _lock:
+                _run.pop("backoff", None)
+            if _stop.is_set():
+                return "skipped", "Stopped before it was searched"
+    return "failed", "Not searched"
+
+
+def _found(all_services, since, names):
+    """{(tab, id)} Reelix sent to the download app since the run started, from Reelix's history (films, music, books and
+    audiobooks by their own id, episodes by their series). One to ten history requests at the end of a run."""
+    out = set()
+    try:
+        reelix = library.reelix_of(all_services)
+        if not reelix:
+            return out
+        for page in range(1, 11):
+            got = services._api(reelix, "/history", {"event_type": "grabbed", "page": page, "page_size": 200}) or {}
+            rows = got.get("items") or []
+            fresh = 0
+            for row in rows:
+                try:
+                    at = dt.datetime.fromisoformat(str(row.get("date") or "").replace("Z", "+00:00")).timestamp()
+                except ValueError:
+                    continue
+                media = row.get("media") or {}
+                tab = HISTORY_TAB.get(str(media.get("kind") or ""))
+                if at >= since:
+                    fresh += 1
+                    if tab and media.get("id") is not None:
+                        out.add((tab, media["id"]))
+            if len(rows) < 200 or not fresh:
+                break
+    except Exception:  # noqa: BLE001 - results go without "found" rather than fail the run
+        pass
+    return out
+
+
+def _work_all(all_services, data_dir, todo, sleep, names):
+    global _last_end
+    state, said = "done", ""
+    groups = _groups(todo)
+    failed_in_a_row = 0
+    started = time.time()
+    try:
+        for n, (t, group) in enumerate(groups):
+            with _lock:
+                _run["now_tab"] = t
+            if _stop.is_set():
+                state = "stopped"
+                break
+            if time.time() - _run.get("seen", 0) > WATCH_TIMEOUT:
+                state, said = "stopped", "Nobody was watching, so Starboard stopped"
+                with _lock:
+                    _run["discard"] = True
+                break
+            outcome, why = _search_patiently(all_services, t, group, sleep)
+            if outcome == "searched":
+                remember(data_dir, t, group)
+            failed_in_a_row = failed_in_a_row + 1 if outcome == "failed" else 0
+            with _lock:
+                for i in group:
+                    _results.append({"tab": t, "id": i, "title": (names.get(t, {}).get(i) or (f"Item {i}",))[0], "outcome": outcome, "said": why})
+                _run["searched"] += len(group) if outcome != "skipped" else 0
+                _run["per_tab"][t]["searched"] += len(group) if outcome != "skipped" else 0
+                more = n + 1 < len(groups)
+                _run["next_at"] = time.time() + GAP if more else 0
+                if more:
+                    _run["now_tab"] = groups[n + 1][0]
+            if failed_in_a_row >= 3:
+                state, said = "failed", f"Three groups in a row failed: {why}"
+                break
+            if more:
+                _nap(GAP, sleep)
+    except _Limit as e:
+        state, said = "stopped", str(e)
+        with _lock:
+            _run["limit"] = True
+    except (services.ServiceError, ValueError) as e:
+        state, said = "failed", str(e)
+    except Exception as e:  # a bug must end the run, not leave it "running" for ever
+        traceback.print_exc()
+        state, said = "failed", f"Starboard could not finish the search ({type(e).__name__})"
+    with _lock:  # what was not reached says so
+        done = {(r["tab"], r["id"]) for r in _results}
+        for t, group in groups:
+            for i in group:
+                if (t, i) not in done:
+                    _results.append({"tab": t, "id": i, "title": (names.get(t, {}).get(i) or (f"Item {i}",))[0], "outcome": "skipped",
+                                     "said": "Not searched"})
+        discarded = _run.get("discard")
+    if not discarded:
+        got = _found(all_services, started, names)
+        with _lock:
+            for r in _results:
+                if r["outcome"] == "searched":
+                    sid = (names.get(r["tab"], {}).get(r["id"]) or (None, None))[1]
+                    if (r["tab"], r["id"]) in got or (r["tab"] == "tv" and sid is not None and ("tv", sid) in got):
+                        r["outcome"] = "found"
+    with _lock:
+        if discarded:
+            _results.clear()
+            _run.clear()
+            _run.update({"state": "cancelled", "everything": True, "ended": time.time()})
+        else:
+            _run.update({"state": state, "said": said, "next_at": 0, "ended": time.time()})
+        if state != "stopped" or _run.get("limit"):  # a run its owner stopped asks for nothing more, so it needs no rest
+            _last_end = time.time()
+
 
 def most_by(items, total):
     """The one artist or author who makes up more than half of a list of at least 10, from its first page:
@@ -380,5 +573,6 @@ def _reset_for_tests():
     global _last_end
     with _lock:
         _run.clear()
+        _results.clear()
         _last_end = 0.0
     _stop.clear()

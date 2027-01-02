@@ -2111,12 +2111,14 @@ class Handler(BaseHTTPRequestHandler):
                         if q.get("summary", [""])[0]:  # All wanted (DASH-759): every type at once
                             return self.json(200, find_wanted.summary(cfg.data["services"], app.data_dir))
                         if q.get("tab", [""])[0]:
-                            return self.json(200, find_wanted.preview(cfg.data["services"], app.data_dir, q["tab"][0]))
-                        return self.json(200, {"run": find_wanted.status()})
+                            return self.json(200, find_wanted.preview(cfg.data["services"], app.data_dir, q["tab"][0], bool(q.get("everything", [""])[0])))
+                        return self.json(200, {"run": find_wanted.status(watch=bool(q.get("watch", [""])[0]))})  # watch: the Search all slide-out asking
                     b = self.body()
                     if str(b.get("action")) == "stop":
                         return self.json(200, {"run": find_wanted.stop()})
-                    run = find_wanted.start(cfg.data["services"], app.data_dir, str(b.get("tab", "")))
+                    if str(b.get("action")) == "discard":  # the Search all slide-out closed: stop and free its results
+                        return self.json(200, {"run": find_wanted.discard()})
+                    run = find_wanted.start(cfg.data["services"], app.data_dir, str(b.get("tab", "")), everything=bool(b.get("everything")))
                     logs.event("info", "wanted", f"Find all wanted started on {b.get('tab')}")
                     return self.json(200, {"run": run})
                 except ValueError as e:

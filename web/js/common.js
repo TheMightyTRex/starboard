@@ -766,7 +766,8 @@ function icon(name, size = 18) {
 // Slide-out: details of one thing, or editing it, without leaving the list (shared library: .side-panel).
 // sidePanel({ title, body: [nodes], foot: [nodes], wide, opener, onClose }) -> { layer, body, foot, close, setTitle }
 // It opens at once; focus moves to Close and goes back to the opener when it closes. Only one is open at a time.
-function sidePanel({ title, body = [], foot = [], wide = false, opener = document.activeElement, onClose } = {}) {
+// canClose() is asked when Escape, Close or the backdrop shut it: false keeps it open (Search all asks before it stops a search).
+function sidePanel({ title, body = [], foot = [], wide = false, opener = document.activeElement, onClose, canClose } = {}) {
   $("#side-panel")?.closeLayer?.(false);
   $("#side-panel")?.remove();
   const heading = el("h2", { class: "panel-header__title", id: "side-panel-title", text: title });
@@ -795,7 +796,7 @@ function sidePanel({ title, body = [], foot = [], wide = false, opener = documen
     document.title = document.title.replace(/^Error: /, ""); // an error summary's form goes with the slide-out
     onClose?.();
     setTimeout(() => FocusKeeper.recover(openedBy), 0);
-  });
+  }, canClose);
   return {
     layer, body: bodyNode, foot: footNode, close: shut,
     setTitle(text) { heading.textContent = text; close.setAttribute("aria-label", `Close ${text}`); },
