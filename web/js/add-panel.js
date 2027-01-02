@@ -126,7 +126,7 @@ function addPanel(r, button, opts = {}) {
       // The toast names the type and the place, with a way to open it.
       const page = r.kind === "books" && where === "Audiobooks" ? mediaType("audiobooks").page : t.page;
       toast(radio ? `Following the radio show ${r.title} in Radio` : `Added the ${t.one} ${r.title} to ${where}`,
-        { detail: `${r.kind === "books" ? `It appears in ${where}` : t.arrives} within a few minutes.`,
+        { detail: radio ? "Its episodes appear in Radio as Reelix finds them." : `It shows in ${where === "Books and Audiobooks" ? "Books and in Audiobooks" : where} now, marked Waiting for Reelix until Reelix has it. Then it shows as Wanted until a file arrives.`,
           action: { label: `Open ${where === "Books and Audiobooks" ? "Books" : where}`, run: () => location.assign(`/${page}`) } });
       added.closest("li")?.querySelector("h4")?.setAttribute("tabindex", "-1");
       added.closest("li")?.querySelector("h4")?.focus();
